@@ -132,6 +132,21 @@ impl Room {
         )
     }
 
+    /// What another MCP process would send to the Web UI: `route` is `lease` or `lease/release`.
+    fn lease_call(&self, route: &str, holder: &str) -> Value {
+        let url = format!("http://127.0.0.1:{}/api/{route}", self.port);
+        self.runtime.block_on(async {
+            let reply = self
+                .http
+                .post(url)
+                .json(&json!({"holder": holder}))
+                .send()
+                .await
+                .expect("the Web UI answers a lease call");
+            reply.json().await.expect("the answer is JSON")
+        })
+    }
+
     fn wait_for_silence(&self, within: Duration) {
         until(
             within,
@@ -495,6 +510,45 @@ fn the_server_renews_its_lease_and_gives_it_back_at_the_end() {
     );
     assert_eq!(web.leases(), 0);
     // It was the last lease, and the fake Web UI was told to start with --exit-when-unused.
+    until(
+        Duration::from_secs(10),
+        || "the Web UI did not end by itself".to_owned(),
+        || web.exited(),
+    );
+}
+
+#[test]
+fn the_web_ui_stays_when_a_server_ends_while_another_lease_lives() {
+    let room = Room::new(free_port());
+    let web = Web::start(room.port, Some(own_version()), true).expect("the Web UI listens");
+    // Another window holds a lease. The test plays that window.
+    let answer = room.lease_call("lease", "other-window-0001");
+    assert_eq!(answer["leases"], 1, "{answer}");
+
+    let mut mcp = Mcp::start(&room, "leaving", INFO);
+    mcp.open_and_ask("Leave while another window stays");
+    mcp.response(2, LONG);
+    until(
+        Duration::from_secs(10),
+        || format!("the server took no lease: {:?}", web.requests()),
+        || (web.leases() == 2).then_some(()),
+    );
+
+    mcp.end_input();
+    assert_eq!(mcp.wait(LONG).code(), Some(0), "{}", room.logs());
+    assert_eq!(
+        web.count("POST /api/lease/release"),
+        1,
+        "{:?}",
+        web.requests()
+    );
+    assert_eq!(web.leases(), 1, "only the lease of the server went");
+    std::thread::sleep(Duration::from_secs(1));
+    assert_eq!(web.exited(), None, "the Web UI must outlive the server");
+
+    // The other window leaves last, and now the Web UI ends by itself.
+    let answer = room.lease_call("lease/release", "other-window-0001");
+    assert_eq!(answer["exiting"], true, "{answer}");
     until(
         Duration::from_secs(10),
         || "the Web UI did not end by itself".to_owned(),

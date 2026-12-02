@@ -1,6 +1,6 @@
 # API map: service-client
 
-Slice `service-client`, branch `rust-rewrite-service-client`. The Rust code is in `crates/ai-intervention-agent/src/service/` (`manager.rs`, `spawn.rs`, `start_lock.rs`, `version.rs`, `keeper.rs`, `client.rs`). Paths below start at `ai_intervention_agent::service` unless they say otherwise. The error type `ServiceError` in `service/error.rs` is older than this slice and carries the Python class and the code.
+Slice `service-client`, branch `rust-rewrite-service-client`. The Rust code is in `crates/ai-intervention-agent/src/service/` (`manager.rs`, `spawn.rs`, `start_lock.rs`, `version.rs`, `keeper.rs`, `client.rs`). Paths below start at `ai_intervention_agent::service` unless they say otherwise. The errors that the manager raises are in `service/error.rs`.
 
 Each table lists every module-level name of a Python file, and every method of its classes, with the Rust counterpart or "dropped" and the reason. A name that starts with an underscore is private in Python. Its Rust counterpart is private too unless the table says otherwise.
 
@@ -24,7 +24,7 @@ How to read the Rust side:
 | `get_web_ui_config` | `Inner::load` (private) with `mcp::settings::WebUiSettings::from_config` | Reads the snapshot and the `AI_INTERVENTION_AGENT_WEB_UI_*` variables, and builds the `Target`. |
 | `_web_service_start_lock` | `Inner::start_gate` | A tokio mutex. |
 | `_ENV_WEB_UI_HOST`, `_ENV_WEB_UI_PORT`, `_ENV_WEB_UI_LANGUAGE` | `config::env::ENV_WEB_UI_HOST`, `ENV_WEB_UI_PORT`, `ENV_WEB_UI_LANGUAGE` | Reused. |
-| `_coerce_env_str`, `_coerce_env_int` | `config::env::coerce_env_str`, `coerce_env_int` | Reused. Their vectors belong to the config slice. |
+| `_coerce_env_str`, `_coerce_env_int` | `config::env::coerce_env_str`, `coerce_env_int` | Reused. The config slice recorded its vectors from these two functions (`tools/golden/vectors/config_misc.py`, replayed by `tests/vectors_config_misc.rs`). |
 | `is_web_service_running` | `client::is_web_service_running` | Takes the timeout. `client::PORT_CHECK_TIMEOUT` is the 2 seconds of `ensure_web_ui_running`. |
 | `_HEALTH_NOTES_SEEN`, `_HEALTH_NOTES_LOCK`, `_note_health_once`, `reset_web_ui_check_memory_for_testing` | `version::HealthNotes` with `warn_once` and `forget` | One memory for each provider, not one for the process. |
 | `_UNKNOWN_VERSIONS` | `version::UNKNOWN_VERSIONS` | |
@@ -94,6 +94,12 @@ How to read the Rust side:
 | `LeaseKeeper._release_at` | private code in `LeaseKeeper::release` | |
 | (the keeper of `mcp/webui.rs`) | moved to `service/keeper.rs` | The MCP worker had a first version of the keeper in `mcp/webui.rs`. It is gone from there. |
 
+## `exceptions.py` (the four classes that the manager raises)
+
+| Python | Rust | Notes |
+| --- | --- | --- |
+| `ServiceConnectionError`, `ServiceUnavailableError`, `ServiceTimeoutError`, `ValidationError` | `error::ServiceError` with `error::ErrorKind::{Connection, Unavailable, Timeout, Validation}` | `ServiceError::connection`, `unavailable`, `timeout` and `validation` take the code and the message. `class_name()` gives the Python class. |
+
 ## `process_meta.py`
 
 Neither Python file calls it. `crate::process_meta` stays as the MCP worker made it. The version that the manager compares is `version::own_version`.
@@ -115,7 +121,7 @@ Neither Python file calls it. `crate::process_meta` stays as the MCP worker made
 | `contract/vectors/service_version.json.gz`, `service_client.json.gz`, `service_spawn.json` | The pure helpers against the Python functions: release numbers, version order, notes, health reading, the child environment, the log path, the platform table of `_detached_spawn_kwargs`, the port probe. |
 | `tests/service_start_lock.rs` | A second process holds the lock. This process cannot take it, waits, and takes it as soon as the other one dies, even by SIGKILL. The log lines of the wait. |
 | `tests/service_manager.rs` | 28 cases with fakes: every start failure, the wait loop, the replacement of an older Web UI in each outcome, cleanup with and without another lease. |
-| `tests/service_real.rs` | The real binary as the MCP server and as the Web UI: start, attach, four servers at once, replacement of a fake 0.0.1, renewal and release of the lease. |
+| `tests/service_real.rs` | The real binary as the MCP server and as the Web UI: start, attach, four servers at once, replacement of a fake 0.0.1, renewal and release of the lease, and a Web UI that outlives a server that ends while another lease lives. |
 | `tests/service_python_peer.rs` | The Python Web UI as the other party: two servers on one Web UI, the end by itself under `--exit-when-unused`, replacement of an older one, an older one with a task kept. |
 | contract scenario `mcp_call_web_ui_dies` | Passes with the manager. It left `contract/mcp/pending.txt`. |
 
