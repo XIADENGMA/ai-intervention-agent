@@ -279,6 +279,20 @@ SINCE_TEXTS = [
     "2024-W03-1T05:06:07Z",
     "2024-01-15T00:00Z",
     "2024-01-15T00Z",
+    # The helper turns a trailing Z into +00:00 before it parses, and Python takes any one
+    # character as the separator after a date. So a date and a Z parse, although Python refuses
+    # the same text with the Z left on.
+    "2024-01-15Z",
+    "20240115Z",
+    "2024-W03-1Z",
+    "2024-W03Z",
+    "2024W031Z",
+    "0001-01-01Z",
+    "9999-12-31Z",
+    "2024-01-15 Z",
+    "2024-01-15TZ",
+    "2024-01-15T00:00:00+05:00Z",
+    "2024-01-15T00:00:00-Z",
     "2024-01-15T00:00:00+0530",
     "2024-01-15T00:00:00+05",
     "2024-01-15T00:00:00+05:30:15",
