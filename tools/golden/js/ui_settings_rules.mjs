@@ -669,7 +669,7 @@ data.events = [];
       if (option.flag) for (const checked of [true, false]) data.events.push({ id: option.id, checked, value: "", ...(await dispatch(box(option.id, checked, ""), { ...base })) });
       else for (const value of BOX_TEXTS) data.events.push({ id: option.id, checked: false, value, ...(await dispatch(box(option.id, false, value), { ...base })) });
     }
-    for (const id of ["settings-panel", "unknown-box", "", "Notification-Enabled"]) data.events.push({ id, checked: true, value: "x", ...(await dispatch(box(id, true, "x"), { ...base })) });
+    for (const id of ["settings-panel", "unknown-box", "", "Notification-Enabled", "NOTIFICATION-ENABLED", "notification-enabled ", "Sound-Volume", "sound-volume ", "bark", "bark-", "BARK-LEVEL", "bark-level ", "bark-levels", "bark_level", "barkLevel", "bark-ttl2", "Bark-Url", "bark-url "]) data.events.push({ id, checked: true, value: "x", ...(await dispatch(box(id, true, "x"), { ...base })) });
   }
 }
 
@@ -677,7 +677,7 @@ data.events = [];
 
 const PROMPT_VALUES = unique(
   [
-    undefined, null, "", " ", "escalate", "Rotate", " ROTATE ", "rotate\n", "\u00a0rotate", "\ufeffrotate", "rotate\u0085", "other", "escalate rotate", 0, 1, true, false, [], ["rotate"], {}, { mode: "rotate" },
+    undefined, null, "", " ", "escalate", "Rotate", " ROTATE ", "rotate\n", "rotated", "xrotate", "rotat", "escalated", "rot", "e", "\u00a0rotate", "\ufeffrotate", "rotate\u0085", "other", "escalate rotate", 0, 1, true, false, [], ["rotate"], {}, { mode: "rotate" },
     "one", "  two  ", "\n", "\nthree\n", "x".repeat(40),
     ["a", "b"], ["a", "", " ", "\n\t", "b"], ["a", 1, null, undefined, true, ["x"], { x: 1 }, "c"], [" lead", "trail ", "\nline"], Array.from({ length: 25 }, (_, i) => `s${i}`), Array.from({ length: 20 }, (_, i) => `t${i}`), Array.from({ length: 21 }, (_, i) => `u${i}`),
     Array.from({ length: 30 }, (_, i) => (i % 2 ? "" : `v${i}`)),
@@ -761,7 +761,7 @@ data.mode_box = [];
       data.countdown_box.push({ config: enc(config), text, value: countdown.value, writes: countdown.writes, queued: [...queued] });
     }
   }
-  for (const text of ["", "escalate", "rotate", "Rotate", " ROTATE ", "ESCALATE", "other", "\u00a0rotate", "rotate\n", "\ufeffrotate", "rotate\u0085", "escalate rotate", "weird"]) {
+  for (const text of ["", "escalate", "rotate", "Rotate", " ROTATE ", "ESCALATE", "other", "\u00a0rotate", "rotate\n", "\ufeffrotate", "rotate\u0085", "escalate rotate", "weird", "rotated", "xrotate", "rot"]) {
     mode.value = text;
     mode.writes = 0;
     queued.length = 0;

@@ -258,14 +258,13 @@ impl Settings {
     }
 
     /// The settings that go to `/api/update-notification-config`. A blank URL or template is the
-    /// default, and the Bark options are read again, so that one wrong value cannot make the
+    /// default. The Bark options are as the readers left them, so one wrong value cannot make the
     /// server refuse the whole save.
     pub fn backend_body(&self) -> Map<String, Value> {
         let mut body = self.clone();
         body.bark_url = url_or_default(&JsValue::String(self.bark_url.clone()));
         body.bark_url_template =
             url_template_or_default(&JsValue::String(self.bark_url_template.clone()));
-        body.bark = self.bark.normalized();
         body.to_json()
     }
 
