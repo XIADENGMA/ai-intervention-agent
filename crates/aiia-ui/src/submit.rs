@@ -989,6 +989,24 @@ mod tests {
     }
 
     #[test]
+    fn pictures_that_the_wait_dropped_do_not_make_an_answer() {
+        in_owner(|| {
+            let page = Page::new();
+            typed(&page, "   ");
+            page.images
+                .by_task
+                .borrow_mut()
+                .insert(TaskId::from("t1"), vec![ImageItem::default()]);
+            page.answer_images.composer.borrow_mut().push(None);
+            page.submit().press();
+            page.handles.settle();
+            assert_eq!(page.said(), ["status.submitEmpty (error)"]);
+            assert!(page.handles.http.requests().is_empty());
+            assert!(!page.answer.disabled.get(), "the button is back");
+        });
+    }
+
+    #[test]
     fn a_second_press_while_the_first_is_on_its_way_sends_nothing() {
         in_owner(|| {
             let page = Page::new();
