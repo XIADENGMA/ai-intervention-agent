@@ -2,13 +2,16 @@
 
 mod dedup;
 mod engine;
+mod event;
 mod level;
 mod ring;
 mod sanitize;
 mod timestamp;
 
+pub use crate::event;
 pub use dedup::{DEDUP_MAX_CACHE_SIZE, DEDUP_WINDOW_SECONDS, LogDeduplicator};
 pub use engine::{LogEvent, Logging, Source};
+pub use event::{EventValue, format_event};
 pub use level::{
     CRITICAL, DEBUG, ERROR, INFO, LOG_LEVEL_ENV_VAR, LevelChange, LevelError, LevelNotice,
     LevelSnapshot, LogLevel, NOTSET, ResolvedLevel, VALID_LOG_LEVELS, WARNING, effective_level,
