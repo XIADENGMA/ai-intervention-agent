@@ -1,0 +1,17 @@
+{
+  "name": "system_host_network_status_config",
+  "about": "The external base URL of the config counts when the command line has none. The text must start with http:// or https://.",
+  "config": {
+    "web_ui": {
+      "external_base_url": " http://ui.example:9000/a/ "
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "status",
+      "method": "GET",
+      "path": "/api/system/network-base-url-status"
+    }
+  ]
+}
