@@ -1,13 +1,16 @@
-// The three sets of Markdown prompts that the render recorders replay through the old page: the
-// research corpus, the hand-written and harvested cases, and the random documents. The names are
-// the join key between the vector files, so every recorder takes its inputs from here.
+// The sets of Markdown prompts that the render recorders replay through the old page: the
+// research corpus, the hand-written and harvested cases, the random documents and the short
+// mixtures of lines. The names are the join key between the vector files, so every recorder
+// takes its inputs from here.
 
-import { HAND_CASES, fuzzMarkdown, readInput } from "./_render_cases.mjs";
+import { HAND_CASES, fuzzMarkdown, lineMixtures, readInput } from "./_render_cases.mjs";
 
 export const harvest = readInput("ui_render_harvest.json");
 
 export const FUZZ_SEED = 20261202;
 export const FUZZ_COUNT = 1500;
+export const LINES_SEED = 20261203;
+export const LINES_COUNT = 5000;
 
 function fromTable(prefix, table) {
   return Object.entries(table).map(([name, text]) => ({ name: `${prefix}:${name}`, text }));
@@ -52,4 +55,8 @@ export function extraInputs() {
 
 export function fuzzInputs() {
   return fuzzMarkdown(FUZZ_SEED, FUZZ_COUNT);
+}
+
+export function lineInputs() {
+  return lineMixtures(LINES_SEED, LINES_COUNT);
 }

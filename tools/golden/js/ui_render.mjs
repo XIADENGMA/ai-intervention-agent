@@ -9,10 +9,11 @@
 //     node tools/golden/js/ui_render.mjs
 //
 // Writes `contract/vectors/ui_render_corpus.json[.gz]` (the 115 research cases and the hand-written
-// ones) and `contract/vectors/ui_render_fuzz.json[.gz]` (random documents).
+// ones), `contract/vectors/ui_render_fuzz.json[.gz]` (random documents) and
+// `contract/vectors/ui_render_lines.json[.gz]` (short mixtures of lines).
 
 import { createOldPage } from "./_render_oracle.mjs";
-import { FUZZ_SEED, corpusInputs, extraInputs, fuzzInputs } from "./_render_inputs.mjs";
+import { FUZZ_SEED, LINES_SEED, corpusInputs, extraInputs, fuzzInputs, lineInputs } from "./_render_inputs.mjs";
 import { writeVectors } from "./_util.mjs";
 
 const page = createOldPage();
@@ -35,9 +36,10 @@ function record(cases, set) {
 const corpus = record(corpusInputs(), "corpus");
 const extra = record(extraInputs(), "extra");
 const fuzz = record(fuzzInputs(), "fuzz");
+const lines = record(lineInputs(), "lines");
 
 const names = new Set();
-for (const one of [...corpus, ...extra, ...fuzz]) {
+for (const one of [...corpus, ...extra, ...fuzz, ...lines]) {
   if (names.has(one.name)) throw new Error(`duplicate case name ${one.name}`);
   names.add(one.name);
 }
@@ -48,4 +50,5 @@ const meta = {
 };
 writeVectors("ui_render_corpus", { meta, corpus, extra });
 writeVectors("ui_render_fuzz", { meta: { ...meta, seed: FUZZ_SEED }, fuzz });
-console.error(`recorded ${corpus.length} corpus, ${extra.length} extra, ${fuzz.length} fuzz cases`);
+writeVectors("ui_render_lines", { meta: { ...meta, seed: LINES_SEED }, lines });
+console.error(`recorded ${corpus.length} corpus, ${extra.length} extra, ${fuzz.length} fuzz, ${lines.length} line mixtures`);
