@@ -157,10 +157,13 @@ pub trait Tabs {
 pub trait NewTaskHint {
     /// `showNewTaskNotification`: tell the notifier. The in-page hint is the fallback of the old
     /// code when no notification manager exists, and the notifier of S8 asks for it by
-    /// [`NewTaskHint::show_visual`] when the page is in front.
+    /// [`NewTaskHint::visual`] when the page is in front.
     fn show(&self, count: usize, ids: &[TaskId], summary: &str);
-    /// `showNewTaskVisualHint(count)`: the card at the top right, for 3 s.
-    fn show_visual(&self, count: f64);
+    /// `window.showNewTaskVisualHint(count)`: only the in-page hint, with no notification and no
+    /// sound. The notification manager calls it when the tab is in view. [`NewTaskHint::show`]
+    /// cannot serve, because it sends the tasks to the notification manager. `false` when the page
+    /// has no such hint, and the manager then shows its own card.
+    fn visual(&self, count: usize) -> bool;
 }
 
 /// Load the details of a task into the page. Owner: S7. JS: `loadTaskDetails`
@@ -505,11 +508,13 @@ pub mod doubles {
         }
     }
 
+    /// Records the hints. It has an in-page hint, as the page does once S3 has landed, until a
+    /// test sets `without_visual`.
     #[derive(Debug, Default)]
     pub struct RecordingNewTaskHint {
         pub shown: RefCell<Vec<(usize, Vec<TaskId>, String)>>,
-        /// The counts that the in-page card was asked for.
-        pub visual: RefCell<Vec<f64>>,
+        pub visual_counts: RefCell<Vec<usize>>,
+        pub without_visual: Cell<bool>,
     }
 
     impl NewTaskHint for RecordingNewTaskHint {
@@ -519,8 +524,12 @@ pub mod doubles {
                 .push((count, ids.to_vec(), summary.to_owned()));
         }
 
-        fn show_visual(&self, count: f64) {
-            self.visual.borrow_mut().push(count);
+        fn visual(&self, count: usize) -> bool {
+            if self.without_visual.get() {
+                return false;
+            }
+            self.visual_counts.borrow_mut().push(count);
+            true
         }
     }
 
@@ -552,6 +561,7 @@ pub mod doubles {
 
         fn clear(&self) {
             self.cleared.set(self.cleared.get() + 1);
+            self.shown.borrow_mut().clear();
         }
 
         fn count(&self) -> usize {
