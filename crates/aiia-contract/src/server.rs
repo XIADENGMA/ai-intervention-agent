@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow};
 use serde_json::{Map, Value};
 use tempfile::TempDir;
 use toml_edit::{Array, DocumentMut, InlineTable, Item, Value as TomlValue};
@@ -47,8 +47,37 @@ pub struct Server {
     state_path: PathBuf,
 }
 
+/// Why a start failed. A taken port is the only failure that a second try can cure.
+enum StartFailure {
+    PortTaken(anyhow::Error),
+    Other(anyhow::Error),
+}
+
+/// How many times `Server::start` picks a port before it gives up on a taken one.
+const START_ATTEMPTS: usize = 4;
+
 impl Server {
+    /// Start the server. The port is free when it is picked, and another scenario that runs at
+    /// the same time may take it before the server binds. A server that dies on a taken port
+    /// is started again on a new port. Any other failure is final.
     pub fn start(target: &Target, scenario: &Scenario, config_template: &Path) -> Result<Self> {
+        retry_on_taken_port(START_ATTEMPTS, || {
+            Self::start_once(target, scenario, config_template)
+        })
+    }
+
+    fn start_once(
+        target: &Target,
+        scenario: &Scenario,
+        config_template: &Path,
+    ) -> std::result::Result<Self, StartFailure> {
+        let mut server =
+            Self::spawn(target, scenario, config_template).map_err(StartFailure::Other)?;
+        server.wait_ready(target)?;
+        Ok(server)
+    }
+
+    fn spawn(target: &Target, scenario: &Scenario, config_template: &Path) -> Result<Self> {
         let state = tempfile::Builder::new()
             .prefix("aiia-contract-")
             .tempdir_in(short_tmp_root())
@@ -127,15 +156,13 @@ impl Server {
         let child = cmd
             .spawn()
             .with_context(|| format!("start {} server: {cmd:?}", target.label()))?;
-        let mut server = Server {
+        Ok(Server {
             child,
             base_url: format!("http://127.0.0.1:{port}"),
             port,
             state: Some(state),
             state_path,
-        };
-        server.wait_ready(target)?;
-        Ok(server)
+        })
     }
 
     pub fn state_dir(&self) -> &Path {
@@ -152,30 +179,40 @@ impl Server {
         let _ = self.child.wait();
     }
 
-    fn wait_ready(&mut self, target: &Target) -> Result<()> {
+    fn wait_ready(&mut self, target: &Target) -> std::result::Result<(), StartFailure> {
         let deadline = Instant::now() + Duration::from_secs(40);
         let probe = reqwest::blocking::Client::builder()
             .no_proxy()
             .timeout(Duration::from_secs(2))
-            .build()?;
+            .build()
+            .map_err(|err| StartFailure::Other(err.into()))?;
         let url = format!("{}/api/health", self.base_url);
         loop {
-            if let Some(status) = self.child.try_wait()? {
-                bail!(
-                    "{} server exited early ({status}). Log:\n{}",
-                    target.label(),
-                    self.log_tail()
+            if let Some(status) = self
+                .child
+                .try_wait()
+                .map_err(|err| StartFailure::Other(err.into()))?
+            {
+                let log = self.log_tail();
+                let err = anyhow!(
+                    "{} server exited early ({status}). Log:\n{log}",
+                    target.label()
                 );
+                return Err(if port_is_taken(&log) {
+                    StartFailure::PortTaken(err)
+                } else {
+                    StartFailure::Other(err)
+                });
             }
             if probe.get(&url).send().is_ok() {
                 return Ok(());
             }
             if Instant::now() > deadline {
-                bail!(
+                return Err(StartFailure::Other(anyhow!(
                     "{} server not ready after 40 s. Log:\n{}",
                     target.label(),
                     self.log_tail()
-                );
+                )));
             }
             std::thread::sleep(Duration::from_millis(40));
         }
@@ -211,6 +248,29 @@ fn short_tmp_root() -> PathBuf {
         }
     }
     std::env::temp_dir()
+}
+
+/// Run `once` until it works, it fails for another reason than a taken port, or `attempts`
+/// tries are spent.
+fn retry_on_taken_port<T>(
+    attempts: usize,
+    mut once: impl FnMut() -> std::result::Result<T, StartFailure>,
+) -> Result<T> {
+    let mut tries = 1;
+    loop {
+        match once() {
+            Ok(value) => return Ok(value),
+            Err(StartFailure::PortTaken(_)) if tries < attempts => tries += 1,
+            Err(StartFailure::PortTaken(err) | StartFailure::Other(err)) => return Err(err),
+        }
+    }
+}
+
+/// Whether the log of a server that died says that its port was in use. Python writes
+/// `Address already in use`. Rust writes `Address already in use (os error 48)`.
+fn port_is_taken(log: &str) -> bool {
+    let log = log.to_ascii_lowercase();
+    log.contains("address already in use") || log.contains("address in use")
 }
 
 fn free_port() -> Result<u16> {
@@ -266,4 +326,57 @@ fn to_toml(value: &Value) -> Result<TomlValue> {
             TomlValue::InlineTable(table)
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_taken_port_shows_in_the_logs_of_both_servers() {
+        assert!(port_is_taken("OSError: [Errno 48] Address already in use"));
+        assert!(port_is_taken("Error: Address already in use (os error 48)"));
+        assert!(!port_is_taken(
+            "ModuleNotFoundError: No module named 'flask'"
+        ));
+    }
+
+    #[test]
+    fn a_taken_port_gets_a_new_try() {
+        let mut calls = 0;
+        let value = retry_on_taken_port(4, || {
+            calls += 1;
+            if calls < 3 {
+                Err(StartFailure::PortTaken(anyhow!("taken")))
+            } else {
+                Ok(calls)
+            }
+        });
+        assert_eq!(value.expect("the third try works"), 3);
+    }
+
+    #[test]
+    fn a_taken_port_gives_up_after_the_last_try() {
+        let mut calls = 0;
+        let value: Result<()> = retry_on_taken_port(4, || {
+            calls += 1;
+            Err(StartFailure::PortTaken(anyhow!("taken")))
+        });
+        assert!(value.is_err());
+        assert_eq!(calls, 4);
+    }
+
+    #[test]
+    fn another_failure_is_final() {
+        let mut calls = 0;
+        let value: Result<()> = retry_on_taken_port(4, || {
+            calls += 1;
+            Err(StartFailure::Other(anyhow!("no such program")))
+        });
+        assert_eq!(
+            value.expect_err("fails at once").to_string(),
+            "no such program"
+        );
+        assert_eq!(calls, 1);
+    }
 }
