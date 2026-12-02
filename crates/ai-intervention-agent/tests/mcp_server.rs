@@ -10,6 +10,7 @@ use ai_intervention_agent::mcp::config_file::ConfigSource;
 use ai_intervention_agent::mcp::feedback::Timings;
 use ai_intervention_agent::mcp::local_images::PassThrough;
 use ai_intervention_agent::mcp::logring::LogRing;
+use ai_intervention_agent::mcp::metrics::{self, ToolStats};
 use ai_intervention_agent::mcp::notifier::NoNotifier;
 use ai_intervention_agent::mcp::protocol;
 use ai_intervention_agent::mcp::rpc::Server;
@@ -527,6 +528,47 @@ async fn the_twenty_first_request_of_a_burst_is_refused() {
     assert_eq!(
         refused[0]["error"],
         json!({"code": -32000, "message": "Rate limit exceeded for client: global"})
+    );
+}
+
+/// The limiter runs before the counter in the Python chain, so a call that it refused leaves no
+/// trace in the metrics. The registry belongs to the process, so a tool name of its own keeps the
+/// other tests of this file out of the count.
+#[tokio::test]
+async fn a_request_the_limiter_refused_is_not_counted_as_a_call() {
+    let mut rig = rig().await;
+    rig.client.handshake().await;
+    for id in 1..=30 {
+        rig.client
+            .send(json!({
+                "jsonrpc": "2.0",
+                "id": id,
+                "method": "tools/call",
+                "params": {"name": "order_probe_tool", "arguments": {}},
+            }))
+            .await;
+    }
+    let (mut unknown, mut refused) = (0u64, 0u64);
+    for _ in 0..30 {
+        match rig.client.read().await["error"]["code"].as_i64() {
+            Some(-32001) => unknown += 1,
+            Some(-32000) => refused += 1,
+            other => panic!("unexpected answer {other:?}"),
+        }
+    }
+    assert!(refused > 0, "the burst was not refused");
+    let counted = metrics::tool_call_stats()
+        .into_iter()
+        .find(|(tool, _)| tool == "order_probe_tool")
+        .map(|(_, stats)| stats)
+        .expect("the calls that passed were counted");
+    assert_eq!(
+        counted,
+        ToolStats {
+            success: 0,
+            failure: unknown,
+            total: unknown,
+        }
     );
 }
 
