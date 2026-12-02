@@ -23,6 +23,11 @@ pub mod page;
 pub mod pill;
 pub mod timers;
 
+#[cfg(test)]
+mod fakes;
+#[cfg(test)]
+mod tests;
+
 use std::rc::Rc;
 
 use crate::app_ctx::AppCtx;
