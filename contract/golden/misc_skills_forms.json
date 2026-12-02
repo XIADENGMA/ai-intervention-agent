@@ -1,0 +1,54 @@
+{
+  "scenario": "misc_skills_forms",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "step": "list",
+      "request": {
+        "method": "GET",
+        "path": "/api/skills"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "skills": [
+              {
+                "description": "Same name as Alpha in another case. Only the first root keeps it.",
+                "insert": "ALPHA",
+                "kind": "skill",
+                "name": "ALPHA",
+                "source": "./contract/fixtures/misc_skills/second"
+              },
+              {
+                "description": "Only the second root has this one.",
+                "insert": "Extra",
+                "kind": "skill",
+                "name": "Extra",
+                "source": "./contract/fixtures/misc_skills/second"
+              }
+            ],
+            "status": "success",
+            "truncated": false
+          }
+        }
+      }
+    }
+  ]
+}
