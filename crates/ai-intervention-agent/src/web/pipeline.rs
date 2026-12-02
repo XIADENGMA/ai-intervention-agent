@@ -17,6 +17,7 @@
 use std::net::{IpAddr, SocketAddr};
 use std::panic::AssertUnwindSafe;
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 
 use axum::Router;
 use axum::body::Body;
@@ -43,6 +44,9 @@ use super::limiter::{Decision, Matched, Policy, Probe};
 use super::pages::ErrorPage;
 use super::routes;
 use super::state::AppState;
+
+/// Python's `warning_once("proxy-hides-the-visitor", ...)`: one line per process.
+static HIDDEN_VISITOR_LOGGED: AtomicBool = AtomicBool::new(false);
 
 /// Set on the answer of the fallback of the router, to tell it from a 404 of a handler.
 #[derive(Debug, Clone, Copy)]
@@ -290,6 +294,14 @@ impl Pipeline {
             carries_forwarding_headers(view.header_names()),
             forwarded_for,
         );
+        if hidden && guard::first_time(&HIDDEN_VISITOR_LOGGED) {
+            tracing::warn!(
+                "a request from this computer carries proxy headers (X-Forwarded-Proto, Forwarded \
+                 or X-Real-IP) but no usable X-Forwarded-For, so the visitor is unknown: the token \
+                 wall and the settings routes do not treat it as this computer. Make the proxy add \
+                 X-Forwarded-For (see the deployment guide)"
+            );
+        }
         let limiter_key = if client_ip.is_empty() {
             limiter_fallback_key(view)
         } else {

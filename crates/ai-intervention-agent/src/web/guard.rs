@@ -126,7 +126,7 @@ pub fn refuse(
 }
 
 /// Logs a line once per process. Python's `warning_once` keeps one line per key.
-fn first_time(flag: &AtomicBool) -> bool {
+pub(super) fn first_time(flag: &AtomicBool) -> bool {
     !flag.swap(true, Ordering::Relaxed)
 }
 
