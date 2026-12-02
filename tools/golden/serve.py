@@ -25,7 +25,7 @@ def main() -> None:
     (state_dir / "data").mkdir(exist_ok=True)
 
     os.environ["AI_INTERVENTION_AGENT_CONFIG_FILE"] = str(state_dir / "config.toml")
-    sys.path.insert(0, str(REPO / "src"))
+    sys.path.insert(0, os.environ.get("AIIA_ORACLE_SRC") or str(REPO / "src"))
 
     from ai_intervention_agent import task_queue_singleton
 

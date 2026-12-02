@@ -1,0 +1,252 @@
+//! Start a Web UI server in its own process, with its own state directory.
+//!
+//! The oracle and the candidate start the same way: fresh temp state, an isolated `HOME`, a config
+//! file written from `config.toml.default` plus the scenario's overlay, and a free local port.
+//! Neither one can reach the user's real config or tasks.
+
+use std::net::TcpListener;
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant};
+
+use anyhow::{Context, Result, anyhow, bail};
+use serde_json::{Map, Value};
+use tempfile::TempDir;
+use toml_edit::{Array, DocumentMut, InlineTable, Item, Value as TomlValue};
+
+use crate::scenario::Scenario;
+
+/// Which program serves the scenario.
+#[derive(Debug, Clone)]
+pub enum Target {
+    /// The Python Web UI, through `tools/golden/serve.py`.
+    Oracle {
+        python: PathBuf,
+        /// Directory that holds the `ai_intervention_agent` package.
+        src: PathBuf,
+        serve_script: PathBuf,
+    },
+    /// The Rust binary. It runs `web --host ... --port ...`.
+    Candidate { binary: PathBuf },
+}
+
+impl Target {
+    pub fn label(&self) -> &'static str {
+        match self {
+            Target::Oracle { .. } => "oracle",
+            Target::Candidate { .. } => "candidate",
+        }
+    }
+}
+
+pub struct Server {
+    child: Child,
+    pub base_url: String,
+    pub port: u16,
+    state: Option<TempDir>,
+    state_path: PathBuf,
+}
+
+impl Server {
+    pub fn start(target: &Target, scenario: &Scenario, config_template: &Path) -> Result<Self> {
+        let state = tempfile::Builder::new()
+            .prefix("aiia-contract-")
+            .tempdir_in(short_tmp_root())
+            .context("create state dir")?;
+        let state_path = state
+            .path()
+            .canonicalize()
+            .context("canonicalize state dir")?;
+        for sub in ["home", "tmp", "data"] {
+            std::fs::create_dir_all(state_path.join(sub))?;
+        }
+        let config_file = state_path.join("config.toml");
+        write_config(&config_file, config_template, &scenario.config)?;
+
+        let port = free_port()?;
+        let mut args: Vec<String> = [
+            "--host",
+            "127.0.0.1",
+            "--port",
+            &port.to_string(),
+            "--prompt",
+            "",
+            "--predefined-options",
+            "",
+        ]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+        args.extend(scenario.server_args.iter().cloned());
+
+        let mut cmd = match target {
+            Target::Oracle {
+                python,
+                serve_script,
+                ..
+            } => {
+                let mut c = Command::new(python);
+                c.arg(serve_script).arg(&state_path).args(&args);
+                c
+            }
+            Target::Candidate { binary } => {
+                let mut c = Command::new(binary);
+                c.arg("web").args(&args);
+                c
+            }
+        };
+        cmd.env_clear()
+            .env("PATH", std::env::var_os("PATH").unwrap_or_default())
+            .env("HOME", state_path.join("home"))
+            .env("TMPDIR", state_path.join("tmp"))
+            .env("LANG", "en_US.UTF-8")
+            .env("NO_COLOR", "1")
+            .env("AI_INTERVENTION_AGENT_CONFIG_FILE", &config_file);
+        if let Target::Oracle { src, .. } = target {
+            cmd.env("AIIA_ORACLE_SRC", src)
+                .env("PYTHONPATH", src)
+                .env("PYTHONUNBUFFERED", "1")
+                .env("PYTHONDONTWRITEBYTECODE", "1");
+        }
+        for (k, v) in &scenario.env {
+            cmd.env(k, v);
+        }
+
+        let log = std::fs::File::create(state_path.join("server.log"))?;
+        cmd.stdin(Stdio::null())
+            .stdout(Stdio::from(log.try_clone()?))
+            .stderr(Stdio::from(log));
+
+        let child = cmd
+            .spawn()
+            .with_context(|| format!("start {} server: {cmd:?}", target.label()))?;
+        let mut server = Server {
+            child,
+            base_url: format!("http://127.0.0.1:{port}"),
+            port,
+            state: Some(state),
+            state_path,
+        };
+        server.wait_ready(target)?;
+        Ok(server)
+    }
+
+    pub fn state_dir(&self) -> &Path {
+        &self.state_path
+    }
+
+    fn wait_ready(&mut self, target: &Target) -> Result<()> {
+        let deadline = Instant::now() + Duration::from_secs(40);
+        let probe = reqwest::blocking::Client::builder()
+            .no_proxy()
+            .timeout(Duration::from_secs(2))
+            .build()?;
+        let url = format!("{}/api/health", self.base_url);
+        loop {
+            if let Some(status) = self.child.try_wait()? {
+                bail!(
+                    "{} server exited early ({status}). Log:\n{}",
+                    target.label(),
+                    self.log_tail()
+                );
+            }
+            if probe.get(&url).send().is_ok() {
+                return Ok(());
+            }
+            if Instant::now() > deadline {
+                bail!(
+                    "{} server not ready after 40 s. Log:\n{}",
+                    target.label(),
+                    self.log_tail()
+                );
+            }
+            std::thread::sleep(Duration::from_millis(40));
+        }
+    }
+
+    pub fn log_tail(&self) -> String {
+        let text = std::fs::read_to_string(self.state_path.join("server.log")).unwrap_or_default();
+        let lines: Vec<&str> = text.lines().collect();
+        let start = lines.len().saturating_sub(40);
+        lines[start..].join("\n")
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+        if let Some(state) = self.state.take()
+            && std::env::var_os("AIIA_CONTRACT_KEEP").is_some()
+        {
+            let kept = state.keep();
+            eprintln!("kept state dir: {}", kept.display());
+        }
+    }
+}
+
+/// A short temp root: paths stay short, and logs are easy to find.
+fn short_tmp_root() -> PathBuf {
+    for candidate in ["/private/tmp", "/tmp"] {
+        let p = Path::new(candidate);
+        if p.is_dir() {
+            return p.to_path_buf();
+        }
+    }
+    std::env::temp_dir()
+}
+
+fn free_port() -> Result<u16> {
+    let listener = TcpListener::bind("127.0.0.1:0").context("find a free port")?;
+    Ok(listener.local_addr()?.port())
+}
+
+/// Copy the default template and write the scenario's overlay over it.
+pub fn write_config(dest: &Path, template: &Path, overlay: &Map<String, Value>) -> Result<()> {
+    let text = std::fs::read_to_string(template)
+        .with_context(|| format!("read config template {}", template.display()))?;
+    let mut doc: DocumentMut = text.parse().context("parse config template")?;
+    for (table, value) in overlay {
+        match value {
+            Value::Object(entries) => {
+                for (key, entry) in entries {
+                    doc[table.as_str()][key.as_str()] = Item::Value(to_toml(entry)?);
+                }
+            }
+            other => doc[table.as_str()] = Item::Value(to_toml(other)?),
+        }
+    }
+    std::fs::write(dest, doc.to_string())?;
+    Ok(())
+}
+
+fn to_toml(value: &Value) -> Result<TomlValue> {
+    Ok(match value {
+        Value::Null => return Err(anyhow!("TOML has no null")),
+        Value::Bool(b) => TomlValue::from(*b),
+        Value::Number(n) => {
+            if let Some(i) = n.as_i64() {
+                TomlValue::from(i)
+            } else if let Some(f) = n.as_f64() {
+                TomlValue::from(f)
+            } else {
+                return Err(anyhow!("number {n} does not fit TOML"));
+            }
+        }
+        Value::String(s) => TomlValue::from(s.as_str()),
+        Value::Array(items) => {
+            let mut array = Array::new();
+            for item in items {
+                array.push(to_toml(item)?);
+            }
+            TomlValue::Array(array)
+        }
+        Value::Object(map) => {
+            let mut table = InlineTable::new();
+            for (k, v) in map {
+                table.insert(k, to_toml(v)?);
+            }
+            TomlValue::InlineTable(table)
+        }
+    })
+}

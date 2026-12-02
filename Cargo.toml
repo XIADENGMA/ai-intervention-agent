@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
   "crates/aiia-types",
+  "crates/aiia-contract",
   "crates/ai-intervention-agent",
   "crates/aiia-ui",
   "xtask",
@@ -9,6 +10,7 @@ members = [
 # aiia-ui builds for wasm32 only (through trunk), so a plain `cargo build` skips it.
 default-members = [
   "crates/aiia-types",
+  "crates/aiia-contract",
   "crates/ai-intervention-agent",
   "xtask",
 ]
@@ -24,10 +26,14 @@ repository = "https://github.com/xiadengma/ai-intervention-agent"
 [workspace.dependencies]
 # Shared
 aiia-types = { path = "crates/aiia-types" }
+aiia-contract = { path = "crates/aiia-contract" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 thiserror = "2"
 anyhow = "1"
+base64 = "0.23"
+regex = "1"
+sha2 = "0.11"
 
 # Native: runtime, web, MCP
 tokio = { version = "1", features = ["full"] }
@@ -39,7 +45,10 @@ tower-http = { version = "0.7", features = ["cors", "compression-full", "trace",
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 rmcp = { version = "3", features = ["server", "macros", "transport-io", "schemars"] }
 schemars = "1"
-clap = { version = "4", features = ["derive"] }
+clap = { version = "4", features = ["derive", "env"] }
+similar = "3"
+tempfile = "3"
+toml_edit = "0.25"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 

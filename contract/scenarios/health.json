@@ -1,0 +1,7 @@
+{
+  "name": "health",
+  "about": "GET /api/health answers 200 with the status and the version.",
+  "steps": [
+    { "op": "request", "id": "health", "path": "/api/health" }
+  ]
+}

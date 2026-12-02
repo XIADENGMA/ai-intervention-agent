@@ -1,0 +1,213 @@
+//! The scenario file format.
+//!
+//! A scenario is a script of HTTP steps against one fresh server. The same file drives the Python
+//! oracle (recording) and the Rust server (verifying), so both see byte-identical requests.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use anyhow::{Context, Result, bail};
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Scenario {
+    /// Equals the file stem. Names the golden file.
+    pub name: String,
+    /// One line on what the scenario proves.
+    #[serde(default)]
+    pub about: String,
+    /// Tables and keys written over `config.toml.default` before the server starts.
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub config: Map<String, Value>,
+    /// Extra arguments after `--host 127.0.0.1 --port N --prompt ""`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub server_args: Vec<String>,
+    /// Extra environment variables for the server process.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub env: BTreeMap<String, String>,
+    /// Numbers that may differ between runs, by JSON path. Merged with the built-in list.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub fuzzy: BTreeMap<String, Fuzzy>,
+    pub steps: Vec<Step>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
+// A scenario holds a handful of steps; boxing the request would only add a layer.
+#[allow(clippy::large_enum_variant)]
+pub enum Step {
+    Request(RequestStep),
+    /// Open an SSE stream and keep reading it in the background.
+    SseOpen(SseOpen),
+    /// Wait for events on an open stream, then record them.
+    SseCollect(SseCollect),
+    /// Pause, for example to cross a rate-limit window.
+    Sleep {
+        ms: u64,
+    },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RequestStep {
+    pub id: String,
+    #[serde(default = "default_method")]
+    pub method: String,
+    /// Path and query. `{{name}}` inserts a captured value or a built-in (`port`, `base_url`).
+    pub path: String,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub headers: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub json: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub form: Option<BTreeMap<String, String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub multipart: Option<Vec<Part>>,
+    /// Raw body, sent as is. Set `Content-Type` in `headers`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base64: Option<String>,
+    /// Send the same request this many times, one after the other. Recorded as `id#0`, `id#1`, ...
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repeat: Option<u32>,
+    /// `name -> "$.json.path"` or `"header:Name"`. Read from the last response of the step.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub capture: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Part {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filename: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content_type: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base64: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SseOpen {
+    pub id: String,
+    pub path: String,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub headers: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SseCollect {
+    pub id: String,
+    /// The `id` of the `sse_open` step.
+    pub stream: String,
+    /// Stop as soon as this many events (comments excluded) have arrived.
+    pub events: usize,
+    /// Give up after this long. The recorded result then says `timed_out`.
+    #[serde(default = "default_collect_timeout")]
+    pub timeout_ms: u64,
+}
+
+/// How a number at a JSON path may differ between two runs.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Fuzzy {
+    /// Any number.
+    Any,
+    /// Within this distance of the recorded number.
+    Abs(f64),
+}
+
+fn default_method() -> String {
+    "GET".to_owned()
+}
+
+fn default_collect_timeout() -> u64 {
+    5_000
+}
+
+impl Scenario {
+    pub fn load(path: &Path) -> Result<Self> {
+        let text = std::fs::read_to_string(path)
+            .with_context(|| format!("read scenario {}", path.display()))?;
+        let scenario: Scenario = serde_json::from_str(&text)
+            .with_context(|| format!("parse scenario {}", path.display()))?;
+        let stem = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or_default();
+        if scenario.name != stem {
+            bail!(
+                "scenario name {:?} must equal its file stem {:?} ({})",
+                scenario.name,
+                stem,
+                path.display()
+            );
+        }
+        scenario.validate()?;
+        Ok(scenario)
+    }
+
+    fn validate(&self) -> Result<()> {
+        let mut ids = std::collections::BTreeSet::new();
+        let mut open_streams = std::collections::BTreeSet::new();
+        for step in &self.steps {
+            let id = match step {
+                Step::Request(r) => {
+                    let bodies = [
+                        r.json.is_some(),
+                        r.form.is_some(),
+                        r.multipart.is_some(),
+                        r.text.is_some(),
+                        r.base64.is_some(),
+                    ];
+                    if bodies.iter().filter(|b| **b).count() > 1 {
+                        bail!("step {:?} sets more than one body kind", r.id);
+                    }
+                    if r.repeat == Some(0) {
+                        bail!("step {:?} repeats 0 times", r.id);
+                    }
+                    Some(r.id.as_str())
+                }
+                Step::SseOpen(o) => {
+                    open_streams.insert(o.id.as_str());
+                    Some(o.id.as_str())
+                }
+                Step::SseCollect(c) => {
+                    if !open_streams.contains(c.stream.as_str()) {
+                        bail!(
+                            "step {:?} reads stream {:?} that is not open yet",
+                            c.id,
+                            c.stream
+                        );
+                    }
+                    Some(c.id.as_str())
+                }
+                Step::Sleep { .. } => None,
+            };
+            if let Some(id) = id
+                && !ids.insert(id)
+            {
+                bail!("step id {id:?} is used twice");
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Every scenario file under `dir`, sorted by name.
+pub fn load_all(dir: &Path) -> Result<Vec<Scenario>> {
+    let mut paths: Vec<_> = std::fs::read_dir(dir)
+        .with_context(|| format!("read scenario dir {}", dir.display()))?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|e| e == "json"))
+        .collect();
+    paths.sort();
+    paths.iter().map(|p| Scenario::load(p)).collect()
+}

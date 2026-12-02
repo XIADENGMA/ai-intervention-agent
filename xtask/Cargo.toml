@@ -9,6 +9,7 @@ authors.workspace = true
 publish = false
 
 [dependencies]
+aiia-contract.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 serde.workspace = true

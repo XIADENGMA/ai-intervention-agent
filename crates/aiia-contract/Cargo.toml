@@ -1,0 +1,24 @@
+[package]
+name = "aiia-contract"
+description = "Golden-contract harness: records the Python oracle and verifies the Rust server against it."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+regex.workspace = true
+reqwest = { workspace = true, features = ["blocking", "multipart", "form"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+similar.workspace = true
+tempfile.workspace = true
+toml_edit.workspace = true
+
+[lints]
+workspace = true

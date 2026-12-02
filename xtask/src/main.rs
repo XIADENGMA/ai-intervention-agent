@@ -1,4 +1,8 @@
-use anyhow::Result;
+use std::path::PathBuf;
+use std::process::Command;
+
+use aiia_contract::{Layout, coverage, suite};
+use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
 /// Build and verification tasks.
@@ -13,13 +17,151 @@ struct Args {
 enum Task {
     /// Print the workspace root.
     Root,
+    /// The golden contract between the Python oracle and the Rust server.
+    #[command(subcommand)]
+    Contract(Contract),
+}
+
+#[derive(Debug, Subcommand)]
+enum Contract {
+    /// Run scenarios against the Python oracle and write the golden files.
+    Record {
+        /// Only scenarios whose name contains one of these words.
+        filter: Vec<String>,
+    },
+    /// Run scenarios against the Rust binary and compare with the golden files.
+    Verify {
+        /// Only scenarios whose name contains one of these words.
+        filter: Vec<String>,
+        /// Show the differences of pending scenarios too.
+        #[arg(long, short)]
+        verbose: bool,
+        /// Use this binary instead of building `ai-intervention-agent`.
+        #[arg(long, env = "AIIA_CANDIDATE_BIN")]
+        binary: Option<PathBuf>,
+    },
+    /// Show which routes of the oracle the golden files exercise.
+    Coverage,
+    /// Dump the oracle's route table to contract/routes.json.
+    Routes,
 }
 
 fn main() -> Result<()> {
     match Args::parse().command {
-        Task::Root => {
-            println!("{}", env!("CARGO_MANIFEST_DIR"));
+        Task::Root => println!("{}", Layout::discover()?.root.display()),
+        Task::Contract(Contract::Record { filter }) => record(&filter)?,
+        Task::Contract(Contract::Verify {
+            filter,
+            verbose,
+            binary,
+        }) => verify(&filter, verbose, binary)?,
+        Task::Contract(Contract::Coverage) => show_coverage()?,
+        Task::Contract(Contract::Routes) => dump_routes()?,
+    }
+    Ok(())
+}
+
+fn record(filter: &[String]) -> Result<()> {
+    let layout = Layout::discover()?;
+    let scenarios = layout.load_scenarios(filter)?;
+    let results = suite::record_all(&layout, &scenarios, suite::default_jobs());
+    let mut failed = 0;
+    for (name, result) in results {
+        match result {
+            Ok(()) => println!("recorded {name}"),
+            Err(err) => {
+                failed += 1;
+                println!(
+                    "FAILED   {name}\n    {}",
+                    format!("{err:#}").replace('\n', "\n    ")
+                );
+            }
         }
+    }
+    if failed > 0 {
+        bail!("{failed} scenarios did not record");
+    }
+    Ok(())
+}
+
+fn verify(filter: &[String], verbose: bool, binary: Option<PathBuf>) -> Result<()> {
+    let layout = Layout::discover()?;
+    let binary = match binary {
+        Some(b) => b,
+        None => build_binary(&layout)?,
+    };
+    let scenarios = layout.load_scenarios(filter)?;
+    let report = suite::verify_all(
+        &layout,
+        &binary,
+        &scenarios,
+        suite::default_jobs(),
+        filter.is_empty(),
+    )?;
+    print!("{}", report.render(verbose));
+    if !report.ok() {
+        bail!("contract verification failed");
+    }
+    Ok(())
+}
+
+fn build_binary(layout: &Layout) -> Result<PathBuf> {
+    let status = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()))
+        .current_dir(&layout.root)
+        .args(["build", "--package", "ai-intervention-agent", "--quiet"])
+        .status()
+        .context("run cargo build")?;
+    if !status.success() {
+        bail!("cargo build failed");
+    }
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| layout.root.join("target"));
+    Ok(target.join("debug").join("ai-intervention-agent"))
+}
+
+fn show_coverage() -> Result<()> {
+    let layout = Layout::discover()?;
+    let scenarios = layout.load_scenarios(&[])?;
+    let mut goldens = Vec::new();
+    for s in &scenarios {
+        if layout.golden_path(&s.name).exists() {
+            goldens.push(layout.load_golden(&s.name)?);
+        }
+    }
+    let rows = coverage::report(&layout.routes_file(), &goldens)?;
+    let mut uncovered = 0;
+    for row in &rows {
+        let statuses: Vec<String> = row.statuses.iter().map(ToString::to_string).collect();
+        if row.exchanges == 0 {
+            uncovered += 1;
+        }
+        println!(
+            "{:<5} {:<6} {:<54} {:>3} calls  statuses [{}]",
+            if row.exchanges == 0 { "GAP" } else { "ok" },
+            row.method,
+            row.template,
+            row.exchanges,
+            statuses.join(" ")
+        );
+    }
+    println!("{} of {} routes have no scenario", uncovered, rows.len());
+    Ok(())
+}
+
+fn dump_routes() -> Result<()> {
+    let layout = Layout::discover()?;
+    let aiia_contract::Target::Oracle { python, src, .. } = layout.oracle()? else {
+        bail!("oracle target expected");
+    };
+    let status = Command::new(python)
+        .current_dir(&layout.root)
+        .env("PYTHONPATH", src)
+        .arg(layout.root.join("tools/golden/dump_routes.py"))
+        .status()
+        .context("run dump_routes.py")?;
+    if !status.success() {
+        bail!("dump_routes.py failed");
     }
     Ok(())
 }
