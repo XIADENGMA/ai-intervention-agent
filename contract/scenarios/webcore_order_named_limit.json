@@ -1,0 +1,141 @@
+{
+  "name": "webcore_order_named_limit",
+  "about": "The named limit of POST /api/session is counted inside the route. A request that an earlier layer refuses does not use it up. One that fails inside the route does.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789",
+      "blocked_ips": [
+        "10.9.9.9"
+      ]
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "fuzzy": {
+    "header:retry-after": "any"
+  },
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "blocked",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.9.9.9",
+        "Content-Type": "application/json"
+      },
+      "json": {},
+      "repeat": 35
+    },
+    {
+      "op": "request",
+      "id": "cross_origin",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.1",
+        "Content-Type": "application/json",
+        "Origin": "http://evil.example"
+      },
+      "json": {},
+      "repeat": 35
+    },
+    {
+      "op": "request",
+      "id": "untrusted_host",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.2",
+        "Content-Type": "application/json",
+        "Host": "evil.example"
+      },
+      "json": {},
+      "repeat": 35
+    },
+    {
+      "op": "request",
+      "id": "sec_fetch_cross_site",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.5",
+        "Content-Type": "application/json",
+        "Sec-Fetch-Site": "cross-site"
+      },
+      "json": {},
+      "repeat": 35
+    },
+    {
+      "op": "request",
+      "id": "broken_json",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Content-Type": "application/json"
+      },
+      "text": "{",
+      "repeat": 35
+    },
+    {
+      "op": "request",
+      "id": "sign_in_after_refusals",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.1",
+        "Content-Type": "application/json"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "sign_in_after_blocked",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.2",
+        "Content-Type": "application/json"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "sign_in_after_broken_json",
+      "path": "/api/session",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Content-Type": "application/json"
+      },
+      "json": {
+        "token": "contract-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "other_route_not_limited",
+      "path": "/api/nope",
+      "method": "POST",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Content-Type": "application/json",
+        "X-API-Token": "contract-token-0123456789"
+      },
+      "json": {}
+    }
+  ]
+}
