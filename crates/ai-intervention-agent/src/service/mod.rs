@@ -6,6 +6,7 @@
 pub mod client;
 pub mod error;
 pub mod keeper;
+pub mod manager;
 pub mod mdns;
 pub mod spawn;
 pub mod start_lock;
