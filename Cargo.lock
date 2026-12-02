@@ -36,6 +36,7 @@ dependencies = [
  "idna",
  "if-addrs",
  "indexmap",
+ "libc",
  "mdns-sd",
  "minijinja",
  "notify-rust",
@@ -62,6 +63,7 @@ dependencies = [
  "tracing-subscriber",
  "unicode-general-category",
  "unicode-normalization",
+ "url",
 ]
 
 [[package]]
