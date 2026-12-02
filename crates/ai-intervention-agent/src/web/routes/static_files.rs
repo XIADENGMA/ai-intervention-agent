@@ -283,6 +283,8 @@ mod tests {
     use std::net::SocketAddr;
     use std::sync::Arc;
 
+    use axum::body::to_bytes;
+
     use super::*;
     use crate::config::ConfigHandle;
     use crate::web::environ::RequestView;
@@ -378,6 +380,22 @@ mod tests {
         let (facts, parts) = request("GET", "/static/", None);
         let response = respond(&state(), &facts, &parts);
         assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[tokio::test]
+    async fn a_head_request_keeps_the_length_of_the_page_and_loses_the_body() {
+        let target = "/static//css/main.css";
+        let (facts, parts) = request("GET", target, None);
+        let get = respond(&state(), &facts, &parts);
+        let length = get.headers()[header::CONTENT_LENGTH].clone();
+        let page = to_bytes(get.into_body(), usize::MAX).await.expect("body");
+        assert_eq!(page.len().to_string(), length.to_str().expect("text"));
+
+        let (facts, parts) = request("HEAD", target, None);
+        let head = respond(&state(), &facts, &parts);
+        assert_eq!(head.headers()[header::CONTENT_LENGTH], length);
+        let body = to_bytes(head.into_body(), usize::MAX).await.expect("body");
+        assert!(body.is_empty());
     }
 
     #[test]
