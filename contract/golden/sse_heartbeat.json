@@ -1,0 +1,106 @@
+{
+  "scenario": "sse_heartbeat",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "open",
+      "request": {
+        "method": "GET",
+        "path": "/api/events"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-cache",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/event-stream; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-accel-buffering: no",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "beat",
+      "request": {
+        "method": "SSE",
+        "path": "open"
+      },
+      "response": {
+        "status": 200,
+        "headers": [],
+        "body": {
+          "kind": "sse",
+          "events": [
+            {
+              "event": "heartbeat",
+              "data": {
+                "ts_unix": 0
+              }
+            }
+          ],
+          "timed_out": false
+        }
+      }
+    },
+    {
+      "step": "stats",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/sse-stats"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "backpressure_discards": 0,
+            "emit_by_type": {},
+            "emit_total": 0,
+            "gap_warnings_emitted": 0,
+            "heartbeat_total": 1,
+            "history_size": 0,
+            "latency_ms": {
+              "count": 0,
+              "p50_ms": null,
+              "p95_ms": null
+            },
+            "latest_event_id": 0,
+            "oversize_drops": 0,
+            "schema_validate_mode": "off",
+            "schema_violation_total": 0,
+            "subscriber_count": 1,
+            "success": true
+          }
+        }
+      }
+    }
+  ]
+}

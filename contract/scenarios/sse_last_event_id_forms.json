@@ -1,0 +1,33 @@
+{
+  "name": "sse_last_event_id_forms",
+  "about": "A client may send an id after which it wants the events again, in the query or in the Last-Event-ID header. Whatever it sends, the stream opens with 200 and the same head. The bus is empty here, so nothing is replayed. The count of subscribers shows that every stream joined.",
+  "steps": [
+    { "op": "sse_open", "id": "q_number", "path": "/api/events?last_event_id=3" },
+    { "op": "sse_open", "id": "q_text", "path": "/api/events?last_event_id=abc" },
+    { "op": "sse_open", "id": "q_negative", "path": "/api/events?last_event_id=-5" },
+    { "op": "sse_open", "id": "q_zero", "path": "/api/events?last_event_id=0" },
+    { "op": "sse_open", "id": "q_float", "path": "/api/events?last_event_id=1.5" },
+    { "op": "sse_open", "id": "q_spaces", "path": "/api/events?last_event_id=%205%20" },
+    { "op": "sse_open", "id": "q_huge", "path": "/api/events?last_event_id=99999999999999999999999999" },
+    { "op": "sse_open", "id": "q_empty", "path": "/api/events?last_event_id=" },
+    {
+      "op": "sse_open",
+      "id": "h_number",
+      "path": "/api/events",
+      "headers": { "Last-Event-ID": "2" }
+    },
+    {
+      "op": "sse_open",
+      "id": "h_text",
+      "path": "/api/events",
+      "headers": { "Last-Event-ID": "x" }
+    },
+    {
+      "op": "sse_open",
+      "id": "q_text_and_h_number",
+      "path": "/api/events?last_event_id=abc",
+      "headers": { "Last-Event-ID": "1" }
+    },
+    { "op": "request", "id": "stats", "path": "/api/system/sse-stats" }
+  ]
+}
