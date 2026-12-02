@@ -218,6 +218,17 @@ impl NetworkCards for SystemCards {
     }
 }
 
+/// A fixed list of addresses, for tests that must give the same answer on every computer. An
+/// empty list is a computer with no card that the Web UI would trust.
+#[derive(Debug, Clone, Default)]
+pub struct FixedCards(pub Vec<String>);
+
+impl NetworkCards for FixedCards {
+    fn addresses(&self) -> Vec<String> {
+        self.0.clone()
+    }
+}
+
 /// `this_computer_hosts`: the card addresses as `Host` values, each once, in the order found.
 pub fn this_computer_hosts(cards: &dyn NetworkCards) -> Vec<String> {
     let mut hosts: Vec<String> = Vec::new();

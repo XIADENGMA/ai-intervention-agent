@@ -56,6 +56,7 @@ pub fn app(state: AppState) -> Router {
 
 /// Serve until SIGINT or SIGTERM, or until a handler calls `shutdown_server`.
 pub async fn serve(state: AppState, listener: TcpListener) -> anyhow::Result<()> {
+    guard::announce_token_wall(&state);
     // `tap_io` gives the listener the `ConnectInfo<SocketAddr>` that the handlers read.
     let vetted = tls::vet(listener, std::sync::Arc::clone(&state.clock))?.tap_io(|_| {});
     let service = app(state.clone()).into_make_service_with_connect_info::<SocketAddr>();

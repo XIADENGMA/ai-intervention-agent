@@ -2,7 +2,7 @@
 //! a request passed.
 //!
 //! Port of the part of `i18n.py` that `_request_body.py` uses: `normalize_lang`,
-//! `_preferred_request_lang`, `detect_request_lang` and `get_locale_message` for four keys. The
+//! `_preferred_request_lang`, `detect_request_lang` and `get_locale_message` for five keys. The
 //! i18n slice owns the full catalog and will replace this module. The texts here are copies.
 
 use crate::pycompat;
@@ -10,7 +10,7 @@ use crate::pycompat;
 pub const DEFAULT_LANG: &str = "en";
 
 /// `(key, en, zh-CN, zh-TW)`. A placeholder is written `{name}`.
-const CATALOG: [(&str, &str, &str, &str); 4] = [
+const CATALOG: [(&str, &str, &str, &str); 5] = [
     (
         "feedback.bodyMustBeJson",
         "Request body must be valid JSON, sent with Content-Type: application/json",
@@ -34,6 +34,12 @@ const CATALOG: [(&str, &str, &str, &str); 4] = [
         "Request exceeds a server limit (total {limit}, {field_limit} per text field, {parts} form parts)",
         "请求超出服务器限制（总计 {limit}，每个文本字段 {field_limit}，最多 {parts} 个表单字段）",
         "請求超出伺服器限制（總計 {limit}，每個文字欄位 {field_limit}，最多 {parts} 個表單欄位）",
+    ),
+    (
+        "notify.invalidFieldValue",
+        "Invalid value for: {fields}",
+        "以下字段的值无效：{fields}",
+        "以下欄位的值無效：{fields}",
     ),
 ];
 
@@ -107,20 +113,33 @@ pub fn message(key: &str, lang: &str, args: &[(&str, &str)]) -> String {
     let Some(row) = CATALOG.iter().find(|row| row.0 == key) else {
         return key.to_owned();
     };
-    let mut text = match lang {
+    let text = match lang {
         "zh-CN" => row.2,
         "zh-TW" => row.3,
         _ => row.1,
-    }
-    .to_owned();
+    };
     // `str.format` fails as a whole when one placeholder has no value. The text stays as it is.
-    if args.is_empty() || !placeholders(&text).all(|name| args.iter().any(|(n, _)| *n == name)) {
-        return text;
+    if args.is_empty() || !placeholders(text).all(|name| args.iter().any(|(n, _)| *n == name)) {
+        return text.to_owned();
     }
-    for (name, value) in args {
-        text = text.replace(&format!("{{{name}}}"), value);
+    // One pass, so that a value which looks like a placeholder is not filled a second time.
+    let mut filled = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(open) = rest.find('{') {
+        filled.push_str(&rest[..open]);
+        let tail = &rest[open + 1..];
+        let Some(close) = tail.find('}') else {
+            rest = &rest[open..];
+            break;
+        };
+        match args.iter().find(|(name, _)| *name == &tail[..close]) {
+            Some((_, value)) => filled.push_str(value),
+            None => filled.push_str(&rest[open..open + close + 2]),
+        }
+        rest = &tail[close + 1..];
     }
-    text
+    filled.push_str(rest);
+    filled
 }
 
 /// The names inside `{...}` in `text`.

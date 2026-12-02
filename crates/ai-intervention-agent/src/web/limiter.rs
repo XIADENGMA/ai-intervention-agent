@@ -57,10 +57,22 @@ pub(super) struct Probe;
 /// A layer on `route` that enforces `policy`, for the handlers and for the answer to a method
 /// that has no handler. Python's endpoint is the scope of the counters, so each call of this
 /// function opens a scope of its own.
+///
+/// # Panics
+///
+/// When `policy` is `Policy::Per` with a text that `_parse_limit` refuses. Python raises
+/// `ValueError` where the decorator is applied, so a typo stops the start. Without the check the
+/// route would run with no limit and nobody would see it.
 pub fn limited<S>(route: MethodRouter<S>, policy: Policy) -> MethodRouter<S>
 where
     S: Clone + Send + Sync + 'static,
 {
+    if let Policy::Per(raw) = policy {
+        assert!(
+            parse(raw).is_some(),
+            "unsupported rate limit expression: {raw:?}"
+        );
+    }
     static NEXT_SCOPE: AtomicU32 = AtomicU32::new(1);
     let scope = NEXT_SCOPE.fetch_add(1, Ordering::Relaxed);
     route.layer(axum::middleware::from_fn(
@@ -125,7 +137,7 @@ pub struct Decision {
 
 impl Decision {
     /// `_is_more_limiting`: true when `self` is the one to report instead of `other`.
-    fn more_limiting_than(&self, other: &Decision) -> bool {
+    pub fn more_limiting_than(&self, other: &Decision) -> bool {
         if self.allowed != other.allowed {
             return !self.allowed;
         }
@@ -256,6 +268,23 @@ mod tests {
         assert!(parse("10 per day").is_none());
         assert!(parse("ten per minute").is_none());
         assert!(parse("10 per").is_none());
+    }
+
+    #[test]
+    #[should_panic(expected = "unsupported rate limit expression")]
+    fn a_route_with_a_limit_that_does_not_parse_stops_the_start() {
+        let _ = limited::<()>(
+            axum::routing::get(|| async {}),
+            Policy::Per("30 each minute"),
+        );
+    }
+
+    #[test]
+    fn a_route_with_a_good_limit_is_built() {
+        let _ = limited::<()>(
+            axum::routing::get(|| async {}),
+            Policy::Per("30 per minute"),
+        );
     }
 
     #[test]

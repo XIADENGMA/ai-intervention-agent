@@ -1,20 +1,32 @@
 //! What every handler can reach.
 
+use std::num::NonZeroU16;
 use std::ops::Deref;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
+use tempfile::TempDir;
 use tokio::sync::Notify;
 
-use crate::clock::{Clock, SystemClock};
-use crate::config::ConfigHandle;
+use crate::clock::{Clock, ManualClock};
+use crate::config::{Config, ConfigHandle};
+use crate::notify::manager::NotificationManager;
+use crate::notify::settings::SettingsHandle;
+use crate::tasks::{DEFAULT_MAX_TASKS, TaskQueue};
 
 use super::access::{AccessPolicy, DEFAULT_TRUSTED_PROXY_HOPS};
 use super::auth::SignInFailures;
 use super::cors::Cors;
 use super::events::EventBus;
-use super::hosts::{NetworkCards, SystemCards, TrustedHosts, build_trusted_hosts};
+use super::hosts::{FixedCards, NetworkCards, SystemCards, TrustedHosts, build_trusted_hosts};
 use super::limiter::Limiter;
+
+/// The wall time that a state for tests starts at: 2023-11-14 22:13:20 UTC.
+const TEST_START_UNIX_SECONDS: f64 = 1_700_000_000.0;
+
+/// The address and port that a state for tests answers for.
+const TEST_HOST: &str = "127.0.0.1";
+const TEST_PORT: u16 = 8081;
 
 /// The command-line settings that shape the request checks. They are fixed when the server
 /// starts, like the constructor arguments of `WebFeedbackUI`.
@@ -38,6 +50,12 @@ impl Default for WebSettings {
     }
 }
 
+/// The access list as it was built, with the configuration it was built from.
+struct AccessLoad {
+    config: Arc<Config>,
+    policy: Arc<AccessPolicy>,
+}
+
 /// Cheap to clone: it is one `Arc`.
 #[derive(Clone)]
 pub struct AppState(Arc<Shared>);
@@ -54,30 +72,53 @@ pub struct Shared {
     pub cors: Cors,
     /// The network cards of this computer. Read when a request needs them.
     pub cards: Arc<dyn NetworkCards>,
+    /// The one clock of the process. The queue and the notifier were built on it too. A route
+    /// that asks a task for its remaining time reads the monotonic seconds from here.
     pub clock: Arc<dyn Clock>,
+    /// The tasks that the AI agent asks about (`get_task_queue()` in Python).
+    pub tasks: Arc<TaskQueue>,
+    /// The notification channels and their queue (`notification_manager` in Python).
+    pub notifier: Arc<NotificationManager>,
     pub limiter: Limiter,
     /// The count of wrong tokens, per client address (`_sign_in_failures`).
     pub sign_in_failures: SignInFailures,
     pub events: EventBus,
     pub started_at: Instant,
-    access: OnceLock<AccessPolicy>,
+    access: Mutex<Option<AccessLoad>>,
     shutdown: Notify,
+    /// The data directory of a state made by `for_tests`. It goes away with the state.
+    _temp_dir: OnceLock<TempDir>,
 }
 
 impl AppState {
-    pub fn new(host: String, port: u16, config: Arc<ConfigHandle>) -> Self {
+    /// The server as it runs: the command-line settings at their defaults and the network cards
+    /// of this computer. Build `tasks` and `notifier` on the same `clock`.
+    pub fn new(
+        host: String,
+        port: u16,
+        config: Arc<ConfigHandle>,
+        clock: Arc<dyn Clock>,
+        tasks: Arc<TaskQueue>,
+        notifier: Arc<NotificationManager>,
+    ) -> Self {
         Self::with_parts(
             host,
             port,
             config,
             WebSettings::default(),
-            Arc::new(SystemClock::new()),
+            clock,
             Arc::new(SystemCards),
+            tasks,
+            notifier,
         )
     }
 
-    /// A state with the settings, the clock and the network cards given, which is what a test
-    /// needs to move time or to pretend that the computer has other addresses.
+    /// A state with every part given, which is what `main` and a test need: the settings of the
+    /// command line, a clock that a test moves, network cards that are not those of this
+    /// computer, a queue and a notifier of their own.
+    // Each argument is a part that some caller replaces. A struct of eight fields would only
+    // move the same names to another place.
+    #[allow(clippy::too_many_arguments)]
     pub fn with_parts(
         host: String,
         port: u16,
@@ -85,6 +126,8 @@ impl AppState {
         settings: WebSettings,
         clock: Arc<dyn Clock>,
         cards: Arc<dyn NetworkCards>,
+        tasks: Arc<TaskQueue>,
+        notifier: Arc<NotificationManager>,
     ) -> Self {
         let trusted_hosts = build_trusted_hosts(
             &host,
@@ -103,29 +146,93 @@ impl AppState {
             cards,
             sign_in_failures: SignInFailures::new(Arc::clone(&clock)),
             clock,
+            tasks,
+            notifier,
             limiter: Limiter::new(),
             events: EventBus::new(),
             started_at: Instant::now(),
-            access: OnceLock::new(),
+            access: Mutex::new(None),
             shutdown: Notify::new(),
+            _temp_dir: OnceLock::new(),
         }))
+    }
+
+    /// A state for tests, on `127.0.0.1:8081` with the default settings.
+    ///
+    /// The clock is a [`ManualClock`] that stands still. The network cards list no address, so the
+    /// trusted hosts do not depend on the machine. The task queue keeps its snapshot in a
+    /// temporary directory, and the notifier has no channel until a test registers one. The
+    /// directory is deleted when the last clone of the state is dropped.
+    pub fn for_tests() -> Self {
+        Self::for_tests_with_clock(Arc::new(ManualClock::new(TEST_START_UNIX_SECONDS)))
+    }
+
+    /// [`for_tests`](Self::for_tests) on a clock that the test keeps, to move time.
+    pub fn for_tests_with_clock(clock: Arc<ManualClock>) -> Self {
+        let dir = tempfile::tempdir().expect("the operating system gives a temporary directory");
+        let clock: Arc<dyn Clock> = clock;
+        let tasks = Arc::new(TaskQueue::in_data_dir(
+            DEFAULT_MAX_TASKS,
+            dir.path(),
+            NonZeroU16::new(TEST_PORT),
+            Arc::clone(&clock),
+        ));
+        let notifier = Arc::new(NotificationManager::new(
+            SettingsHandle::default(),
+            Arc::clone(&clock),
+            Some(dir.path()),
+        ));
+        let state = Self::with_parts(
+            TEST_HOST.to_owned(),
+            TEST_PORT,
+            Arc::new(ConfigHandle::new(Config::default())),
+            WebSettings::default(),
+            clock,
+            Arc::new(FixedCards::default()),
+            tasks,
+            notifier,
+        );
+        // The cell is new, so it is empty and `set` cannot fail.
+        let _ = state._temp_dir.set(dir);
+        state
     }
 }
 
 impl Shared {
-    /// `_ensure_network_security_config_loaded`: the access list is read once, when the first
-    /// request is about to be checked. A later change of the file does not change it.
-    pub fn access_policy(&self) -> &AccessPolicy {
-        self.access
-            .get_or_init(|| AccessPolicy::from_config(&self.config.snapshot().network_security))
+    /// The access list. `_ensure_network_security_config_loaded` reads it when the first request
+    /// is about to be checked, and `_sync_network_security_from_config` reads it again after each
+    /// change of the configuration. Here the list is built when it is first asked for and again
+    /// when the configuration that it came from is not the current one.
+    pub fn access_policy(&self) -> Arc<AccessPolicy> {
+        let mut slot = self.access.lock().unwrap_or_else(|e| e.into_inner());
+        self.policy_for_current_config(&mut slot)
     }
 
     /// `trusted_proxy_hops` as the code that runs before the first check sees it: the default
-    /// until the access list was loaded. The rate limiter names its clients with it.
+    /// until the access list was loaded. The rate limiter names its clients with it. After the
+    /// first load it follows the configuration, as the callback of Python does.
     pub fn trusted_proxy_hops_so_far(&self) -> u8 {
-        self.access
-            .get()
-            .map_or(DEFAULT_TRUSTED_PROXY_HOPS, AccessPolicy::trusted_proxy_hops)
+        let mut slot = self.access.lock().unwrap_or_else(|e| e.into_inner());
+        if slot.is_none() {
+            return DEFAULT_TRUSTED_PROXY_HOPS;
+        }
+        self.policy_for_current_config(&mut slot)
+            .trusted_proxy_hops()
+    }
+
+    fn policy_for_current_config(&self, slot: &mut Option<AccessLoad>) -> Arc<AccessPolicy> {
+        let config = self.config.snapshot();
+        if let Some(loaded) = slot.as_ref()
+            && Arc::ptr_eq(&loaded.config, &config)
+        {
+            return Arc::clone(&loaded.policy);
+        }
+        let policy = Arc::new(AccessPolicy::from_config(&config.network_security));
+        *slot = Some(AccessLoad {
+            config,
+            policy: Arc::clone(&policy),
+        });
+        policy
     }
 
     /// `shutdown_server`: ask the server to stop. Python sends itself SIGINT, or SIGTERM when
@@ -145,5 +252,116 @@ impl Deref for AppState {
 
     fn deref(&self) -> &Shared {
         &self.0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use crate::tasks::NewTask;
+
+    use super::*;
+
+    #[test]
+    fn a_state_for_tests_is_on_loopback_and_has_registered_nothing() {
+        let state = AppState::for_tests();
+        assert_eq!(state.host, "127.0.0.1");
+        assert_eq!(state.port, 8081);
+        assert!(state.cards.addresses().is_empty());
+        assert!(state.tasks.get_all_tasks().is_empty());
+        assert_eq!(state.notifier.get_status()["providers"], json!([]));
+    }
+
+    #[test]
+    fn the_snapshot_of_a_state_for_tests_goes_away_with_it() {
+        let state = AppState::for_tests();
+        state
+            .tasks
+            .add_task(NewTask::new("t1", "a question"))
+            .expect("the first task fits");
+        let file = state
+            .tasks
+            .persist_path()
+            .expect("the queue persists")
+            .to_path_buf();
+        assert!(file.exists(), "{} was not written", file.display());
+        let dir = file.parent().expect("a directory").to_path_buf();
+        drop(state);
+        assert!(!dir.exists(), "{} is still there", dir.display());
+    }
+
+    #[test]
+    fn two_states_for_tests_share_nothing() {
+        let first = AppState::for_tests();
+        let second = AppState::for_tests();
+        assert_ne!(first.tasks.persist_path(), second.tasks.persist_path());
+        first
+            .tasks
+            .add_task(NewTask::new("t1", "a question"))
+            .expect("the first task fits");
+        assert!(second.tasks.get_all_tasks().is_empty());
+    }
+
+    fn config_with(edit: impl FnOnce(&mut Config)) -> Config {
+        let mut config = Config::default();
+        edit(&mut config);
+        config
+    }
+
+    #[test]
+    fn the_access_list_follows_the_configuration_after_it_was_loaded() {
+        let state = AppState::for_tests();
+        assert!(state.access_policy().is_ip_allowed("127.0.0.1"));
+        assert!(state.access_policy().is_ip_allowed("192.168.1.9"));
+
+        state.config.replace(config_with(|config| {
+            config.network_security.blocked_ips = vec!["192.168.1.9".to_owned()];
+        }));
+        assert!(!state.access_policy().is_ip_allowed("192.168.1.9"));
+        assert!(state.access_policy().is_ip_allowed("127.0.0.1"));
+
+        state.config.replace(config_with(|config| {
+            config.network_security.access_control_enabled = false;
+            config.network_security.blocked_ips = vec!["192.168.1.9".to_owned()];
+        }));
+        assert!(state.access_policy().is_ip_allowed("192.168.1.9"));
+    }
+
+    #[test]
+    fn the_hops_stay_at_the_default_until_the_access_list_was_loaded() {
+        let state = AppState::for_tests();
+        state.config.replace(config_with(|config| {
+            config.network_security.trusted_proxy_hops = 3;
+        }));
+        assert_eq!(
+            state.trusted_proxy_hops_so_far(),
+            DEFAULT_TRUSTED_PROXY_HOPS
+        );
+        assert_eq!(state.access_policy().trusted_proxy_hops(), 3);
+        assert_eq!(state.trusted_proxy_hops_so_far(), 3);
+
+        state.config.replace(config_with(|config| {
+            config.network_security.trusted_proxy_hops = 2;
+        }));
+        assert_eq!(state.trusted_proxy_hops_so_far(), 2);
+    }
+
+    #[test]
+    fn a_configuration_that_did_not_change_keeps_the_access_list_that_was_built() {
+        let state = AppState::for_tests();
+        let first = state.access_policy();
+        let second = state.access_policy();
+        assert!(Arc::ptr_eq(&first, &second));
+    }
+
+    #[test]
+    fn a_test_moves_the_clock_of_the_state_it_gave_away() {
+        let clock = Arc::new(ManualClock::new(100.0));
+        let state = AppState::for_tests_with_clock(Arc::clone(&clock));
+        assert_eq!(state.clock.unix_seconds(), 100.0);
+        clock.advance(7.5);
+        assert_eq!(state.clock.unix_seconds(), 107.5);
+        assert_eq!(state.clock.monotonic_seconds(), 7.5);
     }
 }
