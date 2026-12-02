@@ -14,6 +14,7 @@
     "0.0.0.0"
   ],
   "steps": [
+    {"op": "align", "period_ms": 1000},
     {
       "op": "request",
       "id": "wrong_capabilities",
