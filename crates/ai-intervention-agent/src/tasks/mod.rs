@@ -17,7 +17,9 @@ mod state;
 mod status;
 mod task;
 
-pub use cleanup::{CLEANUP_AGE_SECONDS, CLEANUP_PERIOD, CleanupHandle};
+pub use cleanup::{
+    CLEANUP_AGE_SECONDS, CLEANUP_PERIOD, CleanupHandle, HOTPATH_CLEANUP_THROTTLE_SECONDS,
+};
 pub use events::{TaskCounts, TaskEvent};
 pub use loops::{LiveLoopTask, LoopSnapshot};
 pub use persist::{DEFAULT_MAX_TASKS, snapshot_path};
