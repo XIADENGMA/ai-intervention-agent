@@ -89,8 +89,8 @@ Platform key. Cmd on macOS and Ctrl elsewhere (`features.md`, "How to read"). Dr
 | B-09 | Open `/?aiia_test=1` | Bark test toast (F-006) | DOM | A |
 | B-10 | Deny clipboard permission, copy an id | Copy still works through the fallback (F-006) | none | A |
 | B-11 | Click between two tabs fast | One `activate` and one details request per switch. Cached prompt shows first (F-007) | Net | A |
-| B-12 | Fail `activate` with a 500 | Error `status.switchFailed`, list reread (F-007) | Net, DOM | A |
-| B-13 | Listen for `taskSwitchStart`, `taskSwitchComplete` | Fire in order (F-007) | Log | A |
+| B-12 | Fail `activate` with a 500 | Inline error "Could not switch. Try again." (`status.switchFailed`) and one `GET /api/tasks` (F-007) | Net, DOM | A |
+| B-13 | Listen on `window` for `taskSwitchStart`, `taskSwitchComplete` | Fire in order. Listeners on `document` see nothing, because the events are dispatched on `window` (F-007) | Log | A |
 | B-14 | Create a task while the page is visible | Hint "Received 1 new question" for 3 s. Two within 150 ms show one hint with 2 (F-008) | DOM | A |
 | B-15 | Create a task while the tab is hidden | No in-page hint. Notification path of F-029 (F-008) | none | M |
 | B-16 | Reload with tasks present | No announcement. After offline recovery only unseen tasks announce (F-008) | Store | A |
@@ -105,8 +105,8 @@ Platform key. Cmd on macOS and Ctrl elsewhere (`features.md`, "How to read"). Dr
 | C-01 | Set the countdown to 30 s | Ring drains, number falls each second. Active ring white, others orange (F-011) | DOM | A |
 | C-02 | Task with `auto_resubmit_timeout` 0 | No ring (F-011) | DOM | A |
 | C-03 | Hide the tab for 20 s, return | Number catches up to the deadline (F-011) | DOM | A |
-| C-04 | Let a 10 s countdown end with an empty box and a resubmit prompt | One submit with `auto_resubmit=1` and the prompt. Without a prompt, no request (F-012) | Net | A |
-| C-05 | Same, with typed text | The typed text is sent, no `auto_resubmit` field (F-012) | Net | A |
+| C-04 | Let a 10 s countdown end with an empty box and a resubmit prompt | One submit with `feedback_text` set to the prompt (oracle default `请立即调用 interactive_feedback 工具`), `selected_options` `[]` and `auto_resubmit=1`. Without a prompt, no request (F-012) | Net | A |
+| C-05 | Same, with typed text | One `extend` with `seconds: 60, reason: "typing"` right away, because 10 s is under the 15 s trigger. The submit then comes about 70 s after the load. It carries the typed text and no `auto_resubmit` field (F-012, F-013) | Net | A |
 | C-06 | Same, with a failing submit | One retry at most per 30 s (F-012) | Net | A |
 | C-07 | Let a background task reach zero | It is answered from its saved state (F-012) | Net | A |
 | C-08 | Set 20 s, keep typing | `extend` with `seconds: 60, reason: "typing"` at 15 s left or less, at least 6 s apart. Idle for 10 s stops it (F-013) | Net | A |
@@ -133,7 +133,7 @@ Platform key. Cmd on macOS and Ctrl elsewhere (`features.md`, "How to read"). Dr
 | D-13 | Paste text `data:image/png;base64,…` | Becomes an image up to 15 MiB (F-018) | DOM | A |
 | D-14 | Click a thumbnail, press Tab, press Esc | Modal opens, Tab stays inside, Esc closes and focus returns (F-020) | DOM | A |
 | D-15 | Remove one image, press Delete with no field focused | One removed, then all cleared (F-020, F-022) | DOM | A |
-| D-16 | Submit with text only, options only, images only, nothing | Same enabled state and messages (F-021) | Net, DOM | A |
+| D-16 | Submit with text only, options only, images only, nothing | Same enabled state and messages. The button stays enabled when empty. An empty submit shows "Type a reply, pick an option, or add an image" and sends nothing (F-021) | Net, DOM | A |
 | D-17 | Press the platform key plus Enter, then the other key | One request for the platform key and none for the other key. The oracle binds the shortcut twice and the second call stops at the disabled button, so the port can bind it once (F-021) | Net | A |
 | D-18 | Set mode `enter`, press Enter, Shift plus Enter | Enter submits, Shift plus Enter adds a line (F-021) | Net | A |
 | D-19 | Compose with an IME (keyCode 229) in `enter` mode | No submit during composition (F-021) | Net | M |
@@ -188,15 +188,15 @@ Platform key. Cmd on macOS and Ctrl elsewhere (`features.md`, "How to read"). Dr
 | ID | Do | Both pages must show | Method | How |
 |---|---|---|---|---|
 | G-01 | Open the dialog by button and by the platform key plus `,` | `role="dialog"` with `aria-modal`, five page blocks inert, Tab and Shift plus Tab trapped, Esc closes, focus moves to the close button and returns to the opener (F-034) | DOM | A |
-| G-02 | Change each notification setting | `update-notification-config` body has the same keys. `ai-intervention-agent-settings` equal after reload (F-034) | Net, Store | A |
+| G-02 | Change each notification setting | `update-notification-config` body has the same 25 camelCase keys, from `enabled` to `barkRetract`. `ai-intervention-agent-settings` equal after reload (F-034) | Net, Store | A |
 | G-03 | Press reset | Defaults return, same requests (F-034) | Net | A |
-| G-04 | Change countdown, resubmit mode, prompt lists, suffix presets | One `update-feedback-config` after 800 ms. Bounds 0 to 3600 (F-035) | Net | A |
+| G-04 | Change countdown, resubmit mode, prompt lists, suffix presets | One `update-feedback-config` after 800 ms (oracle 822 ms) with only the changed field, for example `{"frontend_countdown":90}`. A value of 5000 is clamped to 3600 in the field and in the body (F-035) | Net | A |
 | G-05 | Press reply reset | `reset-feedback-config`, then reread (F-035) | Net | A |
 | G-06 | Change a setting, then change one from another client | No toast for the first within 5 s. Toast for the second (F-040) | DOM | A |
 | G-07 | Press `T`, open a second tab | Both flip. `theme-preference` stored (F-036) | Store | A |
 | G-08 | Set mode `auto`, emulate `prefers-color-scheme` | Follows the system. Meta `theme-color` updates (F-036) | DOM | A |
 | G-09 | Change the language select through auto, en, zh-CN, zh-TW | All text changes with no reload. `<html lang dir>` updates (F-037) | DOM | A |
-| G-10 | Read the language request | `POST update-language`. A stale switch is ignored (F-037) | Net | A |
+| G-10 | Read the language request | `POST /api/update-language` with `{"language":"zh-CN"}`. A stale switch is ignored (F-037) | Net | A |
 | G-11 | Check `aiia:langchange` | Fires once per switch (F-037) | Log | A |
 | G-12 | Show `page.noContent.newTasks` with 1 and 2 | Same plural text in all three languages (F-037) | DOM | A |
 | G-13 | Load with `?lang=` and a stored language | Detection order as in F-037 | DOM | A |
@@ -209,7 +209,7 @@ Platform key. Cmd on macOS and Ctrl elsewhere (`features.md`, "How to read"). Dr
 | H-02 | Read the service worker state, and fetch `/notification-service-worker.js` | Scope `/`, header `Service-Worker-Allowed: /` on `/notification-service-worker.js`, cache names `aiia-static-v2` and `aiia-offline-v7` (F-038) | Store | A |
 | H-03 | Reload offline | Offline page, probes every 5 s. Static assets still load from cache, others return the empty 503 with `X-AIIA-SW-Offline: 1` (F-038) | Net | A |
 | H-04 | Stop the server, reload, start it | Page returns (F-038) | DOM | A |
-| H-05 | Spoof an iPhone Safari user agent | Hint after 1.5 s. Dismiss stores `aiia.iosA2hsDismissed.v1` and posts `ios-a2hs-dismiss` (F-039) | Store, Net | A |
+| H-05 | Spoof an iPhone Safari user agent | Hint 1.5 s after DOMContentLoaded (oracle 1.79 s from navigation) with `role="dialog"`. Dismiss stores `{"dismissed":true,"dismissed_at":…,"schema_version":1}` in `aiia.iosA2hsDismissed.v1` and posts `ios-a2hs-dismiss`. The server also stores the dismissal in its config (`web_ui.ios_a2hs_hint_dismissed`), so reset the config between runs (F-039) | Store, Net | A |
 | H-06 | Restart the server with the page open | Badge goes to reconnecting, then connected. Delay 1 s doubling to 5 s (F-040) | DOM, Net | A |
 | H-07 | Send `task_changed`, `gap_warning`, `config_changed` | List read after 80 ms. Full read. Toast (F-040) | Net | A |
 | H-08 | Open two tabs | One `events` request across both. Closing the leader hands over (F-041) | Net | A |
@@ -223,7 +223,7 @@ Platform key. Cmd on macOS and Ctrl elsewhere (`features.md`, "How to read"). Dr
 | ID | Do | Both pages must show | Method | How |
 |---|---|---|---|---|
 | I-01 | Load with no override | Tri-state panel is hidden (F-043) | DOM | A |
-| I-02 | Load each `aiia_tri_state` value and each variant | Equal DOM and screenshot (F-043) | DOM, Shot | A |
+| I-02 | Load each `aiia_tri_state` value and each variant | Panel visible with `data-state`, `data-error-mode` and `data-empty-mode` set as in the URL (default `unknown` and `default`). Equal DOM and screenshot (F-043) | DOM, Shot | A |
 | I-03 | Open the waiting page | Sprout canvas animates at 12 fps and loops (F-044) | Shot | A |
 | I-04 | Compare frames 0, 17, 35, 71 | Pixel match within the threshold, light and dark (F-044) | Shot | A |
 | I-05 | Hide the page, blur the window | Animation pauses and resumes (F-044) | DOM | A |
@@ -257,8 +257,8 @@ Platform key. Cmd on macOS and Ctrl elsewhere (`features.md`, "How to read"). Dr
 | 145 ids, request set, wire bytes, 217 ms DOMContentLoaded | Run. Probe of the oracle in Chromium 156 (`architecture.md` section 2) |
 | Markdown corpus rows (E-01) | Run for the engines in `architecture.md` section 7.1 |
 | Sprout rows (I-03, I-04) | Run for the PoC in `architecture.md` section 8 at 5 canvas setups |
-| A-04, A-06 to A-08, A-10, A-11, B-01, B-03, B-06, B-08, B-14, C-01, C-02, D-01, D-02, D-06, D-17, D-18, D-20, D-24, E-02 to E-04, E-07, E-08, E-12, G-01, G-09, H-01, H-02, I-01, I-03, I-06, J-01, J-03 | Run against the oracle in Chromium 156 with a macOS user agent. The expected result in each row is what the oracle did. G-09 covered the three fixed languages and not `auto`. H-02 covered the registration and the cache names. J-01 and J-03 covered status and title |
+| A-04, A-06 to A-08, A-10, A-11, B-01, B-03, B-06, B-08, B-12 to B-14, C-01, C-02, C-04, C-05, D-01, D-02, D-06, D-16 (empty case), D-17, D-18, D-20, D-24, E-02 to E-04, E-07, E-08, E-12, G-01, G-02, G-04, G-09, G-10, H-01, H-02, H-05, I-01 to I-03, I-06, J-01, J-03 | Run against the oracle in Chromium 156 with a macOS user agent. The expected result in each row is what the oracle did. G-09 covered the three fixed languages and not `auto`. H-02 covered the registration and the cache names. J-01 and J-03 covered status and title. H-05 used a spoofed iPhone user agent in Chromium, not a device |
 | G-08 | Run only for the `T` toggle. Meta `theme-color` went from `#f8fafc` to `#1a1a1f` and the stored preference became `dark`. The `auto` mode and `prefers-color-scheme` were not run |
 | All other rows | Not run. They are the plan for the port |
 
-The run found four rows that needed a correction. A-10 (toast times differ from inline times), B-01 (label cut then strip), B-08 (an ignored link shows the task opened last) and D-17 (platform key). It also showed that `features.md` was loose about the shortcut keys. That file now has a platform key note. The scripts are throwaway files under `/private/tmp/aiia-frontend-research/wexp/h/` (`run_parity_sample.js` to `run_parity_sample4.js`). They are not committed.
+The run found rows that needed a correction. A-10 (toast times differ from inline times), B-01 (label cut then strip), B-08 (an ignored link shows the task opened last), B-13 (events fire on `window`), C-05 (typing delays the submit by 60 s) and D-17 (platform key). It also showed that `features.md` was loose about the shortcut keys. That file now has a platform key note. The scripts are throwaway files under `/private/tmp/aiia-frontend-research/wexp/h/` (`run_parity_sample.js` to `run_parity_sample7.js`). They are not committed.
