@@ -154,7 +154,7 @@ async fn every_shipped_file_answers_as_python_does() {
         }
         let recorded = case[3].as_object().expect("headers");
         if reply.status == StatusCode::NOT_FOUND {
-            // The page of a 404 belongs to the web core. The route owns the cache header.
+            // The page of a 404 belongs to the web core. The cache header of the prefix is checked.
             let want = recorded.get("cache-control").and_then(Value::as_str);
             if reply.header("cache-control") != want {
                 wrong.push(format!("cache-control {:?}", reply.header("cache-control")));
