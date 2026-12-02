@@ -9,3 +9,4 @@ pub mod js;
 pub mod leader;
 pub mod live;
 pub mod sse_events;
+pub mod task_diff;
