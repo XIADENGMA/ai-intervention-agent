@@ -4,15 +4,19 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use ai_intervention_agent::clock::ManualClock;
+use ai_intervention_agent::clock::{Clock, ManualClock};
 use ai_intervention_agent::config::NotificationConfig;
-use ai_intervention_agent::notify::models::{NotificationEvent, NotificationTrigger};
-use ai_intervention_agent::notify::providers::NotificationProvider;
+use ai_intervention_agent::notify::models::{
+    NotificationEvent, NotificationTrigger, NotificationType,
+};
 use ai_intervention_agent::notify::providers::sound::SoundNotificationProvider;
 use ai_intervention_agent::notify::providers::system::{
     DesktopNotifier, SystemNotificationProvider,
 };
 use ai_intervention_agent::notify::providers::web::WebNotificationProvider;
+use ai_intervention_agent::notify::providers::{
+    NotificationProvider, create_notification_providers,
+};
 use ai_intervention_agent::notify::settings::SettingsHandle;
 use aiia_contract::vectors::{self, Replay};
 use serde_json::{Map, Value, json};
@@ -141,6 +145,31 @@ fn web_clients_match_python() {
         }
     }
     replay.finish("notify_providers clients");
+}
+
+#[test]
+fn the_factory_creates_the_channels_that_are_on() {
+    let data = vectors::load("notify_providers").expect("load vectors");
+    let mut replay = Replay::new();
+    let clock: Arc<dyn Clock> = Arc::new(ManualClock::new(0.0));
+    for case in cases(&data, "factory") {
+        let settings = SettingsHandle::new(section(&case["in"]));
+        let created = create_notification_providers(&settings, &clock);
+        // The recorder cannot say whether the system channel exists in its environment, so
+        // only the other three are compared. Here the system channel is there when it can
+        // show a notification, which is always.
+        let types: Vec<Value> = created
+            .keys()
+            .filter(|kind| **kind != NotificationType::System)
+            .map(|kind| json!(kind))
+            .collect();
+        replay.check("factory", &case["in"], &Value::Array(types), &case["types"]);
+        assert!(created.contains_key(&NotificationType::System));
+        for (kind, provider) in &created {
+            assert_eq!(provider.notification_type(), *kind);
+        }
+    }
+    replay.finish("notify_providers factory");
 }
 
 /// A stand-in for the system: it records each call and fails when told to.

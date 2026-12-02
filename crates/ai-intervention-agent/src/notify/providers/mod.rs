@@ -6,16 +6,21 @@
 //! [`ProviderError`], which the manager records as `TypeName: message` like Python does for an
 //! exception that escapes `send`.
 
+pub mod bark;
 pub mod sound;
 pub mod system;
 pub mod web;
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use futures_util::future::BoxFuture;
+use indexmap::IndexMap;
 use serde_json::Value;
 
 use super::models::{NotificationEvent, NotificationType};
+use super::settings::SettingsHandle;
+use crate::clock::Clock;
 
 /// The result of one `send`.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -70,11 +75,16 @@ pub trait NotificationProvider: Send + Sync {
     /// Release what the channel holds. The manager calls it when it drops a provider.
     fn close(&self) {}
 
-    /// Withdraw the push of a finished task, without waiting. Only Bark has such a push.
-    fn retract_in_background(&self, _task_id: &str) {}
+    /// Withdraw the push of a finished task, without waiting. Only Bark has such a push. An
+    /// error means that the withdrawal could not be started, which Python reports as a
+    /// `RuntimeError`.
+    fn retract_in_background(&self, _task_id: &str) -> Result<(), ProviderError> {
+        Ok(())
+    }
 
-    /// Withdraw the push of a finished task now, waiting at most `timeout` for each request.
-    fn retract<'a>(&'a self, _task_id: &'a str, _timeout: Duration) -> BoxFuture<'a, bool> {
+    /// Withdraw the push of a finished task now. With a `timeout`, each request waits at most
+    /// that long. `true` when the server accepted a delete.
+    fn retract<'a>(&'a self, _task_id: &'a str, _timeout: Option<Duration>) -> BoxFuture<'a, bool> {
         Box::pin(std::future::ready(true))
     }
 
@@ -83,4 +93,59 @@ pub trait NotificationProvider: Send + Sync {
     fn wait_for_retractions(&self, _timeout: Duration) -> BoxFuture<'_, bool> {
         Box::pin(std::future::ready(true))
     }
+}
+
+/// Create the channels that the settings turn on: web, sound and Bark, in that order. The
+/// desktop channel is created whenever this system can show a notification. Whether it is used
+/// is `system_enabled`, which the manager checks for each event.
+///
+/// The map holds trait objects. A caller that needs the client list of the web channel builds
+/// that channel itself and registers it.
+pub fn create_notification_providers(
+    settings: &SettingsHandle,
+    clock: &Arc<dyn Clock>,
+) -> IndexMap<NotificationType, Arc<dyn NotificationProvider>> {
+    let config = settings.snapshot();
+    let mut providers: IndexMap<NotificationType, Arc<dyn NotificationProvider>> = IndexMap::new();
+    if config.web_enabled {
+        providers.insert(
+            NotificationType::Web,
+            Arc::new(web::WebNotificationProvider::new(
+                settings.clone(),
+                Arc::clone(clock),
+            )),
+        );
+        tracing::debug!("the web channel is created");
+    }
+    if config.sound_enabled {
+        providers.insert(
+            NotificationType::Sound,
+            Arc::new(sound::SoundNotificationProvider::new(settings.clone())),
+        );
+        tracing::debug!("the sound channel is created");
+    }
+    if config.bark_enabled {
+        providers.insert(
+            NotificationType::Bark,
+            Arc::new(bark::BarkNotificationProvider::new(
+                settings.clone(),
+                Arc::clone(clock),
+            )),
+        );
+        tracing::debug!("the Bark channel is created");
+    }
+    let system = system::SystemNotificationProvider::new();
+    if system.supported() {
+        providers.insert(NotificationType::System, Arc::new(system));
+        tracing::debug!("the system channel is created");
+    } else if config.system_enabled {
+        tracing::warn!(
+            "system_enabled is on, but this environment cannot show a notification, so the channel is skipped"
+        );
+    }
+    tracing::info!(
+        count = providers.len(),
+        "the notification channels are created"
+    );
+    providers
 }

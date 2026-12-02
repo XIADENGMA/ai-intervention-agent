@@ -3,113 +3,31 @@
 The runtime `NotificationConfig` of `notification_manager.py` validates each value that is set.
 The web and sound channels write data for the page into the event's metadata. The system channel
 calls `plyer`; the recorder replaces the call with a function that records its arguments.
-Config values are written the way the Rust section holds them: volume as a percent, and
-`auto_request_permission` for the Python name `web_permission_auto_request`.
 """
 
 from __future__ import annotations
 
 import copy
+import itertools
 import logging
 import random
-import sys
-from pathlib import Path
 from typing import Any
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).parent))
+from _notify import make_event, python_config, section_of
+from _util import write_vectors
 
-from _util import isolate_config, write_vectors
-
-isolate_config()
-
-from ai_intervention_agent.notification_manager import NotificationConfig  # noqa: E402
-from ai_intervention_agent.notification_models import (  # noqa: E402
-    NotificationEvent,
-    NotificationTrigger,
-)
-from ai_intervention_agent.notification_providers import (  # noqa: E402
+from ai_intervention_agent.notification_models import NotificationType
+from ai_intervention_agent.notification_providers import (
     SoundNotificationProvider,
     SystemNotificationProvider,
     WebNotificationProvider,
+    create_notification_providers,
 )
 
 logging.disable(logging.CRITICAL)
 
 TIMESTAMP = 1700000000.5
-
-# The names of the Rust section, with the Python name where it differs.
-SECTION_FIELDS = [
-    "enabled",
-    "debug",
-    "web_enabled",
-    "auto_request_permission",
-    "web_icon",
-    "web_timeout",
-    "system_enabled",
-    "macos_native_enabled",
-    "sound_enabled",
-    "sound_mute",
-    "sound_file",
-    "sound_volume",
-    "mobile_optimized",
-    "mobile_vibrate",
-    "retry_count",
-    "retry_delay",
-    "bark_enabled",
-    "bark_url",
-    "bark_device_key",
-    "bark_icon",
-    "bark_action",
-    "bark_timeout",
-    "bark_url_template",
-    "bark_level",
-    "bark_volume",
-    "bark_sound",
-    "bark_call",
-    "bark_group",
-    "bark_is_archive",
-    "bark_ttl",
-    "bark_subtitle",
-    "bark_image",
-    "bark_markdown",
-    "bark_retract",
-]
-
-
-def python_config(section: dict[str, Any]) -> NotificationConfig:
-    """The runtime config for values written as the Rust section holds them."""
-    kwargs = dict(section)
-    if "auto_request_permission" in kwargs:
-        kwargs["web_permission_auto_request"] = kwargs.pop("auto_request_permission")
-    if "sound_volume" in kwargs:
-        kwargs["sound_volume"] = kwargs["sound_volume"] / 100.0
-    return NotificationConfig(**kwargs)
-
-
-def section_of(config: NotificationConfig) -> dict[str, Any]:
-    """Every field of the Rust section, read from a runtime config."""
-    out: dict[str, Any] = {}
-    for name in SECTION_FIELDS:
-        if name == "auto_request_permission":
-            out[name] = config.web_permission_auto_request
-        elif name == "sound_volume":
-            out[name] = round(config.sound_volume * 100)
-        else:
-            out[name] = getattr(config, name)
-    return out
-
-
-def make_event(fields: dict[str, Any]) -> NotificationEvent:
-    return NotificationEvent(
-        id=fields["id"],
-        title=fields["title"],
-        message=fields["message"],
-        trigger=NotificationTrigger.IMMEDIATE,
-        metadata=copy.deepcopy(fields["metadata"]),
-        timestamp=fields["timestamp"],
-    )
-
 
 rng = random.Random(7)
 data: dict[str, Any] = {}
@@ -363,5 +281,28 @@ for mode in ["ok", "ok", "ok", "raise", "unsupported", "no_handle"]:
     for fields in events[:20]:
         system_cases.append({"mode": mode, "event": fields, **system_run(mode, fields)})
 data["system"] = system_cases
+
+# --- factory ---------------------------------------------------------------------------------
+
+# Whether the system channel is created depends on `plyer` in the environment of the recorder,
+# so only the other three are recorded.
+factory_cases: list[dict[str, Any]] = []
+for web, sound, bark, system in itertools.product([True, False], repeat=4):
+    section = {
+        "web_enabled": web,
+        "sound_enabled": sound,
+        "bark_enabled": bark,
+        "system_enabled": system,
+    }
+    created = create_notification_providers(python_config(section))
+    factory_cases.append(
+        {
+            "in": section,
+            "types": [
+                kind.value for kind in created if kind is not NotificationType.SYSTEM
+            ],
+        }
+    )
+data["factory"] = factory_cases
 
 write_vectors("notify_providers", data)
