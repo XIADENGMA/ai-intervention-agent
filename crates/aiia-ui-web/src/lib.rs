@@ -1,5 +1,5 @@
 //! Typed wrappers over `web-sys`: DOM helpers, element handles, listeners, timers, storage, fetch,
-//! clipboard, page visibility, size observer, number format, clocks, `EventSource` and
+//! clipboard, focus, page visibility, size observer, number format, clocks, `EventSource` and
 //! `BroadcastChannel`.
 //!
 //! The `web-sys` feature list lives in this crate's `Cargo.toml` and nowhere else.
@@ -21,6 +21,7 @@ pub mod els;
 pub mod env;
 mod error;
 pub mod events;
+pub mod focus;
 pub mod http;
 pub mod number_format;
 pub mod resize_watch;
