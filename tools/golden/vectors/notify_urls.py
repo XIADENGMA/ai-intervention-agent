@@ -69,6 +69,14 @@ USERINFO = [
     "a:b:c@",
     "é@",
     " @",
+    # Characters that NFKC turns into `@`, `#`, `/` or `:` make urlsplit refuse the netloc.
+    "u\uff20x@",
+    "u\ufe5fx@",
+    "\u2100@",
+    "u\uff1ax@",
+    "u\uff0fx@",
+    "\u00e9\uff03@",
+    "\uff55@",
 ]
 HOSTS = [
     "localhost",
@@ -288,6 +296,11 @@ urls: list[str] = [
     "http://evil.test?@localhost",
     "http://localhost#evil.test",
     "http://localhost\\@evil.test",
+    "http://u\uff20x@localhost/",
+    "http://\u2100@127.0.0.1/",
+    "http://u\uff1ax@[::1]/",
+    "http://\uff55@localhost/",
+    "http://\uff55\uff20@localhost/",
     "https://a.b/c d",
     "https://a.b/c\u3000d",
     "https://a.b/\x1fc",
