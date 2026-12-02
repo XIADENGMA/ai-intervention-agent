@@ -30,6 +30,7 @@ dependencies = [
  "futures-util",
  "getrandom 0.4.3",
  "hmac",
+ "idna",
  "if-addrs",
  "minijinja",
  "percent-encoding",
@@ -48,6 +49,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "unicode-general-category",
+ "unicode-normalization",
 ]
 
 [[package]]
