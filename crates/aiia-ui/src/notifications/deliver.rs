@@ -412,8 +412,8 @@ impl Inner {
         }
     }
 
-    /// `flashTitle`: show `[Notification] message` in the title, and bring the title back, three
-    /// times.
+    /// `flashTitle`: show the text of `notify.titleFlash` in the title and bring the title back,
+    /// three times.
     fn flash_title(self: &Rc<Self>, message: &str) {
         self.clear_title_flash(false);
         if !self.live() {
