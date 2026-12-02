@@ -547,6 +547,23 @@ add("an animation whose container leaves the page is not touched until it return
   frames(ticks(1100, 3)),
 ]);
 
+add("an answer after pagehide is dropped and a restored page uses it", [
+  op("init"),
+  op("pagehide"),
+  op("data"),
+  frames(ticks(1000, 2)),
+  op("pageshow", { persisted: true }),
+  frames(ticks(1100, 3)),
+]);
+add("an answer after retire is dropped and reactivate uses it", [
+  op("init"),
+  op("retire"),
+  op("data"),
+  frames(ticks(1000, 2)),
+  op("reactivate"),
+  frames(ticks(1100, 3)),
+]);
+
 const results = [];
 let fallback = null;
 for (const item of cases) {
