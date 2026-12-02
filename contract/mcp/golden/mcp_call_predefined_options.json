@@ -235,16 +235,13 @@
               "Beta"
             ],
             "predefined_options_defaults": [
-              false,
+              true,
               false
             ],
-            "prompt": "Shape labels",
+            "prompt": "Shape dicts",
             "remaining_time": 0,
-            "result": {
-              "selected_options": [],
-              "user_input": "ok"
-            },
-            "status": "completed",
+            "result": null,
+            "status": "active",
             "success_criteria": null,
             "task_id": "<task_id>"
           }
@@ -259,22 +256,47 @@
       "body": {
         "feedback_text": "ok"
       },
-      "status": 409,
+      "status": 200,
       "response": {
         "kind": "json",
         "value": {
-          "error": "task_already_answered",
-          "message": "This question was already answered. Your reply was not sent.",
-          "status": "error",
-          "success": false
+          "message": "Reply sent",
+          "success": true
         }
       }
     },
     {
       "kind": "recv",
       "step": "result_dicts",
-      "replies": [],
-      "timed_out": true
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: ok\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
     },
     {
       "kind": "rpc",
@@ -365,9 +387,9 @@
             ],
             "predefined_options_defaults": [
               true,
-              false
+              true
             ],
-            "prompt": "Shape dicts",
+            "prompt": "Shape alt_keys",
             "remaining_time": 0,
             "result": null,
             "status": "active",
@@ -414,7 +436,7 @@
         },
         {
           "jsonrpc": "2.0",
-          "id": 11,
+          "id": 12,
           "result": {
             "content": [
               {
@@ -425,8 +447,7 @@
             "isError": false
           }
         }
-      ],
-      "timed_out": true
+      ]
     },
     {
       "kind": "rpc",
@@ -517,9 +538,9 @@
             ],
             "predefined_options_defaults": [
               true,
-              true
+              false
             ],
-            "prompt": "Shape alt_keys",
+            "prompt": "Shape pairs",
             "remaining_time": 0,
             "result": null,
             "status": "active",
@@ -566,7 +587,7 @@
         },
         {
           "jsonrpc": "2.0",
-          "id": 12,
+          "id": 13,
           "result": {
             "content": [
               {
@@ -577,8 +598,7 @@
             "isError": false
           }
         }
-      ],
-      "timed_out": true
+      ]
     },
     {
       "kind": "rpc",
@@ -672,13 +692,15 @@
             "loop_phase": null,
             "predefined_options": [
               "Alpha",
-              "Beta"
+              "Beta",
+              "Gamma"
             ],
             "predefined_options_defaults": [
+              false,
               true,
               false
             ],
-            "prompt": "Shape pairs",
+            "prompt": "Shape mixed",
             "remaining_time": 0,
             "result": null,
             "status": "active",
@@ -725,7 +747,7 @@
         },
         {
           "jsonrpc": "2.0",
-          "id": 13,
+          "id": 14,
           "result": {
             "content": [
               {
@@ -736,8 +758,7 @@
             "isError": false
           }
         }
-      ],
-      "timed_out": true
+      ]
     },
     {
       "kind": "rpc",
@@ -783,9 +804,9 @@
           "params": {
             "level": "info",
             "data": {
-              "msg": "Created interactive feedback task <var:task_id>",
+              "msg": "Created interactive feedback task <task_id>",
               "extra": {
-                "task_id": "<var:task_id>",
+                "task_id": "<task_id>",
                 "message_len": 19,
                 "options_count": 4
               }
@@ -798,9 +819,9 @@
           "params": {
             "level": "info",
             "data": {
-              "msg": "Waiting for human feedback on task <var:task_id>",
+              "msg": "Waiting for human feedback on task <task_id>",
               "extra": {
-                "task_id": "<var:task_id>",
+                "task_id": "<task_id>",
                 "web_ui_host": "127.0.0.1",
                 "web_ui_port": "<port>"
               }
@@ -831,16 +852,18 @@
             "loop_objective": null,
             "loop_phase": null,
             "predefined_options": [
-              "Alpha",
-              "Beta",
-              "Gamma"
+              "A",
+              "B",
+              "C",
+              "D"
             ],
             "predefined_options_defaults": [
+              true,
               false,
               true,
               false
             ],
-            "prompt": "Shape mixed",
+            "prompt": "Shape default_words",
             "remaining_time": 0,
             "result": null,
             "status": "active",
@@ -887,7 +910,7 @@
         },
         {
           "jsonrpc": "2.0",
-          "id": 14,
+          "id": 15,
           "result": {
             "content": [
               {
@@ -898,8 +921,7 @@
             "isError": false
           }
         }
-      ],
-      "timed_out": true
+      ]
     },
     {
       "kind": "rpc",
@@ -933,9 +955,9 @@
           "params": {
             "level": "info",
             "data": {
-              "msg": "Created interactive feedback task <task_id>",
+              "msg": "Created interactive feedback task <var:task_id>",
               "extra": {
-                "task_id": "<task_id>",
+                "task_id": "<var:task_id>",
                 "message_len": 20,
                 "options_count": 2
               }
@@ -948,9 +970,9 @@
           "params": {
             "level": "info",
             "data": {
-              "msg": "Waiting for human feedback on task <task_id>",
+              "msg": "Waiting for human feedback on task <var:task_id>",
               "extra": {
-                "task_id": "<task_id>",
+                "task_id": "<var:task_id>",
                 "web_ui_host": "127.0.0.1",
                 "web_ui_port": "<port>"
               }
@@ -981,18 +1003,14 @@
             "loop_objective": null,
             "loop_phase": null,
             "predefined_options": [
-              "A",
-              "B",
-              "C",
-              "D"
+              "padded",
+              "<string of 10003 characters, sha256 1d563056bd7dcc12b52b8eaea50eb4d52a184471f347674d30da1923b37eccfd>"
             ],
             "predefined_options_defaults": [
-              true,
               false,
-              true,
               false
             ],
-            "prompt": "Shape default_words",
+            "prompt": "Shape blank_and_long",
             "remaining_time": 0,
             "result": null,
             "status": "active",
@@ -1039,7 +1057,7 @@
         },
         {
           "jsonrpc": "2.0",
-          "id": 15,
+          "id": 16,
           "result": {
             "content": [
               {
@@ -1050,23 +1068,13 @@
             "isError": false
           }
         }
-      ],
-      "timed_out": true
+      ]
     },
     {
       "kind": "exit",
       "step": "end",
       "code": 0,
-      "replies": [
-        {
-          "jsonrpc": "2.0",
-          "id": 16,
-          "error": {
-            "code": -32000,
-            "message": "Connection closed"
-          }
-        }
-      ]
+      "replies": []
     }
   ]
 }
