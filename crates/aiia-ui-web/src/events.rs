@@ -1,0 +1,101 @@
+//! `addEventListener` as a guard.
+//!
+//! A [`Listener`] owns the closure that the browser calls. Dropping it removes the listener and
+//! frees the closure, so no handler outlives the part of the page that wanted it.
+
+use std::any::Any;
+
+use wasm_bindgen::convert::FromWasmAbi;
+use wasm_bindgen::prelude::*;
+use web_sys::{CustomEvent, CustomEventInit, EventTarget};
+
+use crate::error::{WebError, warn};
+
+#[must_use = "a listener is removed when its guard drops"]
+pub struct Listener {
+    target: EventTarget,
+    kind: String,
+    capture: bool,
+    function: js_sys::Function,
+    _closure: Box<dyn Any>,
+}
+
+impl Listener {
+    /// Listen for `kind` on `target`. `E` is the event type the browser passes in: `Event`,
+    /// `MouseEvent`, `KeyboardEvent`, `CustomEvent`, and so on.
+    pub fn add<E>(
+        target: &EventTarget,
+        kind: &str,
+        handler: impl FnMut(E) + 'static,
+    ) -> Result<Self, WebError>
+    where
+        E: FromWasmAbi + 'static,
+    {
+        Self::register(target, kind, false, handler)
+    }
+
+    /// Like [`Listener::add`], in the capture phase. The removal uses the same flag, which the
+    /// browser needs to find the listener again.
+    pub fn add_capture<E>(
+        target: &EventTarget,
+        kind: &str,
+        handler: impl FnMut(E) + 'static,
+    ) -> Result<Self, WebError>
+    where
+        E: FromWasmAbi + 'static,
+    {
+        Self::register(target, kind, true, handler)
+    }
+
+    fn register<E>(
+        target: &EventTarget,
+        kind: &str,
+        capture: bool,
+        handler: impl FnMut(E) + 'static,
+    ) -> Result<Self, WebError>
+    where
+        E: FromWasmAbi + 'static,
+    {
+        let closure = Closure::<dyn FnMut(E)>::new(handler);
+        let function: js_sys::Function =
+            closure.as_ref().unchecked_ref::<js_sys::Function>().clone();
+        target
+            .add_event_listener_with_callback_and_bool(kind, &function, capture)
+            .map_err(|error| WebError::from_js(&error))?;
+        Ok(Self {
+            target: target.clone(),
+            kind: kind.to_owned(),
+            capture,
+            function,
+            _closure: Box::new(closure),
+        })
+    }
+}
+
+impl Drop for Listener {
+    fn drop(&mut self) {
+        if let Err(error) = self.target.remove_event_listener_with_callback_and_bool(
+            &self.kind,
+            &self.function,
+            self.capture,
+        ) {
+            warn("removeEventListener", &error);
+        }
+    }
+}
+
+/// Fire `new CustomEvent(name, { detail })` at `target`, as the page does for `aiia:langchange`.
+/// The result is `false` when a listener called `preventDefault`.
+pub fn dispatch_custom(
+    target: &EventTarget,
+    name: &str,
+    detail: &JsValue,
+) -> Result<bool, WebError> {
+    let init = CustomEventInit::new();
+    init.set_detail(detail);
+    let event = CustomEvent::new_with_event_init_dict(name, &init)
+        .map_err(|error| WebError::from_js(&error))?;
+    target
+        .dispatch_event(&event)
+        .map_err(|error| WebError::from_js(&error))
+}

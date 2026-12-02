@@ -9,9 +9,61 @@ authors.workspace = true
 publish = false
 
 [dependencies]
-wasm-bindgen.workspace = true
-web-sys.workspace = true
 js-sys.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+
+# The one place that lists `web-sys` features. Each feature adds glue, so keep the list short and
+# add a feature in the commit that first needs it.
+[dependencies.web-sys]
+workspace = true
+features = [
+  "AbortController",
+  "AbortSignal",
+  "BroadcastChannel",
+  "CssStyleDeclaration",
+  "CustomEvent",
+  "CustomEventInit",
+  "Document",
+  "DomTokenList",
+  "Element",
+  "Event",
+  "EventSource",
+  "EventSourceInit",
+  "EventTarget",
+  "FocusOptions",
+  "FormData",
+  "Headers",
+  "HtmlButtonElement",
+  "HtmlDocument",
+  "HtmlElement",
+  "HtmlImageElement",
+  "HtmlInputElement",
+  "HtmlSelectElement",
+  "HtmlTextAreaElement",
+  "Location",
+  "MessageEvent",
+  "Navigator",
+  "Node",
+  "NodeList",
+  "Performance",
+  "Range",
+  "Request",
+  "RequestCache",
+  "RequestInit",
+  "Response",
+  "Selection",
+  "Storage",
+  "Url",
+  "Window",
+  "console",
+]
+
+[dev-dependencies]
+aiia-contract.workspace = true
 
 [lints]
 workspace = true
