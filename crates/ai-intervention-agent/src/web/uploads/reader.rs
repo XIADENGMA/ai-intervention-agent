@@ -17,8 +17,8 @@ use futures_util::StreamExt;
 use super::form::{Form, FormConfig, ParsedForm};
 use super::multipart::{CHUNK_SIZE, DecodeError, MultipartParser};
 use super::options::{parse_options_header, parse_qsl};
-use crate::web::errors;
 use crate::web::pages::ErrorPage;
+use crate::web::{body, errors};
 
 /// Why a form could not be read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
@@ -33,11 +33,14 @@ pub enum FormError {
 }
 
 impl FormError {
-    /// The answer to a client that went away: the `400` page of Werkzeug. A body that is too
-    /// large is answered by `web::body::request_too_large_response`, which needs the path and
-    /// the language of the request.
-    pub fn disconnected_response() -> Response {
-        errors::error_page(ErrorPage::BadRequest, None)
+    /// The answer that Flask gives for this error. A body that is too large is a `413` with the
+    /// text of `web::body::request_too_large_response`. A client that went away is the `400`
+    /// page of Werkzeug. `path`, `content_length` and `lang` are those of the request.
+    pub fn into_response(self, path: &str, content_length: Option<u64>, lang: &str) -> Response {
+        match self {
+            Self::TooLarge => body::request_too_large_response(path, content_length, lang),
+            Self::Disconnected => errors::error_page(ErrorPage::BadRequest, None),
+        }
     }
 }
 

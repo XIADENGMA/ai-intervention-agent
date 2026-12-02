@@ -5,6 +5,7 @@
 //! A case is a request: a content type, a body, the length that was declared, and the three limits
 //! of the app. Its `out` is the form and the files, or the HTTP error that Werkzeug raised.
 
+mod uploads_forms;
 mod uploads_support;
 
 use ai_intervention_agent::web::uploads::form::{FormConfig, ParsedForm, Retention};
@@ -14,18 +15,11 @@ use ai_intervention_agent::web::uploads::reader::{
 use aiia_contract::vectors::{self, Replay};
 use axum::body::{Body, Bytes};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
+use uploads_forms::{compact, error_json, sha256_hex};
 use uploads_support::{bytes_of, cases};
 
 /// How much of the first file of each name the recorder hashed for `heads`.
 const HEAD: usize = 1000;
-
-fn sha256_hex(data: &[u8]) -> String {
-    Sha256::digest(data)
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
-}
 
 fn config(case: &Value, retention: Retention) -> FormConfig {
     let limits = &case["limits"];
@@ -42,16 +36,6 @@ fn config(case: &Value, retention: Retention) -> FormConfig {
     }
 }
 
-/// A text value as the recorder wrote it: as it is, or its length and hash when it is long.
-fn text(value: &str) -> Value {
-    let length = value.chars().count();
-    if length <= 1000 {
-        json!(value)
-    } else {
-        json!(["long", length, sha256_hex(value.as_bytes())])
-    }
-}
-
 /// What a form holds, in the shape of the recorder. A file has its hash when the reader kept all
 /// of it. When the reader keeps only some files, each file says whether it kept its bytes.
 fn dump(parsed: &ParsedForm, keeps_everything: bool) -> Value {
@@ -59,7 +43,7 @@ fn dump(parsed: &ParsedForm, keeps_everything: bool) -> Value {
         .form
         .iter()
         .map(|(name, values)| {
-            let values: Vec<Value> = values.iter().map(|value| text(value)).collect();
+            let values: Vec<Value> = values.iter().map(|value| compact(value)).collect();
             json!([name, values])
         })
         .collect();
@@ -94,12 +78,7 @@ fn dump(parsed: &ParsedForm, keeps_everything: bool) -> Value {
 fn outcome(result: Result<Option<ParsedForm>, FormError>, keeps_everything: bool) -> Value {
     match result {
         Ok(parsed) => dump(&parsed.unwrap_or_default(), keeps_everything),
-        Err(FormError::TooLarge) => {
-            json!({"error": {"status": 413, "name": "RequestEntityTooLarge"}})
-        }
-        Err(FormError::Disconnected) => {
-            json!({"error": {"status": 400, "name": "ClientDisconnected"}})
-        }
+        Err(error) => error_json(error),
     }
 }
 
