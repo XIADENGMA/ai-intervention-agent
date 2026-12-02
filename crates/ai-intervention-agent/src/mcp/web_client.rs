@@ -167,9 +167,14 @@ pub struct WebClient {
 
 impl WebClient {
     pub fn new() -> Result<Self, reqwest::Error> {
+        Self::with_connect_timeout(CONNECT_TIMEOUT)
+    }
+
+    /// A client that gives up connecting after `connect_timeout`.
+    pub fn with_connect_timeout(connect_timeout: Duration) -> Result<Self, reqwest::Error> {
         let http = reqwest::Client::builder()
             .no_proxy()
-            .connect_timeout(CONNECT_TIMEOUT)
+            .connect_timeout(connect_timeout)
             .user_agent(concat!(
                 "ai-intervention-agent-mcp/",
                 env!("CARGO_PKG_VERSION")

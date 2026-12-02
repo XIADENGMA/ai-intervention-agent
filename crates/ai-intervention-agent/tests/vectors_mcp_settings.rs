@@ -137,7 +137,7 @@ fn web_ui_settings_match_python() {
                 "replace_older_web_ui": settings.replace_older_web_ui,
                 "auto_resubmit_timeout": auto,
             }}),
-            Err(_) => json!({"error": true}),
+            Err(err) => json!({"error": err.to_string()}),
         };
         replay.check(
             "web_ui",

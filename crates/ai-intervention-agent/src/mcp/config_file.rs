@@ -117,6 +117,24 @@ fn stamp_of(path: &Path) -> Stamp {
     Some((meta.modified().ok()?, meta.len()))
 }
 
+/// Where the MCP process reads its configuration from.
+pub trait ConfigSource: Send + Sync {
+    /// The configuration now. It does not change under the caller's hands.
+    fn snapshot(&self) -> Arc<Config>;
+}
+
+impl ConfigSource for ConfigHandle {
+    fn snapshot(&self) -> Arc<Config> {
+        ConfigHandle::snapshot(self)
+    }
+}
+
+impl ConfigSource for ConfigFile {
+    fn snapshot(&self) -> Arc<Config> {
+        ConfigFile::snapshot(self)
+    }
+}
+
 /// The configuration file and the configuration read from it.
 pub struct ConfigFile {
     path: Option<PathBuf>,

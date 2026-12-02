@@ -203,7 +203,10 @@ pub struct WebUiSettings {
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum SettingsError {
-    #[error("Web UI 配置错误: 端口号必须在 1-65535 范围内，当前值: {0}")]
+    /// The text is the one Python shows, with the validation report of `pydantic` inside.
+    #[error(
+        "Web UI 配置错误: 1 validation error for WebUIConfig\nport\n  Value error, 端口号必须在 1-65535 范围内，当前值: {0} [type=value_error, input_value={0}, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+    )]
     PortOutOfRange(i64),
 }
 
