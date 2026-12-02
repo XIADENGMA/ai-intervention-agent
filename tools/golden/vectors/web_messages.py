@@ -1,10 +1,10 @@
-"""Record vectors for `web::messages`: the language of an answer and four server messages.
+"""Record vectors for `web::messages`: the language of an answer and five server messages.
 
 Sets:
 
 - `normalize`: `normalize_lang`.
 - `preferred`: `_preferred_request_lang`.
-- `messages`: `get_locale_message` for the four keys that the request layer uses.
+- `messages`: `get_locale_message` for the five keys that the request layer uses.
 """
 
 from __future__ import annotations
