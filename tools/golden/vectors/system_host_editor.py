@@ -52,6 +52,8 @@ TREE: dict[str, Any] = {
     "dirs": ["none", "work"],
     "files": {
         **{f"all/{name}": ["", "755"] for name in EDITORS},
+        # One editor alone, so that its own arguments show.
+        **{f"solo_{name}/{name}": ["", "755"] for name in EDITORS},
         "all/open": ["", "755"],
         "all/xdg-open": ["", "755"],
         "all/gio": ["", "755"],
@@ -78,6 +80,8 @@ PATHS = [
     f"{ROOT}/all",
     f"{ROOT}/partial1:{ROOT}/partial2",
     f"{ROOT}/partial2:{ROOT}/partial1",
+    f"{ROOT}/partial1:{ROOT}/all",
+    f"{ROOT}/all:{ROOT}/partial1",
     f"{ROOT}/partial1",
     f"{ROOT}/partial2",
     f"{ROOT}/none",
@@ -94,6 +98,7 @@ PATHS = [
     f"{ROOT}/nowhere",
     f"{ROOT}/nowhere:{ROOT}/open_only:{ROOT}/cmd_only",
     "work",
+    *[f"{ROOT}/solo_{name}" for name in EDITORS],
 ]
 
 OPEN_WITH: list[str | None] = [

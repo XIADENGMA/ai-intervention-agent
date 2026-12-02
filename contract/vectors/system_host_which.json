@@ -29,11 +29,19 @@
     "",
     "644"
    ],
+   "bin1/second": [
+    "",
+    "755"
+   ],
    "bin2/second": [
     "",
     "755"
    ],
    "bin4/tool": [
+    "",
+    "755"
+   ],
+   "bin4/second": [
     "",
     "755"
    ],
@@ -133,7 +141,7 @@
     ],
     [
      "second",
-     "<root>/bin2/second"
+     "<root>/bin1/second"
     ],
     [
      "viatool",
@@ -470,6 +478,306 @@
     [
      "ünï",
      null
+    ],
+    [
+     "locked",
+     null
+    ],
+    [
+     "./local",
+     null
+    ],
+    [
+     "sub/deep",
+     null
+    ],
+    [
+     "./sub/deep",
+     null
+    ],
+    [
+     "../bin1/tool",
+     null
+    ],
+    [
+     "bin1/tool",
+     "bin1/tool"
+    ],
+    [
+     "bin1/",
+     null
+    ],
+    [
+     "bin1",
+     null
+    ],
+    [
+     "lnk/tool",
+     "lnk/tool"
+    ],
+    [
+     "<root>/bin1/tool",
+     "<root>/bin1/tool"
+    ],
+    [
+     "<root>/bin2/tool",
+     null
+    ],
+    [
+     "<root>/bin3/tool",
+     null
+    ],
+    [
+     "<root>/bin1//tool",
+     "<root>/bin1/tool"
+    ],
+    [
+     "<root>/bin2/viatool",
+     "<root>/bin2/viatool"
+    ],
+    [
+     "<root>/bin1/",
+     null
+    ],
+    [
+     "",
+     null
+    ],
+    [
+     "/",
+     null
+    ],
+    [
+     ".",
+     null
+    ],
+    [
+     "..",
+     null
+    ],
+    [
+     "tool/",
+     null
+    ],
+    [
+     "//",
+     null
+    ],
+    [
+     " tool",
+     null
+    ],
+    [
+     "tool ",
+     null
+    ],
+    [
+     "to ol",
+     null
+    ]
+   ]
+  },
+  {
+   "cwd": "",
+   "path": "<root>/bin4:<root>/bin2:<root>/bin1",
+   "answers": [
+    [
+     "tool",
+     "<root>/bin4/tool"
+    ],
+    [
+     "noexec",
+     null
+    ],
+    [
+     "second",
+     "<root>/bin4/second"
+    ],
+    [
+     "viatool",
+     "<root>/bin2/viatool"
+    ],
+    [
+     "dangling",
+     null
+    ],
+    [
+     "viaplain",
+     null
+    ],
+    [
+     "local",
+     null
+    ],
+    [
+     "deep",
+     null
+    ],
+    [
+     "missing",
+     null
+    ],
+    [
+     "my tool",
+     null
+    ],
+    [
+     "owner",
+     null
+    ],
+    [
+     "ünï",
+     "<root>/bin1/ünï"
+    ],
+    [
+     "locked",
+     null
+    ],
+    [
+     "./local",
+     null
+    ],
+    [
+     "sub/deep",
+     null
+    ],
+    [
+     "./sub/deep",
+     null
+    ],
+    [
+     "../bin1/tool",
+     null
+    ],
+    [
+     "bin1/tool",
+     "bin1/tool"
+    ],
+    [
+     "bin1/",
+     null
+    ],
+    [
+     "bin1",
+     null
+    ],
+    [
+     "lnk/tool",
+     "lnk/tool"
+    ],
+    [
+     "<root>/bin1/tool",
+     "<root>/bin1/tool"
+    ],
+    [
+     "<root>/bin2/tool",
+     null
+    ],
+    [
+     "<root>/bin3/tool",
+     null
+    ],
+    [
+     "<root>/bin1//tool",
+     "<root>/bin1/tool"
+    ],
+    [
+     "<root>/bin2/viatool",
+     "<root>/bin2/viatool"
+    ],
+    [
+     "<root>/bin1/",
+     null
+    ],
+    [
+     "",
+     null
+    ],
+    [
+     "/",
+     null
+    ],
+    [
+     ".",
+     null
+    ],
+    [
+     "..",
+     null
+    ],
+    [
+     "tool/",
+     null
+    ],
+    [
+     "//",
+     null
+    ],
+    [
+     " tool",
+     null
+    ],
+    [
+     "tool ",
+     null
+    ],
+    [
+     "to ol",
+     null
+    ]
+   ]
+  },
+  {
+   "cwd": "",
+   "path": "<root>/bin1:<root>/bin2:<root>/bin4",
+   "answers": [
+    [
+     "tool",
+     "<root>/bin1/tool"
+    ],
+    [
+     "noexec",
+     null
+    ],
+    [
+     "second",
+     "<root>/bin1/second"
+    ],
+    [
+     "viatool",
+     "<root>/bin2/viatool"
+    ],
+    [
+     "dangling",
+     null
+    ],
+    [
+     "viaplain",
+     null
+    ],
+    [
+     "local",
+     null
+    ],
+    [
+     "deep",
+     null
+    ],
+    [
+     "missing",
+     null
+    ],
+    [
+     "my tool",
+     null
+    ],
+    [
+     "owner",
+     null
+    ],
+    [
+     "ünï",
+     "<root>/bin1/ünï"
     ],
     [
      "locked",
@@ -1033,7 +1341,7 @@
     ],
     [
      "second",
-     null
+     "<root>/bin1/second"
     ],
     [
      "viatool",
@@ -1333,7 +1641,7 @@
     ],
     [
      "second",
-     null
+     "<root>/bin1/second"
     ],
     [
      "viatool",
@@ -1483,7 +1791,7 @@
     ],
     [
      "second",
-     null
+     "<root>/lnk/second"
     ],
     [
      "viatool",
@@ -1633,7 +1941,7 @@
     ],
     [
      "second",
-     "<root>/bin2/second"
+     "<root>/bin1/second"
     ],
     [
      "viatool",
@@ -1783,7 +2091,7 @@
     ],
     [
      "second",
-     "bin2/second"
+     "bin1/second"
     ],
     [
      "viatool",
@@ -1933,7 +2241,7 @@
     ],
     [
      "second",
-     null
+     "<root>/bin1/second"
     ],
     [
      "viatool",
@@ -2683,7 +2991,7 @@
     ],
     [
      "second",
-     null
+     "<root>/bin1//second"
     ],
     [
      "viatool",
@@ -2833,7 +3141,7 @@
     ],
     [
      "second",
-     "<root>/bin2/second"
+     "<root>/bin1/second"
     ],
     [
      "viatool",
@@ -3170,6 +3478,306 @@
     [
      "ünï",
      null
+    ],
+    [
+     "locked",
+     null
+    ],
+    [
+     "./local",
+     "./local"
+    ],
+    [
+     "sub/deep",
+     "sub/deep"
+    ],
+    [
+     "./sub/deep",
+     "./sub/deep"
+    ],
+    [
+     "../bin1/tool",
+     "../bin1/tool"
+    ],
+    [
+     "bin1/tool",
+     null
+    ],
+    [
+     "bin1/",
+     null
+    ],
+    [
+     "bin1",
+     null
+    ],
+    [
+     "lnk/tool",
+     null
+    ],
+    [
+     "<root>/bin1/tool",
+     "<root>/bin1/tool"
+    ],
+    [
+     "<root>/bin2/tool",
+     null
+    ],
+    [
+     "<root>/bin3/tool",
+     null
+    ],
+    [
+     "<root>/bin1//tool",
+     "<root>/bin1/tool"
+    ],
+    [
+     "<root>/bin2/viatool",
+     "<root>/bin2/viatool"
+    ],
+    [
+     "<root>/bin1/",
+     null
+    ],
+    [
+     "",
+     null
+    ],
+    [
+     "/",
+     null
+    ],
+    [
+     ".",
+     null
+    ],
+    [
+     "..",
+     null
+    ],
+    [
+     "tool/",
+     null
+    ],
+    [
+     "//",
+     null
+    ],
+    [
+     " tool",
+     null
+    ],
+    [
+     "tool ",
+     null
+    ],
+    [
+     "to ol",
+     null
+    ]
+   ]
+  },
+  {
+   "cwd": "work",
+   "path": "<root>/bin4:<root>/bin2:<root>/bin1",
+   "answers": [
+    [
+     "tool",
+     "<root>/bin4/tool"
+    ],
+    [
+     "noexec",
+     null
+    ],
+    [
+     "second",
+     "<root>/bin4/second"
+    ],
+    [
+     "viatool",
+     "<root>/bin2/viatool"
+    ],
+    [
+     "dangling",
+     null
+    ],
+    [
+     "viaplain",
+     null
+    ],
+    [
+     "local",
+     null
+    ],
+    [
+     "deep",
+     null
+    ],
+    [
+     "missing",
+     null
+    ],
+    [
+     "my tool",
+     null
+    ],
+    [
+     "owner",
+     null
+    ],
+    [
+     "ünï",
+     "<root>/bin1/ünï"
+    ],
+    [
+     "locked",
+     null
+    ],
+    [
+     "./local",
+     "./local"
+    ],
+    [
+     "sub/deep",
+     "sub/deep"
+    ],
+    [
+     "./sub/deep",
+     "./sub/deep"
+    ],
+    [
+     "../bin1/tool",
+     "../bin1/tool"
+    ],
+    [
+     "bin1/tool",
+     null
+    ],
+    [
+     "bin1/",
+     null
+    ],
+    [
+     "bin1",
+     null
+    ],
+    [
+     "lnk/tool",
+     null
+    ],
+    [
+     "<root>/bin1/tool",
+     "<root>/bin1/tool"
+    ],
+    [
+     "<root>/bin2/tool",
+     null
+    ],
+    [
+     "<root>/bin3/tool",
+     null
+    ],
+    [
+     "<root>/bin1//tool",
+     "<root>/bin1/tool"
+    ],
+    [
+     "<root>/bin2/viatool",
+     "<root>/bin2/viatool"
+    ],
+    [
+     "<root>/bin1/",
+     null
+    ],
+    [
+     "",
+     null
+    ],
+    [
+     "/",
+     null
+    ],
+    [
+     ".",
+     null
+    ],
+    [
+     "..",
+     null
+    ],
+    [
+     "tool/",
+     null
+    ],
+    [
+     "//",
+     null
+    ],
+    [
+     " tool",
+     null
+    ],
+    [
+     "tool ",
+     null
+    ],
+    [
+     "to ol",
+     null
+    ]
+   ]
+  },
+  {
+   "cwd": "work",
+   "path": "<root>/bin1:<root>/bin2:<root>/bin4",
+   "answers": [
+    [
+     "tool",
+     "<root>/bin1/tool"
+    ],
+    [
+     "noexec",
+     null
+    ],
+    [
+     "second",
+     "<root>/bin1/second"
+    ],
+    [
+     "viatool",
+     "<root>/bin2/viatool"
+    ],
+    [
+     "dangling",
+     null
+    ],
+    [
+     "viaplain",
+     null
+    ],
+    [
+     "local",
+     null
+    ],
+    [
+     "deep",
+     null
+    ],
+    [
+     "missing",
+     null
+    ],
+    [
+     "my tool",
+     null
+    ],
+    [
+     "owner",
+     null
+    ],
+    [
+     "ünï",
+     "<root>/bin1/ünï"
     ],
     [
      "locked",
@@ -3733,7 +4341,7 @@
     ],
     [
      "second",
-     null
+     "<root>/bin1/second"
     ],
     [
      "viatool",
@@ -4033,7 +4641,7 @@
     ],
     [
      "second",
-     null
+     "<root>/bin1/second"
     ],
     [
      "viatool",
@@ -4183,7 +4791,7 @@
     ],
     [
      "second",
-     null
+     "<root>/lnk/second"
     ],
     [
      "viatool",
@@ -4333,7 +4941,7 @@
     ],
     [
      "second",
-     "<root>/bin2/second"
+     "<root>/bin1/second"
     ],
     [
      "viatool",
@@ -4633,7 +5241,7 @@
     ],
     [
      "second",
-     null
+     "<root>/bin1/second"
     ],
     [
      "viatool",
@@ -5383,7 +5991,7 @@
     ],
     [
      "second",
-     null
+     "<root>/bin1//second"
     ],
     [
      "viatool",
