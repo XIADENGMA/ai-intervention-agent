@@ -1,0 +1,470 @@
+{
+  "scenario": "static_raw_paths",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "leading-double",
+      "request": {
+        "method": "GET",
+        "path": "//static/css/prism.css"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "leading-triple",
+      "request": {
+        "method": "GET",
+        "path": "///static/css/prism.css"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "leading-double-icon",
+      "request": {
+        "method": "GET",
+        "path": "//icons/icon.svg"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=icon.svg",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/svg+xml; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<svg width=\"200\" height=\"200\" viewBox=\"0 0 120 120\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <linearGradient id=\"masterBg\" x1=\"50%\" y1=\"0%\" x2=\"50%\" y2=\"100%\">\n      <stop offset=\"0%\" style=\"stop-color:#E8ECF5;\" />\n      <stop offset=\"100%\" style=\"stop-color:#DEE4F1;\" />\n    </linearGradient>\n\n    <radialGradient id=\"aiFluidCore\" cx=\"50%\" cy=\"50%\" r=\"70%\" fx=\"52%\" fy=\"48%\">\n      <stop offset=\"0%\" style=\"stop-color:#A855F7; stop-opacity:1\"/>\n      <stop offset=\"30%\" style=\"stop-color:#8B5CF6; stop-opacity:0.95\"/>\n      <stop offset=\"60%\" style=\"stop-color:#6366F1; stop-opacity:0.9\"/>\n      <stop offset=\"100%\" style=\"stop-color:#312E81; stop-opacity:0.85\"/>\n    </radialGradient>\n\n    <filter id=\"aiCoreGlowEffect\">\n      <feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2\" result=\"blur\"/>\n      <feFlood flood-color=\"#A5B4FC\" flood-opacity=\"0.6\" result=\"glowColor\"/>\n      <feComposite in=\"glowColor\" in2=\"blur\" operator=\"in\" result=\"softGlow_colored\"/>\n      <feMerge>\n        <feMergeNode in=\"softGlow_colored\"/>\n        <feMergeNode in=\"SourceGraphic\"/>\n      </feMerge>\n    </filter>\n\n    <linearGradient id=\"interventionControl\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" style=\"stop-color:#FDE047;\"/>\n      <stop offset=\"30%\" style=\"stop-color:#FACC15;\"/>\n      <stop offset=\"70%\" style=\"stop-color:#EAB308;\"/>\n      <stop offset=\"100%\" style=\"stop-color:#CA8A04;\"/>\n    </linearGradient>\n\n    <filter id=\"interventionShadow\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n        <feDropShadow dx=\"0.5\" dy=\"1.5\" stdDeviation=\"1\" flood-color=\"#000000\" flood-opacity=\"0.18\" />\n    </filter>\n\n    <filter id=\"masterIconShadow\" x=\"-20%\" y=\"-15%\" width=\"140%\" height=\"140%\">\n      <feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"3\"/>\n      <feOffset dx=\"0\" dy=\"3.5\" result=\"offsetblur\"/>\n      <feComponentTransfer><feFuncA type=\"linear\" slope=\"0.1\"/></feComponentTransfer>\n      <feMerge><feMergeNode/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n    </filter>\n\n    <radialGradient id=\"dataParticleGradient\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n        <stop offset=\"0%\" style=\"stop-color:#C4B5FD; stop-opacity:0.8;\" />\n        <stop offset=\"100%\" style=\"stop-color:#8B5CF6; stop-opacity:0;\" />\n    </radialGradient>\n  </defs>\n\n  <g filter=\"url(#masterIconShadow)\">\n    <rect x=\"10\" y=\"10\" width=\"100\" height=\"100\" rx=\"22.5\" ry=\"22.5\" fill=\"url(#masterBg)\"/>\n    <rect x=\"10.5\" y=\"10.5\" width=\"99\" height=\"99\" rx=\"22\" ry=\"22\" fill=\"none\" stroke=\"rgba(0,0,0,0.04)\" stroke-width=\"0.75\"/>\n  </g>\n\n  <g transform=\"translate(60,60) scale(0.95)\">\n    <g filter=\"url(#aiCoreGlowEffect)\">\n      <path id=\"aiShape\"\n            d=\"M 0 -35\n               Q 30 -35, 30 0\n               Q 30 35, 0 35\n               Q -30 35, -30 0\n               Q -30 -35, 0 -35 Z\n               M 0 -25\n               Q 20 -25, 20 0\n               Q 20 25, 0 25\n               Q -20 25, -20 0\n               Q -20 -25, 0 -25 Z\"\n            fill-rule=\"evenodd\"\n            fill=\"url(#aiFluidCore)\"\n            transform=\"rotate(15)\"\n            />\n        <circle cx=\"0\" cy=\"0\" r=\"38\" fill=\"none\" stroke=\"#A78BFA\" stroke-width=\"1.2\" opacity=\"0.4\" stroke-dasharray=\"2 4\">\n            <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 0 0\" to=\"360 0 0\" dur=\"15s\" repeatCount=\"indefinite\"/>\n        </circle>\n        <circle cx=\"0\" cy=\"0\" r=\"42\" fill=\"none\" stroke=\"#C4B5FD\" stroke-width=\"1\" opacity=\"0.3\" stroke-dasharray=\"5 5\">\n            <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"360 0 0\" to=\"0 0 0\" dur=\"20s\" repeatCount=\"indefinite\"/>\n        </circle>\n        <circle cx=\"0\" cy=\"0\" r=\"34\" fill=\"none\" stroke=\"#EDE9FE\" stroke-width=\"0.7\" opacity=\"0.5\" stroke-dasharray=\"1 3\">\n             <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 0 0\" to=\"-360 0 0\" dur=\"10s\" repeatCount=\"indefinite\"/>\n        </circle>\n    </g>\n\n    <g id=\"dataParticles\" opacity=\"0.7\">\n        <circle cx=\"-15\" cy=\"-30\" r=\"1.2\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"20\" cy=\"-25\" r=\"1.5\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"28\" cy=\"10\" r=\"1\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"5\" cy=\"32\" r=\"1.8\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"-25\" cy=\"20\" r=\"1.3\" fill=\"url(#dataParticleGradient)\" />\n        <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 0 0\" to=\"360 0 0\" dur=\"60s\" repeatCount=\"indefinite\"/>\n    </g>\n\n    <g filter=\"url(#interventionShadow)\" transform=\"translate(0, -1)\">\n      <path d=\"M -15 -22\n               L -7 -22\n               C -5.5 -22, -4.5 -21, -4.5 -19.5\n               L -4.5 19.5\n               C -4.5 21, -5.5 22, -7 22\n               L -15 22\n               C -16.5 22, -17.5 21, -17.5 19.5\n               L -17.5 -19.5\n               C -17.5 -21, -16.5 -22, -15 -22 Z\"\n            fill=\"url(#interventionControl)\" stroke=\"#A16207\" stroke-width=\"0.6\"/>\n      <path d=\"M 4.5 -22\n               L 12.5 -22\n               C 14 -22, 15 -21, 15 -19.5\n               L 15 19.5\n               C 15 21, 14 22, 12.5 22\n               L 4.5 22\n               C 3 22, 2 21, 2 19.5\n               L 2 -19.5\n               C 2 -21, 3 -22, 4.5 -22 Z\"\n            fill=\"url(#interventionControl)\" stroke=\"#A16207\" stroke-width=\"0.6\"/>\n    </g>\n  </g>\n</svg>\n"
+        }
+      }
+    },
+    {
+      "step": "encoded-letter",
+      "request": {
+        "method": "GET",
+        "path": "/%73tatic/css/prism.css"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "encoded-icons",
+      "request": {
+        "method": "GET",
+        "path": "/%69cons/icon.svg"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=icon.svg",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/svg+xml; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<svg width=\"200\" height=\"200\" viewBox=\"0 0 120 120\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <linearGradient id=\"masterBg\" x1=\"50%\" y1=\"0%\" x2=\"50%\" y2=\"100%\">\n      <stop offset=\"0%\" style=\"stop-color:#E8ECF5;\" />\n      <stop offset=\"100%\" style=\"stop-color:#DEE4F1;\" />\n    </linearGradient>\n\n    <radialGradient id=\"aiFluidCore\" cx=\"50%\" cy=\"50%\" r=\"70%\" fx=\"52%\" fy=\"48%\">\n      <stop offset=\"0%\" style=\"stop-color:#A855F7; stop-opacity:1\"/>\n      <stop offset=\"30%\" style=\"stop-color:#8B5CF6; stop-opacity:0.95\"/>\n      <stop offset=\"60%\" style=\"stop-color:#6366F1; stop-opacity:0.9\"/>\n      <stop offset=\"100%\" style=\"stop-color:#312E81; stop-opacity:0.85\"/>\n    </radialGradient>\n\n    <filter id=\"aiCoreGlowEffect\">\n      <feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2\" result=\"blur\"/>\n      <feFlood flood-color=\"#A5B4FC\" flood-opacity=\"0.6\" result=\"glowColor\"/>\n      <feComposite in=\"glowColor\" in2=\"blur\" operator=\"in\" result=\"softGlow_colored\"/>\n      <feMerge>\n        <feMergeNode in=\"softGlow_colored\"/>\n        <feMergeNode in=\"SourceGraphic\"/>\n      </feMerge>\n    </filter>\n\n    <linearGradient id=\"interventionControl\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" style=\"stop-color:#FDE047;\"/>\n      <stop offset=\"30%\" style=\"stop-color:#FACC15;\"/>\n      <stop offset=\"70%\" style=\"stop-color:#EAB308;\"/>\n      <stop offset=\"100%\" style=\"stop-color:#CA8A04;\"/>\n    </linearGradient>\n\n    <filter id=\"interventionShadow\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n        <feDropShadow dx=\"0.5\" dy=\"1.5\" stdDeviation=\"1\" flood-color=\"#000000\" flood-opacity=\"0.18\" />\n    </filter>\n\n    <filter id=\"masterIconShadow\" x=\"-20%\" y=\"-15%\" width=\"140%\" height=\"140%\">\n      <feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"3\"/>\n      <feOffset dx=\"0\" dy=\"3.5\" result=\"offsetblur\"/>\n      <feComponentTransfer><feFuncA type=\"linear\" slope=\"0.1\"/></feComponentTransfer>\n      <feMerge><feMergeNode/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n    </filter>\n\n    <radialGradient id=\"dataParticleGradient\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n        <stop offset=\"0%\" style=\"stop-color:#C4B5FD; stop-opacity:0.8;\" />\n        <stop offset=\"100%\" style=\"stop-color:#8B5CF6; stop-opacity:0;\" />\n    </radialGradient>\n  </defs>\n\n  <g filter=\"url(#masterIconShadow)\">\n    <rect x=\"10\" y=\"10\" width=\"100\" height=\"100\" rx=\"22.5\" ry=\"22.5\" fill=\"url(#masterBg)\"/>\n    <rect x=\"10.5\" y=\"10.5\" width=\"99\" height=\"99\" rx=\"22\" ry=\"22\" fill=\"none\" stroke=\"rgba(0,0,0,0.04)\" stroke-width=\"0.75\"/>\n  </g>\n\n  <g transform=\"translate(60,60) scale(0.95)\">\n    <g filter=\"url(#aiCoreGlowEffect)\">\n      <path id=\"aiShape\"\n            d=\"M 0 -35\n               Q 30 -35, 30 0\n               Q 30 35, 0 35\n               Q -30 35, -30 0\n               Q -30 -35, 0 -35 Z\n               M 0 -25\n               Q 20 -25, 20 0\n               Q 20 25, 0 25\n               Q -20 25, -20 0\n               Q -20 -25, 0 -25 Z\"\n            fill-rule=\"evenodd\"\n            fill=\"url(#aiFluidCore)\"\n            transform=\"rotate(15)\"\n            />\n        <circle cx=\"0\" cy=\"0\" r=\"38\" fill=\"none\" stroke=\"#A78BFA\" stroke-width=\"1.2\" opacity=\"0.4\" stroke-dasharray=\"2 4\">\n            <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 0 0\" to=\"360 0 0\" dur=\"15s\" repeatCount=\"indefinite\"/>\n        </circle>\n        <circle cx=\"0\" cy=\"0\" r=\"42\" fill=\"none\" stroke=\"#C4B5FD\" stroke-width=\"1\" opacity=\"0.3\" stroke-dasharray=\"5 5\">\n            <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"360 0 0\" to=\"0 0 0\" dur=\"20s\" repeatCount=\"indefinite\"/>\n        </circle>\n        <circle cx=\"0\" cy=\"0\" r=\"34\" fill=\"none\" stroke=\"#EDE9FE\" stroke-width=\"0.7\" opacity=\"0.5\" stroke-dasharray=\"1 3\">\n             <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 0 0\" to=\"-360 0 0\" dur=\"10s\" repeatCount=\"indefinite\"/>\n        </circle>\n    </g>\n\n    <g id=\"dataParticles\" opacity=\"0.7\">\n        <circle cx=\"-15\" cy=\"-30\" r=\"1.2\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"20\" cy=\"-25\" r=\"1.5\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"28\" cy=\"10\" r=\"1\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"5\" cy=\"32\" r=\"1.8\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"-25\" cy=\"20\" r=\"1.3\" fill=\"url(#dataParticleGradient)\" />\n        <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 0 0\" to=\"360 0 0\" dur=\"60s\" repeatCount=\"indefinite\"/>\n    </g>\n\n    <g filter=\"url(#interventionShadow)\" transform=\"translate(0, -1)\">\n      <path d=\"M -15 -22\n               L -7 -22\n               C -5.5 -22, -4.5 -21, -4.5 -19.5\n               L -4.5 19.5\n               C -4.5 21, -5.5 22, -7 22\n               L -15 22\n               C -16.5 22, -17.5 21, -17.5 19.5\n               L -17.5 -19.5\n               C -17.5 -21, -16.5 -22, -15 -22 Z\"\n            fill=\"url(#interventionControl)\" stroke=\"#A16207\" stroke-width=\"0.6\"/>\n      <path d=\"M 4.5 -22\n               L 12.5 -22\n               C 14 -22, 15 -21, 15 -19.5\n               L 15 19.5\n               C 15 21, 14 22, 12.5 22\n               L 4.5 22\n               C 3 22, 2 21, 2 19.5\n               L 2 -19.5\n               C 2 -21, 3 -22, 4.5 -22 Z\"\n            fill=\"url(#interventionControl)\" stroke=\"#A16207\" stroke-width=\"0.6\"/>\n    </g>\n  </g>\n</svg>\n"
+        }
+      }
+    },
+    {
+      "step": "encoded-favicon",
+      "request": {
+        "method": "GET",
+        "path": "/favicon%2Eico"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: must-revalidate, no-cache, no-store",
+          "content-disposition: inline; filename=icon.ico",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/x-icon",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "expires: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "pragma: no-cache",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "digest",
+          "len": 38375,
+          "sha256": "b9a6f9aba6b7b82670781d062cbde3dd94d2ad4b38203f896d27b6af8100881f"
+        }
+      }
+    },
+    {
+      "step": "encoded-manifest",
+      "request": {
+        "method": "GET",
+        "path": "/manifest%2Ewebmanifest"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=3600, public",
+          "content-disposition: inline; filename=manifest.webmanifest",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/manifest+json",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "name": "AI Intervention Agent",
+            "short_name": "AI Agent",
+            "description": "Real-time human intervention for AI-assisted development workflows.",
+            "id": "/?source=pwa",
+            "start_url": "/?source=pwa",
+            "scope": "/",
+            "display": "standalone",
+            "display_override": [
+              "standalone",
+              "minimal-ui",
+              "browser"
+            ],
+            "orientation": "any",
+            "theme_color": "#D97757",
+            "background_color": "#E8ECF5",
+            "lang": "en",
+            "dir": "auto",
+            "categories": [
+              "productivity",
+              "developer",
+              "utilities"
+            ],
+            "prefer_related_applications": false,
+            "icons": [
+              {
+                "src": "/icons/favicon-16.png",
+                "sizes": "16x16",
+                "type": "image/png",
+                "purpose": "any"
+              },
+              {
+                "src": "/icons/favicon-32.png",
+                "sizes": "32x32",
+                "type": "image/png",
+                "purpose": "any"
+              },
+              {
+                "src": "/icons/icon-72.png",
+                "sizes": "72x72",
+                "type": "image/png",
+                "purpose": "any"
+              },
+              {
+                "src": "/icons/icon-96.png",
+                "sizes": "96x96",
+                "type": "image/png",
+                "purpose": "any"
+              },
+              {
+                "src": "/icons/icon-128.png",
+                "sizes": "128x128",
+                "type": "image/png",
+                "purpose": "any"
+              },
+              {
+                "src": "/icons/icon-144.png",
+                "sizes": "144x144",
+                "type": "image/png",
+                "purpose": "any"
+              },
+              {
+                "src": "/icons/icon-192.png",
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "any"
+              },
+              {
+                "src": "/icons/icon-512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any"
+              },
+              {
+                "src": "/icons/icon-maskable-192.png",
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "maskable"
+              },
+              {
+                "src": "/icons/icon-maskable-512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "maskable"
+              },
+              {
+                "src": "/icons/icon.svg",
+                "sizes": "any",
+                "type": "image/svg+xml",
+                "purpose": "any"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "step": "encoded-worker",
+      "request": {
+        "method": "GET",
+        "path": "/notification-service-worker%2Ejs"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: must-revalidate, no-cache, no-store",
+          "content-disposition: inline; filename=notification-service-worker.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "service-worker-allowed: /",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "const STATIC_CACHE_NAME = 'aiia-static-v2'\n\n// Bump whenever offline.html changes: an installed worker re-installs, and only then fetches the\n// page again, when the bytes of this script change.\nconst OFFLINE_CACHE_NAME = 'aiia-offline-v7'\nconst OFFLINE_FALLBACK_URL = '/offline.html'\n\nconst MAX_ENTRIES = 200\n\nconst CACHE_FIRST_PATTERNS = [\n  /^\\/static\\/css\\//,\n  /^\\/static\\/js\\//,\n  /^\\/static\\/lottie\\//,\n  /^\\/static\\/locales\\//,\n  /^\\/static\\/images\\//,\n  /^\\/icons\\//,\n  /^\\/sounds\\//,\n  /^\\/fonts\\//,\n  /^\\/manifest\\.webmanifest$/\n]\n\nself.addEventListener('install', event => {\n  event.waitUntil(\n    (async () => {\n\n      try {\n        const cache = await caches.open(OFFLINE_CACHE_NAME)\n        const offlineResponse = await fetch(OFFLINE_FALLBACK_URL, {\n          cache: 'reload'\n        })\n        if (offlineResponse && offlineResponse.ok) {\n          await cache.put(OFFLINE_FALLBACK_URL, offlineResponse.clone())\n        }\n      } catch (_e) {\n\n      }\n\n      try {\n        await self.skipWaiting()\n      } catch (_e) {\n\n      }\n    })()\n  )\n})\n\nself.addEventListener('activate', event => {\n  event.waitUntil(\n    (async () => {\n\n      try {\n        const cacheNames = await caches.keys()\n        const deletions = []\n        for (const name of cacheNames) {\n          if (\n            typeof name === 'string' &&\n            ((name.startsWith('aiia-static-') &&\n              name !== STATIC_CACHE_NAME) ||\n              (name.startsWith('aiia-offline-') &&\n                name !== OFFLINE_CACHE_NAME))\n          ) {\n            deletions.push(caches.delete(name).catch(() => false))\n          }\n        }\n        await Promise.all(deletions)\n      } catch (e) {\n\n      }\n\n      try {\n        await self.clients.claim()\n      } catch (e) {\n\n      }\n    })()\n  )\n})\n\nself.addEventListener('fetch', event => {\n  const request = event.request\n\n  if (request.method !== 'GET') return\n\n  let url\n  try {\n    url = new URL(request.url)\n  } catch (e) {\n    return\n  }\n  if (url.origin !== self.location.origin) return\n\n  const acceptHeader = request.headers.get('Accept') || ''\n  if (acceptHeader.includes('text/event-stream')) return\n\n  if (request.mode === 'navigate') {\n    event.respondWith(handleNavigationWithOfflineFallback(request))\n    return\n  }\n\n  if (!CACHE_FIRST_PATTERNS.some(re => re.test(url.pathname))) return\n\n  event.respondWith(handleCacheFirst(request, event))\n})\n\nasync function handleNavigationWithOfflineFallback(request) {\n  try {\n    const networkResponse = await fetch(request)\n    return networkResponse\n  } catch (_e) {\n\n    try {\n      const cache = await caches.open(OFFLINE_CACHE_NAME)\n      const offlineFallback = await cache.match(OFFLINE_FALLBACK_URL)\n      if (offlineFallback) return offlineFallback\n    } catch (_e2) {\n\n    }\n    return makeOfflineResponse(request)\n  }\n}\n\nasync function handleCacheFirst(request, event) {\n  let cache\n  try {\n    cache = await caches.open(STATIC_CACHE_NAME)\n  } catch (e) {\n\n    return fetch(request).catch(() => makeOfflineResponse(request))\n  }\n\n  try {\n    const cached = await cache.match(request)\n    if (cached) {\n      const refreshPromise = refreshStaticCache(request, cache)\n      if (event && typeof event.waitUntil === 'function') {\n        event.waitUntil(refreshPromise)\n      }\n      return cached\n    }\n  } catch (e) {\n\n  }\n\n  let networkResponse\n  try {\n    networkResponse = await fetch(request)\n  } catch (e) {\n\n    try {\n      const stale = await cache.match(request)\n      if (stale) return stale\n    } catch (_e) {\n\n    }\n    return makeOfflineResponse(request)\n  }\n\n  maybeCacheStaticResponse(request, cache, networkResponse).catch(() => {})\n\n  return networkResponse\n}\n\nasync function refreshStaticCache(request, cache) {\n  try {\n    const networkResponse = await fetch(request)\n    await maybeCacheStaticResponse(request, cache, networkResponse)\n  } catch (_e) {\n\n  }\n}\n\nasync function maybeCacheStaticResponse(request, cache, networkResponse) {\n\n  if (\n    networkResponse &&\n    networkResponse.ok &&\n    networkResponse.status === 200 &&\n    (networkResponse.type === 'basic' || networkResponse.type === 'default')\n  ) {\n\n    const responseClone = networkResponse.clone()\n    await cache.put(request, responseClone).then(\n      () => {\n        trimCache(cache).catch(() => {})\n      },\n      () => {\n\n      }\n    )\n  }\n}\n\nfunction makeOfflineResponse(request) {\n  return new Response('', {\n    status: 503,\n    statusText: 'Service Unavailable (offline)',\n    headers: { 'Content-Type': 'text/plain', 'X-AIIA-SW-Offline': '1' }\n  })\n}\n\nasync function trimCache(cache) {\n  let keys\n  try {\n    keys = await cache.keys()\n  } catch (e) {\n    return\n  }\n  if (!Array.isArray(keys) || keys.length <= MAX_ENTRIES) return\n\n  const deletions = []\n  const overflowCount = keys.length - MAX_ENTRIES\n  for (let i = 0; i < overflowCount; i += 1) {\n    deletions.push(cache.delete(keys[i]).catch(() => false))\n  }\n  await Promise.all(deletions)\n}\n\nself.addEventListener('notificationclick', event => {\n  event.notification.close()\n\n  const data = event.notification.data || {}\n  const targetUrl = typeof data.url === 'string' && data.url ? data.url : '/'\n\n  event.waitUntil(\n    (async () => {\n      const absoluteTargetUrl = new URL(targetUrl, self.location.origin).toString()\n      const targetPathname = new URL(absoluteTargetUrl).pathname\n      const windowClients = await self.clients.matchAll({\n        type: 'window',\n        includeUncontrolled: true\n      })\n\n      for (const client of windowClients) {\n        try {\n          const clientUrl = new URL(client.url, self.location.origin)\n          if (\n            client.url === absoluteTargetUrl ||\n            clientUrl.pathname === targetPathname\n          ) {\n            if ('focus' in client) {\n              await client.focus()\n            }\n            return\n          }\n        } catch (error) {\n\n        }\n      }\n\n      if (self.clients.openWindow) {\n        await self.clients.openWindow(absoluteTargetUrl)\n      }\n    })()\n  )\n})\n"
+        }
+      }
+    },
+    {
+      "step": "encoded-offline",
+      "request": {
+        "method": "GET",
+        "path": "/offline%2Ehtml"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=600, public",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/html; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <meta name=\"theme-color\" content=\"#D97757\" />\n    <title>Offline · AI Intervention Agent</title>\n\n    <link rel=\"icon\" type=\"image/svg+xml\" href=\"/icons/icon.svg\" />\n    <style>\n      /* 主题 token 与 static/css/main.css 同名同值。默认暗色；亮色为米色家族。 */\n      :root {\n        color-scheme: dark;\n        --bg-primary: #1f1e1d;\n        --bg-secondary: #262624;\n        --text-primary: #faf9f5;\n        --text-secondary: #b8b4ab;\n        --border-secondary: rgba(255, 255, 255, 0.08);\n        --card-hairline: rgba(255, 255, 255, 0.1);\n        --primary-500: #d97757;\n        --primary-700: #b35730;\n        --primary-800: #9a4929;\n        --focus-ring-color: #d97757;\n        --success-500: #22c55e;\n        --shadow-card: 0 6px 12px rgba(0, 0, 0, 0.3);\n        --btn-hover-transform: translateY(-1px);\n        --btn-hover-shadow: 0 4px 12px rgba(217, 119, 87, 0.3);\n        --font-sans:\n          system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto,\n          \"Helvetica Neue\", Arial, \"Apple Color Emoji\", \"Segoe UI Emoji\",\n          \"Segoe UI Symbol\", \"Noto Color Emoji\", sans-serif;\n      }\n      /* 主界面选了亮色时，脚本写入 data-theme=\"light\" */\n      [data-theme=\"light\"] {\n        color-scheme: light;\n        --bg-primary: #e8e6dc;\n        --bg-secondary: #faf9f5;\n        --text-primary: #141413;\n        --text-secondary: #5a5955;\n        --border-secondary: rgba(176, 174, 165, 0.2);\n        --card-hairline: rgba(176, 174, 165, 0.35);\n        --focus-ring-color: #b35a3c;\n        --success-500: #506840;\n        --shadow-card:\n          0 4px 8px rgba(20, 20, 19, 0.08), 0 8px 16px rgba(20, 20, 19, 0.12);\n        /* 与 main.css 亮色主题一致：按钮 hover 不位移，阴影略淡 */\n        --btn-hover-transform: none;\n        --btn-hover-shadow: 0 2px 6px rgba(217, 119, 87, 0.25);\n      }\n      /* 未设 data-theme 时跟随系统，与 main.css :root:not([data-theme]) 一致 */\n      @media (prefers-color-scheme: light) {\n        :root:not([data-theme]) {\n          color-scheme: light;\n          --bg-primary: #e8e6dc;\n          --bg-secondary: #faf9f5;\n          --text-primary: #141413;\n          --text-secondary: #5a5955;\n          --border-secondary: rgba(176, 174, 165, 0.2);\n          --card-hairline: rgba(176, 174, 165, 0.35);\n          --focus-ring-color: #b35a3c;\n          --success-500: #506840;\n          --shadow-card:\n            0 4px 8px rgba(20, 20, 19, 0.08),\n            0 8px 16px rgba(20, 20, 19, 0.12);\n          --btn-hover-transform: none;\n          --btn-hover-shadow: 0 2px 6px rgba(217, 119, 87, 0.25);\n        }\n      }\n      * {\n        box-sizing: border-box;\n      }\n      html,\n      body {\n        margin: 0;\n        padding: 0;\n      }\n      body {\n        background: var(--bg-primary);\n        color: var(--text-primary);\n        font-family: var(--font-sans);\n        line-height: 1.5;\n        min-height: 100vh;\n        min-height: 100dvh;\n        display: flex;\n        align-items: center;\n        justify-content: center;\n        padding: 1.5rem;\n      }\n      .card {\n        position: relative;\n        max-width: 460px;\n        width: 100%;\n        background: var(--bg-secondary);\n        border: 1px solid var(--border-secondary);\n        border-radius: 24px;\n        padding: 2.5rem 2rem;\n        text-align: center;\n        box-shadow: var(--shadow-card);\n        overflow: hidden;\n      }\n      /* 顶部分隔线，同主界面 .container::before */\n      .card::before {\n        content: \"\";\n        position: absolute;\n        top: 0;\n        left: 0;\n        right: 0;\n        height: 1px;\n        background: linear-gradient(\n          90deg,\n          transparent,\n          var(--card-hairline),\n          transparent\n        );\n      }\n      /* 图标：淡橙圆底里的信号波。原来的 wifi 图标被一条斜线整个划掉，\n         像是“出错了”；这里只是暂时连不上，所以去掉斜线，换成会亮起的信号。 */\n      .icon-badge {\n        display: grid;\n        place-items: center;\n        width: 96px;\n        height: 96px;\n        margin: 0 auto 1.25rem;\n        border-radius: 50%;\n        background: rgba(217, 119, 87, 0.15);\n        color: var(--primary-500);\n      }\n      .icon {\n        width: 50px;\n        height: 50px;\n      }\n      /* 圆点和三道弧由内向外依次亮起（相隔 0.3s，一圈 1.8s）：只改\n         opacity、每半圈分五步（steps），与无任务页的三个点同一种动法，\n         空闲时开销很低；“减少动态效果”时常亮不动。 */\n      .wave {\n        animation: offline-wave 1.8s steps(5, end) infinite;\n      }\n      .wave-1 {\n        animation-delay: -1.5s;\n      }\n      .wave-2 {\n        animation-delay: -1.2s;\n      }\n      .wave-3 {\n        animation-delay: -0.9s;\n      }\n      @keyframes offline-wave {\n        0%,\n        100% {\n          opacity: 0.2;\n        }\n        50% {\n          opacity: 1;\n        }\n      }\n      h1 {\n        font-size: 1.35rem;\n        margin: 0 0 1.5rem;\n        font-weight: 600;\n        color: var(--text-primary);\n        text-wrap: balance;\n      }\n      .actions {\n        display: flex;\n        flex-direction: column;\n        gap: 0.5rem;\n      }\n      /* 主按钮样式对齐 main.css .btn-primary */\n      button {\n        background: var(--primary-700);\n        border: 1px solid rgba(217, 119, 87, 0.3);\n        border-radius: 10px;\n        color: #ffffff;\n        padding: 0.75rem 1.5rem;\n        min-height: 44px;\n        font-family: inherit;\n        font-size: 0.95rem;\n        font-weight: 600;\n        cursor: pointer;\n        transition: all 0.2s ease;\n        box-shadow: 0 2px 8px rgba(217, 119, 87, 0.2);\n      }\n      button:hover {\n        background: var(--primary-800);\n        border-color: rgba(217, 119, 87, 0.5);\n        transform: var(--btn-hover-transform);\n        box-shadow: var(--btn-hover-shadow);\n      }\n      button:active {\n        transform: translateY(0);\n        background: var(--primary-800);\n      }\n      button:focus-visible {\n        outline: 2px solid var(--focus-ring-color);\n        outline-offset: 2px;\n      }\n      .status {\n        font-size: 0.82rem;\n        color: var(--text-secondary);\n        margin: 1rem 0 0;\n        min-height: 1.2em;\n      }\n      .status.is-online {\n        color: var(--success-500);\n      }\n      /* 标题不再带产品名，卡片底部补一行小字，让人知道是哪个服务。 */\n      .brand {\n        margin: 1.25rem 0 0;\n        font-size: 0.75rem;\n        letter-spacing: 0.04em;\n        color: var(--text-secondary);\n      }\n      @media (prefers-reduced-motion: reduce) {\n        .wave {\n          animation: none;\n        }\n        button {\n          transition: none;\n        }\n        button:hover {\n          transform: none;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <main class=\"card\" role=\"main\">\n      <div class=\"icon-badge\" aria-hidden=\"true\">\n        <svg\n          class=\"icon\"\n          xmlns=\"http://www.w3.org/2000/svg\"\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          stroke-width=\"1.6\"\n          stroke-linecap=\"round\"\n          stroke-linejoin=\"round\"\n        >\n          <path class=\"wave wave-3\" d=\"M1.42 9a16 16 0 0 1 21.16 0\" />\n          <path class=\"wave wave-2\" d=\"M5 12.55a11 11 0 0 1 14.08 0\" />\n          <path class=\"wave wave-1\" d=\"M8.53 16.11a6 6 0 0 1 6.95 0\" />\n          <circle\n            class=\"wave\"\n            cx=\"12\"\n            cy=\"19.7\"\n            r=\"1.15\"\n            fill=\"currentColor\"\n            stroke=\"none\"\n          />\n        </svg>\n      </div>\n      <h1 id=\"offline-title\">Hang on, the service isn't back yet</h1>\n      <div class=\"actions\">\n        <button id=\"retry-btn\" type=\"button\" autofocus>Try again</button>\n      </div>\n      <p class=\"status\" id=\"status\" aria-live=\"polite\"></p>\n      <p class=\"brand\">AI Intervention Agent</p>\n    </main>\n\n    <script nonce=\"<nonce>\">\n      (function () {\n        \"use strict\";\n\n        /* ---- 单语言文案：用主界面最后显示的语言（i18n.js 的 setLang 写进\n           localStorage['aiia-page-language']），没有时按浏览器语言 ----\n           离线页无法 fetch /static/locales/*.json，三份文案全部内联；\n           HTML 静态默认为英文，非英文环境由下方逻辑整体替换。 */\n        var MESSAGES = {\n          en: {\n            docTitle: \"Offline · AI Intervention Agent\",\n            title: \"Hang on, the service isn't back yet\",\n            retry: \"Try again\",\n            retrying: \"Retrying…\",\n            online: \"The network is back. Retrying…\",\n            back: \"The service is back. Reloading…\"\n          },\n          \"zh-CN\": {\n            docTitle: \"离线 · AI Intervention Agent\",\n            title: \"稍等，服务还没回来\",\n            retry: \"再试试\",\n            retrying: \"正在重试…\",\n            online: \"网络已恢复，正在重试…\",\n            back: \"服务已恢复，正在重新加载…\"\n          },\n          \"zh-TW\": {\n            docTitle: \"離線 · AI Intervention Agent\",\n            title: \"稍等，服務還沒回來\",\n            retry: \"再試試\",\n            retrying: \"正在重試…\",\n            online: \"網路已恢復，正在重試…\",\n            back: \"服務已恢復，正在重新載入…\"\n          }\n        };\n\n        // 与 static/js/i18n.js normalizeLang 同源的折叠规则：\n        // zh-TW/HK/MO/Hant → zh-TW；其余 zh-* → zh-CN；en-* → en；\n        // 未支持语言回退英文。\n        function normalizeLang(raw) {\n          var s = String(raw || \"\")\n            .trim()\n            .toLowerCase();\n          if (s.indexOf(\"zh\") === 0) {\n            if (\n              s === \"zh-tw\" ||\n              s === \"zh-hk\" ||\n              s === \"zh-mo\" ||\n              s === \"zh-hant\" ||\n              s.indexOf(\"zh-hant-\") === 0\n            ) {\n              return \"zh-TW\";\n            }\n            return \"zh-CN\";\n          }\n          if (s.indexOf(\"en\") === 0) return \"en\";\n          return \"en\";\n        }\n\n        function detectLang() {\n          try {\n            var shown =\n              typeof localStorage !== \"undefined\" && localStorage\n                ? localStorage.getItem(\"aiia-page-language\")\n                : null;\n            if (shown && Object.prototype.hasOwnProperty.call(MESSAGES, shown)) {\n              return shown;\n            }\n          } catch (_e) {\n            /* noop：存储不可用时按浏览器语言 */\n          }\n          try {\n            if (typeof navigator !== \"undefined\" && navigator.language) {\n              return normalizeLang(navigator.language);\n            }\n          } catch (_e) {\n            /* noop */\n          }\n          return \"en\";\n        }\n\n        var LANG = detectLang();\n        var T = MESSAGES[LANG] || MESSAGES.en;\n\n        /* ---- 主题：跟随主界面 localStorage['theme-preference']，\n                无存储/auto 时回退系统偏好（与 web_ui.html anti-FOUC\n                bootstrap 同款解析）。localStorage 不可用时由 CSS\n                prefers-color-scheme 媒体查询自然兜底。 ---- */\n        try {\n          var storedTheme = null;\n          if (typeof localStorage !== \"undefined\") {\n            storedTheme = localStorage.getItem(\"theme-preference\");\n          }\n          var resolvedTheme = storedTheme;\n          if (!storedTheme || storedTheme === \"auto\") {\n            resolvedTheme =\n              typeof window.matchMedia === \"function\" &&\n              window.matchMedia(\"(prefers-color-scheme: light)\").matches\n                ? \"light\"\n                : \"dark\";\n          }\n          if (resolvedTheme === \"dark\" || resolvedTheme === \"light\") {\n            document.documentElement.setAttribute(\"data-theme\", resolvedTheme);\n          }\n        } catch (_e) {\n          /* noop */\n        }\n\n        /* ---- 非英文环境：整体替换页面文案 ---- */\n        try {\n          if (LANG !== \"en\") {\n            document.documentElement.lang = LANG;\n            document.title = T.docTitle;\n            var titleEl = document.getElementById(\"offline-title\");\n            if (titleEl) titleEl.textContent = T.title;\n            var retryBtnEl = document.getElementById(\"retry-btn\");\n            if (retryBtnEl) retryBtnEl.textContent = T.retry;\n          }\n        } catch (_e) {\n          /* noop：替换失败时保留英文静态兜底 */\n        }\n\n        var btn = document.getElementById(\"retry-btn\");\n        var status = document.getElementById(\"status\");\n        var pingTimer = null;\n        var reloadTimer = null;\n        var activePingController = null;\n        var pollGeneration = 0;\n\n        // 每 5s 探测一次，标签页在后台也照常探测。服务通常由第一个问题拉起，\n        // 探测晚了，这个问题就没人通知。服务没起来时，探测是一个立刻被拒绝的\n        // HEAD，每小时 720 次的开销可以忽略。\n        var BACKOFF_INITIAL_MS = 5000;\n        var BACKOFF_MAX_MS = 5000;\n        var BACKOFF_FACTOR = 2;\n        var PING_TIMEOUT_MS = 4000;\n        var currentDelayMs = BACKOFF_INITIAL_MS;\n\n        function reload() {\n          window.location.reload();\n        }\n\n        // 告诉重新加载出来的页面：它看到的任务是没人在听的时候来的，要照常通知\n        // （multi_task.js 读取后删除这个标记）。\n        function markRecovered() {\n          try {\n            if (typeof sessionStorage !== \"undefined\" && sessionStorage) {\n              sessionStorage.setItem(\n                \"aiia:offline-recovered-at\",\n                String(Date.now())\n              );\n            }\n          } catch (_e) {\n            /* 存储不可用：页面照旧加载，只是不带这个标记 */\n          }\n        }\n\n        function setStatus(msg, isOnline) {\n          if (!status) return;\n          status.textContent = msg;\n          status.classList.toggle(\"is-online\", !!isOnline);\n        }\n\n        function isHidden() {\n          return document.hidden || document.visibilityState === \"hidden\";\n        }\n\n        function clearPingTimer() {\n          if (pingTimer !== null) {\n            clearTimeout(pingTimer);\n            pingTimer = null;\n          }\n        }\n\n        function clearReloadTimer() {\n          if (reloadTimer !== null) {\n            clearTimeout(reloadTimer);\n            reloadTimer = null;\n          }\n        }\n\n        function abortActivePing() {\n          if (activePingController) {\n            activePingController.abort();\n            activePingController = null;\n          }\n        }\n\n        function pauseAutoCheck() {\n          pollGeneration += 1;\n          clearPingTimer();\n          clearReloadTimer();\n          abortActivePing();\n        }\n\n        function scheduleReload(delayMs) {\n          clearReloadTimer();\n          reloadTimer = setTimeout(function () {\n            reloadTimer = null;\n            reload();\n          }, delayMs);\n        }\n\n        function scheduleAutoCheck(delayMs) {\n          clearPingTimer();\n          var generation = (pollGeneration += 1);\n          pingTimer = setTimeout(function () {\n            pingTimer = null;\n            autoCheck(generation);\n          }, delayMs);\n        }\n\n        async function ping() {\n          var controller = null;\n          var timeoutId = null;\n          try {\n            var options = {\n              method: \"HEAD\",\n              cache: \"no-store\",\n              redirect: \"manual\",\n            };\n            if (typeof AbortController === \"function\") {\n              controller = new AbortController();\n              activePingController = controller;\n              options.signal = controller.signal;\n              timeoutId = setTimeout(function () {\n                controller.abort();\n              }, PING_TIMEOUT_MS);\n            }\n            var res = await fetch(\"/?_offline_ping=1\", options);\n            // 即使是 redirect / 200 都算 \"服务恢复\"\n            return !!res;\n          } catch (_e) {\n            return false;\n          } finally {\n            if (timeoutId !== null) clearTimeout(timeoutId);\n            if (activePingController === controller) {\n              activePingController = null;\n            }\n          }\n        }\n\n        async function autoCheck(generation) {\n          if (generation !== pollGeneration) return;\n          var ok = await ping();\n          if (generation !== pollGeneration) return;\n          if (ok) {\n            markRecovered();\n            setStatus(T.back, true);\n            scheduleReload(600);\n            return;\n          }\n          // 失败 → 按 backoff 算下一次（初值与上限都是 5s，间隔固定）\n          currentDelayMs = Math.min(\n            currentDelayMs * BACKOFF_FACTOR,\n            BACKOFF_MAX_MS\n          );\n          scheduleAutoCheck(currentDelayMs);\n        }\n\n        function resumeAutoCheck(immediate) {\n          currentDelayMs = BACKOFF_INITIAL_MS;\n          scheduleAutoCheck(immediate ? 0 : currentDelayMs);\n        }\n\n        // 浏览器 online 事件：连接恢复立刻探测一次，之后照常每 5s 一次\n        window.addEventListener(\"online\", function () {\n          pauseAutoCheck();\n          setStatus(T.online, true);\n          resumeAutoCheck(true);\n        });\n\n        // 隐藏时照常探测；回到前台时立刻探测一次。\n        document.addEventListener(\"visibilitychange\", function () {\n          if (isHidden()) return;\n          resumeAutoCheck(true);\n        });\n\n        window.addEventListener(\"pagehide\", pauseAutoCheck);\n        window.addEventListener(\"pageshow\", function (event) {\n          if (event && event.persisted) resumeAutoCheck(true);\n        });\n\n        // 后台 ping：每 5s 一次，标签页在后台也照常进行\n        resumeAutoCheck(false);\n\n        if (btn) {\n          btn.addEventListener(\"click\", function () {\n            // 手动 retry 也重置 backoff\n            pauseAutoCheck();\n            currentDelayMs = BACKOFF_INITIAL_MS;\n            setStatus(T.retrying);\n            reload();\n          });\n        }\n      })();\n    </script>\n  </body>\n</html>"
+        }
+      }
+    },
+    {
+      "step": "encoded-slash-root",
+      "request": {
+        "method": "GET",
+        "path": "/static%2Fcss/prism.css"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=prism.min.css",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/css; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "code[class*=\"language-\"],pre[class*=\"language-\"]{color:#f8f8f2;background:none;text-shadow:0 1px rgba(0,0,0,0.3);font-family:Consolas,Monaco,'Andale Mono','Ubuntu Mono',monospace;font-size:1em;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.5;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=\"language-\"]{padding:1em;margin:.5em 0;overflow:auto;border-radius:0.3em}:not(pre)>code[class*=\"language-\"],pre[class*=\"language-\"]{background:#272822}:not(pre)>code[class*=\"language-\"]{padding:.1em;border-radius:.3em;white-space:normal}.token.comment,.token.prolog,.token.doctype,.token.cdata{color:#8292a2}.token.punctuation{color:#f8f8f2}.token.namespace{opacity:.7}.token.property,.token.tag,.token.constant,.token.symbol,.token.deleted{color:#f92672}.token.boolean,.token.number{color:#ae81ff}.token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted{color:#a6e22e}.token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string,.token.variable{color:#f8f8f2}.token.atrule,.token.attr-value,.token.function,.token.class-name{color:#e6db74}.token.keyword{color:#66d9ef}.token.regex,.token.important{color:#fd971f}.token.important,.token.bold{font-weight:bold}.token.italic{font-style:italic}.token.entity{cursor:help}"
+        }
+      }
+    },
+    {
+      "step": "encoded-slash-icons",
+      "request": {
+        "method": "GET",
+        "path": "/icons%2Ficon.svg"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=604800, public",
+          "content-disposition: inline; filename=icon.svg",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: image/svg+xml; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "<svg width=\"200\" height=\"200\" viewBox=\"0 0 120 120\" xmlns=\"http://www.w3.org/2000/svg\">\n  <defs>\n    <linearGradient id=\"masterBg\" x1=\"50%\" y1=\"0%\" x2=\"50%\" y2=\"100%\">\n      <stop offset=\"0%\" style=\"stop-color:#E8ECF5;\" />\n      <stop offset=\"100%\" style=\"stop-color:#DEE4F1;\" />\n    </linearGradient>\n\n    <radialGradient id=\"aiFluidCore\" cx=\"50%\" cy=\"50%\" r=\"70%\" fx=\"52%\" fy=\"48%\">\n      <stop offset=\"0%\" style=\"stop-color:#A855F7; stop-opacity:1\"/>\n      <stop offset=\"30%\" style=\"stop-color:#8B5CF6; stop-opacity:0.95\"/>\n      <stop offset=\"60%\" style=\"stop-color:#6366F1; stop-opacity:0.9\"/>\n      <stop offset=\"100%\" style=\"stop-color:#312E81; stop-opacity:0.85\"/>\n    </radialGradient>\n\n    <filter id=\"aiCoreGlowEffect\">\n      <feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"2\" result=\"blur\"/>\n      <feFlood flood-color=\"#A5B4FC\" flood-opacity=\"0.6\" result=\"glowColor\"/>\n      <feComposite in=\"glowColor\" in2=\"blur\" operator=\"in\" result=\"softGlow_colored\"/>\n      <feMerge>\n        <feMergeNode in=\"softGlow_colored\"/>\n        <feMergeNode in=\"SourceGraphic\"/>\n      </feMerge>\n    </filter>\n\n    <linearGradient id=\"interventionControl\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" style=\"stop-color:#FDE047;\"/>\n      <stop offset=\"30%\" style=\"stop-color:#FACC15;\"/>\n      <stop offset=\"70%\" style=\"stop-color:#EAB308;\"/>\n      <stop offset=\"100%\" style=\"stop-color:#CA8A04;\"/>\n    </linearGradient>\n\n    <filter id=\"interventionShadow\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n        <feDropShadow dx=\"0.5\" dy=\"1.5\" stdDeviation=\"1\" flood-color=\"#000000\" flood-opacity=\"0.18\" />\n    </filter>\n\n    <filter id=\"masterIconShadow\" x=\"-20%\" y=\"-15%\" width=\"140%\" height=\"140%\">\n      <feGaussianBlur in=\"SourceAlpha\" stdDeviation=\"3\"/>\n      <feOffset dx=\"0\" dy=\"3.5\" result=\"offsetblur\"/>\n      <feComponentTransfer><feFuncA type=\"linear\" slope=\"0.1\"/></feComponentTransfer>\n      <feMerge><feMergeNode/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n    </filter>\n\n    <radialGradient id=\"dataParticleGradient\" cx=\"50%\" cy=\"50%\" r=\"50%\">\n        <stop offset=\"0%\" style=\"stop-color:#C4B5FD; stop-opacity:0.8;\" />\n        <stop offset=\"100%\" style=\"stop-color:#8B5CF6; stop-opacity:0;\" />\n    </radialGradient>\n  </defs>\n\n  <g filter=\"url(#masterIconShadow)\">\n    <rect x=\"10\" y=\"10\" width=\"100\" height=\"100\" rx=\"22.5\" ry=\"22.5\" fill=\"url(#masterBg)\"/>\n    <rect x=\"10.5\" y=\"10.5\" width=\"99\" height=\"99\" rx=\"22\" ry=\"22\" fill=\"none\" stroke=\"rgba(0,0,0,0.04)\" stroke-width=\"0.75\"/>\n  </g>\n\n  <g transform=\"translate(60,60) scale(0.95)\">\n    <g filter=\"url(#aiCoreGlowEffect)\">\n      <path id=\"aiShape\"\n            d=\"M 0 -35\n               Q 30 -35, 30 0\n               Q 30 35, 0 35\n               Q -30 35, -30 0\n               Q -30 -35, 0 -35 Z\n               M 0 -25\n               Q 20 -25, 20 0\n               Q 20 25, 0 25\n               Q -20 25, -20 0\n               Q -20 -25, 0 -25 Z\"\n            fill-rule=\"evenodd\"\n            fill=\"url(#aiFluidCore)\"\n            transform=\"rotate(15)\"\n            />\n        <circle cx=\"0\" cy=\"0\" r=\"38\" fill=\"none\" stroke=\"#A78BFA\" stroke-width=\"1.2\" opacity=\"0.4\" stroke-dasharray=\"2 4\">\n            <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 0 0\" to=\"360 0 0\" dur=\"15s\" repeatCount=\"indefinite\"/>\n        </circle>\n        <circle cx=\"0\" cy=\"0\" r=\"42\" fill=\"none\" stroke=\"#C4B5FD\" stroke-width=\"1\" opacity=\"0.3\" stroke-dasharray=\"5 5\">\n            <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"360 0 0\" to=\"0 0 0\" dur=\"20s\" repeatCount=\"indefinite\"/>\n        </circle>\n        <circle cx=\"0\" cy=\"0\" r=\"34\" fill=\"none\" stroke=\"#EDE9FE\" stroke-width=\"0.7\" opacity=\"0.5\" stroke-dasharray=\"1 3\">\n             <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 0 0\" to=\"-360 0 0\" dur=\"10s\" repeatCount=\"indefinite\"/>\n        </circle>\n    </g>\n\n    <g id=\"dataParticles\" opacity=\"0.7\">\n        <circle cx=\"-15\" cy=\"-30\" r=\"1.2\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"20\" cy=\"-25\" r=\"1.5\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"28\" cy=\"10\" r=\"1\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"5\" cy=\"32\" r=\"1.8\" fill=\"url(#dataParticleGradient)\" />\n        <circle cx=\"-25\" cy=\"20\" r=\"1.3\" fill=\"url(#dataParticleGradient)\" />\n        <animateTransform attributeName=\"transform\" type=\"rotate\" from=\"0 0 0\" to=\"360 0 0\" dur=\"60s\" repeatCount=\"indefinite\"/>\n    </g>\n\n    <g filter=\"url(#interventionShadow)\" transform=\"translate(0, -1)\">\n      <path d=\"M -15 -22\n               L -7 -22\n               C -5.5 -22, -4.5 -21, -4.5 -19.5\n               L -4.5 19.5\n               C -4.5 21, -5.5 22, -7 22\n               L -15 22\n               C -16.5 22, -17.5 21, -17.5 19.5\n               L -17.5 -19.5\n               C -17.5 -21, -16.5 -22, -15 -22 Z\"\n            fill=\"url(#interventionControl)\" stroke=\"#A16207\" stroke-width=\"0.6\"/>\n      <path d=\"M 4.5 -22\n               L 12.5 -22\n               C 14 -22, 15 -21, 15 -19.5\n               L 15 19.5\n               C 15 21, 14 22, 12.5 22\n               L 4.5 22\n               C 3 22, 2 21, 2 19.5\n               L 2 -19.5\n               C 2 -21, 3 -22, 4.5 -22 Z\"\n            fill=\"url(#interventionControl)\" stroke=\"#A16207\" stroke-width=\"0.6\"/>\n    </g>\n  </g>\n</svg>\n"
+        }
+      }
+    },
+    {
+      "step": "encoded-slash-static",
+      "request": {
+        "method": "GET",
+        "path": "/static%2Fjs%2Fcode-highlight.js"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    }
+  ]
+}

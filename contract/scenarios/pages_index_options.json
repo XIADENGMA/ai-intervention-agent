@@ -1,0 +1,13 @@
+{
+  "name": "pages_index_options",
+  "about": "OPTIONS on the main page gets Flask's automatic answer. HEAD gets the headers of GET.",
+  "normalize_text": [
+    {"pattern": "\\?v=\\d{8}\\b", "replace": "?v=00000000"},
+    {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"}
+  ],
+  "steps": [
+    {"op": "request", "id": "options", "method": "OPTIONS", "path": "/"},
+    {"op": "request", "id": "options-origin", "method": "OPTIONS", "path": "/", "headers": {"Origin": "http://127.0.0.1", "Access-Control-Request-Method": "GET"}},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/"}
+  ]
+}

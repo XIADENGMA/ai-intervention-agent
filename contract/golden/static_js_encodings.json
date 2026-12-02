@@ -1,0 +1,809 @@
+{
+  "scenario": "static_js_encodings",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "highlight-none",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "highlight-identity",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "identity"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "highlight-gzip",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "highlight-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "highlight-br-gzip",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "br, gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "highlight-zstd",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "zstd"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-encoding: zstd",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "highlight-deflate",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "deflate"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-encoding: deflate",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "highlight-star",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "*"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "highlight-br-q-0",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.js",
+        "headers": {
+          "Accept-Encoding": "br;q=0"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "highlight-min-none",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.min.js"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "highlight-min-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/code-highlight.min.js",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=code-highlight.min.js.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": ";(function(){if(typeof Prism==='undefined'||!Prism||!Prism.hooks)return\nconst MAX_CODE_CHARS=12000\nconst COMPONENTS={bash:{aliases:['sh','shell','zsh']},c:{},cpp:{requires:['c']},csharp:{aliases:['cs','dotnet']},diff:{aliases:['patch']},docker:{aliases:['dockerfile']},go:{aliases:['golang']},ini:{},java:{},json:{aliases:['webmanifest','jsonc']},jsx:{},kotlin:{aliases:['kt','kts']},lua:{},makefile:{aliases:['make']},markdown:{aliases:['md']},'markup-templating':{},nginx:{},php:{requires:['markup-templating']},powershell:{aliases:['pwsh','ps1']},python:{aliases:['py']},ruby:{aliases:['rb']},rust:{aliases:['rs']},scss:{},'shell-session':{requires:['bash'],aliases:['shellsession','sh-session','console']},sql:{},swift:{},toml:{},tsx:{requires:['jsx','typescript']},typescript:{aliases:['ts']},yaml:{aliases:['yml']}}\nconst script=typeof document==='undefined'?null:document.currentScript\nconst data=(script&&script.dataset)||{}\nconst version=data.version||''\nconst nonce=(script&&script.nonce)||''\nconst base=(data.componentsUrl||'/static/js/prism-components').replace(/\\/+$/,'')+'/'\nconst componentOf=new Map()\nObject.keys(COMPONENTS).forEach(name=>{componentOf.set(name,name);(COMPONENTS[name].aliases||[]).forEach(alias=>componentOf.set(alias,name))})\nconst loads=new Map()\nfunction addScript(name){return new Promise(resolve=>{const element=document.createElement('script')\nelement.async=true\nelement.src=base+'prism-'+name+'.min.js'+(version?'?v='+encodeURIComponent(version):'')\nif(nonce)element.nonce=nonce\nelement.onload=()=>{element.remove()\nresolve(true)}\nelement.onerror=()=>{element.remove()\nresolve(false)}\ndocument.head.appendChild(element)})}\nfunction shareGrammar(name){;(COMPONENTS[name].aliases||[]).forEach(alias=>{Prism.languages[alias]=Prism.languages[name]})}\nfunction load(name){let pending=loads.get(name)\nif(!pending){pending=Promise.all((COMPONENTS[name].requires||[]).map(load)).then(loaded=>(loaded.every(Boolean)?addScript(name):false)).then(loaded=>{const ready=loaded&&Boolean(Prism.languages[name])\nif(ready)shareGrammar(name)\nreturn ready}).catch(()=>false)\nloads.set(name,pending)}\nreturn pending}\nPrism.hooks.add('before-highlight',env=>{if(env.code.length>MAX_CODE_CHARS)env.grammar=null})\nPrism.hooks.add('complete',env=>{const name=componentOf.get(env.language)\nif(!name||env.grammar||!env.code||env.code.length>MAX_CODE_CHARS)return\nload(name).then(loaded=>{if(loaded&&Prism.languages[env.language]&&env.element.isConnected!==false){Prism.highlightElement(env.element)}}).catch(error=>console.debug('code highlight failed:',error))})\nPrism.plugins.aiiaCodeHighlight={maxChars:MAX_CODE_CHARS}})()"
+        }
+      }
+    },
+    {
+      "step": "lottie-head-none",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/lottie.min.js"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=lottie.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "lottie-head-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/lottie.min.js",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=lottie.min.js.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "lottie-head-br",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/lottie.min.js",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=lottie.min.js.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "marked-head-none",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/marked.js"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=marked.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "marked-head-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/marked.js",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=marked.js.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "marked-head-br",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/marked.js",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=marked.js.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "tex-head-none",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/tex-mml-chtml.js"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=tex-mml-chtml.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "tex-head-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/tex-mml-chtml.js",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=tex-mml-chtml.js.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "tex-head-br",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/tex-mml-chtml.js",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=tex-mml-chtml.js.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "app-head-none",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/app.js"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=app.min.js",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "app-head-gzip",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/app.js",
+        "headers": {
+          "Accept-Encoding": "gzip"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=app.min.js.gz",
+          "content-encoding: gzip",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "app-head-br",
+      "request": {
+        "method": "HEAD",
+        "path": "/static/js/app.js",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=app.min.js.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "empty"
+        }
+      }
+    },
+    {
+      "step": "theme-br",
+      "request": {
+        "method": "GET",
+        "path": "/static/js/theme.js",
+        "headers": {
+          "Accept-Encoding": "br"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "accept-ranges: bytes",
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: max-age=86400, public",
+          "content-disposition: inline; filename=theme.min.js.br",
+          "content-encoding: br",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/javascript; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "etag: ",
+          "last-modified: ",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "const ThemeManager=(function(){'use strict';const STORAGE_KEY='theme-preference';const THEMES={DARK:'dark',LIGHT:'light',AUTO:'auto'};let currentTheme=THEMES.AUTO;let systemPreference=null;let mediaQuery=null;let systemPreferenceListenerInstalled=false;let storageSyncListenerInstalled=false;let languageSyncListenerInstalled=false;function detectSystemPreference(){const query=getSystemPreferenceMediaQuery();if(query&&query.matches){return THEMES.LIGHT;}\nreturn THEMES.DARK;}\nfunction getSystemPreferenceMediaQuery(){if(!window.matchMedia)return null;if(!mediaQuery){mediaQuery=window.matchMedia('(prefers-color-scheme: light)');}\nreturn mediaQuery;}\nfunction handleSystemPreferenceChange(e){systemPreference=e.matches?THEMES.LIGHT:THEMES.DARK;console.debug('System theme preference changed:',systemPreference);if(currentTheme===THEMES.AUTO){applyTheme(systemPreference);}\nupdateToggleButton();}\nfunction listenSystemPreference(){systemPreference=detectSystemPreference();const query=getSystemPreferenceMediaQuery();if(!query||systemPreferenceListenerInstalled)return;if(query.addEventListener){query.addEventListener('change',handleSystemPreferenceChange);systemPreferenceListenerInstalled=true;}else if(query.addListener){query.addListener(handleSystemPreferenceChange);systemPreferenceListenerInstalled=true;}}\nfunction applyTheme(theme){const html=document.documentElement;const effectiveTheme=theme===THEMES.AUTO?systemPreference:theme;if(effectiveTheme===THEMES.DARK||effectiveTheme===THEMES.LIGHT){html.setAttribute('data-theme',effectiveTheme);}else{html.removeAttribute('data-theme');}\nupdateMetaThemeColor(effectiveTheme);window.dispatchEvent(new CustomEvent('theme-changed',{detail:{theme:effectiveTheme,mode:theme}}));console.debug('Theme applied:',effectiveTheme,'(mode:',theme+')');}\nfunction updateMetaThemeColor(theme){let metaThemeColor=document.querySelector('meta[name=\"theme-color\"]');if(!metaThemeColor){metaThemeColor=document.createElement('meta');metaThemeColor.name='theme-color';document.head.appendChild(metaThemeColor);}\nmetaThemeColor.content=theme===THEMES.LIGHT?'#f8fafc':'#1a1a1f';}\nfunction savePreference(theme){try{localStorage.setItem(STORAGE_KEY,theme);}catch(e){console.warn('Cannot save theme preference to localStorage:',e);}}\nfunction loadPreference(){try{return localStorage.getItem(STORAGE_KEY);}catch(e){console.warn('Cannot load theme preference from localStorage:',e);return null;}}\nfunction createToggleButton(){const button=document.createElement('button');button.className='theme-toggle-btn';button.innerHTML=`\n      <svg class=\"theme-icon theme-icon-sun\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">\n        <circle cx=\"12\" cy=\"12\" r=\"5\"/>\n        <line x1=\"12\" y1=\"1\" x2=\"12\" y2=\"3\"/>\n        <line x1=\"12\" y1=\"21\" x2=\"12\" y2=\"23\"/>\n        <line x1=\"4.22\" y1=\"4.22\" x2=\"5.64\" y2=\"5.64\"/>\n        <line x1=\"18.36\" y1=\"18.36\" x2=\"19.78\" y2=\"19.78\"/>\n        <line x1=\"1\" y1=\"12\" x2=\"3\" y2=\"12\"/>\n        <line x1=\"21\" y1=\"12\" x2=\"23\" y2=\"12\"/>\n        <line x1=\"4.22\" y1=\"19.78\" x2=\"5.64\" y2=\"18.36\"/>\n        <line x1=\"18.36\" y1=\"5.64\" x2=\"19.78\" y2=\"4.22\"/>\n      </svg>\n      <svg class=\"theme-icon theme-icon-moon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">\n        <path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"/>\n      </svg>\n    `;button.addEventListener('click',toggleThemeInternal);return button;}\nfunction toggleThemeInternal(){const effective=currentTheme===THEMES.AUTO?systemPreference:currentTheme;currentTheme=effective===THEMES.LIGHT?THEMES.DARK:THEMES.LIGHT;savePreference(currentTheme);applyTheme(currentTheme);updateToggleButton();}\nfunction updateToggleButton(){const effectiveTheme=currentTheme===THEMES.AUTO?systemPreference:currentTheme;const buttons=document.querySelectorAll('.theme-toggle-btn');const t=(key)=>window.AIIA_I18N?window.AIIA_I18N.t(key):key;const labels={[THEMES.AUTO]:t('theme.auto'),[THEMES.LIGHT]:t('theme.light'),[THEMES.DARK]:t('theme.dark')};const label=labels[currentTheme]||labels[THEMES.AUTO];const buttonCount=buttons.length;for(let index=0;index<buttonCount;index+=1){const button=buttons[index];if(!button)continue;button.classList.toggle('is-light',effectiveTheme===THEMES.LIGHT);button.classList.toggle('is-auto',currentTheme===THEMES.AUTO);button.setAttribute('aria-label',label);button.setAttribute('title',label);}}\nfunction bindExistingButtons(){const buttons=document.querySelectorAll('.theme-toggle-btn');const buttonCount=buttons.length;for(let index=0;index<buttonCount;index+=1){const button=buttons[index];if(!button)continue;if(!button.hasAttribute('data-theme-bound')){button.addEventListener('click',toggleThemeInternal);button.setAttribute('data-theme-bound','true');}}}\nfunction handleStorageChange(event){if(event.key!==STORAGE_KEY)return;const newTheme=event.newValue;if(!newTheme||!Object.values(THEMES).includes(newTheme))return;if(newTheme===currentTheme)return;currentTheme=newTheme;applyTheme(newTheme);updateToggleButton();}\nfunction setupStorageSync(){if(storageSyncListenerInstalled)return;try{window.addEventListener('storage',handleStorageChange);storageSyncListenerInstalled=true;}catch(e){}}\nfunction setupLanguageSync(){if(languageSyncListenerInstalled)return;try{window.addEventListener('aiia:langchange',updateToggleButton);languageSyncListenerInstalled=true;}catch(e){}}\nreturn{init:function(options={}){const{defaultTheme=THEMES.AUTO}=options;listenSystemPreference();const savedTheme=loadPreference();currentTheme=savedTheme||defaultTheme;applyTheme(currentTheme);updateToggleButton();bindExistingButtons();setupStorageSync();setupLanguageSync();console.debug('Theme manager initialized:',currentTheme);},setTheme:function(theme){if(!Object.values(THEMES).includes(theme)){console.warn('Invalid theme:',theme);return;}\ncurrentTheme=theme;savePreference(theme);applyTheme(theme);updateToggleButton();},toggle:function(){const effective=currentTheme===THEMES.AUTO?systemPreference:currentTheme;this.setTheme(effective===THEMES.LIGHT?THEMES.DARK:THEMES.LIGHT);},getTheme:function(){return currentTheme;},getEffectiveTheme:function(){return currentTheme===THEMES.AUTO?systemPreference:currentTheme;},insertToggleButton:function(container){const target=typeof container==='string'?document.querySelector(container):container;if(target){const button=createToggleButton();target.appendChild(button);updateToggleButton();}},THEMES:THEMES};})();document.addEventListener('DOMContentLoaded',()=>{ThemeManager.init();});if(typeof module!=='undefined'&&module.exports){module.exports=ThemeManager;}"
+        }
+      }
+    }
+  ]
+}

@@ -28,7 +28,12 @@ use crate::web::state::AppState;
 
 /// What the patterns below send here. `{*rest}` takes one or more characters, the way Flask's
 /// path converter does.
-const PATTERNS: [&str; 7] = [
+///
+/// The last three are a folder name with nothing after it. No rule matches them and the answer is
+/// a 404, but the cache hook of the Python server still covers their prefix and keeps that 404 out
+/// of the browser cache. The `/static/` folder has no such hook, so its bare form is left to the
+/// web core.
+const PATTERNS: [&str; 10] = [
     "/favicon.ico",
     "/manifest.webmanifest",
     "/notification-service-worker.js",
@@ -36,6 +41,9 @@ const PATTERNS: [&str; 7] = [
     "/icons/{*rest}",
     "/sounds/{*rest}",
     "/static/{*rest}",
+    "/fonts/",
+    "/icons/",
+    "/sounds/",
 ];
 
 /// The methods that Flask lists for every rule: `GET`, plus the two it adds.
