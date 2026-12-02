@@ -7,6 +7,7 @@ use std::thread;
 use std::time::Duration;
 
 use ai_intervention_agent::clock::ManualClock;
+use ai_intervention_agent::tasks::schemas::validate_payload;
 use ai_intervention_agent::tasks::{
     CLEANUP_AGE_SECONDS, NewTask, TaskEvent, TaskQueue, TaskResult, TaskStatus,
 };
@@ -135,6 +136,31 @@ async fn subscribers_see_status_changes_with_the_counts_after_them() {
         .collect();
     assert_eq!(counts, [(0, 1, 0), (1, 1, 0), (0, 1, 1), (0, 1, 1)]);
     assert_eq!(events.try_recv().unwrap_err(), TryRecvError::Empty);
+}
+
+#[test]
+fn every_event_payload_fits_the_task_changed_schema() {
+    let (queue, _clock) = queue(10);
+    let mut events = queue.subscribe();
+    queue.add_task(NewTask::new("a", "first")).expect("add");
+    queue.add_task(NewTask::new("b", "second")).expect("add");
+    queue.complete_task("a", answer()).expect("complete");
+    queue.remove_task("b").expect("remove");
+
+    let mut seen = 0;
+    while let Ok(event) = events.try_recv() {
+        let payload = event.payload();
+        assert_eq!(
+            validate_payload("task_changed", Some(&payload)),
+            Vec::<String>::new(),
+            "{payload}"
+        );
+        seen += 1;
+    }
+    assert_eq!(
+        seen, 5,
+        "two adds, a completion with a promotion, a removal"
+    );
 }
 
 #[tokio::test]
