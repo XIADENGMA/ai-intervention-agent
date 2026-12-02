@@ -1,0 +1,219 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>lottie parity</title>
+<style>
+  html, body { margin: 0; background: #fff; }
+  .box { position: absolute; left: 0; top: 0; overflow: hidden; }
+</style>
+<div id="stage"></div>
+<script src="/lottie.min.js"></script>
+<script src="/app-palette.js"></script>
+<script type="module">
+  import init, { Probe, Mounted } from "/pkg/aiia_lottie_probe.js";
+
+  const stage = document.getElementById("stage");
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  // Count the pixels that differ by more than `threshold` in any channel. Equal 32-bit words
+  // are skipped, because most pixels are equal.
+  function compareCanvases(a, b, threshold) {
+    if (a.width !== b.width || a.height !== b.height) {
+      return { mismatch: [a.width, a.height, b.width, b.height] };
+    }
+    const da = a.getContext("2d").getImageData(0, 0, a.width, a.height).data;
+    const db = b.getContext("2d").getImageData(0, 0, b.width, b.height).data;
+    const wa = new Uint32Array(da.buffer);
+    const wb = new Uint32Array(db.buffer);
+    let over = 0;
+    let max = 0;
+    let sum = 0;
+    let differing = 0;
+    let drawn = 0;
+    for (let i = 0; i < wa.length; i += 1) {
+      // The alpha channel is the high byte of a little-endian word. A reference without a drawn
+      // pixel would make an equal result mean nothing, so the tool counts them.
+      if (wa[i] >>> 24 !== 0) drawn += 1;
+      if (wa[i] === wb[i]) continue;
+      differing += 1;
+      const j = i * 4;
+      let worst = 0;
+      for (let k = 0; k < 4; k += 1) {
+        const d = Math.abs(da[j + k] - db[j + k]);
+        sum += d;
+        if (d > worst) worst = d;
+      }
+      if (worst > threshold) over += 1;
+      if (worst > max) max = worst;
+    }
+    return { pixels: wa.length, over, max, sum, differing, drawn };
+  }
+
+  function sampleFrames(total, count) {
+    if (!count || count >= total) return Array.from({ length: total }, (_, i) => i);
+    const frames = new Set();
+    for (let i = 0; i < count; i += 1) frames.add(Math.round((i * (total - 1)) / (count - 1)));
+    return [...frames];
+  }
+
+  function box(width, height) {
+    const element = document.createElement("div");
+    element.className = "box";
+    element.style.width = `${width}px`;
+    element.style.height = `${height}px`;
+    stage.appendChild(element);
+    return element;
+  }
+
+  const texts = new Map();
+  async function animationText(name) {
+    if (!texts.has(name)) texts.set(name, await (await fetch(`/anim/${name}.json`)).text());
+    return texts.get(name);
+  }
+
+  // One animation, one palette, one container size at the page's device pixel ratio. Every frame
+  // is drawn by lottie-web and by the player and the two canvases are compared.
+  async function compare({ name, dark, width, height, sample, threshold }) {
+    const text = await animationText(name);
+    const wrapper = box(width, height);
+    const mine = box(width, height);
+    const canvas = document.createElement("canvas");
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    mine.appendChild(canvas);
+    const data = _hourglassAnimationData(text, dark ? "dark" : "light");
+    const animation = lottie.loadAnimation({
+      container: wrapper,
+      renderer: "canvas",
+      loop: false,
+      autoplay: false,
+      animationData: data,
+    });
+    let probe = null;
+    try {
+      probe = new Probe(text, dark, canvas, width, height, window.devicePixelRatio || 1);
+      const total = animation.totalFrames;
+      if (probe.total_frames() !== total) {
+        return { error: `frame count ${total} in lottie-web, ${probe.total_frames()} in the player` };
+      }
+      const reference = wrapper.querySelector("canvas");
+      const result = { frames: 0, pixels: 0, over: 0, max: 0, sum: 0, differing: 0, drawn: 0, worst: { frame: 0, over: 0, pixels: 1 } };
+      for (const frame of sampleFrames(total, sample)) {
+        animation.goToAndStop(frame, true);
+        probe.go_to_frame(frame);
+        const one = compareCanvases(reference, canvas, threshold);
+        if (one.mismatch) return { error: `canvas sizes differ: ${one.mismatch.join(" ")}` };
+        result.frames += 1;
+        result.pixels += one.pixels;
+        result.over += one.over;
+        result.sum += one.sum;
+        result.differing += one.differing;
+        result.drawn += one.drawn;
+        result.max = Math.max(result.max, one.max);
+        if (one.over / one.pixels > result.worst.over / result.worst.pixels) {
+          result.worst = { frame, over: one.over, pixels: one.pixels };
+        }
+      }
+      result.canvas = [canvas.width, canvas.height];
+      return result;
+    } finally {
+      if (probe) probe.free();
+      animation.destroy();
+      wrapper.remove();
+      mine.remove();
+    }
+  }
+
+  function hashPixels(canvas) {
+    const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    let hash = 2166136261;
+    for (let i = 0; i < data.length; i += 1) hash = Math.imul(hash ^ data[i], 16777619) >>> 0;
+    return hash;
+  }
+
+  function opaque(canvas) {
+    const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    let count = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 0) count += 1;
+    return count;
+  }
+
+  // The player of the page, mounted the way the page mounts it, with the events of the page.
+  async function smoke(text) {
+    const steps = [];
+    const note = (name, ok, detail) => steps.push({ name, ok: Boolean(ok), detail });
+    const root = document.documentElement;
+    root.setAttribute("data-theme", "light");
+    const container = document.createElement("div");
+    container.id = "hourglass-lottie";
+    container.style.cssText = "position:absolute;left:0;top:0;width:160px;height:160px";
+    document.body.appendChild(container);
+    let mounted = null;
+    const wait = async (test, limit = 3000) => {
+      for (let waited = 0; waited < limit; waited += 20) {
+        if (test()) return true;
+        await sleep(20);
+      }
+      return false;
+    };
+    try {
+      let requests = 0;
+      mounted = new Mounted(() => {
+        requests += 1;
+        setTimeout(() => mounted.data_loaded(text), 0);
+      });
+      mounted.init();
+      note("the player asks for the text once", await wait(() => requests === 1) && requests === 1, requests);
+      const first = await wait(() => container.querySelector("canvas"));
+      note("a canvas appears in the container", first);
+      let canvas = container.querySelector("canvas");
+      const dpr = window.devicePixelRatio || 1;
+      note("the canvas is the size of the container", canvas && canvas.width === 160 * dpr && canvas.height === 160 * dpr, canvas && [canvas.width, canvas.height]);
+      note("the canvas has pixels", canvas && opaque(canvas) > 0, canvas && opaque(canvas));
+      const before = hashPixels(canvas);
+      await sleep(700);
+      note("the animation advances", hashPixels(canvas) !== before);
+
+      window.dispatchEvent(new Event("blur"));
+      note("blur sets the ambient class", root.classList.contains("aiia-ambient-paused"));
+      await sleep(150);
+      const stopped = hashPixels(canvas);
+      await sleep(500);
+      note("the animation stands still after blur", hashPixels(canvas) === stopped);
+
+      window.dispatchEvent(new Event("pointerdown"));
+      note("an interaction clears the ambient class", !root.classList.contains("aiia-ambient-paused"));
+      await sleep(700);
+      note("the animation runs again after an interaction", hashPixels(canvas) !== stopped);
+
+      const light = opaque(canvas);
+      root.setAttribute("data-theme", "dark");
+      window.dispatchEvent(new Event("theme-changed"));
+      note("a theme change waits before it rebuilds", container.querySelector("canvas") === canvas);
+      const changed = await wait(() => container.querySelector("canvas") && container.querySelector("canvas") !== canvas, 1000);
+      note("a theme change makes a new canvas", changed);
+      canvas = container.querySelector("canvas");
+      const dark = canvas ? opaque(canvas) : 0;
+      note("the new canvas has pixels", dark > 0, { light, dark });
+      note("there is one canvas", container.querySelectorAll("canvas").length === 1, container.querySelectorAll("canvas").length);
+      note("a theme change fetches nothing", requests === 1, requests);
+
+      mounted.free();
+      mounted = null;
+      const afterDrop = hashPixels(canvas);
+      await sleep(700);
+      note("dropping the player stops the frame loop", hashPixels(canvas) === afterDrop);
+      window.dispatchEvent(new Event("blur"));
+      note("dropping the player removes its listeners", !root.classList.contains("aiia-ambient-paused"));
+    } catch (error) {
+      note("the smoke test ran", false, String(error && error.stack ? error.stack : error));
+    } finally {
+      if (mounted) mounted.free();
+      container.remove();
+      root.removeAttribute("data-theme");
+      root.classList.remove("aiia-ambient-paused");
+    }
+    return steps;
+  }
+
+  window.parity = { ready: init().then(() => true), compare, smoke };
+</script>

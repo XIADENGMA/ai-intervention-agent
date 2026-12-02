@@ -71,6 +71,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "aiia-lottie-probe"
+version = "1.9.2"
+dependencies = [
+ "aiia-ui-lottie",
+ "js-sys",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
 name = "aiia-types"
 version = "1.9.2"
 dependencies = [
