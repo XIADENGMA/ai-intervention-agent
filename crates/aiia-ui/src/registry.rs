@@ -30,6 +30,10 @@ pub const INITS: &[Init] = &[
         name: "theme",
         run: crate::theme::init,
     },
+    Init {
+        name: "tri-state",
+        run: crate::tri_state::init,
+    },
 ];
 
 #[cfg(test)]
