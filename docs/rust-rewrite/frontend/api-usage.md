@@ -94,7 +94,7 @@ Static requests follow after the API sections.
 
 - Reconnect delay starts at 1 s and doubles. The cap is 5 s (`SSE_RECONNECT_MAX_MS`). After a stream that opened and then dropped, the cap is 30 s. A stream that lived at least 10 s resets the delay to 1 s (`:857-870`, `:1201-1208`).
 - Status badge. `connected`, `reconnecting`, or `disconnected` when the next delay reaches 5 s (`:880-886`, `_setSseStatus` at `:940`).
-- Many tabs. A `BroadcastChannel("aiia:sse:v1")` elects one leader tab. Only the leader holds the `EventSource`. It relays events to the others. Details are in `features.md` under F-029.
+- Many tabs. A `BroadcastChannel("aiia:sse:v1")` elects one leader tab. Only the leader holds the `EventSource`. It relays events to the others. Details are in `features.md` under F-040 and F-041.
 - Last-event replay is not trusted. After every `open` the page reads the full list (`:1037`). A restarted server numbers its events from 1 again.
 - I could not read frames from the oracle in 3 s on an idle server, so I have no sample frame. The event names come from the page listeners and from `sse_event_schemas.py`, which I did not read in full.
 
@@ -215,7 +215,7 @@ The oracle in this probe held an initial prompt (`has_content: true`). The promp
 
 | Order | Request | Caller |
 | ---: | --- | --- |
-| 1 | `GET /static/lottie/sprout.json` | `app.js:380`, from `initHourglassAnimation` at `app.js:2459` |
+| 1 | `GET /static/lottie/sprout.json` | `app.js:380`, from `initHourglassAnimation` at `app.js:2462` |
 | 2 | `GET /api/get-notification-config` | `settings-manager.js:501`, from `settingsManager.init` (`app.js:2494`) |
 | 3 | `GET /static/locales/en.json?v=` | `i18n.js:891`, from the inline init (`web_ui.html:2408-2432`) |
 | 4 | `GET /static/js/tri-state-panel.js?v=` | module import in `tri-state-panel-loader.js:29` |
