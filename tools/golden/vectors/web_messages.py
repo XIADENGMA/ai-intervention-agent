@@ -123,6 +123,8 @@ def record_messages() -> list[dict[str, Any]]:
         "feedback.bodyMustBeObject",
         "feedback.payloadTooLarge",
         "feedback.requestLimitsExceeded",
+        "notify.invalidFieldValue",
+        "notify.notInTheCatalog",
     ]
     langs = ["en", "zh-CN", "zh-TW", "fr", "", "ZH-CN"]
     arg_sets = [
@@ -130,6 +132,12 @@ def record_messages() -> list[dict[str, Any]]:
         {"limit": "101 MB"},
         {"limit": "101 MB", "field_limit": "488.3 KB", "parts": "1000"},
         {"limit": "\u221e", "field_limit": "\u221e", "parts": "\u221e"},
+        {"fields": "bark_url, title"},
+        {"fields": ""},
+        {"fields": "\u00e9, \u4e2d"},
+        {"fields": "{fields}"},
+        {"limit": "{field_limit}", "field_limit": "{parts}", "parts": "{limit}"},
+        {"limit": "1", "field_limit": "2", "parts": "3", "fields": "4", "other": "5"},
     ]
     cases = []
     for key in keys:

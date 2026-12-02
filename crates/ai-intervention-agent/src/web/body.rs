@@ -1,10 +1,13 @@
-//! Request bodies: the size limits, the bounded JSON reader and the answers when a body is
-//! refused. Port of `_request_body.py` and of the size settings in `web_ui.py`.
+//! Request bodies: the size limits, the bounded JSON reader, the answers when a body is refused
+//! and the small helpers that routes use on the values they read. Port of `_request_body.py` and
+//! of the size settings in `web_ui.py`.
 //!
 //! A route reads its JSON body with [`RequiredJsonObject`] or [`OptionalJsonObject`], the two
 //! entry points of Python (`require_json_object`, `optional_json_object`). Flask reads a body when
 //! a route asks for it, so an oversize body is refused when the route reads it, not before. The
 //! same holds here: the extractor runs inside the route.
+
+use std::collections::BTreeSet;
 
 use axum::body::Body;
 use axum::extract::{FromRequest, Request};
@@ -141,6 +144,43 @@ pub fn request_too_large_response(path: &str, content_length: Option<u64>, lang:
             "status": "error",
             "error": "payload_too_large",
             "message": text,
+        }),
+    )
+}
+
+/// `fields_that_are_not_text`: the names, in the order given, of the values that are present and
+/// are not strings. A JSON `null` counts as absent, as `None` does in Python, and so does a key
+/// that the body does not have.
+pub fn fields_that_are_not_text(values: &[(&str, Option<&Value>)]) -> Vec<String> {
+    values
+        .iter()
+        .filter(|(_, value)| value.is_some_and(|value| !value.is_null() && !value.is_string()))
+        .map(|(name, _)| (*name).to_owned())
+        .collect()
+}
+
+/// `normalize_line_breaks`: every CR LF and every lone CR becomes LF. The other line separators
+/// of Unicode, the white space at the ends and every other character stay.
+pub fn normalize_line_breaks(text: &str) -> String {
+    text.replace("\r\n", "\n").replace('\r', "\n")
+}
+
+/// `invalid_value_response`: a `400` that names the fields whose values cannot be used, once each
+/// and in sorted order. The message never repeats a value.
+pub fn invalid_value_response(fields: &[String], lang: &str) -> Response {
+    let named: Vec<&String> = fields.iter().collect::<BTreeSet<_>>().into_iter().collect();
+    let joined = named
+        .iter()
+        .map(|name| name.as_str())
+        .collect::<Vec<_>>()
+        .join(", ");
+    errors::json(
+        StatusCode::BAD_REQUEST,
+        &json!({
+            "status": "error",
+            "error": "invalid_value",
+            "fields": named,
+            "message": message("notify.invalidFieldValue", lang, &[("fields", &joined)]),
         }),
     )
 }
