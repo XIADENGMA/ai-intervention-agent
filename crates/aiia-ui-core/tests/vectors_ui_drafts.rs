@@ -6,50 +6,13 @@ mod common;
 use std::collections::BTreeMap;
 
 use aiia_contract::vectors::{self, Replay};
-use aiia_ui_core::drafts::{
-    self, DraftSession, DraftStorage, Memory, PageState, StorageError, TimerActions,
-};
+use aiia_ui_core::drafts::{self, DraftSession, Memory, PageState, TimerActions};
 use aiia_ui_core::jscompat;
-use common::{canon, cases, decode_strings, text};
+use common::{FakeStorage, canon, cases, decode_strings, text};
 use serde_json::{Map, Value, json};
 
 fn load() -> Value {
     vectors::load("ui_drafts").expect("load vectors")
-}
-
-/// The fake storage of the recorder: a map of strings that can fail on demand.
-#[derive(Default)]
-struct FakeStorage {
-    items: BTreeMap<String, String>,
-    fail_set: bool,
-    fail_get: bool,
-    fail_remove: bool,
-    fail_drafts_set: bool,
-}
-
-impl DraftStorage for FakeStorage {
-    fn get_item(&self, key: &str) -> Result<Option<String>, StorageError> {
-        if self.fail_get {
-            return Err(StorageError("get".into()));
-        }
-        Ok(self.items.get(key).cloned())
-    }
-
-    fn set_item(&mut self, key: &str, value: &str) -> Result<(), StorageError> {
-        if self.fail_set || (self.fail_drafts_set && key == drafts::STORAGE_KEY) {
-            return Err(StorageError("quota".into()));
-        }
-        self.items.insert(key.to_owned(), value.to_owned());
-        Ok(())
-    }
-
-    fn remove_item(&mut self, key: &str) -> Result<(), StorageError> {
-        if self.fail_remove {
-            return Err(StorageError("remove".into()));
-        }
-        self.items.remove(key);
-        Ok(())
-    }
 }
 
 /// The drafts object that the page gets from `JSON.parse`: an object, or an array whose indexes
@@ -212,7 +175,10 @@ fn scripts_of_calls_match_the_page() {
                     storage.fail_set = faults["set"].as_bool().expect("flag");
                     storage.fail_get = faults["get"].as_bool().expect("flag");
                     storage.fail_remove = faults["remove"].as_bool().expect("flag");
-                    storage.fail_drafts_set = faults["drafts_set"].as_bool().expect("flag");
+                    storage.fail_set_of = faults["drafts_set"]
+                        .as_bool()
+                        .expect("flag")
+                        .then(|| drafts::STORAGE_KEY.to_owned());
                 }
                 "save" => {
                     let ok = session.store_mut().save_draft(
