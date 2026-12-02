@@ -11395,5 +11395,1911 @@
    "port": 99999,
    "base": "http://127.0.0.1:99999"
   }
+ ],
+ "auth": [
+  {
+   "host": "localhost",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "LOCALHOST",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "LocalHost",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "localhost.",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "127.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.01",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.001",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.255.255.254",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "128.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "0.0.0.0",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "0",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::]",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[0:0:0:0:0:0:0:1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[0000:0000:0000:0000:0000:0000:0000:0001]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[00000::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[::0001]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::ffff:127.0.0.1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::ffff:127.0.0.2]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::ffff:0.0.0.0]",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::ffff:7f00:1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::FFFF:127.0.0.1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::fffe:127.0.0.1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[64:ff9b::127.0.0.1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[127.0.0.1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[0.0.0.0]",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[v1.x]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[V1.x]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[v1.]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[vx.y]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[v.y]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[vFF.a]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[::1%eth0]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::1%]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[::1%%]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[::1%a%b]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[fe80::1%25eth0]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[::%en0]",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[[::1]]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::1][::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "x[::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[::1]x",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[:::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[1:2:3:4:5:6:7:8:9]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[1:2:3:4:5:6:7::]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[1::2::3]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[::1.2.3.4]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[::1.2.3]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[1:2:3:4:5:6:1.2.3.4]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[1:2:3:4:5:6:7:1.2.3.4]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[g::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[::٣]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[ ::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::1 ]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[]",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "]",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "ａｂｃ",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ｌｏｃａｌｈｏｓｔ",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "℀",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a℀b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ａ＠b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a＃b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ａ／b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ａ？b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a﹕b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "localhost%20",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": " localhost",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "localhost ",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "local\nhost",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "local\thost",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "\u0000localhost",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.１",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "１２７.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "example.com",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "192.168.1.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "10.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "169.254.1.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "255.255.255.255",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1.2.3",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1.2.3.4.5",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "256.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1..2.3",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": ".1.2.3",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[1::]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "user@localhost",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "u:p@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a@b@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a@[::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a[x@[::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a]x@[::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.1@evil.com",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "evil.com@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "x＠y@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "u：p@localhost",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ü@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.1:８０",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.1:８０﹕",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[::1]:８０",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a℀@[::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ü@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "0x7f.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "2130706433",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "0177.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "localhost",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "LOCALHOST",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "LocalHost",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "localhost.",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "127.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.01",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.001",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.255.255.254",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "128.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "0.0.0.0",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "0",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "0:0:0:0:0:0:0:1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "0000:0000:0000:0000:0000:0000:0000:0001",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "00000::1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::0001",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::ffff:127.0.0.1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::ffff:127.0.0.2",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::ffff:0.0.0.0",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::ffff:7f00:1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::FFFF:127.0.0.1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::fffe:127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "64:ff9b::127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "0.0.0.0",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "v1.x",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "V1.x",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "v1.",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "vx.y",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "v.y",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "vFF.a",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::1%eth0",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::1%",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::1%%",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::1%a%b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "fe80::1%25eth0",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::%en0",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::1][::1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "x[::1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::1]x",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": ":::1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1:2:3:4:5:6:7:8:9",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1:2:3:4:5:6:7::",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1::2::3",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::1.2.3.4",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::1.2.3",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1:2:3:4:5:6:1.2.3.4",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1:2:3:4:5:6:7:1.2.3.4",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "g::1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::٣",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": " ::1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::1 ",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "ａｂｃ",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ｌｏｃａｌｈｏｓｔ",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "℀",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a℀b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ａ＠b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a＃b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ａ／b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ａ？b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a﹕b",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "localhost%20",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": " localhost",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "localhost ",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "local\nhost",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "local\thost",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "\u0000localhost",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.１",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "１２７.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "example.com",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "192.168.1.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "10.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "169.254.1.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "255.255.255.255",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1.2.3",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1.2.3.4.5",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "256.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1..2.3",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": ".1.2.3",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "1::",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "user@localhost",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "u:p@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a@b@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a@[::1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a[x@[::1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a]x@[::1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.1@evil.com",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "evil.com@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "x＠y@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "u：p@localhost",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ü@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.1:８０",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "127.0.0.1:８０﹕",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::1]:８０",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "a℀@[::1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ü@127.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "0x7f.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "2130706433",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "0177.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "::",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::]",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": " localhost ",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": " [::1] ",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::ffff:0.0.0.0",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::ffff:127.0.0.1",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::ffff:10.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "192.168.1.5",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "10.0.0.1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "ai.local",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "\u001clocalhost\u001c",
+   "loopback": true,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "Kocalhost",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": "short",
+   "token_20": "tttttttttttttttttttt"
+  },
+  {
+   "host": "[[::1]]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[::1",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "::1]",
+   "loopback": false,
+   "wildcard": false,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": " ",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  },
+  {
+   "host": "[]",
+   "loopback": false,
+   "wildcard": true,
+   "token_0": null,
+   "token_5": null,
+   "token_20": null
+  }
  ]
 }

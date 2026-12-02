@@ -18,3 +18,4 @@ pub mod settings;
 pub mod taskid;
 pub mod tool;
 pub mod urls;
+pub mod web_client;
