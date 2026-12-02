@@ -1,0 +1,37 @@
+{
+  "name": "mcp_call_web_ui_foreign",
+  "about": "Another program holds the Web UI port. The call fails with the port-in-use text as a result.",
+  "web_ui": "foreign",
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Anyone?"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "again",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Anyone?"
+          }
+        }
+      }
+    }
+  ]
+}

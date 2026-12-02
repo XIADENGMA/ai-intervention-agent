@@ -1,0 +1,102 @@
+{
+  "scenario": "mcp_call_web_ui_foreign",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "call",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Anyone?"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 7,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {
+            "content": [
+              {
+                "text": "请立即调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "again",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Anyone?"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 7,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": {
+            "content": [
+              {
+                "text": "请立即调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

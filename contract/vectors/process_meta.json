@@ -1,0 +1,3768 @@
+{
+ "is_this_project": [
+  {
+   "in": "ai-intervention-agent",
+   "out": true
+  },
+  {
+   "in": "ai_intervention_agent",
+   "out": true
+  },
+  {
+   "in": "ai.intervention.agent",
+   "out": true
+  },
+  {
+   "in": "AI-Intervention-Agent",
+   "out": true
+  },
+  {
+   "in": "Ai_Intervention.Agent",
+   "out": true
+  },
+  {
+   "in": "ai--intervention__agent",
+   "out": true
+  },
+  {
+   "in": "ai-_.intervention-_.agent",
+   "out": true
+  },
+  {
+   "in": "ai-intervention-agent-extra",
+   "out": false
+  },
+  {
+   "in": "ai-intervention",
+   "out": false
+  },
+  {
+   "in": "agent",
+   "out": false
+  },
+  {
+   "in": "ai intervention agent",
+   "out": false
+  },
+  {
+   "in": "aiinterventionagent",
+   "out": false
+  },
+  {
+   "in": "-ai-intervention-agent",
+   "out": false
+  },
+  {
+   "in": "ai-intervention-agent-",
+   "out": false
+  },
+  {
+   "in": "_ai-intervention-agent_",
+   "out": false
+  },
+  {
+   "in": "ai-intervention-agent\n",
+   "out": false
+  },
+  {
+   "in": " ai-intervention-agent",
+   "out": false
+  },
+  {
+   "in": "ai-intervention-agent\u0000",
+   "out": false
+  },
+  {
+   "in": "ai‐intervention‐agent",
+   "out": false
+  },
+  {
+   "in": "ai−intervention−agent",
+   "out": false
+  },
+  {
+   "in": "İ-intervention-agent",
+   "out": false
+  },
+  {
+   "in": "ai-interventıon-agent",
+   "out": false
+  },
+  {
+   "in": "ai-Kintervention-agent",
+   "out": false
+  },
+  {
+   "in": "AI-INTERVENTION-AGENT",
+   "out": true
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "-",
+   "out": false
+  },
+  {
+   "in": "_",
+   "out": false
+  },
+  {
+   "in": ".",
+   "out": false
+  },
+  {
+   "in": "a",
+   "out": false
+  },
+  {
+   "in": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "out": false
+  },
+  {
+   "in": null,
+   "out": false
+  },
+  {
+   "in": true,
+   "out": false
+  },
+  {
+   "in": false,
+   "out": false
+  },
+  {
+   "in": 0,
+   "out": false
+  },
+  {
+   "in": 1,
+   "out": false
+  },
+  {
+   "in": 1.5,
+   "out": false
+  },
+  {
+   "in": [],
+   "out": false
+  },
+  {
+   "in": [
+    "ai-intervention-agent"
+   ],
+   "out": false
+  },
+  {
+   "in": {},
+   "out": false
+  },
+  {
+   "in": {
+    "name": "ai-intervention-agent"
+   },
+   "out": false
+  },
+  {
+   "in": "ı#́👨‍👩‍👧9b👨‍👩‍👧",
+   "out": false
+  },
+  {
+   "in": "\u001c\t👨‍👩‍👧ı👨‍👩‍👧İ<\u001c",
+   "out": false
+  },
+  {
+   "in": "<ſéb9>Z X👨‍👩‍👧é文İ한&﻿.Y&",
+   "out": false
+  },
+  {
+   "in": "\u000b日本 中۱é​Åß\u001c　X >",
+   "out": false
+  },
+  {
+   "in": " ı:\u000b ?9􏿿􏿿-​9ß<c 文中?ZZ",
+   "out": false
+  },
+  {
+   "in": "  ۱\u001dY a :ÅY\n",
+   "out": false
+  },
+  {
+   "in": " <Z　 ﻿&ééاſé",
+   "out": false
+  },
+  {
+   "in": ":۱日本\u001d 日本ſ 　b中 cé&1 😀",
+   "out": false
+  },
+  {
+   "in": "‍ ٠c1ć\u001fا  ",
+   "out": false
+  },
+  {
+   "in": "﻿\\ ́",
+   "out": false
+  },
+  {
+   "in": "é:X# ۱\f\u001d",
+   "out": false
+  },
+  {
+   "in": "\\日本.:  \f한\"_",
+   "out": false
+  },
+  {
+   "in": "\u000bא\f?YK\t \\",
+   "out": false
+  },
+  {
+   "in": "　_​#中 ſ",
+   "out": false
+  },
+  {
+   "in": "​中 中ßYß<\na􏿿１日本\f",
+   "out": false
+  },
+  {
+   "in": "ا",
+   "out": false
+  },
+  {
+   "in": "ſ ı　\u001c9 ?\u001eZY１\n日本0b􏿿?\"۱ \u001dcK",
+   "out": false
+  },
+  {
+   "in": "ß0/　#\u001fı􏿿1‍\f\n?Å?\"\u001d",
+   "out": false
+  },
+  {
+   "in": "#a٠Σ0\u001e",
+   "out": false
+  },
+  {
+   "in": "Kſ文0👨‍👩‍👧 a1#Z?09􏿿Y-１۱٠",
+   "out": false
+  },
+  {
+   "in": ">  ​éé ﻿\t",
+   "out": false
+  },
+  {
+   "in": "文?#aé_'Źا",
+   "out": false
+  },
+  {
+   "in": "ıéZ日本0́١ 中中اc\u001e\u000bÅ 文\f",
+   "out": false
+  },
+  {
+   "in": "#X ́?😀?Ké: Å",
+   "out": false
+  },
+  {
+   "in": "a👨‍👩‍👧=",
+   "out": false
+  },
+  {
+   "in": "éZK-.é'",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "?X/􏿿  -Y１K",
+   "out": false
+  },
+  {
+   "in": "\u001d:.1 \\ \u001d\\\u001eاİ\u001f́İ​中_é۱\u001dß",
+   "out": false
+  },
+  {
+   "in": ">中ſ􏿿<Σ<>.١􏿿ſ한\\&\n=１ \u001cÅ ",
+   "out": false
+  },
+  {
+   "in": "ß\u000b c􏿿é\n'﻿\u001d 􏿿=中􏿿\r😀X􏿿",
+   "out": false
+  },
+  {
+   "in": " ΣZ😀\u001c\u001d9\u000b\u001f\u001d\t&\\Y\u001f\"Z \\文-_",
+   "out": false
+  },
+  {
+   "in": "- ",
+   "out": false
+  },
+  {
+   "in": "‍",
+   "out": false
+  },
+  {
+   "in": "　aX  日本é٠ \r٠İ#ı",
+   "out": false
+  },
+  {
+   "in": "?  日本/한K\u001f.K",
+   "out": false
+  },
+  {
+   "in": "́́א :　ÅK/١１‍1 \\<'́ا?:",
+   "out": false
+  },
+  {
+   "in": "= 中 \\ا􏿿 '9:\\ıİ‍.",
+   "out": false
+  },
+  {
+   "in": "é0&Z􏿿۱\u001e",
+   "out": false
+  },
+  {
+   "in": "１‍ Σאı9‍١/<.//\\\t中İ#=İ",
+   "out": false
+  },
+  {
+   "in": "ıK\"'\n\u001f",
+   "out": false
+  },
+  {
+   "in": " X한ßé  ١K 􏿿",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "\ta:\u001c٠'Kا\n\tK\u000bY۱한/ <&",
+   "out": false
+  },
+  {
+   "in": "-0X﻿\u001c۱ ١Åc　  ​",
+   "out": false
+  },
+  {
+   "in": "&_Y_　\r9\n日本\f٠ :Zß \n>İ١👨‍👩‍👧9",
+   "out": false
+  },
+  {
+   "in": "文\r٠ c😀اΣ한\\اY\u001f﻿́אK",
+   "out": false
+  },
+  {
+   "in": "Σ\fa\r́=اÅ\t>",
+   "out": false
+  },
+  {
+   "in": "c\"Σ۱\"X",
+   "out": false
+  },
+  {
+   "in": "/\"한٠",
+   "out": false
+  },
+  {
+   "in": "1cΣא ",
+   "out": false
+  },
+  {
+   "in": "Y0\u001dΣZİ١X\f\u001d.é👨‍👩‍👧",
+   "out": false
+  },
+  {
+   "in": "\" /​?0",
+   "out": false
+  },
+  {
+   "in": "  😀 ٠\u001eX　​ -1日本-a:X-c\"۱Y",
+   "out": false
+  },
+  {
+   "in": "0\t１ \n􏿿　􏿿​Yé İ- ",
+   "out": false
+  },
+  {
+   "in": "ß/۱é ",
+   "out": false
+  },
+  {
+   "in": "Σ'é‍\\﻿中한\u001c한􏿿​\"۱é٠",
+   "out": false
+  },
+  {
+   "in": "<",
+   "out": false
+  },
+  {
+   "in": "c😀-. ",
+   "out": false
+  },
+  {
+   "in": "10א😀 ́a",
+   "out": false
+  },
+  {
+   "in": "\tΣ",
+   "out": false
+  },
+  {
+   "in": "　 /",
+   "out": false
+  },
+  {
+   "in": "_\r\u001d0<=b/\u001c \r\f１中",
+   "out": false
+  },
+  {
+   "in": " Å\t😀'_Z/X.\n\u001f_:😀Σ",
+   "out": false
+  },
+  {
+   "in": ":٠​Σא/ ",
+   "out": false
+  },
+  {
+   "in": "한é\r/ıa😀  　​\t٠ ﻿文9ſ\u000b",
+   "out": false
+  },
+  {
+   "in": "​1 \u001d日本한_",
+   "out": false
+  },
+  {
+   "in": "\u000b \"\r\u000b😀Å中",
+   "out": false
+  },
+  {
+   "in": "\tß􏿿ß👨‍👩‍👧Y c\\.X",
+   "out": false
+  },
+  {
+   "in": "< ۱ſ1👨‍👩‍👧Z\t\r ٠日本Y​😀\n =:한 ß한",
+   "out": false
+  },
+  {
+   "in": "\r<",
+   "out": false
+  },
+  {
+   "in": " é́>日本 😀👨‍👩‍👧Kı\f﻿  X",
+   "out": false
+  },
+  {
+   "in": "́‍ \u001eſbb#K<Åc\"0",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "😀‍﻿Y٠\\",
+   "out": false
+  },
+  {
+   "in": "b 日本　0ı.",
+   "out": false
+  },
+  {
+   "in": " \u001e١中　ZX文Y\"\u001e&",
+   "out": false
+  },
+  {
+   "in": "ß１　& c\"Zc٠1ا😀ſ１中́ſ\" \\ &",
+   "out": false
+  },
+  {
+   "in": ":ß‍한ا \u001fא K< &ſYß٠",
+   "out": false
+  },
+  {
+   "in": "اX /٠#",
+   "out": false
+  },
+  {
+   "in": ":日本 ́Y１٠",
+   "out": false
+  },
+  {
+   "in": "א\t ​\\éİ 0\u000bY  İ Y#中\u001fß_١\u001c",
+   "out": false
+  },
+  {
+   "in": "_K/?a ",
+   "out": false
+  },
+  {
+   "in": "9日本􏿿😀 ı0'\u001d٠\"=<'😀İb=İ0",
+   "out": false
+  },
+  {
+   "in": "' \t#=",
+   "out": false
+  },
+  {
+   "in": "K",
+   "out": false
+  },
+  {
+   "in": "Å\u000bé:",
+   "out": false
+  },
+  {
+   "in": "é\\X :#/= #é‍ ",
+   "out": false
+  },
+  {
+   "in": "á=􏿿\u001e9",
+   "out": false
+  },
+  {
+   "in": "ı٠: 👨‍👩‍👧c​K한ß😀",
+   "out": false
+  },
+  {
+   "in": "Å 한<Åاé\n ' \" \n#0",
+   "out": false
+  },
+  {
+   "in": "1ß'/b>?Σ́K -😀ı한 =\u000b ",
+   "out": false
+  },
+  {
+   "in": "۱́ ‍​　  \\?۱\f　",
+   "out": false
+  },
+  {
+   "in": "\u001e 日本א#􏿿 Å'Kſ한09中文 1\u001déé\u000b",
+   "out": false
+  },
+  {
+   "in": "﻿１",
+   "out": false
+  },
+  {
+   "in": "1١?日本é﻿",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "́۱́Σ한́:١=",
+   "out": false
+  },
+  {
+   "in": "\fá9a&_\r 日本",
+   "out": false
+  },
+  {
+   "in": "\nXXÅ Å한﻿\u000b",
+   "out": false
+  },
+  {
+   "in": "　?１é\f👨‍👩‍👧&  \t?'_日本",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "éa٠\\👨‍👩‍👧 &é\r１日本",
+   "out": false
+  },
+  {
+   "in": " 日本 ._9한 9b 􏿿文. 中\f ",
+   "out": false
+  },
+  {
+   "in": "İ-0ſX１",
+   "out": false
+  },
+  {
+   "in": "\u001d_\\\u001c👨‍👩‍👧Åİ ​اK\u001c\n 　&",
+   "out": false
+  },
+  {
+   "in": "Å﻿ſ‍ K\rא1日本 \t١\u000b\\:ا?",
+   "out": false
+  },
+  {
+   "in": "İ\u000b \\Y ١\u001eé1\u001dΣ﻿é\f'",
+   "out": false
+  },
+  {
+   "in": "\u001f​0　/\r\f ",
+   "out": false
+  },
+  {
+   "in": "'\"\u001e􏿿\r\u000b﻿\u001c'Kİı文'",
+   "out": false
+  },
+  {
+   "in": " 한́1_Åا٠c'ſ中١\fé۱٠​Σ",
+   "out": false
+  },
+  {
+   "in": "􏿿'/中　= :​K= 􏿿ı<א́١Z",
+   "out": false
+  },
+  {
+   "in": "​\n-  ı ß b文​文􏿿́\\\u001e ",
+   "out": false
+  },
+  {
+   "in": "\té/ > ٠'ıİ😀\nß﻿:1􏿿\n\"۱\"?",
+   "out": false
+  },
+  {
+   "in": "Å?é",
+   "out": false
+  },
+  {
+   "in": "１ İ 9􏿿  \u001c?\u000b/􏿿́日本=",
+   "out": false
+  },
+  {
+   "in": "́\\１\n\f\u001e",
+   "out": false
+  },
+  {
+   "in": "　:.&_\fا / =",
+   "out": false
+  },
+  {
+   "in": "Z٠１&",
+   "out": false
+  },
+  {
+   "in": "한文۱文日本\u001f ıé<",
+   "out": false
+  },
+  {
+   "in": "Y",
+   "out": false
+  },
+  {
+   "in": "日本a\u000b#۱",
+   "out": false
+  },
+  {
+   "in": "\ŕ\u001fZ‍\n?>\u000b ٠文 </ı　>&-_&",
+   "out": false
+  },
+  {
+   "in": "a_ſ",
+   "out": false
+  },
+  {
+   "in": "ا한'a9 中\"aY　",
+   "out": false
+  },
+  {
+   "in": " ﻿:Z\u000bébÅ한 \f한א\u001da​",
+   "out": false
+  },
+  {
+   "in": "\u001c>中İ.İ",
+   "out": false
+  },
+  {
+   "in": "/ı\u001e .XΣX　\f",
+   "out": false
+  },
+  {
+   "in": "ا１é\rſ",
+   "out": false
+  },
+  {
+   "in": "文 9'א۱K. =한ſ# ſ\"\f﻿",
+   "out": false
+  },
+  {
+   "in": " ? ١9􏿿\u001e中cbc👨‍👩‍👧a1１􏿿",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "​",
+   "out": false
+  },
+  {
+   "in": "  👨‍👩‍👧٠  # -ΣZ/\t\u001d_>İK１&\"",
+   "out": false
+  },
+  {
+   "in": " １",
+   "out": false
+  },
+  {
+   "in": "a١9﻿١_中 İ日本😀　X  􏿿",
+   "out": false
+  },
+  {
+   "in": "👨‍👩‍👧\u001f\r‍.􏿿中􏿿\n　1\u001d0Σ\u001dé\\ .'۱",
+   "out": false
+  },
+  {
+   "in": "\u001f日本中　é日本Z﻿İ﻿İK\f",
+   "out": false
+  },
+  {
+   "in": "\u001c\nXß",
+   "out": false
+  },
+  {
+   "in": ":Σ􏿿􏿿é۱۱日本\n👨‍👩‍👧İ1>c\t.&İ１/?:\u000b",
+   "out": false
+  },
+  {
+   "in": "#文日本=>\u000b文١ ",
+   "out": false
+  },
+  {
+   "in": "한１X\u001fc　 é\u000b? \n_\ré\u001e\f \u001c-",
+   "out": false
+  },
+  {
+   "in": " \u000bı\rİa۱ \u001d=",
+   "out": false
+  },
+  {
+   "in": "  \u001f​\r <​\u000b\n/ا文\u001f1Åİ K\nא\r ",
+   "out": false
+  },
+  {
+   "in": "-:中Σ​\u001d\u001f??X'",
+   "out": false
+  },
+  {
+   "in": "​\"\f 0/ ı9ß",
+   "out": false
+  },
+  {
+   "in": " c٠한한\"􏿿a?\"",
+   "out": false
+  },
+  {
+   "in": "􏿿 éſ\nاé👨‍👩‍👧﻿﻿b",
+   "out": false
+  },
+  {
+   "in": " 􏿿١Åאb👨‍👩‍👧  \\\u001cÅ/'' ",
+   "out": false
+  },
+  {
+   "in": "﻿ı",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": " b0é\":۱",
+   "out": false
+  },
+  {
+   "in": "​٠bا日本_:-_\n: _ ",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "0한Y?１\u000b",
+   "out": false
+  },
+  {
+   "in": "한  b\tÅb\u000b日本#",
+   "out": false
+  },
+  {
+   "in": "​한ſſß👨‍👩‍👧&   \u001c\"ı 한é\u001dſÅ  　",
+   "out": false
+  },
+  {
+   "in": "\" ́ \\é اΣ１日本",
+   "out": false
+  },
+  {
+   "in": ".​a﻿한1",
+   "out": false
+  },
+  {
+   "in": "اK\u001f١Åſ٠\t - ٠한İ\"\n&a",
+   "out": false
+  },
+  {
+   "in": "\n\u001dا? ",
+   "out": false
+  },
+  {
+   "in": "\tſ.a 한 ٠Z  ",
+   "out": false
+  },
+  {
+   "in": "ا١ ſ👨‍👩‍👧",
+   "out": false
+  },
+  {
+   "in": "\u001d9\nY﻿Å ​a'",
+   "out": false
+  },
+  {
+   "in": "👨‍👩‍👧",
+   "out": false
+  },
+  {
+   "in": " .\"﻿\u001d",
+   "out": false
+  },
+  {
+   "in": "１Å1bı\u001c = \u001e​​é<ا",
+   "out": false
+  },
+  {
+   "in": "Σ1😀Σc_中 ﻿?b\\",
+   "out": false
+  },
+  {
+   "in": "ßZİ",
+   "out": false
+  },
+  {
+   "in": "文\u001e 日本Z́\\文​ßc\u001c‍１\u001cé́‍ >\u001c",
+   "out": false
+  },
+  {
+   "in": "a\u001e>٠\t&👨‍👩‍👧K한\"",
+   "out": false
+  },
+  {
+   "in": "Σ\u001féİ-\ré:\r﻿‍ é日本<​ſ    \t\t",
+   "out": false
+  },
+  {
+   "in": "İ\u000b\u000bſ\u001ćא\u001e?/１cßYı  ‍#K#\u001f",
+   "out": false
+  },
+  {
+   "in": "👨‍👩‍👧éK\u001d",
+   "out": false
+  },
+  {
+   "in": "􏿿_\t‍b",
+   "out": false
+  },
+  {
+   "in": "٠1中日本/İ ß ‍Σ 😀\t \u001f한/",
+   "out": false
+  },
+  {
+   "in": "ı9\u001dı​ \u001e ",
+   "out": false
+  },
+  {
+   "in": "0 a=\n\f:\n‍\"Å-\"",
+   "out": false
+  },
+  {
+   "in": "۱اc: \ré中\f:Z-",
+   "out": false
+  },
+  {
+   "in": "9 \n\\한\\-​ ٠۱<=\u001d\f٠ Σ1\u001c ‍",
+   "out": false
+  },
+  {
+   "in": "'>",
+   "out": false
+  },
+  {
+   "in": "Xא/\u001d:'& \u000b文X -한\u001e۱ا\u001d?Σ",
+   "out": false
+  },
+  {
+   "in": ">\fK.#😀ßXé/\u001dı中\"- 👨‍👩‍👧",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "\u001d  👨‍👩‍👧ا",
+   "out": false
+  },
+  {
+   "in": " :‍1c‍ Y9",
+   "out": false
+  },
+  {
+   "in": "?X 👨‍👩‍👧",
+   "out": false
+  },
+  {
+   "in": "a中é0\u001f　<‍\r9  ıé<é\u001f_\u000b٠",
+   "out": false
+  },
+  {
+   "in": "１-é  K \u001e\t\fſİ😀 =<a\u001d'۱ا",
+   "out": false
+  },
+  {
+   "in": "中İ한１ ΣÅé _ ",
+   "out": false
+  },
+  {
+   "in": "_é文",
+   "out": false
+  },
+  {
+   "in": "😀 .\u001cا􏿿>:",
+   "out": false
+  },
+  {
+   "in": "é١\u000b한 c   &\tZZ􏿿ßſéé",
+   "out": false
+  },
+  {
+   "in": "b<aéßא:\u001e''́/‍",
+   "out": false
+  },
+  {
+   "in": "​X ﻿0 ٠ a\réY\u001fa_\u001e 👨‍👩‍👧9􏿿",
+   "out": false
+  },
+  {
+   "in": "İaéc א&Σ\u001e<日本۱.9 /\u001ec\u001e ",
+   "out": false
+  },
+  {
+   "in": "אZß\f 　/👨‍👩‍👧\u001eé",
+   "out": false
+  },
+  {
+   "in": " \"‍́ ",
+   "out": false
+  },
+  {
+   "in": "'한_",
+   "out": false
+  },
+  {
+   "in": "'​\f-#👨‍👩‍👧 😀ſ ",
+   "out": false
+  },
+  {
+   "in": ".İ9\t: \u001d\u001f \n'\"K/<\n",
+   "out": false
+  },
+  {
+   "in": " \u001d 'Σb\u001e  0",
+   "out": false
+  },
+  {
+   "in": "ا́ Å 　한.　\t",
+   "out": false
+  },
+  {
+   "in": "􏿿\fא \n﻿:👨‍👩‍👧/１١\\　<0 1 ",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": " ́'한#<",
+   "out": false
+  },
+  {
+   "in": "ſ﻿Åſ\u000b  文_中",
+   "out": false
+  },
+  {
+   "in": "?\u001f:&１c٠",
+   "out": false
+  },
+  {
+   "in": "  \r Σ c?文-K=>",
+   "out": false
+  },
+  {
+   "in": "א\u001d 文1İ\u001dbé۱  \u001f>‍",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "_'#\u000b 中b",
+   "out": false
+  },
+  {
+   "in": "ßſ👨‍👩‍👧\u001d- ۱１​X\u000b\u001dא",
+   "out": false
+  },
+  {
+   "in": "👨‍👩‍👧c١😀　\"　-​X\u001f日本Å한 ́.X\u001f",
+   "out": false
+  },
+  {
+   "in": "K. 한",
+   "out": false
+  },
+  {
+   "in": "א٠_１  0‍文",
+   "out": false
+  },
+  {
+   "in": "\f　<\u001d👨‍👩‍👧\ŕ9",
+   "out": false
+  },
+  {
+   "in": "bc٠文 İé́ا0１文۱.\\\u001e< ​",
+   "out": false
+  },
+  {
+   "in": "\t ",
+   "out": false
+  },
+  {
+   "in": "ſΣ​ \u000ba۱cא-  日本:#",
+   "out": false
+  },
+  {
+   "in": "?​/'#\t\tا٠ \rı  ‍‍Å\t",
+   "out": false
+  },
+  {
+   "in": "﻿#  \t中﻿😀ا._",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "한אK한‍ 😀‍Y\u001f>?0",
+   "out": false
+  },
+  {
+   "in": "0 ",
+   "out": false
+  },
+  {
+   "in": "אK😀 aa\r ا é",
+   "out": false
+  },
+  {
+   "in": " Σ‍\n١\u001d\t",
+   "out": false
+  },
+  {
+   "in": "\u000b#9ا &１👨‍👩‍👧?中é😀 \u001dZ",
+   "out": false
+  },
+  {
+   "in": "- \u001déc한&é0/١👨‍👩‍👧文 ",
+   "out": false
+  },
+  {
+   "in": " ",
+   "out": false
+  },
+  {
+   "in": "b‍",
+   "out": false
+  },
+  {
+   "in": "\u001e.‍ſ 👨‍👩‍👧\u001f ",
+   "out": false
+  },
+  {
+   "in": "Å한-a    Σ& ﻿",
+   "out": false
+  },
+  {
+   "in": "\u001eKا/<１‍\u001e",
+   "out": false
+  },
+  {
+   "in": "_‍\r \tK<c_K１",
+   "out": false
+  },
+  {
+   "in": "ı/1\r١中​﻿\u001dΣ ß",
+   "out": false
+  },
+  {
+   "in": "\n\u000bé👨‍👩‍👧\ná́Z1　 ",
+   "out": false
+  },
+  {
+   "in": "\rK😀",
+   "out": false
+  },
+  {
+   "in": " ﻿​文日本",
+   "out": false
+  },
+  {
+   "in": "１Σ\\éıİ١ c 한ıı../́٠\u001f",
+   "out": false
+  },
+  {
+   "in": ".􏿿􏿿ı۱ ",
+   "out": false
+  },
+  {
+   "in": "١cb\t\u001d文﻿א< K ́\n\"a۱ß- \\",
+   "out": false
+  },
+  {
+   "in": " \fİYZ\u001eZ ı: ",
+   "out": false
+  },
+  {
+   "in": "　\u000b👨‍👩‍👧:👨‍👩‍👧１ \n",
+   "out": false
+  },
+  {
+   "in": ">",
+   "out": false
+  },
+  {
+   "in": "ÅKİ :X",
+   "out": false
+  },
+  {
+   "in": "한X 👨‍👩‍👧\f=﻿한 ا １",
+   "out": false
+  },
+  {
+   "in": "́ßİ0Σا.́#c\n\\-&􏿿\u001eſ",
+   "out": false
+  },
+  {
+   "in": "Å\" ",
+   "out": false
+  },
+  {
+   "in": "'۱c ٠ı\nİ１c👨‍👩‍👧\nا אé 　",
+   "out": false
+  },
+  {
+   "in": "K\u000b́/\u001c_-１9\r۱日本.\u000b\u001d",
+   "out": false
+  },
+  {
+   "in": "'\"  '  <א́0Z\t‍א　ı é",
+   "out": false
+  },
+  {
+   "in": "YX​aΣΣ_'\"=#﻿_:'",
+   "out": false
+  },
+  {
+   "in": "\u001dé:Z \n한 Z\u001eا😀'",
+   "out": false
+  },
+  {
+   "in": "'\tΣ\\文/۱ÅKא",
+   "out": false
+  },
+  {
+   "in": ">\f\u001c👨‍👩‍👧۱\nZ\\\u001c",
+   "out": false
+  },
+  {
+   "in": "    \u001cX \n Å﻿１",
+   "out": false
+  },
+  {
+   "in": "Å文éı \u001cאΣ\t‍<​0 9\u001f😀//\u000b=　\t\u000b",
+   "out": false
+  },
+  {
+   "in": "X  \rcé<Z  　'한́۱\f\\?'١‍",
+   "out": false
+  },
+  {
+   "in": "́日本한é﻿　\"Yé👨‍👩‍👧 éı \"א0 \" \f=",
+   "out": false
+  },
+  {
+   "in": "= \\ ﻿‍9 \"",
+   "out": false
+  },
+  {
+   "in": "  Y👨‍👩‍👧中ا :'Yß>٠",
+   "out": false
+  },
+  {
+   "in": "Σ ?\f?Å\u001c　_İ中\u001f<K\tZ ١Å:",
+   "out": false
+  },
+  {
+   "in": "1Å\f=_文ÅY  & c",
+   "out": false
+  },
+  {
+   "in": "&\u001e١１日本1ı",
+   "out": false
+  },
+  {
+   "in": "<‍ا-日本.ا\u001e\u001c\u000b.b\"‍ a 한.'",
+   "out": false
+  },
+  {
+   "in": "\u001e =é",
+   "out": false
+  },
+  {
+   "in": "۱\n&\n1:ß\u001dı",
+   "out": false
+  },
+  {
+   "in": "١<",
+   "out": false
+  },
+  {
+   "in": "\u001cא#.Å 日本ZXXZ\u001éXa?١한/\u001eΣ0",
+   "out": false
+  },
+  {
+   "in": "Σ-👨‍👩‍👧۱0",
+   "out": false
+  },
+  {
+   "in": "\u001f\u001d 👨‍👩‍👧",
+   "out": false
+  },
+  {
+   "in": " אıX文👨‍👩‍👧İא۱١ ",
+   "out": false
+  },
+  {
+   "in": "́#",
+   "out": false
+  },
+  {
+   "in": "\t\"👨‍👩‍👧한１﻿١文aX9",
+   "out": false
+  },
+  {
+   "in": "́é<cÅ\u001e",
+   "out": false
+  },
+  {
+   "in": "\t?\u001c \\",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "ſ\u001e/ı0۱\u001e\u001d>' １\u001fb-",
+   "out": false
+  },
+  {
+   "in": " \u001d中",
+   "out": false
+  },
+  {
+   "in": "۱ &１😀 İ한/\f文X' #􏿿\r?۱:ı한👨‍👩‍👧",
+   "out": false
+  },
+  {
+   "in": "́١",
+   "out": false
+  },
+  {
+   "in": "日本",
+   "out": false
+  },
+  {
+   "in": "'中",
+   "out": false
+  },
+  {
+   "in": "'",
+   "out": false
+  },
+  {
+   "in": "‍'_中Σ_‍​\u000bÅ  ١",
+   "out": false
+  },
+  {
+   "in": "文-a\\文>한한/İ=",
+   "out": false
+  },
+  {
+   "in": "‍ ا﻿א X Å  日本　_א\tאb.中​\u001c۱",
+   "out": false
+  },
+  {
+   "in": "a\u000bßX ا",
+   "out": false
+  },
+  {
+   "in": "\f\u001fı",
+   "out": false
+  },
+  {
+   "in": "Xſ?​<́X \\",
+   "out": false
+  },
+  {
+   "in": "\tXéZÅ",
+   "out": false
+  },
+  {
+   "in": "_ /ZY 􏿿א-\r👨‍👩‍👧א\\ 􏿿۱\r=İ",
+   "out": false
+  },
+  {
+   "in": "ſ_👨‍👩‍👧ا😀:&ßا́ا́﻿",
+   "out": false
+  },
+  {
+   "in": "\u001c﻿\n\u000b\r👨‍👩‍👧a‍",
+   "out": false
+  },
+  {
+   "in": "１\\ 0\u001dYb-中​１‍\u001d  日本é",
+   "out": false
+  },
+  {
+   "in": "=\"１ b\u001c日本 X👨‍👩‍👧😀 9İ日本\"0ا<􏿿Å٠　",
+   "out": false
+  },
+  {
+   "in": "1\t ?﻿\\文\u001ec\u001f\nK\u001dß﻿/a\u001dcİ",
+   "out": false
+  },
+  {
+   "in": "\u001e>Z１\u000b>日本\u001d日本  a/\f \u001e9۱#1文ſ\n\u001c",
+   "out": false
+  },
+  {
+   "in": "中1a9\u001dY ١< ?",
+   "out": false
+  },
+  {
+   "in": "aİ._-_İNTeRventıOn.-._aenT",
+   "out": false
+  },
+  {
+   "in": "\tai-_-.iNtERVentİon___.agenT",
+   "out": false
+  },
+  {
+   "in": "Aı-intErVenTion-AGENt",
+   "out": false
+  },
+  {
+   "in": "AIinTerVENtIon-_-AGEnT",
+   "out": false
+  },
+  {
+   "in": "AI.-INtErV enTION.-.-AGEnT",
+   "out": false
+  },
+  {
+   "in": "Aı_-.-İnterVentİon-_aGeſNT",
+   "out": false
+  },
+  {
+   "in": "ai.iNTeRveNTioN.__aGENt",
+   "out": true
+  },
+  {
+   "in": "ai-ınTeRVentİoN--_.AGEnt",
+   "out": false
+  },
+  {
+   "in": "Aİ___.İnT́ERVentİoN..--AgENt",
+   "out": false
+  },
+  {
+   "in": "ai..InTERveNtıOn-.AgeNT",
+   "out": false
+  },
+  {
+   "in": "AI_İNTERVeNTion._--aGEnt",
+   "out": false
+  },
+  {
+   "in": "\nai.ınTErVenTiOn-AGenT",
+   "out": false
+  },
+  {
+   "in": "aI__-iNTERvEnTıOn-.agent",
+   "out": false
+  },
+  {
+   "in": "AI__-intERVenTiOn-_.-agEſnt",
+   "out": false
+  },
+  {
+   "in": "aı--_İnTErVeNtİon_.AgeNT",
+   "out": false
+  },
+  {
+   "in": "AI__iNtervENtIoN_́_AGenT",
+   "out": false
+  },
+  {
+   "in": "ai-ıNTervEnTioN-__AgEnT",
+   "out": false
+  },
+  {
+   "in": "Aİ.-iNtERVenTiOn_.agEnT",
+   "out": false
+  },
+  {
+   "in": "aı-__ınteRvENtion.._.AGENt",
+   "out": false
+  },
+  {
+   "in": "aİ--nTerVEntiON.AGenT",
+   "out": false
+  },
+  {
+   "in": "ai_._InTerventIon-._-agEnT",
+   "out": true
+  },
+  {
+   "in": "AI_-.-inTERvENTİON__-́AgeNt",
+   "out": false
+  },
+  {
+   "in": "ai-ıNtEVenTıON-_agEnt",
+   "out": false
+  },
+  {
+   "in": "AI-._-ıNtErVEnTıoN_-.ageNT",
+   "out": false
+  },
+  {
+   "in": "ai-_--inTeRveNTıoN--.agent",
+   "out": false
+  },
+  {
+   "in": "Aı_İNtERvENıON-_aGEnt",
+   "out": false
+  },
+  {
+   "in": "ai_..-intErvE ntioN__AGEnT",
+   "out": false
+  },
+  {
+   "in": "aİ-.__İntrVEnTIon__._aGent",
+   "out": false
+  },
+  {
+   "in": "aı.-.intERVENtıon_-ſ..agENT",
+   "out": false
+  },
+  {
+   "in": "Aİ.-INterveNTİOn.AgeNt",
+   "out": false
+  },
+  {
+   "in": "aİ___İNeRveNTİoN.-_.AGEnt",
+   "out": false
+  },
+  {
+   "in": "\tai-.ınteRvenTIoN.._-AGEnt",
+   "out": false
+  },
+  {
+   "in": "\tAi._-InteRveNTİON-__aGeNt",
+   "out": false
+  },
+  {
+   "in": "Aı_._iNtRvENTİoN.AGeNT",
+   "out": false
+  },
+  {
+   "in": "\nai.İNTERVeNtIon-.aGENT",
+   "out": false
+  },
+  {
+   "in": " AI.İntErventıOn__aGEnT",
+   "out": false
+  },
+  {
+   "in": "Aİ.-ınterVENTiOn_AGEnt",
+   "out": false
+  },
+  {
+   "in": "\naİ-IntERvENTİOn....AGeNt",
+   "out": false
+  },
+  {
+   "in": "ai-.iNTervEntIOn__.aGENt",
+   "out": true
+  },
+  {
+   "in": "\nAı-_._İNteRvEnTİoN.-._Agent",
+   "out": false
+  },
+  {
+   "in": "aI__.iNTeRVENtıoN_-.aGEnt",
+   "out": false
+  },
+  {
+   "in": "\nAİ_..-IntErVenTION_AGEnt",
+   "out": false
+  },
+  {
+   "in": "Ai-.-.InTERventIoN_.--aGent",
+   "out": true
+  },
+  {
+   "in": "AI.-_IntErvEnTÍON--AgENT",
+   "out": false
+  },
+  {
+   "in": "aı_-_ıNteRvENTiOn--_-aGnt",
+   "out": false
+  },
+  {
+   "in": "aI-..İNtEvenTiOn_-__AGEnt",
+   "out": false
+  },
+  {
+   "in": "aİ.INTeRVeNTİon.-_aGExNT",
+   "out": false
+  },
+  {
+   "in": "aI-_-_iNtrVenTİoN--AgEnt",
+   "out": false
+  },
+  {
+   "in": "AI-.-İNterVeNtıoN.-.-AgEn",
+   "out": false
+  },
+  {
+   "in": "aı _-.ıNTerVENtıoN_.__AGeNt",
+   "out": false
+  },
+  {
+   "in": "ai--.IntERVENTİon-agenT",
+   "out": false
+  },
+  {
+   "in": "AI--.İNteRVentİOn_agenT",
+   "out": false
+  },
+  {
+   "in": "aI-.__InTERventİON---.AGeNT",
+   "out": false
+  },
+  {
+   "in": "AI-.İNteRvENTıon_._.agEnT",
+   "out": false
+  },
+  {
+   "in": "AI._--İntERvEnTıon_..agent",
+   "out": false
+  },
+  {
+   "in": "aI_İntERvEntİoN-.ageNt",
+   "out": false
+  },
+  {
+   "in": "aI-.._İnTERventiON_.AgEnt",
+   "out": false
+  },
+  {
+   "in": "Ai_INTerveNtıon._AGent",
+   "out": false
+  },
+  {
+   "in": " aı__inteRVeNTıon_-Agent",
+   "out": false
+  },
+  {
+   "in": "Aİ_ıNTeRvEnTıON-_AGent",
+   "out": false
+  },
+  {
+   "in": "aI.INtervEntION.__a GEnt",
+   "out": false
+  },
+  {
+   "in": "AI_.İntErVEntIOn-AGEnT",
+   "out": false
+  },
+  {
+   "in": "Aı--iNTerveNtİoN.._.AGeNt",
+   "out": false
+  },
+  {
+   "in": "Aı..--inteRvEnTİON.-_aGeNt",
+   "out": false
+  },
+  {
+   "in": "Aı--ınTERVENtıON._.-agenT",
+   "out": false
+  },
+  {
+   "in": "\naİ._INtervEnTİOn-_.-ageNt",
+   "out": false
+  },
+  {
+   "in": "aI_İNtERVenTION-_agENT",
+   "out": false
+  },
+  {
+   "in": "Ai--_İnTerVeNtıON--.AgenT",
+   "out": false
+  },
+  {
+   "in": "ai..-InTERveNTIoN_AGeNT",
+   "out": true
+  },
+  {
+   "in": "Aİ.iNteRVENtİON.AGENt",
+   "out": false
+  },
+  {
+   "in": "ai._İNtervEntıO-.-.AGeNT",
+   "out": false
+  },
+  {
+   "in": "ai--_İntErVEntıon-AGeNt",
+   "out": false
+  },
+  {
+   "in": "AI.-._ıntervEntİON_--.aGEnT",
+   "out": false
+  },
+  {
+   "in": "ai..ıNtERventİoN-.-.agenT",
+   "out": false
+  },
+  {
+   "in": "aı_NtErVEnTioN._aGEnt",
+   "out": false
+  },
+  {
+   "in": "Ai--ıNTErvenTIOn_.AgeNT",
+   "out": false
+  },
+  {
+   "in": "aı_-__intErvEnxTıoN_..AgeNT",
+   "out": false
+  },
+  {
+   "in": "Aİ__-.ıntERVENTiOn---.agENT",
+   "out": false
+  },
+  {
+   "in": "aİ._ıNTERventıon_AGeNT",
+   "out": false
+  },
+  {
+   "in": "ai---ıNſtervENtıOn-agEnT",
+   "out": false
+  },
+  {
+   "in": "aI_IntErvEntıOn-_-AGENT",
+   "out": false
+  },
+  {
+   "in": "aI_ınTeRveNTİoN_agEnT",
+   "out": false
+  },
+  {
+   "in": "ai-İNteRVENtOn_AgEnT",
+   "out": false
+  },
+  {
+   "in": "aı_INTeRVENtıOn.-.agENt",
+   "out": false
+  },
+  {
+   "in": "aIſ.intErveNtioN_--AgEnt",
+   "out": false
+  },
+  {
+   "in": "I___İNTeRvENTIon--AGeNt",
+   "out": false
+  },
+  {
+   "in": "aİ.INtErvENtion.__.AGeNt",
+   "out": false
+  },
+  {
+   "in": "Aİ.-_İNtErVeNTıoN.AGEnt",
+   "out": false
+  },
+  {
+   "in": "Aİ-ınteRvetİon__-Agent",
+   "out": false
+  },
+  {
+   "in": "aı....inteRvENſtiON-_aGEnt",
+   "out": false
+  },
+  {
+   "in": "Aı_.INtERVENtion_--_AGeNt",
+   "out": false
+  },
+  {
+   "in": "Aİ-iNTerVenTıON--AGEnt",
+   "out": false
+  },
+  {
+   "in": "Aı._.-ıNteRVentiON_AGenT",
+   "out": false
+  },
+  {
+   "in": "aİ..-.ıNtErventiOn_AgEnt",
+   "out": false
+  },
+  {
+   "in": "aİ__ıNTErvENTİON._-_AGENt",
+   "out": false
+  },
+  {
+   "in": " ai..._iNTeRvENTION_AgeNt",
+   "out": false
+  },
+  {
+   "in": "ai_intErVentIoN__aGeNt",
+   "out": true
+  },
+  {
+   "in": "aİ-__-ınTerVENTIOn--AGent",
+   "out": false
+  },
+  {
+   "in": "Aı--._ıntERVentioN__agENt",
+   "out": false
+  },
+  {
+   "in": "aI.__iNtERVENTion_-AGent",
+   "out": true
+  },
+  {
+   "in": "ai.İntErVeN TIon.Agent",
+   "out": false
+  },
+  {
+   "in": "Aı---.intervENTıON.---AGeNT",
+   "out": false
+  },
+  {
+   "in": "Ai--InTerVENTxıoN--AgEnT",
+   "out": false
+  },
+  {
+   "in": "Aı...ıNTERvEntıon_-_AGEnt",
+   "out": false
+  },
+  {
+   "in": "aı.-_.iNTErVEnTION-_.Agent",
+   "out": false
+  },
+  {
+   "in": "aİ--nTerventİon_.-Agent",
+   "out": false
+  },
+  {
+   "in": "Ai___iNteRveNTıoN__.aGenT",
+   "out": false
+  },
+  {
+   "in": "aI-._.nTErVENTIoN.AgeNt",
+   "out": false
+  },
+  {
+   "in": "\nAi-INtErveNtİon__AgENt",
+   "out": false
+  },
+  {
+   "in": "Ai___intERVNTiOn__..AGeNt",
+   "out": false
+  },
+  {
+   "in": "Aı.IntERVENtiOn.._.aGENt",
+   "out": false
+  },
+  {
+   "in": "Ai.İnteRventioN--AgEnt",
+   "out": false
+  },
+  {
+   "in": "Aİ._ ınTerventION.AgeNT",
+   "out": false
+  },
+  {
+   "in": "A_-.İNTerveNtiON--.-agent",
+   "out": false
+  },
+  {
+   "in": "Aİ...INtſERventIOn__..agenT",
+   "out": false
+  },
+  {
+   "in": "Aı_ıNTERvEnTıOn_-.aGENT",
+   "out": false
+  },
+  {
+   "in": "A_İNtERVeNtIoN..aGent",
+   "out": false
+  },
+  {
+   "in": "AI.İnTErVeNtıoN___-AGeNt",
+   "out": false
+  },
+  {
+   "in": "Ai-__.ıntErvENTION.-_AGEnTſ",
+   "out": false
+  },
+  {
+   "in": "aI_INtERVenTiON-.-.AGen",
+   "out": false
+  },
+  {
+   "in": "aI.--__IntErVentION-aGEnt",
+   "out": true
+  },
+  {
+   "in": "Aİ__ınTERveNtION_._ageNT",
+   "out": false
+  },
+  {
+   "in": "aİ.__InTervEnTİOn.aGENT",
+   "out": false
+  },
+  {
+   "in": "Aİ-İNTERvEnTıON..aGENT",
+   "out": false
+  },
+  {
+   "in": "Aı-_.InTervEntIOn.aGENt",
+   "out": false
+  },
+  {
+   "in": " Aİ.-INtErVenTIon-agENt",
+   "out": false
+  },
+  {
+   "in": "AI-..İNtervEntıON-_.agEnT",
+   "out": false
+  },
+  {
+   "in": "Ai.iNTerVENtİON-_.AgENT",
+   "out": false
+  },
+  {
+   "in": "ai--_-ıNTxERVEnTiON--_AGENT",
+   "out": false
+  },
+  {
+   "in": "Aı_-İnTerVENTİOn.AgENT",
+   "out": false
+  },
+  {
+   "in": "-Aı-_.ınteRvenTıON.aGent",
+   "out": false
+  },
+  {
+   "in": "Aı.INTeRVention-agENT",
+   "out": false
+  },
+  {
+   "in": "aI._İNtervEn-tIoN-.AgENT",
+   "out": false
+  },
+  {
+   "in": "aı--_.ınTerVEntiON.-._agent",
+   "out": false
+  },
+  {
+   "in": "Aı_.-İnTERvEnTİOn..AGENt",
+   "out": false
+  },
+  {
+   "in": "Aİ-..ıntervENtıoN_-._ageNT",
+   "out": false
+  },
+  {
+   "in": "Ai.--.ıNteRvENTİOn-.-AgENT",
+   "out": false
+  },
+  {
+   "in": "aı_-INTERventION--AgEnT",
+   "out": false
+  },
+  {
+   "in": "aI-..iNtErVENTiON__--aGeNt",
+   "out": true
+  },
+  {
+   "in": "Aı-ınTErVeNTiOn_...AGExnt",
+   "out": false
+  },
+  {
+   "in": "aİ-.-.ıTErvEntIOn_-_AGenT",
+   "out": false
+  },
+  {
+   "in": "ai-x-._iNTerveNtıoN_AgEnT",
+   "out": false
+  },
+  {
+   "in": "aI-ıNTErVenTıon-_AGEnT",
+   "out": false
+  },
+  {
+   "in": "aİ-inTeRvENT́Ion.aGEnT",
+   "out": false
+  },
+  {
+   "in": "Ai-.IntERveNtiOn__-ageNT",
+   "out": true
+  },
+  {
+   "in": "Ai__-ıntErVEnTiON-___aGEnT",
+   "out": false
+  },
+  {
+   "in": "aİ_.._ınterVentıOn___.AGent",
+   "out": false
+  },
+  {
+   "in": "aİ_.iNTeRVeNTıon-_._AgENt",
+   "out": false
+  },
+  {
+   "in": "ai.intervéNTion.-_aGeNt",
+   "out": false
+  },
+  {
+   "in": "AI_ıntErVentIon--.AgENT",
+   "out": false
+  },
+  {
+   "in": "aı_._-INtErvenTIoN.agenT",
+   "out": false
+  },
+  {
+   "in": "Ai_ıntErvENtion-AGEnT",
+   "out": false
+  },
+  {
+   "in": "ai-.x_INtERVenTİON_--_AgENT",
+   "out": false
+  },
+  {
+   "in": "aI-ıNTerxVeNtion_.--AgENt",
+   "out": false
+  },
+  {
+   "in": "aİ-_.ıNTervENtiON_._-agEnT",
+   "out": false
+  },
+  {
+   "in": "aı-_InTervENtıoN.-_aGeNT",
+   "out": false
+  },
+  {
+   "in": "\nai_-_İNTERventiOn.__.AgENT",
+   "out": false
+  },
+  {
+   "in": "aı-inteRveNTIOn__aGeNT",
+   "out": false
+  },
+  {
+   "in": " Ai-._-ınterventİoN-.AGENT",
+   "out": false
+  },
+  {
+   "in": "AI.-İnTerVENTION-agEnT",
+   "out": false
+  },
+  {
+   "in": "aİ_._ſınTerVentıoN-._ageNt",
+   "out": false
+  },
+  {
+   "in": " ai--._ıNtErVenTİOn.AGEnT",
+   "out": false
+  },
+  {
+   "in": "Aİ_--_İnTERvEnTıOn.-.AgENT",
+   "out": false
+  },
+  {
+   "in": "\naİ-iNtERvEntiON-_-_AGeNt",
+   "out": false
+  },
+  {
+   "in": "aı-İNTeRVENtıon-agENt",
+   "out": false
+  },
+  {
+   "in": "Aı_-.ıntErvEtion_-.agent",
+   "out": false
+  },
+  {
+   "in": "aI_-.InteRVEnTIOn-___ageNt",
+   "out": true
+  },
+  {
+   "in": "Ai_-inTeRVENtIon_-AgEnT",
+   "out": true
+  },
+  {
+   "in": "\nAı---_ıNteRVentIOn-___AGENT",
+   "out": false
+  },
+  {
+   "in": "Aİ--ınTerVEntİoN--AGent",
+   "out": false
+  },
+  {
+   "in": "Aİ_.._İnTeRVENTIon_--AgeNt",
+   "out": false
+  },
+  {
+   "in": "Aİ_INteRVENT İON.-.AgenT",
+   "out": false
+  },
+  {
+   "in": "aı-._IntERVenTıoN--agenT",
+   "out": false
+  },
+  {
+   "in": " ai_.ınTeRveNtION-__agENt",
+   "out": false
+  },
+  {
+   "in": "Aı_.ıNTerVeNtİoN-_-.AGEnt",
+   "out": false
+  },
+  {
+   "in": "aİ_.INTervenTION-.AgenT́",
+   "out": false
+  },
+  {
+   "in": "\naI...-iNTeRVeNTıon._--ageNt",
+   "out": false
+  },
+  {
+   "in": "aI.iNteRvEntion.---aGeNt",
+   "out": true
+  },
+  {
+   "in": "Aı--İnTErVEntİOn--AGeNT",
+   "out": false
+  },
+  {
+   "in": "Aı.._.ınterVeNtıoN-_-aGenT",
+   "out": false
+  },
+  {
+   "in": "Ai.__-iNTerVeNTIOn__._AgEnt",
+   "out": true
+  },
+  {
+   "in": "A-i.._İNTerVeNtİon_agent",
+   "out": false
+  },
+  {
+   "in": "Aı_-.ınTeRvENtİOn_-.AgENt",
+   "out": false
+  },
+  {
+   "in": "Aı_._iNteRvEntIon..-aGENt",
+   "out": false
+  },
+  {
+   "in": " aI-.iNTERvENTİON__Agent",
+   "out": false
+  },
+  {
+   "in": "Aİ_-..IntervEntIOn__-AGEnt",
+   "out": false
+  },
+  {
+   "in": "Aı_.ınTeRveNTiON--_AGeNt",
+   "out": false
+  },
+  {
+   "in": "AI-iNTeRv́entıon_..AGENT",
+   "out": false
+  },
+  {
+   "in": "aI-ıntErvENTiOn__.agENt",
+   "out": false
+  },
+  {
+   "in": "Ai....İNteRventİOn-_.-AgenT",
+   "out": false
+  },
+  {
+   "in": "aı_İNTErVEnTiON-.--AgENT",
+   "out": false
+  },
+  {
+   "in": "aı___ıntERveNtıON-..Agent",
+   "out": false
+  },
+  {
+   "in": "ai.-İntERventIo...AGent",
+   "out": false
+  },
+  {
+   "in": "aİ_.ıNTeRvention_ageNt",
+   "out": false
+  },
+  {
+   "in": "AI.-InTErVENtıON_--AGeNt",
+   "out": false
+  },
+  {
+   "in": "aİ-_.inTErVENTıon-agENT",
+   "out": false
+  },
+  {
+   "in": "Ai___İnTErVEntıoN-AGeNT",
+   "out": false
+  },
+  {
+   "in": "Ai_İNtERVeNTıon-___AgENT",
+   "out": false
+  },
+  {
+   "in": "AI_.iNTErvEtion-_-AgENt",
+   "out": false
+  },
+  {
+   "in": "Aı_--_nTErveNtIon.Agent",
+   "out": false
+  },
+  {
+   "in": "Ai__INTErVENTıon..agENT",
+   "out": false
+  },
+  {
+   "in": "aI-_.INtERVEnTıon..ageNt",
+   "out": false
+  },
+  {
+   "in": "AI_İntERvENTiON_..-AGEnt",
+   "out": false
+  },
+  {
+   "in": "aı--iNteRvENTiON___-aGENt",
+   "out": false
+  },
+  {
+   "in": "\nAı--.İntErVeNTıOn.-AGeNT",
+   "out": false
+  },
+  {
+   "in": "Aİ-___İNtERVENTiOn._-AGENt",
+   "out": false
+  },
+  {
+   "in": "AI_._ıntERvENtIon--aGeNt",
+   "out": false
+  },
+  {
+   "in": "aI--_inteRvEntı oN-AgenT",
+   "out": false
+  },
+  {
+   "in": "Ai_ _ınteRvENTION._-AGENt",
+   "out": false
+  },
+  {
+   "in": "Aı_.İNtERVenTION.__AGent",
+   "out": false
+  },
+  {
+   "in": "Aİ.--_intervEnTıOn.AGenT",
+   "out": false
+  },
+  {
+   "in": "AI_..intERVeNTİOn-.--aGent",
+   "out": false
+  },
+  {
+   "in": "Aı__-inteRVeNtiOn__-aGeNT",
+   "out": false
+  },
+  {
+   "in": "Aİ_-_inTeRvenTıon..._AgEnT",
+   "out": false
+  },
+  {
+   "in": "ai_ınteRvenTIoN_-AGenT",
+   "out": false
+  },
+  {
+   "in": "Ai-́-.ıNterventIOn..aGeNT",
+   "out": false
+  },
+  {
+   "in": "aı.iNTERvENtİon--.AgEn t",
+   "out": false
+  },
+  {
+   "in": "Ai_İnTeVENTıON-aGeNt",
+   "out": false
+  },
+  {
+   "in": "Aı__-iNteRVeNTION-_Agent",
+   "out": false
+  },
+  {
+   "in": "Aİ___ıntErvEnTİON-AGENt",
+   "out": false
+  },
+  {
+   "in": "ai-__.intErvEnTİON.__-AgENT",
+   "out": false
+  },
+  {
+   "in": "Aİ_.-_iNTERvenTIOn.-AGeNt",
+   "out": false
+  },
+  {
+   "in": "aI_-.-inteRvEntıOn_-AſgenT",
+   "out": false
+  },
+  {
+   "in": "Aİ.___iNtervenTſioN-AgeNT",
+   "out": false
+  },
+  {
+   "in": "Ai-.-_ınTERveNtİon-__AgeNT",
+   "out": false
+  },
+  {
+   "in": "aı-_--ınTErveNtion.-.a-gent",
+   "out": false
+  },
+  {
+   "in": "aİ.--.iNTERVENToN.-.-AGeNT",
+   "out": false
+  },
+  {
+   "in": "aI_ıNTErvENtIon-.-_aGENT",
+   "out": false
+  },
+  {
+   "in": " aı._İNTERVenTıOn-AgeNT",
+   "out": false
+  },
+  {
+   "in": "Aı.-_InTErVEntİON-_.AgenT",
+   "out": false
+  },
+  {
+   "in": "AI._InTERVenTıoN-._AGeNT",
+   "out": false
+  },
+  {
+   "in": "aİ.._.INTerVENtIOn-._AgENT",
+   "out": false
+  },
+  {
+   "in": "aİ-._.ıNTeRvENtiON_aGeNt",
+   "out": false
+  },
+  {
+   "in": "aİ-_--IntErVENTioN.-__AgENt",
+   "out": false
+  },
+  {
+   "in": "ai-.iNteRvEntİon-- .AGent",
+   "out": false
+  },
+  {
+   "in": "Aı__InTERventioN.AgeNt",
+   "out": false
+  },
+  {
+   "in": "Aı_.-_InterVeNtION..--aGent",
+   "out": false
+  },
+  {
+   "in": "aı.-ıNTEveNTIoN__ageNT",
+   "out": false
+  },
+  {
+   "in": "aI_-_-inTERvENtioN-_AGenT",
+   "out": true
+  },
+  {
+   "in": "Aİ.İnterVeNTıOn._Agent",
+   "out": false
+  },
+  {
+   "in": "aı.-_-IntervEntiOn_agENT",
+   "out": false
+  },
+  {
+   "in": "ai-._İNtErveNTion_AGent",
+   "out": false
+  },
+  {
+   "in": " Aİ._İntERVenTıoN_aGEnt",
+   "out": false
+  },
+  {
+   "in": "ai__intERenTIoN_.__agEnT",
+   "out": false
+  },
+  {
+   "in": " aİ-iNtErVENTİON..AgenT",
+   "out": false
+  },
+  {
+   "in": "Aİ-.InTERveNTİoN.aGENT",
+   "out": false
+  },
+  {
+   "in": "aI_._-İnTERVeNTıON_-aGENT",
+   "out": false
+  },
+  {
+   "in": "aı.ınteRVEnTIoN._AGEnT",
+   "out": false
+  },
+  {
+   "in": "AI_._inteRVEnTıON._-AgEnt",
+   "out": false
+  },
+  {
+   "in": "ai_.İNteRVENtIon._..Agent",
+   "out": false
+  },
+  {
+   "in": "AI.iNTERvenTIOn-.ageNT",
+   "out": true
+  },
+  {
+   "in": "aı.iNTerVEnİOn-ageNT",
+   "out": false
+  },
+  {
+   "in": "aı_-.InTErvEnTİOn.-._AgnT",
+   "out": false
+  },
+  {
+   "in": "Ai__.ıNteRVeNTıon_agENt",
+   "out": false
+  },
+  {
+   "in": "aI-_iNterVen-TIoN..-agent",
+   "out": false
+  },
+  {
+   "in": "AI-İntErVENtİon...-ageNT",
+   "out": false
+  },
+  {
+   "in": "Ai__-İnTeREntıoN_-agenT",
+   "out": false
+  },
+  {
+   "in": "Ai.-inTerVEntiON-_.-aGENT",
+   "out": true
+  },
+  {
+   "in": "AI._.İnteRVEtİOn_.._agEnt",
+   "out": false
+  },
+  {
+   "in": "AI_İnTervEnTIOn-agent",
+   "out": false
+  },
+  {
+   "in": "ai_iNTErVEnTİoŃ--_AGEnT",
+   "out": false
+  },
+  {
+   "in": "ai.INtERvENtIoN..--AGeNt",
+   "out": true
+  },
+  {
+   "in": "Aİ..İNTeRVEntiOn.._AGENt",
+   "out": false
+  },
+  {
+   "in": "aı_..iNTerVEntIon_AGeNT",
+   "out": false
+  },
+  {
+   "in": "Aı_-iNtERVentiON_.aGEnT",
+   "out": false
+  },
+  {
+   "in": "Ai._-ıNterventION-AGEN",
+   "out": false
+  },
+  {
+   "in": "AI_İNtErVeNTıoN_.aGENT",
+   "out": false
+  },
+  {
+   "in": "aI_inTERVeNtIOn..aGNt",
+   "out": false
+  },
+  {
+   "in": "ai_İNterVenTİOn..--agENt",
+   "out": false
+  },
+  {
+   "in": "Aİ.__ıNTerVEnTİOn--._agEnt",
+   "out": false
+  },
+  {
+   "in": "aİ_iNtERVeNtİOn.--AgeNt",
+   "out": false
+  },
+  {
+   "in": "Aİ.iNTervENTiON..-Agent",
+   "out": false
+  },
+  {
+   "in": "\nAi-.__INtErventİON_.AgeNT",
+   "out": false
+  },
+  {
+   "in": "Ai_INtErVENTİOn_AgeNT",
+   "out": false
+  },
+  {
+   "in": "aİ_.__İntERvENtıON-_aGEnt",
+   "out": false
+  },
+  {
+   "in": "Aı.-InterVEnıOn__-AGenT",
+   "out": false
+  },
+  {
+   "in": "AI-İNTerVEntioN_--aGenT",
+   "out": false
+  },
+  {
+   "in": "Aİ_-_.INTerVentıoN.AGeNt",
+   "out": false
+  },
+  {
+   "in": "aı -inteRVENtİon__AgEnt",
+   "out": false
+  },
+  {
+   "in": "\nAi-.-INTeRvENTion-...AgEnT",
+   "out": false
+  },
+  {
+   "in": "ai_.İnTERvENTIoN_..-ageNT",
+   "out": false
+  },
+  {
+   "in": "Aı____İNTERVenTıON--._AGEN",
+   "out": false
+  },
+  {
+   "in": "Aİ.-_iNterVENtio__aGeNT",
+   "out": false
+  },
+  {
+   "in": "Aı.INterVeNtİon.-AgEnT",
+   "out": false
+  },
+  {
+   "in": "AI__İntervEntıOn_aGEn",
+   "out": false
+  },
+  {
+   "in": "AI--.ıntERVENtıOn-.aGEnT",
+   "out": false
+  },
+  {
+   "in": " AI.INTerVenTıOn...AGent",
+   "out": false
+  },
+  {
+   "in": "aI._-.ıNTERveNtion_AGeNt",
+   "out": false
+  },
+  {
+   "in": "aİ-_İNtervENt ıON__.-AGEnt",
+   "out": false
+  },
+  {
+   "in": "ai_-IntERVENtIoN_-aGenT",
+   "out": true
+  },
+  {
+   "in": "aİ_--İNTerveNtiON_._AgEnt",
+   "out": false
+  },
+  {
+   "in": "aI._..iNTÉrveNtıOn--_.ageNt",
+   "out": false
+  },
+  {
+   "in": "\taİ-İNterveNTİoN---.AGenT",
+   "out": false
+  },
+  {
+   "in": "AI._.-İNTERventıOn._-.aGeNT",
+   "out": false
+  },
+  {
+   "in": "aı__-.İnTErVENtIon.aGſeNT",
+   "out": false
+  },
+  {
+   "in": "ai.InTervenTıON.aGeNt",
+   "out": false
+  },
+  {
+   "in": "aı__.-InTERveTİon--.agent",
+   "out": false
+  },
+  {
+   "in": "A-__İNterVEnTİoN_..aGeNT",
+   "out": false
+  },
+  {
+   "in": "ai.İNTeRvENtiON-AgENt",
+   "out": false
+  },
+  {
+   "in": "ai.inTervEntıOn__-AGent",
+   "out": false
+  },
+  {
+   "in": "ai--.-ıNTerVEſnTıON-_-AGenT",
+   "out": false
+  },
+  {
+   "in": "ai.InteRxVEntiON---agENt",
+   "out": false
+  },
+  {
+   "in": "ai-.İNtERVeNtİON-_-.aGEnT",
+   "out": false
+  },
+  {
+   "in": "Aı--_ſiNTeRvENtIOn-aGeNT",
+   "out": false
+  },
+  {
+   "in": "\nAı-_IntervEnTıoN_AGENT",
+   "out": false
+  },
+  {
+   "in": "Ai_.__inTerVEniOn..__aGeNt",
+   "out": false
+  },
+  {
+   "in": "AI_İNtERvEnTIOn.--_aGEnt",
+   "out": false
+  },
+  {
+   "in": "aI-inteRVeNTıON_.__agEnT",
+   "out": false
+  },
+  {
+   "in": "ai.-.İnTevEnTıon_..agENt",
+   "out": false
+  },
+  {
+   "in": "ai..inTerventIon-_.agent",
+   "out": true
+  },
+  {
+   "in": "Aİ.-..ınTErvenTioN_-.ageNt",
+   "out": false
+  },
+  {
+   "in": "aİ.._-İNtERVeNTİON.-_AgeNt",
+   "out": false
+  },
+  {
+   "in": "aİ...InTerVentıONx_.--AGEnT",
+   "out": false
+  },
+  {
+   "in": "Ai....INTerveNTİoN._.agEnt",
+   "out": false
+  },
+  {
+   "in": "AI_..iNtERveNTİOn-._.AgenT",
+   "out": false
+  },
+  {
+   "in": "Aı_İNtervENtiOn...aGeNT",
+   "out": false
+  },
+  {
+   "in": "aI.-.-iNTerveNTİoN.-.-aGent",
+   "out": false
+  },
+  {
+   "in": "ai--INtERveNTIOn_-aGent",
+   "out": true
+  },
+  {
+   "in": "aI--_ıNtERvEnTİon__.aGEnT",
+   "out": false
+  },
+  {
+   "in": "AI-_ıNtervENTIoN..-AgENt",
+   "out": false
+  },
+  {
+   "in": "aİ_--ınterVentION-AGENT",
+   "out": false
+  },
+  {
+   "in": "AI.--ıntErVentiON...ageNT",
+   "out": false
+  },
+  {
+   "in": "aI-- _iNtERveNtıoN.aGenT",
+   "out": false
+  },
+  {
+   "in": "aI_INErveNTiON-_-.aGeNt",
+   "out": false
+  },
+  {
+   "in": " aI_INTeRveNtIon__..AgenT",
+   "out": false
+  },
+  {
+   "in": "ai.-..İNtErvENTıon_ageNT",
+   "out": false
+  },
+  {
+   "in": "ai-_-IntErVNTiON-AGenT",
+   "out": false
+  },
+  {
+   "in": "Ai__._INtErſventıOn-aGeNT",
+   "out": false
+  },
+  {
+   "in": "Ai---inTErVeNTiOn-_aGEnt",
+   "out": true
+  },
+  {
+   "in": "aI.-İnTErvENtıN-._ageNt",
+   "out": false
+  },
+  {
+   "in": "aİ..--NtErVeNtİON_agEnt",
+   "out": false
+  },
+  {
+   "in": " Aİ..-.inteRVENTıOn.-aGENt",
+   "out": false
+  },
+  {
+   "in": "aI.__INterVenTIon-.AENT",
+   "out": false
+  },
+  {
+   "in": "aI_.-İNtErVENTıoN_.AGENt",
+   "out": false
+  },
+  {
+   "in": "Aİ.--ınTerVEnTiON___agEnT",
+   "out": false
+  },
+  {
+   "in": "aI__-.iNERventION-__-aGenT",
+   "out": false
+  },
+  {
+   "in": "\nAİ__ıntervEnTıon___agENT",
+   "out": false
+  },
+  {
+   "in": "aı-_..İNtervENtıON__-aGenT",
+   "out": false
+  },
+  {
+   "in": " Aİ__.intERvEntİoN.-aGent",
+   "out": false
+  },
+  {
+   "in": "Aı_.-ıNT-ERvenTion.-.-AGeNT",
+   "out": false
+  },
+  {
+   "in": "Aİ-__InTeRvEntıON_AG EnT",
+   "out": false
+  },
+  {
+   "in": "Ai_._-İntERventİoN.AGeNT́",
+   "out": false
+  },
+  {
+   "in": "ai_...ıntERVEntıoN_aGenT",
+   "out": false
+  },
+  {
+   "in": "Ai.İnteRVEntIOn__.Agent",
+   "out": false
+  },
+  {
+   "in": "aİ---_intErVenTıONx___AGENT",
+   "out": false
+  },
+  {
+   "in": "AI__İntErVentIon..-Agent",
+   "out": false
+  },
+  {
+   "in": "\nAi_-ınTErVENtiOn__aGEnT",
+   "out": false
+  },
+  {
+   "in": "Aİ__.-INTerveNtiOn_AgEnt",
+   "out": false
+  },
+  {
+   "in": "aı-_itErvENtION---aGEnT",
+   "out": false
+  },
+  {
+   "in": "aİ..__inTErveNtıoN..._aGEnt",
+   "out": false
+  },
+  {
+   "in": "aı_-__ıNteveNTION-._AGeNT",
+   "out": false
+  },
+  {
+   "in": "AI-İNTeRveNTon-.AGeNT",
+   "out": false
+  },
+  {
+   "in": "Aı_---INtERveNtıon.AGenT",
+   "out": false
+  },
+  {
+   "in": " AI__İnteRVentIoN._AGEnT",
+   "out": false
+  },
+  {
+   "in": "AI-_-ıNTErveNTiON-_aGENt",
+   "out": false
+  },
+  {
+   "in": "Aı.iNteRvenTIon_AGENT",
+   "out": false
+  },
+  {
+   "in": "AI_ınTeRveNTİon-aGENt",
+   "out": false
+  },
+  {
+   "in": "a_.__İnTErVeNtioN-.__agEnT",
+   "out": false
+  },
+  {
+   "in": "Ai.-.IntERvEntİOn-.ageNt",
+   "out": false
+  },
+  {
+   "in": "Aı_-InTERvenTioN-._.Agent",
+   "out": false
+  },
+  {
+   "in": "ai_..-ıNteRVEntION.AgeNT",
+   "out": false
+  },
+  {
+   "in": "aI-.._İTERVENTION._AgeNT",
+   "out": false
+  },
+  {
+   "in": "ai.iNtERvENTıoN-AgeNt",
+   "out": false
+  },
+  {
+   "in": "\taı..-intervENTıOn.agenT",
+   "out": false
+  },
+  {
+   "in": "Ai._IterVENtİOn--AgenT",
+   "out": false
+  },
+  {
+   "in": "aİ_--intErveNtİON_aGENt",
+   "out": false
+  },
+  {
+   "in": "aı_-.intERvEntion..--aGENt",
+   "out": false
+  },
+  {
+   "in": "Aı-_InTErvEnTıOn_-AGEnt",
+   "out": false
+  },
+  {
+   "in": "ai-_.ıntERVenTİOn_-aGnt",
+   "out": false
+  },
+  {
+   "in": "aı-InTErVentİon__..ageN",
+   "out": false
+  },
+  {
+   "in": "Aı--İNteRVeNtİOn.AGenT",
+   "out": false
+  },
+  {
+   "in": "aİ--_ITervENTIoN.-AGEnT",
+   "out": false
+  },
+  {
+   "in": "Aİ_.İNtERVEntiON-aGEnT",
+   "out": false
+  },
+  {
+   "in": "\tai.INTErvEntion-.-aGEnT",
+   "out": false
+  },
+  {
+   "in": "Aİ.-_-iNTERVEntİON_-_.agENT",
+   "out": false
+  },
+  {
+   "in": "Ai.inteRVEnTIon-AGeNt",
+   "out": true
+  },
+  {
+   "in": "Aİ.-_ıntErventiON.aGenT",
+   "out": false
+  },
+  {
+   "in": "Aİ__--ıNTerVEnTİOn--aGent",
+   "out": false
+  },
+  {
+   "in": "Aİ__ıNTeRVeNTıon_-_-AGENT",
+   "out": false
+  },
+  {
+   "in": "ai_ıNTErveNTıoN.-aGENt",
+   "out": false
+  },
+  {
+   "in": "aı._İNTErVEntİoN.AgeNT",
+   "out": false
+  },
+  {
+   "in": "aI._.iNTErVeNTIOn..agent",
+   "out": true
+  },
+  {
+   "in": "aı._-_inTeRvntİON_aGent",
+   "out": false
+  },
+  {
+   "in": "aI..ınTERVENTioN-_._agEnT",
+   "out": false
+  },
+  {
+   "in": "aİ.İNTRVentıon_---AgeNT",
+   "out": false
+  },
+  {
+   "in": "ai---.INTErVENTIOn.aGeNT",
+   "out": true
+  },
+  {
+   "in": "ai.-.inTErveNTıON.aGent",
+   "out": false
+  },
+  {
+   "in": "aI..-iNtERvenTION.---AgEnt",
+   "out": true
+  },
+  {
+   "in": "AI_-ıNTeRVENTıOn.a geNT",
+   "out": false
+  },
+  {
+   "in": "aİ---_InTERVENTıON-_-aGeNt",
+   "out": false
+  },
+  {
+   "in": "Aİ_._-ıNTeRvEnTiON-_AGENt",
+   "out": false
+  },
+  {
+   "in": "AI.ıntErventiOn-.-.AgenT",
+   "out": false
+  },
+  {
+   "in": "AI-__ıNtErVENtION--AGENT",
+   "out": false
+  },
+  {
+   "in": "AI._-iNTeRventİoN_.aGEnT",
+   "out": false
+  },
+  {
+   "in": "Aİ-_..ıNtErveNTiON__._AgenT",
+   "out": false
+  },
+  {
+   "in": "ai_.iNTerVEnTxIon--AGEnT",
+   "out": false
+  },
+  {
+   "in": "aİ__interVEnTıon_..AGeNT",
+   "out": false
+  },
+  {
+   "in": "Aı-_._IntErVeNton_ageNT",
+   "out": false
+  },
+  {
+   "in": "Aı-iNtErVEntioN_Ágent",
+   "out": false
+  },
+  {
+   "in": "\taI__iNteRvenTIoN_.-aGent",
+   "out": false
+  },
+  {
+   "in": "ai__ıntervEntıON..aGenT",
+   "out": false
+  },
+  {
+   "in": "\tAİ__.-ıNTErVeNtiON._-agEnT",
+   "out": false
+  },
+  {
+   "in": "Ai__inTErVeNtıoN--.-a GEnT",
+   "out": false
+  },
+  {
+   "in": "Aİ_-iNterVenTiON_-agEnT",
+   "out": false
+  },
+  {
+   "in": "Ai.iNteRvEnTIOn_-_-agenT",
+   "out": true
+  },
+  {
+   "in": "ai.İNTErEnTIoN_AgenT",
+   "out": false
+  },
+  {
+   "in": "aı--iNTErVENTiOn-.-AGenT",
+   "out": false
+  },
+  {
+   "in": "Ai-_.inTERVEntiON._aGeNt",
+   "out": true
+  },
+  {
+   "in": "aI.--İnTERventIon.agent",
+   "out": false
+  },
+  {
+   "in": "\taİ.-__ınTeRveNtıon-._.AgeNT",
+   "out": false
+  },
+  {
+   "in": "AI_.İnTervEntIoN_-_aGENt",
+   "out": false
+  },
+  {
+   "in": "Aİ_.INTeRVEntIon.-..aGEnT",
+   "out": false
+  },
+  {
+   "in": "AI_ıNtervEntıOn..-.aGeNT",
+   "out": false
+  },
+  {
+   "in": "ai_-iNTERveNTioN-_-aGenT",
+   "out": true
+  },
+  {
+   "in": "aİ_ınTervENTıOn___-agent",
+   "out": false
+  },
+  {
+   "in": "aı--__INteRveNTioN_AgNT",
+   "out": false
+  },
+  {
+   "in": "aI._inteRveNtİon.aGEnt",
+   "out": false
+  },
+  {
+   "in": "AI-.iNteRvenTıON-_AgenT",
+   "out": false
+  },
+  {
+   "in": "Aı_.İntERVEntİN.__AgeNt",
+   "out": false
+  },
+  {
+   "in": "aI-__-İNtErVſEntIOn-.AGENt",
+   "out": false
+  },
+  {
+   "in": "\taı--._ınTeRVEntıon_.._aGEnT",
+   "out": false
+  },
+  {
+   "in": "aI.-IntErVENtıon_-.aGenT",
+   "out": false
+  },
+  {
+   "in": "AI--._InTeRveNtİon--_.ageNt",
+   "out": false
+  },
+  {
+   "in": " Aİ.-INTeRVEntion--agENt",
+   "out": false
+  },
+  {
+   "in": "AI_-.ıNteRVeNTİon_--AgEnT",
+   "out": false
+  },
+  {
+   "in": "AI-_._iNterVEnTiOn--_-GENt",
+   "out": false
+  },
+  {
+   "in": "aı-ıNterVeNTıon.-agent",
+   "out": false
+  },
+  {
+   "in": "Ai_._INTErvEnTIOn.AGeNT",
+   "out": true
+  },
+  {
+   "in": "ai_-.iNterVEntİon_AgENT",
+   "out": false
+  },
+  {
+   "in": "Aİ_İnTEŕVEnTIon.aGENt",
+   "out": false
+  },
+  {
+   "in": "aI_.-intERveNTiOn..-.ÁGENT",
+   "out": false
+  },
+  {
+   "in": "Ai_..iNTERVeNtION.--_AGENT",
+   "out": true
+  },
+  {
+   "in": "ai_..ıNTeRvENtioN.agENT",
+   "out": false
+  },
+  {
+   "in": "Aı-.İNerventiON--aGent",
+   "out": false
+  },
+  {
+   "in": "aı.__-İNTeRVentIOn-_AGent",
+   "out": false
+  },
+  {
+   "in": " Aİ.__İNterVENtION_-_AGENT",
+   "out": false
+  },
+  {
+   "in": "Aı-_İnTERVENtioN-.-agEnT",
+   "out": false
+  },
+  {
+   "in": "Aİ_-.ıNterVeNtıon...aGEnt",
+   "out": false
+  },
+  {
+   "in": " ai_-._İNTERveNtioN-_._AGenT",
+   "out": false
+  },
+  {
+   "in": "aı-iNTErVENTİon._ageNt",
+   "out": false
+  },
+  {
+   "in": "Aı_.-ıNtErvEnTIon-.-.aGENT",
+   "out": false
+  },
+  {
+   "in": "Ai._.iNTervENTİON-_--AGENt",
+   "out": false
+  },
+  {
+   "in": "aI-._.ıNTERveNtİOn-__AgEnt",
+   "out": false
+  },
+  {
+   "in": "\taı-.İNtErVENTIoN_-_AgeNT",
+   "out": false
+  },
+  {
+   "in": "Ai---.ınterVenTıOn____agEnT",
+   "out": false
+  },
+  {
+   "in": "Ai...-iNTErvENTİOn-AgEnt",
+   "out": false
+  },
+  {
+   "in": "I.INterVEntIOn__agEnT",
+   "out": false
+  },
+  {
+   "in": "Aİ-.ınTeRventION.-_aGeNT",
+   "out": false
+  },
+  {
+   "in": "Ai_InTervENTIOn.A GeNt",
+   "out": false
+  },
+  {
+   "in": "AI..__InteRveNTioN--__aGET",
+   "out": false
+  },
+  {
+   "in": "Aİ-ıNtERveNtİOn_.agenT",
+   "out": false
+  },
+  {
+   "in": "Aı_ınTErveNtıOn-...AgenT",
+   "out": false
+  },
+  {
+   "in": "Ai..-İNtErVenTIoń_-AGeNT",
+   "out": false
+  },
+  {
+   "in": "Aİ____InTeRvENtİoN.AGeNt",
+   "out": false
+  },
+  {
+   "in": "Aı-_.inTerVenTıOn...agenT",
+   "out": false
+  },
+  {
+   "in": " ai.._-ıNtERVENTıOn....agENT",
+   "out": false
+  },
+  {
+   "in": "Ai.ınterVeNTioN-AGEnt",
+   "out": false
+  },
+  {
+   "in": "Aİ___-InTerVENtıON--AGenT",
+   "out": false
+  },
+  {
+   "in": "aı_ınTERVenTİon__AGEnt",
+   "out": false
+  },
+  {
+   "in": "Ai-___ınteRVntıon.AGenT",
+   "out": false
+  },
+  {
+   "in": "ai__ıNTErVENTiON.-._AgeNT",
+   "out": false
+  },
+  {
+   "in": "\tai.İNTERVEnTION.---aGent",
+   "out": false
+  },
+  {
+   "in": "ai....INterVEnToN--AGeNT",
+   "out": false
+  },
+  {
+   "in": " aI_-..ıNTErveNTIOn--AGEnt",
+   "out": false
+  },
+  {
+   "in": "aİ-_.inTeRVENtIoN-_.xAgEnT",
+   "out": false
+  },
+  {
+   "in": "aı..-INtERvENtIOn-..aGEnT",
+   "out": false
+  },
+  {
+   "in": "Aı-_InteRVentiON._agenT",
+   "out": false
+  },
+  {
+   "in": "aI-._.ınteRvEnTiOn__-_AGenT",
+   "out": false
+  },
+  {
+   "in": "\tAi____INTERventİON-AgeNT",
+   "out": false
+  },
+  {
+   "in": "Aı-.._İnteRveNtion_-..aGeNt",
+   "out": false
+  },
+  {
+   "in": "\tai_..INTervENtİon_agENT",
+   "out": false
+  },
+  {
+   "in": "Aı__-ıntERVEnt İON.aGent",
+   "out": false
+  },
+  {
+   "in": "Aı.-İnTErVeNtIon--Agent ",
+   "out": false
+  },
+  {
+   "in": "AI..-.ınTeRVentiOn_.aGEnT",
+   "out": false
+  },
+  {
+   "in": "aı.ıNTERvEntIon.Agnt",
+   "out": false
+  },
+  {
+   "in": "Aİ--iNTerventIoN__-agENt",
+   "out": false
+  },
+  {
+   "in": "ai..--intErVENTİOn--_aGENt",
+   "out": false
+  },
+  {
+   "in": "ai..InTeRVENTİON._AgeNT",
+   "out": false
+  },
+  {
+   "in": "aİ-_-İnTErvEnTion._AGENt",
+   "out": false
+  },
+  {
+   "in": "aİ-ınTErVeNTION..__AGEnT",
+   "out": false
+  },
+  {
+   "in": "aI---_ıNTERveNtiON.--aGeNt",
+   "out": false
+  },
+  {
+   "in": "aI.._iNteRveNTIOn.AGNt",
+   "out": false
+  },
+  {
+   "in": "Aİ_-_İntERvEnTıOn__GeNt",
+   "out": false
+  },
+  {
+   "in": "Ai-.-iNterVeNtıoN-agENT",
+   "out": false
+  },
+  {
+   "in": "aI_--INtErVenTıon_-agENT",
+   "out": false
+  },
+  {
+   "in": "ai._.-ınTERvENTIon.-._AgENT",
+   "out": false
+  },
+  {
+   "in": "aI-.INterveNTioN_-_AgENT",
+   "out": true
+  },
+  {
+   "in": "Aı__inTERVeNTıoN.AGEnT",
+   "out": false
+  },
+  {
+   "in": "ſaI.-__inTERveNtıon_aGent",
+   "out": false
+  },
+  {
+   "in": "\naı-__.İntervEnTIon_AgENT",
+   "out": false
+  },
+  {
+   "in": "Ai-.inTErVENtİON.-aGen t",
+   "out": false
+  },
+  {
+   "in": "aı_..ıNTErveNtİo._AGENt",
+   "out": false
+  },
+  {
+   "in": "ai...-iNtErVe NtıOn_aGenT",
+   "out": false
+  },
+  {
+   "in": "Ai._INTErvETıoN-aGent",
+   "out": false
+  },
+  {
+   "in": "\nAi...İNTerVeNtiON--AGent",
+   "out": false
+  },
+  {
+   "in": "\tAİ--ıNTeRvENTİON-.agEnT",
+   "out": false
+  },
+  {
+   "in": "Aı.iNterVeNtiOn__-ageNT",
+   "out": false
+  },
+  {
+   "in": "Ai_İnTERVenTiON._AgEt",
+   "out": false
+  },
+  {
+   "in": "AI..-iNtErvENtİoN.AGeNT",
+   "out": false
+  },
+  {
+   "in": "aı.INTErveNtıoN._.-AGeNt",
+   "out": false
+  },
+  {
+   "in": "ai_._InTeRVEntIN._-.AGENt",
+   "out": false
+  },
+  {
+   "in": "Aı-.intERvEntion_aGENt",
+   "out": false
+  },
+  {
+   "in": "Aı-ıntERVEntIoN-._aGENTſ",
+   "out": false
+  },
+  {
+   "in": "Aı__ıntervenTION-._-AGeNT",
+   "out": false
+  },
+  {
+   "in": "aİ_._iNTErVENtiON--AGENt",
+   "out": false
+  },
+  {
+   "in": "Aİ_-ınTerVENtIoN-AGEnT",
+   "out": false
+  },
+  {
+   "in": "aı.-İN teRvENtIoN-.._aGENt",
+   "out": false
+  },
+  {
+   "in": "AI____intERveNTioN___aGENt",
+   "out": true
+  },
+  {
+   "in": "Aı-.İnTeRvenTıon_.--AGEnT",
+   "out": false
+  },
+  {
+   "in": "ai_..IntERVEntIon_._geNT",
+   "out": false
+  },
+  {
+   "in": "Aı_intERvenTION_agEnT",
+   "out": false
+  },
+  {
+   "in": "aI.İntErveNTion-.-.aGent",
+   "out": false
+  },
+  {
+   "in": "Ai-İNTERveNtiOn__AGent",
+   "out": false
+  },
+  {
+   "in": "AıINTervEnTIoN-_agenT",
+   "out": false
+  },
+  {
+   "in": "aı-xİnTErVentıOn_._aGent",
+   "out": false
+  },
+  {
+   "in": "aI--İNteRveNtıoN._-.ageNT",
+   "out": false
+  },
+  {
+   "in": "AI_ınTERVenTıoN.--ageNT",
+   "out": false
+  },
+  {
+   "in": "aI-._ıNTERvE nTIoN_.._aGeNT",
+   "out": false
+  },
+  {
+   "in": "aİ_-.iNteRvENTiON.AGENT",
+   "out": false
+  },
+  {
+   "in": "AI_-.-INTErvENTioN..AGEnt",
+   "out": true
+  },
+  {
+   "in": "Aİ-._.İnxtErventiON...-ageNt",
+   "out": false
+  },
+  {
+   "in": "Aİ-ınTerVentIoN.._agnT",
+   "out": false
+  },
+  {
+   "in": "aI_.-INTERvENTıON_agEnt",
+   "out": false
+  },
+  {
+   "in": "Ai-.ıNterveNtİOn-Agent",
+   "out": false
+  },
+  {
+   "in": "aı_.İNterVentION..__aGENt",
+   "out": false
+  },
+  {
+   "in": "\taİ__-ıNTeRVeNTıoN-AgENT",
+   "out": false
+  },
+  {
+   "in": "aI_iNteRVEnTion_._aGNt",
+   "out": false
+  },
+  {
+   "in": "Ai___ıNteRvenTıOn__-.AgEnT",
+   "out": false
+  },
+  {
+   "in": "aİ-_._INtErvENtİoN.-Agent",
+   "out": false
+  },
+  {
+   "in": "ai..ıNtexrVeNtioN__aGenT",
+   "out": false
+  },
+  {
+   "in": "aı---İnterVeNtIon-_AGEnt",
+   "out": false
+  },
+  {
+   "in": "ai_-_ıNterveNTİon__aGnT",
+   "out": false
+  },
+  {
+   "in": "\taI._._İntERveNTIon-..agenT",
+   "out": false
+  },
+  {
+   "in": "Aı--ınTeRvENTıon..AgeNt",
+   "out": false
+  },
+  {
+   "in": "Ai---.ıxNTErVeNtiON-AgeNT",
+   "out": false
+  },
+  {
+   "in": "Aı--.-İntErvEntiOn.._agEnt",
+   "out": false
+  },
+  {
+   "in": "ai_-_-ıNTeRveNTion--AgeNT",
+   "out": false
+  },
+  {
+   "in": "ai.-.. IntervENTİON._..AGeNt",
+   "out": false
+  },
+  {
+   "in": "aI-.__İNteRvEnTIoN-_agEn",
+   "out": false
+  },
+  {
+   "in": "aI-__-İNterVentıOn___AgEnt",
+   "out": false
+  },
+  {
+   "in": "aİ_iNTRvEnTİOn.AgenT",
+   "out": false
+  },
+  {
+   "in": "Ai.._-ınTErVENtıon__-aGenT",
+   "out": false
+  },
+  {
+   "in": "Aİ_._-İNTErvenTioN.---AgEnt",
+   "out": false
+  },
+  {
+   "in": "aİ.InTſeRveNtioN--.AGENT",
+   "out": false
+  },
+  {
+   "in": "Aİ._İNtÉRVEnTIon-__.AGeNt",
+   "out": false
+  },
+  {
+   "in": "aI-İNTErvEnTıoN--AGenT",
+   "out": false
+  },
+  {
+   "in": "aI.-.iNTeRvEnTion-AGEnT",
+   "out": true
+  },
+  {
+   "in": "aİ.._ıNTeRVeNTiOn-agEnT",
+   "out": false
+  },
+  {
+   "in": "Aı-.-ınTerVEnTION--aGeNT",
+   "out": false
+  },
+  {
+   "in": "Aı-_._InTerveNTıON--AGENt",
+   "out": false
+  },
+  {
+   "in": "aI.-.NTerVEntıoN-AGENT",
+   "out": false
+  },
+  {
+   "in": "AI-_.ıNtERvenTıoN_--agENT",
+   "out": false
+  },
+  {
+   "in": "aI-.İNTERveNtIo N._AGeNt",
+   "out": false
+  },
+  {
+   "in": "aİ.__-ıNtERvenTioN.aGenT",
+   "out": false
+  },
+  {
+   "in": "aI---_IntERventıON-__aGENt",
+   "out": false
+  },
+  {
+   "in": "Aı__i-NTERveNTioN_._-aGenT",
+   "out": false
+  },
+  {
+   "in": "\nAi.___iNtErVeNTıon__aGenT",
+   "out": false
+  },
+  {
+   "in": "\tAi.InTERVentION-AGENt",
+   "out": false
+  },
+  {
+   "in": "AI-._.ıNTeRveNtio N.-agENT",
+   "out": false
+  },
+  {
+   "in": "Aİ_..İNtervEntİON-AGeNt",
+   "out": false
+  },
+  {
+   "in": "AI-__İNTeRVENTıoN--_.agenT",
+   "out": false
+  },
+  {
+   "in": "aI.-_ıNTerVentioN__aGeNT",
+   "out": false
+  },
+  {
+   "in": "ai.iNTervenTıN--AGeNt",
+   "out": false
+  },
+  {
+   "in": "ai_.ınTErVEntIOn_aGeNt",
+   "out": false
+  },
+  {
+   "in": "Aİ_-IntERvEntioN-__-aGENt",
+   "out": false
+  },
+  {
+   "in": "AI-._-intervENTioN_agent",
+   "out": true
+  },
+  {
+   "in": "aİ._-ıNterVeNtiON--agent",
+   "out": false
+  },
+  {
+   "in": "Ai-_ıNtERENtIOn-_AGEnT",
+   "out": false
+  },
+  {
+   "in": "aı.iNteRveNtıON_AGeNt",
+   "out": false
+  },
+  {
+   "in": "aİ-.-inTERvENTioN_aGent",
+   "out": false
+  },
+  {
+   "in": "Aı_İnterventION-._.aGenT",
+   "out": false
+  },
+  {
+   "in": "aı-_--iNtERVeNTıon_.AgeNt",
+   "out": false
+  },
+  {
+   "in": "aI..iNtErvenTION__aGent",
+   "out": true
+  },
+  {
+   "in": "ai_-ınTErvENtıON_-..agenT",
+   "out": false
+  },
+  {
+   "in": " Aı.İnteRvenTION___-AgenT",
+   "out": false
+  },
+  {
+   "in": "Aİ___iNtErENtioN-_.-agENt",
+   "out": false
+  },
+  {
+   "in": "aI_inTeRVeNTioN_AGEnT",
+   "out": true
+  },
+  {
+   "in": "\taİ__.IntERVENtİoN_AGENt",
+   "out": false
+  },
+  {
+   "in": "Aİ-İNteRVEſntıon_-..AGEnT",
+   "out": false
+  },
+  {
+   "in": "Ai_ınTeRveNtIon...-AgENT",
+   "out": false
+  },
+  {
+   "in": "AI_-iNtERvEnTion_.aGENt",
+   "out": true
+  },
+  {
+   "in": "ai-._.inTRvenTıoN._AgEnT",
+   "out": false
+  },
+  {
+   "in": "aı..-_INtEReNTioN.-.aGENt",
+   "out": false
+  },
+  {
+   "in": "Aİ.._INtERventIoN.AgeNT",
+   "out": false
+  },
+  {
+   "in": "aI.ıNTERVéntİOn.ageNT",
+   "out": false
+  },
+  {
+   "in": "AI.-inTerveNtOn.__aGeNt",
+   "out": false
+  },
+  {
+   "in": "\taı._İNTERveNTİon.__.aGeNT",
+   "out": false
+  },
+  {
+   "in": "AI.İntErvEnTioN-__aGENt",
+   "out": false
+  },
+  {
+   "in": "AI.ıNteRVention.aGEnt",
+   "out": false
+  },
+  {
+   "in": "aİ.._-INtErvEnTİOn._-.aGent",
+   "out": false
+  },
+  {
+   "in": "Ai.INTERvENTıON_.-.AGEnT",
+   "out": false
+  },
+  {
+   "in": "AI._inTeRVenTion..-_ageNT",
+   "out": true
+  },
+  {
+   "in": "ai.İTeRVeNTiOn.._agENt",
+   "out": false
+  },
+  {
+   "in": "ai.-.InTervENTion_-AGenT",
+   "out": true
+  },
+  {
+   "in": "aİ_.İnTerveNTıON-.-AgenT",
+   "out": false
+  },
+  {
+   "in": "Aİ-.İNTeRVEntIoN_agEnT",
+   "out": false
+  },
+  {
+   "in": "Aı_..-iNtErVenTİoN_ ---aGEnt",
+   "out": false
+  },
+  {
+   "in": "Ai...INTERvenTiOn-.-AGEt",
+   "out": false
+  },
+  {
+   "in": "ai_--InterVentıON-AGENt",
+   "out": false
+  },
+  {
+   "in": "Aİ-..inTErVENTiOn-.agENT",
+   "out": false
+  }
+ ]
+}

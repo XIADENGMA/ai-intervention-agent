@@ -1,0 +1,15 @@
+{
+  "name": "mcp_cli_print_config",
+  "about": "--print-config prints the effective configuration as JSON and exits.",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    }
+  ]
+}

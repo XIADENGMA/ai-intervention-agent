@@ -1,0 +1,14 @@
+{
+  "scenario": "mcp_cli_version",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "exit",
+      "step": "exit",
+      "code": 0,
+      "replies": [
+        "ai-intervention-agent 1.9.2"
+      ]
+    }
+  ]
+}

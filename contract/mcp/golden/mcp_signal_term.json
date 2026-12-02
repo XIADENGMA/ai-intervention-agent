@@ -1,0 +1,28 @@
+{
+  "scenario": "mcp_signal_term",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "ping",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "ping"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "term",
+      "code": 143,
+      "replies": []
+    }
+  ]
+}
