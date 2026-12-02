@@ -146,7 +146,8 @@ impl SwitchLock {
         let Some(closed) = self.newest.as_ref().filter(|closed| closed.seq == seq) else {
             return;
         };
-        if !force && !(closed.answered && closed.minimum_passed) {
+        let ready = force || (closed.answered && closed.minimum_passed);
+        if !ready {
             return;
         }
         effects.push(Effect::ClearCap { seq });
