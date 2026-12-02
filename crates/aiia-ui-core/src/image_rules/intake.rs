@@ -28,6 +28,8 @@ pub enum Level {
     Info,
     Success,
     Error,
+    /// The image rules never use it. The settings rules do, and share the kind.
+    Warning,
 }
 
 impl Level {
@@ -37,6 +39,7 @@ impl Level {
             Level::Info => "info",
             Level::Success => "success",
             Level::Error => "error",
+            Level::Warning => "warning",
         }
     }
 }
