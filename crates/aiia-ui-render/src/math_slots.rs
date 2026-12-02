@@ -9,8 +9,7 @@
 //! are counted in units, and a formula near a limit must be accepted or refused exactly as
 //! before.
 
-use std::borrow::Cow;
-
+use crate::escape::{escape_attribute_into, escape_text_into};
 use crate::jstext;
 
 const SLOT_PREFIX: &str = "%%AIIA_MATH_SLOT_";
@@ -67,36 +66,6 @@ pub fn protect(text: &str) -> Guard {
     scan.finish()
 }
 
-/// The text with every token replaced by its formula, as plain text. A token with an unknown
-/// index stays as it is.
-pub fn expand_plain<'a>(text: &'a str, segments: &[String]) -> Cow<'a, str> {
-    if segments.is_empty() || !text.contains(SLOT_PREFIX) {
-        return Cow::Borrowed(text);
-    }
-    let mut out = String::with_capacity(text.len());
-    let mut at = 0;
-    while let Some(found) = text[at..].find(SLOT_PREFIX) {
-        let start = at + found;
-        out.push_str(&text[at..start]);
-        match slot_at(text, start) {
-            Some((index, end)) => {
-                out.push_str(
-                    segments
-                        .get(index)
-                        .map_or(&text[start..end], String::as_str),
-                );
-                at = end;
-            }
-            None => {
-                out.push('%');
-                at = start + 1;
-            }
-        }
-    }
-    out.push_str(&text[at..]);
-    Cow::Owned(out)
-}
-
 /// Put the formulas back into the HTML.
 ///
 /// A token in text becomes a `tex2jax_process` span, a token inside `<pre>` or `<code>`
@@ -142,10 +111,10 @@ pub fn restore(html: &str, segments: &[String]) -> Restored {
             Some((index, end)) => match segments.get(index) {
                 Some(segment) => {
                     if code_depth > 0 {
-                        escape_html(&mut out, segment);
+                        escape_text_into(&mut out, segment);
                     } else {
                         out.push_str("<span class=\"tex2jax_process\">");
-                        escape_html(&mut out, segment);
+                        escape_text_into(&mut out, segment);
                         out.push_str("</span>");
                         spans += 1;
                     }
@@ -210,7 +179,7 @@ fn restore_in_tag(out: &mut String, tag: &str, segments: &[String]) {
         match slot_at(tag, start) {
             Some((index, end)) => {
                 match segments.get(index) {
-                    Some(segment) => escape_attribute(out, segment),
+                    Some(segment) => escape_attribute_into(out, segment),
                     None => out.push_str(&tag[start..end]),
                 }
                 at = end;
@@ -222,30 +191,6 @@ fn restore_in_tag(out: &mut String, tag: &str, segments: &[String]) {
         }
     }
     out.push_str(&tag[at..]);
-}
-
-fn escape_html(out: &mut String, value: &str) {
-    for ch in value.chars() {
-        match ch {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            other => out.push(other),
-        }
-    }
-}
-
-fn escape_attribute(out: &mut String, value: &str) {
-    for ch in value.chars() {
-        match ch {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            '\'' => out.push_str("&#39;"),
-            other => out.push(other),
-        }
-    }
 }
 
 const TAB: u16 = 9;
