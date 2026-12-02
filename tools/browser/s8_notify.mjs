@@ -12,7 +12,7 @@
 //      page get the same stubs.
 //   3. Runs the same steps on both pages and compares the logs, the cards, the title, the stored
 //      events and the answers. The rows of `parity-checklist.md` that these steps cover are F-02
-//      to F-11, H-01, H-02 and H-05. F-01 and F-12 belong to the settings dialog (S9).
+//      to F-11 and H-01 to H-05. F-01 and F-12 belong to the settings dialog (S9).
 //   4. Writes every check to a report, with the engine, the row and the difference for a failure.
 //
 // The slices that call the manager (S3, S4, S9) have not landed. The Rust page offers the calls
@@ -26,9 +26,12 @@
 // `touchend` handler. With `fresh` the stub also reports a page that nobody has used until the
 // first trusted input. The real lock of a browser is not tested here.
 //
+// The offline rows H-03 and H-04 switch the network of the browser context off and on. A stopped
+// server would look the same to the worker and to the offline page.
+//
 // No headless run can see the banner of the operating system, the `notificationclick` handler of
-// the worker (the old script, unchanged), the vibration motor, a speaker, the Bark fields (S9) or
-// the offline rows H-03 and H-04. The evidence file lists them with the reason.
+// the worker (the old script, unchanged), the vibration motor, a speaker or the Bark fields (S9).
+// The evidence file lists them with the reason.
 //
 // Prerequisites:
 //   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
@@ -39,7 +42,7 @@
 // Usage:
 //   node tools/browser/s8_notify.mjs [--engine chromium|webkit] [--only WORD|WORD] [--out FILE]
 // A word is a row (`F-02`) or a part of a scenario name. The sections are `ios` (H-05), `install`
-// (H-01, H-02) and `teardown`.
+// (H-01, H-02), `offline` (H-03, H-04) and `teardown`.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -1486,6 +1489,123 @@ async function checkInstall(engine, browser, running, rustServer) {
   }
 }
 
+const OFFLINE_TITLE = "Offline · AI Intervention Agent";
+const OFFLINE_FILES = ["/static/css/main.css", "/static/js/notification-manager.js"];
+
+// The offline page sets a mark in the session storage and reloads. The scripts of the app remove
+// the mark at once, so the page that follows the recovery keeps a copy for the check.
+const RECOVERY_NOTE = `try { const mark = sessionStorage.getItem("aiia:offline-recovered-at"); if (mark) sessionStorage.setItem("test:recovered-mark", mark); } catch (error) {}`;
+
+async function offlineSide(browser, running, rustPage) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  await context.addInitScript({ content: worldScript({ permission: "granted" }) });
+  await context.addInitScript({ content: RECOVERY_NOTE });
+  try {
+    const opened = rustPage ? await openPage(context, `${running.site.base}/`) : await openOld(context, running);
+    const { page } = opened;
+    if (rustPage) await call(page, "rust", "init");
+    const started = () => opened.logs.console.filter((entry) => entry.text.startsWith("[aiia] started")).length;
+    const pings = [];
+    page.on("requestfailed", (request) => {
+      if (request.method() === "HEAD" && request.url().includes("_offline_ping=1")) pings.push(Date.now());
+    });
+
+    // The worker only sees a request when it controls the page, so the files are loaded again
+    // after it took control. It stores a copy a moment after it answers.
+    const warmed = await page.evaluate(async (fixed) => {
+      for (let attempt = 0; attempt < 80 && !navigator.serviceWorker.controller; attempt += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+      const own = performance
+        .getEntriesByType("resource")
+        .map((entry) => new URL(entry.name))
+        .filter((url) => url.origin === location.origin && url.pathname.startsWith("/static/js/"))
+        .map((url) => url.pathname + url.search);
+      const urls = [...new Set([...fixed, ...own])].slice(0, 8);
+      const sizes = {};
+      for (const url of urls) {
+        const response = await fetch(url);
+        sizes[url] = { status: response.status, length: (await response.arrayBuffer()).byteLength };
+      }
+      const cache = await caches.open("aiia-static-v2");
+      for (let attempt = 0; attempt < 50; attempt += 1) {
+        if ((await Promise.all(urls.map((url) => cache.match(url)))).every(Boolean)) break;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      return { controlled: Boolean(navigator.serviceWorker.controller), urls, sizes };
+    }, OFFLINE_FILES);
+
+    await context.setOffline(true);
+    const offline = await page.evaluate(async (urls) => {
+      const answer = async (url, options) => {
+        try {
+          const response = await fetch(url, options);
+          return { status: response.status, mark: response.headers.get("x-aiia-sw-offline"), length: (await response.arrayBuffer()).byteLength };
+        } catch (error) {
+          return { error: String((error && error.name) || error) };
+        }
+      };
+      const fromCache = {};
+      for (const url of urls) fromCache[url] = await answer(url);
+      return {
+        fromCache,
+        missing: await answer("/static/js/never-loaded.js"),
+        api: await answer("/api/config"),
+        head: await answer("/?_offline_ping=1", { method: "HEAD", cache: "no-store", redirect: "manual" }),
+      };
+    }, warmed.urls);
+
+    await page.reload();
+    await page.waitForSelector("#retry-btn", { timeout: 8000 });
+    const loadedAt = Date.now();
+    pings.length = 0;
+    const offlinePage = await page.evaluate(() => ({ title: document.title, heading: document.getElementById("offline-title").textContent, text: document.body.innerText }));
+    // The page waits 5 s after a probe has failed, and a failure can take a second on a busy machine.
+    await sleep(13000);
+    const times = pings.map((at) => at - loadedAt);
+
+    const onlineAt = Date.now();
+    await context.setOffline(false);
+    let backAfter = null;
+    while (Date.now() - onlineAt < 12000) {
+      await sleep(200);
+      const gone = await page.evaluate(() => !document.getElementById("retry-btn")).catch(() => false);
+      // The old script declares the manager with `const`, so it is a global name and no property of the window.
+      const alive = gone && (rustPage ? started() >= 2 : await page.evaluate(() => typeof notificationManager === "object").catch(() => false));
+      if (alive) {
+        backAfter = Date.now() - onlineAt;
+        break;
+      }
+    }
+    const recovered = await page.evaluate(() => ({ path: location.pathname, title: document.title, mark: sessionStorage.getItem("test:recovered-mark") })).catch(() => null);
+    return { warmed, offline, offlinePage, times, onlineAt, backAfter, recovered };
+  } finally {
+    await context.close();
+  }
+}
+
+async function checkOffline(engine, browser, running) {
+  const sides = {
+    "old page": await offlineSide(browser, running, false),
+    "Rust page": await offlineSide(browser, running, true),
+  };
+  for (const [label, side] of Object.entries(sides)) {
+    const files = Object.entries(side.offline.fromCache);
+    const wrong = files.filter(([url, got]) => !(got.status === 200 && got.mark === null && side.warmed.sizes[url] && got.length === side.warmed.sizes[url].length));
+    check(engine, "H-03", `${label}: ${files.length} static files answer from the cache while offline, with the size they had online`, side.warmed.controlled && files.length >= OFFLINE_FILES.length && wrong.length === 0, JSON.stringify({ controlled: side.warmed.controlled, wrong }));
+    const missing = side.offline.missing;
+    check(engine, "H-03", `${label}: a static file that was never loaded answers the empty 503 with X-AIIA-SW-Offline: 1`, missing.status === 503 && missing.mark === "1" && missing.length === 0, JSON.stringify(missing));
+    check(engine, "H-03", `${label}: an API call and the probe fail while offline`, side.offline.api.error === "TypeError" && side.offline.head.error === "TypeError", JSON.stringify({ api: side.offline.api, head: side.offline.head }));
+    check(engine, "H-03", `${label}: a reload offline shows the offline page`, side.offlinePage.title === OFFLINE_TITLE && side.offlinePage.heading.length > 0, JSON.stringify(side.offlinePage.title));
+    const gaps = side.times.slice(1).map((at, index) => at - side.times[index]);
+    check(engine, "H-03", `${label}: the offline page probes with HEAD /?_offline_ping=1 every 5 s (${side.times.length} probes in 13 s)`, side.times.length === 2 && side.times[0] >= 4000 && side.times[0] <= 7000 && gaps.every((gap) => gap >= 4000 && gap <= 7500), JSON.stringify({ times: side.times, gaps }));
+    check(engine, "H-04", `${label}: the page comes back by itself when the network returns (${side.backAfter} ms)`, side.backAfter !== null && side.backAfter <= 8000, JSON.stringify({ backAfter: side.backAfter }));
+    const mark = Number(side.recovered && side.recovered.mark);
+    check(engine, "H-04", `${label}: the page that comes back is the app, and the offline page left its recovery mark`, Boolean(side.recovered) && side.recovered.path === "/" && side.recovered.title !== OFFLINE_TITLE && mark >= side.onlineAt - 200 && mark <= Date.now(), JSON.stringify(side.recovered));
+  }
+  const old = sides["old page"];
+  const rust = sides["Rust page"];
+  check(engine, "H-03", "Rust page: the offline page and the empty 503 are the same as in the old page", same(old.offlinePage, rust.offlinePage) && same(old.offline.missing, rust.offline.missing), firstDiff({ page: old.offlinePage, missing: old.offline.missing }, { page: rust.offlinePage, missing: rust.offline.missing }));
+}
+
 // Runs before every script of the page. Counts the listeners and the timers that the glue of the
 // Rust page adds and does not take away, by the stack of the call.
 function installSpy() {
@@ -1683,6 +1803,7 @@ async function main() {
         }
         if (wanted("H-05", "ios")) await guarded("H-05", "ios", () => checkIos(engineName, browser, running));
         if (wanted("H-02", "install") || wanted("H-01", "install")) await guarded("H-01", "install", () => checkInstall(engineName, browser, running, rustServer));
+        if (wanted("H-03", "offline") || wanted("H-04", "offline")) await guarded("H-03", "offline", () => checkOffline(engineName, browser, running));
         if (wanted("S8-teardown", "teardown")) await guarded("S8-teardown", "teardown", () => checkTeardown(engineName, browser, running));
       } finally {
         await browser.close();
