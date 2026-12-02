@@ -226,7 +226,10 @@ mod tests {
 
     #[test]
     fn a_size_over_the_cap_is_refused() {
-        let over = MAX_SIZE + 1;
+        // The literal pins the cap, so a change of the constant is a decision and not an accident.
+        const CAP: usize = 256 * 1024 * 1024;
+        assert!(check_cap(CAP).is_ok());
+        let over = CAP + 1;
         assert!(Generate::Png { size: over }.build().is_err());
         assert!(
             Generate::Bytes {
