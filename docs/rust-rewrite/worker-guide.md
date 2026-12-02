@@ -118,6 +118,22 @@ Rules for scenarios:
 
 Anything that depends on the clock takes a clock as an argument or through a trait, so a test can control it. Do not call `Instant::now()` or `SystemTime::now()` deep inside logic that a test needs to drive.
 
+## Done means
+
+Your slice is done when all of this is true on your branch:
+
+- Every Python function, class and constant in your files has a Rust counterpart or a logged reason for dropping it. The API map says which.
+- Each behavior has a recorded test: a vector replay or a golden scenario. A test that you wrote from your own reading of the code does not count alone.
+- You broke each main rule on purpose at least once and saw a test fail, then put it back.
+- `cargo fmt --all --check` is clean. `cargo clippy --workspace --all-targets` prints no warning. `cargo test --workspace` passes.
+- No `todo!()`, `unimplemented!()`, `dbg!`, debugging `println!`, or `#[allow(dead_code)]` that hides unported code.
+- Nothing in the repository outside your slice changed, except `Cargo.toml` entries and `pub mod` lines.
+- You committed with the pre-commit hooks on. Never use `--no-verify`. The Python hooks run `ruff` on your recorders. Fix what they report.
+
+## Style of the Python port
+
+Port the behavior, not the shape. Python classes with mixins, global singletons, threads and locks have Rust forms that are simpler: a struct with `Arc`, `tokio::sync` primitives, tasks and channels. Use them. Keep the names of public things close to the Python names so that the API map is easy to read. Do not carry over Python test hooks (`reset_for_testing`, `_create_test_instance`) when a constructor that takes its dependencies does the same job.
+
 ## What to hand back
 
 1. Code on your branch, committed in small units, each verified.
