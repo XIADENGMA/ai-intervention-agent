@@ -12,6 +12,7 @@ pub mod lang;
 pub mod leader;
 pub mod live;
 pub mod sse_events;
+pub mod state_machine;
 pub mod status;
 pub mod task_diff;
 pub mod theme;
