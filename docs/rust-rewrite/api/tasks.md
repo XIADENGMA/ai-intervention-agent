@@ -94,7 +94,7 @@ Fields keep their Python names. `Task` is a plain struct with public fields. Onl
 
 | Python | Rust | Notes |
 | --- | --- | --- |
-| `TaskQueue(max_tasks=10, persist_path=None)` | `TaskQueue::new(max_tasks: usize, persist_path: Option<PathBuf>, clock: Arc<dyn Clock>)` | Restores from the file when its directory is usable. Starts no thread. |
+| `TaskQueue(max_tasks=10, persist_path=None)` | `TaskQueue::new(max_tasks: usize, persist_path: Option<PathBuf>, clock: Arc<dyn Clock>)` | Restores from the file when its directory is usable. Starts no thread. `DEFAULT_MAX_TASKS` is the default 10 of Python. |
 | `max_tasks` attribute | `max_tasks()` | |
 | `_persist_path` attribute | `persist_path() -> Option<&Path>` | `None` when persistence is off, also after a directory failure. |
 | `clear_all_tasks() -> int` | `clear_all_tasks() -> usize` | Also empties the loop ledger. No events. |
@@ -114,7 +114,7 @@ Fields keep their Python names. `Task` is a plain struct with public fields. Onl
 | `remove_task(task_id) -> bool` | `remove_task(&str) -> Result<(), TaskNotFound>` | |
 | `clear_completed_tasks() -> int` | `clear_completed_tasks() -> usize` | No events. |
 | `cleanup_completed_tasks(age_seconds=10) -> int` | `cleanup_completed_tasks(age_seconds: i64) -> usize` | No default argument. `CLEANUP_AGE_SECONDS` is 10. No events. |
-| `cleanup_completed_tasks_throttled(age_seconds=10, throttle_seconds=30.0) -> int` | `cleanup_completed_tasks_throttled(age_seconds: i64, throttle_seconds: f64) -> usize` | The route passes 10 and 30.0. The first call always runs. |
+| `cleanup_completed_tasks_throttled(age_seconds=10, throttle_seconds=30.0) -> int` | `cleanup_completed_tasks_throttled(age_seconds: i64, throttle_seconds: f64) -> usize` | Pass `CLEANUP_AGE_SECONDS` (10) and `HOTPATH_CLEANUP_THROTTLE_SECONDS` (30.0), which both routes pass in Python. The first call always runs. |
 | `_cleanup_loop` and the thread that `__init__` starts | `start_cleanup(self: &Arc<Self>, period: Duration) -> CleanupHandle` | The owner calls it once. `CLEANUP_PERIOD` is 5 s. |
 | `stop_cleanup()` | `CleanupHandle::stop(self).await` | Waits for a round in progress. Dropping the handle aborts the task. |
 | `get_task_count() -> dict` | `get_task_count() -> TaskCounts` | `TaskCounts { total, pending, active, completed, max }`, which serializes as the Python dict. |
@@ -231,5 +231,6 @@ The behavior in this map is replayed against vectors that the Python code wrote.
 | `tasks_schemas.json` | `tasks_schemas.py` | `tests/vectors_tasks_schemas.rs` | the registry and the messages of `validate_payload` |
 | `tasks_answer.json` | `tasks_answer.py` | `tests/vectors_tasks_answer.rs` | refusals, answer detection and bodies |
 | `tasks_snapshot_path.json` | `tasks_snapshot_path.py` | `tests/vectors_tasks_snapshot_path.rs` | file names by port |
+| `tasks_cleanup_loop.json` | `tasks_cleanup_loop.py` | `tests/vectors_tasks_cleanup_loop.rs` | the period and the age inside the cleanup loop, and the defaults of the cleanup calls |
 
 `tests/tasks_runtime.rs` covers what a recording cannot: the cleanup task, the event channel and shared use from threads. `tests/tasks_restore_divergence.rs` pins the restore cases that differ from Python by design.

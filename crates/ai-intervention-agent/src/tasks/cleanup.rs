@@ -14,6 +14,11 @@ pub const CLEANUP_PERIOD: Duration = Duration::from_secs(5);
 /// goes and the fetch gets a 404.
 pub const CLEANUP_AGE_SECONDS: i64 = 10;
 
+/// How rarely the task list routes run the cleanup themselves, as a safety net for a cleanup
+/// task that is not running. It is the default of `cleanup_completed_tasks_throttled` in Python
+/// and the number that both routes pass to it.
+pub const HOTPATH_CLEANUP_THROTTLE_SECONDS: f64 = 30.0;
+
 /// The background cleanup of a queue. It replaces the daemon thread of the Python class: the
 /// owner of the queue starts it and stops it.
 ///
