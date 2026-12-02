@@ -12,6 +12,7 @@ pub mod bytes;
 pub mod countdown;
 pub mod deep_link;
 pub mod drafts;
+pub mod focus_request;
 pub mod i18n;
 pub mod image_rules;
 pub mod intl;
