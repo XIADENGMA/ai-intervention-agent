@@ -43,6 +43,7 @@ serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 thiserror = "2"
 anyhow = "1"
 base64 = "0.23"
+brotli = "9"
 getrandom = "0.4"
 indexmap = "2"
 regex = "1"
@@ -84,6 +85,7 @@ rust-embed = { version = "8", features = ["debug-embed"] }
 # Frontend (wasm32)
 leptos = { version = "0.8", features = ["csr"] }
 wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
 web-sys = "0.3"
 js-sys = "0.3"
 
@@ -104,3 +106,5 @@ strip = true
 inherits = "release"
 opt-level = "z"
 panic = "abort"
+# wasm-bindgen reads the target_features section, which `strip = true` removes.
+strip = "debuginfo"

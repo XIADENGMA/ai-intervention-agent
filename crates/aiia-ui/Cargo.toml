@@ -8,12 +8,26 @@ license.workspace = true
 authors.workspace = true
 publish = false
 
+[lib]
+# `cdylib` is what `wasm-bindgen` reads. `rlib` lets the tests of this crate run on the host.
+crate-type = ["cdylib", "rlib"]
+
 [dependencies]
 aiia-types.workspace = true
+aiia-ui-core.workspace = true
+aiia-ui-web.workspace = true
+futures-util.workspace = true
 leptos.workspace = true
 wasm-bindgen.workspace = true
-web-sys.workspace = true
+wasm-bindgen-futures.workspace = true
 js-sys.workspace = true
+# No feature list here. The list lives in `aiia-ui-web/Cargo.toml`.
+web-sys.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+aiia-contract.workspace = true
 
 [lints]
 workspace = true

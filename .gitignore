@@ -266,3 +266,8 @@ specs/
 
 # Rust 工作区：cargo 别名文件要入库（上面的 config.toml 规则会把它挡掉）
 !/.cargo/config.toml
+
+# `cargo xtask build-ui` 生成的页面 WASM、glue、loader 和它们的 .br/.gz 副本。
+# 只入库 .gitkeep，让新 checkout 里有这个目录（服务端用 rust-embed 内嵌它）。
+/crates/ai-intervention-agent/assets/wasm/*
+!/crates/ai-intervention-agent/assets/wasm/.gitkeep
