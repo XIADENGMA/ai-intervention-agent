@@ -39,12 +39,22 @@ pub enum ContentBlock {
 }
 
 impl ContentBlock {
-    /// The block as the MCP wire format has it.
+    /// The block as the Python code builds it: `type` first.
     pub fn to_value(&self) -> Value {
         match self {
             Self::Text(text) => json!({"type": "text", "text": text}),
             Self::Image { data, mime_type } => {
                 json!({"type": "image", "data": data, "mimeType": mime_type})
+            }
+        }
+    }
+
+    /// The block as the Python server writes it to the client: the keys in alphabetical order.
+    pub fn to_wire_value(&self) -> Value {
+        match self {
+            Self::Text(text) => json!({"text": text, "type": "text"}),
+            Self::Image { data, mime_type } => {
+                json!({"data": data, "mimeType": mime_type, "type": "image"})
             }
         }
     }
