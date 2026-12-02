@@ -11,6 +11,7 @@
 
 use crate::boot::Init;
 use crate::foundation;
+use crate::tabs;
 
 pub const INITS: &[Init] = &[
     Init {
@@ -19,6 +20,10 @@ pub const INITS: &[Init] = &[
     },
     // S2 live updates
     // S3 tabs and composer parking
+    Init {
+        name: "tabs",
+        run: tabs::init,
+    },
     // S4 countdown, submit and shortcuts
     // S5 composer widgets
     // S6 images
