@@ -38,6 +38,10 @@ pub const INITS: &[Init] = &[
         name: "shortcut-help",
         run: crate::shortcut_help::init,
     },
+    Init {
+        name: "animations",
+        run: crate::animations::init,
+    },
 ];
 
 #[cfg(test)]
