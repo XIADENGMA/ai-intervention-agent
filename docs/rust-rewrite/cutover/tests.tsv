@@ -163,7 +163,7 @@ tests/test_docs_match_tool_surface_r804.py	26	packaging-ci-docs	CHANGELOG.md;doc
 tests/test_docs_module_classification_parity.py	5	scripts	generate_docs.py	drop-with-python	none	n/a	module list of the generated API pages; the generator reads Python modules
 tests/test_docs_name_what_the_repo_has_r1076.py	28	packaging-ci-docs	gen_zhtw_from_zhcn.py	rewrite	none	n/a	Markdown must name real Makefile targets, Node versions, locales and support lines; the targets change
 tests/test_docs_say_what_the_code_does.py	223	packaging-ci-docs	.github;Makefile	rewrite	none	n/a	docs against code facts of Makefile, Python and page JS; the biggest docs check
-tests/test_documented_commands_and_endpoints_exist_r872.py	41	packaging-ci-docs	.github;CHANGELOG.md	rewrite	none	n/a	documented commands and endpoints exist; the command list changes
+tests/test_documented_commands_and_endpoints_exist_r872.py	41	packaging-ci-docs	.github;CHANGELOG.md	rewrite	none	n/a	documented commands and endpoints exist; the command list changes; docs/rust-rewrite already fails its scan (7 endpoint mentions, 19 switch names)
 tests/test_dropping_more_pictures_than_fit_adds_what_fits_r1064.py	26	frontend-js-logic	main.css;image-upload.js	drop-with-js	vector:ui_image_rules	covered	admit and batch limits are recorded
 tests/test_duplicate_toml_key_not_overwritten_r916.py	46	backend-logic	config_manager	drop-with-python	vector:config_toml;vector:config_manager	covered	guess: shares units with vector:config_manager
 tests/test_effective_colours_reach_aa_r992.py	7	assets	main.css;prism.css	keep	none	n/a	contrast of computed colors in main.css; the CSS stays
@@ -529,7 +529,7 @@ tests/test_manual_test_does_not_pass_a_crashed_test.py	2	scripts	manual_test.py	
 tests/test_manual_test_exits_on_interrupt.py	1	scripts	manual_test.py	drop-with-python	none	n/a	manual test script of the Python server; the script goes
 tests/test_manual_test_options_reach_the_app_r1086.py	40	scripts	manual_test.py;generate_docs.py	drop-with-python	none	n/a	options of the manual test script reach the Python loader; the script goes
 tests/test_markdown_anchor_links_resolve_r910.py	62	packaging-ci-docs	README.md;docs	keep	none	n/a	anchor links resolve; reads Markdown only
-tests/test_markdown_pages_keep_a_clean_heading_outline.py	121	packaging-ci-docs	.github;CHANGELOG.md	keep	none	n/a	heading outline of every page; reads Markdown only
+tests/test_markdown_pages_keep_a_clean_heading_outline.py	125	packaging-ci-docs	.github;CHANGELOG.md	keep	none	n/a	heading outline of every page; reads Markdown only
 tests/test_markdown_renders_as_written_r908.py	75	packaging-ci-docs	README.md;docs	keep	none	n/a	Markdown renders as written; reads Markdown only
 tests/test_math_spans_protect_tex_r769.py	83	frontend-js-logic	app.js;marked.js	drop-with-js	vector:ui_render_math;vector:ui_render_rules;vector:ui_render_corpus	covered	the math guard and its restore are recorded; MathJax stays JavaScript
 tests/test_mathjax_no_page_control_r802.py	7	frontend-js-logic	mathjax-loader.js;mathjax-loader.min.js	keep	none	n/a	MathJax loader configuration stays JavaScript
@@ -774,7 +774,7 @@ tests/test_recent_logs_endpoint_r52b.py	9	backend-logic	enhanced_logging;web_ui_
 tests/test_recent_logs_islice_tail_r664.py	3	backend-logic	enhanced_logging	drop-with-python	none	n/a	islice form in Python
 tests/test_recent_logs_tag_copy_r672.py	3	backend-http	server;enhanced_logging	drop-with-python	none	n/a	dict copy form in Python
 tests/test_recovered_page_skips_tasks_it_showed_r933.py	10	frontend-js-logic	multi_task.js;offline.html	rewrite	vector:ui_task_diff	covered	ids remembered by a recovered page are recorded
-tests/test_references_into_the_code_resolve_r1088.py	101	packaging-ci-docs	notification_manager;notification_models	rewrite	none	n/a	living comments must point at real symbols and paths; the idea stays for Rust sources; guess
+tests/test_references_into_the_code_resolve_r1088.py	101	packaging-ci-docs	notification_manager;notification_models	rewrite	none	n/a	living comments must point at real symbols and paths; the idea stays for Rust sources (guess); docs/rust-rewrite already fails its scan (433 line citations, 20 paths)
 tests/test_release_commands_keep_the_lock_r1121.py	27	scripts	bump_version.py;check_tag_push_safety.py	rewrite	none	n/a	release commands keep uv frozen; uv.lock stays for the tools; guess
 tests/test_release_notes_come_from_the_changelog.py	52	scripts	release_notes.py	keep	none	n/a	release notes cut from the changelog; the script reads only the changelog
 tests/test_release_recovery_pre_tag_checklist_r206.py	4	packaging-ci-docs	docs	keep	none	n/a	release recovery checklist in both languages; reads docs only
