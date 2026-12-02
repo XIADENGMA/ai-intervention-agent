@@ -5,4 +5,6 @@ mod printable_table;
 
 pub mod casefold;
 pub mod prompts;
+pub mod pyerror;
 pub mod pyrepr;
+pub mod tool;
