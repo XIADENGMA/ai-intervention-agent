@@ -6,6 +6,7 @@ mod health;
 mod pages;
 mod sse_stats;
 mod static_files;
+mod system;
 mod tasks;
 mod wasm;
 
@@ -28,6 +29,7 @@ pub fn router() -> Router<AppState> {
         .merge(wasm::routes())
         .merge(static_files::routes())
         .merge(tasks::router())
+        .merge(system::observability_router())
 }
 
 /// A GET route with its rate-limit policy.
