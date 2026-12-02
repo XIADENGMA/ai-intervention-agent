@@ -5,11 +5,10 @@ use std::path::Path;
 
 use serde_json::{Map, Value, json};
 
-use super::config_file::{ConfigSource, read_raw};
 use super::pyjson;
 use super::redact::redact_sensitive;
 use super::settings::{ENV_WEB_UI_HOST, ENV_WEB_UI_LANGUAGE, ENV_WEB_UI_PORT, WebUiSettings};
-use crate::config::Config;
+use crate::config::{Config, ConfigManager};
 use crate::pycompat::strip;
 
 /// Whether the file is the one that ships with the project: no path at all, or a path inside
@@ -40,42 +39,20 @@ fn active_overrides(env: &(dyn Fn(&str) -> Option<String> + Send + Sync)) -> Map
         .collect()
 }
 
-/// The file's sections with the keys that it lacks filled in from the defaults. The keys of the
-/// file keep their order and their values, even when a value has the wrong type. The new keys
-/// come after them.
-fn merge(defaults: &Map<String, Value>, current: Map<String, Value>) -> Map<String, Value> {
-    let mut merged = current;
-    for (key, default) in defaults {
-        match (merged.get_mut(key), default) {
-            (None, _) => {
-                merged.insert(key.clone(), default.clone());
-            }
-            (Some(Value::Object(existing)), Value::Object(inner)) => {
-                *existing = merge(inner, std::mem::take(existing));
-            }
-            _ => {}
-        }
-    }
-    merged
-}
-
 /// The payload that `--print-config` prints.
+///
+/// The sections are those that the manager holds, which is the file merged over the defaults,
+/// and `config` is the validated view of the same file. The `web_ui` section shows the host,
+/// the port and the language that the Web UI would use, which is where the environment wins.
 pub fn payload(
-    source: &dyn ConfigSource,
-    config_file: Option<&Path>,
+    manager: &ConfigManager,
+    config: &Config,
     project_root: Option<&Path>,
     env: &(dyn Fn(&str) -> Option<String> + Send + Sync),
 ) -> Value {
-    let config = source.snapshot();
-    let defaults = match serde_json::to_value(Config::default()) {
-        Ok(Value::Object(map)) => map,
-        _ => Map::new(),
-    };
-    let from_file = config_file.and_then(read_raw).unwrap_or_default();
-    let mut merged = merge(&defaults, from_file);
-    // The section with the address and the token never shows.
-    merged.shift_remove("network_security");
-    let mut sections: Map<String, Value> = merged
+    let config_file = manager.config_file();
+    let mut sections: Map<String, Value> = manager
+        .get_all()
         .into_iter()
         .filter(|(_, value)| value.is_object())
         .collect();
@@ -84,7 +61,7 @@ pub fn payload(
         Some(Value::Object(section)) => section.clone(),
         _ => Map::new(),
     };
-    if let Ok((merged, _)) = WebUiSettings::from_config(&config, env) {
+    if let Ok((merged, _)) = WebUiSettings::from_config(config, env) {
         web_ui.insert("host".to_owned(), json!(merged.host));
         web_ui.insert("port".to_owned(), json!(merged.port));
         web_ui.insert("language".to_owned(), json!(merged.language));
@@ -94,11 +71,11 @@ pub fn payload(
     let mut payload = Map::new();
     payload.insert(
         "config_file_path".to_owned(),
-        config_file.map_or(Value::Null, |path| json!(path.to_string_lossy())),
+        json!(config_file.to_string_lossy()),
     );
     payload.insert(
         "using_defaults".to_owned(),
-        json!(is_using_default_config(config_file, project_root)),
+        json!(is_using_default_config(Some(&config_file), project_root)),
     );
     payload.insert(
         "web_ui".to_owned(),
@@ -117,13 +94,13 @@ pub fn payload(
 
 /// Print the payload to `out` and return the exit status.
 pub fn run(
-    source: &dyn ConfigSource,
-    config_file: Option<&Path>,
+    manager: &ConfigManager,
+    config: &Config,
     project_root: Option<&Path>,
     env: &(dyn Fn(&str) -> Option<String> + Send + Sync),
     out: &mut dyn Write,
 ) -> i32 {
-    let text = pyjson::dumps_indented(&payload(source, config_file, project_root, env), false, 2);
+    let text = pyjson::dumps_indented(&payload(manager, config, project_root, env), false, 2);
     match writeln!(out, "{text}").and_then(|()| out.flush()) {
         Ok(()) => 0,
         Err(_) => 1,
@@ -134,14 +111,55 @@ pub fn run(
 mod tests {
     use std::sync::Arc;
 
-    use crate::config::{Config, ConfigHandle};
+    use crate::clock::ManualClock;
+    use crate::config::ConfigHandle;
+    use crate::config::env::MapEnv;
+    use crate::config::paths::{PathContext, Platform};
+    use crate::config::timers::ManualTimers;
 
     use super::*;
 
-    fn handle(configure: impl FnOnce(&mut Config)) -> ConfigHandle {
-        let mut config = Config::default();
-        configure(&mut config);
-        ConfigHandle::new(config)
+    /// A config file in a temp dir and the manager and handle that opened it.
+    struct Rig {
+        dir: tempfile::TempDir,
+        handle: Arc<ConfigHandle>,
+    }
+
+    impl Rig {
+        /// `None` leaves the file out, so the manager creates it.
+        fn open(text: Option<&str>) -> Self {
+            let dir = tempfile::tempdir().expect("temp dir");
+            let path = dir.path().join("config.toml");
+            if let Some(text) = text {
+                std::fs::write(&path, text).expect("write the config");
+            }
+            let env = MapEnv::default();
+            let ctx = PathContext {
+                platform: Platform::current(),
+                env: &env,
+                cwd: Some(dir.path().to_path_buf()),
+                exe: None,
+            };
+            let manager = ConfigManager::open_in(
+                &path.to_string_lossy(),
+                &ctx,
+                Arc::new(ManualClock::new(1_800_000_000.0)),
+                Arc::new(ManualTimers::new()),
+            );
+            Self {
+                dir,
+                handle: ConfigHandle::with_manager(manager),
+            }
+        }
+
+        fn payload(
+            &self,
+            project_root: Option<&Path>,
+            env: &(dyn Fn(&str) -> Option<String> + Send + Sync),
+        ) -> Value {
+            let manager = self.handle.manager().expect("a handle on a manager");
+            payload(manager, &self.handle.snapshot(), project_root, env)
+        }
     }
 
     fn no_env(_: &str) -> Option<String> {
@@ -150,7 +168,8 @@ mod tests {
 
     #[test]
     fn the_payload_has_its_keys_in_order_and_leaves_out_the_network_section() {
-        let value = payload(&handle(|_| {}), None, None, &no_env);
+        let rig = Rig::open(None);
+        let value = rig.payload(Some(rig.dir.path()), &no_env);
         let keys: Vec<&str> = value
             .as_object()
             .map(|map| map.keys().map(String::as_str).collect())
@@ -165,7 +184,8 @@ mod tests {
                 "env_overrides"
             ]
         );
-        assert_eq!(value["config_file_path"], Value::Null);
+        let path = rig.dir.path().join("config.toml");
+        assert_eq!(value["config_file_path"], path.to_string_lossy().as_ref());
         assert_eq!(value["using_defaults"], true);
         assert!(value["sections"].get("network_security").is_none());
         assert_eq!(value["sections"]["web_ui"], value["web_ui"]);
@@ -174,15 +194,13 @@ mod tests {
 
     #[test]
     fn the_overrides_replace_the_address_and_secrets_are_hidden() {
-        let source = handle(|config| {
-            config.notification.bark_device_key = "abc".to_owned();
-        });
+        let rig = Rig::open(Some("[notification]\nbark_device_key = \"abc\"\n"));
         let env = |name: &str| match name {
             ENV_WEB_UI_PORT => Some(" 9191 ".to_owned()),
             ENV_WEB_UI_HOST => Some("  ".to_owned()),
             _ => None,
         };
-        let value = payload(&source, Some(Path::new("/tmp/x.toml")), None, &env);
+        let value = rig.payload(None, &env);
         assert_eq!(value["web_ui"]["port"], 9191);
         assert_eq!(value["env_overrides"], json!({ENV_WEB_UI_PORT: "9191"}));
         assert_eq!(
@@ -194,14 +212,10 @@ mod tests {
 
     #[test]
     fn the_keys_of_the_file_keep_their_order_and_missing_ones_follow() {
-        let dir = tempfile::tempdir().expect("temp dir");
-        let path = dir.path().join("config.toml");
-        std::fs::write(
-            &path,
+        let rig = Rig::open(Some(
             "[web_ui]\nport = \"not a number\"\nzzz = 1\n[network_security]\napi_token = \"t\"\n[extra]\nk = 1\n",
-        )
-        .expect("write");
-        let value = payload(&handle(|_| {}), Some(&path), None, &no_env);
+        ));
+        let value = rig.payload(None, &no_env);
         let keys: Vec<&str> = value["web_ui"]
             .as_object()
             .map(|map| map.keys().map(String::as_str).collect())
@@ -209,16 +223,18 @@ mod tests {
         assert_eq!(&keys[..2], ["port", "zzz"]);
         assert!(keys.contains(&"host"));
         assert!(keys.contains(&"language"));
+        assert_eq!(value["web_ui"]["port"], Config::default().web_ui.port);
         assert_eq!(value["sections"]["extra"], json!({"k": 1}));
         assert!(value["sections"].get("network_security").is_none());
-        assert_eq!(value["config_file_path"], path.to_string_lossy().as_ref());
     }
 
     #[test]
-    fn a_broken_override_leaves_the_section_as_the_file_has_it() {
+    fn a_broken_override_leaves_the_port_of_the_file() {
+        let rig = Rig::open(Some("[web_ui]\nport = 8123\n"));
         let env = |name: &str| (name == ENV_WEB_UI_PORT).then(|| "nope".to_owned());
-        let value = payload(&handle(|_| {}), None, None, &env);
-        assert_eq!(value["web_ui"]["port"], Config::default().web_ui.port);
+        let value = rig.payload(None, &env);
+        assert_eq!(value["web_ui"]["port"], 8123);
+        assert_eq!(value["env_overrides"], json!({ENV_WEB_UI_PORT: "nope"}));
     }
 
     #[test]
@@ -263,11 +279,13 @@ mod tests {
 
     #[test]
     fn the_run_prints_indented_json_with_a_newline() {
+        let rig = Rig::open(None);
+        let manager = rig.handle.manager().expect("a handle on a manager");
         let mut out = Vec::new();
-        let source: Arc<ConfigHandle> = Arc::new(handle(|_| {}));
-        assert_eq!(run(source.as_ref(), None, None, &no_env, &mut out), 0);
+        let status = run(manager, &rig.handle.snapshot(), None, &no_env, &mut out);
+        assert_eq!(status, 0);
         let text = String::from_utf8(out).expect("utf8");
-        assert!(text.starts_with("{\n  \"config_file_path\": null,\n"));
+        assert!(text.starts_with("{\n  \"config_file_path\": \""));
         assert!(text.ends_with("}\n"));
     }
 }

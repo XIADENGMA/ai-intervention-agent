@@ -10,9 +10,9 @@ use std::time::{Duration, Instant};
 
 use serde_json::{Map, Value, json};
 
+use crate::config::ConfigHandle;
 use crate::process_meta;
 
-use super::config_file::ConfigSource;
 use super::feedback::FeedbackService;
 use super::logring::LogRing;
 use super::protocol::{MIDDLEWARE, SERVER_NAME, SERVER_VERSION};
@@ -70,7 +70,7 @@ struct Cached {
 
 /// Everything the resource reads.
 pub struct InfoSource {
-    config: Arc<dyn ConfigSource>,
+    config: Arc<ConfigHandle>,
     env: EnvLookup,
     client: WebClient,
     feedback: Arc<FeedbackService>,
@@ -90,7 +90,7 @@ fn error_text(name: &str, message: &str) -> String {
 
 impl InfoSource {
     pub fn new(
-        config: Arc<dyn ConfigSource>,
+        config: Arc<ConfigHandle>,
         env: EnvLookup,
         client: WebClient,
         feedback: Arc<FeedbackService>,

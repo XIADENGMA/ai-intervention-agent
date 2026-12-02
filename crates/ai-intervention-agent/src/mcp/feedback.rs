@@ -15,10 +15,10 @@ use serde_json::{Map, Value, json};
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
+use crate::config::ConfigHandle;
 use crate::constants::{BACKEND_BUFFER, BACKEND_MIN};
 use crate::pycompat::{split_whitespace, strip};
 
-use super::config_file::ConfigSource;
 use super::local_images::{LocalImages, PreparedPrompt};
 use super::notifier::{NewTask, NewTaskNotifier};
 use super::options::{CleanedInput, validate_input_with_defaults};
@@ -517,7 +517,7 @@ struct WaitRun {
 pub struct FeedbackService {
     provider: Arc<dyn WebUiProvider>,
     http: WebClient,
-    config: Arc<dyn ConfigSource>,
+    config: Arc<ConfigHandle>,
     env: EnvLookup,
     notifier: Arc<dyn NewTaskNotifier>,
     images: Arc<dyn LocalImages>,
@@ -532,7 +532,7 @@ pub struct FeedbackService {
 pub struct FeedbackParts {
     pub provider: Arc<dyn WebUiProvider>,
     pub http: WebClient,
-    pub config: Arc<dyn ConfigSource>,
+    pub config: Arc<ConfigHandle>,
     pub env: EnvLookup,
     pub notifier: Arc<dyn NewTaskNotifier>,
     pub images: Arc<dyn LocalImages>,

@@ -2,19 +2,25 @@
 
 mod fake_web_ui;
 
+use std::future::Future;
 use std::sync::Arc;
 use std::time::Duration;
 
-use ai_intervention_agent::config::{Config, ConfigHandle};
-use ai_intervention_agent::mcp::config_file::ConfigSource;
+use ai_intervention_agent::clock::ManualClock;
+use ai_intervention_agent::config::env::MapEnv;
+use ai_intervention_agent::config::paths::{PathContext, Platform};
+use ai_intervention_agent::config::timers::ManualTimers;
+use ai_intervention_agent::config::watcher::{DEFAULT_INTERVAL, Pace};
+use ai_intervention_agent::config::{Config, ConfigHandle, ConfigManager};
 use ai_intervention_agent::mcp::feedback::Timings;
+use ai_intervention_agent::mcp::live_config::LiveConfig;
 use ai_intervention_agent::mcp::local_images::PassThrough;
 use ai_intervention_agent::mcp::logring::LogRing;
 use ai_intervention_agent::mcp::metrics::{self, ToolStats};
 use ai_intervention_agent::mcp::notifier::NoNotifier;
 use ai_intervention_agent::mcp::protocol;
 use ai_intervention_agent::mcp::rpc::Server;
-use ai_intervention_agent::mcp::server::{Assembly, assemble};
+use ai_intervention_agent::mcp::server::{Assembly, assemble, serve_stdio};
 use ai_intervention_agent::mcp::web_client::WebClient;
 use ai_intervention_agent::mcp::webui::{AttachOnly, EnvLookup};
 use fake_web_ui::MockWebUi;
@@ -133,7 +139,7 @@ async fn rig() -> Rig {
     config.web_ui.port = i64::from(web.port);
     config.web_ui.http_max_retries = 0;
     config.network_security.bind_interface = "127.0.0.1".to_owned();
-    let config: Arc<dyn ConfigSource> = Arc::new(ConfigHandle::new(config));
+    let config = Arc::new(ConfigHandle::new(config));
     let env: EnvLookup = Arc::new(|_| None);
     let http = WebClient::new().expect("client");
     let provider = Arc::new(
@@ -848,4 +854,117 @@ async fn the_info_resource_says_so_when_the_web_ui_is_down_or_unhappy() {
         down["recent_logs"]["web_ui_meta"],
         json!({"available": false, "reason": "web_ui not running"})
     );
+}
+
+/// A watcher that runs and never looks twice.
+struct Idle;
+
+impl Pace for Idle {
+    fn wait(&mut self, _interval: Duration) -> impl Future<Output = ()> + Send {
+        std::future::pending()
+    }
+}
+
+/// `serve_stdio` on a config file in a temp dir. A change of the port waits for its save, which
+/// the manual timers never fire, so only a shutdown can write it.
+struct LiveServer {
+    dir: tempfile::TempDir,
+    manager: ConfigManager,
+    timers: Arc<ManualTimers>,
+    client: Client,
+    serving: JoinHandle<i32>,
+}
+
+impl LiveServer {
+    fn start(stop: impl Future<Output = i32> + Send + 'static) -> Self {
+        let dir = tempfile::Builder::new()
+            .prefix("aiia-serve-")
+            .tempdir()
+            .expect("temp dir");
+        let path = dir.path().join("config.toml");
+        std::fs::write(&path, "[web_ui]\nport = 8765\n").expect("write the config");
+        let vars = MapEnv::default();
+        let ctx = PathContext {
+            platform: Platform::current(),
+            env: &vars,
+            cwd: std::env::current_dir().ok(),
+            exe: std::env::current_exe().ok(),
+        };
+        let timers = Arc::new(ManualTimers::new());
+        let manager = ConfigManager::open_in(
+            &path.to_string_lossy(),
+            &ctx,
+            Arc::new(ManualClock::new(1_800_000_000.0)),
+            timers.clone(),
+        );
+        let config = LiveConfig::with_manager(manager.clone());
+        config.watch_with(DEFAULT_INTERVAL, Idle);
+        manager
+            .set("web_ui.port", json!(9100), true)
+            .expect("set the port");
+
+        let env: EnvLookup = Arc::new(|_| None);
+        let (to_server, server_input) = tokio::io::duplex(1 << 20);
+        let (server_output, from_server) = tokio::io::duplex(1 << 20);
+        let serving = tokio::spawn(serve_stdio(
+            config,
+            env,
+            LogRing::new(),
+            server_input,
+            server_output,
+            stop,
+        ));
+        Self {
+            dir,
+            manager,
+            timers,
+            client: Client {
+                writer: Some(to_server),
+                lines: BufReader::new(from_server).lines(),
+            },
+            serving,
+        }
+    }
+
+    fn text(&self) -> String {
+        std::fs::read_to_string(self.dir.path().join("config.toml")).expect("read the config")
+    }
+
+    /// The exit status, once the server has returned.
+    async fn status(&mut self) -> i32 {
+        (&mut self.serving).await.expect("the server task")
+    }
+
+    /// The state that every way out of the process must leave: the change that waited is in the
+    /// file, the timer of that save is called off and the watcher is stopped.
+    fn assert_shut_down(&self) {
+        assert!(!self.manager.is_file_watcher_running());
+        assert!(self.timers.pending_delays().is_empty());
+        assert!(self.text().contains("port = 9100"), "{}", self.text());
+    }
+}
+
+#[tokio::test]
+async fn the_end_of_the_input_writes_a_change_that_waits_and_stops_the_watcher() {
+    let mut server = LiveServer::start(std::future::pending());
+    server.client.handshake().await;
+    assert!(server.manager.is_file_watcher_running());
+    assert_eq!(server.timers.pending_delays().len(), 1, "the save waits");
+    assert!(server.text().contains("port = 8765"), "nothing is written");
+
+    server.client.close_input();
+    assert_eq!(server.status().await, 0);
+    server.assert_shut_down();
+}
+
+#[tokio::test]
+async fn a_stop_signal_ends_the_server_with_its_status_and_the_same_shutdown() {
+    let (stop, stopped) = tokio::sync::oneshot::channel::<i32>();
+    let mut server = LiveServer::start(async move { stopped.await.unwrap_or(1) });
+    server.client.handshake().await;
+    assert!(server.manager.is_file_watcher_running());
+
+    stop.send(143).expect("the server waits for the signal");
+    assert_eq!(server.status().await, 143);
+    server.assert_shut_down();
 }

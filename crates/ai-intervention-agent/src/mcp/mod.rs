@@ -6,8 +6,8 @@ mod nfkc_table;
 mod printable_table;
 
 pub mod casefold;
-pub mod config_file;
 pub mod feedback;
+pub mod live_config;
 pub mod local_images;
 pub mod logring;
 pub mod metrics;
