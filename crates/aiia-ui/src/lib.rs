@@ -13,6 +13,7 @@ pub mod app_ctx;
 pub mod boot;
 pub mod foundation;
 pub mod i18n;
+pub mod notifications;
 pub mod registry;
 pub mod seams;
 pub mod state;
