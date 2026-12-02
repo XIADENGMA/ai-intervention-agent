@@ -55,6 +55,23 @@ const HTML_LINES = [
   ["html_upper_tag_after_item_ends_it", "- item\n<DIV>\nmore\n\n1. item\n<Script>\nmore\n\n* item\n<![cdata[x]]>\nmore"],
   ["html_upper_tag_indented_in_item", "- item\n  <DIV>\n  more"],
   ["html_raw_name_prefix_does_not_interrupt", "text\n<prefix>\n**x**\n<styled>\n**y**\n<textareas>\nmore"],
+  ["html_new_item_after_tag_line_is_no_underline", "* <DIV>\n* ---\n\n<script>\n1. ---\n\n<BR/>\n+ ---"],
+  ["html_fence_ends_with_its_item", "+ ```\n- > <br>\n\n- ```js\n- <br>\n\n* ```\n* <br>"],
+  ["html_fence_ends_with_item_on_a_continuation_line", "2) <textarea>\n   ```js\n> - <br>"],
+  ["html_fence_stays_open_over_blank_lines_in_an_item", "- a\n  ```\n\n  <br>\n  ```\nafter"],
+  ["html_tab_continuation_in_item", "- i\n\t</DIV>\n\n1. text\n\t<custom-tag> text\n\n- a\n\t<![cdata[x]]>"],
+  ["html_thematic_break_is_no_list_marker", "- - -\n-->\n<STYLE>\n\n* * *\ntext\n<STYLE>\n<P>\n\n1. - - -\n<custom-tag>\n<P>"],
+  ["html_item_after_heading_in_item", "- a\n  ## h\n <Pre>\n\n- <br>\n  ## h\n<Pre>"],
+  ["html_lazy_line_after_hr_item_is_new_paragraph", "1. ---\n<custom-tag>\n<P>\n\n- ***\nlazy\n<DIV>"],
+  ["html_item_keeps_tight_with_break_line", "- a\n  <b>\n  ---\n\n* <?x y?>\n    ---"],
+  ["html_cut_before_line_above_dashes", "a\n<SPAN>\n---\n\n<b>\ntext\n---\n\n<!DOCTYPE x>\n<SPAN>\n---\n\n<b>\n<i>\ntext\n---\nafter"],
+  ["html_cut_before_line_above_dashes_in_quote", "> a\n> <SPAN>\n> ---\n\n> <b>\n> text\n> ---"],
+  ["html_cut_not_in_item", "- a\n  <b>\n  ---"],
+  ["html_definition_then_dashes", "[r]: http://x.test/\n---\n\n[a]: http://x.test/a\n[b]: http://x.test/b\n---\n\n- [r]: http://x.test/\n  ---"],
+  ["html_lone_dash_after_tag_line", "<div>\n- \n\n<span>\n-\n\ntext\n- "],
+  ["html_lone_dash_after_tag_line_in_list_is_item", "- <i>\n- \n- <b>"],
+  ["html_delimiter_row_then_equals", "|---|\n===\n\n| - |\n==="],
+  ["html_table_delimiter_row_keeps_table", "| a |\n|---|\n| b |\n---"],
   ["html_script_with_blank_line", "<script>\na\n\nb\n</script>\n\nafter **x**"],
   ["html_style_block", "<style>\np { color: red }\n</style>\n\ntext"],
   ["html_pre_block_with_blank", "<pre>\na\n\n**b**\n</pre>\n\ntext"],
@@ -662,6 +679,33 @@ export function fuzzMarkdown(seed, count) {
     if (r.chance(0.3)) text += "\n";
     if (r.chance(0.05)) text = text.replace(/\n/g, "\r\n");
     cases.push({ name: `fuzz:${seed}:${k}`, text });
+  }
+  return cases;
+}
+
+// Short documents of two to four lines. Each line is a container marker and a line of text, raw
+// HTML or block syntax. The long random documents seldom put two such lines side by side, and the
+// rules for raw HTML as text depend on the line above, on the container and on the case of a tag.
+const MIX_MARKERS = ["", "", "", "", "> ", "> > ", "- ", "* ", "+ ", "1. ", "2) ", "  ", "   ", "    ", "\t", "- > ", "> - ", "- - "];
+const MIX_LINES = [
+  "text", "more **b**", "a_b", "`c`", "", "",
+  "<div>", "<DIV>", "<Div class=a>", "<div/>", "</div>", "</DIV>", "<span>", "<SPAN>", "<br>", "<BR/>", "<p>", "<P>", "<hr>",
+  "<h1>x</h1>", "<table>", "<ul>", "<li>x</li>", "<details>", "<summary>x</summary>", "<a href=x>t</a> **b**", "<b>x</b> *y*",
+  "<i>", "<img src=x>", "<custom-tag>", "<custom-tag> text", "<script>", "<SCRIPT>", "<Pre>", "<pre>", "<style x>", "<STYLE>",
+  "<textarea>", "<TEXTAREA>", "<!-- c -->", "<!--", "-->", "<?x y?>", "<!doctype x>", "<!DOCTYPE x>", "<![CDATA[x]]>", "<![cdata[x]]>",
+  "# h", "## h", "---", "===", "***", "- - -", "```", "```js", "~~~", "| a |", "|---|", "| b |", "> q", "- i", "1. i",
+  "[r]: http://x.test/", "    code", "\tcode",
+];
+
+export function lineMixtures(seed, count) {
+  const r = rng(seed);
+  const cases = [];
+  for (let k = 0; k < count; k += 1) {
+    const shared = r.chance(0.5) ? pick(r, MIX_MARKERS) : null;
+    const lines = Array.from({ length: r.int(2, 4) }, () => `${shared ?? pick(r, MIX_MARKERS)}${pick(r, MIX_LINES)}`);
+    let text = lines.join("\n");
+    if (r.chance(0.1)) text += "\n";
+    cases.push({ name: `lines:${seed}:${k}`, text });
   }
   return cases;
 }

@@ -110,11 +110,14 @@ pub(crate) fn run(text: &str, marker: Option<char>) -> String {
     let mut state = State {
         fence: None,
         previous_blank: true,
+        paragraph: false,
+        definitions_only: false,
         html_only: false,
         item_width: None,
     };
-    for line in text.split_inclusive('\n') {
-        state.line(line, marker, &mut out);
+    let lines: Vec<&str> = text.split_inclusive('\n').collect();
+    for (at, line) in lines.iter().enumerate() {
+        state.line(line, lines.get(at + 1).copied(), marker, &mut out);
     }
     out
 }
@@ -128,12 +131,29 @@ fn push_line_end(line: &str, out: &mut String) {
 struct Fence {
     ch: char,
     length: usize,
+    /// The quotes and list items that the fence was opened in.
+    containers: Vec<Container>,
+    /// Whether one of them is a quote, which a blank line ends.
+    has_quote: bool,
+}
+
+/// What a line has to continue to stay inside a container.
+#[derive(Clone, Copy)]
+enum Container {
+    Quote,
+    /// A list item, with the width of its marker and the blanks after it.
+    Item(usize),
 }
 
 struct State {
     /// The code fence that the last lines are inside of.
     fence: Option<Fence>,
     previous_blank: bool,
+    /// Whether the last line was a line of a paragraph, which a line with less indentation
+    /// continues. A blank line, a rule, a heading and a fence are not.
+    paragraph: bool,
+    /// Whether the lines of the paragraph in progress are all link definitions.
+    definitions_only: bool,
     /// Whether the paragraph in progress holds a line that is only a tag.
     html_only: bool,
     /// The column where the text of the latest top-level list item starts. A line that is
@@ -142,36 +162,46 @@ struct State {
 }
 
 impl State {
-    fn line(&mut self, line: &str, marker: char, out: &mut String) {
+    fn line(&mut self, line: &str, next: Option<&str>, marker: char, out: &mut String) {
         let body = line.strip_suffix('\n').unwrap_or(line);
         let prefix = container_prefix(body);
         let rest = body.get(prefix.end..).unwrap_or("");
-        let content = rest.trim_start_matches(' ');
-        let indent = rest.len() - content.len();
+        let content = rest.trim_start_matches([' ', '\t']);
+        let blanks = rest.len() - content.len();
+        let indent = blank_width(rest, prefix.end);
         if let Some(open) = &self.fence {
-            if closes(open, content) {
-                self.fence = None;
+            if continues(open, body) {
+                if closes(open, rest.trim_start_matches(' ')) {
+                    self.fence = None;
+                }
+                out.push_str(line);
+                self.previous_blank = false;
+                self.paragraph = false;
+                self.html_only = false;
+                return;
             }
-            out.push_str(line);
-            self.previous_blank = false;
-            self.html_only = false;
-            return;
+            // The quote or the list item that held the fence is over, and so is the fence.
+            self.fence = None;
         }
         // A bare list marker is text when it follows a paragraph line, so it is not a blank
         // line for the rule that ends a paragraph before a tag.
         if content.trim_end_matches([' ', '\t']).is_empty() && prefix.list_content.is_none() {
             out.push_str(line);
             self.previous_blank = true;
+            self.paragraph = false;
             self.html_only = false;
             return;
         }
-        let line_indent = body.len() - body.trim_start_matches(' ').len();
+        let line_indent = blank_width(body, 0);
+        // The item that this line may end, for the test of the tags below.
+        let item_before = self.item_width;
         if prefix.list_content.is_some() {
             self.item_width = prefix.list_content;
-        } else if self.previous_blank
-            && prefix.quotes == 0
+        } else if prefix.quotes == 0
+            && !self.paragraph
             && self.item_width.is_some_and(|width| line_indent < width)
         {
+            // Only a paragraph is continued by a line with less indentation.
             self.item_width = None;
         }
         let plain = prefix.quotes == 0 && prefix.list_content.is_none();
@@ -184,41 +214,119 @@ impl State {
             out.push_str(line);
             return;
         }
-        if let Some(opened) = fence_start(content) {
+        let was_paragraph = self.paragraph;
+        let after_definitions = was_paragraph && self.definitions_only;
+        self.definitions_only =
+            is_definition(content) && (!self.paragraph || self.definitions_only);
+        self.paragraph =
+            !content.is_empty() && !is_thematic_break(content) && !is_atx_heading(content);
+        if let Some(mut opened) = fence_start(content) {
+            opened.containers.clone_from(&prefix.containers);
+            if let Some(width) = self.item_width
+                && plain
+                && line_indent >= width
+            {
+                // A fence on a line that continues a list item is held by the item.
+                opened.containers.push(Container::Item(width));
+            }
+            opened.has_quote = opened
+                .containers
+                .iter()
+                .any(|container| matches!(container, Container::Quote));
+            self.paragraph = false;
             self.fence = Some(opened);
             self.html_only = false;
             out.push_str(line);
             return;
         }
         let markers = body.get(..prefix.end).unwrap_or("");
+        if prefix.list_content.is_some() && !content.is_empty() {
+            // A new list item starts a paragraph of its own, and no underline follows a marker.
+            self.html_only = false;
+        }
+        if after_definitions
+            && prefix.list_content.is_none()
+            && underline(content) == Some(Underline::Break)
+        {
+            // `marked` takes the definitions out of the text, so no paragraph is left for the
+            // dashes to underline.
+            self.paragraph = false;
+            self.html_only = false;
+            out.push_str(body.get(..prefix.end + blanks).unwrap_or(""));
+            out.push_str("***");
+            push_line_end(line, out);
+            return;
+        }
+        if self.html_only
+            && content.is_empty()
+            && prefix.list_content.is_some()
+            && prefix.containers.len() == 1
+            && item_before.is_none()
+            && let Some(at) = markers.rfind('-')
+            && markers
+                .get(at + 1..)
+                .is_some_and(|after| after.chars().all(|ch| matches!(ch, ' ' | '\t')))
+        {
+            // A lone dash under such a line is text to `marked`, and an underline to CommonMark.
+            self.html_only = false;
+            out.push_str(markers.get(..at).unwrap_or(""));
+            out.push(marker);
+            out.push_str(body.get(at..).unwrap_or(""));
+            push_line_end(line, out);
+            return;
+        }
         if self.html_only
             && let Some(rule) = underline(content)
         {
-            // `marked` never made a heading of a paragraph that holds a line of only a tag.
+            // `marked` never made a heading of a paragraph that holds a line of only a tag, or a
+            // delimiter row.
             self.html_only = false;
             if rule == Underline::Break {
-                out.push_str(markers.trim_end());
-                out.push('\n');
-                out.push_str(line);
+                // A thematic break needs no blank line before it, which would loosen a list.
+                self.paragraph = false;
+                out.push_str(body.get(..prefix.end + blanks).unwrap_or(""));
+                out.push_str("***");
+                push_line_end(line, out);
             } else {
-                out.push_str(body.get(..prefix.end + indent).unwrap_or(""));
+                out.push_str(body.get(..prefix.end + blanks).unwrap_or(""));
                 out.push(marker);
                 out.push_str(content);
                 push_line_end(line, out);
             }
             return;
         }
-        if !starts_tag(content) {
-            out.push_str(line);
-            return;
-        }
-        if !was_blank && self.interrupts(&prefix, content, line_indent) {
+        let in_item = self.item_width.is_some_and(|width| line_indent >= width);
+        if !was_blank
+            && prefix.list_content.is_none()
+            && !in_item
+            && (self.html_only || is_only_a_tag(content))
+            && next.is_some_and(|next| dashes_follow(&prefix, next))
+        {
+            // `marked` ended a paragraph that held a line of only a tag before the last line
+            // above a line of dashes, so that this line was a heading or a paragraph of its own.
             out.push_str(markers.trim_end());
             out.push('\n');
             self.html_only = false;
         }
+        if is_delimiter_row(content) && !was_paragraph {
+            // Under a line of text it would be the delimiter row of a table.
+            self.html_only = true;
+        }
+        if !starts_tag(content) {
+            out.push_str(line);
+            return;
+        }
+        if !was_blank && Self::interrupts(&prefix, content, line_indent, item_before) {
+            out.push_str(markers.trim_end());
+            out.push('\n');
+            self.html_only = false;
+            if prefix.quotes == 0 && prefix.list_content.is_none() {
+                // The line ended the list item, if the paragraph was in one.
+                self.item_width = None;
+            }
+        }
         self.html_only |= is_only_a_tag(content);
-        out.push_str(body.get(..prefix.end + indent).unwrap_or(""));
+        out.push_str(body.get(..prefix.end + blanks).unwrap_or(""));
         out.push(marker);
         out.push_str(content);
         push_line_end(line, out);
@@ -228,12 +336,17 @@ impl State {
     /// that is indented as far as the text of a list item belongs to the item, which reads it as
     /// text. A line with less indentation ends the item when it starts HTML, in any case. The
     /// test for a paragraph or a quote reads the names of tags in lower case only.
-    fn interrupts(&self, prefix: &Prefix, content: &str, line_indent: usize) -> bool {
+    fn interrupts(
+        prefix: &Prefix,
+        content: &str,
+        line_indent: usize,
+        item_width: Option<usize>,
+    ) -> bool {
         if prefix.list_content.is_some() {
             return false;
         }
         if prefix.quotes == 0
-            && let Some(width) = self.item_width
+            && let Some(width) = item_width
         {
             return line_indent < width && interrupts_paragraph(content, true);
         }
@@ -248,6 +361,7 @@ struct Prefix {
     quotes: usize,
     /// The column of the text after the last list marker.
     list_content: Option<usize>,
+    containers: Vec<Container>,
 }
 
 fn container_prefix(body: &str) -> Prefix {
@@ -256,7 +370,10 @@ fn container_prefix(body: &str) -> Prefix {
         end: 0,
         quotes: 0,
         list_content: None,
+        containers: Vec::new(),
     };
+    let mut not_break_until = 0;
+    let mut not_break_mark = 0;
     loop {
         let from = prefix.end;
         let spaces = bytes
@@ -272,10 +389,25 @@ fn container_prefix(body: &str) -> Prefix {
         let marker_end = match bytes.get(start) {
             Some(b'>') => {
                 prefix.quotes += 1;
+                prefix.containers.push(Container::Quote);
                 prefix.end = start + 1 + usize::from(bytes.get(start + 1) == Some(&b' '));
                 continue;
             }
-            Some(b'-' | b'+' | b'*') => start + 1,
+            Some(&mark @ (b'-' | b'*')) => {
+                // A scan that failed at some place fails there for every marker of the same
+                // kind before it, so a line of `- - - -` is scanned once and not once per marker.
+                if start >= not_break_until || mark != not_break_mark {
+                    match thematic_break(bytes, start) {
+                        Ok(()) => break,
+                        Err(stopped) => {
+                            not_break_until = stopped;
+                            not_break_mark = mark;
+                        }
+                    }
+                }
+                start + 1
+            }
+            Some(b'+') => start + 1,
             Some(digit) if digit.is_ascii_digit() => {
                 let digits = bytes
                     .get(start..)
@@ -296,8 +428,147 @@ fn container_prefix(body: &str) -> Prefix {
         };
         prefix.end = content;
         prefix.list_content = Some(content);
+        prefix
+            .containers
+            .push(Container::Item(content.saturating_sub(from)));
     }
     prefix
+}
+
+/// Whether the line is only pipes, colons, dashes and blanks, with a pipe in it. That is the
+/// delimiter row of a table, and `marked` kept such a line out of the text of a setext heading.
+fn is_delimiter_row(content: &str) -> bool {
+    content.contains('|')
+        && content
+            .chars()
+            .all(|ch| matches!(ch, '|' | ':' | '-' | ' '))
+}
+
+/// Whether `content` is a line that defines a link: a label in brackets, a colon and then
+/// something. The definitions that go over more than one line are not looked for.
+fn is_definition(content: &str) -> bool {
+    let Some(rest) = content.strip_prefix('[') else {
+        return false;
+    };
+    let mut escaped = false;
+    for (at, ch) in rest.char_indices() {
+        match ch {
+            '\\' if !escaped => {
+                escaped = true;
+                continue;
+            }
+            '[' if !escaped => return false,
+            ']' if !escaped => {
+                return rest
+                    .get(at + 1..)
+                    .and_then(|after| after.strip_prefix(':'))
+                    .is_some_and(|after| !after.trim().is_empty());
+            }
+            _ => {}
+        }
+        escaped = false;
+    }
+    false
+}
+
+/// Whether `content` is an ATX heading: one to six `#` and then a blank or the end.
+fn is_atx_heading(content: &str) -> bool {
+    let hashes = content.bytes().take_while(|byte| *byte == b'#').count();
+    (1..=6).contains(&hashes)
+        && content
+            .get(hashes..)
+            .is_some_and(|after| after.is_empty() || after.starts_with([' ', '\t']))
+}
+
+/// Whether `text` holds three marks or more of `-`, `_` or `*`, the same one each time, and
+/// blanks. Both parsers read that as a thematic break before they read a list marker.
+fn is_thematic_break(text: &str) -> bool {
+    thematic_break(text.as_bytes(), 0).is_ok()
+}
+
+/// Whether the bytes from `start` are a thematic break. When they are not, the error is the
+/// place where the scan stopped: the first byte that does not belong, or the end.
+fn thematic_break(bytes: &[u8], start: usize) -> Result<(), usize> {
+    let rest = bytes.get(start..).unwrap_or_default();
+    let mark = match rest.first() {
+        Some(&mark) if matches!(mark, b'-' | b'_' | b'*') => mark,
+        _ => return Err(start),
+    };
+    let mut count = 0;
+    for (offset, byte) in rest.iter().enumerate() {
+        if *byte == mark {
+            count += 1;
+        } else if !matches!(byte, b' ' | b'\t') {
+            return Err(start + offset);
+        }
+    }
+    if count >= 3 {
+        Ok(())
+    } else {
+        Err(start + rest.len())
+    }
+}
+
+/// How many columns and bytes the blanks at the start of `text` take, up to `limit` columns,
+/// when `text` starts at `column`. A tab goes to the next multiple of four.
+fn blanks(text: &str, column: usize, limit: usize) -> (usize, usize) {
+    let mut at = column;
+    let mut bytes = 0;
+    for ch in text.chars() {
+        if at - column >= limit {
+            break;
+        }
+        match ch {
+            ' ' => at += 1,
+            '\t' => at += 4 - at % 4,
+            _ => break,
+        }
+        bytes += 1;
+    }
+    (at - column, bytes)
+}
+
+fn blank_width(text: &str, column: usize) -> usize {
+    blanks(text, column, usize::MAX).0
+}
+
+/// Whether `body` is still inside the containers that a code fence was opened in. The fence ends
+/// with the quote or the list item that holds it, even when no closing fence came.
+fn continues(fence: &Fence, body: &str) -> bool {
+    if body.trim_matches([' ', '\t']).is_empty() {
+        return !fence.has_quote;
+    }
+    let mut at = 0;
+    for container in &fence.containers {
+        let rest = body.get(at..).unwrap_or("");
+        match container {
+            Container::Quote => {
+                let spaces = rest.bytes().take_while(|byte| *byte == b' ').count();
+                if spaces > 3
+                    || !rest
+                        .get(spaces..)
+                        .is_some_and(|after| after.starts_with('>'))
+                {
+                    return false;
+                }
+                at += spaces + 1;
+                if body.as_bytes().get(at) == Some(&b' ') {
+                    at += 1;
+                }
+            }
+            Container::Item(width) => {
+                let (columns, bytes) = blanks(rest, at, *width);
+                if columns >= *width {
+                    at += bytes;
+                } else if rest.trim_matches([' ', '\t']).is_empty() {
+                    at = body.len();
+                } else {
+                    return false;
+                }
+            }
+        }
+    }
+    true
 }
 
 /// Where the text of a list item starts, when a list marker ends at `at`. A marker needs a
@@ -329,7 +600,12 @@ fn fence_start(content: &str) -> Option<Fence> {
         .filter(|ch| matches!(ch, '`' | '~'))?;
     let length = content.chars().take_while(|same| *same == ch).count();
     let info = content.get(length..).unwrap_or("");
-    (length >= 3 && !(ch == '`' && info.contains('`'))).then_some(Fence { ch, length })
+    (length >= 3 && !(ch == '`' && info.contains('`'))).then_some(Fence {
+        ch,
+        length,
+        containers: Vec::new(),
+        has_quote: false,
+    })
 }
 
 /// What a setext underline would be to `marked` after a line of only a tag.
@@ -339,6 +615,20 @@ enum Underline {
     Break,
     /// Anything else is text that continues the paragraph.
     Text,
+}
+
+/// Whether the next line is a line of dashes that belongs to the same quotes as the line before
+/// it, which `marked` read as the delimiter row of a table when it looked for the end of a
+/// paragraph.
+fn dashes_follow(prefix: &Prefix, next: &str) -> bool {
+    let body = next.strip_suffix('\n').unwrap_or(next);
+    let after = container_prefix(body);
+    if after.list_content.is_some() || after.quotes != prefix.quotes {
+        return false;
+    }
+    let rest = body.get(after.end..).unwrap_or("");
+    let rule = rest.trim_start_matches([' ', '\t']).trim_end_matches(' ');
+    blank_width(rest, after.end) <= 3 && !rule.is_empty() && rule.bytes().all(|byte| byte == b'-')
 }
 
 fn underline(content: &str) -> Option<Underline> {
