@@ -562,14 +562,15 @@ async fn replay_group(group: &str, parallel: usize) {
         });
         replay.check(&format!("bark wire {group}"), &input, &done.got, &want);
         if let Some(sleeps) = case["retry_sleeps"].as_array() {
-            // A connection that fails is tried again after the waits that Python slept. The
-            // run cannot be shorter than their sum.
+            // A connection that fails is tried again after the waits that Python slept. A
+            // refused connection costs no time, so the run takes about the sum of the waits.
             let waited: f64 = sleeps.iter().filter_map(Value::as_f64).sum();
-            let long_enough = done.elapsed.as_secs_f64() >= waited - 0.05;
+            let elapsed = done.elapsed.as_secs_f64();
+            let on_time = elapsed >= waited - 0.05 && elapsed <= waited + 1.0;
             replay.check(
                 "bark wire retry waits",
-                &json!({"name": case["name"], "waited": waited, "elapsed": done.elapsed.as_secs_f64()}),
-                &json!(long_enough),
+                &json!({"name": case["name"], "waited": waited, "elapsed": elapsed}),
+                &json!(on_time),
                 &json!(true),
             );
         }

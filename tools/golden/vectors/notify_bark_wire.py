@@ -379,6 +379,7 @@ TEXTS = [
     "line1\nline2",
     'quote " and \\ back',
     "ctrl \x01 \x1f \x7f \u2028",
+    "tab\there\bback\fform\rret\x0b",
     "<b>&amp;</b>",
     "x" * 300,
     "y" * 1500,
@@ -950,6 +951,12 @@ flow(
     [{"op": "send", "event": T1}, {"op": "retract", "task": "t1"}],
     replies=[{"status": 302, "body": ""}],
 )
+for edge_status in (204, 299, 300, 499, 599):
+    flow(
+        f"push-answered-with-{edge_status}",
+        [{"op": "send", "event": T1}, {"op": "retract", "task": "t1"}],
+        replies=[{"status": edge_status, "body": ""}],
+    )
 flow(
     "push-is-not-answered",
     [{"op": "send", "event": T1}, {"op": "retract", "task": "t1"}],
@@ -965,6 +972,7 @@ flow(
     "push-cannot-connect",
     [{"op": "send", "event": T1}, {"op": "retract", "task": "t1"}],
     config=cfg(bark_retract=True, bark_url="@DEAD@/push"),
+    spy_retries=True,
 )
 flow(
     "delete-is-refused",
@@ -975,6 +983,12 @@ flow(
     ],
     replies=[{"status": 200}, {"status": 404, "body": "no"}],
 )
+for delete_status in (204, 299, 300, 404):
+    flow(
+        f"delete-answered-with-{delete_status}",
+        [{"op": "send", "event": T1}, {"op": "retract", "task": "t1"}],
+        replies=[{"status": 200}, {"status": delete_status, "body": ""}],
+    )
 flow(
     "delete-fails-with-500",
     [{"op": "send", "event": T1}, {"op": "retract", "task": "t1"}],
@@ -1078,6 +1092,28 @@ flow(
     "test-push-is-not-retractable",
     [
         {"op": "send", "event": ev(task_id="t1", test=True)},
+        {"op": "retract", "task": "t1"},
+    ],
+)
+flow(
+    "falsy-test-flag-is-retractable",
+    [
+        {"op": "send", "event": ev(task_id="t1", test=False)},
+        {"op": "send", "event": ev(task_id="t1", test=0)},
+        {"op": "send", "event": ev(task_id="t1", test="")},
+        {"op": "send", "event": ev(task_id="t1", test=[])},
+        {"op": "send", "event": ev(task_id="t1", test={})},
+        {"op": "send", "event": ev(task_id="t1", test=None)},
+        {"op": "retract", "task": "t1"},
+    ],
+)
+flow(
+    "truthy-test-flag-is-not-retractable",
+    [
+        {"op": "send", "event": ev(task_id="t1", test="yes")},
+        {"op": "send", "event": ev(task_id="t1", test=1)},
+        {"op": "send", "event": ev(task_id="t1", test=[0])},
+        {"op": "send", "event": ev(task_id="t1", test={"a": 1})},
         {"op": "retract", "task": "t1"},
     ],
 )
