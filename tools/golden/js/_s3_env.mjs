@@ -46,13 +46,30 @@ export class Timers {
   constructor() {
     this.list = [];
     this.nextId = 1;
+    this.now = 0;
   }
 
   set(fn, ms) {
-    const timer = { id: this.nextId, fn, ms, cleared: false, ran: false };
+    const timer = { id: this.nextId, fn, ms, due: this.now + ms, cleared: false, ran: false };
     this.nextId += 1;
     this.list.push(timer);
     return timer.id;
+  }
+
+  // Move the clock on by `ms` and run what falls due, the earliest first and the one made first on
+  // a tie. A timer that a running timer makes runs too when it falls due inside the span.
+  advance(ms) {
+    const target = this.now + ms;
+    for (;;) {
+      const due = this.pending()
+        .filter((timer) => timer.due <= target)
+        .sort((a, b) => a.due - b.due || a.id - b.id)[0];
+      if (!due) break;
+      this.now = Math.max(this.now, due.due);
+      due.ran = true;
+      due.fn();
+    }
+    this.now = target;
   }
 
   clear(id) {
