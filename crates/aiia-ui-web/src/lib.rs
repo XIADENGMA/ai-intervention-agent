@@ -20,6 +20,7 @@ pub mod env;
 mod error;
 pub mod events;
 pub mod http;
+pub mod notify;
 pub mod spawn;
 pub mod sse;
 pub mod storage;
