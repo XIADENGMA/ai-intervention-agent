@@ -143,5 +143,39 @@ export function createOldPage({ url = PAGE_URL } = {}) {
     };
   }
 
-  return { win, document, run, render, markedOnly };
+  // The steps of the Markdown stage one by one: the text after the math guard, the segments that
+  // it holds, the markup of `marked`, and the markup after the math is put back. This is what
+  // `updateDescriptionDisplay` does before it sets the markup.
+  function stages(prompt) {
+    const guard = win.protectMathDelimiters(prompt);
+    const raw = win.marked.parse(guard.text);
+    return {
+      guarded: guard.text,
+      segments: [...guard.segments],
+      raw,
+      restored: win.restoreMathDelimiters(raw, guard.segments),
+    };
+  }
+
+  // The DOM passes of `updateDescriptionDisplay` on markup that is given: what the page shows,
+  // the text of each copy button and the images that became zoomable.
+  function passes(markup) {
+    document.body.innerHTML =
+      '<div id="description" class="description markdown-content"></div>';
+    win.__copied.length = 0;
+    const element = document.getElementById("description");
+    element.innerHTML = markup;
+    win.processCodeBlocks(element);
+    win.processStrikethrough(element);
+    win.processLinks(element);
+    win.processPromptImages(element);
+    win.enablePromptImageZoom(element);
+    const zoomable = [...element.querySelectorAll('img[data-aiia-zoom="1"]')].map((image) => ({
+      src: image.getAttribute("src"),
+      alt: image.getAttribute("alt"),
+    }));
+    return { html: element.innerHTML, copied: [...win.__copied], zoomable };
+  }
+
+  return { win, document, run, render, markedOnly, stages, passes };
 }
