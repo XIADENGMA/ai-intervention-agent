@@ -7,6 +7,7 @@
 //! - [`utils`]: the settings readers, the rules for interface names, and the choice of the
 //!   address to publish.
 //! - [`network`]: the cards and the default route, behind [`network::NetworkProbe`].
+//! - [`watch`]: the loop that sees the network change and asks for a refresh.
 //! - [`record`]: the published record, with the checks that `zeroconf` makes.
 //! - [`pyrepr`]: Python's `repr` for text, which the error messages of `zeroconf` quote.
 //! - [`fakes`]: test doubles for the seams above.
@@ -16,6 +17,7 @@ pub mod network;
 pub mod pyrepr;
 pub mod record;
 pub mod utils;
+pub mod watch;
 
 pub use network::{Card, CardAddress, Family, NetworkProbe, ProbeError, SystemNetwork};
 pub use record::{RecordError, ServiceRecord};
@@ -26,3 +28,4 @@ pub use utils::{
     detect_best_publish_ipv4, mdns_auto_refresh, mdns_enabled, network_addresses,
     normalize_mdns_hostname,
 };
+pub use watch::{Backoff, Failure, Look, RefreshReason, Stop, StopSignal, watch_network};
