@@ -411,7 +411,7 @@ async function triStateSection(E, browser, running) {
 
 // The waiting page on each side. The old page shows it when the task list is empty. The Rust page
 // has no slice that shows it yet, so the test shows the container and tells the player.
-async function openWaiting(context, running, kind, { theme = null, blockSprout = false } = {}) {
+async function openWaiting(context, running, kind, { theme = null, blockSprout = false, badSprout = false } = {}) {
   if (theme) {
     await context.addInitScript((value) => {
       try {
@@ -422,6 +422,11 @@ async function openWaiting(context, running, kind, { theme = null, blockSprout =
     }, theme);
   }
   if (blockSprout) await context.route("**/static/lottie/sprout.json", (route) => route.abort());
+  if (badSprout) {
+    await context.route("**/static/lottie/sprout.json", (route) =>
+      route.fulfill({ status: 200, contentType: "application/json", body: "<!doctype html><p>not json</p>" }),
+    );
+  }
   if (kind === "old") {
     const opened = await openOld(context, `${running.oracle.base}/`, { noTasks: true });
     await settle(500);
@@ -531,22 +536,27 @@ async function sproutSection(E, browser, running) {
     }
   }
 
-  // I-06: with sprout.json blocked, the inline SVG takes the place of the canvas.
+  // I-06: with sprout.json blocked, or answered with text that is not JSON, the inline SVG takes
+  // the place of the canvas.
   const fallback = {};
-  for (const kind of ["new", "old"]) {
-    const context = await browser.newContext({ viewport, locale: "en-US" });
-    await context.addInitScript(installHelpers);
-    try {
-      const { page, logs } = await openWaiting(context, running, kind, { blockSprout: true });
-      fallback[kind] = await containerState(page);
-      const warned = logs.console.filter((entry) => /Sprout animation data failed to load/.test(entry.text));
-      check(E, "I-06", `${kind}: a blocked sprout.json shows the fallback SVG and no canvas`, fallback[kind].svg && fallback[kind].canvas === null, JSON.stringify({ svg: fallback[kind].svg, canvas: fallback[kind].canvas }));
-      check(E, "I-06", `${kind}: the console says that the data failed to load`, warned.length >= 1, JSON.stringify(logs.console.map((entry) => entry.text).slice(0, 4)));
-    } finally {
-      await context.close();
+  for (const [label, options] of [["a blocked", { blockSprout: true }], ["a not-JSON", { badSprout: true }]]) {
+    for (const kind of ["new", "old"]) {
+      const context = await browser.newContext({ viewport, locale: "en-US" });
+      await context.addInitScript(installHelpers);
+      try {
+        const { page, logs } = await openWaiting(context, running, kind, options);
+        const state = await containerState(page);
+        fallback[`${label}-${kind}`] = state;
+        const warned = logs.console.filter((entry) => /Sprout animation data failed to load/.test(entry.text));
+        check(E, "I-06", `${kind}: ${label} sprout.json shows the fallback SVG and no canvas`, state.svg && state.canvas === null, JSON.stringify({ svg: state.svg, canvas: state.canvas }));
+        check(E, "I-06", `${kind}: ${label} sprout.json makes the console say that the data failed to load`, warned.length >= 1, JSON.stringify(warned.map((entry) => entry.text)));
+      } finally {
+        await context.close();
+      }
     }
+    const [mine, theirs] = [fallback[`${label}-new`], fallback[`${label}-old`]];
+    check(E, "I-06", `${label} sprout.json: the fallback markup is the same in both pages`, mine && theirs && mine.html === theirs.html, mine && theirs ? `${(mine.html || "").length} and ${(theirs.html || "").length} chars` : "");
   }
-  check(E, "I-06", "the fallback markup is the same in both pages", fallback.new && fallback.old && fallback.new.html === fallback.old.html, fallback.new && fallback.old ? `${(fallback.new.html || "").length} and ${(fallback.old.html || "").length} chars` : "");
 
   // I-07: a theme change repaints with the other palette and keeps the frame.
   for (const kind of ["new", "old"]) {

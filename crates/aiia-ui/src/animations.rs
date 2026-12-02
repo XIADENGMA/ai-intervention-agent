@@ -10,6 +10,7 @@
 //! one place to change when it lands.
 
 use aiia_ui_web::http::{Http, HttpError, HttpRequest};
+use serde::de::IgnoredAny;
 use wasm_bindgen::prelude::wasm_bindgen;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -25,16 +26,22 @@ pub enum FetchError {
     /// The request did not complete.
     #[error(transparent)]
     Http(#[from] HttpError),
+    /// The text is not JSON. The old script found out with `JSON.parse` before it kept the text.
+    #[error("the animation file is not JSON: {0}")]
+    NotJson(String),
 }
 
 /// `fetch(url)` and read the text, as `_ensureHourglassData` does: a status that is not 2xx is a
-/// failure. Text that is not JSON is the player's to refuse, and it falls back to the SVG.
+/// failure, and so is text that `JSON.parse` would refuse. Whether the player can draw the JSON is
+/// the player's to say, and it falls back to the SVG when it cannot.
 pub async fn fetch_text(http: &dyn Http, url: &str) -> Result<String, FetchError> {
     let response = http.send(HttpRequest::get(url)).await?;
-    if response.ok() {
-        Ok(response.body)
-    } else {
-        Err(FetchError::Status(response.status))
+    if !response.ok() {
+        return Err(FetchError::Status(response.status));
+    }
+    match serde_json::from_str::<IgnoredAny>(&response.body) {
+        Ok(_) => Ok(response.body),
+        Err(error) => Err(FetchError::NotJson(error.to_string())),
     }
 }
 
@@ -188,18 +195,53 @@ mod tests {
     }
 
     #[test]
-    fn a_status_that_is_not_2xx_is_a_failure_and_a_204_is_not() {
+    fn a_status_that_is_not_2xx_is_a_failure_and_a_299_is_not() {
         let cases = [
             (404, Err(FetchError::Status(404))),
             (500, Err(FetchError::Status(500))),
             (304, Err(FetchError::Status(304))),
-            (204, Ok(String::new())),
-            (299, Ok(String::new())),
+            (200, Ok("{}".to_owned())),
+            (299, Ok("{}".to_owned())),
         ];
         for (status, want) in cases {
             let http = ScriptedHttp::new();
-            http.expect_get(ANIMATION_URL, status, "");
+            http.expect_get(ANIMATION_URL, status, "{}");
             assert_eq!(load(&http), want, "status {status}");
+        }
+    }
+
+    #[test]
+    fn text_that_json_parse_would_refuse_is_a_failure() {
+        let refused = [
+            "",
+            "   ",
+            "<!doctype html><title>x</title>",
+            "{\"v\": ",
+            "{} trailing",
+            "{'a': 1}",
+            "[1, 2,]",
+            "\u{feff}{}",
+        ];
+        for text in refused {
+            let http = ScriptedHttp::new();
+            http.expect_get(ANIMATION_URL, 200, text);
+            assert!(
+                matches!(load(&http), Err(FetchError::NotJson(_))),
+                "{text:?}"
+            );
+        }
+        let accepted = [
+            "{}",
+            " [] ",
+            "0",
+            "null",
+            "\"text\"",
+            "{\"a\": [1, 2.5e3, true]}",
+        ];
+        for text in accepted {
+            let http = ScriptedHttp::new();
+            http.expect_get(ANIMATION_URL, 200, text);
+            assert_eq!(load(&http), Ok(text.to_owned()), "{text:?}");
         }
     }
 
@@ -217,5 +259,16 @@ mod tests {
     #[test]
     fn the_status_error_reads_like_the_old_one() {
         assert_eq!(FetchError::Status(503).to_string(), "HTTP 503");
+    }
+
+    #[test]
+    fn the_message_of_a_text_that_is_not_json_names_the_cause() {
+        let http = ScriptedHttp::new();
+        http.expect_get(ANIMATION_URL, 200, "");
+        let message = load(&http).unwrap_err().to_string();
+        assert!(
+            message.starts_with("the animation file is not JSON: "),
+            "{message}"
+        );
     }
 }
