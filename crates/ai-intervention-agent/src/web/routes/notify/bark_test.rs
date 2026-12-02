@@ -30,7 +30,7 @@ use crate::web::environ::RequestFacts;
 use crate::web::errors;
 use crate::web::state::AppState;
 
-use super::base_url::resolve_external_base_url;
+use super::base_url::resolve_external_base_url_of;
 use super::helpers::request_language;
 
 const DEFAULT_BARK_URL: &str = "https://api.day.app/push";
@@ -257,7 +257,7 @@ pub(super) async fn test_bark(
         Ok(config) => config,
         Err(refusal) => return refusal.response(lang),
     };
-    let base_url = resolve_external_base_url(&state.config.snapshot());
+    let base_url = resolve_external_base_url_of(&state.config);
     let mut event = test_event(&base_url, lang, state.clock.unix_seconds());
     match send_test(config, &mut event, Arc::clone(&state.clock)).await {
         Ok(sent) => answer(sent, &event.metadata, lang),
