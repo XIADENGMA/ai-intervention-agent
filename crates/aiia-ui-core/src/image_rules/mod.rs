@@ -18,6 +18,7 @@
 
 mod compress;
 mod intake;
+mod list;
 mod urls;
 
 pub use compress::{
@@ -28,6 +29,9 @@ pub use intake::{
     BATCH_PAUSE_MS, Level, ListedImage, MAX_BATCH_FAILURE_REASONS, MAX_CONCURRENT_UPLOADS,
     PickedFile, Refusal, Status, admit, batch_chunks, batch_start_status, failure_reason,
     failure_reasons, progress_status, summary_status,
+};
+pub use list::{
+    CREATE_URL_FAILED, Composer, Entry, Item, ListHost, Parked, Processed, Wait, with_file,
 };
 pub use urls::{OBJECT_URL_CLEANUP_INTERVAL_MS, OBJECT_URL_MAX_AGE_MS, UrlHost, UrlRegistry};
 
