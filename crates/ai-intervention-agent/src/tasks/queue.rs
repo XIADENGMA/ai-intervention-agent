@@ -1,5 +1,6 @@
 use std::fs;
 use std::io;
+use std::num::NonZeroU16;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 use std::time::Duration;
@@ -185,6 +186,22 @@ impl TaskQueue {
             events,
             last_hotpath_cleanup: Mutex::new(f64::NEG_INFINITY),
         }
+    }
+
+    /// Creates a queue that keeps its snapshot in `data_dir`, in the file that
+    /// [`snapshot_path`](persist::snapshot_path) names for `port`. The application state builds
+    /// the Web UI queue this way.
+    pub fn in_data_dir(
+        max_tasks: usize,
+        data_dir: &Path,
+        port: Option<NonZeroU16>,
+        clock: Arc<dyn Clock>,
+    ) -> Self {
+        Self::new(
+            max_tasks,
+            Some(persist::snapshot_path(data_dir, port)),
+            clock,
+        )
     }
 
     pub fn max_tasks(&self) -> usize {
