@@ -1,0 +1,161 @@
+{
+  "scenario": "mcp_call_image",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "call",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Show me"
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "message_len": 7,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "task",
+      "method": "GET",
+      "path": "/api/tasks/<var:task_id>",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "success": true,
+          "task": {
+            "auto_resubmit_timeout": 240,
+            "created_at": "<timestamp>",
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "header_label": null,
+            "iteration_label": null,
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "predefined_options": [],
+            "predefined_options_defaults": [],
+            "prompt": "Show me",
+            "remaining_time": 0,
+            "result": null,
+            "status": "active",
+            "success_criteria": null,
+            "task_id": "<var:task_id>"
+          }
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "answer",
+      "method": "POST",
+      "path": "/api/tasks/<var:task_id>/submit",
+      "body": [
+        {
+          "name": "feedback_text",
+          "value": "Here it is."
+        },
+        {
+          "name": "image_0",
+          "filename": "shot.png",
+          "content_type": "image/png",
+          "bytes": 70
+        }
+      ],
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <var:task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {
+            "content": [
+              {
+                "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+                "mimeType": "image/png",
+                "type": "image"
+              },
+              {
+                "text": "用户输入: Here it is.\n\n=== 图片 1 ===\n文件名: shot.png\n类型: image/png\n大小: 70 B\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

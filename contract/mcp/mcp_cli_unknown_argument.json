@@ -1,0 +1,15 @@
+{
+  "name": "mcp_cli_unknown_argument",
+  "about": "An unknown argument ends the process with exit code 2 and no output on stdout.",
+  "args": [
+    "--nope"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    }
+  ]
+}

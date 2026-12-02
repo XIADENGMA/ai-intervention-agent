@@ -1,0 +1,475 @@
+//! Normalize an MCP transcript, then list every difference between two of them.
+//!
+//! What may differ between two honest runs of the same program: ports, state paths, pids,
+//! timestamps, task ids, captured ids, and the numbers a scenario marks as fuzzy. What may differ
+//! between the Python server and the Rust one without a client seeing it: the runtime fields of
+//! the info resource, such as the interpreter, the process usage and the build revision.
+//! Normalizing replaces these by placeholders. Everything else must be equal, key order included.
+
+use regex::Regex;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use similar::{ChangeTag, TextDiff};
+
+use super::scenario::McpScenario;
+use super::transcript::{McpContext, McpExchange, McpTranscript};
+use crate::compare::Mismatch;
+use crate::scenario::Fuzzy;
+use crate::transcript::Body;
+
+/// A data URI longer than this is stored as its length and digest. The server icons are in
+/// every answer to `initialize`, and the digest still pins their bytes.
+const DATA_URI_LIMIT: usize = 512;
+
+/// A string longer than this is stored as its length and digest, so that a message of a million
+/// characters does not fill a golden file.
+const LONG_STRING_LIMIT: usize = 4096;
+
+/// JSON keys that hold a clock reading or a duration. A number under one of them is replaced by 0
+/// at any depth.
+const CLOCK_KEYS: &[&str] = &[
+    "server_time",
+    "deadline",
+    "remaining_time",
+    "time_ms",
+    "monotonic_ms",
+    "duration_ms",
+    "elapsed_ms",
+];
+
+/// The resource whose text holds the runtime facts of the server.
+const INFO_URI: &str = "aiia://server/info";
+
+/// Rewrites of the info resource text. The text is JSON as `json.dumps` writes it, so a rewrite
+/// that works on the text keeps the separators and the key order under test.
+const INFO_REWRITES: &[(&str, &str)] = &[
+    (r#""git_commit": "[^"]*""#, r#""git_commit": "<git>""#),
+    (r#""git_branch": "[^"]*""#, r#""git_branch": "<git>""#),
+    (r#""git_dirty": "[^"]*""#, r#""git_dirty": "<git>""#),
+    (
+        r#""python_version": "[^"]*""#,
+        r#""python_version": "<runtime>""#,
+    ),
+    (
+        r#""python_executable": "[^"]*""#,
+        r#""python_executable": "<runtime>""#,
+    ),
+    (
+        r#""python_implementation": "[^"]*""#,
+        r#""python_implementation": "<runtime>""#,
+    ),
+    (r#""platform": "[^"]*""#, r#""platform": "<platform>""#),
+    (
+        r#""started_at_unix": [0-9.eE+-]+"#,
+        r#""started_at_unix": <number>"#,
+    ),
+    (
+        r#""uptime_seconds": [0-9.eE+-]+"#,
+        r#""uptime_seconds": <number>"#,
+    ),
+    (r#""ts_unix": [0-9.eE+-]+"#, r#""ts_unix": <number>"#),
+    (
+        r#""cache_age_s": [0-9.eE+-]+"#,
+        r#""cache_age_s": <number>"#,
+    ),
+    (r#""process": \{[^{}]*\}"#, r#""process": "<runtime>""#),
+    (r#""fastmcp": \{[^{}]*\}"#, r#""fastmcp": "<runtime>""#),
+    (
+        r#""logger_name": "__main__""#,
+        r#""logger_name": "ai_intervention_agent.server""#,
+    ),
+    (r" python=\S+", ""),
+];
+
+/// A copy of `raw` with every run-specific value replaced by a placeholder.
+pub fn normalize(raw: &McpTranscript, scenario: &McpScenario) -> McpTranscript {
+    let norm = Normalizer::new(&raw.context, scenario);
+    McpTranscript {
+        scenario: raw.scenario.clone(),
+        recorded_with: raw.recorded_with.clone(),
+        context: McpContext::default(),
+        exchanges: raw.exchanges.iter().map(|e| norm.exchange(e)).collect(),
+        aborted: raw.aborted.clone(),
+    }
+}
+
+struct Normalizer {
+    replacements: Vec<(String, String)>,
+    port: u64,
+    port_re: Regex,
+    pid_res: Vec<Regex>,
+    timestamp: Regex,
+    millis: Regex,
+    task_id: Regex,
+    info: Vec<(Regex, &'static str)>,
+    fuzzy: Vec<Regex>,
+}
+
+impl Normalizer {
+    fn new(ctx: &McpContext, scenario: &McpScenario) -> Self {
+        let mut replacements: Vec<(String, String)> = Vec::new();
+        for (dir, label) in [
+            (&ctx.web_state_dir, "<web-state>"),
+            (&ctx.state_dir, "<state>"),
+        ] {
+            if dir.is_empty() {
+                continue;
+            }
+            replacements.push((dir.clone(), label.to_owned()));
+            if let Some(stripped) = dir.strip_prefix("/private") {
+                replacements.push((stripped.to_owned(), label.to_owned()));
+            }
+        }
+        let mut vars: Vec<(&String, &String)> = ctx.vars.iter().collect();
+        vars.sort_by_key(|(_, v)| std::cmp::Reverse(v.len()));
+        for (name, value) in vars {
+            if value.len() >= 3 {
+                replacements.push((value.clone(), format!("<var:{name}>")));
+            }
+        }
+        let port = if ctx.web_port == 0 {
+            "NO-PORT".to_owned()
+        } else {
+            ctx.web_port.to_string()
+        };
+        Self {
+            replacements,
+            port: u64::from(ctx.web_port),
+            port_re: Regex::new(&format!(r"\b{port}\b")).expect("port regex is valid"),
+            pid_res: ctx
+                .pids
+                .iter()
+                .map(|pid| Regex::new(&format!(r"\b{pid}\b")).expect("pid regex is valid"))
+                .collect(),
+            timestamp: Regex::new(
+                r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?(?:Z|[+-]\d{2}:?\d{2})?",
+            )
+            .expect("timestamp regex is valid"),
+            millis: Regex::new(r"\b\d+ ms\b").expect("millisecond regex is valid"),
+            task_id: Regex::new(
+                r"[\p{L}\p{N}\p{M}._-]+-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+            )
+            .expect("task id regex is valid"),
+            info: INFO_REWRITES
+                .iter()
+                .map(|(pattern, to)| {
+                    (
+                        Regex::new(pattern).expect("info rewrite is a valid regex"),
+                        *to,
+                    )
+                })
+                .collect(),
+            fuzzy: scenario
+                .fuzzy
+                .iter()
+                .filter(|(_, rule)| matches!(rule, Fuzzy::Any))
+                .filter_map(|(path, _)| {
+                    let escaped = regex::escape(path).replace(r"\[\*\]", r"\[\d+\]");
+                    Regex::new(&format!("^{escaped}$")).ok()
+                })
+                .collect(),
+        }
+    }
+
+    fn exchange(&self, exchange: &McpExchange) -> McpExchange {
+        match exchange {
+            McpExchange::Rpc {
+                step,
+                sent,
+                replies,
+                timed_out,
+                eof,
+            } => McpExchange::Rpc {
+                step: step.clone(),
+                sent: self.json(sent),
+                replies: replies.iter().map(|r| self.reply(r)).collect(),
+                timed_out: *timed_out,
+                eof: *eof,
+            },
+            McpExchange::Recv {
+                step,
+                replies,
+                timed_out,
+                eof,
+            } => McpExchange::Recv {
+                step: step.clone(),
+                replies: replies.iter().map(|r| self.reply(r)).collect(),
+                timed_out: *timed_out,
+                eof: *eof,
+            },
+            McpExchange::Raw {
+                step,
+                sent,
+                replies,
+            } => McpExchange::Raw {
+                step: step.clone(),
+                sent: sent.clone(),
+                replies: replies.iter().map(|r| self.reply(r)).collect(),
+            },
+            McpExchange::Http {
+                step,
+                method,
+                path,
+                body,
+                status,
+                response,
+            } => McpExchange::Http {
+                step: step.clone(),
+                method: method.clone(),
+                path: self.string(path),
+                body: body.as_ref().map(|b| self.json(b)),
+                status: *status,
+                response: match response {
+                    Body::Json { value } => Body::Json {
+                        value: self.json(value),
+                    },
+                    Body::Text { text } => Body::Text {
+                        text: self.string(text),
+                    },
+                    other => other.clone(),
+                },
+            },
+            McpExchange::Burst {
+                step,
+                sent,
+                answers,
+            } => McpExchange::Burst {
+                step: step.clone(),
+                sent: *sent,
+                answers: answers.clone(),
+            },
+            McpExchange::Exit {
+                step,
+                code,
+                signal,
+                replies,
+                stderr,
+                timed_out,
+            } => {
+                let (code, signal) = exit_status(*code, *signal, *timed_out);
+                McpExchange::Exit {
+                    step: step.clone(),
+                    code,
+                    signal,
+                    replies: replies.iter().map(|r| self.reply(r)).collect(),
+                    stderr: stderr.iter().map(|l| self.string(l)).collect(),
+                    timed_out: *timed_out,
+                }
+            }
+        }
+    }
+
+    /// A message from the server. The info resource gets its runtime fields hidden first.
+    fn reply(&self, message: &Value) -> Value {
+        let mut message = message.clone();
+        if let Some(contents) = message
+            .pointer_mut("/result/contents")
+            .and_then(Value::as_array_mut)
+        {
+            for entry in contents {
+                if entry.get("uri").and_then(Value::as_str) == Some(INFO_URI)
+                    && let Some(text) = entry.get_mut("text")
+                    && let Some(raw) = text.as_str()
+                {
+                    *text = Value::String(self.info_text(raw));
+                }
+            }
+        }
+        self.json(&message)
+    }
+
+    fn info_text(&self, text: &str) -> String {
+        let mut text = text.to_owned();
+        for (pattern, to) in &self.info {
+            text = pattern.replace_all(&text, *to).into_owned();
+        }
+        text
+    }
+
+    fn string(&self, text: &str) -> String {
+        if text.chars().count() > LONG_STRING_LIMIT && !text.starts_with("data:") {
+            return format!(
+                "<string of {} characters, sha256 {}>",
+                text.chars().count(),
+                hex(&Sha256::digest(text.as_bytes()))
+            );
+        }
+        if text.starts_with("data:") && text.len() > DATA_URI_LIMIT {
+            return format!(
+                "<data uri of {} bytes, sha256 {}>",
+                text.len(),
+                hex(&Sha256::digest(text.as_bytes()))
+            );
+        }
+        let mut s = text.to_owned();
+        for (from, to) in &self.replacements {
+            if s.contains(from.as_str()) {
+                s = s.replace(from.as_str(), to);
+            }
+        }
+        let s = self.task_id.replace_all(&s, "<task_id>");
+        let s = self.port_re.replace_all(&s, "<port>");
+        let s = self.millis.replace_all(&s, "<n> ms");
+        let mut s = self.timestamp.replace_all(&s, "<timestamp>").into_owned();
+        for pid in &self.pid_res {
+            s = pid.replace_all(&s, "<pid>").into_owned();
+        }
+        s
+    }
+
+    fn json(&self, value: &Value) -> Value {
+        self.walk("$", value)
+    }
+
+    /// Normalize strings and ports. A number that a clock key or a fuzzy path names becomes 0.
+    fn walk(&self, path: &str, value: &Value) -> Value {
+        match value {
+            Value::String(s) => Value::String(self.string(s)),
+            Value::Number(n) if self.port != 0 && n.as_u64() == Some(self.port) => {
+                Value::String("<port>".into())
+            }
+            Value::Number(_) if self.fuzzy.iter().any(|re| re.is_match(path)) => Value::from(0),
+            Value::Array(items) => Value::Array(
+                items
+                    .iter()
+                    .enumerate()
+                    .map(|(i, v)| self.walk(&format!("{path}[{i}]"), v))
+                    .collect(),
+            ),
+            Value::Object(map) => Value::Object(
+                map.iter()
+                    .map(|(key, v)| {
+                        let clock = v.is_number() && CLOCK_KEYS.contains(&key.as_str());
+                        let value = if clock {
+                            Value::from(0)
+                        } else {
+                            self.walk(&format!("{path}.{key}"), v)
+                        };
+                        (key.clone(), value)
+                    })
+                    .collect(),
+            ),
+            other => other.clone(),
+        }
+    }
+}
+
+/// How the process ended. A shell reports a process that a signal killed as `128 + signal`. The
+/// Python server dies by SIGTERM at once, and the Rust server closes its tasks first and exits
+/// with that code, so the two count as one outcome. A process that the harness had to kill keeps
+/// its signal.
+fn exit_status(
+    code: Option<i32>,
+    signal: Option<i32>,
+    timed_out: bool,
+) -> (Option<i32>, Option<i32>) {
+    match (code, signal) {
+        (None, Some(signal)) if !timed_out => (Some(128 + signal), None),
+        other => other,
+    }
+}
+
+/// Compare a normalized golden with a raw run: normalize the run, then diff.
+pub fn compare(
+    golden: &McpTranscript,
+    run: &McpTranscript,
+    scenario: &McpScenario,
+) -> Vec<Mismatch> {
+    compare_normalized(golden, &normalize(run, scenario))
+}
+
+/// Diff two transcripts that are both normalized already.
+pub fn compare_normalized(expected: &McpTranscript, actual: &McpTranscript) -> Vec<Mismatch> {
+    let mut out = Vec::new();
+    for (i, exp) in expected.exchanges.iter().enumerate() {
+        let Some(act) = actual.exchanges.get(i) else {
+            out.push(Mismatch {
+                step: exp.step().to_owned(),
+                what: "step never ran".into(),
+                detail: actual
+                    .aborted
+                    .as_ref()
+                    .map(|why| format!("the run stopped: {why}"))
+                    .unwrap_or_default(),
+            });
+            break;
+        };
+        if exp.step() != act.step() {
+            out.push(Mismatch {
+                step: exp.step().to_owned(),
+                what: format!("steps out of order: the run is at {:?}", act.step()),
+                detail: String::new(),
+            });
+            break;
+        }
+        let (e, a) = (pretty(exp), pretty(act));
+        if e != a {
+            out.push(Mismatch {
+                step: exp.step().to_owned(),
+                what: "differs from the golden".into(),
+                detail: line_diff(&e, &a),
+            });
+        }
+    }
+    if actual.exchanges.len() > expected.exchanges.len() {
+        out.push(Mismatch {
+            step: "-".into(),
+            what: format!(
+                "the run has {} exchanges, the golden has {}",
+                actual.exchanges.len(),
+                expected.exchanges.len()
+            ),
+            detail: String::new(),
+        });
+    }
+    if let Some(why) = &actual.aborted
+        && out.is_empty()
+    {
+        out.push(Mismatch {
+            step: "-".into(),
+            what: "the run stopped early".into(),
+            detail: why.clone(),
+        });
+    }
+    out
+}
+
+fn pretty(exchange: &McpExchange) -> String {
+    serde_json::to_string_pretty(exchange).unwrap_or_else(|e| format!("<unprintable: {e}>"))
+}
+
+/// The changed lines of two texts with a little context, in `-expected +actual` form.
+fn line_diff(expected: &str, actual: &str) -> String {
+    let diff = TextDiff::from_lines(expected, actual);
+    let mut out = String::new();
+    let mut shown = 0usize;
+    for group in diff.grouped_ops(2) {
+        for op in group {
+            for change in diff.iter_changes(&op) {
+                let sign = match change.tag() {
+                    ChangeTag::Delete => '-',
+                    ChangeTag::Insert => '+',
+                    ChangeTag::Equal => ' ',
+                };
+                let line = change.value().trim_end_matches('\n');
+                let clipped: String = line.chars().take(400).collect();
+                out.push_str(&format!("{sign} {clipped}\n"));
+                shown += 1;
+                if shown >= 80 {
+                    out.push_str("  ... (more lines differ)\n");
+                    return out;
+                }
+            }
+        }
+        out.push_str("  ...\n");
+    }
+    out
+}
+
+fn hex(bytes: &[u8]) -> String {
+    use std::fmt::Write as _;
+    bytes.iter().fold(String::new(), |mut out, b| {
+        let _ = write!(out, "{b:02x}");
+        out
+    })
+}

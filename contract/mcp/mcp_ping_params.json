@@ -1,0 +1,96 @@
+{
+  "name": "mcp_ping_params",
+  "about": "A ping checks its _meta like any other request and ignores the other fields.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "meta_number",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "ping",
+        "params": {
+          "_meta": 5
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "meta_token_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "ping",
+        "params": {
+          "_meta": {
+            "progressToken": [
+              1
+            ]
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "meta_token_dict",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "ping",
+        "params": {
+          "_meta": {
+            "progressToken": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "meta_token_ok",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "ping",
+        "params": {
+          "_meta": {
+            "progressToken": "t"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "meta_null",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "ping",
+        "params": {
+          "_meta": null
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "extra_field",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "ping",
+        "params": {
+          "x": 1
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "ping"
+      }
+    }
+  ]
+}

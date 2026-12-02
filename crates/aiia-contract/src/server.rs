@@ -142,6 +142,16 @@ impl Server {
         &self.state_path
     }
 
+    pub fn pid(&self) -> u32 {
+        self.child.id()
+    }
+
+    /// Stop the process at once, as a crash would.
+    pub fn kill(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+
     fn wait_ready(&mut self, target: &Target) -> Result<()> {
         let deadline = Instant::now() + Duration::from_secs(40);
         let probe = reqwest::blocking::Client::builder()

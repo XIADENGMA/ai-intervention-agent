@@ -1,0 +1,170 @@
+{
+  "scenario": "mcp_tool_unknown",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "unknown",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "arguments": {}
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown tool: 'nope'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "no_params",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequest\nparams\n  Field required [type=missing, input_value={'jsonrpc': '2.0', 'id': ... 'method': 'tools/call'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "no_name",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "arguments": {}
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequest\nparams.name\n  Field required [type=missing, input_value={'arguments': {}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "name_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+          "name": 5,
+          "arguments": {}
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequest\nparams.name\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "arguments_list",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": []
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequest\nparams.arguments\n  Input should be a valid dictionary [type=dict_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "arguments_text",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "arguments": "x"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 15,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequest\nparams.arguments\n  Input should be a valid dictionary [type=dict_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "meta_token_bad",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "_meta": {
+            "progressToken": 1.5
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 16,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 2 validation errors for CallToolRequest\nparams._meta.progressToken.str\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nparams._meta.progressToken.int\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

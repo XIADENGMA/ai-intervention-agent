@@ -1,0 +1,76 @@
+{
+  "name": "mcp_tools_list",
+  "about": "tools/list answers with the interactive_feedback tool: description, input schema, annotations and meta.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "plain",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "empty_params",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/list",
+        "params": {}
+      }
+    },
+    {
+      "op": "send",
+      "id": "null_cursor",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/list",
+        "params": {
+          "cursor": null
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "text_cursor",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/list",
+        "params": {
+          "cursor": "abc"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "number_cursor",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/list",
+        "params": {
+          "cursor": 5
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "meta",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "progressToken": "t"
+          }
+        }
+      }
+    }
+  ]
+}
