@@ -26,5 +26,6 @@ pub mod slash;
 pub mod sse_events;
 pub mod status;
 pub mod storage;
+pub mod switch_lock;
 pub mod task_diff;
 pub mod unsent;
