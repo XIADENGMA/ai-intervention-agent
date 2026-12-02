@@ -1,20 +1,18 @@
 """Write the Unicode tables that the MCP code needs to behave like Python's `str`.
 
-Rust has no case folding in its standard library, and its idea of a printable character
-follows a different Unicode version. These tables come from the oracle Python, so they match its
-Unicode version:
+Rust's idea of a printable character, of a letter or digit and of a combining mark follows a
+different Unicode version, and its standard library has no NFKC form. These tables come from the
+oracle Python, so they match its Unicode version:
 
-- `mcp/casefold_table.rs`: the characters that `str.casefold()` changes, for the matching of
-  suffix presets.
-- `mcp/printable_table.rs`: the ranges that `str.isprintable()` rejects, for `repr()` in
-  error texts.
+- `config/printable_table.rs`: the ranges that `str.isprintable()` rejects, for `repr()` in
+  error texts. The MCP code and the config code share it.
 - `mcp/nfkc_table.rs`: the characters whose NFKC form holds a URL delimiter, for the check
   that `urlsplit` makes on the host part of a URL.
 - `mcp/charclass_table.rs`: the ranges of `str.isalnum()` and of the combining marks, for the
   readable prefix of a task id.
 
-`str.to_lowercase()` in Rust differs from `str.casefold()` for the sharp s, the final sigma,
-the dotted capital I and about a hundred other characters.
+The table of `str.casefold()` is not here. `tools/golden/gen_casefold.py` writes it to
+`config/casefold.rs`, the one copy that the MCP code and the config code share.
 
 Run from the repository root:
 
@@ -29,7 +27,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-TARGET_DIR = REPO / "crates" / "ai-intervention-agent" / "src" / "mcp"
+SOURCE_DIR = REPO / "crates" / "ai-intervention-agent" / "src"
+TARGET_DIR = SOURCE_DIR / "mcp"
+CONFIG_DIR = SOURCE_DIR / "config"
 
 
 def _header(what: str) -> list[str]:
@@ -40,29 +40,6 @@ def _header(what: str) -> list[str]:
         f"//! Unicode {unicodedata.unidata_version}. Do not edit by hand.",
         "",
     ]
-
-
-def casefold_table() -> tuple[str, int]:
-    rows: list[tuple[int, str]] = []
-    for code in range(0x110000):
-        if 0xD800 <= code <= 0xDFFF:
-            continue
-        char = chr(code)
-        folded = char.casefold()
-        if folded != char:
-            rows.append((code, folded))
-    lines = _header(
-        "The characters that `str.casefold()` changes, with what it turns them into."
-    )
-    lines.append("pub(super) static CASEFOLD: &[(u32, &str)] = &[")
-    for code, folded in rows:
-        escaped = "".join(f"\\u{{{ord(c):x}}}" for c in folded)
-        lines.append(f'    (0x{code:x}, "{escaped}"),')
-    lines.append("];")
-    (TARGET_DIR / "casefold_table.rs").write_text(
-        "\n".join(lines) + "\n", encoding="utf-8"
-    )
-    return "casefold_table.rs", len(rows)
 
 
 def printable_table() -> tuple[str, int]:
@@ -83,10 +60,10 @@ def printable_table() -> tuple[str, int]:
     for first, last in ranges:
         lines.append(f"    (0x{first:x}, 0x{last:x}),")
     lines.append("];")
-    (TARGET_DIR / "printable_table.rs").write_text(
+    (CONFIG_DIR / "printable_table.rs").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
-    return "printable_table.rs", len(ranges)
+    return "config/printable_table.rs", len(ranges)
 
 
 def nfkc_table() -> tuple[str, int]:
@@ -106,7 +83,7 @@ def nfkc_table() -> tuple[str, int]:
         lines.append(f"    0x{code:x},")
     lines.append("];")
     (TARGET_DIR / "nfkc_table.rs").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return "nfkc_table.rs", len(codes)
+    return "mcp/nfkc_table.rs", len(codes)
 
 
 def _ranges(predicate: Callable[[str], bool]) -> list[list[int]]:
@@ -138,13 +115,13 @@ def charclass_table() -> tuple[str, int]:
     (TARGET_DIR / "charclass_table.rs").write_text(
         "\n".join(lines) + "\n", encoding="utf-8"
     )
-    return "charclass_table.rs", len(alnum) + len(marks)
+    return "mcp/charclass_table.rs", len(alnum) + len(marks)
 
 
 def main() -> int:
-    tables = (casefold_table(), printable_table(), nfkc_table(), charclass_table())
+    tables = (printable_table(), nfkc_table(), charclass_table())
     for name, count in tables:
-        print(f"wrote {count} rows to mcp/{name}")
+        print(f"wrote {count} rows to {name}")
     return 0
 
 

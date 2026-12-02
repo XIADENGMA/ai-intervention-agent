@@ -235,6 +235,7 @@ The sections keep keys that they do not know in `extra`, as `extra="allow"` did.
 | `unusable_fields` | `prompt_switching::unusable_fields` | |
 | `pick_resubmit_prompt`, `pick_prompt_suffix` | `prompt_switching::pick_resubmit_prompt`, `prompt_switching::pick_prompt_suffix` | |
 | `_match_key` | private `prompt_switching::match_key` | |
+| `text[:limit]` | `prompt_switching::head` | Public, because the MCP code cuts prompts, options and messages the same way. |
 
 ## `exceptions.py`
 
@@ -259,13 +260,13 @@ The brief takes the config errors only. The other classes are used by `web_ui.py
 | `ConfigHandle`, `ConfigChange` | The live config as typed `Config`. `new`, `with_manager`, `open`, `manager`, `snapshot`, `path`, `subscribe`, `replace`, `reload`, `update(section, changes) -> (Arc<Config>, Vec<String>)`, `on_disk_config_invalid`. `update` refuses a section that is not one of the five with `ConfigError::Validation`. The changed keys are `section.key`, in the order of the sections. |
 | `timers::{Timers, TimerHandle, ThreadTimers, ManualTimers, Job}` | `threading.Timer` of the delayed save, with a manual twin for tests. |
 | `watcher::{Pace, RuntimePace, DEFAULT_INTERVAL}` | The wait of the watcher. |
-| `env::{Env, ProcessEnv, MapEnv}` | The environment as a trait. |
+| `env::{Env, ProcessEnv, MapEnv}` | The environment as a trait. A function from a name to an optional value is an `Env` too. |
 | `paths::{PathContext, Platform, PathError}` and `home_dir`, `user_home_of`, `user_config_dir`, `normalize_path`, `join_path`, `path_exists`, `path_is_dir` | `platformdirs`, `Path.home()`, `pathlib` spelling and the inputs that `sys`, `os` and `platform` gave. |
 | `files::{read_text_utf8_sig, decode_utf8_sig, universal_newlines, ReadError}` | `read_text(encoding="utf-8-sig")` and its newline rule. |
-| `pyint::parse_int`, `pyjson::{dumps_indent2, py_equal}`, `pyrepr::{py_str, py_repr, py_truthy, py_type_name}`, `casefold::casefold`, `isofmt::fromisoformat_is_valid` | Python value rules that `serde_json` and the standard library do otherwise. |
+| `pyint::parse_int`, `pyjson::{dumps, dumps_indented, dumps_indent2, py_equal}`, `pyrepr::{py_str, py_repr, py_truthy, py_type_name, repr_text, is_printable}`, `casefold::casefold`, `isofmt::fromisoformat_is_valid` | Python value rules that `serde_json` and the standard library do otherwise. `pyjson` takes `ensure_ascii` and `indent`. `is_printable` reads `printable_table.rs`, a table of the oracle (Unicode 15.1), and not the Unicode data of the standard library. The MCP code calls all of these. |
 | `timefmt::{compact_utc, export_stamp}` | `time.strftime`, in UTC. |
 | `redact::{is_sensitive_key, redact_sensitive, SENSITIVE_KEY_SUBSTRINGS, REDACTED_VALUE}` | The `--print-config` rule of `server.py`. |
-| `env::{ENV_WEB_UI_HOST, ENV_WEB_UI_PORT, ENV_WEB_UI_LANGUAGE, coerce_env_str, coerce_env_int, active_web_ui_overrides}` | The helpers of `service_manager.py` for the three Web UI variables. See "Environment variables". |
+| `env::{ENV_WEB_UI_HOST, ENV_WEB_UI_PORT, ENV_WEB_UI_LANGUAGE, coerce_env_str, coerce_env_int, active_web_ui_overrides}` | The helpers of `service_manager.py` for the three Web UI variables. See "Environment variables". `coerce_env_int` logs the warnings of `_coerce_env_int` with their Python text. The MCP settings and `--print-config` call these helpers. |
 
 ## Environment variables
 

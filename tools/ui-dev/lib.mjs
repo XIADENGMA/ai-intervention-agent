@@ -1,0 +1,292 @@
+// Shared pieces for the browser tests and the dev server of the Rust page.
+//
+// A page under test needs three things:
+//   1. a backend that answers the API: the Python oracle today, the Rust binary later;
+//   2. the HTML shell of the page with the loader of the WebAssembly page in place of the old
+//      scripts (the oracle still serves the old page, so the shell is a copy);
+//   3. a proxy in front of the backend that serves the shell and the WebAssembly files, passes
+//      everything else through, and can hold an answer back or rewrite its JSON.
+//
+// `startOracle`, `makeShell` and `startProxy` do the three. `openPage` opens a page in a
+// Playwright context and waits for the line `[aiia] started` in the console.
+//
+// Prerequisites for any script that uses this file:
+//   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
+//   - `npm i playwright@1.64.0` in `PLAYWRIGHT_DIR` (default `/private/tmp/aiia-pw`). The browsers
+//     come from `~/Library/Caches/ms-playwright`. Version 1.64.0 matches them.
+//   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline (the repository has one
+//     in `.venv`).
+
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import net from "node:net";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+
+export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+export const WASM_DIR = path.join(REPO, "crates/ai-intervention-agent/assets/wasm");
+export const FIXED_NONCE = "aiiaBrowserTestNonce";
+
+export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// The Playwright package of `PLAYWRIGHT_DIR`.
+export function loadPlaywright() {
+  const dir = process.env.PLAYWRIGHT_DIR || "/private/tmp/aiia-pw";
+  if (!fs.existsSync(path.join(dir, "package.json"))) {
+    throw new Error(`no Playwright in ${dir}: mkdir -p ${dir} && cd ${dir} && npm i playwright@1.64.0`);
+  }
+  return createRequire(path.join(dir, "package.json"))("playwright");
+}
+
+export function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+    server.on("error", reject);
+  });
+}
+
+export async function fetchText(url, headers = {}) {
+  const response = await fetch(url, { headers });
+  return { status: response.status, headers: response.headers, text: await response.text() };
+}
+
+// The build of the WebAssembly page, from `manifest.json`.
+export function wasmManifest(wasmDir = WASM_DIR) {
+  const file = path.join(wasmDir, "manifest.json");
+  if (!fs.existsSync(file)) throw new Error("no build of the page: run `cargo xtask build-ui`");
+  return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+// ---- the oracle ----------------------------------------------------------------------------
+
+// Start the Python Web UI on a free port with a fresh state directory under `work`.
+//   prompt, options: the first task that the server creates from its command line.
+//   env: more variables for the process.
+// Returns { port, base, state, configPath, render(lang), setLanguage(lang), stop() }.
+export async function startOracle({ work, prompt = "# Hello", options = "A|||B", env = {} } = {}) {
+  const python = process.env.AIIA_ORACLE_PYTHON;
+  if (!python) throw new Error("AIIA_ORACLE_PYTHON is not set");
+  if (!work) throw new Error("startOracle needs a work directory");
+  const port = await freePort();
+  const state = path.join(work, "oracle-state");
+  const home = path.join(work, "oracle-home");
+  fs.mkdirSync(home, { recursive: true });
+  fs.mkdirSync(state, { recursive: true });
+  const child = spawn(
+    python,
+    ["tools/golden/serve.py", state, "--prompt", prompt, "--predefined-options", options, "--port", String(port)],
+    { cwd: REPO, env: { ...process.env, HOME: home, PYTHONPATH: "src", ...env }, stdio: "ignore" },
+  );
+  const base = `http://127.0.0.1:${port}`;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const health = await fetch(`${base}/api/health`);
+      if (health.status === 200) break;
+    } catch {
+      // not up yet
+    }
+    if (attempt > 100) {
+      child.kill("SIGTERM");
+      throw new Error("the oracle did not start");
+    }
+    await sleep(200);
+  }
+  const configPath = path.join(state, "config.toml");
+  const setLanguage = (lang) => {
+    const text = fs.readFileSync(configPath, "utf8");
+    if (!/^language = ".*"$/m.test(text)) throw new Error("no language key in the oracle config");
+    fs.writeFileSync(configPath, text.replace(/^language = ".*"$/m, `language = "${lang}"`));
+  };
+  // The page of the oracle in `lang`: the HTML and the CSP header. The config watcher needs a
+  // moment to notice the file, so the call asks again until the page says the language.
+  const render = async (lang) => {
+    setLanguage(lang);
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      await sleep(attempt === 0 ? 1500 : 1000);
+      const { status, headers, text } = await fetchText(`${base}/`);
+      if (status === 200 && text.includes(`window.AIIA_CONFIG_LANG = "${lang}";`)) {
+        return { html: text, csp: headers.get("content-security-policy") };
+      }
+      if (status === 429) await sleep(5000);
+    }
+    throw new Error(`the oracle did not render language ${lang}`);
+  };
+  return { port, base, state, configPath, render, setLanguage, stop: () => child.kill("SIGTERM") };
+}
+
+// ---- the shell -----------------------------------------------------------------------------
+
+// A copy of the page of the oracle for the WebAssembly page: the external scripts of the old
+// page are gone and `boot.js` stands in their place. The inline scripts stay, because they carry
+// the page globals. The nonce is fixed so that the copy can be served again and again. The CSP
+// gets `'wasm-unsafe-eval'`.
+export function makeShell(html, csp, version, nonce = FIXED_NONCE) {
+  const original = /nonce-([A-Za-z0-9_-]+)/.exec(csp)[1];
+  let out = html.split(original).join(nonce);
+  out = out.replace(/<script\b[^>]*\bsrc="[^"]*"[^>]*>\s*<\/script>/g, "");
+  out = out.replace(/<link\b[^>]*\brel="preload"[^>]*\bas="script"[^>]*\/?>/g, "");
+  const loader = `<script type="module" nonce="${nonce}" src="/static/js/wasm/boot.js?v=${version}"></script>`;
+  out = out.replace("</body>", `${loader}\n  </body>`);
+  const policy = csp
+    .split(original)
+    .join(nonce)
+    .replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'");
+  return { html: out, csp: policy };
+}
+
+const WASM_FILES = {
+  "/static/js/wasm/boot.js": "text/javascript; charset=utf-8",
+  "/static/js/wasm/app.js": "text/javascript; charset=utf-8",
+  "/static/js/wasm/app_bg.wasm": "application/wasm",
+};
+
+// ---- the proxy -----------------------------------------------------------------------------
+
+// A server in front of `backend` ({ port }). Returns { state, port, base, close, hold }.
+//   state.shells: name -> { html, csp }. `GET /` answers the shell named by `state.variant`. When
+//     there is none, `/` goes to the backend.
+//   state.log: every request, as { method, path, search }.
+//   state.patches: path -> (json) => json. The answer of the backend for that path is read as
+//     JSON and replaced by the result.
+//   hold(path): the answers for `path` wait until the returned function is called. The request
+//     reaches the proxy and waits, as a slow network makes it wait.
+//   serveWasm: serve the WebAssembly files of `wasmDir` here. Pass false when the backend serves
+//     them itself, as the Rust server does.
+export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true } = {}) {
+  const state = { shells: new Map(), variant: "auto", log: [], gates: new Map(), patches: new Map() };
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url, "http://localhost");
+    state.log.push({ method: req.method, path: url.pathname, search: url.search });
+    const shell = url.pathname === "/" ? state.shells.get(state.variant) : undefined;
+    if (shell) {
+      res.writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": shell.csp,
+        "cache-control": "no-store",
+      });
+      res.end(shell.html);
+      return;
+    }
+    if (serveWasm && WASM_FILES[url.pathname]) {
+      const body = fs.readFileSync(path.join(wasmDir, path.basename(url.pathname)));
+      res.writeHead(200, {
+        "content-type": WASM_FILES[url.pathname],
+        "content-length": body.length,
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+      });
+      res.end(body);
+      return;
+    }
+    const forward = () => {
+      // A patched path is answered in plain text, so that the patch can read the JSON.
+      const patch = state.patches.get(url.pathname);
+      const headers = { ...req.headers, host: `127.0.0.1:${backend.port}` };
+      if (patch) delete headers["accept-encoding"];
+      const proxied = http.request(
+        { host: "127.0.0.1", port: backend.port, method: req.method, path: req.url, headers },
+        (answer) => {
+          if (!patch) {
+            res.writeHead(answer.statusCode, answer.headers);
+            answer.pipe(res);
+            return;
+          }
+          const chunks = [];
+          answer.on("data", (chunk) => chunks.push(chunk));
+          answer.on("end", () => {
+            const body = Buffer.from(JSON.stringify(patch(JSON.parse(Buffer.concat(chunks).toString("utf8")))));
+            res.writeHead(answer.statusCode, { ...answer.headers, "content-length": body.length });
+            res.end(body);
+          });
+        },
+      );
+      proxied.on("error", () => {
+        res.writeHead(502);
+        res.end();
+      });
+      req.pipe(proxied);
+    };
+    const gate = state.gates.get(url.pathname);
+    if (gate) gate.then(forward);
+    else forward();
+  });
+  const hold = (pathname) => {
+    let release;
+    state.gates.set(
+      pathname,
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
+    return () => {
+      state.gates.delete(pathname);
+      release();
+    };
+  };
+  return new Promise((resolve) => {
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      resolve({ state, port, base: `http://127.0.0.1:${port}`, close: () => server.close(), hold });
+    });
+  });
+}
+
+// ---- the page ------------------------------------------------------------------------------
+
+// Open `url` in a new page of `context`. Returns { page, logs } where `logs` collects the console
+// messages, the page errors and the failed requests. Unless `waitStarted` is false, the call
+// waits up to `timeoutMs` for the console line `[aiia] started` and fails without it.
+export async function openPage(context, url, { waitStarted = true, timeoutMs = 20000 } = {}) {
+  const page = await context.newPage();
+  const logs = { console: [], errors: [], failed: [] };
+  let markStarted;
+  const started = new Promise((resolve) => {
+    markStarted = resolve;
+  });
+  page.on("console", (message) => {
+    const entry = { type: message.type(), text: message.text() };
+    logs.console.push(entry);
+    if (entry.text.startsWith("[aiia] started")) markStarted(entry.text);
+  });
+  page.on("pageerror", (error) => logs.errors.push(String(error)));
+  page.on("requestfailed", (request) =>
+    logs.failed.push({ url: request.url(), error: request.failure() && request.failure().errorText }),
+  );
+  await page.goto(url, { waitUntil: "load" });
+  if (waitStarted) {
+    const winner = await Promise.race([started, sleep(timeoutMs).then(() => null)]);
+    if (!winner) throw new Error(`the page did not start: ${JSON.stringify(logs)}`);
+  }
+  return { page, logs };
+}
+
+// The oracle, the shell of the language `lang` and the proxy in front, ready for a page. The
+// caller closes both with `stop()`. `site.base` is the page with the WebAssembly loader,
+// `oracle.base` is the page with the old scripts.
+export async function startSite({ work, lang = "auto", prompt, options, env } = {}) {
+  const manifest = wasmManifest();
+  const oracle = await startOracle({ work, prompt, options, env });
+  try {
+    const site = await startProxy(oracle);
+    const { html, csp } = await oracle.render(lang);
+    site.state.shells.set("auto", makeShell(html, csp, manifest.version));
+    return {
+      oracle,
+      site,
+      version: manifest.version,
+      stop: () => {
+        site.close();
+        oracle.stop();
+      },
+    };
+  } catch (error) {
+    oracle.stop();
+    throw error;
+  }
+}

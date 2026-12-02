@@ -9,8 +9,8 @@
 use serde_json::{Map, Value, json};
 use thiserror::Error;
 
-use super::prompts::{SuffixPreset, pick_prompt_suffix};
-use super::pyrepr::{to_str, truthy, type_name};
+use crate::config::prompt_switching::pick_prompt_suffix;
+use crate::config::pyrepr::{py_str, py_truthy, py_type_name};
 use crate::pycompat::{float_repr, strip};
 
 /// A Python exception whose text reaches the client.
@@ -84,7 +84,7 @@ pub fn format_file_size(size: &Value) -> Result<String, PyException> {
         other => {
             return Err(PyException::type_error(format!(
                 "'<' not supported between instances of '{}' and 'int'",
-                type_name(other)
+                py_type_name(other)
             )));
         }
     };
@@ -205,7 +205,7 @@ pub fn process_image(
             tracing::warn!(
                 "图片 {} 的 data 字段无效: {}",
                 index + 1,
-                other.map_or("NoneType", type_name)
+                other.map_or("NoneType", py_type_name)
             );
             return Ok((None, Some(image_failure(index, "图片数据无效"))));
         }
@@ -228,8 +228,8 @@ pub fn process_image(
     let declared = ["content_type", "mimeType", "mime_type"]
         .iter()
         .filter_map(|key| image.get(*key))
-        .find(|value| truthy(value))
-        .map(to_str);
+        .find(|value| py_truthy(value))
+        .map(py_str);
     let chosen = declared
         .or(inferred)
         .unwrap_or_else(|| "image/jpeg".to_string());
@@ -249,7 +249,7 @@ pub fn process_image(
 
     let filename = image
         .get("filename")
-        .map_or_else(|| format!("image_{}", index + 1), to_str);
+        .map_or_else(|| format!("image_{}", index + 1), py_str);
     let size = image
         .get("size")
         .cloned()
@@ -282,7 +282,7 @@ pub fn options_one_per_line(options: &[String]) -> String {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SuffixSettings {
     pub default: String,
-    pub presets: Vec<SuffixPreset>,
+    pub presets: Vec<Map<String, Value>>,
 }
 
 /// Add the suffix that fits the task to `text`, unless the text already ends with it.
@@ -320,7 +320,7 @@ pub fn parse_structured_response(
 
     let mut user_input = data
         .get("user_input")
-        .filter(|value| truthy(value))
+        .filter(|value| py_truthy(value))
         .cloned()
         .unwrap_or_else(|| Value::String(String::new()));
     if user_input == Value::String(String::new())
@@ -334,7 +334,7 @@ pub fn parse_structured_response(
         Some(Value::Array(items)) => items
             .iter()
             .filter(|item| !item.is_null())
-            .map(to_str)
+            .map(py_str)
             .collect(),
         _ => Vec::new(),
     };
@@ -345,7 +345,7 @@ pub fn parse_structured_response(
     ) {
         return Err(PyException::type_error(format!(
             "object of type '{}' has no len()",
-            type_name(&user_input)
+            py_type_name(&user_input)
         )));
     }
 
@@ -353,17 +353,17 @@ pub fn parse_structured_response(
     if !selected.is_empty() {
         text_parts.push(format!("选择的选项:\n{}", options_one_per_line(&selected)));
     }
-    if truthy(&user_input) {
-        text_parts.push(format!("用户输入: {}", to_str(&user_input)));
+    if py_truthy(&user_input) {
+        text_parts.push(format!("用户输入: {}", py_str(&user_input)));
     }
 
     let mut blocks = Vec::new();
     let images: &[Value] = match data.get("images") {
         Some(Value::Array(items)) => items,
-        Some(value @ (Value::Number(_) | Value::Bool(_))) if truthy(value) => {
+        Some(value @ (Value::Number(_) | Value::Bool(_))) if py_truthy(value) => {
             return Err(PyException::type_error(format!(
                 "'{}' object is not iterable",
-                type_name(value)
+                py_type_name(value)
             )));
         }
         _ => &[],

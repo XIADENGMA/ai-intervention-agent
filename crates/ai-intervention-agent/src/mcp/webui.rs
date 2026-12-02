@@ -14,9 +14,9 @@ use tokio::net::TcpStream;
 use tokio::sync::{Notify, watch};
 use tokio::task::JoinHandle;
 
+use crate::config::ConfigHandle;
 use crate::constants::WEB_UI_LEASE_RENEW_SECONDS;
 
-use super::config_file::ConfigSource;
 use super::settings::WebUiSettings;
 use super::taskid::uuid4;
 use super::urls::{get_target_base_url, get_target_host};
@@ -67,7 +67,7 @@ pub trait WebUiProvider: Send + Sync {
 
 /// The address of the Web UI that the configuration and the environment name.
 pub fn target_from(
-    config: &dyn ConfigSource,
+    config: &ConfigHandle,
     env: &(dyn Fn(&str) -> Option<String> + Send + Sync),
 ) -> Result<Target, WebUiError> {
     let snapshot = config.snapshot();
@@ -331,7 +331,7 @@ async fn renew(
 
 /// Uses the Web UI that is already running at the configured address and never starts one.
 pub struct AttachOnly {
-    config: Arc<dyn ConfigSource>,
+    config: Arc<ConfigHandle>,
     env: EnvLookup,
     client: WebClient,
     lease: LeaseKeeper,
@@ -340,7 +340,7 @@ pub struct AttachOnly {
 
 impl AttachOnly {
     pub fn new(
-        config: Arc<dyn ConfigSource>,
+        config: Arc<ConfigHandle>,
         env: EnvLookup,
         client: WebClient,
     ) -> Result<Self, reqwest::Error> {

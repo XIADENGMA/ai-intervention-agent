@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use serde_json::{Map, Value};
 
 use super::pyint::parse_int;
+use super::pyrepr::repr_text;
 use crate::pycompat::strip;
 
 pub const ENV_WEB_UI_HOST: &str = "AI_INTERVENTION_AGENT_WEB_UI_HOST";
@@ -18,6 +19,17 @@ pub const ENV_CONFIG_FILE: &str = "AI_INTERVENTION_AGENT_CONFIG_FILE";
 pub trait Env {
     /// The value of `name`, or `None` when it is not set. An empty value is a value.
     fn var(&self, name: &str) -> Option<String>;
+}
+
+/// A function from a name to a value is an environment too. The MCP process holds its lookup as
+/// a closure, and tests build one in a line.
+impl<F> Env for F
+where
+    F: Fn(&str) -> Option<String>,
+{
+    fn var(&self, name: &str) -> Option<String> {
+        self(name)
+    }
 }
 
 /// The environment of this process.
@@ -63,18 +75,21 @@ pub fn coerce_env_str(env: &dyn Env, name: &str) -> Option<String> {
 }
 
 /// An integer from the environment, within `lo..=hi`. Not set, not a number and out of range
-/// all give `None`, and the last two log a warning so that an operator can find the reason in
-/// the log.
+/// all give `None`, and the last two log the warning of `_coerce_env_int` so that an operator can
+/// find the reason in the log.
 pub fn coerce_env_int(env: &dyn Env, name: &str, lo: i64, hi: i64) -> Option<i64> {
     let raw = coerce_env_str(env, name)?;
     let Some(value) = parse_int(&raw) else {
-        tracing::warn!("environment variable {name} is not an integer and is ignored");
+        tracing::warn!(
+            "环境变量 {name}={} 不是合法整数，已忽略（改用 config.toml 的值）",
+            repr_text(&raw)
+        );
         return None;
     };
     match i64::try_from(value) {
         Ok(number) if (lo..=hi).contains(&number) => Some(number),
         _ => {
-            tracing::warn!("environment variable {name} is outside {lo}..={hi} and is ignored");
+            tracing::warn!("环境变量 {name}={value} 超出合法范围 [{lo}, {hi}]，已忽略");
             None
         }
     }

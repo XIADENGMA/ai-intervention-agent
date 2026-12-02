@@ -1,0 +1,18 @@
+{
+  "name": "mcp_cli_print_config_env_port_underscore",
+  "about": "A port override with a sign and an underscore between digits is a number to Python's int().",
+  "args": [
+    "--print-config"
+  ],
+  "web_ui": "absent",
+  "handshake": false,
+  "env": {
+    "AI_INTERVENTION_AGENT_WEB_UI_PORT": "+8_081"
+  },
+  "steps": [
+    {
+      "op": "wait_exit",
+      "id": "exit"
+    }
+  ]
+}
