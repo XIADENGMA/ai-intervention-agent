@@ -1,0 +1,19 @@
+[package]
+name = "aiia-ui"
+description = "The AI Intervention Agent page, written in Rust and compiled to WebAssembly."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+aiia-types.workspace = true
+leptos.workspace = true
+wasm-bindgen.workspace = true
+web-sys.workspace = true
+js-sys.workspace = true
+
+[lints]
+workspace = true

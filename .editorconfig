@@ -30,3 +30,7 @@ indent_size = 4
 # 配置文件 .default：跟随同后缀的设置
 [*.{toml,jsonc}.default]
 indent_size = 2
+
+# Rust：与 rustfmt 默认值保持一致
+[*.rs]
+indent_size = 4

@@ -1,0 +1,39 @@
+[package]
+name = "ai-intervention-agent"
+description = "MCP server with a Web UI. An AI agent asks the user a question and waits for the reply."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+name = "ai_intervention_agent"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ai-intervention-agent"
+path = "src/main.rs"
+
+[dependencies]
+aiia-types.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+futures-util.workspace = true
+axum.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+reqwest.workspace = true
+rmcp.workspace = true
+schemars.workspace = true
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

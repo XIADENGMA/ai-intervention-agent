@@ -263,3 +263,6 @@ specs/
 
 # .min.js / .min.css 自 v1.8.1 起入库；fresh checkout 需带 .min，否则 ci_gate 的
 # minify_assets.py --check 会失败。与 ``.gz``/``.br`` 一样，CI 校验与源文件一致。
+
+# Rust 工作区：cargo 别名文件要入库（上面的 config.toml 规则会把它挡掉）
+!/.cargo/config.toml

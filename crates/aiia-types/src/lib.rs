@@ -1,0 +1,4 @@
+//! Types shared by the server and the WASM page.
+//!
+//! This crate compiles for native targets and for `wasm32-unknown-unknown`, so it holds no
+//! I/O and no platform code.

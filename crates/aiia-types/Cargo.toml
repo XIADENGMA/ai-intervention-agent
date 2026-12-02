@@ -1,0 +1,16 @@
+[package]
+name = "aiia-types"
+description = "Types shared by the AI Intervention Agent server and its WASM page."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
