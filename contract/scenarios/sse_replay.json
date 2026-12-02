@@ -1,0 +1,74 @@
+{
+  "name": "sse_replay",
+  "about": "A client that reconnects with the id of the last event it saw gets the events it missed, from the Last-Event-ID header or from the query, and the query wins. An id at the end of the history, and a query value that is no number, replay nothing and do not fall back to the header.",
+  "fuzzy": {
+    "$.latency_ms.p50_ms": "any",
+    "$.latency_ms.p95_ms": "any"
+  },
+  "steps": [
+    { "op": "sse_open", "id": "live", "path": "/api/events" },
+    {
+      "op": "request",
+      "id": "create_1",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": { "Content-Type": "application/json" },
+      "json": { "task_id": "sse-r1", "prompt": "one" }
+    },
+    {
+      "op": "request",
+      "id": "create_2",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": { "Content-Type": "application/json" },
+      "json": { "task_id": "sse-r2", "prompt": "two" }
+    },
+    {
+      "op": "request",
+      "id": "create_3",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": { "Content-Type": "application/json" },
+      "json": { "task_id": "sse-r3", "prompt": "three" }
+    },
+    { "op": "sse_collect", "id": "live_events", "stream": "live", "events": 3 },
+    {
+      "op": "sse_open",
+      "id": "from_header",
+      "path": "/api/events",
+      "headers": { "Last-Event-ID": "1" }
+    },
+    { "op": "sse_collect", "id": "header_events", "stream": "from_header", "events": 2 },
+    { "op": "sse_open", "id": "from_query", "path": "/api/events?last_event_id=2" },
+    { "op": "sse_collect", "id": "query_events", "stream": "from_query", "events": 1 },
+    {
+      "op": "sse_open",
+      "id": "query_wins",
+      "path": "/api/events?last_event_id=2",
+      "headers": { "Last-Event-ID": "0" }
+    },
+    { "op": "sse_collect", "id": "query_wins_events", "stream": "query_wins", "events": 1 },
+    { "op": "sse_open", "id": "at_the_end", "path": "/api/events?last_event_id=3" },
+    {
+      "op": "sse_collect",
+      "id": "at_the_end_events",
+      "stream": "at_the_end",
+      "events": 1,
+      "timeout_ms": 700
+    },
+    {
+      "op": "sse_open",
+      "id": "bad_query",
+      "path": "/api/events?last_event_id=abc",
+      "headers": { "Last-Event-ID": "1" }
+    },
+    {
+      "op": "sse_collect",
+      "id": "bad_query_events",
+      "stream": "bad_query",
+      "events": 1,
+      "timeout_ms": 700
+    },
+    { "op": "request", "id": "stats", "path": "/api/system/sse-stats" }
+  ]
+}
