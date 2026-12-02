@@ -687,10 +687,17 @@ mod tests {
 
     #[test]
     fn a_prompt_that_cannot_be_read_falls_back_to_the_prompts_the_page_has() {
-        let failures: [Result<(u16, &str), HttpError>; 4] = [
-            Ok((500, "{}")),
+        let failures: [Result<(u16, &str), HttpError>; 5] = [
+            Ok((
+                500,
+                r#"{"status":"success","config":{"resubmit_prompt":"from 500"}}"#,
+            )),
             Ok((200, "not json")),
-            Ok((200, r#"{"status":"error"}"#)),
+            Ok((
+                200,
+                r#"{"status":"error","config":{"resubmit_prompt":"from an error"}}"#,
+            )),
+            Ok((200, r#"{"status":"success"}"#)),
             Err(HttpError::Network {
                 url: "/api/get-feedback-prompts".to_owned(),
                 reason: "Failed to fetch".to_owned(),
