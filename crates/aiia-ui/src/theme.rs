@@ -14,9 +14,11 @@ use aiia_ui_web::dom;
 use aiia_ui_web::events::{Listener, dispatch_custom};
 use leptos::prelude::*;
 use wasm_bindgen::JsValue;
+use wasm_bindgen::prelude::wasm_bindgen;
 use web_sys::{Event, MediaQueryList, MediaQueryListEvent, StorageEvent, console};
 
 use crate::app_ctx::AppCtx;
+use crate::boot;
 use crate::seams::ThemeControl;
 
 const MEDIA_QUERY: &str = "(prefers-color-scheme: light)";
@@ -180,6 +182,19 @@ pub fn init(ctx: &AppCtx) {
     manager.init(&Theme::Auto);
     ctx.update_seams(|seams| seams.theme = manager.clone());
     ctx.keep(manager);
+}
+
+/// Flip the theme of the page that is running, as the `t` key does. The browser test calls it,
+/// because the slice that binds the key comes later. Gives `false` when no page is running.
+#[wasm_bindgen]
+pub fn toggle_theme() -> bool {
+    match boot::running_ctx() {
+        Some(ctx) => {
+            ctx.seams().theme.toggle();
+            true
+        }
+        None => false,
+    }
 }
 
 /// The browser behind a [`Manager`].

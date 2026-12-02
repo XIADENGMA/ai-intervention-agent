@@ -44,6 +44,7 @@ features = [
   "HtmlInputElement",
   "HtmlSelectElement",
   "HtmlTextAreaElement",
+  "KeyboardEvent",
   "Location",
   "MediaQueryList",
   "MediaQueryListEvent",
