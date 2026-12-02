@@ -371,5 +371,16 @@ export function cases() {
     [0, 1, 2, 3, 3.9, 4, 5, 6, 7, 7.5],
   );
 
+  // lottie-web writes `sr || 1`, so a stretch of zero is a stretch of one and not a division by zero.
+  add(
+    "stretch of zero",
+    animation({
+      op: 6,
+      assets: [comp("c", [shapeLayer([group([path(square(0, 0, 40)), fill(blue)])], { ind: 1, ip: 2, op: 5 })])],
+      layers: [compLayer("c", 60, 60, { ind: 1, op: 6, sr: 0, transform: ks({ p: [10, 10, 0] }) })],
+    }),
+    range(0, 5),
+  );
+
   return out;
 }
