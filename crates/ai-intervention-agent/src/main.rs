@@ -2,6 +2,7 @@ use std::net::SocketAddr;
 use std::process::ExitCode;
 
 use ai_intervention_agent::cli::{Cli, Command, WebArgs};
+use ai_intervention_agent::config::ConfigHandle;
 use ai_intervention_agent::web::{self, AppState};
 use clap::Parser;
 
@@ -26,7 +27,8 @@ fn main() -> ExitCode {
 async fn run_web(args: &WebArgs) -> anyhow::Result<()> {
     let addr: SocketAddr = format!("{}:{}", args.host, args.port).parse()?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    let state = AppState::new(args.host.clone(), args.port);
+    let config = std::sync::Arc::new(ConfigHandle::default());
+    let state = AppState::new(args.host.clone(), args.port, config);
     println!("Web UI listening on http://{addr}");
     web::serve(state, listener).await
 }
