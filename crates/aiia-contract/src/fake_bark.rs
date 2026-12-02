@@ -7,7 +7,7 @@
 //! The server speaks just enough HTTP/1.1 for a push: one request per connection, a body with a
 //! `Content-Length`, an answer with `Connection: close`.
 
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::io::{self, Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -210,6 +210,43 @@ pub fn closed_port_url() -> io::Result<String> {
     let port = listener.local_addr()?.port();
     drop(listener);
     Ok(format!("http://127.0.0.1:{port}"))
+}
+
+/// A fake Bark server and the names that a scenario uses to reach it.
+///
+/// The names hold whole addresses, never a bare port. The normalizer swaps each value for its
+/// name in a transcript, and a bare port could match inside a longer number.
+pub struct Rig {
+    server: FakeBark,
+    vars: BTreeMap<String, String>,
+}
+
+impl Rig {
+    /// Start the server with the replies of a scenario.
+    ///
+    /// # Errors
+    /// When no port can be bound or the listener thread cannot start.
+    pub fn start(replies: Vec<Reply>) -> io::Result<Self> {
+        let server = FakeBark::start(replies)?;
+        let dead = closed_port_url()?;
+        let dead_host = dead.trim_start_matches("http://").to_owned();
+        let vars = BTreeMap::from([
+            ("bark_url".to_owned(), format!("{}/push", server.base_url())),
+            ("bark_host".to_owned(), server.host_port()),
+            ("bark_dead_url".to_owned(), format!("{dead}/push")),
+            ("bark_dead_host".to_owned(), dead_host),
+        ]);
+        Ok(Self { server, vars })
+    }
+
+    pub fn server(&self) -> &FakeBark {
+        &self.server
+    }
+
+    /// The names of a scenario and their values.
+    pub fn vars(&self) -> &BTreeMap<String, String> {
+        &self.vars
+    }
 }
 
 fn serve(shared: &Shared, mut stream: TcpStream) {
@@ -452,6 +489,31 @@ mod tests {
             .parse()
             .expect("number");
         assert!(TcpStream::connect(("127.0.0.1", port)).is_err());
+    }
+
+    #[test]
+    fn a_rig_names_the_server_and_a_port_where_nothing_listens() {
+        let rig = Rig::start(vec![]).expect("start");
+        let vars = rig.vars();
+        assert_eq!(
+            vars["bark_url"],
+            format!("http://{}/push", rig.server().host_port())
+        );
+        assert_eq!(vars["bark_host"], rig.server().host_port());
+        assert_ne!(vars["bark_dead_host"], vars["bark_host"]);
+        assert_eq!(
+            vars["bark_dead_url"],
+            format!("http://{}/push", vars["bark_dead_host"])
+        );
+        let dead_port: u16 = vars["bark_dead_host"]
+            .rsplit(':')
+            .next()
+            .expect("port")
+            .parse()
+            .expect("number");
+        assert!(TcpStream::connect(("127.0.0.1", dead_port)).is_err());
+        exchange(rig.server().port(), &push("1"));
+        assert_eq!(rig.server().seen().len(), 1);
     }
 
     #[test]
