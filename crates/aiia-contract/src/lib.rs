@@ -17,6 +17,7 @@
 pub mod compare;
 pub mod coverage;
 pub mod exec;
+pub mod fake_bark;
 pub mod mcp;
 pub mod raw;
 pub mod scenario;
