@@ -130,6 +130,13 @@
     return hash;
   }
 
+  function alphaHash(canvas) {
+    const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    let hash = 2166136261;
+    for (let i = 3; i < data.length; i += 4) hash = Math.imul(hash ^ data[i], 16777619) >>> 0;
+    return hash;
+  }
+
   function opaque(canvas) {
     const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
     let count = 0;
@@ -204,6 +211,57 @@
       note("dropping the player stops the frame loop", hashPixels(canvas) === afterDrop);
       window.dispatchEvent(new Event("blur"));
       note("dropping the player removes its listeners", !root.classList.contains("aiia-ambient-paused"));
+
+      // A rebuild after a theme change shows the frame that the old animation showed, and a paused
+      // animation stays paused. Both palettes have the same alpha channel, so the alpha of the two
+      // canvases is equal only when the frame is the same.
+      root.setAttribute("data-theme", "light");
+      mounted = new Mounted(() => setTimeout(() => mounted.data_loaded(text), 0));
+      mounted.init();
+      await wait(() => container.querySelector("canvas"));
+      await sleep(400);
+      window.dispatchEvent(new Event("blur"));
+      await sleep(150);
+      canvas = container.querySelector("canvas");
+      const shape = alphaHash(canvas);
+      root.setAttribute("data-theme", "dark");
+      window.dispatchEvent(new Event("theme-changed"));
+      await wait(() => container.querySelector("canvas") && container.querySelector("canvas") !== canvas, 1000);
+      const rebuilt = container.querySelector("canvas");
+      note("a theme change keeps the frame", rebuilt && rebuilt !== canvas && alphaHash(rebuilt) === shape);
+      await sleep(400);
+      note("a paused animation stays paused across a theme change", rebuilt && alphaHash(rebuilt) === shape);
+      mounted.free();
+      mounted = null;
+
+      // When the text does not come, the inline SVG takes the place of the canvas, and the next
+      // init asks again.
+      let asked = 0;
+      let reply;
+      mounted = new Mounted(() => {
+        asked += 1;
+        const now = reply;
+        setTimeout(() => mounted.data_loaded(now), 0);
+      });
+      mounted.init();
+      await wait(() => container.querySelector("svg"));
+      note("a failed fetch shows the fallback svg", container.querySelector("svg g.sprout-root") && !container.querySelector("canvas"));
+      reply = text;
+      mounted.init();
+      await wait(() => container.querySelector("canvas"));
+      note("the next init asks again and the canvas replaces the fallback", asked === 2 && container.querySelector("canvas") && !container.querySelector("svg"), asked);
+
+      // The closed state of the page retires the player and puts its own icon in the container. A
+      // retired player makes nothing. Leaving the closed state empties the container and starts again.
+      mounted.retire();
+      note("retire takes the canvas away", !container.querySelector("canvas"));
+      container.innerHTML = '<svg id="closed"></svg>';
+      mounted.init();
+      await sleep(100);
+      note("a retired player makes nothing", !container.querySelector("canvas") && container.querySelector("#closed"));
+      mounted.reactivate();
+      await wait(() => container.querySelector("canvas"));
+      note("reactivate empties the container and starts again", container.querySelector("canvas") && !container.querySelector("#closed"));
     } catch (error) {
       note("the smoke test ran", false, String(error && error.stack ? error.stack : error));
     } finally {
