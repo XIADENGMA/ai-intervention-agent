@@ -30,9 +30,16 @@ pub struct McpScenario {
     /// Arguments for the MCP server, as on its command line.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub args: Vec<String>,
-    /// Extra environment variables for the MCP server.
+    /// Extra environment variables for the MCP server. `{{state_dir}}` inside a value is the state
+    /// directory of the run.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub env: BTreeMap<String, String>,
+    /// Files put into the state directory after the config file and before the server starts.
+    /// A key is a path below the state directory. A text is written as it is, with
+    /// `{{state_dir}}` and `{{port}}` filled in. `null` removes the file, so that a server starts
+    /// without the config file that the harness wrote.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub files: BTreeMap<String, Option<String>>,
     /// Takes more than a few seconds. Skipped unless slow scenarios are asked for.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub slow: bool,
@@ -86,6 +93,9 @@ pub enum Step {
     WaitExit(ExitStep),
     /// Send a signal to the MCP server and wait for it to exit.
     Signal(SignalStep),
+    /// Record what some files of the state directory are now. A server that creates, migrates or
+    /// leaves alone a config file is judged by what it left on disk.
+    Inspect(InspectStep),
     Sleep {
         ms: u64,
     },
@@ -170,6 +180,14 @@ pub struct SignalStep {
     pub signal: String,
     #[serde(default = "default_exit_timeout")]
     pub timeout_ms: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct InspectStep {
+    pub id: String,
+    /// Paths below the state directory.
+    pub paths: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -297,6 +315,7 @@ impl Step {
             Step::KillWeb(s) => Some(&s.id),
             Step::CloseStdin(s) | Step::WaitExit(s) => Some(&s.id),
             Step::Signal(s) => Some(&s.id),
+            Step::Inspect(s) => Some(&s.id),
             Step::Sleep { .. } => None,
         }
     }
@@ -332,6 +351,9 @@ impl McpScenario {
     }
 
     fn validate(&self) -> Result<()> {
+        for path in self.files.keys() {
+            check_state_path(path).with_context(|| format!("files entry {path:?}"))?;
+        }
         let mut ids = BTreeSet::new();
         for step in &self.steps {
             if let Some(id) = step.id()
@@ -360,11 +382,35 @@ impl McpScenario {
                     );
                 }
                 Step::Burst(b) if b.count == 0 => bail!("step {:?} sends 0 messages", b.id),
+                Step::Inspect(i) => {
+                    if i.paths.is_empty() {
+                        bail!("step {:?} inspects no path", i.id);
+                    }
+                    for path in &i.paths {
+                        check_state_path(path)
+                            .with_context(|| format!("step {:?} path {path:?}", i.id))?;
+                    }
+                }
                 _ => {}
             }
         }
         Ok(())
     }
+}
+
+/// A path that stays inside the state directory: relative, and without `..`.
+fn check_state_path(path: &str) -> Result<()> {
+    let parsed = Path::new(path);
+    if path.is_empty() || parsed.is_absolute() {
+        bail!("a state path is relative and not empty");
+    }
+    if parsed
+        .components()
+        .any(|part| !matches!(part, std::path::Component::Normal(_)))
+    {
+        bail!("a state path has plain names only, no `.` or `..`");
+    }
+    Ok(())
 }
 
 /// Replace every `{"$repeat": [text, count]}` with `text` written `count` times. A scenario file
@@ -407,4 +453,49 @@ pub fn load_all(dir: &Path) -> Result<Vec<McpScenario>> {
         .collect();
     paths.sort();
     paths.iter().map(|p| McpScenario::load(p)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn scenario(extra: Value) -> Result<McpScenario> {
+        let mut base = json!({"name": "mcp_x", "steps": []});
+        if let (Some(base), Some(extra)) = (base.as_object_mut(), extra.as_object()) {
+            base.extend(extra.clone());
+        }
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("mcp_x.json");
+        std::fs::write(&path, base.to_string())?;
+        McpScenario::load(&path)
+    }
+
+    #[test]
+    fn files_and_inspect_steps_read_back() {
+        let loaded = scenario(json!({
+            "files": {"config.toml": null, "dir/config.jsonc": "{}\n"},
+            "steps": [{"op": "inspect", "id": "look", "paths": ["config.toml"]}],
+        }))
+        .expect("a valid scenario");
+        assert_eq!(loaded.files["config.toml"], None);
+        assert_eq!(loaded.files["dir/config.jsonc"].as_deref(), Some("{}\n"));
+        assert_eq!(loaded.steps[0].id(), Some("look"));
+    }
+
+    #[test]
+    fn a_path_that_leaves_the_state_directory_is_refused() {
+        for bad in ["", "/etc/passwd", "../x", "a/../../x", "./x"] {
+            assert!(
+                scenario(json!({"files": {bad: "x"}})).is_err(),
+                "files key {bad:?}"
+            );
+            assert!(
+                scenario(json!({"steps": [{"op": "inspect", "id": "i", "paths": [bad]}]})).is_err(),
+                "inspect path {bad:?}"
+            );
+        }
+        assert!(scenario(json!({"steps": [{"op": "inspect", "id": "i", "paths": []}]})).is_err());
+    }
 }
