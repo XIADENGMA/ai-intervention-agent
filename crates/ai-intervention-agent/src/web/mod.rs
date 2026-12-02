@@ -7,6 +7,7 @@
 
 pub mod events;
 pub mod headers;
+pub mod json;
 pub mod limiter;
 pub mod routes;
 pub mod state;
