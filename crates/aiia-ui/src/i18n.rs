@@ -350,13 +350,10 @@ impl I18n {
         let current = self.lang();
         let (raw, fetch_default) = {
             let lookup = inner.lookup.borrow();
-            // Without a table of its own, the language on screen reads the English table.
-            let first = if lookup.has(current) {
-                current
-            } else {
-                Lang::DEFAULT
-            };
-            let mut raw = lookup.get(first, key);
+            // A language without a table of its own finds nothing in the first lookup and falls
+            // through to English. The old script gets there by reading the English table at
+            // once, and the answer is the same.
+            let mut raw = lookup.get(current, key);
             if raw.is_none() && current != Lang::DEFAULT {
                 raw = lookup.get(Lang::DEFAULT, key);
             }
