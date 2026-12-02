@@ -6,10 +6,10 @@ use std::path::Path;
 use serde_json::{Map, Value, json};
 
 use super::redact::redact_sensitive;
-use super::settings::{ENV_WEB_UI_HOST, ENV_WEB_UI_LANGUAGE, ENV_WEB_UI_PORT, WebUiSettings};
+use super::settings::WebUiSettings;
+use crate::config::env::active_web_ui_overrides;
 use crate::config::pyjson::dumps_indent2;
 use crate::config::{Config, ConfigManager};
-use crate::pycompat::strip;
 
 /// Whether the file is the one that ships with the project: no path at all, or a path inside
 /// the checkout the program was built from. A file that the user put elsewhere is not.
@@ -25,18 +25,6 @@ pub fn is_using_default_config(config_file: Option<&Path>, project_root: Option<
     let resolved = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
     let root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
     resolved.starts_with(&root) && resolved != root
-}
-
-/// The three overrides that are set to something other than blanks, with the blanks cut off.
-fn active_overrides(env: &(dyn Fn(&str) -> Option<String> + Send + Sync)) -> Map<String, Value> {
-    [ENV_WEB_UI_HOST, ENV_WEB_UI_PORT, ENV_WEB_UI_LANGUAGE]
-        .into_iter()
-        .filter_map(|name| {
-            let raw = env(name)?;
-            let stripped = strip(&raw);
-            (!stripped.is_empty()).then(|| (name.to_owned(), json!(stripped)))
-        })
-        .collect()
 }
 
 /// The payload that `--print-config` prints.
@@ -87,7 +75,7 @@ pub fn payload(
     );
     payload.insert(
         "env_overrides".to_owned(),
-        Value::Object(active_overrides(env)),
+        Value::Object(active_web_ui_overrides(&env)),
     );
     Value::Object(payload)
 }
@@ -113,7 +101,7 @@ mod tests {
 
     use crate::clock::ManualClock;
     use crate::config::ConfigHandle;
-    use crate::config::env::MapEnv;
+    use crate::config::env::{ENV_WEB_UI_HOST, ENV_WEB_UI_PORT, MapEnv};
     use crate::config::paths::{PathContext, Platform};
     use crate::config::timers::ManualTimers;
 
