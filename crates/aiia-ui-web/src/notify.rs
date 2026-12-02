@@ -557,6 +557,24 @@ pub mod doubles {
 
     use super::*;
 
+    /// A future that answers on its second poll, as the promise of a browser does: an `await` on
+    /// it always gives the other tasks a turn, which a future that is ready at once would not.
+    pub fn resolved<T: 'static>(value: T) -> LocalFuture<T> {
+        let mut value = Some(value);
+        let mut yielded = false;
+        Box::pin(std::future::poll_fn(move |cx| {
+            if !yielded {
+                yielded = true;
+                cx.waker().wake_by_ref();
+                return Poll::Pending;
+            }
+            match value.take() {
+                Some(value) => Poll::Ready(value),
+                None => Poll::Pending,
+            }
+        }))
+    }
+
     /// The events of one test, in the order that they happened. Clones share the list.
     #[derive(Debug, Clone, Default)]
     pub struct Trace(Rc<RefCell<Vec<Value>>>);
@@ -849,7 +867,7 @@ pub mod doubles {
                 Some(message) => Err(WebError::Js(message)),
                 None => Ok(()),
             };
-            Box::pin(std::future::ready(result))
+            resolved(result)
         }
 
         fn is_displayed(&self, tag: &str) -> LocalFuture<bool> {
@@ -861,7 +879,7 @@ pub mod doubles {
                     !matches!(listing, Listing::Dropped)
                 }
             };
-            Box::pin(std::future::ready(shown))
+            resolved(shown)
         }
     }
 
@@ -947,10 +965,10 @@ pub mod doubles {
         fn request_permission(&self) -> LocalFuture<Result<Permission, WebError>> {
             self.trace.push(json!({"e": "permission", "op": "request"}));
             match self.prompt.borrow().clone() {
-                Prompt::Throws(message) => Box::pin(std::future::ready(Err(WebError::Js(message)))),
+                Prompt::Throws(message) => resolved(Err(WebError::Js(message))),
                 Prompt::Answer(permission) => {
                     self.permission.set(permission);
-                    Box::pin(std::future::ready(Ok(permission)))
+                    resolved(Ok(permission))
                 }
                 Prompt::Open => {
                     let slot = Rc::new(RefCell::new(None));
@@ -971,14 +989,14 @@ pub mod doubles {
             self.trace
                 .push(json!({"e": "sw", "op": "register", "url": WORKER_URL}));
             if let Some(message) = self.worker.register_error.borrow().clone() {
-                return Box::pin(std::future::ready(Err(WebError::Js(message))));
+                return resolved(Err(WebError::Js(message)));
             }
             self.trace.push(json!({"e": "sw", "op": "ready"}));
             let worker = FakeWorker {
                 script: Rc::clone(&self.worker),
                 trace: self.trace.clone(),
             };
-            Box::pin(std::future::ready(Ok(Rc::new(worker) as Rc<dyn Worker>)))
+            resolved(Ok(Rc::new(worker) as Rc<dyn Worker>))
         }
 
         fn open(
@@ -1014,10 +1032,13 @@ mod tests {
     use super::doubles::{FakePage, FakeSystem, Prompt, Trace};
     use super::*;
 
+    /// Poll twice: a double answers on the second poll, like a promise that has settled.
     fn poll<T>(future: &mut LocalFuture<T>) -> Poll<T> {
-        future
-            .as_mut()
-            .poll(&mut Context::from_waker(Waker::noop()))
+        let mut context = Context::from_waker(Waker::noop());
+        match future.as_mut().poll(&mut context) {
+            Poll::Pending => future.as_mut().poll(&mut context),
+            ready => ready,
+        }
     }
 
     #[test]

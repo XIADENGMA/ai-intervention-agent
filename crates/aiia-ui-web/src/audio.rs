@@ -381,10 +381,19 @@ pub mod doubles {
     use std::cell::{Cell, RefCell};
     use std::collections::VecDeque;
 
-    use serde_json::json;
+    use serde_json::{Value, json};
 
     use super::*;
-    use crate::notify::doubles::Trace;
+    use crate::notify::doubles::{Trace, resolved};
+
+    /// A number as `JSON.stringify` writes it: a whole number has no fraction.
+    fn number(value: f64) -> Value {
+        if value.is_finite() && value.fract() == 0.0 && value.abs() < 9.0e15 {
+            json!(value as i64)
+        } else {
+            json!(value)
+        }
+    }
 
     /// A decoded or created buffer. The label says which one it is: `buffer#1` is the first that
     /// the world made.
@@ -491,10 +500,10 @@ pub mod doubles {
             match mode {
                 Resume::Runs => {
                     self.set_state("running");
-                    Box::pin(std::future::ready(Ok(())))
+                    resolved(Ok(()))
                 }
-                Resume::Stays => Box::pin(std::future::ready(Ok(()))),
-                Resume::Throws(message) => Box::pin(std::future::ready(Err(WebError::Js(message)))),
+                Resume::Stays => resolved(Ok(())),
+                Resume::Throws(message) => resolved(Err(WebError::Js(message))),
                 Resume::Hangs => Box::pin(std::future::pending()),
             }
         }
@@ -518,7 +527,7 @@ pub mod doubles {
                 Some(Decoded::Fails(message)) => Err(WebError::Js(message)),
                 None => Err(WebError::Js("no answer was scripted".to_owned())),
             };
-            Box::pin(std::future::ready(result))
+            resolved(result)
         }
 
         fn create_buffer(
@@ -533,7 +542,7 @@ pub mod doubles {
                 "e": "audio",
                 "op": "create_buffer",
                 "length": samples.len(),
-                "rate": sample_rate,
+                "rate": number(sample_rate),
             }));
             Ok(Rc::new(FakeBuffer {
                 label: self.next_label(),
@@ -546,6 +555,7 @@ pub mod doubles {
                 .as_any()
                 .downcast_ref::<FakeBuffer>()
                 .map_or_else(String::new, |buffer| buffer.label.clone());
+            finite(volume)?;
             if let Some(message) = self.start_error.borrow().clone() {
                 return Err(WebError::Js(message));
             }
@@ -553,7 +563,7 @@ pub mod doubles {
                 "e": "audio",
                 "op": "start",
                 "buffer": label,
-                "gain": volume,
+                "gain": number(volume),
             }));
             Ok(())
         }
@@ -635,7 +645,7 @@ pub mod doubles {
         fn fetch_bytes(&self, url: &str) -> LocalFuture<Result<Vec<u8>, WebError>> {
             self.trace.push(json!({"e": "fetch", "url": url}));
             let result = self.fetch.borrow().clone().map_err(WebError::Js);
-            Box::pin(std::future::ready(result))
+            resolved(result)
         }
 
         fn play_element(
@@ -647,14 +657,15 @@ pub mod doubles {
             if let Element::Throws(message) = element {
                 return Err(WebError::Js(message));
             }
+            finite(volume)?;
             self.trace
-                .push(json!({"e": "audio", "op": "element", "url": url, "volume": volume}));
+                .push(json!({"e": "audio", "op": "element", "url": url, "volume": number(volume)}));
             self.trace.push(json!({"e": "audio", "op": "play"}));
             let result = match element {
                 Element::Rejects(message) => Err(WebError::Js(message)),
                 _ => Ok(()),
             };
-            Ok(Box::pin(std::future::ready(result)))
+            Ok(resolved(result))
         }
     }
 
@@ -683,7 +694,7 @@ pub mod doubles {
 
         fn read_data_uri(&self) -> LocalFuture<Result<String, WebError>> {
             let result = self.data_uri.clone().map_err(WebError::Js);
-            Box::pin(std::future::ready(result))
+            resolved(result)
         }
     }
 }
@@ -698,10 +709,13 @@ mod tests {
     use super::*;
     use crate::notify::doubles::Trace;
 
+    /// Poll twice: a double answers on the second poll, like a promise that has settled.
     fn poll<T>(future: &mut LocalFuture<T>) -> Poll<T> {
-        future
-            .as_mut()
-            .poll(&mut Context::from_waker(Waker::noop()))
+        let mut context = Context::from_waker(Waker::noop());
+        match future.as_mut().poll(&mut context) {
+            Poll::Pending => future.as_mut().poll(&mut context),
+            ready => ready,
+        }
     }
 
     #[test]
