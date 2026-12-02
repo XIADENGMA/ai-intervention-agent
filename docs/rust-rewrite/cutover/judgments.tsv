@@ -63,8 +63,8 @@ tests/test_block_code_has_no_inline_code_chrome_r807.py	-	-	-	keep	n/a	none	code
 tests/test_brand_color_consistency_r66.py	-	-	-	keep	n/a	none	colour rules of the CSS files; the script reads only CSS	44
 tests/test_brotli_precompress_r21_4.py	-	-	-	drop-with-python	covered	vector:assets_http;scenario:static_css_encodings;scenario:static_js_encodings	guess	48
 tests/test_browser_perf_r20_12.py	frontend-js-text	-	-	drop-with-js	n/a	none	template and page script text; the WASM page replaces them	28
-tests/test_bug1_local_save_echo_suppression.py	-	-	-	port-to-rust	gap	none	suppression of the duplicate toast after an own save is not recorded	10
-tests/test_bug2_config_changed_toast_i18n.py	-	-	-	port-to-rust	gap	none	the config_changed toast uses a page key, not the server hint; not recorded	8
+tests/test_bug1_local_save_echo_suppression.py	-	-	-	port-to-rust	partial	vector:ui_live	the suppression window and the toast check are recorded; that each save path opens the window first is not	10
+tests/test_bug2_config_changed_toast_i18n.py	-	-	-	drop-with-js	covered	vector:ui_live;vector:ui_i18n;rust:crates/aiia-ui-core/src/sse_events.rs	the toast text is the page key, then the server hint, then English; recorded	8
 tests/test_bug3_project_version_resolution.py	backend-logic	-	service	drop-with-python	covered	vector:process_meta;rust:crates/ai-intervention-agent/tests/process_meta_checkout.rs	version of the project is read from this checkout	7
 tests/test_bug4_icon_cache_and_badge.py	frontend-js-text	-	ui	keep	n/a	none	service worker offline reply, icon links and badge rules; the worker and CSS stay	15
 tests/test_bug5_init_resilience_and_online_recovery.py	-	-	-	port-to-rust	partial	vector:ui_live	poll and health recovery are recorded; init after failed fetches is not; guess	9
@@ -144,17 +144,17 @@ tests/test_custom_sound_works_under_the_pages_csp_r1022.py	-	-	-	port-to-rust	pa
 tests/test_cut_option_can_be_ticked_r858.py	-	-	-	port-to-rust	gap	none	long option cut and tick through POST /api/tasks and submit; needs the tasks-write routes	36
 tests/test_debounce_save_feedback_accumulates.py	-	-	-	rewrite	covered	vector:ui_settings_rules	merged field updates before a save are recorded; the panel half stays; guess	3
 tests/test_declared_dependencies_match_imports_r870.py	packaging-ci-docs	-	-	rewrite	n/a	none	[project].dependencies against imports; the idea stays for Cargo.toml; guess	47
-tests/test_decorative_svgs_aria_hidden_invariant_r230.py	assets	-	-	drop-with-python	covered	vector:pages_templates;vector:ui_shell_ids	decorative SVGs carry aria-hidden; recorded as rendered markup	4
+tests/test_decorative_svgs_aria_hidden_invariant_r230.py	assets	-	-	keep	covered	vector:pages_templates;vector:ui_shell_ids	decorative SVGs carry aria-hidden; the test reads only the template, which stays	4
 tests/test_default_config_range_parity.py	-	-	-	rewrite	n/a	none	documented ranges match the Python defaults; read the Rust model	1
 tests/test_delete_key_edits_the_text_r944.py	-	-	-	rewrite	covered	vector:ui_shortcuts	Delete in a box with images; guess	2
 tests/test_dependabot_review_before_merge_r839.py	-	-	-	rewrite	n/a	none	dependabot checks each ecosystem monthly; the ecosystem list changes	12
 tests/test_dependabot_review_requests_from_codeowners_r842.py	-	-	-	rewrite	n/a	none	dependabot uses CODEOWNERS for review; the ecosystem list changes	10
 tests/test_dependency_audit_r454.py	-	-	-	rewrite	n/a	none	pip-audit and npm audit wrapper; the Python half goes and a Rust audit replaces it	33
 tests/test_deployment_guide_proxy_snippets_r866.py	-	-	-	rewrite	n/a	none	proxy snippets match the Python header and route rules; check against the Rust server	32
-tests/test_dev_commands_keep_the_lock_r1119.py	-	-	-	drop-with-python	n/a	none	Makefile and hooks must not rewrite uv.lock; the lock goes	15
+tests/test_dev_commands_keep_the_lock_r1119.py	-	-	-	rewrite	n/a	none	uv commands of the Makefile and the hooks keep their freeze; both files are rewritten and uv.lock stays for the tools; guess	15
 tests/test_diagnostic_event_log_r40.py	-	-	-	port-to-rust	partial	vector:logging_event	diagnostic lines of the server and server_feedback are not recorded	17
 tests/test_diagnostics_docs_say_what_exists_r1085.py	packaging-ci-docs	-	-	rewrite	n/a	none	docs and MCP text for diagnostics must match the server answer; the idea stays; guess	18
-tests/test_dialog_aria_compliance_invariant_r237.py	assets	-	-	drop-with-python	covered	vector:pages_templates;vector:ui_shell_ids	role dialog modals carry the ARIA attributes; recorded as rendered markup	4
+tests/test_dialog_aria_compliance_invariant_r237.py	assets	-	-	keep	covered	vector:pages_templates;vector:ui_shell_ids	role dialog modals carry the ARIA attributes; the test reads only the template, which stays	4
 tests/test_dialog_light_theme_in_stylesheet_r815.py	assets	-	-	keep	n/a	none	dialog rules live in main.css, not in JS; the CSS stays	26
 tests/test_dialog_not_in_inert_subtree_invariant_r245.py	-	-	-	port-to-rust	gap	none	dialogs outside inert ancestors; no vector holds a modal dialog state	3
 tests/test_dialogs_leave_ime_keys_alone_r1042.py	-	-	-	port-to-rust	gap	none	IME composition keys in the settings panel and the code dialog; no vector holds a modal dialog state	17
@@ -190,7 +190,7 @@ tests/test_feat_a11y_cycle1_kshelp_focus.py	-	-	-	port-to-rust	gap	none	focus ha
 tests/test_feat_a11y_cycle1_prefers_contrast.py	assets	-	-	keep	n/a	none	prefers-contrast rules in main.css; the CSS stays	7
 tests/test_feat_a11y_cycle22_focus_capture_upgrade_r264.py	-	-	-	port-to-rust	gap	none	focus snapshot restore of the settings panel and code dialog; no vector holds a modal dialog state	8
 tests/test_feat_a11y_cycle22_wire_custom_sound_leak_r265.py	-	-	-	drop-with-js	n/a	none	listener leak form of a JS module	5
-tests/test_feat_a11y_cycle23_escape_handler_delegation_r272.py	-	-	-	port-to-rust	gap	none	Escape delegates to the image modal close; no vector holds a modal dialog state	6
+tests/test_feat_a11y_cycle23_escape_handler_delegation_r272.py	-	-	-	port-to-rust	partial	vector:ui_shortcuts	Escape closing a shown image modal is recorded; the own Escape handler of the settings panel is not	6
 tests/test_feat_a11y_cycle2_wcag_contrast.py	assets	-	-	keep	n/a	none	contrast of design tokens in main.css; the CSS stays	31
 tests/test_feat_a11y_cycle3_wcag_focus_ring.py	assets	-	-	keep	n/a	none	focus ring contrast in main.css; the CSS stays	7
 tests/test_feat_a11y_cycle4_status_hex_hardcode.py	assets	-	-	keep	n/a	none	status colors via tokens in main.css; the CSS stays	9
@@ -198,8 +198,8 @@ tests/test_feat_a11y_cycle5_btn_primary_wcag.py	assets	-	-	keep	n/a	none	primary
 tests/test_feat_a11y_cycle5_component_focus_ring_token.py	assets	-	-	keep	n/a	none	focus ring token use; the CSS stays	2
 tests/test_feat_a11y_cycle5_route_docstring_yaml.py	other	-	-	drop-with-python	n/a	none	route docstrings hold valid OpenAPI YAML; live Swagger is open	6
 tests/test_feat_a11y_cycle6_btn_secondary_wcag.py	assets	-	-	keep	n/a	none	secondary button contrast; the CSS stays	5
-tests/test_feat_a11y_cycle7_icon_button_aria_label.py	assets	-	-	drop-with-python	covered	vector:pages_templates;vector:ui_shell_ids	icon-only buttons have names; recorded as rendered markup	2
-tests/test_feat_a11y_cycle8_image_modal_dialog.py	assets	-	-	drop-with-python	covered	vector:pages_templates;vector:ui_shell_ids	ARIA of the image modal is part of the rendered page	7
+tests/test_feat_a11y_cycle7_icon_button_aria_label.py	assets	-	-	keep	covered	vector:pages_templates;vector:ui_shell_ids	icon-only buttons have names; the test reads only the template, which stays	2
+tests/test_feat_a11y_cycle8_image_modal_dialog.py	assets	-	-	keep	covered	vector:pages_templates;vector:ui_shell_ids	ARIA of the image modal; the test reads the template and the locales, which stay	7
 tests/test_feat_a11y_cycle8_image_modal_focus.py	-	-	-	port-to-rust	gap	none	focus return and Tab trap of the image modal are not recorded	9
 tests/test_feat_abortcontroller_no_leak_r298.py	-	-	-	drop-with-js	n/a	none	AbortController cleanup form of JS files	14
 tests/test_feat_api_openapi_docstring_audit_r355.py	other	-	-	drop-with-python	n/a	none	route docstrings are audited for the OpenAPI page; live Swagger is open	4
@@ -237,7 +237,7 @@ tests/test_feat_dynamic_i18n_reserved_sync_r291.py	-	-	-	rewrite	n/a	none	two li
 tests/test_feat_endpoint_summary_negative_validation_r430.py	other	-	-	drop-with-python	n/a	none	OpenAPI summary checker self-test	7
 tests/test_feat_fetch_retry_backoff_decision_r314.py	other	-	-	drop-with-python	n/a	none	constant decision of the Python server	6
 tests/test_feat_footer_link_plugin.py	-	-	-	keep	n/a	none	extension code stays and the test stays unchanged; guess	21
-tests/test_feat_footer_link_web.py	assets	-	-	drop-with-python	covered	vector:pages_templates	footer markup is in the rendered page	13
+tests/test_feat_footer_link_web.py	assets	-	-	keep	covered	vector:pages_templates	footer markup, styles and strings; the test reads the template, main.css and the locales, which stay	13
 tests/test_feat_get_endpoint_idempotency_r322.py	other	-	-	drop-with-python	n/a	none	docstring classification of Python routes	6
 tests/test_feat_i18n_cycle23_bark_label_hardcoded_r273.py	assets	-	-	keep	n/a	none	data-i18n markup and locale keys; the template and locales stay	9
 tests/test_feat_i18n_dynamic_key_docs_r295.py	-	-	-	keep	n/a	none	i18n page lists dynamic keys; reads docs only	7
@@ -362,7 +362,7 @@ tests/test_first_paint_highlights_code_r806.py	-	-	-	port-to-rust	partial	vector
 tests/test_first_question_reaches_a_listening_page_r926.py	-	-	-	port-to-rust	partial	vector:ui_live;vector:ui_task_diff;vector:ui_board	new-task notice and read rules are recorded; the panel half stays; guess	37
 tests/test_font_content_type_r877.py	-	-	-	drop-with-python	covered	vector:assets_files	-	5
 tests/test_forced_colors_r1103.py	assets	-	-	keep	n/a	none	forced-colors rules of the stylesheets; the CSS stays	26
-tests/test_form_inputs_accessible_name_invariant_r235.py	assets	-	-	drop-with-python	covered	vector:pages_templates;vector:ui_shell_ids	inputs have accessible names; recorded as rendered markup	3
+tests/test_form_inputs_accessible_name_invariant_r235.py	assets	-	-	keep	covered	vector:pages_templates;vector:ui_shell_ids	inputs have accessible names; the test reads only the template, which stays	3
 tests/test_forwarded_for_lazy_read_r661.py	-	-	-	drop-with-python	n/a	none	lazy header read form in Python	3
 tests/test_forwarded_for_partition_fastpath_r660.py	-	-	-	drop-with-python	n/a	none	partition form in Python	2
 tests/test_forwarded_for_trusted_hops_r849.py	-	-	-	drop-with-python	covered	vector:web_access;scenario:webcore_proxy_hops_two;scenario:webcore_proxy_hops_nine	-	30
@@ -428,7 +428,7 @@ tests/test_i18n_ts_no_cjk_strip_order_r97.py	-	-	-	keep	n/a	none	lexer order for
 tests/test_i18n_ts_no_hardcoded_cjk.py	-	-	-	keep	n/a	none	no CJK text in the extension TypeScript; the extension stays	1
 tests/test_i18n_ts_types_gen.py	-	-	-	keep	n/a	none	generated key types of the panel; the generator reads one locale file	11
 tests/test_i18n_used_keys_exist.py	frontend-js-text	-	-	rewrite	n/a	none	keys used by hand-written JS must exist in every locale; the check must read Rust sources	2
-tests/test_icon_only_buttons_aria_label_invariant_r232.py	assets	-	-	drop-with-python	covered	vector:pages_templates;vector:ui_shell_ids	icon-only buttons have names; recorded as rendered markup	3
+tests/test_icon_only_buttons_aria_label_invariant_r232.py	assets	-	-	keep	covered	vector:pages_templates;vector:ui_shell_ids	icon-only buttons have names; the test reads only the template, which stays	3
 tests/test_image_click_to_enlarge_r903.py	-	-	-	port-to-rust	partial	vector:ui_render_passes;vector:ui_render_corpus	zoomable image marking is recorded; opening and closing the modal are not	131
 tests/test_image_compressed_after_a_task_switch_r945.py	-	-	-	port-to-rust	partial	vector:ui_image_rules;vector:ui_board	compression is recorded; the switch race is not named; guess	4
 tests/test_image_duplicate_check_survives_compression_r1021.py	-	-	-	drop-with-js	covered	vector:ui_image_rules	duplicate check by pick size is recorded	12
@@ -436,7 +436,7 @@ tests/test_image_limits_said_as_enforced_r991.py	-	-	-	rewrite	n/a	none	docs sta
 tests/test_image_mime_whitelist_r122.py	-	-	-	port-to-rust	partial	vector:ui_image_rules	page whitelist is recorded; backend validator needs the uploads slice; the panel stays	10
 tests/test_image_modal_close_button_csp_r735.py	-	-	-	port-to-rust	partial	vector:pages_templates;vector:web_headers	markup and policy are recorded; the click wiring is not; guess	6
 tests/test_image_modal_controls_are_seen_in_both_themes_r1026.py	assets	-	-	keep	n/a	none	contrast of the viewer controls in main.css; the CSS stays	26
-tests/test_image_modal_starts_without_a_source_r953.py	assets	-	-	drop-with-python	covered	vector:pages_templates;vector:ui_shell_ids	the preview img starts without src; recorded as rendered markup	3
+tests/test_image_modal_starts_without_a_source_r953.py	assets	-	-	drop-with-js	covered	vector:pages_templates;vector:ui_shell_ids	the template half is recorded as markup; the removeAttribute half goes with image-upload.js	3
 tests/test_image_preview_alt_text_r746.py	-	-	-	port-to-rust	gap	none	the preview alt is the raw file name; not recorded	3
 tests/test_image_upload_async_cancel_runtime_r452.py	-	-	-	drop-with-js	n/a	none	stale async work guard of a JS file	3
 tests/test_image_upload_clear_all_loop_r597.py	-	-	-	drop-with-js	n/a	none	loop form of a JS file	2
@@ -695,7 +695,7 @@ tests/test_panel_stops_the_ring_of_a_frozen_task_r986.py	-	-	-	keep	n/a	none	ext
 tests/test_panel_switch_is_not_taken_back_r932.py	-	-	-	keep	n/a	none	extension code stays and the test stays unchanged; guess	12
 tests/test_panel_task_keys_tabs_and_remove_names_r1066.py	-	-	-	keep	n/a	none	extension code stays and the test stays unchanged; guess	75
 tests/test_pathological_markdown_cannot_freeze_the_renderer_r1061.py	-	-	-	rewrite	covered	vector:ui_render_corpus;vector:ui_render_rules;vector:ui_render_passes;rust:crates/aiia-ui-render/tests/adversarial.rs	bounded render of hostile input; the call-site scan is JS form	157
-tests/test_perf_bfcache_recovery.py	-	-	-	port-to-rust	gap	none	pageshow recovery of the poll after a bfcache restore; not recorded	8
+tests/test_perf_bfcache_recovery.py	-	-	-	drop-with-js	covered	vector:ui_live	pageshow with persisted set restarts the stream and the poll and a hidden tab does nothing; recorded	8
 tests/test_perf_e2e_bench_invocability_r116.py	-	-	-	drop-with-python	n/a	none	benchmark script of the Python server starts; the script goes	7
 tests/test_perf_e2e_bench_r20_14a.py	-	-	-	drop-with-python	n/a	none	benchmark of the Python server; the script goes	23
 tests/test_perf_e2e_quick_api_throttle_r458.py	-	-	-	drop-with-python	n/a	none	benchmark throttle of the Python server; the script goes	3
@@ -749,7 +749,7 @@ tests/test_push_title_language_r830.py	-	-	-	port-to-rust	partial	vector:i18n;ve
 tests/test_pwa_apple_touch_icon_r723.py	assets	-	-	rewrite	n/a	none	pixel checks of the icon stay; the link check reads the page from the Flask app today	28
 tests/test_pwa_icon_assets.py	assets	-	-	keep	n/a	none	icon files and manifest entries; the assets stay	18
 tests/test_pyproject_classifiers_name_the_shipped_languages_r1079.py	-	-	-	rewrite	n/a	none	package metadata names the shipped languages; read Cargo metadata	7
-tests/test_pyproject_dependency_groups_consistency.py	-	-	-	drop-with-python	n/a	none	dependency groups of pyproject.toml agree	1
+tests/test_pyproject_dependency_groups_consistency.py	-	-	-	rewrite	n/a	none	pyproject.toml shrinks to the tools; the two dev lists must stay in step or the test goes; guess	1
 tests/test_pytest_9_1_compat_r763.py	-	-	-	keep	n/a	none	pytest 9.1 option compatibility; pytest stays for the kept tests	15
 tests/test_pytest_default_run_is_quiet.py	-	-	-	keep	n/a	none	default pytest options keep output short; pytest.ini stays for the kept tests	6
 tests/test_pytest_process_leaves_quietly_r1041.py	-	-	-	drop-with-python	n/a	none	the pytest process leaves no stray threads or output; the threads belong to Python modules	8
@@ -775,7 +775,7 @@ tests/test_recent_logs_islice_tail_r664.py	-	-	-	drop-with-python	n/a	none	islic
 tests/test_recent_logs_tag_copy_r672.py	-	-	-	drop-with-python	n/a	none	dict copy form in Python	3
 tests/test_recovered_page_skips_tasks_it_showed_r933.py	-	-	-	rewrite	covered	vector:ui_task_diff	ids remembered by a recovered page are recorded	10
 tests/test_references_into_the_code_resolve_r1088.py	packaging-ci-docs	-	-	rewrite	n/a	none	living comments must point at real symbols and paths; the idea stays for Rust sources; guess	101
-tests/test_release_commands_keep_the_lock_r1121.py	-	-	-	rewrite	n/a	none	release commands keep uv.lock frozen; the lock becomes Cargo.lock	27
+tests/test_release_commands_keep_the_lock_r1121.py	-	-	-	rewrite	n/a	none	release commands keep uv frozen; uv.lock stays for the tools; guess	27
 tests/test_release_notes_come_from_the_changelog.py	-	-	-	keep	n/a	none	release notes cut from the changelog; the script reads only the changelog	52
 tests/test_release_recovery_pre_tag_checklist_r206.py	-	-	-	keep	n/a	none	release recovery checklist in both languages; reads docs only	4
 tests/test_release_workflow_immutable_attest_r879.py	-	-	-	keep	n/a	none	release workflow order and attestations; publishing is deferred	28
@@ -838,7 +838,7 @@ tests/test_settings_manager_feedback_config_save_queue_r452.py	-	-	-	drop-with-j
 tests/test_settings_manager_init_singleflight_r452.py	-	-	-	drop-with-js	n/a	none	single flight init of a JS class	13
 tests/test_settings_manager_language_change_r452.py	-	-	-	drop-with-js	covered	vector:ui_i18n_runtime	language switch ordering is recorded	3
 tests/test_settings_say_when_the_server_could_not_write_them_r1065.py	-	-	-	rewrite	covered	vector:ui_settings_rules;vector:ui_i18n_runtime	the persisted false notice is recorded	40
-tests/test_settings_shortcuts_full_help_hint_invariant_r223.py	assets	-	-	drop-with-python	covered	vector:pages_templates	the hint markup is part of the rendered page	7
+tests/test_settings_shortcuts_full_help_hint_invariant_r223.py	assets	-	-	keep	covered	vector:pages_templates	the hint markup and its strings; the test reads the template and the locales, which stay	7
 tests/test_settings_you_did_not_change_stay_as_written.py	-	-	-	drop-with-python	covered	vector:config_toml	-	22
 tests/test_shared_types_validators_r38.py	-	-	-	drop-with-python	covered	vector:config_sections	-	58
 tests/test_shortcuts_notification_body_completeness_invariant_r228.py	-	-	-	port-to-rust	partial	vector:ui_shortcuts;vector:ui_i18n	the registry is recorded; the completeness of notifyBody is not; guess	11
