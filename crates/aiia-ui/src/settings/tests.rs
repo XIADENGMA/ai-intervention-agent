@@ -1878,6 +1878,58 @@ fn the_lists_are_drawn_from_the_server_and_numbered() {
 }
 
 #[test]
+fn a_catalog_that_leaves_its_fillers_gets_them_filled() {
+    let rig = Rig::booted();
+    {
+        let mut texts = rig.text.texts.borrow_mut();
+        for (key, text) in [
+            ("settings.followupRound", "Auto-reply {{number}}"),
+            ("settings.promptListCount", "{{count}} of {{max}}"),
+            ("env.secureOrigin", "Yes ({{origin}})"),
+        ] {
+            texts.insert(key.to_owned(), text.to_owned());
+        }
+    }
+    rig.page
+        .set_secure(Some(true))
+        .set_origin("http://host:8080");
+    rig.open();
+    // The first sentence is round 2, so the second row is round 3.
+    let sync = rig
+        .page
+        .sync_of(PromptKind::Followups, 1)
+        .expect("the second row was synced");
+    assert_eq!(sync.title, "Auto-reply 3");
+    assert_eq!(rig.page.text_of("resubmit-followups-count"), "2 of 20");
+    assert!(
+        rig.page
+            .html_of("notification-secure-context-status")
+            .ends_with("Yes (http://host:8080)")
+    );
+}
+
+#[test]
+fn a_filler_in_a_line_of_the_status_toast_is_filled_too() {
+    let rig = bark_rig();
+    rig.text.texts.borrow_mut().insert(
+        "status.barkTestFailed".to_owned(),
+        "Test push failed: {{reason}}".to_owned(),
+    );
+    rig.handles
+        .http
+        .fail(BARK_TEST, network(BARK_TEST, "Failed to fetch"));
+    rig.page.click("test-bark-notification-btn");
+    rig.handles.settle();
+    assert_eq!(
+        rig.last_status(),
+        Some((
+            "Test push failed: Failed to fetch".to_owned(),
+            StatusKind::Error
+        ))
+    );
+}
+
+#[test]
 fn adding_a_row_adds_an_empty_row_saves_nothing_and_focuses_its_first_box() {
     let rig = Rig::booted();
     rig.open();
