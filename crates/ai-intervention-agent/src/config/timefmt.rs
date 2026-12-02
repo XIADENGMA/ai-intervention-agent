@@ -27,7 +27,8 @@ fn civil(unix_seconds: f64) -> (i64, i64, i64, i64, i64, i64) {
     (year, month, day, rest / 3600, rest % 3600 / 60, rest % 60)
 }
 
-/// `YYYYMMDDTHHMMSS`, the stamp in the names of retired and quarantined files.
+/// `YYYYMMDDTHHMMSS`, the stamp in the name of a retired left-over config file, which is
+/// `<name>.migrated-<stamp>`.
 pub fn compact_utc(unix_seconds: f64) -> String {
     let (year, month, day, hour, minute, second) = civil(unix_seconds);
     format!("{year:04}{month:02}{day:02}T{hour:02}{minute:02}{second:02}")
