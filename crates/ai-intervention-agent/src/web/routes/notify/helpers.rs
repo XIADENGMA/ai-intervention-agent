@@ -75,4 +75,14 @@ mod tests {
             assert_eq!(float_even_when_too_big(&value), Err(FloatError::Type));
         }
     }
+
+    #[test]
+    fn the_refresh_loads_the_saved_settings_into_the_manager() {
+        let mut config = crate::config::Config::default();
+        config.notification.retry_count = 7;
+        let state = AppState::for_tests_on("127.0.0.1", 8081, config);
+        assert_eq!(state.notifier.config().retry_count, 3);
+        refresh_settings(&state);
+        assert_eq!(state.notifier.config().retry_count, 7);
+    }
 }
