@@ -286,15 +286,11 @@ mod tests {
     use axum::body::to_bytes;
 
     use super::*;
-    use crate::config::ConfigHandle;
+    use crate::config::Config;
     use crate::web::environ::RequestView;
 
     fn state() -> AppState {
-        AppState::new(
-            "127.0.0.1".to_owned(),
-            18765,
-            Arc::new(ConfigHandle::default()),
-        )
+        AppState::for_tests_on("127.0.0.1", 18765, Config::default())
     }
 
     /// What the pipeline hands to a route for `method` and `target`.

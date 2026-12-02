@@ -6,9 +6,8 @@
 //! a server. The answers must match the golden file that the Python oracle recorded.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
 
-use ai_intervention_agent::config::{Config, ConfigHandle};
+use ai_intervention_agent::config::Config;
 use ai_intervention_agent::web::{self, AppState};
 use aiia_contract::exec::{classify, decode_body};
 use aiia_contract::scenario::{Decode, RequestStep, Scenario, Step};
@@ -47,11 +46,7 @@ fn config_of(scenario: &Scenario) -> Config {
 }
 
 fn app(config: Config) -> Router {
-    web::app(AppState::new(
-        "127.0.0.1".to_owned(),
-        PORT,
-        Arc::new(ConfigHandle::new(config)),
-    ))
+    web::app(AppState::for_tests_on("127.0.0.1", PORT, config))
 }
 
 /// The text of a step, with the `{{port}}` style placeholders of the harness filled in.
