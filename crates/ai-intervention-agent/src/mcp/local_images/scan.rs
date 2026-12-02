@@ -366,7 +366,7 @@ fn is_escaped(text: &[char], position: usize) -> bool {
 /// The end of the `<img ...>` tag that starts at `at`, if one does. `_IMG_TAG_RE` is
 /// `<img\b[^<>]{0,4096}>` without regard to case. The part after `img` runs to the first angle
 /// bracket, which must be a `>` at most 4096 characters on.
-fn tag_at(text: &[char], at: usize) -> Option<usize> {
+pub fn tag_at(text: &[char], at: usize) -> Option<usize> {
     let name = text.get(at + 1..at + 4)?;
     if !(folds_to(name[0], 'i') && folds_to(name[1], 'm') && folds_to(name[2], 'g')) {
         return None;
@@ -431,7 +431,7 @@ fn src_at(tag: &[char], start: usize) -> Option<(usize, usize)> {
 
 /// `_SRC_ATTR_RE.search(tag)`: the first `src` that does not follow a word character, `:`, `.`
 /// or `-`, so that `data-src` and `xlink:src` are not `src`.
-fn find_src(tag: &[char]) -> Option<(usize, usize)> {
+pub fn find_src(tag: &[char]) -> Option<(usize, usize)> {
     (0..tag.len()).find_map(|start| {
         if start > 0 {
             let before = tag[start - 1];
