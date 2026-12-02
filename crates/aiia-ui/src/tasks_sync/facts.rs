@@ -165,6 +165,11 @@ mod tests {
             "t1"
         );
         assert_eq!(
+            link(&[("tid", "t3"), ("taskId", "t2")]),
+            "t2",
+            "taskId comes before tid"
+        );
+        assert_eq!(
             link(&[("task_id", ""), ("taskId", "t2")]),
             "t2",
             "an empty value falls through"
