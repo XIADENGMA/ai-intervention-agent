@@ -77,10 +77,25 @@ const IMAGE_FIXED = [
   "mailto:a@b.c", "tel:+1", "//", "///", "\\\\", "////", "/\\", "\\/",
 ];
 
+// Every ASCII character inside a host, plain and as a percent escape, and every escaped byte alone.
+// The URL standard forbids some of them in a host, and a rule that forgets one is easy to miss.
+function hostSweep() {
+  const list = ["http://%C3%A9.test/", "http://a%c3%a9b/", "https://%E4%B8%AD.test/x.png"];
+  for (let code = 0; code < 0x80; code += 1) {
+    const ch = String.fromCharCode(code);
+    list.push(`http://a${ch}b/`, `https://${ch}a/`, `//a${ch}/x.png`);
+  }
+  for (let code = 0; code < 0x100; code += 1) {
+    const hex = code.toString(16).padStart(2, "0");
+    list.push(`http://a%${hex}b/`, `https://a%${hex.toUpperCase()}/`, `http://%${hex}/`);
+  }
+  return list;
+}
+
 // Sources for `classifyPromptImage`.
 export function imageSources(harvest, seed, randomCount) {
   const r = rng(seed);
-  const list = [...harvest.r886_corpus, ...IMAGE_FIXED];
+  const list = [...harvest.r886_corpus, ...IMAGE_FIXED, ...hostSweep()];
   for (const scheme of SCHEMES) {
     for (const tail of TAILS) list.push(...variants(scheme + tail, r));
   }
