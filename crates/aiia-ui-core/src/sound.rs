@@ -70,16 +70,38 @@ pub fn check_file(name: &str, mime: &str, size: f64) -> Result<String, Refusal> 
     Ok(mime)
 }
 
-/// The bytes of a base64 `data:` URI. The page reads them itself, because the policy of the page
-/// forbids `fetch` of a data URI. Anything else, or text that `atob` refuses, is not a sound.
-pub fn data_uri_bytes(uri: &str) -> Option<Vec<u8>> {
+/// The text after the comma of a `data:` URI whose media part ends in `;base64`.
+fn base64_payload(uri: &str) -> Option<&str> {
     let rest = uri.strip_prefix("data:")?;
     let (media, payload) = rest.split_once(',')?;
     let media = media.as_bytes();
     if media.len() < 7 || !media[media.len() - 7..].eq_ignore_ascii_case(b";base64") {
         return None;
     }
-    forgiving_base64(payload)
+    Some(payload)
+}
+
+/// The bytes of a base64 `data:` URI. The page reads them itself, because the policy of the page
+/// forbids `fetch` of a data URI. Anything else, or text that `atob` refuses, is not a sound.
+pub fn data_uri_bytes(uri: &str) -> Option<Vec<u8>> {
+    forgiving_base64(base64_payload(uri)?)
+}
+
+/// The message of the error that `customSoundBytes` throws for a URI that is not base64.
+pub const NOT_BASE64_MESSAGE: &str = "not a base64 data URI";
+
+/// The message that Chrome gives when `atob` refuses a text. Other browsers word it in their own
+/// way, and the page only passes it on as the detail of a failed upload.
+pub const UNDECODABLE_MESSAGE: &str =
+    "Failed to execute 'atob' on 'Window': The string to be decoded is not correctly encoded.";
+
+/// The message of the error that the old page gets for a URI that [`data_uri_bytes`] refuses.
+pub fn data_uri_failure(uri: &str) -> &'static str {
+    if base64_payload(uri).is_some() {
+        UNDECODABLE_MESSAGE
+    } else {
+        NOT_BASE64_MESSAGE
+    }
 }
 
 /// `atob`, which the HTML standard calls forgiving: it skips ASCII white space, takes the padding
@@ -225,4 +247,32 @@ pub fn chime_samples(sample_rate: f64) -> Vec<f32> {
             (envelope * 0.35 * wave) as f32
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_failure_names_what_was_wrong_with_the_uri() {
+        let cases = [
+            ("http://example.test/a.wav", NOT_BASE64_MESSAGE),
+            ("data:audio/wav,AAAA", NOT_BASE64_MESSAGE),
+            ("data:audio/wav;base64", NOT_BASE64_MESSAGE),
+            ("data:audio/wav;base64,A", UNDECODABLE_MESSAGE),
+            ("data:audio/wav;base64,@@@@", UNDECODABLE_MESSAGE),
+        ];
+        for (uri, want) in cases {
+            assert!(data_uri_bytes(uri).is_none(), "{uri}");
+            assert_eq!(data_uri_failure(uri), want, "{uri}");
+        }
+    }
+
+    #[test]
+    fn the_media_type_may_be_in_any_case() {
+        assert_eq!(
+            data_uri_bytes("data:audio/wav;BASE64,AAAA"),
+            Some(vec![0, 0, 0])
+        );
+    }
 }
