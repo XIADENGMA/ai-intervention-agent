@@ -156,6 +156,22 @@ async fn start_publishes_in_the_background_and_stop_withdraws() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn stop_ends_the_watcher_so_that_the_network_is_not_read_again() {
+    let rig = rig("0.0.0.0", true);
+    rig.service.start();
+    eventually("the first publish", || rig.publisher.events().len() >= 2).await;
+    // The publish read the network before it opened the responder. Now only the watcher reads.
+    rig.network.reset_calls();
+    eventually("a look of the watcher", || !rig.network.calls().is_empty()).await;
+
+    rig.service.stop().await;
+    rig.network.reset_calls();
+    // The interval is 10 ms, so a watcher that still ran would read the network many times.
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert_eq!(rig.network.calls(), Vec::<&str>::new());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn the_watcher_publishes_again_on_the_new_network() {
     let rig = rig("0.0.0.0", true);
     rig.service.start();
