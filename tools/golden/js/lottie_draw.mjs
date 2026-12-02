@@ -35,8 +35,6 @@ const OWNER_FILES = ["checkmark", "confetti", "fireworks", "shapes", "windows"];
 const MAIN_TREE = process.env.AIIA_MAIN_TREE ?? path.resolve(REPO, "..", "..", "ai-intervention-agent");
 const OWNER_DIR = path.join(MAIN_TREE, "src", "ai_intervention_agent", "static", "lottie");
 
-// ---- the page's own palette code ----
-
 function extractFunction(source, name) {
   const start = source.indexOf(`function ${name}(`);
   if (start < 0) throw new Error(`app.js has no function ${name}`);
@@ -56,8 +54,6 @@ const paletteSource = ["_invertLottieRgb", "_invertLottieColors", "_hourglassAni
   .map((name) => extractFunction(appSource, name))
   .join("\n");
 const hourglassData = vm.runInNewContext(`${paletteSource}\n_hourglassAnimationData`);
-
-// ---- running a case ----
 
 /** Run the steps of a case in lottie-web and return the calls after each step. */
 function run(animationText, palette, size, dpr, steps) {
@@ -93,8 +89,6 @@ function run(animationText, palette, size, dpr, steps) {
 const sha256 = (buffer) => crypto.createHash("sha256").update(buffer).digest("hex");
 const frames = (count) => Array.from({ length: count }, (_, i) => i);
 
-// ---- the cases ----
-
 const draw = [];
 function add(name, source, palette, size, dpr, steps) {
   const text = JSON.stringify("file" in source ? JSON.parse(fs.readFileSync(path.join(LOTTIE_DIR, source.file), "utf8")) : source.animation);
@@ -129,8 +123,6 @@ for (const name of ["colours", "nested", "transforms", "precompositions"]) {
   const item = cases().find((entry) => entry.name === name);
   add(`${name} dark`, { animation: item.animation }, "dark", [100, 100], 1, [load, ...goto(item.frames)]);
 }
-
-// ---- the five files of the page that are not in this repository ----
 
 function ownerCases(name, text) {
   const total = Math.floor(JSON.parse(text).op - JSON.parse(text).ip);

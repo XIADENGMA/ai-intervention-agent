@@ -187,8 +187,6 @@ fn shape_feature(ty: &str) -> Option<&'static str> {
 }
 
 impl Parser {
-    // ---- bookkeeping ----
-
     fn here(&self) -> String {
         format!("/{}", self.path.join("/"))
     }
@@ -293,8 +291,6 @@ impl Parser {
         }
     }
 
-    // ---- static properties ----
-
     /// The `k` of a property that does not change over time.
     fn static_value<'a>(&mut self, property: &'a Value, what: &str) -> Option<&'a Value> {
         let object = self.object(property, what)?;
@@ -378,8 +374,6 @@ impl Parser {
         Some([f32r(numbers[0] * multiplier), f32r(numbers[1] * multiplier)])
     }
 
-    // ---- transforms ----
-
     /// The static transform of a layer (`ks`) or a group (`tr`).
     fn transform(
         &mut self,
@@ -429,8 +423,6 @@ impl Parser {
             opacity,
         })
     }
-
-    // ---- shape items ----
 
     fn items(&mut self, value: &Value, top_level: bool) -> Option<Vec<Item>> {
         let list = self.array(value, "the shape list")?;
@@ -660,8 +652,6 @@ impl Parser {
         Some(pairs)
     }
 
-    // ---- layers ----
-
     fn layer(&mut self, value: &Value) -> Option<Layer> {
         let object = self.object(value, "a layer")?;
         self.unknown_keys(object, LAYER_KEYS, "layer");
@@ -839,8 +829,6 @@ impl Parser {
         }
         complete.then_some(layers)
     }
-
-    // ---- file ----
 
     fn animation(&mut self, value: &Value) -> Option<Animation> {
         let root = self.object(value, "the animation")?;

@@ -325,8 +325,6 @@ async function record(item) {
   return { out, svg, urls: page.fetches.urls };
 }
 
-// ---- the cases ----
-
 /** Frame times at about 60 Hz from `start`, `count` of them. */
 const ticks = (start, count, every = 1000 / 60) => Array.from({ length: count }, (_, i) => start + i * every);
 const frames = (times) => ({ op: "frames", times });
