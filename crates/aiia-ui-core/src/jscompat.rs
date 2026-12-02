@@ -435,6 +435,18 @@ pub fn json_number(x: f64) -> Value {
     Number::from_f64(x).map_or(Value::Null, Value::Number)
 }
 
+/// The text that `JSON.stringify` writes for a number: the digits of `String(x)`, and `null`
+/// when `x` is not finite. A writer that builds a document by hand uses this, because
+/// `serde_json` prints `1700000000000.0` and `1e21` where JavaScript prints `1700000000000` and
+/// `1e+21`.
+pub fn json_number_text(x: f64) -> String {
+    if x.is_finite() {
+        number_to_string(x)
+    } else {
+        "null".to_owned()
+    }
+}
+
 /// Is `key` an array index in the ECMAScript sense: a canonical decimal integer below 2^32 - 1?
 /// An object lists such keys first, in ascending order.
 fn array_index(key: &str) -> Option<u32> {

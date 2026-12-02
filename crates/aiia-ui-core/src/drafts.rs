@@ -175,11 +175,11 @@ pub fn write_envelope(drafts: &DraftMap, now: f64) -> String {
         out.push_str(":{\"text\":");
         out.push_str(&json_string(&draft.text));
         out.push_str(",\"saved_at\":");
-        out.push_str(&json_number_text(draft.saved_at));
+        out.push_str(&jscompat::json_number_text(draft.saved_at));
         out.push('}');
     }
     out.push_str("},\"saved_at\":");
-    out.push_str(&json_number_text(now));
+    out.push_str(&jscompat::json_number_text(now));
     out.push('}');
     out
 }
@@ -187,15 +187,6 @@ pub fn write_envelope(drafts: &DraftMap, now: f64) -> String {
 fn json_string(text: &str) -> String {
     // `serde_json` escapes the same characters as `JSON.stringify`.
     serde_json::to_string(text).unwrap_or_else(|_| "\"\"".to_owned())
-}
-
-/// A number as `JSON.stringify` writes it: `null` when it is not finite.
-fn json_number_text(x: f64) -> String {
-    if x.is_finite() {
-        jscompat::number_to_string(x)
-    } else {
-        "null".to_owned()
-    }
 }
 
 /// `window.taskTextareaContents[task_id] = text`. Assigning to `__proto__` sets the prototype of a
