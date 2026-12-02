@@ -1,3 +1,5 @@
+mod lottie_scan;
+
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -36,6 +38,11 @@ enum Task {
         /// The budget for all the files together, in kilobytes of 1000 bytes.
         #[arg(long, default_value_t = ui::BUDGET_KB)]
         budget_kb: u64,
+    },
+    /// Read the Lottie files and fail on anything the page's player does not draw.
+    LottieScan {
+        /// Files to scan. Without any, every `static/lottie/*.json`.
+        files: Vec<PathBuf>,
     },
 }
 
@@ -107,6 +114,7 @@ fn main() -> Result<()> {
         Task::SizeGate { dir, budget_kb } => {
             ui::size_gate(&Layout::discover()?.root, dir, budget_kb)?;
         }
+        Task::LottieScan { files } => lottie_scan::run(&Layout::discover()?, &files)?,
     }
     Ok(())
 }

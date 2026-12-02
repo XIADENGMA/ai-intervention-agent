@@ -84,6 +84,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "aiia-lottie-probe"
+version = "1.9.2"
+dependencies = [
+ "aiia-ui-lottie",
+ "js-sys",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
 name = "aiia-types"
 version = "1.9.2"
 dependencies = [
@@ -124,8 +134,15 @@ dependencies = [
 name = "aiia-ui-lottie"
 version = "1.9.2"
 dependencies = [
+ "aiia-contract",
+ "anyhow",
+ "js-sys",
  "serde",
  "serde_json",
+ "sha2 0.11.3",
+ "thiserror 2.0.21",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]
@@ -4207,6 +4224,7 @@ name = "xtask"
 version = "1.9.2"
 dependencies = [
  "aiia-contract",
+ "aiia-ui-lottie",
  "anyhow",
  "brotli",
  "clap",

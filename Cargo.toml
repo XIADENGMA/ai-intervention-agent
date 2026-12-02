@@ -9,9 +9,11 @@ members = [
   "crates/aiia-ui-web",
   "crates/aiia-ui-render",
   "crates/aiia-ui-lottie",
+  "tools/lottie-parity/probe",
   "xtask",
 ]
-# aiia-ui and aiia-ui-web build for wasm32 only, so a plain `cargo build` skips them.
+# aiia-ui, aiia-ui-web and the Lottie parity probe build for wasm32 only, so a plain
+# `cargo build` skips them.
 default-members = [
   "crates/aiia-types",
   "crates/aiia-contract",
@@ -49,7 +51,6 @@ indexmap = "2"
 regex = "1"
 sha2 = "0.11"
 flate2 = "1"
-brotli = "9"
 ruzstd = "0.9"
 unicode-general-category = "1"
 unicode-normalization = "0.1"
