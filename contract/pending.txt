@@ -27,3 +27,6 @@ tasks_read_ids
 
 # Needs tasks-write: the Allow header of /api/tasks names POST only once the create route exists.
 tasks_read_list_methods
+
+# Needs service-web. run_web in main.rs builds the config without opening the file, so the health route shows null where Python shows the path of config.toml. That is the only difference in the 6 steps.
+system_obs_health_host_facts
