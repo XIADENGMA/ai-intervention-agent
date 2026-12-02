@@ -425,6 +425,83 @@ await record("a leader that is told it is not the leader, and a lower id that cl
   ],
 });
 
+// Ids are compared by UTF-16 units. U+1F600 is written as the pair D83D DE00, which sorts before
+// U+FF5E. By bytes it sorts after it. A tab that compared bytes would lead where the page steps
+// down, and the other way round.
+for (const [own, other] of [["tab-\uff5e", "tab-\u{1F600}"], ["tab-\u{1F600}", "tab-\uff5e"]]) {
+  await record(`ids that differ between UTF-16 order and byte order, own ${JSON.stringify(own)}`, {
+    world: { latency: 1 },
+    tabs: { a: { clientId: own } },
+    steps: [
+      { at: 0, tab: "a", input: { kind: "start_polling" } },
+      { at: 200, tab: "a", sse: "open" },
+      { at: 300, foreign: { kind: "leader", clientId: other, leaderId: other } },
+      { at: 3000, until: true },
+      { at: 3100, foreign: { kind: "leader", clientId: other, leaderId: other } },
+      { at: 8000, until: true },
+    ],
+  });
+}
+
+// The election that the health check starts 160 ms after it ran finds the leader's last word
+// exactly 5000 ms old. A word that old is stale: the tab takes the lead.
+{
+  const beats = [];
+  for (let at = 100; at < 25000; at += 2000) {
+    beats.push({ at, foreign: { kind: "leader", clientId: "tab-0", leaderId: "tab-0" } });
+  }
+  await record("an election that finds the leader exactly five seconds old", {
+    world: { latency: 1 },
+    tabs: { a: { ...A } },
+    steps: [
+      { at: 0, tab: "a", input: { kind: "start_polling" } },
+      { at: 1, tab: "a", input: { kind: "start_health_check" } },
+      ...beats,
+      { at: 25161, foreign: { kind: "leader", clientId: "tab-0", leaderId: "tab-0" } },
+      { at: 25200, foreign: { kind: "error", clientId: "tab-0", reconnectInMs: 1000 } },
+      { at: 40000, until: true },
+    ],
+  });
+}
+
+// The window of a page that saved its own config ends at the 5000th millisecond after the call.
+// An event in the last millisecond of the window is held back, one at the end is shown.
+await record("the echo window of the standard length ends at its end", {
+  world: { latency: 1 },
+  tabs: { a: { ...A, channel: "none" } },
+  steps: [
+    { at: 0, tab: "a", input: { kind: "start_polling" } },
+    { at: 100, tab: "a", sse: "open" },
+    { at: 1000, tab: "a", input: { kind: "suppress_config_echo" } },
+    { at: 5500, tab: "a", sse: "event", name: "config_changed", data: "{}" },
+    { at: 5999, tab: "a", sse: "event", name: "config_changed", data: "{}" },
+    { at: 6000, tab: "a", sse: "event", name: "config_changed", data: "{}" },
+    { at: 6001, tab: "a", sse: "event", name: "config_changed", data: "{}" },
+    { at: 7000, until: true },
+  ],
+});
+
+// Ids that are the same number written differently: the later one is kept, as `>=` says. A word
+// that is not a number replaces the id too, and so does an id when the old one is no number.
+await record("event ids that are equal as numbers and different as text", {
+  world: { latency: 1 },
+  tabs: { a: { ...A } },
+  steps: [
+    { at: 0, tab: "a", input: { kind: "start_polling" } },
+    { at: 100, foreign: { kind: "hello", clientId: "tab-x", lastEventId: "5" } },
+    { at: 200, foreign: { kind: "hello", clientId: "tab-x", lastEventId: "05" } },
+    { at: 300, foreign: { kind: "hello", clientId: "tab-x", lastEventId: "5.0" } },
+    { at: 400, foreign: { kind: "hello", clientId: "tab-x", lastEventId: "4" } },
+    { at: 500, foreign: { kind: "hello", clientId: "tab-x", lastEventId: "0x5" } },
+    { at: 600, foreign: { kind: "hello", clientId: "tab-x", lastEventId: "abc" } },
+    { at: 700, foreign: { kind: "hello", clientId: "tab-x", lastEventId: "3" } },
+    { at: 800, foreign: { kind: "hello", clientId: "tab-x", lastEventId: " 7 " } },
+    { at: 900, foreign: { kind: "hello", clientId: "tab-x", lastEventId: "7" } },
+    { at: 1000, foreign: { kind: "hello", clientId: "tab-x", lastEventId: "" } },
+    { at: 5000, until: true },
+  ],
+});
+
 await record("an older tab keeps talking after a restart of its numbers", {
   world: { latency: 1 },
   tabs: { a: { ...A }, b: { ...B } },
