@@ -36,10 +36,11 @@ impl ImageUrlCheck for HostUrlCheck {
     }
 }
 
-/// `new URL(input, "http://host/")` gives an `http:` or `https:` URL.
-pub fn resolves_to_web_url(input: &str) -> bool {
+/// What the URL parser works on: the ends lose control characters and spaces, and a tab or a
+/// line break is dropped wherever it is.
+fn for_the_parser(input: &str) -> Cow<'_, str> {
     let trimmed = input.trim_matches(|ch: char| ch <= ' ');
-    let cleaned: Cow<'_, str> = if trimmed.contains(['\t', '\n', '\r']) {
+    if trimmed.contains(['\t', '\n', '\r']) {
         Cow::Owned(
             trimmed
                 .chars()
@@ -48,7 +49,24 @@ pub fn resolves_to_web_url(input: &str) -> bool {
         )
     } else {
         Cow::Borrowed(trimmed)
-    };
+    }
+}
+
+/// The source has no scheme, or the scheme `http` or `https`. The check of the page decides
+/// the rest of the question. This keeps a check that is wrong from letting a scheme that runs
+/// code through.
+pub(crate) fn names_no_other_scheme(input: &str) -> bool {
+    match split_scheme(&for_the_parser(input)) {
+        Some((scheme, _)) => {
+            scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https")
+        }
+        None => true,
+    }
+}
+
+/// `new URL(input, "http://host/")` gives an `http:` or `https:` URL.
+pub fn resolves_to_web_url(input: &str) -> bool {
+    let cleaned = for_the_parser(input);
     match split_scheme(&cleaned) {
         Some((scheme, rest)) => match scheme.to_ascii_lowercase().as_str() {
             // The page is an http page: the same scheme reads the rest as a relative
