@@ -137,3 +137,77 @@ fn encoding_truth_text_and_order_match_the_engine() {
     }
     replay.finish("ui_js encoding and order");
 }
+
+#[test]
+fn trimming_the_larger_number_and_cutting_text_match_the_engine() {
+    let vectors = vectors::load("ui_js").expect("the vectors are recorded");
+    let mut replay = Replay::new();
+    for case in vectors["trims"].as_array().expect("trims") {
+        let text = case["text"].as_str().expect("text");
+        replay.check(
+            "text.trim()",
+            &case["text"],
+            &json!(js::trim(text)),
+            &case["trimmed"],
+        );
+    }
+    for case in vectors["maxima"].as_array().expect("maxima") {
+        let a = from_bits(case["a_bits"].as_str().expect("a_bits"));
+        let b = from_bits(case["b_bits"].as_str().expect("b_bits"));
+        replay.check(
+            "Math.max(a, b)",
+            &json!([case["a"], case["b"]]),
+            &bits(js::max(a, b)),
+            &case["max_bits"],
+        );
+    }
+    for case in vectors["cuts"].as_array().expect("cuts") {
+        let text = case["text"].as_str().expect("text");
+        let units = usize::try_from(case["units"].as_u64().expect("units")).expect("small");
+        replay.check(
+            "text.length",
+            &case["text"],
+            &json!(js::utf16_len(text)),
+            &case["length"],
+        );
+        replay.check(
+            "text.substring(0, units)",
+            &json!([text, units]),
+            &json!(js::prefix_utf16(text, units)),
+            &case["cut"],
+        );
+    }
+    replay.finish("ui_js trim, max and cut");
+}
+
+#[test]
+fn the_order_of_object_keys_matches_the_engine() {
+    let vectors = vectors::load("ui_js").expect("the vectors are recorded");
+    let mut replay = Replay::new();
+    for run in vectors["key_runs"].as_array().expect("key_runs") {
+        let mut map = js::KeyedMap::new();
+        for op in run["ops"].as_array().expect("ops") {
+            let key = op[1].as_str().expect("key");
+            match op[0].as_str().expect("op name") {
+                "set" => map.insert(key, ()),
+                "delete" => {
+                    map.remove(key);
+                }
+                other => panic!("unknown operation {other}"),
+            }
+        }
+        replay.check(
+            "Object.keys after the writes",
+            &run["ops"],
+            &json!(map.keys()),
+            &run["keys"],
+        );
+        replay.check(
+            "for...in after the writes",
+            &run["ops"],
+            &json!(map.iter().map(|(key, _)| key).collect::<Vec<_>>()),
+            &run["for_in"],
+        );
+    }
+    replay.finish("ui_js key order");
+}

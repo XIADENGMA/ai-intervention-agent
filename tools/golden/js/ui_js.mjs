@@ -164,4 +164,65 @@ for (const a of orderInputs) {
   }
 }
 
-writeVectors("ui_js", { numbers, rounding, base36, fraction_digits: fractionDigits, encoded, conversions, order });
+// ---- trim, Math.max, substring by units ----
+
+const trimInputs = ["", " ", "a", " a ", "\u00a0a\u00a0", "\ufeffa\ufeff", "\u0085a\u0085", "\u180ea\u180e", "\u2028a\u2029", "a b", "\t\n\u000b\u000c\r "];
+for (let i = 0; i < 300; i += 1) trimInputs.push(padded(r.pick(["", "x", "a b", "中", "😀", "x\u00a0y"])));
+for (const text of trickyStrings(41, 60, 6)) trimInputs.push(text);
+const trims = trimInputs.map((text) => ({ text, trimmed: text.trim() }));
+
+const maxPool = [0, -0, 1, -1, 2.5, -2.5, NaN, Infinity, -Infinity, 59, 240, 1e21, 5e-324, 0.1, -0.1];
+const maxima = [];
+for (const a of maxPool) {
+  for (const b of maxPool) maxima.push({ a: num(a), a_bits: bits(a), b: num(b), b_bits: bits(b), max_bits: bits(Math.max(a, b)) });
+}
+for (let i = 0; i < 200; i += 1) {
+  const a = r.chance(0.3) ? 0 : doubleFromBits();
+  const b = doubleFromBits();
+  maxima.push({ a: num(a), a_bits: bits(a), b: num(b), b_bits: bits(b), max_bits: bits(Math.max(a, b)) });
+}
+
+const cutInputs = ["", "abc", "abcdefghijk", "abcdefghijkl", "abcdefghij😀", "abcdefghi😀x", "😀😀😀😀😀😀", "中中中中中中中中中中中中", "a😀b😀c😀d😀e😀f😀g"];
+for (const text of trickyStrings(43, 80, 14)) cutInputs.push(text);
+const cuts = [];
+for (const text of cutInputs) {
+  for (const units of [0, 1, 2, 11, 12, 16]) {
+    cuts.push({ text, units, length: text.length, cut: text.substring(0, units).toWellFormed() });
+  }
+}
+
+// ---- the order of the keys of an object ----
+
+const keyPool = ["a", "b", "task-1", "task-2", "0", "1", "2", "10", "9", "01", "1.5", "-1", "4294967294", "4294967295", "4294967296", "9007199254740993", "", "x y", "中", "😀"];
+const keyRuns = [];
+for (let run = 0; run < 120; run += 1) {
+  const object = {};
+  const ops = [];
+  for (let i = r.int(1, 14); i > 0; i -= 1) {
+    const key = r.pick(keyPool);
+    if (r.chance(0.25)) {
+      delete object[key];
+      ops.push(["delete", key]);
+    } else {
+      object[key] = i;
+      ops.push(["set", key]);
+    }
+  }
+  const forIn = [];
+  for (const key in object) forIn.push(key);
+  keyRuns.push({ ops, keys: Object.keys(object), for_in: forIn });
+}
+
+writeVectors("ui_js", {
+  numbers,
+  rounding,
+  base36,
+  fraction_digits: fractionDigits,
+  encoded,
+  conversions,
+  order,
+  trims,
+  maxima,
+  cuts,
+  key_runs: keyRuns,
+});
