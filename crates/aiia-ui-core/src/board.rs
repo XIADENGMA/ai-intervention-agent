@@ -28,7 +28,8 @@ use crate::task_diff::{
     self, Countdown, OFFLINE_RECOVERY_MARK_KEY, SEEN_TASK_IDS_KEY, new_task_summary,
 };
 
-/// A read of the list that has had no answer after this many milliseconds is stopped.
+/// A read of the list that has had no answer after this many milliseconds is stopped
+/// (`TASKS_POLL_TIMEOUT_MS`).
 pub const READ_TIMEOUT_MS: u32 = 6000;
 /// A burst of new tasks is announced once, this long after the last of them.
 pub const NEW_TASK_HINT_MS: u32 = 150;

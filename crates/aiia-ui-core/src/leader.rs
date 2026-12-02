@@ -25,6 +25,17 @@ pub const WATCHDOG_MS: u64 = 2_500;
 /// The wait before a new election after a leader said that it is leaving.
 pub const LEADER_GONE_ELECTION_MS: u64 = 50;
 
+/// The id of a tab on the channel (`_makeSseSharedClientId`): `tab-`, the time in base 36, a dash,
+/// and the first 8 digits of a random fraction in base 36. `random` is a number in `[0, 1)`. The
+/// page draws it once, when it starts, and keeps the id for as long as it lives.
+pub fn make_client_id(now_ms: i64, random: f64) -> String {
+    format!(
+        "tab-{}-{}",
+        js::integer_to_base36(now_ms),
+        js::fraction_base36_digits(random, 8)
+    )
+}
+
 /// The timer delay of an election. A request for 0 ms gets the standard wait, as the page's
 /// `delay || 160` does. The watchdog relies on it.
 pub const fn election_delay_ms(requested_ms: u64) -> u64 {
@@ -262,6 +273,31 @@ mod tests {
         assert_eq!(contest("tab-9", "tab-10"), Contest::Defend);
         assert_eq!(contest("\u{ff5e}", "\u{1f600}"), Contest::Defend);
         assert_eq!(contest("\u{1f600}", "\u{ff5e}"), Contest::StepDown);
+    }
+
+    #[test]
+    fn a_client_id_is_the_time_and_eight_digits_in_base_36() {
+        // Each pair is what the page's expression answers:
+        // `"tab-" + now.toString(36) + "-" + random.toString(36).slice(2, 10)`.
+        let cases = [
+            (1_764_700_000_000, 0.5, "tab-miowtekg-i"),
+            (1_764_700_000_000, 0.123_456_789, "tab-miowtekg-4fzzzxjy"),
+            (
+                1_764_700_000_123,
+                0.987_654_321_987,
+                "tab-miowtenv-zk00026b",
+            ),
+            (
+                1_764_700_000_000,
+                0.999_999_999_999,
+                "tab-miowtekg-zzzzzzzx",
+            ),
+            (36, 1e-7, "tab-10-000061oe"),
+            (0, 0.0, "tab-0-"),
+        ];
+        for (now_ms, random, want) in cases {
+            assert_eq!(make_client_id(now_ms, random), want, "{now_ms} {random}");
+        }
     }
 
     #[test]

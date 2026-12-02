@@ -12,8 +12,6 @@ pub const POLL_BASE_MS: u64 = 2_000;
 pub const POLL_MAX_MS: u64 = 30_000;
 /// Poll interval while a stream is connected: the poll is only a safety net then.
 pub const POLL_SSE_FALLBACK_MS: u64 = 30_000;
-/// A task list read that takes longer than this is given up.
-pub const POLL_TIMEOUT_MS: u64 = 6_000;
 /// How often the health check looks at the page.
 pub const HEALTH_CHECK_MS: u64 = 30_000;
 
