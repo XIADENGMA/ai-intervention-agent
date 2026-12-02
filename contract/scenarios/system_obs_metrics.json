@@ -1,0 +1,34 @@
+{
+  "name": "system_obs_metrics",
+  "about": "The Prometheus text of an idle server, and again after one event on the bus. A change of the log level is the event: it makes the SSE counters move.",
+  "env": { "GIT_DIR": "/nonexistent-git-dir" },
+  "normalize_text": [
+    {
+      "pattern": "(?m)^aiia_uptime_seconds .*$",
+      "replace": "aiia_uptime_seconds <number>"
+    }
+  ],
+  "steps": [
+    { "op": "request", "id": "idle", "path": "/api/system/metrics" },
+    {
+      "op": "request",
+      "id": "make_an_event",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": "WARNING" }
+    },
+    { "op": "request", "id": "after_the_event", "path": "/api/system/metrics" },
+    {
+      "op": "request",
+      "id": "stranger",
+      "path": "/api/system/metrics",
+      "headers": { "X-Forwarded-For": "192.168.1.20" }
+    },
+    {
+      "op": "request",
+      "id": "accept_header_is_ignored",
+      "path": "/api/system/metrics",
+      "headers": { "Accept": "application/json" }
+    }
+  ]
+}

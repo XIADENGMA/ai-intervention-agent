@@ -1,0 +1,24 @@
+{
+  "name": "system_obs_metrics_token_age",
+  "about": "With an API token of at least 16 characters and a rotation time in the past, the metrics carry the age of the token in whole seconds.",
+  "config": {
+    "network_security": {
+      "api_token": "system-obs-token-0123456789",
+      "api_token_rotated_at": "2026-01-15T00:00:00Z"
+    }
+  },
+  "env": { "GIT_DIR": "/nonexistent-git-dir" },
+  "normalize_text": [
+    {
+      "pattern": "(?m)^aiia_uptime_seconds .*$",
+      "replace": "aiia_uptime_seconds <number>"
+    },
+    {
+      "pattern": "(?m)^aiia_token_age_seconds .*$",
+      "replace": "aiia_token_age_seconds <number>"
+    }
+  ],
+  "steps": [
+    { "op": "request", "id": "metrics", "path": "/api/system/metrics" }
+  ]
+}
