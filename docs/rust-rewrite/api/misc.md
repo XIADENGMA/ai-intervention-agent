@@ -129,6 +129,7 @@ The hook starts with the first handled `GET /api/config`. It records the default
 | `SkillRoot`, `resolve_skill_roots`, `_describe`, `_role_of`, `_identity` | `SkillRoot`, `resolve_skill_roots`, and the private `describe`, `role_of`, `identity_of` in `skills/roots.rs`. |
 | `_read_head`, `_list_dir`, `_is_dir`, `_is_file`, `_walk_skill_files`, `_scan_skill_root`, `_scan_command_root`, `scan_roots` | `decode_head`, `scan_roots` and private functions in `skills/scan.rs`. |
 | `_cache_lock`, `_cache_key`, `_cache_value`, `_cache_stamp`, `get_catalog`, `invalidate_cache` | `SkillCache` in `skills/cache.rs` with `get_catalog` and `invalidate`. The cache lives in `AppState`, not in module globals. |
+| `logger` (both modules) | `tracing`. The warning of `get_catalog` goes with the dropped scan-error branch. The error of the route is `tracing::error!` in `routes/skills.rs`. |
 
 The route adds `status: "success"` to `Catalog::to_json()`.
 
