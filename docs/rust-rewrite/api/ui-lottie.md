@@ -233,7 +233,7 @@ WebPlayer, WebError}`.
 
 | What | Where |
 | --- | --- |
-| Canvas calls of lottie-web: 54 cases, 353 steps, 17,641 calls, plus one SHA-256 per step for the five owner files (269 steps) | `contract/vectors/ui_lottie_draw.json.gz`, `tests/vectors_draw.rs`, recorder `tools/golden/js/lottie_draw.mjs` |
+| Canvas calls of lottie-web: 57 cases, 367 steps, 17,799 calls, plus one SHA-256 per step for the five owner files (269 steps) | `contract/vectors/ui_lottie_draw.json.gz`, `tests/vectors_draw.rs`, recorder `tools/golden/js/lottie_draw.mjs` |
 | The real `app.js` and `lottie.min.js` in a fake browser: 34 cases, 231 steps, compared event by event | `contract/vectors/ui_lottie_player.json`, `tests/vectors_player.rs`, recorder `tools/golden/js/lottie_player.mjs` |
 | `rgb()` colour strings of lottie-web | `tests/colors.rs` |
 | One small file per unsupported feature (46 feature names) | `tests/scan_features.rs` |
