@@ -21,11 +21,14 @@ dependencies = [
 name = "ai-intervention-agent"
 version = "1.9.2"
 dependencies = [
+ "aiia-contract",
  "aiia-types",
  "anyhow",
  "axum",
+ "base64 0.23.1",
  "clap",
  "futures-util",
+ "getrandom 0.4.3",
  "reqwest",
  "rmcp",
  "schemars",

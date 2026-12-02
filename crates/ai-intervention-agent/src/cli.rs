@@ -1,11 +1,24 @@
 //! Command line of the `ai-intervention-agent` binary.
+//!
+//! Without a subcommand the binary is the MCP server on stdio. `web` runs the Web UI server.
+//! The `web` flags are the ones the Python `web_ui.py` took, so a script or an older parent
+//! process that starts the Web UI keeps working.
 
-use clap::{Parser, Subcommand};
+use std::path::PathBuf;
+
+use clap::{Args, Parser, Subcommand};
+
+/// Seconds the page waits before it answers for the user, when a task does not say.
+pub const AUTO_RESUBMIT_TIMEOUT_DEFAULT: i64 = 240;
 
 /// MCP server with a Web UI.
 #[derive(Debug, Parser)]
 #[command(name = "ai-intervention-agent", version, about)]
 pub struct Cli {
+    /// Print the merged configuration as JSON and exit.
+    #[arg(long)]
+    pub print_config: bool,
+
     #[command(subcommand)]
     pub command: Option<Command>,
 }
@@ -13,9 +26,53 @@ pub struct Cli {
 #[derive(Debug, Subcommand)]
 pub enum Command {
     /// Run the Web UI server in this process.
-    Web {
-        /// Port to listen on.
-        #[arg(long)]
-        port: Option<u16>,
-    },
+    Web(WebArgs),
+}
+
+#[derive(Debug, Clone, Args)]
+pub struct WebArgs {
+    /// Text shown to the user, as Markdown. Empty means no first task.
+    #[arg(long, default_value = "我已经实现了您请求的更改。")]
+    pub prompt: String,
+
+    /// Predefined options, separated by `|||`.
+    #[arg(long, default_value = "")]
+    pub predefined_options: String,
+
+    /// Id of the first task. For debugging and scripts.
+    #[arg(long)]
+    pub task_id: Option<String>,
+
+    /// Seconds before the page answers on its own. 0 turns the countdown off.
+    #[arg(long, default_value_t = AUTO_RESUBMIT_TIMEOUT_DEFAULT)]
+    pub auto_resubmit_timeout: i64,
+
+    /// Write the feedback to this JSON file when the server stops.
+    #[arg(long)]
+    pub output_file: Option<PathBuf>,
+
+    /// Address to listen on. Loopback by default.
+    #[arg(long, default_value = "127.0.0.1")]
+    pub host: String,
+
+    /// Port to listen on.
+    #[arg(long, default_value_t = 8080)]
+    pub port: u16,
+
+    /// Public base URL when a reverse proxy or a custom domain fronts the server.
+    #[arg(long, default_value = "")]
+    pub external_base_url: String,
+
+    /// mDNS host name.
+    #[arg(long, default_value = "ai.local")]
+    pub mdns_hostname: String,
+
+    /// More allowed `Host` values, separated by commas.
+    #[arg(long, default_value = "")]
+    pub trusted_hosts: String,
+
+    /// Stop when no MCP process holds a lease. The MCP server sets this when it starts the
+    /// Web UI. Leave it off for a manual start.
+    #[arg(long)]
+    pub exit_when_unused: bool,
 }

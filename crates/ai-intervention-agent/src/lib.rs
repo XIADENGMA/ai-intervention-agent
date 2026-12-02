@@ -5,4 +5,15 @@
 //! the task queue and serves the page. The MCP server starts the Web UI server as a
 //! subprocess of the same binary.
 
+pub mod assets;
 pub mod cli;
+pub mod config;
+pub mod i18n;
+pub mod logging;
+pub mod mcp;
+pub mod notify;
+pub mod service;
+pub mod skills;
+pub mod tasks;
+pub mod uploads;
+pub mod web;
