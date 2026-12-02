@@ -283,7 +283,7 @@ impl Parser {
         match value.as_f64() {
             Some(0.0) => true,
             Some(mode) => {
-                self.unsupported("blend mode", format!("bm is {mode}"));
+                self.unsupported("blend mode", format!("bm is {}", code(mode)));
                 false
             }
             None => {
@@ -563,6 +563,10 @@ impl Parser {
 
     /// `rgb(r,g,b)` the way lottie-web builds it: each channel times 255, stored as `f32`,
     /// then floored. The dark palette inverts each channel first.
+    ///
+    /// The channels print as integers, as JavaScript prints an integral number. That also keeps
+    /// the float formatting code out of the page's WebAssembly. A channel beyond plus or minus
+    /// 1e18 prints as 1e18. A real file holds 0 to 1.
     fn css_color(&self, color: &[f64]) -> String {
         let channel = |value: f64| {
             let value = if self.palette == Palette::Dark {
@@ -570,7 +574,7 @@ impl Parser {
             } else {
                 value
             };
-            f32r(value * 255.0).floor()
+            f32r(value * 255.0).floor().clamp(-1e18, 1e18) as i64
         };
         format!(
             "rgb({},{},{})",
@@ -665,7 +669,7 @@ impl Parser {
             Some(0.0) => Some(false),
             Some(4.0) => Some(true),
             Some(ty) => {
-                self.unsupported(layer_type_name(ty), format!("layer type {ty}"));
+                self.unsupported(layer_type_name(ty), format!("layer type {}", code(ty)));
                 None
             }
             None => {
@@ -998,6 +1002,17 @@ fn layer_type_name(ty: f64) -> String {
         6.0 => "audio layer".to_owned(),
         13.0 => "camera layer".to_owned(),
         15.0 => "footage layer".to_owned(),
-        other => format!("layer type {other}"),
+        other => format!("layer type {}", code(other)),
+    }
+}
+
+/// A type code or blend mode for a message. These are small integers. Printing a `f64` pulls the
+/// float formatting code into the page's WebAssembly, about 12 KB for a message that only names a
+/// code, so a value that is not an integer gets a word.
+fn code(value: f64) -> String {
+    if value.fract() == 0.0 && value.abs() < 1e15 {
+        (value as i64).to_string()
+    } else {
+        "not an integer".to_owned()
     }
 }
