@@ -83,7 +83,19 @@ impl Program {
 
     /// [`Program::start`] on `port`, for a program that comes up on a port that was free before.
     pub fn start_on(port: u16, status: u16, body: impl Into<Vec<u8>>, kind: Option<&str>) -> Self {
-        let listener = TcpListener::bind(("127.0.0.1", port)).expect("bind the program");
+        Self::start_at("127.0.0.1", port, status, body, kind)
+    }
+
+    /// [`Program::start_on`] on `host`, for a program that holds the wildcard or an IPv6 address.
+    /// Port 0 takes a free port of that address.
+    pub fn start_at(
+        host: &str,
+        port: u16,
+        status: u16,
+        body: impl Into<Vec<u8>>,
+        kind: Option<&str>,
+    ) -> Self {
+        let listener = TcpListener::bind((host, port)).expect("bind the program");
         let port = listener.local_addr().expect("address").port();
         listener.set_nonblocking(true).expect("non-blocking accept");
         let shared = Arc::new(Shared {

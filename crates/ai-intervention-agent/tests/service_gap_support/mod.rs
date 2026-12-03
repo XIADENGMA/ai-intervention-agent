@@ -9,6 +9,7 @@
 
 pub mod http;
 pub mod hub;
+pub mod machine;
 pub mod old_web_ui;
 pub mod program;
 pub mod real_server;
@@ -24,8 +25,10 @@ use std::time::Duration;
 
 use ai_intervention_agent::clock::SystemClock;
 use ai_intervention_agent::config::{Config, ConfigHandle};
+use ai_intervention_agent::mcp::settings::WebUiSettings;
 use ai_intervention_agent::mcp::web_client::{Target, WebClient};
-use ai_intervention_agent::mcp::webui::{EnvLookup, WebUiProvider};
+use ai_intervention_agent::mcp::webui::{EnvLookup, WebUiProvider, target_for};
+use ai_intervention_agent::service::error::ServiceError;
 use ai_intervention_agent::service::keeper::{LeaseKeeper, TokenSource};
 use ai_intervention_agent::service::manager::{ManagedWebUi, Parts, Timing};
 use ai_intervention_agent::service::spawn::{Spawner, WebUiCommand};
@@ -272,6 +275,22 @@ impl Rig {
     /// Use `config` from the next call on.
     pub fn use_config(&self, config: Config) {
         self.config.replace(config);
+    }
+
+    /// The settings and the address that the provider reads from its configuration, as the Python
+    /// tests build a `WebUIConfig` by hand.
+    pub fn settings_and_target(&self) -> (WebUiSettings, Target) {
+        let snapshot = self.config.snapshot();
+        let (settings, _) =
+            WebUiSettings::from_config(&snapshot, &|_| None).expect("a valid configuration");
+        let target = target_for(settings.clone(), &snapshot.network_security.api_token);
+        (settings, target)
+    }
+
+    /// One `start_web_service` call of Python, with its error as it is.
+    pub async fn start(&self) -> Result<(), ServiceError> {
+        let (settings, target) = self.settings_and_target();
+        self.manager.start_web_service(&settings, &target).await
     }
 
     /// End the Web UIs that the spawner started, and wait until `port` is free and their
