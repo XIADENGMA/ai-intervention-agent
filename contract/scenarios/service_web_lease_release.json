@@ -1,0 +1,97 @@
+{
+  "name": "service_web_lease_release",
+  "about": "Releasing a lease: only a holder with a live lease changes the count, and a Web UI that is not armed keeps running after the last one.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "renew_a",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_b",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "mcp-process-0002"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_stranger",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "never-seen-0001"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_a",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_a_again",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_b",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "mcp-process-0002"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_b_again",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "mcp-process-0002"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_a_after_release",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_with_other_keys",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "mcp-process-0001",
+        "x": 1
+      }
+    },
+    {
+      "op": "sleep",
+      "ms": 1200
+    },
+    {
+      "op": "request",
+      "id": "still_running",
+      "path": "/api/health"
+    }
+  ]
+}
