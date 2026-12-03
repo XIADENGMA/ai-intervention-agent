@@ -2,7 +2,12 @@
 //!
 //! Anyone who can reach the route may read the level. Changing it needs a visitor on this
 //! computer or the API token, because a debug level on a busy server fills the disk. A change
-//! lasts until the process stops, and it is announced on the event bus.
+//! lasts until the process stops, and it is announced on the event bus. No page or panel of this
+//! project handles the announcement. Only outside subscribers of the event stream read it, so a
+//! bus that fails does not undo the change and does not turn the answer into an error.
+
+use std::any::Any;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use axum::Router;
 use axum::extract::{Extension, FromRequest, Request, State};
@@ -75,15 +80,25 @@ async fn change_level(
         Ok(change) => change,
         Err(refused) => return failure(StatusCode::BAD_REQUEST, &refused.to_string()),
     };
-    state.events.emit(
-        "log_level_changed",
-        &json!({
-            "old_level": change.old_level,
-            "new_level": change.new_level,
-            "logger": change.logger,
-            "changed_by": if facts.client_ip.is_empty() { "unknown" } else { facts.client_ip.as_str() },
-        }),
-    );
+    // Python wraps the emit in `try/except Exception` and logs the failure at debug level. The
+    // level has changed by now, so the answer stays a 200.
+    let announced = catch_unwind(AssertUnwindSafe(|| {
+        state.events.emit(
+            "log_level_changed",
+            &json!({
+                "old_level": change.old_level,
+                "new_level": change.new_level,
+                "logger": change.logger,
+                "changed_by": if facts.client_ip.is_empty() { "unknown" } else { facts.client_ip.as_str() },
+            }),
+        );
+    }));
+    if let Err(cause) = announced {
+        tracing::debug!(
+            "log_level_changed SSE emit failed: {}",
+            cause_text(cause.as_ref())
+        );
+    }
     errors::json(
         StatusCode::OK,
         &json!({
@@ -93,4 +108,12 @@ async fn change_level(
             "logger": change.logger,
         }),
     )
+}
+
+fn cause_text(panic: &(dyn Any + Send)) -> &str {
+    panic
+        .downcast_ref::<&str>()
+        .copied()
+        .or_else(|| panic.downcast_ref::<String>().map(String::as_str))
+        .unwrap_or("the panic has no text")
 }
