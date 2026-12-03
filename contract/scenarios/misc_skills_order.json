@@ -1,0 +1,8 @@
+{
+  "name": "misc_skills_order",
+  "about": "The first directory that defines a token keeps it. With the directories in the other order, the copies swap places.",
+  "config": {"feedback": {"skill_dirs": ["./contract/fixtures/misc_skills/prompts", "./contract/fixtures/misc_skills/commands", "./contract/fixtures/misc_skills/second", "./contract/fixtures/misc_skills/main"]}},
+  "steps": [
+    {"op": "request", "id": "list", "path": "/api/skills"}
+  ]
+}

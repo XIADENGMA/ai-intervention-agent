@@ -3,7 +3,3 @@
 # server speaks the handshake era only. A client that probes with `server/discover` falls back to
 # `initialize` and works. A client that insists on discovery fails. See api/mcp.md.
 mcp_modern_discover
-# The Python server rewrites a prompt that links local images, also by Windows path, drive
-# letter with slashes, `file:` URI and `<img>` tag. The Rust server sends the prompt as written
-# until the local images worker replaces `PassThrough`. See api/mcp.md.
-mcp_call_local_image_paths

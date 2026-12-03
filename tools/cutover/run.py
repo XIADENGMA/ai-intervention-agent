@@ -6,6 +6,7 @@ Run from anywhere. The repository is found from the location of this file.
     python tools/cutover/run.py tests --python .venv/bin/python
     python tools/cutover/run.py gaps
     python tools/cutover/run.py stale
+    python tools/cutover/run.py fold
     python tools/cutover/run.py seal
     python tools/cutover/run.py stats
     python tools/cutover/run.py files-check
@@ -13,8 +14,9 @@ Run from anywhere. The repository is found from the location of this file.
 
 `tests` writes `docs/rust-rewrite/cutover/tests.tsv`. It guesses the class, the subject and
 the coverage of every test file, then lays the judgments of `judgments.tsv` over the guesses.
-It never changes `judgments.tsv`. `stale` lists the judgments that new evidence or a new test
-count may have overtaken. `seal` records the evidence that exists now, after a review.
+It never changes `judgments.tsv` (only `fold` does). `stale` lists the judgments that new evidence or a new test
+count may have overtaken. `fold` moves the rows of `judgments.d/*.tsv`, which workers write,
+into `judgments.tsv`. `seal` records the evidence that exists now, after a review.
 `files-check` reads `files.tsv` and fails when a tracked file outside `tests/` has no row, or
 when a row matches no file. `docs` reads `files.tsv`, `tests.tsv`, `docs-rules.tsv` and
 `docs-skip.tsv`, scans the user-facing documents and writes `docs.md`.
@@ -49,6 +51,7 @@ def _paths(out: Path) -> dict[str, Path]:
     return {
         "tests": out / "tests.tsv",
         "judgments": out / "judgments.tsv",
+        "overlay": out / "judgments.d",
         "priorities": out / "priorities.tsv",
         "gaps": out / "gaps.md",
         "sealed": out / SEALED,
@@ -87,7 +90,7 @@ def _rows(
         if name.startswith("tests/")
     }
     merged = features.inherit(raw)
-    found = judgments.load(paths["judgments"])
+    found = judgments.load_all(paths["judgments"], paths["overlay"])
     for line in judgments.problems(found, CLASSES):
         print(f"judgments: {line}", file=sys.stderr)
     for name in sorted(set(found) - set(merged)):
@@ -136,6 +139,36 @@ def cmd_stale(args: argparse.Namespace) -> int:
         print(f"{row.file}: {'; '.join(row.stale)}")
     print(f"{len(stale)} judgments may be stale")
     return 1 if stale else 0
+
+
+def cmd_fold(args: argparse.Namespace) -> int:
+    """Move the rows of `judgments.d/*.tsv` into `judgments.tsv`.
+
+    The rows keep the place of the row they replace. The overlay files stay where they are:
+    the lead removes them with `git rm` after the fold.
+    """
+    paths = _paths(ROOT / args.out)
+    files = judgments.overlay_files(paths["overlay"])
+    if not files:
+        print("no overlay files")
+        return 0
+    merged = judgments.load_all(paths["judgments"], paths["overlay"])
+    base = read_table(paths["judgments"])
+    order = [row["file"] for row in base]
+    extra = sorted(set(merged) - set(order))
+    rows = [
+        [merged[name].get(col, "") for col in judgments.COLUMNS]
+        for name in order + extra
+    ]
+    write_table(paths["judgments"], judgments.COLUMNS, rows)
+    changed = sum(1 for row in base if merged[row["file"]] != row)
+    print(
+        f"folded {len(files)} overlay files: {changed} rows changed, {len(extra)} added"
+    )
+    for path in files:
+        shown = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        print(f"git rm {shown}")
+    return 0
 
 
 def cmd_seal(args: argparse.Namespace) -> int:
@@ -225,6 +258,7 @@ def main(argv: list[str] | None = None) -> int:
         ("tests", cmd_tests),
         ("gaps", cmd_gaps),
         ("stale", cmd_stale),
+        ("fold", cmd_fold),
         ("seal", cmd_seal),
         ("stats", cmd_stats),
         ("files-check", cmd_files_check),

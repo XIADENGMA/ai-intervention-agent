@@ -1,0 +1,32 @@
+{
+  "name": "misc_update_language_types",
+  "about": "A language that is not a string is turned into text the way Python's str() does, and then refused. A key that is spelled differently counts as missing.",
+  "steps": [
+    {"op": "request", "id": "int", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": 123}"},
+    {"op": "request", "id": "negative_int", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": -1}"},
+    {"op": "request", "id": "zero", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": 0}"},
+    {"op": "request", "id": "float", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": 1.5}"},
+    {"op": "request", "id": "float_whole", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": 1.0}"},
+    {"op": "request", "id": "float_exponent", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": 1e5}"},
+    {"op": "request", "id": "float_big_exponent", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": 1e22}"},
+    {"op": "request", "id": "float_small_exponent", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": 1.0e-5}"},
+    {"op": "request", "id": "float_long", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": 123456789.123456789}"},
+    {"op": "request", "id": "negative_zero", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": -0.0}"},
+    {"op": "request", "id": "u64_max", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": 18446744073709551615}"},
+    {"op": "request", "id": "i64_min", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": -9223372036854775808}"},
+    {"op": "request", "id": "true", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": true}"},
+    {"op": "request", "id": "false", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": false}"},
+    {"op": "request", "id": "null", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": null}"},
+    {"op": "request", "id": "empty_list", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": []}"},
+    {"op": "request", "id": "list_of_text", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": [\"en\"]}"},
+    {"op": "request", "id": "mixed_list", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": [1, \"a\", null, true, 1.5]}"},
+    {"op": "request", "id": "empty_object", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": {}}"},
+    {"op": "request", "id": "object", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": {\"a\": 1}}"},
+    {"op": "request", "id": "object_with_text", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": {\"language\": \"en\"}}"},
+    {"op": "request", "id": "object_with_quote", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": {\"it's\": true, \"café\": null}}"},
+    {"op": "request", "id": "text_with_quote", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": \"it's\"}"},
+    {"op": "request", "id": "duplicate_key_last_wins", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": \"fr\", \"language\": \"en\"}"},
+    {"op": "request", "id": "duplicate_key_null_last", "method": "POST", "path": "/api/update-language", "headers": {"Content-Type": "application/json"}, "text": "{\"language\": \"en\", \"language\": null}"},
+    {"op": "request", "id": "config_after", "path": "/api/config"}
+  ]
+}

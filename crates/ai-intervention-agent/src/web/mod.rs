@@ -8,7 +8,7 @@
 //! `errors` and `pages` write the answers, `body` and `json` read request bodies, `limiter` is the
 //! fixed-window rate limiter that routes opt into through a [`limiter::Policy`], `tls` closes a
 //! TLS handshake on the HTTP port, and `sse` is the server-sent-event bus. `state` is what
-//! handlers share.
+//! handlers share, and `single_task` is the one question that the process was started for.
 
 pub mod accept;
 pub mod access;

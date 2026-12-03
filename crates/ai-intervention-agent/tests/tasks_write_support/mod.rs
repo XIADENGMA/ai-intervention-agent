@@ -22,7 +22,7 @@ use ai_intervention_agent::notify::manager::NotificationManager;
 use ai_intervention_agent::notify::settings::SettingsHandle;
 use ai_intervention_agent::tasks::{NewTask, Task, TaskQueue};
 use ai_intervention_agent::web::hosts::FixedCards;
-use ai_intervention_agent::web::single_task::PageState;
+use ai_intervention_agent::web::single_task::SingleTaskState;
 use ai_intervention_agent::web::state::WebSettings;
 use ai_intervention_agent::web::{self, AppState};
 use aiia_contract::vectors::{self, Replay};
@@ -85,7 +85,7 @@ struct Rig {
     queue: Arc<TaskQueue>,
     config: Arc<ConfigHandle>,
     limiter: bool,
-    page: PageState,
+    page: SingleTaskState,
     state: AppState,
     app: Router,
     shown: BTreeMap<String, Value>,
@@ -291,7 +291,7 @@ fn state_on(
     clock: &Arc<ManualClock>,
     queue: &Arc<TaskQueue>,
     config: &Arc<ConfigHandle>,
-    page: &PageState,
+    page: &SingleTaskState,
 ) -> AppState {
     let state = AppState::with_parts(
         "127.0.0.1".to_owned(),
@@ -312,8 +312,8 @@ fn state_on(
 }
 
 /// `set_page`: the fields of `WebFeedbackUI.__init__` from the arguments it would get.
-fn page_of(spec: &Value) -> PageState {
-    let options = spec["options"]
+fn page_of(spec: &Value) -> SingleTaskState {
+    let options: Vec<String> = spec["options"]
         .as_array()
         .map(|items| {
             items
@@ -322,10 +322,10 @@ fn page_of(spec: &Value) -> PageState {
                 .collect()
         })
         .unwrap_or_default();
-    let mut page = PageState::new(
+    let mut page = SingleTaskState::new(
         spec["prompt"].as_str().unwrap_or(""),
-        options,
-        spec["task_id"].as_str().map(str::to_owned),
+        &options,
+        spec["task_id"].as_str(),
         spec["timeout"]
             .as_i64()
             .unwrap_or(AUTO_RESUBMIT_TIMEOUT_DEFAULT),
@@ -334,13 +334,13 @@ fn page_of(spec: &Value) -> PageState {
     page
 }
 
-fn render_page(page: &PageState) -> Value {
+fn render_page(page: &SingleTaskState) -> Value {
     json!({
-        "prompt": page.current_prompt,
-        "options": page.current_options,
-        "defaults": page.current_options_defaults,
-        "task_id": page.current_task_id,
-        "timeout": page.current_auto_resubmit_timeout,
+        "prompt": page.prompt,
+        "options": page.options,
+        "defaults": page.options_defaults,
+        "task_id": page.task_id,
+        "timeout": page.auto_resubmit_timeout,
         "explicit": page.timeout_explicit,
         "has_content": page.has_content,
         "initial_empty": page.initial_empty,
