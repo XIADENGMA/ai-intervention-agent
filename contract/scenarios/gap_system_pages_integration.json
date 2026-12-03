@@ -67,12 +67,6 @@
     },
     {
       "op": "request",
-      "id": "multi_task_js",
-      "method": "HEAD",
-      "path": "/static/js/multi_task.js"
-    },
-    {
-      "op": "request",
       "id": "mathjax_loader_burst",
       "method": "HEAD",
       "path": "/static/js/mathjax-loader.js",

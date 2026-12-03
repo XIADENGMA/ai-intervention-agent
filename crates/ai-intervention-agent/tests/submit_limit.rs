@@ -32,6 +32,8 @@ use axum::http::{Request, StatusCode};
 use regex::Regex;
 use tower::ServiceExt;
 
+mod page_build;
+
 /// `test_the_limit_is_written_down_once_and_configured_explicitly`: the limit is 500,000 bytes,
 /// and the reader of forms takes its limit from the same constant that the page prints.
 #[test]
@@ -54,7 +56,10 @@ async fn the_page_carries_the_limit_the_server_enforces() {
         "127.0.0.1".to_owned(),
         8081,
         Arc::new(ConfigHandle::new(Config::default())),
-        WebSettings::default(),
+        WebSettings {
+            wasm_ui: page_build::ui(),
+            ..WebSettings::default()
+        },
         clock.clone(),
         Arc::new(FixedCards::default()),
         queue,

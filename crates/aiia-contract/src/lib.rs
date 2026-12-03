@@ -2,7 +2,13 @@
 //!
 //! The Python Web UI is the oracle. A scenario is a script of requests. `record` runs it against
 //! the oracle, twice, and stores the transcript as a golden file when both runs agree. `verify`
-//! runs the same scenario against the Rust server and diffs the normalized transcripts.
+//! runs the same scenario against the Rust server and diffs the normalized transcripts. Only
+//! `record` needs the oracle. It reads the folder of the oracle from `AIIA_ORACLE_ROOT`, see
+//! the `oracle` module.
+//!
+//! The source cutover changed some answers on purpose: the main page is the WebAssembly page and
+//! carries another CSP. The oracle cannot say what those answers are now, so `record_from` can
+//! also record from the Rust server, and the golden file says so in `recorded_with`.
 //!
 //! Layout, relative to the repository root:
 //!
@@ -21,6 +27,7 @@ pub mod exec;
 pub mod fake_bark;
 pub mod generate;
 pub mod mcp;
+pub mod oracle;
 pub mod raw;
 pub mod scenario;
 pub mod server;
@@ -80,34 +87,15 @@ impl Layout {
         self.root.join("config.toml.default")
     }
 
-    pub fn serve_script(&self) -> PathBuf {
-        self.root.join("tools/golden/serve.py")
-    }
-
-    /// The Python oracle. `AIIA_ORACLE_PYTHON` and `AIIA_ORACLE_SRC` override the defaults.
+    /// The Python oracle, from the folder that `AIIA_ORACLE_ROOT` names. Without the variable it
+    /// is this checkout, when this checkout still holds the Python product.
     pub fn oracle(&self) -> Result<Target> {
-        let python = std::env::var_os("AIIA_ORACLE_PYTHON")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| self.root.join(".venv/bin/python"));
-        if !python.exists() {
-            bail!(
-                "oracle python not found at {}. Set AIIA_ORACLE_PYTHON, or run `uv sync --frozen` in the repository.",
-                python.display()
-            );
-        }
-        let src = std::env::var_os("AIIA_ORACLE_SRC")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| self.root.join("src"));
-        if !src.join("ai_intervention_agent").is_dir() {
-            bail!(
-                "oracle source not found at {}. Set AIIA_ORACLE_SRC to a checkout of the baseline.",
-                src.display()
-            );
-        }
+        let found = oracle::locate(&self.root, &|name| std::env::var_os(name))?;
         Ok(Target::Oracle {
-            python,
-            src,
-            serve_script: self.serve_script(),
+            src: found.src(),
+            serve_script: found.serve_script(),
+            python: found.python,
+            root: found.root,
         })
     }
 
@@ -238,26 +226,66 @@ pub(crate) fn source_revision(src: &Path) -> String {
         .unwrap_or_else(|| "unknown revision".to_owned())
 }
 
+/// What a golden file from the Rust server has in `recorded_with`.
+pub const RUST_LABEL: &str = "rust server";
+
+/// Where a recording comes from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Source {
+    /// The Python oracle, which every golden file was recorded from.
+    Oracle,
+    /// The Rust server, for the answers that the cutover changed on purpose.
+    Rust { binary: PathBuf },
+}
+
+impl Source {
+    fn target(&self, layout: &Layout) -> Result<Target> {
+        match self {
+            Self::Oracle => layout.oracle(),
+            Self::Rust { binary } => Ok(Target::Candidate {
+                binary: binary.clone(),
+            }),
+        }
+    }
+
+    fn who(&self) -> &'static str {
+        match self {
+            Self::Oracle => "the oracle",
+            Self::Rust { .. } => "the Rust server",
+        }
+    }
+}
+
 /// Record a scenario from the oracle. Two fresh runs must agree, else the scenario is flaky.
 ///
 /// The returned transcript is normalized: it holds no port, path, timestamp or nonce.
 pub fn record(layout: &Layout, scenario: &Scenario) -> Result<Transcript> {
-    let target = layout.oracle()?;
+    record_from(layout, &Source::Oracle, scenario)
+}
+
+/// [`record`] from the oracle or from the Rust server. A recording from the Rust server has
+/// [`RUST_LABEL`] in `recorded_with`, so a reader of a golden file sees where it came from.
+pub fn record_from(layout: &Layout, source: &Source, scenario: &Scenario) -> Result<Transcript> {
+    let target = source.target(layout)?;
+    let who = source.who();
     let first = run_once(layout, &target, scenario)?;
     if let Some(why) = &first.aborted {
-        bail!("scenario {} stopped on the oracle: {why}", scenario.name);
+        bail!("scenario {} stopped on {who}: {why}", scenario.name);
     }
     let second = run_once(layout, &target, scenario)?;
-    let first = normalize(&first, scenario);
+    let mut first = normalize(&first, scenario);
     let second = normalize(&second, scenario);
     let diffs = compare_normalized(&first, &second, scenario);
     if !diffs.is_empty() {
         let report: Vec<String> = diffs.iter().map(ToString::to_string).collect();
         bail!(
-            "scenario {} is not stable: two oracle runs differ. Mark the moving parts `fuzzy`.\n{}",
+            "scenario {} is not stable: two runs of {who} differ. Mark the moving parts `fuzzy`.\n{}",
             scenario.name,
             report.join("\n")
         );
+    }
+    if matches!(source, Source::Rust { .. }) {
+        first.recorded_with = RUST_LABEL.to_owned();
     }
     Ok(first)
 }

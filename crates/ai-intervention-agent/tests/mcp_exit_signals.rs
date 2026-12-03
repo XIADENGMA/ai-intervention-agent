@@ -9,9 +9,9 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-mod oracle_peer;
+mod web_peer;
 
-use oracle_peer::{Fixture, http_client, runtime, wait_for_task};
+use web_peer::{Fixture, http_client, runtime, wait_for_task};
 
 fn line(value: &serde_json::Value) -> String {
     format!("{value}\n")

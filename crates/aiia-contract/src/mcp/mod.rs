@@ -1,10 +1,10 @@
 //! Contract scenarios for the MCP server process.
 //!
 //! The MCP server talks JSON-RPC over stdio and, behind that, to a Web UI over HTTP. A scenario
-//! scripts both sides: messages on stdin, and HTTP requests to the Web UI in between. The Web UI
-//! is always the Python oracle, so both servers face the same one. `record` runs a scenario
-//! against the Python server, twice, and stores the transcript when both runs agree. `verify`
-//! runs it against the Rust binary and diffs the normalized transcripts.
+//! scripts both sides: messages on stdin, and HTTP requests to the Web UI in between. Each
+//! server faces the Web UI of its own program. `record` runs a scenario against the Python
+//! server, twice, and stores the transcript when both runs agree. `verify` runs it against the
+//! Rust binary, which needs no Python, and diffs the normalized transcripts.
 //!
 //! Layout, relative to the repository root:
 //!

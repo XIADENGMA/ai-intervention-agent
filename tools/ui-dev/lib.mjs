@@ -1,28 +1,30 @@
 // Shared pieces for the browser tests and the dev server of the Rust page.
 //
-// A page under test needs three things:
-//   1. a backend that answers the API: the Python oracle today, the Rust binary later;
+// The Rust server sends the page itself. `startRust` starts it, and the server answers `/` with
+// the loader of the WebAssembly page and serves the three files. A script that needs no Python
+// uses `startRust` alone.
+//
+// A script that compares the old page with the new one needs the Python oracle too. It needs
+// three things:
+//   1. a backend that answers the API: the Python oracle;
 //   2. the HTML shell of the page with the loader of the WebAssembly page in place of the old
-//      scripts (the oracle still serves the old page, so the shell is a copy);
+//      scripts (the oracle serves the old page, so the shell is a copy);
 //   3. a proxy in front of the backend that serves the shell and the WebAssembly files, passes
 //      everything else through, and can hold an answer back or rewrite its JSON.
 //
 // `startOracle`, `makeShell` and `startProxy` do the three. `openPage` opens a page in a
-// Playwright context and waits for the line `[aiia] started` in the console.
-//
-// The Rust server can send the page itself (`AIIA_WASM_UI=1`). `startRust` starts it like
-// `startOracle` starts the oracle, and then no shell copy is needed: the server answers `/` with
-// the loader in it and serves the files. Pass `{ serveWasm: false }` to `startProxy` to put the
-// proxy in front of it.
+// Playwright context and waits for the line `[aiia] started` in the console. Pass
+// `{ serveWasm: false }` to `startProxy` to put the proxy in front of the Rust server.
 //
 // Prerequisites for any script that uses this file:
 //   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
 //   - `npm i playwright@1.64.0` in `PLAYWRIGHT_DIR` (default `/private/tmp/aiia-pw`). The browsers
 //     come from `~/Library/Caches/ms-playwright`. Version 1.64.0 matches them.
-//   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline (the repository has one
-//     in `.venv`).
 //   - For `startRust`: `cargo build -p ai-intervention-agent` after `cargo xtask build-ui`, so
 //     that the binary holds the build. `AIIA_RUST_BINARY` or `CARGO_TARGET_DIR` says where it is.
+//   - For the oracle: `AIIA_ORACLE_ROOT` names a worktree of the tag `python-oracle-final`
+//     (`oracleRoot()` says what to run), and `AIIA_ORACLE_PYTHON` names a Python that has the
+//     packages of the oracle. A script that needs the oracle calls `skipWithoutOracle()` first.
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -72,16 +74,75 @@ export function wasmManifest(wasmDir = WASM_DIR) {
 
 // ---- the oracle ----------------------------------------------------------------------------
 
+// The Python product lives at the tag `python-oracle-final`. A script that needs it reads the
+// folder from `AIIA_ORACLE_ROOT`. The folder holds `src/ai_intervention_agent/server.py` and the
+// `tools/golden/serve.py` of the same commit. Without the variable, this checkout counts as the
+// oracle for as long as it still holds that file. The same rule is in
+// `crates/aiia-contract/src/oracle.rs`.
+export const ORACLE_MARKER = "src/ai_intervention_agent/server.py";
+export const ORACLE_SETUP = "git worktree add /private/tmp/aiia-oracle python-oracle-final";
+
+// Thrown when there is no oracle to start. The message says what to run.
+export class OracleMissing extends Error {}
+
+const howToGetOracle = () => `Run \`${ORACLE_SETUP}\` and set AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle.`;
+
+// The folder of the oracle.
+export function oracleRoot() {
+  const named = process.env.AIIA_ORACLE_ROOT;
+  if (named) {
+    if (!fs.existsSync(path.join(named, ORACLE_MARKER))) {
+      throw new OracleMissing(`AIIA_ORACLE_ROOT=${named} holds no ${ORACLE_MARKER}. ${howToGetOracle()}`);
+    }
+    return path.resolve(named);
+  }
+  if (fs.existsSync(path.join(REPO, ORACLE_MARKER))) return REPO;
+  throw new OracleMissing(
+    `this checkout holds no Python oracle (${REPO} has no ${ORACLE_MARKER}) and AIIA_ORACLE_ROOT is not set. ${howToGetOracle()}`,
+  );
+}
+
+// The Python that runs the oracle: `AIIA_ORACLE_PYTHON`, else the `.venv` of the oracle folder.
+export function oraclePython(root = oracleRoot()) {
+  const python = process.env.AIIA_ORACLE_PYTHON || path.join(root, ".venv/bin/python");
+  if (!fs.existsSync(python)) {
+    throw new OracleMissing(`the oracle python is not at ${python}. Set AIIA_ORACLE_PYTHON to a Python that has the packages of the oracle.`);
+  }
+  return python;
+}
+
+// Why the oracle cannot start, or null when it can. A check that cannot run is recorded as
+// skipped.
+export function oracleUnavailable() {
+  try {
+    oraclePython(oracleRoot());
+    return null;
+  } catch (error) {
+    if (error instanceof OracleMissing) return error.message;
+    throw error;
+  }
+}
+
+// For a script that compares the old page with the new one. Without an oracle it says so and
+// exits with status 0, so that a run of every script goes on.
+export function skipWithoutOracle() {
+  const why = oracleUnavailable();
+  if (why === null) return;
+  console.log(`skipped: ${why}`);
+  process.exit(0);
+}
+
 // Start the Python Web UI on a free port with a fresh state directory under `work`.
 //   prompt, options: the first task that the server creates from its command line.
 //   env: more variables for the process.
 //   host: `--host` of the server. The default is the loopback address.
 //   edit: a function from the text of `config.toml.default` to the text of the config file, which
 //     is written before the start. Without it the server makes its own file.
+// The process runs in the oracle folder with `PYTHONPATH` set to its `src`.
 // Returns { port, base, state, configPath, render(lang), setLanguage(lang), stop() }.
 export async function startOracle({ work, prompt = "# Hello", options = "A|||B", env = {}, host, edit } = {}) {
-  const python = process.env.AIIA_ORACLE_PYTHON;
-  if (!python) throw new Error("AIIA_ORACLE_PYTHON is not set");
+  const root = oracleRoot();
+  const python = oraclePython(root);
   if (!work) throw new Error("startOracle needs a work directory");
   const port = await freePort();
   const state = path.join(work, "oracle-state");
@@ -94,7 +155,11 @@ export async function startOracle({ work, prompt = "# Hello", options = "A|||B",
   const child = spawn(
     python,
     ["tools/golden/serve.py", state, "--prompt", prompt, "--predefined-options", options, "--port", String(port), ...(host ? ["--host", host] : [])],
-    { cwd: REPO, env: { ...process.env, HOME: home, PYTHONPATH: "src", ...env }, stdio: "ignore" },
+    {
+      cwd: root,
+      env: { ...process.env, HOME: home, PYTHONPATH: path.join(root, "src"), PYTHONDONTWRITEBYTECODE: "1", ...env },
+      stdio: "ignore",
+    },
   );
   const base = `http://127.0.0.1:${port}`;
   for (let attempt = 0; ; attempt += 1) {
@@ -141,9 +206,9 @@ export function rustBinary() {
   return path.join(target, "debug", "ai-intervention-agent");
 }
 
-// Start the Rust Web UI on a free port with a fresh state directory under `work`, and with the
-// WebAssembly page on (`AIIA_WASM_UI=1`). The binary embeds the build of the page that was there
-// when it was built, so run `cargo xtask build-ui` and then `cargo build -p ai-intervention-agent`.
+// Start the Rust Web UI on a free port with a fresh state directory under `work`. The binary
+// embeds the build of the page that was there when it was built, so run `cargo xtask build-ui`
+// and then `cargo build -p ai-intervention-agent`.
 //   binary: the executable. The default is `rustBinary()`.
 //   prompt, options: the first task that the server creates from its command line.
 //   language: `web_ui.language` of the config file, written before the start.
@@ -185,7 +250,6 @@ export async function startRust({ work, binary = rustBinary(), prompt = "# Hello
         LANG: "en_US.UTF-8",
         NO_COLOR: "1",
         AI_INTERVENTION_AGENT_CONFIG_FILE: configPath,
-        AIIA_WASM_UI: "1",
         ...env,
       },
       stdio: ["ignore", log, log],

@@ -63,29 +63,19 @@ fn the_poll_intervals_are_two_and_thirty_seconds() {
     assert!(timings.poll_safety_net > timings.poll_fast);
 }
 
-fn javascript_constant(source: &str, name: &str) -> u64 {
-    let pattern = regex::Regex::new(&format!(r"\b{name}\s*=\s*(\d+)")).expect("a pattern");
-    pattern
-        .captures(source)
-        .unwrap_or_else(|| panic!("no constant {name} in multi_task.js"))[1]
-        .parse()
-        .expect("a number")
-}
-
 #[test]
 fn the_poll_intervals_match_the_frontend() {
-    // TestFrontendBackendConstantAlignment, both cases.
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../src/ai_intervention_agent/static/js/multi_task.js");
-    let source = std::fs::read_to_string(&path).expect("multi_task.js");
+    // TestFrontendBackendConstantAlignment, both cases. The frontend was `multi_task.js` with
+    // `TASKS_POLL_BASE_MS` and `TASKS_POLL_SSE_FALLBACK_MS`. The page is Rust now, and its
+    // constants are in `aiia-ui-core`.
     let timings = Timings::default();
     assert_eq!(
         timings.poll_fast.as_millis(),
-        u128::from(javascript_constant(&source, "TASKS_POLL_BASE_MS"))
+        u128::from(aiia_ui_core::backoff::POLL_BASE_MS)
     );
     assert_eq!(
         timings.poll_safety_net.as_millis(),
-        u128::from(javascript_constant(&source, "TASKS_POLL_SSE_FALLBACK_MS"))
+        u128::from(aiia_ui_core::backoff::POLL_SSE_FALLBACK_MS)
     );
 }
 

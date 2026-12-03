@@ -4,6 +4,10 @@
 //! gave for each file under several `Accept-Encoding` headers
 //! (`contract/vectors/assets_files.json.gz`). The other compares the bytes with the files on disk.
 //! The rest check one rule each: errors, methods, redirects, conditional requests and ranges.
+//!
+//! The vector was recorded before the cutover took the page scripts out of the package. It stays
+//! as it was recorded. The replay skips the files that are gone and does not ask for the bytes of
+//! `mathjax-loader`, which the cutover cut down to its config and its typeset hook.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
@@ -12,6 +16,7 @@ use std::path::PathBuf;
 use ai_intervention_agent::assets::embedded::Root;
 use ai_intervention_agent::assets::routing;
 use ai_intervention_agent::config::Config;
+use ai_intervention_agent::web::state::WebSettings;
 use ai_intervention_agent::web::{self, AppState};
 use aiia_contract::vectors;
 use axum::Router;
@@ -19,6 +24,8 @@ use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, HeaderValue, Request, StatusCode};
 use serde_json::Value;
 use tower::ServiceExt;
+
+mod page_build;
 
 struct Reply {
     status: StatusCode,
@@ -80,7 +87,12 @@ impl Reply {
 }
 
 fn app() -> Router {
-    let state = AppState::for_tests_on("127.0.0.1", 18765, Config::default());
+    // The main page needs a build of the WebAssembly page, so the server gets the small one.
+    let settings = WebSettings {
+        wasm_ui: page_build::ui(),
+        ..WebSettings::default()
+    };
+    let state = AppState::for_tests_with_settings("127.0.0.1", 18765, Config::default(), settings);
     web::app(state)
 }
 
@@ -127,6 +139,42 @@ const RECORDED_HEADERS: [&str; 8] = [
     "expires",
 ];
 
+/// The scripts that the cutover removed from the package. The vector has what Python answered for
+/// each of them, in every spelling (`.js`, `.min.js`, and the `.br` and `.gz` copies).
+const REMOVED_SCRIPTS: [&str; 17] = [
+    "app",
+    "multi_task",
+    "settings-manager",
+    "image-upload",
+    "notification-manager",
+    "i18n",
+    "theme",
+    "keyboard-shortcuts",
+    "dom-security",
+    "validation-utils",
+    "feedback_textarea_height",
+    "feedback_options_dock",
+    "feedback_char_counter",
+    "feedback_drafts",
+    "ios_a2hs_hint",
+    "feedback_submit_mode",
+    "keyboard_shortcut_help",
+];
+
+/// The scripts whose text the cutover cut. The vector has the length and checksum of the whole
+/// file, so only the headers are compared for these.
+const CUT_SCRIPTS: [&str; 1] = ["mathjax-loader"];
+
+/// The part of the file name before its first dot, for a URL that names a file right below
+/// `/static/js/`.
+fn script_stem(url: &str) -> Option<&str> {
+    let name = url.strip_prefix("/static/js/")?;
+    if name.contains('/') {
+        return None;
+    }
+    name.split('.').next()
+}
+
 #[tokio::test]
 async fn every_shipped_file_answers_as_python_does() {
     let data = vectors::load("assets_files").expect("load vectors");
@@ -134,8 +182,15 @@ async fn every_shipped_file_answers_as_python_does() {
     let mut failures = Vec::new();
     let cases = data["cases"].as_array().expect("cases");
     assert!(cases.len() > 3000, "{} cases", cases.len());
+    let mut skipped = 0;
     for case in cases {
         let url = case[0].as_str().expect("url");
+        let stem = script_stem(url);
+        if stem.is_some_and(|stem| REMOVED_SCRIPTS.contains(&stem)) {
+            skipped += 1;
+            continue;
+        }
+        let bytes_changed = stem.is_some_and(|stem| CUT_SCRIPTS.contains(&stem));
         let accept = case[1].as_str().expect("accept");
         let headers: Vec<(&str, &str)> = if accept.is_empty() {
             Vec::new()
@@ -181,7 +236,9 @@ async fn every_shipped_file_answers_as_python_does() {
             wrong.push("last-modified presence".to_owned());
         }
         let body = reply.decoded();
-        if body.len() as u64 != case[7].as_u64().expect("size") {
+        if bytes_changed {
+            // Only the length and the checksum differ, and the cut file has a test of its own.
+        } else if body.len() as u64 != case[7].as_u64().expect("size") {
             wrong.push(format!("decoded size {}", body.len()));
         } else if u64::from(crc32(&body)) != case[8].as_u64().expect("crc") {
             wrong.push("decoded bytes".to_owned());
@@ -190,6 +247,11 @@ async fn every_shipped_file_answers_as_python_does() {
             failures.push(format!("{url} [{accept}]: {}", wrong.join(", ")));
         }
     }
+    assert!(
+        skipped > 1000 && cases.len() - skipped > 2000,
+        "{skipped} of {} cases skipped",
+        cases.len()
+    );
     assert!(
         failures.is_empty(),
         "{} of {} answers differ from Python. First ones:\n{}",
@@ -281,6 +343,50 @@ async fn every_shipped_file_is_served_with_the_bytes_on_disk() {
         }
     }
     assert!(checked > 200, "{checked} files checked");
+}
+
+/// The text of a script without any white space, so that the readable file and its minified copy
+/// can be asked the same question.
+fn squeezed(text: &str) -> String {
+    text.split_whitespace().collect()
+}
+
+/// What is left of `mathjax-loader.js`: the MathJax configuration and the typeset hook, which the
+/// WebAssembly page leaves to JavaScript. The helpers that wrapped formulas and loaded MathJax
+/// (`protectMathDelimiters`, `loadMathJaxIfNeeded` and the rest) moved into the page.
+#[tokio::test]
+async fn the_cut_loader_keeps_the_config_and_the_typeset_hook() {
+    let readable = Root::Static
+        .get("js/mathjax-loader.js")
+        .expect("the readable script is embedded");
+    let readable = readable.text().expect("the script is UTF-8");
+    assert_eq!(readable.lines().count(), 68);
+    let app = app();
+    let reply = get(&app, "/static/js/mathjax-loader.js").await;
+    assert_eq!(reply.status, StatusCode::OK);
+    let served = String::from_utf8(reply.decoded()).expect("the script is UTF-8");
+    for (which, text) in [("readable", readable), ("served", served.as_str())] {
+        let text = squeezed(text);
+        for kept in [
+            "window.MathJax={",
+            "autoload:{html:[],bbox:[]}",
+            "require:{allow:{html:false,bbox:false}}",
+            "typeset:false",
+            "window._mathJaxLoading=false",
+            "window._mathJaxLoaded=false",
+            "window._mathJaxPendingElements=[]",
+            "window._mathJaxTypeset=function",
+        ] {
+            assert!(text.contains(kept), "the {which} loader lost `{kept}`");
+        }
+        for gone in [
+            "protectMathDelimiters",
+            "restoreMathDelimiters",
+            "loadMathJaxIfNeeded",
+        ] {
+            assert!(!text.contains(gone), "the {which} loader still has {gone}");
+        }
+    }
 }
 
 /// The body of a 404 is the error page of the web core. These tests look at the status and at the
@@ -381,7 +487,7 @@ async fn a_method_the_rule_does_not_take_gets_405() {
         "/favicon.ico",
         "/manifest.webmanifest",
         "/static/css/main.css",
-        "/static/js/app.js",
+        "/static/js/code-highlight.js",
         "/static/locales/en.json",
         "/static/lottie/sprout.json",
         "/static/js/input/tex/extensions/boldsymbol.js",
@@ -439,7 +545,7 @@ async fn head_has_the_headers_of_get_and_no_body() {
     let app = app();
     for url in [
         "/static/css/main.css",
-        "/static/js/app.js",
+        "/static/js/code-highlight.js",
         "/static/locales/en.json",
         "/static/js/input/tex/extensions/boldsymbol.js",
         "/favicon.ico",
@@ -503,9 +609,9 @@ async fn the_cache_lifetime_follows_the_prefix_and_the_version() {
             "public, max-age=31536000, immutable",
         ),
         ("/static/css/main.css?v=", "public, max-age=86400"),
-        ("/static/js/app.js", "public, max-age=86400"),
+        ("/static/js/code-highlight.js", "public, max-age=86400"),
         (
-            "/static/js/app.js?v=1",
+            "/static/js/code-highlight.js?v=1",
             "public, max-age=31536000, immutable",
         ),
         ("/static/locales/en.json", "public, max-age=86400"),
@@ -740,7 +846,7 @@ async fn hostile_requests_never_panic_or_fail_with_a_5xx() {
     const PIECES: [&str; 28] = [
         "main.css",
         "main.min.css",
-        "app.js",
+        "code-highlight.js",
         "en.json",
         "icon.svg",
         "..",

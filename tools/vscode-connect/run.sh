@@ -19,8 +19,10 @@
 #   - node 20 or newer;
 #   - the Rust binary: `cargo build -p ai-intervention-agent`, found through CARGO_TARGET_DIR or
 #     AIIA_RUST_BINARY. The harness starts it with its own state directory and port;
-#   - the oracle: AIIA_ORACLE_PYTHON, a Python that imports the baseline. Without it the oracle
-#     checks are skipped, and the report counts the skips apart from the passes;
+#   - the oracle: a worktree of the tag python-oracle-final in AIIA_ORACLE_ROOT (make one with
+#     `git worktree add /private/tmp/aiia-oracle python-oracle-final`) and in AIIA_ORACLE_PYTHON a
+#     Python that imports the baseline. Without them the oracle checks are skipped, and the report
+#     counts the skips apart from the passes. The Rust checks run on the Rust server alone;
 #   - Playwright with Chromium and WebKit for the page step, in PLAYWRIGHT_DIR (default
 #     /private/tmp/aiia-pw). Without it the page checks are skipped;
 #   - tsc from `npm ci` in packages/vscode, if no node_modules holds one yet.
@@ -96,11 +98,8 @@ export AIIA_VSC_BUILD
 
 echo "out: $out"
 echo "rust binary: $binary"
-if [ -n "${AIIA_ORACLE_PYTHON:-}" ]; then
-  echo "oracle python: $AIIA_ORACLE_PYTHON"
-else
-  echo "oracle python: (not set, the oracle checks will be skipped)"
-fi
+oracle_note="$(node --input-type=module -e 'import { oracleRoot, oraclePython, oracleUnavailable } from "./tools/ui-dev/lib.mjs"; console.log(oracleUnavailable() ? "skipped: " + oracleUnavailable() : "root " + oracleRoot() + ", python " + oraclePython());')"
+echo "oracle: $oracle_note"
 
 run_step() {
   local step="$1"

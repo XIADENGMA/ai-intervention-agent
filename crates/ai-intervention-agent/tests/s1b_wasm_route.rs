@@ -1,18 +1,14 @@
-//! The route `GET /static/js/wasm/{name}`, the switch in the page and the CSP, end to end through
-//! the request pipeline. The build is made by the test, so the tests do not need
-//! `cargo xtask build-ui`.
+//! The route `GET /static/js/wasm/{name}`, the page and the CSP, end to end through the request
+//! pipeline. The build is made by the test, so the tests do not need `cargo xtask build-ui`.
 //!
 //! The Python server has no such route, so these expectations come from the rules of
 //! `frontend/s1-integration.md` (sections 1.4 to 1.6) and from the answers of the static route
 //! that the oracle recorded. `vectors_s1b_template.rs` replays the page against Jinja2.
 
-use std::borrow::Cow;
-use std::collections::BTreeMap;
 use std::io::Read;
 use std::net::SocketAddr;
 use std::sync::Arc;
 
-use ai_intervention_agent::assets::wasm::{Blob, Build};
 use ai_intervention_agent::clock::ManualClock;
 use ai_intervention_agent::config::{Config, ConfigHandle};
 use ai_intervention_agent::notify::manager::NotificationManager;
@@ -27,73 +23,19 @@ use axum::body::{Body, to_bytes};
 use axum::extract::ConnectInfo;
 use axum::http::{HeaderMap, Request};
 use flate2::read::ZlibDecoder;
-use sha2::{Digest, Sha256};
 use tower::ServiceExt;
 
-const VERSION: &str = "a1b2c3d4e5f6";
+mod page_build;
+use page_build::{NAMES, VERSION, build, folder};
+
 const TOKEN: &str = "0123456789abcdef-token";
 const PORT: u16 = 8081;
-const NAMES: [&str; 3] = ["boot.js", "app.js", "app_bg.wasm"];
 
 /// The old header, as the Python server sends it.
 const OLD_CSP: &str = "default-src 'self'; script-src 'self' 'nonce-NONCE'; style-src 'self' \
                        'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; \
                        connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; \
                        base-uri 'self'; object-src 'none'";
-
-/// The files of a build as a test writes them, with a marked copy of each for `br` and `gzip`.
-fn folder() -> BTreeMap<String, Vec<u8>> {
-    let mut files = BTreeMap::new();
-    for name in NAMES {
-        let mut plain = if name.ends_with(".wasm") {
-            b"\0asm\x01\0\0\0".to_vec()
-        } else {
-            b"export const marker = 1;\n".to_vec()
-        };
-        plain.extend(format!("// {name}\n").repeat(60).bytes());
-        files.insert(format!("{name}.br"), [b"br:", &plain[..80]].concat());
-        files.insert(format!("{name}.gz"), [b"gz:", &plain[..120]].concat());
-        files.insert(name.to_owned(), plain);
-    }
-    files
-}
-
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
-}
-
-fn manifest(files: &BTreeMap<String, Vec<u8>>) -> Vec<u8> {
-    let mut listed = serde_json::Map::new();
-    for name in NAMES {
-        listed.insert(
-            name.to_owned(),
-            serde_json::json!({
-                "bytes": files[name].len(),
-                "sha256": hex(&Sha256::digest(&files[name])),
-                "gzip": files[&format!("{name}.gz")].len(),
-                "brotli": files[&format!("{name}.br")].len(),
-            }),
-        );
-    }
-    serde_json::to_vec(&serde_json::json!({"version": VERSION, "files": listed}))
-        .expect("a manifest is JSON")
-}
-
-fn build(files: &BTreeMap<String, Vec<u8>>) -> Build {
-    let manifest = manifest(files);
-    Build::load(&|name| {
-        let data = if name == "manifest.json" {
-            manifest.clone()
-        } else {
-            files.get(name)?.clone()
-        };
-        Some(Blob {
-            data: Cow::Owned(data),
-            modified: 1_700_000_000,
-        })
-    })
-    .expect("a whole build loads")
-}
 
 struct Reply {
     status: u16,
@@ -164,8 +106,9 @@ impl Rig {
         Self::new("127.0.0.1", WasmUi::with_build(build(&folder())), |_| {})
     }
 
-    fn off() -> Self {
-        Self::new("127.0.0.1", WasmUi::off(), |_| {})
+    /// A server that holds no build of the page.
+    fn missing() -> Self {
+        Self::new("127.0.0.1", WasmUi::default(), |_| {})
     }
 
     async fn send(
@@ -489,38 +432,66 @@ async fn the_page_has_the_loader_and_the_csp_allows_the_module() {
 }
 
 #[tokio::test]
-async fn with_the_switch_off_the_page_and_the_csp_are_the_old_ones() {
-    let rig = Rig::off();
-    let page = rig.get("/").await;
-    assert_eq!(page.status, 200);
-    let csp = page.header("content-security-policy");
-    let nonce = csp
-        .split("'nonce-")
-        .nth(1)
-        .and_then(|rest| rest.split('\'').next())
-        .expect("a nonce");
-    assert_eq!(csp.replace(nonce, "NONCE"), OLD_CSP);
-    let html = page.text();
-    assert!(!html.contains("/static/js/wasm/"));
-    assert!(html.contains("/static/js/app.js?v="));
-    assert!(html.contains("/static/js/tri-state-panel-bootstrap.js?v="));
+async fn a_server_with_no_build_answers_a_plain_page_with_the_old_csp() {
+    let rig = Rig::missing();
+    for method in ["GET", "HEAD"] {
+        let page = rig.send(method, "/", "127.0.0.1", &[]).await;
+        assert_eq!(page.status, 503, "{method}");
+        assert_eq!(page.header("cache-control"), "no-store", "{method}");
+        assert_eq!(
+            page.header("content-type"),
+            "text/html; charset=utf-8",
+            "{method}"
+        );
+        let csp = page.header("content-security-policy");
+        let nonce = csp
+            .split("'nonce-")
+            .nth(1)
+            .and_then(|rest| rest.split('\'').next())
+            .expect("a nonce");
+        assert_eq!(csp.replace(nonce, "NONCE"), OLD_CSP, "{method}");
+        if method == "GET" {
+            let html = page.text();
+            assert!(html.contains("cargo xtask build-ui"), "{html}");
+            assert!(!html.contains("<script"), "{html}");
+            assert!(!html.contains("/static/js/wasm/"), "{html}");
+            assert_eq!(page.header("content-length"), html.len().to_string());
+        } else {
+            assert!(page.body.is_empty());
+        }
+    }
 }
 
 #[tokio::test]
-async fn every_answer_of_a_server_with_the_switch_on_carries_the_token() {
+async fn only_the_page_carries_the_module_token() {
     let rig = Rig::on();
+    for method in ["GET", "HEAD"] {
+        let page = rig.send(method, "/", "127.0.0.1", &[]).await;
+        assert!(
+            page.header("content-security-policy")
+                .starts_with("default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-"),
+            "{method}"
+        );
+    }
     for target in [
         "/api/health",
+        "/offline.html",
         "/static/css/main.css",
-        "/nope",
+        "/static/js/wasm/boot.js",
         "/static/js/wasm/nope.js",
+        "/nope",
     ] {
         let reply = rig.get(target).await;
-        assert!(
-            reply
-                .header("content-security-policy")
-                .starts_with("default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-"),
-            "{target}"
+        let csp = reply.header("content-security-policy");
+        let nonce = csp
+            .split("'nonce-")
+            .nth(1)
+            .and_then(|rest| rest.split('\'').next())
+            .expect("a nonce");
+        assert_eq!(
+            csp.replace(nonce, "NONCE"),
+            OLD_CSP,
+            "{target} does not compile a module, so it keeps the old header"
         );
     }
 }
@@ -528,7 +499,7 @@ async fn every_answer_of_a_server_with_the_switch_on_carries_the_token() {
 #[tokio::test]
 async fn a_name_that_is_not_one_of_the_three_is_the_404_of_an_unknown_static_file() {
     let on = Rig::on();
-    let off = Rig::off();
+    let off = Rig::missing();
     let missing = on.get("/static/js/missing-file.js").await;
     for target in [
         "/static/js/wasm/nope.js",
@@ -564,9 +535,9 @@ async fn a_name_that_is_not_one_of_the_three_is_the_404_of_an_unknown_static_fil
 }
 
 #[tokio::test]
-async fn a_path_that_leaves_the_folder_is_handled_as_with_the_switch_off() {
+async fn a_path_that_leaves_the_folder_is_handled_as_by_a_server_with_no_build() {
     let on = Rig::on();
-    let off = Rig::off();
+    let off = Rig::missing();
     for target in [
         "/static/js/wasm/..%2Fapp.js",
         "/static/js/wasm/%2e%2e/wasm/boot.js.map",
@@ -585,8 +556,8 @@ async fn a_path_that_leaves_the_folder_is_handled_as_with_the_switch_off() {
 }
 
 #[tokio::test]
-async fn with_the_switch_off_the_three_names_are_404_like_any_static_file() {
-    let off = Rig::off();
+async fn with_no_build_the_three_names_are_404_like_any_static_file() {
+    let off = Rig::missing();
     for name in NAMES {
         let reply = off
             .get(&format!("/static/js/wasm/{name}?v={VERSION}"))

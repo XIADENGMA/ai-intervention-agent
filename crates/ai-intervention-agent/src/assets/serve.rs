@@ -89,6 +89,8 @@ pub struct Sent {
     pub streamed: bool,
     /// The answer comes from Flask's own `static` endpoint.
     pub endpoint_static: bool,
+    /// The answer is the WebAssembly page. Its CSP lets the browser compile the module.
+    pub wasm_page: bool,
 }
 
 /// What a handler leaves in the response extensions for the compression layer.
@@ -97,6 +99,12 @@ pub struct FileAnswer {
     pub streamed: bool,
     pub endpoint_static: bool,
 }
+
+/// What the page handler leaves in the response extensions when the answer is the WebAssembly
+/// page. The security headers read it, because only this answer needs `'wasm-unsafe-eval'` in
+/// its CSP. Every other answer keeps the header that the Python server sent.
+#[derive(Debug, Clone, Copy)]
+pub struct WasmPage;
 
 /// Entity headers, which Werkzeug removes from a 304.
 const ENTITY_HEADERS: [&str; 10] = [
@@ -122,6 +130,7 @@ impl Sent {
             head,
             streamed: false,
             endpoint_static: false,
+            wasm_page: false,
         }
     }
 
@@ -167,6 +176,9 @@ impl Sent {
             streamed: self.streamed,
             endpoint_static: self.endpoint_static,
         });
+        if self.wasm_page {
+            response.extensions_mut().insert(WasmPage);
+        }
         response
     }
 }
@@ -334,6 +346,7 @@ pub fn send_file(file: &File, mimetype: Option<&str>, ask: &Ask) -> Result<Sent,
         head: ask.head,
         streamed: true,
         endpoint_static: false,
+        wasm_page: false,
     })
 }
 

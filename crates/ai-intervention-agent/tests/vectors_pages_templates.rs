@@ -1,10 +1,13 @@
-//! Replays `contract/vectors/pages_templates.json.gz`: the two pages as Jinja2 renders them.
+//! Replays `contract/vectors/pages_templates.json.gz`: the offline page as Jinja2 renders it.
 //!
 //! The recorder stores a base page and, for every other page, the lines that differ. The test
 //! rebuilds each page from them and compares with the Rust engine, byte for byte.
+//!
+//! The recording also holds the main page of the Python server, with its project scripts. The
+//! Rust server has no such page any more, so nothing replays it. `vectors_s1b_template.rs`
+//! replays the main page that the Rust server has.
 
-use ai_intervention_agent::assets::embedded::Root;
-use ai_intervention_agent::assets::template::{self, Index};
+use ai_intervention_agent::assets::template;
 use aiia_contract::vectors;
 use serde_json::Value;
 
@@ -54,41 +57,6 @@ fn first_difference(got: &str, want: &str) -> String {
         }
     }
     "no difference".to_owned()
-}
-
-fn pinned(pin: &str) -> impl Fn(Root, &str) -> String + '_ {
-    move |root, path| pin.replace("{dir}", root.dir()).replace("{path}", path)
-}
-
-#[test]
-fn the_main_page_matches_jinja2() {
-    let data = vectors::load("pages_templates").expect("load vectors");
-    let pin = data["pin"].as_str().expect("pin");
-    let versions = pinned(pin);
-    let base = lines(&data["index_base"]);
-    let cases = data["index"].as_array().expect("cases");
-    assert!(cases.len() >= 40, "the vectors hold {} pages", cases.len());
-    for case in cases {
-        let language = case["language"].as_str().expect("language");
-        let nonce = case["nonce"].as_str().expect("nonce");
-        let dismissed = case["dismissed"].as_bool().expect("dismissed");
-        let want = rebuild(&base, &case["ops"]);
-        let got = template::render_index_with(
-            &Index {
-                nonce,
-                language,
-                ios_a2hs_dismissed: dismissed,
-                wasm_version: None,
-            },
-            &versions,
-        )
-        .expect("render");
-        assert!(
-            got == want,
-            "language {language:?}, dismissed {dismissed}, nonce {nonce:?}: {}",
-            first_difference(&got, &want)
-        );
-    }
 }
 
 #[test]

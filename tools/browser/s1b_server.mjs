@@ -2,7 +2,7 @@
 // Browser test of slice S1b (the Rust server sends the Rust page), in Chromium and WebKit.
 //
 // What it does:
-//   1. Starts the Rust binary with `AIIA_WASM_UI=1` once for each language (en, zh-CN, zh-TW).
+//   1. Starts the Rust binary once for each language (en, zh-CN, zh-TW).
 //      The binary holds the build of the page that was in `assets/wasm/` when it was built.
 //   2. Starts the Python oracle and the proxy of `tools/ui-dev/`, which serves a copy of the
 //      oracle's page with the loader of the same build. This is the page that the other browser
@@ -25,7 +25,9 @@
 //     `cargo build -p ai-intervention-agent` has made a binary that holds it. The binary is
 //     `AIIA_RUST_BINARY`, `--binary`, or the debug binary of `CARGO_TARGET_DIR`.
 //   - `npm i playwright@1.64.0` in `PLAYWRIGHT_DIR` (default `/private/tmp/aiia-pw`).
-//   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline.
+//   - `AIIA_ORACLE_ROOT` names a worktree of the tag `python-oracle-final`, and
+//     `AIIA_ORACLE_PYTHON` names the Python that can import the baseline. Without the
+//     worktree the script prints `skipped` and exits with status 0.
 //
 // Usage:
 //   node tools/browser/s1b_server.mjs [--engine chromium,webkit] [--binary PATH] [--out FILE]
@@ -42,12 +44,17 @@ import {
   makeShell,
   openPage,
   rustBinary,
+  skipWithoutOracle,
   sleep,
   startOracle,
   startProxy,
   startRust,
   wasmManifest,
 } from "../ui-dev/lib.mjs";
+
+// The Python oracle is the backend of this script or its reference. Without it the script says so
+// and exits with status 0.
+skipWithoutOracle();
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-s1b-browser";
 

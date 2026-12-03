@@ -29,7 +29,9 @@
 // Prerequisites:
 //   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
 //   - `npm i playwright@1.64.0` in `PLAYWRIGHT_DIR` (default `/private/tmp/aiia-pw`).
-//   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline.
+//   - `AIIA_ORACLE_ROOT` names a worktree of the tag `python-oracle-final`, and
+//     `AIIA_ORACLE_PYTHON` names the Python that can import the baseline. Without the
+//     worktree the script prints `skipped` and exits with status 0.
 //
 // Usage:
 //   node tools/browser/g_page_b.mjs [--engine chromium|webkit] [--only code,timers,tabs,submit,words,markup,held] [--out FILE]
@@ -38,7 +40,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import { FIXED_NONCE, REPO, loadPlaywright, makeShell, openPage, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { FIXED_NONCE, REPO, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+
+// The Python oracle is the backend of this script or its reference. Without it the script says so
+// and exits with status 0.
+skipWithoutOracle();
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-gpageb-browser";
 
@@ -65,8 +71,8 @@ function check(engine, row, name, pass, detail = "") {
 const show = (value) => JSON.stringify(value);
 const same = (left, right) => isDeepStrictEqual(left, right);
 
-// The shell of the template with `wasm_ui` on: `makeShell` strips every script, and the three
-// that the real template keeps are put back where they were.
+// The shell of the Rust page, made from the page of the oracle: `makeShell` strips every script,
+// and the three that the template of the Rust page keeps are put back where they were.
 const KEEP = ["mathjax-loader.js", "marked.js", "prism.min.js"];
 function renderShell(html, csp, version) {
   const kept = [];

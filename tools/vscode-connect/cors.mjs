@@ -74,7 +74,7 @@ function concrete(route, method) {
     "GET /sounds/<filename>": { path: "/sounds/deng.wav" },
     "GET /static/<path:filename>": { path: "/static/css/main.css" },
     "GET /static/css/<filename>": { path: "/static/css/main.css" },
-    "GET /static/js/<filename>": { path: "/static/js/app.js" },
+    "GET /static/js/<filename>": { path: "/static/js/code-highlight.js" },
     "GET /static/locales/<filename>": { path: "/static/locales/en.json" },
     "GET /static/lottie/<filename>": { path: "/static/lottie/hourglass.json" },
   };

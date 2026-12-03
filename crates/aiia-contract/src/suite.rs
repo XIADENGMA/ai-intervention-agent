@@ -12,7 +12,7 @@ use anyhow::Result;
 
 use crate::compare::Mismatch;
 use crate::scenario::Scenario;
-use crate::{Layout, record, verify};
+use crate::{Layout, Source, record_from, verify};
 
 #[derive(Debug)]
 pub enum Outcome {
@@ -235,14 +235,15 @@ pub fn verify_all(
     })
 }
 
-/// Record every scenario from the oracle and write the golden files.
+/// Record every scenario from `source` and write the golden files.
 pub fn record_all(
     layout: &Layout,
     scenarios: &[Scenario],
     jobs: usize,
+    source: &Source,
 ) -> Vec<(String, Result<()>)> {
     let results = parallel(scenarios, jobs, |s| {
-        record(layout, s).and_then(|t| layout.write_golden(&t).map(|_| ()))
+        record_from(layout, source, s).and_then(|t| layout.write_golden(&t).map(|_| ()))
     });
     scenarios
         .iter()

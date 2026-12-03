@@ -5,7 +5,8 @@
     {"pattern": "\\?v=\\d{8}\\b", "replace": "?v=00000000"},
     {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"},
     {"pattern": "(&amp;r=)\\d{8}\\b", "replace": "${1}00000000"},
-    {"pattern": "(data-version=\")\\d{8}(\")", "replace": "${1}00000000${2}"}
+    {"pattern": "(data-version=\")\\d{8}(\")", "replace": "${1}00000000${2}"},
+    {"pattern": "(/static/js/wasm/boot\\.js\\?v=)[0-9a-f]{12}(\")", "replace": "${1}000000000000${2}"}
   ],
   "steps": [
     {"op": "request", "id": "page_before", "path": "/", "decode": "auto"},

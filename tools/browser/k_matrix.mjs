@@ -31,12 +31,16 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { loadPlaywright } from "../ui-dev/lib.mjs";
+import { loadPlaywright, skipWithoutOracle } from "../ui-dev/lib.mjs";
 import { diffSnapshots, pageSnapshot } from "./k_matrix/dom.mjs";
 import { ENGINES, LANGS, THEMES, VIEWPORTS, logLines, newContext, openSide, settle, startPair, steadyShot } from "./k_matrix/harness.mjs";
 import { comparePixels, decodePng, diffPicture, failsRule } from "./k_matrix/png.mjs";
 import { formatPerf, measure } from "./k_matrix/perf.mjs";
 import { STATES, writeSkills } from "./k_matrix/states.mjs";
+
+// The Python oracle is the backend of this script or its reference. Without it the script says so
+// and exits with status 0.
+skipWithoutOracle();
 
 // ---- the command line ------------------------------------------------------------------------
 

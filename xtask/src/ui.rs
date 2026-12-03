@@ -36,6 +36,20 @@ use crate::wasm_report;
 /// ignored by git.
 pub const OUT_DIR: &str = "crates/ai-intervention-agent/assets/wasm";
 
+/// What `contract verify` and `contract record --rust` say before they run, when the tree holds
+/// no build of the page, or `None` when it holds one. The goldens of the scenarios that read
+/// `GET /` come from the page. A server without a build answers them with a 503 and a plain
+/// page, so they fail, and the note names the cause before the diffs do.
+pub fn page_build_note(root: &Path) -> Option<String> {
+    if root.join(OUT_DIR).join("manifest.json").is_file() {
+        return None;
+    }
+    Some(format!(
+        "note: {OUT_DIR} holds no build of the page. The scenarios that read GET / answer 503 \
+         without one and fail. Run `cargo xtask build-ui`, then run this again."
+    ))
+}
+
 /// The first-load budget of `architecture.md` section 12.
 pub const BUDGET_KB: u64 = 430;
 
@@ -651,6 +665,25 @@ mod tests {
                 (state >> 24) as u8
             })
             .collect()
+    }
+
+    #[test]
+    fn a_tree_without_a_manifest_gets_the_note_and_a_tree_with_one_does_not() {
+        let root = tempfile::tempdir().expect("temp dir");
+        let note = page_build_note(root.path()).expect("a note for a tree with no folder");
+        assert!(note.contains("cargo xtask build-ui"), "{note}");
+        assert!(note.contains(OUT_DIR), "{note}");
+
+        let out = root.path().join(OUT_DIR);
+        fs::create_dir_all(&out).expect("folder");
+        fs::write(out.join(".gitkeep"), "").expect("keep file");
+        assert!(
+            page_build_note(root.path()).is_some(),
+            "a folder with no manifest is no build"
+        );
+
+        fs::write(out.join("manifest.json"), "{}").expect("manifest");
+        assert_eq!(page_build_note(root.path()), None);
     }
 
     #[test]

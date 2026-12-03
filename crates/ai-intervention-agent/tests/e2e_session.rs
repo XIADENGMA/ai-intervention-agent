@@ -6,9 +6,8 @@
 //! and answers it with text, with options and with an image. The tool list must equal the golden
 //! of `mcp_tools_list`, and each result must equal the golden of its `mcp_call_*` scenario.
 //!
-//! Two clients run the session: `rmcp` and the official Python client. The Python client needs the
-//! `mcp` package in `AIIA_ORACLE_PYTHON`. Without it that test prints a note and passes. The
-//! binary runs inside the rig in both, so no Python is on its `PATH` (see `e2e_support`).
+//! The `rmcp` client runs the session twice, once with the handshake and once in auto mode. The
+//! binary runs inside the rig, so no Python is on its `PATH` (see `e2e_support`).
 //!
 //! The test of the rig is here too. It proves what the other e2e tests rely on.
 
@@ -17,13 +16,13 @@
 mod e2e_support;
 
 use std::fs::{self, File};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
 use ai_intervention_agent::service::version::own_version;
 use aiia_contract::Layout;
-use e2e_support::{Answer, INFO, LONG, Room, binary};
+use e2e_support::{Answer, INFO, LONG, Room};
 use rmcp::model::{CallToolRequestParams, ProtocolVersion, ReadResourceRequestParams};
 use rmcp::transport::TokioChildProcess;
 use rmcp::{ClientLifecycleMode, ClientServiceExt, ServiceExt};
@@ -300,117 +299,6 @@ fn rmcp_client_in_auto_mode_runs_the_same_session() {
         "4-rmcp-auto",
         "rmcp client, auto mode: discovers the 2026-07-28 era, same session",
         Some(mode),
-        MODERN_VERSION,
-    );
-}
-
-fn oracle_python(layout: &Layout) -> PathBuf {
-    std::env::var_os("AIIA_ORACLE_PYTHON")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| layout.root.join(".venv/bin/python"))
-}
-
-fn python_can_import_the_client(python: &Path) -> bool {
-    Command::new(python)
-        .args(["-c", "from mcp import Client, StdioServerParameters"])
-        .env_clear()
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .is_ok_and(|status| status.success())
-}
-
-/// One session of the official client, through `tools/golden/mcp_client_session.py`.
-fn python_session(
-    room: &Room,
-    layout: &Layout,
-    python: &Path,
-    mode: &str,
-    calls: &[Recorded],
-) -> Seen {
-    let env: serde_json::Map<String, Value> = room
-        .env(INFO)
-        .into_iter()
-        .map(|(name, value)| (name.to_owned(), Value::String(value)))
-        .collect();
-    let spec = json!({
-        "command": binary().display().to_string(),
-        "args": [],
-        "env": env,
-        "cwd": room.path().display().to_string(),
-        "mode": mode,
-        "calls": calls.iter().map(|call| call.arguments.clone()).collect::<Vec<_>>(),
-        "call_seconds": LONG.as_secs() * 2,
-        "total_seconds": LONG.as_secs() * 4,
-    });
-    let spec_file = room.path().join(format!("python-{mode}.json"));
-    fs::write(&spec_file, spec.to_string()).expect("write the spec");
-
-    let script = layout.root.join("tools/golden/mcp_client_session.py");
-    let output = Command::new(python)
-        .arg(&script)
-        .arg(&spec_file)
-        .env_clear()
-        .env("PATH", room.rig.path())
-        .env("PYTHONDONTWRITEBYTECODE", "1")
-        .output()
-        .expect("run the Python client");
-    assert!(
-        output.status.success(),
-        "the Python client failed ({}):\n{}\n{}",
-        output.status,
-        String::from_utf8_lossy(&output.stderr),
-        room.logs()
-    );
-    let report: Value = serde_json::from_slice(&output.stdout).expect("the report is JSON");
-    let text = |value: &Value| value.as_str().unwrap_or_default().to_owned();
-    Seen {
-        protocol: text(&report["protocol_version"]),
-        server_name: text(&report["server_info"]["name"]),
-        server_version: text(&report["server_info"]["version"]),
-        instructions: text(&report["instructions"]),
-        tools: report["tools"].as_array().cloned().expect("a tool list"),
-        resource_before: report["resource"].clone(),
-        resource_after: report["resource_after"].clone(),
-        results: report["calls"].as_array().cloned().expect("the results"),
-    }
-}
-
-fn run_python(id: &'static str, title: &'static str, mode: &str, protocol: &str) {
-    let mut room = Room::new(id, title);
-    let layout = Layout::discover().expect("the workspace layout");
-    let python = oracle_python(&layout);
-    if !python_can_import_the_client(&python) {
-        room.skip(&format!("{} has no `mcp` client package", python.display()));
-        return;
-    }
-    let calls = recorded_calls(&layout);
-    let tool = recorded_tool(&layout);
-    let answers = room.answer_in_background(answers_for(&calls));
-
-    let seen = python_session(&room, &layout, &python, mode, &calls);
-    let answered = answers.finish();
-
-    assert_eq!(answered.len(), calls.len(), "one task for each call");
-    check_session(&room, &seen, protocol, &tool, &calls);
-}
-
-#[test]
-fn python_client_runs_the_session_against_the_rust_web_ui() {
-    run_python(
-        "4-python",
-        "Python client, handshake: list, read, three calls with text, options and an image",
-        "legacy",
-        HANDSHAKE_VERSION,
-    );
-}
-
-#[test]
-fn python_client_in_auto_mode_runs_the_same_session() {
-    run_python(
-        "4-python-auto",
-        "Python client, auto mode: discovers the 2026-07-28 era, same session",
-        "auto",
         MODERN_VERSION,
     );
 }
