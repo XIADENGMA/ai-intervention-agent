@@ -1,0 +1,299 @@
+{
+  "scenario": "gap_system_cross_origin_live_setting",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "step": "setting_origin",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://agent.example.com"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens on 127.0.0.1, but network_security.api_token is not set, so it refuses every client. That includes the MCP server on this computer, which connects to 127.0.0.1. Set api_token under [network_security] in config.toml to a text of at least 16 characters. The change applies within about 2 seconds.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "setting_origin_default_port",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://agent.example.com:443"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens on 127.0.0.1, but network_security.api_token is not set, so it refuses every client. That includes the MCP server on this computer, which connects to 127.0.0.1. Set api_token under [network_security] in config.toml to a text of at least 16 characters. The change applies within about 2 seconds.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "setting_origin_upper",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://AGENT.example.com"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens on 127.0.0.1, but network_security.api_token is not set, so it refuses every client. That includes the MCP server on this computer, which connects to 127.0.0.1. Set api_token under [network_security] in config.toml to a text of at least 16 characters. The change applies within about 2 seconds.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "setting_origin_other_scheme",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://agent.example.com"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "setting_origin_other_port",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://agent.example.com:8443"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "setting_origin_other_host",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://other.example.com"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "evil",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "same_origin",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "http://127.0.0.1:<port>"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens on 127.0.0.1, but network_security.api_token is not set, so it refuses every client. That includes the MCP server on this computer, which connects to 127.0.0.1. Set api_token under [network_security] in config.toml to a text of at least 16 characters. The change applies within about 2 seconds.",
+            "success": false
+          }
+        }
+      }
+    }
+  ]
+}
