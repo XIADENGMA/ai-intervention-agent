@@ -14,6 +14,7 @@ import re
 import sys
 
 TEST_FILES = {"tests.rs", "fakes.rs", "probe.rs", "exports.rs"}
+INLINE_TESTS = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
 
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".") / "crates/aiia-ui/src"
 text = (root / "seams.rs").read_text()
@@ -26,9 +27,15 @@ for path in sorted(root.rglob("*.rs")):
     if path.name == "seams.rs":
         continue
     source = path.read_text()
-    cut = source.find("#[cfg(test)]")
-    if cut >= 0:
-        source = source[:cut]
+    # Cut at a test module that has a body. A line `#[cfg(test)] mod tests;` only names a file,
+    # and the `init` of the slice may come after it.
+    inline = INLINE_TESTS.search(source)
+    if inline:
+        source = source[: inline.start()]
+    # A comment that shows how to fill a slot does not fill it.
+    source = "\n".join(
+        line for line in source.splitlines() if not line.lstrip().startswith("//")
+    )
     is_test = path.name in TEST_FILES
     for match in re.finditer(r"seams\.(\w+)\s*=", source):
         sites.setdefault(match.group(1), []).append(

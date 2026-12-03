@@ -41,7 +41,7 @@ These let `tools/browser/s7_render.mjs` reach the description before the slices 
 | `description_show(text) -> bool` | `updateDescriptionDisplay(text)` through the seam. |
 | `description_load(id) -> Promise` | `loadTaskDetails(id)` through the seam. The promise settles when the load ends. |
 | `description_held() -> Array` | `[copy buttons, pictures, MathJax listeners, hooks in Prism, frames that wait]`. |
-| `description_probe() -> bool` | Replaces the seams of S3, S4, S5 and S6 and the translator by stand-ins that write to `window.__aiiaProbe`. |
+| `description_probe() -> bool` | Replaces the seams of S3, S4, S5 and S6 by stand-ins that write to `window.__aiiaProbe`. The translator stays the real lookup. |
 | `description_set_active(id)`, `description_set_tasks(json)` | `activeTaskId = id` and `currentTasks = JSON.parse(json)`. |
 
 ## app.js:96-152
@@ -92,7 +92,7 @@ The details load is replayed against the old function: `contract/vectors/ui_task
 
 | JS | Rust | Notes |
 | --- | --- | --- |
-| `rememberTaskOptionSet(taskId, options, defaults)` (line 2861) | `details::remember_option_set` | Only for a task that the list holds and that is not `completed` (`findOpenTaskById`). A missing list is an empty list. It runs before the stale check, so the options of an answer for a task that is no longer active are kept. A failed answer is not kept. |
+| `rememberTaskOptionSet(taskId, options, defaults)` (line 2861) | the seam `OptionsView::remember` (S5: `options_view::remember_set`, `options_display::remembers`) | `details::load` hands the raw lists to the seam, and the option boxes decide: only a task that the list holds and that is not `completed` is kept (`findOpenTaskById`). A missing list is an empty list. The call comes before the stale check, so the options of an answer for a task that is no longer active are kept. A failed answer is not handed over. The order is `remember`, then `show`, then `placeholder`, as in the old function. `remember_option_set` of S7 was deleted in `ui-join-1`. |
 | `loadTaskDetails(taskId)` | `Details::load`, `DetailsLoader::load`, `details::load` | `GET /api/tasks/{encodeURIComponent(id)}` with a 10,000 ms limit (`DETAILS_TIMEOUT_MS`). The status is not read: a body that is not JSON fails in `json()`. |
 | `taskId !== activeTaskId` and `Skipping stale task details` | `details::load`, `DetailsPage::log_debug` | Debug line, only with `window.AIIA_DEBUG`. Nothing else is shown. |
 | `data.success` false: `console.error("Load task details failed:", data.error)` | `DetailsPage::log_error(FAILED, detail)` | A missing error text reads `undefined`. A failed request and a body that is not JSON log the same first word. The text of the cause differs from the browser's. |
@@ -182,7 +182,7 @@ Replayed against the old script: `contract/vectors/ui_prism.json` (30 components
 ## Differences from the old page
 
 - A task answer that has neither `remaining_time` nor `auto_resubmit_timeout` starts no countdown. The old page called `startTaskCountdown` with `undefined` for both numbers. The server always sends both, so no real answer meets this. The debug line reads `The details of ID carry no time; no countdown starts`.
-- The label of a picture with an alt text reads `View larger image: {{name}}` on the Rust page until `Lookup::render` of S1 does the `{{name}}` fill. `FlatCatalog` is the stopgap, and `aiia_ui_core::i18n::icu::render_message` exists but is not connected. S7 passes the argument through `Translate::t`, as the old code did.
+- The label of a picture with an alt text reads `View larger image: {{name}}` filled with the name. `Lookup::render` of S1 does the fill since `ui-join-1`. S7 passes the argument through `Translate::t`, as the old code did.
 - The Markdown differences of `ui-render.md` apply. In the 115-case corpus on the real page, 76 cases are equal, 38 are equal apart from white space between blocks, and one differs: `edge:html_entities`. A browser reads `&notanentity;` as the legacy entity `&not` followed by text, and the two parsers write that text differently.
 - A failed request and a body that is not JSON log `Load task details failed:` with the text of the Rust error, where the old page logged the browser's.
 
@@ -205,9 +205,9 @@ For the shell that replaces `templates/web_ui.html` (`s1-integration.md` section
 | S2 (task list) | Call `ctx.seams().details.load(&active)` at the end of `updateTasksList`, under the condition of `multi_task.js:2302`. |
 | S3 (tabs, switch) | In `switchTask`, call `render.show_prompt(&cached.prompt)` for a cached task with a prompt, and `details.load(&id)` after the activate request. Call `details.load` for the deep-linked task that is already active. Fill the seam `FocusRequests` with `maybeApplyPendingInputFocus`. |
 | S4 (countdown) | `Countdown::start(id, remaining, total)` is called once per task, from the details. Keep the `taskCountdowns` check that `details::load` makes through `ctx.per_task`. |
-| S5 (options, composer) | Fill the seam `Options` with `updateOptionsDisplay` and `updateFeedbackPlaceholder`. |
-| S6 (images) | Fill the seam `ImageViewer`. `open_from_prompt` opens the viewer for a picture of the message and must give `true` when it opened. `close_from_prompt` closes it only when it shows a picture of the message. |
-| S1 (i18n) | Connect `Lookup::render` to the ICU renderer of `aiia-ui-core::i18n`. The label of an image with an alt text needs the `{{name}}` fill. |
+| S5 (options, composer) | Done: the slot `options` is filled by `options_view::init`, and `details::load` calls `remember`, `show` and `placeholder` on it. |
+| S6 (images) | Done in `ui-join-1`: `ImagePage` implements `ImageViewer` and fills the slot `viewer`. `open_from_prompt` opens the viewer for a picture of the message and gives `true` when it opened. `close_from_prompt` closes it only when it shows a picture of the message. |
+| S1 (i18n) | Done in `ui-join-1`: `Lookup::render` is the ICU and mustache renderer of `aiia-ui-core::i18n`. |
 | The lead (cutover) | Cut `mathjax-loader.js` to lines 1 to 68. Remove the two `marked.js` tags from the flag-on page. |
 
 ## Size

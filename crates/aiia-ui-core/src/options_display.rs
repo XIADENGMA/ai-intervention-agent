@@ -11,7 +11,10 @@
 //! [`update_options_display`] holds the whole decision and the order of the writes. The page layer
 //! implements [`OptionsPage`] over the container, and a test implements it over a model.
 
+use aiia_types::Task;
+
 use crate::jscompat;
+use crate::task_diff::is_open;
 
 pub const CONTAINER_ID: &str = "options-container";
 pub const SEPARATOR_ID: &str = "separator";
@@ -37,12 +40,13 @@ pub fn signature(active: Option<&str>, options: &[String], defaults: &[bool]) ->
 }
 
 /// `rememberTaskOptionSet` keeps the options of a task only when the id is not empty and the list
-/// has the task and it is not completed. `tasks` are the `(task_id, status)` pairs of the list.
-pub fn remembers<'a>(task_id: &str, tasks: impl IntoIterator<Item = (&'a str, &'a str)>) -> bool {
+/// has the task and it is open (`findOpenTaskById`: not completed). The rule for an open task is
+/// that of [`is_open`].
+pub fn remembers(task_id: &str, tasks: &[Task]) -> bool {
     !task_id.is_empty()
         && tasks
-            .into_iter()
-            .any(|(id, status)| id == task_id && status != "completed")
+            .iter()
+            .any(|task| task.task_id == task_id && is_open(task))
 }
 
 /// One box to draw.
@@ -211,5 +215,44 @@ pub fn update_placeholder<P: PlaceholderPage>(
     {
         page.set_i18n_key(PLACEHOLDER_KEY);
         page.set_placeholder(&text);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use aiia_types::TaskStatus;
+
+    use super::*;
+
+    fn task(id: &str, status: TaskStatus) -> Task {
+        Task {
+            task_id: id.to_owned(),
+            status,
+            ..Task::default()
+        }
+    }
+
+    #[test]
+    fn a_task_is_remembered_while_it_is_open() {
+        let tasks = [
+            task("pending", TaskStatus::Pending),
+            task("active", TaskStatus::Active),
+            task("done", TaskStatus::Completed),
+            task("odd", TaskStatus::Unknown),
+        ];
+        assert!(remembers("pending", &tasks));
+        assert!(remembers("active", &tasks));
+        assert!(!remembers("done", &tasks));
+        // A status that this build does not know is not completed, so the task is open.
+        assert!(remembers("odd", &tasks));
+    }
+
+    #[test]
+    fn a_task_that_is_not_in_the_list_or_has_no_id_is_not_remembered() {
+        let tasks = [task("a", TaskStatus::Active)];
+        assert!(!remembers("b", &tasks));
+        assert!(!remembers("", &tasks));
+        assert!(!remembers("", &[task("", TaskStatus::Active)]));
+        assert!(!remembers("a", &[]));
     }
 }

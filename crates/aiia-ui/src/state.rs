@@ -37,9 +37,9 @@ impl From<&str> for TaskId {
     }
 }
 
-/// A task as the list read gives it. Slice S2 replaced the stand-in of the foundation with the
-/// wire type, so every slice reads the fields that the server writes, with their real types: a
-/// countdown is whole seconds, the status is an enum.
+/// A task as the list read gives it. It is the wire type, so every slice reads the fields that
+/// the server writes, with their real types: a countdown is whole seconds, the status is an
+/// enum.
 pub use aiia_types::Task;
 
 /// The state of the task stream, as the status dot shows it. Owner: `ui-live`.

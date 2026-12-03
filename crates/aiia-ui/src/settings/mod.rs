@@ -19,14 +19,27 @@ pub mod web;
 use std::rc::Rc;
 
 use crate::app_ctx::AppCtx;
+use crate::seams::{BoardHooks, LocalFuture, SettingsApplied};
+
+/// What the live updates (S2) ask of the dialog: the future that ends when the settings are
+/// applied, which the notice of the first task list waits for (`_afterNotificationSettings`).
+struct AppliedHook(manager::Gate);
+
+impl BoardHooks for AppliedHook {
+    fn settings_applied(&self) -> Option<LocalFuture<()>> {
+        Some(self.0.wait())
+    }
+}
 
 /// The `init` of slice S9. It makes the manager over the page of the browser, tells the seams
-/// that the settings are applied once the first reading is over, hooks the language switch, and
+/// that the settings are applied once the first reading is over (S8 starts the notification
+/// manager after it, and S2 holds its first notice until it), hooks the language switch, and
 /// starts what `app.js` starts at load: read the settings, hand them to the notification manager.
 pub fn init(ctx: &AppCtx) {
     let page = web::WebPage::new();
     let manager = manager::Manager::new(*ctx, page.clone());
     let gate = manager.gate();
+    ctx.seams().hooks.add(Rc::new(AppliedHook(gate.clone())));
     ctx.update_seams(|seams| seams.settings_applied = Rc::new(gate));
     let weak = Rc::downgrade(&manager);
     ctx.seams().lang_hooks.after_switch(Box::new(move |event| {
