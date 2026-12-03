@@ -82,7 +82,7 @@ foundation seams `status`, `translate`, `lang_hooks` (S1). The page keeps no glo
 | JS | Rust | Notes |
 | --- | --- | --- |
 | `init` | `Manager::init` | One flight: callers that come while it runs wait for the same run (`Shared` future). |
-| `loadSettings` | `Manager::load_settings`, `Settings::load`, `from_server`, `from_storage` | The server first, then the copy under `ai-intervention-agent-settings`, then the defaults. A server answer with no `config` is a failed read, as in the old script, which threw on it. |
+| `loadSettings` | `Manager::load_settings`, `Settings::load`, `from_answer`, `server_read_error`, `from_server`, `from_storage` | The server first, then the copy under `ai-intervention-agent-settings`, then the defaults. An answer counts when its status is `success` and it has a `config` (`from_answer`). Any other answer sends the page to the saved copy, and that copy is judged then, so a broken copy is warned about after a 200 with an error status too. A `null` answer, and a `success` with a missing or `null` `config`, make the old script throw. The page warns with the message of Chrome and goes on (`server_read_error`). |
 | `saveSettings` | `Manager::save_settings`, `Settings::storage_text` | |
 | `updateSetting` | `Manager::update_setting`, `Settings::apply_edit` | Bumps the edit epoch, stores, saves, applies, sends. |
 | `applySettings` | `Manager::apply_settings`, the seam `NotifyControl::update_config` | `Settings::notification_config` is the part that the notification manager takes. |
@@ -116,13 +116,13 @@ foundation seams `status`, `translate`, `lang_hooks` (S1). The page keeps no glo
 | `_refreshSettingsForOpen` | `Manager::refresh_settings_for_open` | |
 | `hideSettings` | `Manager::hide_settings`, `SettingsPage::{hide_panel, restore_focus}` | |
 | `testNotification` | `Manager::test_notification`, the seam `NotifyControl::send_test` | The lines of the answer come from S8's `describeTestResult`. |
-| `testBarkNotification` | `Manager::test_bark`, `Settings::bark_test`, `settings::bark_test_outcome`, `bark_test_failed` | |
+| `testBarkNotification` | `Manager::test_bark`, `Settings::bark_test`, `settings::bark_test_outcome`, `bark_test_failed`, `SettingsPage::response_json_error` | The old script read the answer with `response.json()`, and the toast shows the message of that error. A body that is no JSON gets the message from a `Response` built over the text (`WebPage::response_json_error`), so each engine words it in its own way: Chrome has `Failed to execute 'json' on 'Response': ` in front. The host double builds the same text from `json_error`. |
 
 ## class SettingsManager: reply settings and language (lines 1737-2477)
 
 | JS | Rust | Notes |
 | --- | --- | --- |
-| `loadFeedbackConfig` | `Manager::load_feedback_config`, `prompts::load_feedback`, `Manager::show_config_path` | `show_config_path` is not in this function of the old script. See the first difference below. |
+| `loadFeedbackConfig` | `Manager::load_feedback_config`, `prompts::load_feedback`, `Manager::show_config_path` | `show_config_path` is not in this function of the old script. See the first difference below. A `null` answer makes the old script read `data.status` of null. The page logs a warning with the message of Chrome and keeps the defaults. |
 | `updateFeedbackUI` | `Manager::update_feedback_ui` | |
 | `_renderPromptSwitching`, `_fillPromptList` | `Manager::render_prompt_switching`, `SettingsPage::fill_rows` | |
 | `_initPromptSwitching` | `page::BINDINGS` (`followups_*`, `presets_*`, `add_followup`, `add_preset`, `reply_*`) | |
@@ -146,7 +146,7 @@ foundation seams `status`, `translate`, `lang_hooks` (S1). The page keeps no glo
 | `saveFeedbackConfig`, `_drainFeedbackConfigSaveQueue` | `Manager::{save_feedback_config, drain_feedback_queue, run_feedback_queue}` | |
 | `_postFeedbackConfigUpdates` | `Manager::post_feedback_updates`, `prompts::feedback_save_outcome` | |
 | `_showFeedbackConfigSaveResult` | `prompts::feedback_save_notice` | |
-| `resetFeedbackConfig` | `Manager::reset_feedback_config`, `prompts::feedback_reset_outcome` | |
+| `resetFeedbackConfig` | `Manager::reset_feedback_config`, `prompts::feedback_reset_outcome` | A `null` answer is logged at the level of an error, with the message of Chrome. The line on screen is the plain failure. |
 
 ## The end of the file
 
@@ -164,7 +164,7 @@ failed`. `console.warn` carries the other failed calls and the answers that said
 call is an error or an object that the engine formats. The Rust page prints one string, so the browser test compares the
 level and the first string.
 
-Five differences are known.
+Six differences are known. The first five are accepted. The last is a stopgap.
 
 - The box `#config-file-path` is filled by S9 when it reads `/api/get-feedback-prompts`
   (`Manager::show_config_path`: `meta.config_file`, and the attribute `data-i18n-value` goes). In the old page that
@@ -172,8 +172,16 @@ Five differences are known.
   The old page filled it a moment after load. S9 fills it at the first read of the answer, and again at each open.
 - The lists listen once each, not once for each row (see above). No observable event differs.
 - The key listener is added once and gated by a flag.
-- `bark_test_outcome` words a `null` answer with the message of Chrome (`Cannot read properties of null (reading
-  'status')`). The old page showed the message of whatever engine ran it.
+- A `null` answer makes the old script read a property of null, and the engine words that error. The Rust page words it
+  as Chrome does (`Cannot read properties of null (reading 'status')`). That text is in the toast of a Bark test
+  (`bark_test_outcome`) and in the first string of four console lines: the settings read (`Settings::server_read_error`),
+  the reply read, the reply reset and the Bark test. The old page showed the message of whatever engine ran it. The
+  browser test compares the first string up to the first colon, so the other engines pass, and it leaves the toast of the
+  Bark test out in WebKit.
+- A typed `Settings` holds values of the right JSON type only. The old object kept a hand-edited copy such as
+  `"enabled": "yes"`, and the Rust page takes the default for it. The same holds for a reply setting that a server sends
+  as the wrong type, such as a countdown of `"7"`. The page never writes such a value, and neither server sends one. The
+  note at the top of `settings_rules/mod.rs` has the rule.
 - The fillers `{{name}}` of a message are filled by `Manager::say_args`. The catalog of S1 (`FlatCatalog::render`) is a
   stopgap that gives back the stored text unchanged, so without this pass a row read `Auto-reply {{number}}`. Rows
   G-04, G-09 and the line `status.barkTestFailed` need it. The pass finds nothing to fill once the catalog renders
