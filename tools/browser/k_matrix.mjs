@@ -141,6 +141,7 @@ async function runSide({ browser, engine, viewport, theme, lang, state, pair, ki
       },
       async tabWalk(name) {
         side.tabs[name] = await tabWalk(side.page);
+        side.notes.push(`tab walk ${name}: ${side.tabs[name].length} stops`);
       },
     };
     await state.run(cell);
