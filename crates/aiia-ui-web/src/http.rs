@@ -44,6 +44,57 @@ pub enum Body {
     Form(FormData),
 }
 
+/// A way to stop a request from outside, as `controller.abort()` does for a `fetch`.
+///
+/// Put a clone into the request with [`HttpRequest::with_abort`] and keep the handle. Calling
+/// [`AbortHandle::abort`] ends the request with a network error, whether it is in flight or not
+/// sent yet. A handle that was aborted once stays aborted.
+#[derive(Debug, Clone, Default)]
+pub struct AbortHandle {
+    state: Rc<AbortState>,
+}
+
+#[derive(Debug, Default)]
+struct AbortState {
+    aborted: Cell<bool>,
+    /// The controller of the request that carries the handle, from the moment it is sent.
+    controller: RefCell<Option<AbortController>>,
+}
+
+impl AbortHandle {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Stop the request that carries this handle.
+    pub fn abort(&self) {
+        self.state.aborted.set(true);
+        // Taken out first, so that a controller is aborted once and never under a borrow.
+        let controller = self.state.controller.borrow_mut().take();
+        if let Some(controller) = controller {
+            controller.abort();
+        }
+    }
+
+    pub fn is_aborted(&self) -> bool {
+        self.state.aborted.get()
+    }
+
+    /// Called by the browser's `fetch` when the controller exists.
+    fn attach(&self, controller: &AbortController) {
+        if self.is_aborted() {
+            controller.abort();
+        } else {
+            *self.state.controller.borrow_mut() = Some(controller.clone());
+        }
+    }
+
+    /// The request ended, so the handle lets go of its controller.
+    fn detach(&self) {
+        self.state.controller.borrow_mut().take();
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct HttpRequest {
     pub method: Method,
@@ -56,6 +107,8 @@ pub struct HttpRequest {
     pub no_store: bool,
     /// Let the request outlive the page, as the iOS hint dismissal does.
     pub keepalive: bool,
+    /// Lets the caller stop the request.
+    pub abort: Option<AbortHandle>,
 }
 
 impl HttpRequest {
@@ -68,7 +121,13 @@ impl HttpRequest {
             timeout_ms: None,
             no_store: false,
             keepalive: false,
+            abort: None,
         }
+    }
+
+    pub fn with_abort(mut self, handle: &AbortHandle) -> Self {
+        self.abort = Some(handle.clone());
+        self
     }
 
     pub fn get(url: impl Into<String>) -> Self {
@@ -249,9 +308,33 @@ fn build_error(error: JsValue) -> HttpError {
     HttpError::Build(crate::error::describe(&error))
 }
 
+/// Lets go of the controller of a request when the request ends, whichever way it ends.
+struct Detach(AbortHandle);
+
+impl Drop for Detach {
+    fn drop(&mut self) {
+        self.0.detach();
+    }
+}
+
+/// The error of a request that its caller stopped. The host doubles answer with it, and the
+/// browser's own message for an abort says the same in other words.
+fn aborted_error(url: &str) -> HttpError {
+    HttpError::Network {
+        url: url.to_owned(),
+        reason: "the request was aborted".to_owned(),
+    }
+}
+
 async fn fetch(request: HttpRequest) -> Result<HttpResponse, HttpError> {
     let window = dom::window().map_err(|error| HttpError::Build(error.to_string()))?;
     let controller = AbortController::new().map_err(build_error)?;
+    // Held to the end of the request, so that a handle never keeps the controller of a request
+    // that is over.
+    let _attached = request.abort.as_ref().map(|handle| {
+        handle.attach(&controller);
+        Detach(handle.clone())
+    });
     let init = RequestInit::new();
     init.set_method(request.method.as_str());
     init.set_cache(if request.no_store {
@@ -395,6 +478,11 @@ impl ScriptedHttp {
 
 impl Http for ScriptedHttp {
     fn send(&self, request: HttpRequest) -> HttpFuture<'_> {
+        if request.abort.as_ref().is_some_and(AbortHandle::is_aborted) {
+            let answer = aborted_error(&request.url);
+            self.seen.borrow_mut().push(request);
+            return Box::pin(ready(Err(answer)));
+        }
         let mut script = self.script.borrow_mut();
         let matches = script
             .front()
@@ -479,16 +567,23 @@ impl RoutedHttp {
     }
 }
 
-/// Pending while its flag is set, then ready with the answer.
+/// Pending while its flag is set, then ready with the answer. A request that its caller aborts
+/// ends at once with the abort error, held or not.
 struct Held {
     gate: Option<Rc<Cell<bool>>>,
     answer: Option<Result<HttpResponse, HttpError>>,
+    abort: Option<AbortHandle>,
+    url: String,
 }
 
 impl Future for Held {
     type Output = Result<HttpResponse, HttpError>;
 
     fn poll(mut self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<Self::Output> {
+        if self.abort.as_ref().is_some_and(AbortHandle::is_aborted) {
+            self.answer = None;
+            return Poll::Ready(Err(aborted_error(&self.url)));
+        }
         if self.gate.as_ref().is_some_and(|gate| gate.get()) {
             return Poll::Pending;
         }
@@ -515,10 +610,14 @@ impl Http for RoutedHttp {
                 })
             });
         let gate = self.held.borrow().get(&request.url).cloned();
+        let abort = request.abort.clone();
+        let url = request.url.clone();
         self.seen.borrow_mut().push(request);
         Box::pin(Held {
             gate,
             answer: Some(answer),
+            abort,
+            url,
         })
     }
 }
@@ -580,6 +679,53 @@ mod tests {
         assert!(poll_once(&mut slow).is_none(), "still held");
         http.release("/slow");
         assert_eq!(poll_once(&mut slow).unwrap().unwrap().body, "late");
+    }
+
+    #[test]
+    fn an_aborted_request_ends_with_the_abort_error_while_it_is_held_and_before_it_is_sent() {
+        let http = RoutedHttp::new();
+        http.answer("/slow", 200, "late").hold("/slow");
+        let handle = AbortHandle::new();
+        let mut slow = http.send(HttpRequest::get("/slow").with_abort(&handle));
+        assert!(poll_once(&mut slow).is_none(), "held");
+        assert!(!handle.is_aborted());
+        handle.abort();
+        let error = poll_once(&mut slow).unwrap().unwrap_err();
+        assert!(
+            matches!(&error, HttpError::Network { url, reason }
+                if url == "/slow" && reason.contains("aborted")),
+            "{error:?}"
+        );
+
+        // The handle stays aborted, so a request that carries it later never gets an answer.
+        http.release("/slow");
+        let mut later = http.send(HttpRequest::get("/slow").with_abort(&handle));
+        assert!(poll_once(&mut later).unwrap().is_err());
+        // Another request with no handle is not touched.
+        let mut free = http.send(HttpRequest::get("/slow"));
+        assert_eq!(poll_once(&mut free).unwrap().unwrap().body, "late");
+    }
+
+    #[test]
+    fn the_script_keeps_its_answer_for_a_request_that_was_aborted_before_it_went() {
+        let http = ScriptedHttp::new();
+        http.expect_get("/api/tasks", 200, "{}");
+        let handle = AbortHandle::new();
+        handle.abort();
+        let error =
+            block_on(http.send(HttpRequest::get("/api/tasks").with_abort(&handle))).unwrap_err();
+        assert!(matches!(error, HttpError::Network { .. }), "{error:?}");
+        assert_eq!(
+            http.remaining(),
+            1,
+            "the answer waits for a request that goes"
+        );
+        assert_eq!(http.requests().len(), 1, "the aborted request is recorded");
+        assert!(
+            block_on(http.send(HttpRequest::get("/api/tasks")))
+                .unwrap()
+                .ok()
+        );
     }
 
     #[test]

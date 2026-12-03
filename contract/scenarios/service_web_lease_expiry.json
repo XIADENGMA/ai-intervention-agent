@@ -1,0 +1,32 @@
+{
+  "name": "service_web_lease_expiry",
+  "about": "A lease that nobody renews ends after 30 seconds, and the Web UI stops 10 seconds later. Nobody released it.",
+  "server_args": [
+    "--exit-when-unused"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "renew_a",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "sleep",
+      "ms": 20000
+    },
+    {
+      "op": "request",
+      "id": "still_up_after_twenty_seconds",
+      "path": "/api/health"
+    },
+    {
+      "op": "expect_exit",
+      "id": "exit_after_the_lease_ran_out",
+      "timeout_ms": 60000
+    }
+  ]
+}

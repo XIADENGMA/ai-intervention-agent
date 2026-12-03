@@ -198,16 +198,45 @@ impl Settings {
         }
     }
 
+    /// The settings that an answer of `/api/get-notification-config` gives: a `success` that has
+    /// a `config`. Any other answer gives none, and the page goes on to the saved copy.
+    pub fn from_answer(answer: &Value) -> Option<Settings> {
+        let Value::Object(map) = answer else {
+            return None;
+        };
+        if map.get("status") != Some(&Value::String("success".to_owned())) {
+            return None;
+        }
+        Settings::from_server(map.get("config")?)
+    }
+
+    /// The message of the `TypeError` that Chrome throws while the old script reads this answer,
+    /// or `None` when the read does not throw. The script reads `status` of the answer, and of a
+    /// `success` it then reads `enabled` of `config`. A `null` answer fails on the first read, and
+    /// a `config` that is missing or `null` fails on the second. The page logs the message as a
+    /// warning and goes on to the saved copy, which [`Settings::from_answer`] does too.
+    pub fn server_read_error(answer: &Value) -> Option<&'static str> {
+        match answer {
+            Value::Null => Some(NULL_ANSWER_REASON),
+            Value::Object(map)
+                if map.get("status") == Some(&Value::String("success".to_owned())) =>
+            {
+                match map.get("config") {
+                    None => Some("Cannot read properties of undefined (reading 'enabled')"),
+                    Some(Value::Null) => Some("Cannot read properties of null (reading 'enabled')"),
+                    Some(_) => None,
+                }
+            }
+            _ => None,
+        }
+    }
+
     /// `loadSettings`. `server` is the JSON of the answer of `/api/get-notification-config`, or
     /// `None` when the call failed, was not ok or had no JSON. `stored` is what `localStorage`
     /// gave, or `None` for no entry and for a read that failed. The server comes first, then the
     /// saved copy, then the defaults.
     pub fn load(server: Option<&Value>, stored: Option<&str>) -> Settings {
-        if let Some(Value::Object(answer)) = server
-            && answer.get("status") == Some(&Value::String("success".to_owned()))
-            && let Some(config) = answer.get("config")
-            && let Some(settings) = Settings::from_server(config)
-        {
+        if let Some(settings) = server.and_then(Settings::from_answer) {
             return settings;
         }
         if let Some(text) = stored
@@ -625,5 +654,56 @@ pub fn change_for_input(id: &str, checked: bool, value: &str) -> Change {
                 edit: Edit::Bark(option.field, read),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn an_answer_that_the_old_script_cannot_read_is_named_by_the_property_it_fails_on() {
+        assert_eq!(
+            Settings::server_read_error(&Value::Null),
+            Some("Cannot read properties of null (reading 'status')")
+        );
+        assert_eq!(
+            Settings::server_read_error(&json!({"status": "success"})),
+            Some("Cannot read properties of undefined (reading 'enabled')")
+        );
+        assert_eq!(
+            Settings::server_read_error(&json!({"status": "success", "config": null})),
+            Some("Cannot read properties of null (reading 'enabled')")
+        );
+    }
+
+    #[test]
+    fn an_answer_that_reads_without_a_throw_has_no_error() {
+        for answer in [
+            json!({}),
+            json!({"status": "error"}),
+            json!({"status": "error", "config": null}),
+            json!({"status": "success", "config": {}}),
+            json!({"status": "success", "config": "x"}),
+            json!([]),
+            json!("x"),
+            json!(5),
+        ] {
+            assert_eq!(Settings::server_read_error(&answer), None, "{answer}");
+        }
+    }
+
+    #[test]
+    fn an_answer_gives_settings_only_as_a_success_with_a_config() {
+        let gives = |answer: Value| Settings::from_answer(&answer).is_some();
+        assert!(gives(json!({"status": "success", "config": {}})));
+        assert!(gives(json!({"status": "success", "config": "x"})));
+        assert!(!gives(json!({"status": "success"})));
+        assert!(!gives(json!({"status": "success", "config": null})));
+        assert!(!gives(json!({"status": "error", "config": {}})));
+        assert!(!gives(Value::Null));
+        assert!(!gives(json!([])));
     }
 }

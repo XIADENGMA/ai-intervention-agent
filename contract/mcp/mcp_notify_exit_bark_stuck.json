@@ -1,0 +1,87 @@
+{
+  "name": "mcp_notify_exit_bark_stuck",
+  "about": "The client closes stdin while a call waits, and the Bark server does not answer the delete. The exit path gives the delete one second and the server still ends within its budget with code 0.",
+  "bark": [
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"code\":200,\"message\":\"success\"}"
+    },
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"code\":200,\"message\":\"success\"}",
+      "delay_ms": 30000
+    }
+  ],
+  "config": {
+    "notification": {
+      "enabled": true,
+      "web_enabled": false,
+      "sound_enabled": false,
+      "system_enabled": false,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "device-key-1",
+      "bark_timeout": 5,
+      "bark_retract": true,
+      "retry_count": 0
+    }
+  },
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Hang up with a stuck Bark server"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_task",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "bark_log",
+      "id": "push",
+      "requests": 1
+    },
+    {
+      "op": "close_stdin",
+      "id": "close",
+      "timeout_ms": 8000
+    },
+    {
+      "op": "http",
+      "id": "task_after",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "bark_log",
+      "id": "retraction",
+      "requests": 2
+    }
+  ]
+}
