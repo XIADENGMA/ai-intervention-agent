@@ -13,7 +13,6 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::task::{Context, Poll, Waker};
 
-use aiia_ui_core::board::Input;
 use aiia_ui_core::countdown::{Answer, OptionBox};
 use aiia_ui_core::js;
 use aiia_ui_core::status::StatusKind;
@@ -308,7 +307,7 @@ impl Submit {
                     active.as_ref().map(TaskId::as_str),
                 ) {
                     if self.view.clear_text() {
-                        seams.char_counter.refresh();
+                        seams.counter.refresh();
                     }
                     self.view.untick_options();
                     seams.images.clear();
@@ -316,14 +315,14 @@ impl Submit {
                 if let Some(id) = target.filter(|id| !id.as_str().is_empty()) {
                     self.forget_submitted(&id);
                 }
-                seams.task_list.refresh().await;
+                seams.live.refresh().await;
             }
             ButtonOutcome::Refused { said, refresh } => {
                 seams
                     .status
                     .status(&said_text(&*seams.translate, &said), StatusKind::Error);
                 if refresh {
-                    seams.task_list.refresh().await;
+                    seams.live.refresh().await;
                 }
             }
             ButtonOutcome::Failed { key } => {
@@ -393,7 +392,7 @@ impl Submit {
                 if refresh {
                     // Not waited for: what this submit says must not hang on a list read that
                     // stalls, and a list read that fails adds no second message to this one.
-                    self.ctx.spawner().spawn(seams.task_list.refresh());
+                    self.ctx.spawner().spawn(seams.live.refresh());
                 }
             }
             Ok(TaskOutcome::NotAnsweredInBackground { .. }) => {}
@@ -419,9 +418,7 @@ impl Submit {
         if on_screen {
             seams.task_switcher.request_input_focus();
         }
-        seams.board.send(Input::ClearCountdown {
-            task_id: task_id.to_string(),
-        });
+        seams.live.clear_countdown(task_id);
         self.forget_submitted(task_id);
         if self.ctx.active.get_untracked().as_ref() == Some(task_id) {
             self.view.clear_text();
@@ -446,7 +443,7 @@ impl Submit {
                 }
                 ctx.spawner().spawn(Box::pin(async move {
                     let seams = ctx.seams();
-                    seams.task_list.refresh().await;
+                    seams.live.refresh().await;
                     if life.ended() {
                         return;
                     }
@@ -631,13 +628,7 @@ pub fn init(ctx: &AppCtx) {
     let answer = Rc::new(WebAnswerView::new(*ctx));
     let submit = Submit::new(*ctx, Rc::clone(&answer) as Rc<dyn AnswerView>);
     let card = ClosedCard::new(*ctx, Rc::new(WebCardView::new(ctx)));
-    let countdown = CountdownUi::new(
-        *ctx,
-        Rc::new(WebCountdownView::new(ctx)),
-        answer,
-        Rc::clone(&submit),
-        Rc::clone(&card),
-    );
+    let countdown = CountdownUi::new(*ctx, Rc::new(WebCountdownView), answer, Rc::clone(&submit));
     let keys = ShortcutsUi::new(*ctx, Rc::new(WebKeysView::new(ctx)), Rc::clone(&submit));
 
     ctx.keep(submit.lifetime_guard());
@@ -648,11 +639,12 @@ pub fn init(ctx: &AppCtx) {
     shortcuts_ui::bind(ctx, &keys);
     keys.show_initial_state();
 
-    ctx.update_seams(|seams| {
-        seams.countdown = countdown;
-        seams.closed_card = card;
-        seams.shortcuts = keys;
-    });
+    ctx.update_seams(|seams| seams.shortcuts = keys);
+    // The driver of S2 runs the one timer of the page and calls these two objects for the effects
+    // that are drawn or answered here: the ring and the automatic answer, and the closed card.
+    let hooks = ctx.seams().hooks;
+    hooks.add(countdown);
+    hooks.add(card);
 }
 
 /// Bind the click of the Submit button. The old page wired it once, with a flag on the element.
@@ -679,9 +671,8 @@ pub mod doubles {
     use super::{AnswerView, Drawn, Submit};
     use crate::app_ctx::{AppCtx, Handles};
     use crate::seams::doubles::{
-        EchoTranslate, FakeAnswerImages, FakeClosedCard, FakeImages, RecordingAnimations,
-        RecordingBoard, RecordingCharCounter, RecordingPages, RecordingStatus, RecordingTaskList,
-        RecordingTaskSwitcher,
+        EchoTranslate, FakeAnswerImages, FakeImages, RecordingAnimations, RecordingCounter,
+        RecordingLive, RecordingStatus, RecordingTaskSwitcher,
     };
 
     /// A page whose seams are records that a test can read. Make it inside [`in_owner`].
@@ -692,13 +683,10 @@ pub mod doubles {
         pub status: Rc<RecordingStatus>,
         pub images: Rc<FakeImages>,
         pub answer_images: Rc<FakeAnswerImages>,
-        pub counter: Rc<RecordingCharCounter>,
-        pub list: Rc<RecordingTaskList>,
+        pub counter: Rc<RecordingCounter>,
+        pub live: Rc<RecordingLive>,
         pub switcher: Rc<RecordingTaskSwitcher>,
-        pub board: Rc<RecordingBoard>,
-        pub pages: Rc<RecordingPages>,
         pub animations: Rc<RecordingAnimations>,
-        pub closed_card: Rc<FakeClosedCard>,
         pub answer: Rc<FakeAnswerView>,
     }
 
@@ -713,12 +701,9 @@ pub mod doubles {
                 images: Rc::default(),
                 answer_images: Rc::default(),
                 counter: Rc::default(),
-                list: Rc::default(),
+                live: Rc::default(),
                 switcher: Rc::default(),
-                board: Rc::default(),
-                pages: Rc::default(),
                 animations: Rc::default(),
-                closed_card: Rc::default(),
                 answer: Rc::new(FakeAnswerView::with_text("")),
             };
             ctx.update_seams(|seams| {
@@ -726,13 +711,10 @@ pub mod doubles {
                 seams.status = page.status.clone();
                 seams.images = page.images.clone();
                 seams.answer_images = page.answer_images.clone();
-                seams.char_counter = page.counter.clone();
-                seams.task_list = page.list.clone();
+                seams.counter = page.counter.clone();
+                seams.live = page.live.clone();
                 seams.task_switcher = page.switcher.clone();
-                seams.board = page.board.clone();
-                seams.pages = page.pages.clone();
                 seams.animations = page.animations.clone();
-                seams.closed_card = page.closed_card.clone();
             });
             page
         }
@@ -962,7 +944,7 @@ mod tests {
             );
             assert_eq!(page.answer.restored.get(), 1);
             assert!(!page.answer.disabled.get());
-            assert_eq!(page.list.calls.len(), 1);
+            assert_eq!(page.live.calls.all(), ["refresh"]);
         });
     }
 
@@ -1091,7 +1073,7 @@ mod tests {
             page.submit().press();
             page.handles.settle();
             assert_eq!(page.said(), ["already answered (error)"]);
-            assert_eq!(page.list.calls.len(), 1);
+            assert_eq!(page.live.calls.all(), ["refresh"]);
             assert_eq!(page.answer.cleared.get(), 0);
         });
     }

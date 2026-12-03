@@ -10,8 +10,8 @@ use aiia_ui_core::js;
 use aiia_ui_core::submit::{
     ButtonOutcome, FetchFailure, Field, FieldValue, Reply, SUBMIT_TIMEOUT_MS, Said, TaskOutcome,
     answer_fields, answered_on_screen, button_outcome, classify_fetch_error, classify_http_status,
-    extend_url, failure_said, is_empty_answer, next_open_task_id, restored_card_text, submit_url,
-    target_still_current, task_failure_said, task_outcome, task_submit_url, typing_extend_request,
+    failure_said, is_empty_answer, next_open_task_id, restored_card_text, submit_url,
+    target_still_current, task_failure_said, task_outcome, task_submit_url,
 };
 use serde_json::{Value, json};
 
@@ -211,24 +211,6 @@ fn the_form_of_the_button_is_the_same_without_the_prompt_flag() {
         );
     }
     replay.finish("ui_submit button form");
-}
-
-#[test]
-fn typing_asks_for_a_minute() {
-    let vectors = vectors::load("ui_submit").expect("the vectors are recorded");
-    let mut replay = Replay::new();
-    for (index, case) in cases(&vectors, "extend").iter().enumerate() {
-        let task_id = case["task_id"].as_str().expect("a task id");
-        let body = serde_json::to_string(&typing_extend_request()).expect("a body");
-        let got = json!({
-            "url": extend_url(task_id),
-            "method": "POST",
-            "headers": { "Content-Type": "application/json" },
-            "body": body,
-        });
-        replay.check(&format!("extend, case {index}"), case, &got, &case["want"]);
-    }
-    replay.finish("ui_submit extend");
 }
 
 #[test]

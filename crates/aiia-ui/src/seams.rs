@@ -10,17 +10,26 @@
 //! seam may change its trait to fit the real code. It must then change the double in the same
 //! commit, because the doubles are what the other slices test against.
 
+use std::cell::RefCell;
 use std::future::Future;
 use std::pin::Pin;
 use std::rc::Rc;
 
-use aiia_ui_core::board::{Effect, Input};
+use aiia_types::TaskDetail;
 use aiia_ui_core::lang::Lang;
+use aiia_ui_core::live::ReadReason;
+use aiia_ui_core::notify::ChannelResult;
 use aiia_ui_core::status::StatusKind;
+use aiia_ui_core::task_diff::Countdown as CountdownView;
+use aiia_ui_web::audio::SoundFile;
 use aiia_ui_web::http::FilePart;
+use aiia_ui_web::notify::Permission;
 use serde_json::{Map, Value};
 
 use crate::i18n::SwitchEvent;
+use crate::notifications::{
+    ConfigUpdate, NoticeOptions, NotifyStatus, SavedSound, SoundError, SoundMeta,
+};
 use crate::state::{ComposerSnapshot, ImageItem, Task, TaskId};
 
 /// A future that no thread needs to share, as the page runs on one thread.
@@ -35,6 +44,16 @@ pub type SwitchHook = Box<dyn Fn(&SwitchEvent)>;
 /// Show a short message to the user. Owner: S1. JS: `showStatus` (`app.js:1188`).
 pub trait Status {
     fn status(&self, message: &str, kind: StatusKind);
+
+    /// `_showToast(message, durationMs)` (`app.js:1274`): the pill at the top, whatever page is on
+    /// screen, for `duration_ms`. `showStatus` picks the pill by its own rule, and a caller
+    /// that wants the pill whatever the rule says asks for it here: the notice of a changed
+    /// config file, the Bark test. S2 added the method. An implementation that predates it falls
+    /// back to a success status, which is a pill of 1.8 s on the task page.
+    fn toast(&self, message: &str, duration_ms: u32) {
+        let _ = duration_ms;
+        self.status(message, StatusKind::Success);
+    }
 
     /// Hide the message of the task page and leave the one of the waiting page. JS:
     /// `hideInlineStatus` (`app.js:1244`). Added by S4, which calls it when an answer starts. The
@@ -99,9 +118,47 @@ pub enum NotifyEvent {
     },
 }
 
-/// Tell the user by notification. Owner: S8.
+/// Tell the user by notification, and keep the sound that goes with it. Owner: S8. JS:
+/// `notificationManager` (`notification-manager.js`) and `testNotification` (`app.js:2352`).
+///
+/// Which slice calls what: S3 sends the new tasks through [`Notifier::dispatch`]. S4 sends the
+/// help hint and runs the test on `Ctrl+Shift+N`. S9 applies the settings, reads the permission
+/// and the audio state for its status rows, and keeps the custom sound.
 pub trait Notifier {
+    /// `notificationManager.init()`: bind the permission listeners, register the service worker,
+    /// load the sounds. S9 calls it once the stored settings are applied, because the listeners
+    /// need to know whether the person turned the automatic request off. Every call after the
+    /// first gives the same answer.
+    fn init(&self) -> LocalFuture<()>;
+    /// `dispatchEvent`: fire and forget.
     fn dispatch(&self, event: &NotifyEvent);
+    /// `sendNotification`: the channels that were tried, web first.
+    fn send(
+        &self,
+        title: &str,
+        message: &str,
+        options: &NoticeOptions,
+    ) -> LocalFuture<Vec<ChannelResult>>;
+    /// `testNotification`: send the test notification and tell the user how it went.
+    fn run_test(&self);
+    /// `updateConfig`.
+    fn update_config(&self, update: &ConfigUpdate);
+    /// `getStatus`.
+    fn status(&self) -> NotifyStatus;
+    /// `requestPermission()` with its default, which needs a gesture: call it from a click
+    /// handler.
+    fn request_permission(&self) -> LocalFuture<bool>;
+    /// `playSound(name)`. `None` plays the custom sound when there is one.
+    fn play_sound(&self, name: Option<&str>) -> LocalFuture<bool>;
+    /// `getCustomSoundMeta`.
+    fn custom_sound_meta(&self) -> Option<SoundMeta>;
+    /// `saveCustomSoundFromFile`.
+    fn save_custom_sound(
+        &self,
+        file: Rc<dyn SoundFile>,
+    ) -> LocalFuture<Result<SavedSound, SoundError>>;
+    /// `clearCustomSound`.
+    fn clear_custom_sound(&self);
 }
 
 /// The tab bar. Owner: S3. JS: `renderTaskTabs`, `updateCountdownRingColors`,
@@ -115,9 +172,14 @@ pub trait Tabs {
 }
 
 /// The hint that new tasks arrived. Owner: S3. JS: `showNewTaskNotification`
-/// (`multi_task.js:3930`).
+/// (`multi_task.js:3930`) and `showNewTaskVisualHint`.
 pub trait NewTaskHint {
     fn show(&self, count: usize, ids: &[TaskId], summary: &str);
+    /// `window.showNewTaskVisualHint(count)`: only the in-page hint, with no notification and no
+    /// sound. The notification manager calls it when the tab is in view. [`NewTaskHint::show`]
+    /// cannot serve, because it sends the tasks to the notification manager. `false` when the page
+    /// has no such hint, and the manager then shows its own card.
+    fn visual(&self, count: usize) -> bool;
 }
 
 /// Load the details of a task into the page. Owner: S7. JS: `loadTaskDetails`
@@ -131,20 +193,6 @@ pub trait Images {
     fn collect(&self, id: &TaskId) -> Vec<ImageItem>;
     fn clear(&self);
     fn count(&self) -> usize;
-}
-
-/// The countdown of a task. Owner: S4. JS: `_clearTaskCountdown` (`multi_task.js:3323`) and the
-/// read of `__aiiaTypingAutoExtendBlocked`.
-///
-/// S4 dropped `start` (`startTaskCountdown`, `multi_task.js:3488`). The board starts a countdown
-/// when it applies a list, and no page code starts one by hand.
-pub trait Countdown {
-    fn stop(&self, id: &TaskId);
-    fn extend_blocked(&self, id: &TaskId) -> bool;
-    /// Carry out one effect of the board that S4 owns: `Draw`, `Extend`, `AutoSubmit` and
-    /// `ServiceAnswered`. Gives `false` for any other effect, which the driver of the board runs
-    /// itself. Added by S4, whose effects these are.
-    fn carry_out(&self, effect: &Effect) -> bool;
 }
 
 /// Global keys. Owner: S4. JS: `KeyboardShortcuts.register` (`keyboard-shortcuts.js`).
@@ -180,7 +228,8 @@ pub trait Animations {
 
 /// The files of an answer, once none is being compressed. Owner: S6. JS: `waitForImageProcessing`
 /// (`app.js:1859`, `multi_task.js:3536`) over `selectedImages` and over `collectImagesForTask`
-/// (`multi_task.js:3575`). Added by S4.
+/// (`multi_task.js:3575`). Added by S4, as a stand-in until S6 lands: S6 offers the two calls as
+/// `ImagePage::composer_files` and `ImagePage::task_files`.
 pub trait AnswerImages {
     /// The images of the composer, as the Submit button sends them. The list keeps the place of
     /// every image: one that has no file, or that the wait dropped, is `None`, and the form names
@@ -192,71 +241,207 @@ pub trait AnswerImages {
     fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<FilePart>>;
 }
 
-/// The counter under the answer box. Owner: S5. JS: `refreshFeedbackCharCounter`
-/// (`multi_task.js:421`). Added by S4, which calls it after the box was emptied.
-pub trait CharCounter {
+/// The byte counter under the answer box. Owner: S5. JS: `AIIA_FEEDBACK_CHAR_COUNTER.refresh()`
+/// (`multi_task.js:422`). Same trait, name and slot as S5 gives it, so that the two copies merge
+/// into one.
+pub trait CounterControl {
+    /// Count the answer again. The counter follows the `input` events of the answer box by itself.
+    /// A caller that sets the text without such an event asks for this.
     fn refresh(&self);
-}
-
-/// Read the task list now. Owner: S2. JS: `refreshTasksList` (`multi_task.js:3989`). Added by S4,
-/// which reads the list after an answer.
-pub trait TaskList {
-    fn refresh(&self) -> LocalFuture<()>;
 }
 
 /// Show a task, and ask for the focus of the answer box. Owner: S3. JS: `switchTask`
 /// (`multi_task.js:2723`) and `requestFeedbackInputFocus` (`:4009`). Added by S4, which moves on
-/// to the next task after an answer.
+/// to the next task after an answer, as a stand-in until S3 lands: S3 offers `Tabs::switch` and
+/// `ComposerPort::request_focus`.
 pub trait TaskSwitcher {
     fn switch_to(&self, id: &TaskId);
     fn request_input_focus(&self);
 }
 
-/// The two pages of the shell. Owner: S1, for the part of `app.js` that no slice took. JS:
-/// `showContentPage` and `showNoContentPage` (`app.js:1116-1146`). Added by S4, whose closed card
-/// is shown on the waiting page.
-pub trait Pages {
-    fn show_content(&self);
-    fn show_no_content(&self);
-}
-
-/// The task board, as the slice that drives it offers it. Owner: S2. Added by S4, which feeds it
-/// the answers of the requests that its effects started.
-pub trait BoardPort {
-    /// Give the board one input and carry out the effects that come back, in order.
-    fn send(&self, input: Input);
-    /// The server refused more typing extensions for the task. JS:
-    /// `__aiiaTypingAutoExtendBlocked[id]`.
-    fn extend_blocked(&self, id: &TaskId) -> bool;
-}
-
-/// The "service stopped" card. Owner: S4. JS: `leaveClosedTerminalState` and the `_closedCard`
-/// test of `showNoContentPage` (`app.js:1128`, `:2162`). The pages call it: `show_content` leaves
-/// the card first, and `show_no_content` keeps the buttons hidden while the card is up.
-pub trait ClosedCardControl {
-    /// The card is up.
-    fn is_up(&self) -> bool;
-    /// Put back what the card replaced. Gives `false` when no card was up.
-    fn leave(&self) -> bool;
-}
-
 /// The large picture. Owner: S6. JS: the `Escape` shortcut of `keyboard-shortcuts.js:199`, which
-/// reads the class `show` of `#image-modal` and calls `closeImageModal`. Added by S4.
+/// reads the class `show` of `#image-modal` and calls `closeImageModal`. Added by S4, as a
+/// stand-in until S6 lands: S6 offers `ImagePage::close_modal`, which gives whether a view was in
+/// the page.
 pub trait ImageModal {
     fn is_open(&self) -> bool;
     fn close(&self);
 }
 
-/// Insert the clipboard into the answer as a code block. Owner: S5. JS: `insertCodeFromClipboard`.
-/// Added by S4, which binds the `Alt+C` key. The click of `#insert-code-btn` is S5's.
+/// "Insert code": read the clipboard and put the text into the answer box as a fenced code block.
+/// Owner: S5. JS: `insertCodeFromClipboard` (`app.js:1341`). The button of the answer box starts it
+/// by itself. The key Alt+C is bound by S4, which starts it through this seam. Same trait, name
+/// and slot as S5 gives it, so that the two copies merge into one.
 pub trait CodeInsert {
     fn insert_from_clipboard(&self);
 }
 
-/// Send a test notification. Owner: S8. JS: `testNotification` (`app.js:2350`). Added by S4, which
-/// binds the key.
-pub trait TestNotify {
-    fn send(&self);
+/// How the tabs of one origin share the task stream. JS: `window.multiTaskModule.sseSharedMode`
+/// (`multi_task.js:4161`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SharedMode {
+    /// No channel: this tab holds its own stream.
+    Direct,
+    /// This tab holds the stream for the group.
+    Leader,
+    /// Another tab holds it and passes the events on.
+    Follower,
+}
+
+impl SharedMode {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Direct => "direct",
+            Self::Leader => "leader",
+            Self::Follower => "follower",
+        }
+    }
+}
+
+/// The live updates of the page: what the other slices ask of the driver of S2. Owner: S2.
+/// JS: `refreshTasksList`, `fetchAndApplyTasks`, `loadTaskDetails`, `window.multiTaskModule`
+/// and `window.suppressLocalConfigChangedEcho` (`multi_task.js:808-2315`, `:2891`, `:4146`).
+///
+/// A method that tells the board of a user action (`typed`, `switch_began`, `switch_settled`,
+/// `clear_countdown`) returns once the effects of that action have run, and those effects may
+/// call back into the hooks of [`BoardHooks`] before it returns.
+pub trait Live {
+    /// `refreshTasksList()`: read the task list now. The read starts when this is called. The
+    /// future ends when the read has ended, so a caller that does not wait may drop it.
+    fn refresh(&self) -> LocalFuture<()>;
+    /// `fetchAndApplyTasks(reason)`.
+    fn read(&self, reason: ReadReason);
+    /// `loadTaskDetails(id)`: read `/api/tasks/{id}`, remember its options, and show it if the
+    /// task is still the active one. The future ends when the request has ended. The `Details`
+    /// seam of S7 may forward to it.
+    fn load_details(&self, id: &TaskId) -> LocalFuture<()>;
+    /// A key was pressed in the answer box (`handleRealtimeTextareaAutosave` of S3 calls it).
+    fn typed(&self);
+    /// `switchTask` began: the lock closes and the task becomes the active one. The board then
+    /// asks the `Tabs` seam to park and load the composer, so `switchTask` must not do that too.
+    fn switch_began(&self, id: &TaskId);
+    /// The lock of the switch is over. A read that it held back is made now.
+    fn switch_settled(&self);
+    /// The server accepted the answer of a task: its countdown ends.
+    fn clear_countdown(&self, id: &TaskId);
+    /// `window.suppressLocalConfigChangedEcho(ms)`: the page saved the config and expects the
+    /// echo of it. `None` is the standard 5 s.
+    fn suppress_config_echo(&self, ms: Option<f64>);
+    /// What the page keeps for the countdown of a task, for the tab of that task.
+    fn countdown(&self, id: &TaskId) -> Option<CountdownView>;
+    /// `isManualSwitching`.
+    fn is_switching(&self) -> bool;
+    /// `window.multiTaskModule.sseConnected`.
+    fn sse_connected(&self) -> bool;
+    /// `window.multiTaskModule.sseSharedMode`.
+    fn shared_mode(&self) -> SharedMode;
+    /// `refreshPageSafely()` (`app.js:2195`): reload the page, with the two fallbacks.
+    fn refresh_page(&self);
+    /// `showNoContentPage()` (`app.js:1128`): show the waiting page, and keep its buttons hidden
+    /// while a hook says that the closed card is up. Added by S4. The closed card sits on that
+    /// page, and the page is the driver's, so the card asks for it here and draws nothing twice.
+    fn show_no_content_page(&self);
+    /// `fetchFeedbackPromptsFresh()` (`multi_task.js:808`): read the prompts of the server and
+    /// keep them in [`crate::AppCtx::prompts`], with the path of the config file. The request
+    /// starts when this is called, and the future ends once the answer has been applied. A
+    /// request that fails leaves the prompts that the page has. Added by S4, whose automatic
+    /// answer asks for the resubmit prompt when the box is empty.
+    fn fetch_prompts(&self) -> LocalFuture<()>;
+}
+
+/// What the board of S2 asks the slices that draw the page to do. Owner: S2. Each method stands
+/// for one effect of `aiia_ui_core::board`. A slice implements the methods that concern it,
+/// leaves the others to their empty default and adds the object with `HookHub::add`:
+///
+/// ```text
+/// ctx.seams().hooks.add(Rc::new(MyHooks::new(ctx)));
+/// ```
+///
+/// The driver calls every registered object for a method, in the order they were added. The
+/// methods run inside the loop that carries out the effects of one input. A hook may call the
+/// seams, [`Live`] included. Whatever it asks of the board is carried out before the call
+/// returns.
+pub trait BoardHooks {
+    /// `Draw`: write the remaining seconds into the ring and the number of a task, and the dash
+    /// offset of its circle (`tickTaskCountdown`). A task without a ring on screen is left alone.
+    fn draw(&self, _id: &TaskId, _remaining: f64, _offset: f64) {}
+    /// `AutoSubmit`: the countdown of a task has ended, so send the answer that
+    /// `aiia_ui_core::countdown::auto_answer` chooses (`autoSubmitTask`).
+    fn auto_submit(&self, _id: &TaskId) {}
+    /// `ServiceAnswered`: a list came from a live service (`noteServiceAnswered`, `app.js:2187`).
+    fn service_answered(&self) {}
+    /// `RememberUnsent`: offer back what was typed for tasks that closed (`rememberUnsentText`).
+    fn remember_unsent(&self, _removed: &[TaskId], _completed: &[TaskId]) {}
+    /// `ShowRememberedOptions` (`showRememberedOptionsOfActiveTask`).
+    fn show_remembered_options(&self) {}
+    /// `ShowDetails`: show the prompt, the options and the placeholder of the task whose details
+    /// came (`updateDescriptionDisplay`, `updateOptionsDisplay`, `updateFeedbackPlaceholder`).
+    fn show_details(&self, _id: &TaskId, _task: &TaskDetail) {}
+    /// `ApplyPendingFocus` (`maybeApplyPendingInputFocus`).
+    fn apply_pending_focus(&self) {}
+    /// `SwitchTask`: a link asked for this task, so switch to it (`switchTask(id)`).
+    fn switch_task(&self, _id: &TaskId) {}
+    /// What `window.__aiiaNotificationSettingsApplied` was: a future that ends when the
+    /// notification settings are applied, or `None` when nothing is pending. A notice of the
+    /// first list waits for it, for at most 3 s (`_afterNotificationSettings`).
+    fn settings_applied(&self) -> Option<LocalFuture<()>> {
+        None
+    }
+
+    /// `config.predefined_options` of `loadConfig` (`updateOptionsDisplay`).
+    fn show_options(&self, _options: &[String], _defaults: &[bool]) {}
+    /// Whether the card that says "service stopped" is on screen (`_closedCard`, `app.js:2052`).
+    fn closed_card_up(&self) -> bool {
+        false
+    }
+    /// `leaveClosedTerminalState()`: put the waiting page back, since a task is shown now.
+    fn leave_closed_card(&self) {}
+    /// `_syncHourglassPlayback()`: the page switched, so the hourglass plays or stops.
+    fn page_switched(&self) {}
+}
+
+/// The objects that carry out the effects of the board, in the order that they were added.
+#[derive(Default)]
+pub struct HookHub {
+    hooks: RefCell<Vec<Rc<dyn BoardHooks>>>,
+}
+
+impl HookHub {
+    pub fn add(&self, hooks: Rc<dyn BoardHooks>) {
+        self.hooks.borrow_mut().push(hooks);
+    }
+
+    pub fn len(&self) -> usize {
+        self.hooks.borrow().len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.hooks.borrow().is_empty()
+    }
+
+    /// Call `work` for each object. The list is copied first, so an object may add another
+    /// while it runs.
+    pub fn each(&self, mut work: impl FnMut(&dyn BoardHooks)) {
+        let hooks: Vec<Rc<dyn BoardHooks>> = self.hooks.borrow().clone();
+        for hook in &hooks {
+            work(hook.as_ref());
+        }
+    }
+
+    /// Whether any object answers `true`.
+    pub fn any(&self, mut test: impl FnMut(&dyn BoardHooks) -> bool) -> bool {
+        let hooks: Vec<Rc<dyn BoardHooks>> = self.hooks.borrow().clone();
+        hooks.iter().any(|hook| test(hook.as_ref()))
+    }
+
+    /// The first future that an object gives.
+    pub fn first_future(
+        &self,
+        mut ask: impl FnMut(&dyn BoardHooks) -> Option<LocalFuture<()>>,
+    ) -> Option<LocalFuture<()>> {
+        let hooks: Vec<Rc<dyn BoardHooks>> = self.hooks.borrow().clone();
+        hooks.iter().find_map(|hook| ask(hook.as_ref()))
+    }
 }
 
 /// The implementations that slices have registered. A slot that no slice has filled holds a
@@ -274,21 +459,24 @@ pub struct Seams {
     pub new_task_hint: Rc<dyn NewTaskHint>,
     pub details: Rc<dyn Details>,
     pub images: Rc<dyn Images>,
-    pub countdown: Rc<dyn Countdown>,
     pub shortcuts: Rc<dyn Shortcuts>,
     pub theme: Rc<dyn ThemeControl>,
     pub help: Rc<dyn ShortcutHelp>,
     pub animations: Rc<dyn Animations>,
+    /// Owner: S2.
+    pub live: Rc<dyn Live>,
+    /// The hooks of the board. A slice adds its own with [`HookHub::add`].
+    pub hooks: Rc<HookHub>,
+    /// Stand-in until S6 lands.
     pub answer_images: Rc<dyn AnswerImages>,
-    pub char_counter: Rc<dyn CharCounter>,
-    pub task_list: Rc<dyn TaskList>,
+    /// S5 gives this slot the same name.
+    pub counter: Rc<dyn CounterControl>,
+    /// Stand-in until S3 lands.
     pub task_switcher: Rc<dyn TaskSwitcher>,
-    pub pages: Rc<dyn Pages>,
-    pub board: Rc<dyn BoardPort>,
-    pub closed_card: Rc<dyn ClosedCardControl>,
+    /// Stand-in until S6 lands.
     pub image_modal: Rc<dyn ImageModal>,
+    /// S5 gives this slot the same name.
     pub code_insert: Rc<dyn CodeInsert>,
-    pub test_notify: Rc<dyn TestNotify>,
 }
 
 impl Seams {
@@ -305,21 +493,17 @@ impl Seams {
             new_task_hint: Rc::new(doubles::RecordingNewTaskHint::default()),
             details: Rc::new(doubles::RecordingDetails::default()),
             images: Rc::new(doubles::FakeImages::default()),
-            countdown: Rc::new(doubles::FakeCountdown::default()),
             shortcuts: Rc::new(doubles::RecordingShortcuts::default()),
             theme: Rc::new(doubles::RecordingThemeControl::default()),
             help: Rc::new(doubles::RecordingShortcutHelp::default()),
             animations: Rc::new(doubles::RecordingAnimations::default()),
+            live: Rc::new(doubles::RecordingLive::default()),
+            hooks: Rc::new(HookHub::default()),
             answer_images: Rc::new(doubles::FakeAnswerImages::default()),
-            char_counter: Rc::new(doubles::RecordingCharCounter::default()),
-            task_list: Rc::new(doubles::RecordingTaskList::default()),
+            counter: Rc::new(doubles::RecordingCounter::default()),
             task_switcher: Rc::new(doubles::RecordingTaskSwitcher::default()),
-            pages: Rc::new(doubles::RecordingPages::default()),
-            board: Rc::new(doubles::RecordingBoard::default()),
-            closed_card: Rc::new(doubles::FakeClosedCard::default()),
             image_modal: Rc::new(doubles::FakeImageModal::default()),
             code_insert: Rc::new(doubles::RecordingCodeInsert::default()),
-            test_notify: Rc::new(doubles::RecordingTestNotify::default()),
         }
     }
 }
@@ -329,7 +513,7 @@ impl Seams {
 /// not carry it, because the linker drops what nothing uses.
 pub mod doubles {
     use std::cell::{Cell, RefCell};
-    use std::collections::{HashMap, HashSet};
+    use std::collections::HashMap;
 
     use super::*;
 
@@ -358,6 +542,8 @@ pub mod doubles {
     #[derive(Debug, Default)]
     pub struct RecordingStatus {
         pub messages: RefCell<Vec<(String, StatusKind)>>,
+        /// The pills that were asked for directly, with their time in milliseconds.
+        pub toasts: RefCell<Vec<(String, u32)>>,
         /// How often the task page's message was asked to hide.
         pub hides: Cell<u32>,
     }
@@ -365,6 +551,12 @@ pub mod doubles {
     impl Status for RecordingStatus {
         fn status(&self, message: &str, kind: StatusKind) {
             self.messages.borrow_mut().push((message.to_owned(), kind));
+        }
+
+        fn toast(&self, message: &str, duration_ms: u32) {
+            self.toasts
+                .borrow_mut()
+                .push((message.to_owned(), duration_ms));
         }
 
         fn hide_inline(&self) {
@@ -489,14 +681,83 @@ pub mod doubles {
         }
     }
 
-    #[derive(Debug, Default)]
+    /// Records what it is told. Its answers are fixed: nothing is shown, no sound plays, the
+    /// permission is `default`, and a chosen sound is refused unless a test sets one to keep.
+    #[derive(Default)]
     pub struct RecordingNotifier {
         pub events: RefCell<Vec<NotifyEvent>>,
+        pub sent: RefCell<Vec<(String, String, NoticeOptions)>>,
+        pub updates: RefCell<Vec<ConfigUpdate>>,
+        pub calls: Calls,
+        pub custom_sound: RefCell<Option<SoundMeta>>,
     }
 
     impl Notifier for RecordingNotifier {
+        fn init(&self) -> LocalFuture<()> {
+            self.calls.push("init");
+            Box::pin(std::future::ready(()))
+        }
+
         fn dispatch(&self, event: &NotifyEvent) {
             self.events.borrow_mut().push(event.clone());
+        }
+
+        fn send(
+            &self,
+            title: &str,
+            message: &str,
+            options: &NoticeOptions,
+        ) -> LocalFuture<Vec<ChannelResult>> {
+            self.sent
+                .borrow_mut()
+                .push((title.to_owned(), message.to_owned(), options.clone()));
+            Box::pin(std::future::ready(Vec::new()))
+        }
+
+        fn run_test(&self) {
+            self.calls.push("run_test");
+        }
+
+        fn update_config(&self, update: &ConfigUpdate) {
+            self.updates.borrow_mut().push(update.clone());
+        }
+
+        fn status(&self) -> NotifyStatus {
+            NotifyStatus {
+                supported: true,
+                permission: Permission::Default,
+                service_worker_registered: false,
+                audio_state: None,
+            }
+        }
+
+        fn request_permission(&self) -> LocalFuture<bool> {
+            self.calls.push("request_permission");
+            Box::pin(std::future::ready(false))
+        }
+
+        fn play_sound(&self, name: Option<&str>) -> LocalFuture<bool> {
+            self.calls
+                .push(format!("play_sound {}", name.unwrap_or("-")));
+            Box::pin(std::future::ready(false))
+        }
+
+        fn custom_sound_meta(&self) -> Option<SoundMeta> {
+            self.custom_sound.borrow().clone()
+        }
+
+        fn save_custom_sound(
+            &self,
+            file: Rc<dyn SoundFile>,
+        ) -> LocalFuture<Result<SavedSound, SoundError>> {
+            self.calls
+                .push(format!("save_custom_sound {}", file.name()));
+            Box::pin(std::future::ready(Err(SoundError::ReadFailed)))
+        }
+
+        fn clear_custom_sound(&self) {
+            self.calls.push("clear_custom_sound");
+            *self.custom_sound.borrow_mut() = None;
         }
     }
 
@@ -535,9 +796,13 @@ pub mod doubles {
         }
     }
 
+    /// Records the hints. It has an in-page hint, as the page does once S3 has landed, until a
+    /// test sets `without_visual`.
     #[derive(Debug, Default)]
     pub struct RecordingNewTaskHint {
         pub shown: RefCell<Vec<(usize, Vec<TaskId>, String)>>,
+        pub visual_counts: RefCell<Vec<usize>>,
+        pub without_visual: Cell<bool>,
     }
 
     impl NewTaskHint for RecordingNewTaskHint {
@@ -545,6 +810,14 @@ pub mod doubles {
             self.shown
                 .borrow_mut()
                 .push((count, ids.to_vec(), summary.to_owned()));
+        }
+
+        fn visual(&self, count: usize) -> bool {
+            if self.without_visual.get() {
+                return false;
+            }
+            self.visual_counts.borrow_mut().push(count);
+            true
         }
     }
 
@@ -581,35 +854,258 @@ pub mod doubles {
         }
     }
 
+    /// The files of the composer and of each task, as a test set them.
     #[derive(Debug, Default)]
-    pub struct FakeCountdown {
+    pub struct FakeAnswerImages {
+        pub composer: RefCell<Vec<Option<FilePart>>>,
+        pub by_task: RefCell<HashMap<TaskId, Vec<FilePart>>>,
         pub calls: Calls,
-        pub blocked: RefCell<HashSet<TaskId>>,
-        /// The effects of S4 that were carried out, in order.
-        pub effects: RefCell<Vec<Effect>>,
     }
 
-    impl Countdown for FakeCountdown {
-        fn stop(&self, id: &TaskId) {
-            self.calls.push(format!("stop {id}"));
+    impl AnswerImages for FakeAnswerImages {
+        fn composer_files(&self) -> LocalFuture<Vec<Option<FilePart>>> {
+            self.calls.push("composer_files");
+            Box::pin(std::future::ready(self.composer.borrow().clone()))
         }
 
-        fn extend_blocked(&self, id: &TaskId) -> bool {
-            self.blocked.borrow().contains(id)
+        fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<FilePart>> {
+            self.calls.push(format!("task_files {id}"));
+            let files = self.by_task.borrow().get(id).cloned().unwrap_or_default();
+            Box::pin(std::future::ready(files))
+        }
+    }
+
+    /// Counts the requests to count the answer again.
+    #[derive(Debug, Default)]
+    pub struct RecordingCounter {
+        pub refreshed: Cell<u32>,
+    }
+
+    impl CounterControl for RecordingCounter {
+        fn refresh(&self) {
+            self.refreshed.set(self.refreshed.get() + 1);
+        }
+    }
+
+    #[derive(Debug, Default)]
+    pub struct RecordingTaskSwitcher {
+        pub calls: Calls,
+    }
+
+    impl TaskSwitcher for RecordingTaskSwitcher {
+        fn switch_to(&self, id: &TaskId) {
+            self.calls.push(format!("switch_to {id}"));
         }
 
-        fn carry_out(&self, effect: &Effect) -> bool {
-            let mine = matches!(
-                effect,
-                Effect::Draw { .. }
-                    | Effect::Extend { .. }
-                    | Effect::AutoSubmit { .. }
-                    | Effect::ServiceAnswered
-            );
-            if mine {
-                self.effects.borrow_mut().push(effect.clone());
+        fn request_input_focus(&self) {
+            self.calls.push("request_input_focus");
+        }
+    }
+
+    /// A large picture that is open or not, as a test set it.
+    #[derive(Debug, Default)]
+    pub struct FakeImageModal {
+        pub open: Cell<bool>,
+        pub closed: Cell<u32>,
+    }
+
+    impl ImageModal for FakeImageModal {
+        fn is_open(&self) -> bool {
+            self.open.get()
+        }
+
+        fn close(&self) {
+            self.closed.set(self.closed.get() + 1);
+            self.open.set(false);
+        }
+    }
+
+    /// Counts the requests to insert code from the clipboard.
+    #[derive(Debug, Default)]
+    pub struct RecordingCodeInsert {
+        pub asked: Cell<u32>,
+    }
+
+    impl CodeInsert for RecordingCodeInsert {
+        fn insert_from_clipboard(&self) {
+            self.asked.set(self.asked.get() + 1);
+        }
+    }
+
+    /// The live updates, as a test sets them: the calls it saw and the answers it was told to
+    /// give.
+    #[derive(Debug, Default)]
+    pub struct RecordingLive {
+        pub calls: Calls,
+        pub countdowns: RefCell<HashMap<TaskId, CountdownView>>,
+        pub switching: Cell<bool>,
+        pub connected: Cell<bool>,
+        pub follower: Cell<bool>,
+    }
+
+    impl Live for RecordingLive {
+        fn refresh(&self) -> LocalFuture<()> {
+            self.calls.push("refresh");
+            Box::pin(std::future::ready(()))
+        }
+
+        fn read(&self, reason: ReadReason) {
+            self.calls.push(format!("read {reason:?}"));
+        }
+
+        fn load_details(&self, id: &TaskId) -> LocalFuture<()> {
+            self.calls.push(format!("load_details {id}"));
+            Box::pin(std::future::ready(()))
+        }
+
+        fn typed(&self) {
+            self.calls.push("typed");
+        }
+
+        fn switch_began(&self, id: &TaskId) {
+            self.calls.push(format!("switch_began {id}"));
+        }
+
+        fn switch_settled(&self) {
+            self.calls.push("switch_settled");
+        }
+
+        fn clear_countdown(&self, id: &TaskId) {
+            self.calls.push(format!("clear_countdown {id}"));
+        }
+
+        fn suppress_config_echo(&self, ms: Option<f64>) {
+            self.calls.push(format!("suppress_config_echo {ms:?}"));
+        }
+
+        fn countdown(&self, id: &TaskId) -> Option<CountdownView> {
+            self.countdowns.borrow().get(id).copied()
+        }
+
+        fn is_switching(&self) -> bool {
+            self.switching.get()
+        }
+
+        fn sse_connected(&self) -> bool {
+            self.connected.get()
+        }
+
+        fn shared_mode(&self) -> SharedMode {
+            if self.follower.get() {
+                SharedMode::Follower
+            } else {
+                SharedMode::Direct
             }
-            mine
+        }
+
+        fn refresh_page(&self) {
+            self.calls.push("refresh_page");
+        }
+
+        fn show_no_content_page(&self) {
+            self.calls.push("show_no_content_page");
+        }
+
+        fn fetch_prompts(&self) -> LocalFuture<()> {
+            self.calls.push("fetch_prompts");
+            Box::pin(std::future::ready(()))
+        }
+    }
+
+    /// A future that is pending while its flag is down.
+    pub struct Gate(pub Rc<Cell<bool>>);
+
+    impl Future for Gate {
+        type Output = ();
+
+        fn poll(
+            self: Pin<&mut Self>,
+            _: &mut std::task::Context<'_>,
+        ) -> std::task::Poll<Self::Output> {
+            if self.0.get() {
+                std::task::Poll::Ready(())
+            } else {
+                std::task::Poll::Pending
+            }
+        }
+    }
+
+    /// Hooks that write each call as a short line, and answer the questions from what a test
+    /// set.
+    #[derive(Debug, Default)]
+    pub struct RecordingHooks {
+        pub calls: Calls,
+        /// The answer of `closed_card_up`.
+        pub closed_card: Cell<bool>,
+        /// When set, `settings_applied` gives a future that waits for this flag.
+        pub settings_gate: RefCell<Option<Rc<Cell<bool>>>>,
+    }
+
+    impl BoardHooks for RecordingHooks {
+        fn draw(&self, id: &TaskId, remaining: f64, offset: f64) {
+            self.calls.push(format!("draw {id} {remaining} {offset}"));
+        }
+
+        fn auto_submit(&self, id: &TaskId) {
+            self.calls.push(format!("auto_submit {id}"));
+        }
+
+        fn service_answered(&self) {
+            self.calls.push("service_answered");
+        }
+
+        fn remember_unsent(&self, removed: &[TaskId], completed: &[TaskId]) {
+            let join = |ids: &[TaskId]| {
+                ids.iter()
+                    .map(ToString::to_string)
+                    .collect::<Vec<_>>()
+                    .join(",")
+            };
+            self.calls.push(format!(
+                "remember_unsent [{}] [{}]",
+                join(removed),
+                join(completed)
+            ));
+        }
+
+        fn show_remembered_options(&self) {
+            self.calls.push("show_remembered_options");
+        }
+
+        fn show_details(&self, id: &TaskId, task: &TaskDetail) {
+            self.calls
+                .push(format!("show_details {id} {}", task.prompt));
+        }
+
+        fn apply_pending_focus(&self) {
+            self.calls.push("apply_pending_focus");
+        }
+
+        fn switch_task(&self, id: &TaskId) {
+            self.calls.push(format!("switch_task {id}"));
+        }
+
+        fn settings_applied(&self) -> Option<LocalFuture<()>> {
+            self.calls.push("settings_applied");
+            let gate = self.settings_gate.borrow().clone()?;
+            Some(Box::pin(Gate(gate)))
+        }
+
+        fn show_options(&self, options: &[String], defaults: &[bool]) {
+            self.calls
+                .push(format!("show_options {} {}", options.len(), defaults.len()));
+        }
+
+        fn closed_card_up(&self) -> bool {
+            self.closed_card.get()
+        }
+
+        fn leave_closed_card(&self) {
+            self.calls.push("leave_closed_card");
+        }
+
+        fn page_switched(&self) {
+            self.calls.push("page_switched");
         }
     }
 
@@ -685,155 +1181,6 @@ pub mod doubles {
             self.calls.push("reactivate");
         }
     }
-
-    /// The files of the composer and of each task, as a test set them.
-    #[derive(Debug, Default)]
-    pub struct FakeAnswerImages {
-        pub composer: RefCell<Vec<Option<FilePart>>>,
-        pub by_task: RefCell<HashMap<TaskId, Vec<FilePart>>>,
-        pub calls: Calls,
-    }
-
-    impl AnswerImages for FakeAnswerImages {
-        fn composer_files(&self) -> LocalFuture<Vec<Option<FilePart>>> {
-            self.calls.push("composer_files");
-            Box::pin(std::future::ready(self.composer.borrow().clone()))
-        }
-
-        fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<FilePart>> {
-            self.calls.push(format!("task_files {id}"));
-            let files = self.by_task.borrow().get(id).cloned().unwrap_or_default();
-            Box::pin(std::future::ready(files))
-        }
-    }
-
-    #[derive(Debug, Default)]
-    pub struct RecordingCharCounter {
-        pub calls: Calls,
-    }
-
-    impl CharCounter for RecordingCharCounter {
-        fn refresh(&self) {
-            self.calls.push("refresh");
-        }
-    }
-
-    #[derive(Debug, Default)]
-    pub struct RecordingTaskList {
-        pub calls: Calls,
-    }
-
-    impl TaskList for RecordingTaskList {
-        fn refresh(&self) -> LocalFuture<()> {
-            self.calls.push("refresh");
-            Box::pin(std::future::ready(()))
-        }
-    }
-
-    #[derive(Debug, Default)]
-    pub struct RecordingTaskSwitcher {
-        pub calls: Calls,
-    }
-
-    impl TaskSwitcher for RecordingTaskSwitcher {
-        fn switch_to(&self, id: &TaskId) {
-            self.calls.push(format!("switch_to {id}"));
-        }
-
-        fn request_input_focus(&self) {
-            self.calls.push("request_input_focus");
-        }
-    }
-
-    #[derive(Debug, Default)]
-    pub struct RecordingPages {
-        pub calls: Calls,
-    }
-
-    impl Pages for RecordingPages {
-        fn show_content(&self) {
-            self.calls.push("show_content");
-        }
-
-        fn show_no_content(&self) {
-            self.calls.push("show_no_content");
-        }
-    }
-
-    /// Keeps every input that it was given, and answers `extend_blocked` from a set.
-    #[derive(Debug, Default)]
-    pub struct RecordingBoard {
-        pub inputs: RefCell<Vec<Input>>,
-        pub blocked: RefCell<HashSet<TaskId>>,
-    }
-
-    impl BoardPort for RecordingBoard {
-        fn send(&self, input: Input) {
-            self.inputs.borrow_mut().push(input);
-        }
-
-        fn extend_blocked(&self, id: &TaskId) -> bool {
-            self.blocked.borrow().contains(id)
-        }
-    }
-
-    /// A card that is up or not, as a test set it, and the calls of `leave`.
-    #[derive(Debug, Default)]
-    pub struct FakeClosedCard {
-        pub up: Cell<bool>,
-        pub left: Cell<u32>,
-    }
-
-    impl ClosedCardControl for FakeClosedCard {
-        fn is_up(&self) -> bool {
-            self.up.get()
-        }
-
-        fn leave(&self) -> bool {
-            self.left.set(self.left.get() + 1);
-            self.up.replace(false)
-        }
-    }
-
-    /// A large picture that is open or not, as a test set it.
-    #[derive(Debug, Default)]
-    pub struct FakeImageModal {
-        pub open: Cell<bool>,
-        pub closed: Cell<u32>,
-    }
-
-    impl ImageModal for FakeImageModal {
-        fn is_open(&self) -> bool {
-            self.open.get()
-        }
-
-        fn close(&self) {
-            self.closed.set(self.closed.get() + 1);
-            self.open.set(false);
-        }
-    }
-
-    #[derive(Debug, Default)]
-    pub struct RecordingCodeInsert {
-        pub calls: Calls,
-    }
-
-    impl CodeInsert for RecordingCodeInsert {
-        fn insert_from_clipboard(&self) {
-            self.calls.push("insert_from_clipboard");
-        }
-    }
-
-    #[derive(Debug, Default)]
-    pub struct RecordingTestNotify {
-        pub calls: Calls,
-    }
-
-    impl TestNotify for RecordingTestNotify {
-        fn send(&self) {
-            self.calls.push("send");
-        }
-    }
 }
 
 #[cfg(test)]
@@ -850,9 +1197,13 @@ mod tests {
         assert_eq!(seams.translate.t("a.b", None), "a.b");
         assert_eq!(seams.translate.lang(), Lang::En);
         assert_eq!(seams.images.count(), 0);
-        assert!(!seams.countdown.extend_blocked(&TaskId::from("x")));
         seams.tabs.render();
         seams.composer.focus();
+        seams.status.hide_inline();
+        seams.counter.refresh();
+        seams.code_insert.insert_from_clipboard();
+        seams.task_switcher.request_input_focus();
+        assert!(!seams.image_modal.is_open());
     }
 
     #[test]
@@ -941,14 +1292,7 @@ mod tests {
     }
 
     #[test]
-    fn the_countdown_and_images_doubles_answer_from_what_a_test_set() {
-        let countdown = FakeCountdown::default();
-        countdown.blocked.borrow_mut().insert(TaskId::from("t"));
-        assert!(countdown.extend_blocked(&TaskId::from("t")));
-        assert!(!countdown.extend_blocked(&TaskId::from("u")));
-        countdown.stop(&TaskId::from("t"));
-        assert_eq!(countdown.calls.all(), ["stop t"]);
-
+    fn the_images_double_answers_from_what_a_test_set() {
         let images = FakeImages::default();
         images.by_task.borrow_mut().insert(
             TaskId::from("t"),
@@ -960,6 +1304,131 @@ mod tests {
         assert_eq!(images.collect(&TaskId::from("t")).len(), 1);
         assert_eq!(images.collect(&TaskId::from("u")).len(), 0);
         assert_eq!(images.count(), 1);
+    }
+
+    #[test]
+    fn a_status_without_a_toast_of_its_own_shows_a_success_message() {
+        struct Plain(RefCell<Vec<(String, StatusKind)>>);
+        impl Status for Plain {
+            fn status(&self, message: &str, kind: StatusKind) {
+                self.0.borrow_mut().push((message.to_owned(), kind));
+            }
+        }
+        let plain = Plain(RefCell::default());
+        plain.toast("saved", 4000);
+        assert_eq!(
+            *plain.0.borrow(),
+            [("saved".to_owned(), StatusKind::Success)]
+        );
+
+        let recording = RecordingStatus::default();
+        recording.toast("saved", 4000);
+        assert_eq!(*recording.toasts.borrow(), [("saved".to_owned(), 4000)]);
+        assert!(recording.messages.borrow().is_empty());
+    }
+
+    #[test]
+    fn the_hook_hub_asks_every_object_in_order_and_takes_the_first_future() {
+        let hub = HookHub::default();
+        assert!(hub.is_empty());
+        assert!(hub.first_future(|hooks| hooks.settings_applied()).is_none());
+
+        let quiet = Rc::new(RecordingHooks::default());
+        let waiting = Rc::new(RecordingHooks::default());
+        *waiting.settings_gate.borrow_mut() = Some(Rc::new(std::cell::Cell::new(false)));
+        hub.add(quiet.clone());
+        hub.add(waiting.clone());
+        assert_eq!(hub.len(), 2);
+
+        hub.each(|hooks| hooks.service_answered());
+        assert_eq!(quiet.calls.all(), ["service_answered"]);
+        assert_eq!(waiting.calls.all(), ["service_answered"]);
+
+        assert!(!hub.any(|hooks| hooks.closed_card_up()));
+        waiting.closed_card.set(true);
+        assert!(hub.any(|hooks| hooks.closed_card_up()));
+
+        assert!(hub.first_future(|hooks| hooks.settings_applied()).is_some());
+        assert_eq!(
+            quiet.calls.all(),
+            ["service_answered", "settings_applied"],
+            "the object without a future was asked first"
+        );
+    }
+
+    #[test]
+    fn an_object_may_add_another_to_the_hub_while_the_hub_calls_it() {
+        let hub = Rc::new(HookHub::default());
+        let late = Rc::new(RecordingHooks::default());
+        struct Adder {
+            hub: Rc<HookHub>,
+            late: Rc<RecordingHooks>,
+        }
+        impl BoardHooks for Adder {
+            fn service_answered(&self) {
+                self.hub.add(self.late.clone());
+            }
+        }
+        hub.add(Rc::new(Adder {
+            hub: Rc::clone(&hub),
+            late: Rc::clone(&late),
+        }));
+        hub.each(|hooks| hooks.service_answered());
+        assert_eq!(hub.len(), 2);
+        assert!(
+            late.calls.is_empty(),
+            "the list was copied before the call, so the new object waits for the next one"
+        );
+        hub.each(|hooks| hooks.page_switched());
+        assert_eq!(late.calls.all(), ["page_switched"]);
+    }
+
+    #[test]
+    fn the_live_double_records_its_calls_and_answers_from_what_a_test_set() {
+        let live = RecordingLive::default();
+        live.read(ReadReason::Manual);
+        live.typed();
+        live.suppress_config_echo(None);
+        live.suppress_config_echo(Some(1200.0));
+        live.switch_began(&TaskId::from("b"));
+        live.switch_settled();
+        live.clear_countdown(&TaskId::from("b"));
+        live.refresh_page();
+        live.show_no_content_page();
+        drop(live.fetch_prompts());
+        assert_eq!(
+            live.calls.all(),
+            [
+                "read Manual",
+                "typed",
+                "suppress_config_echo None",
+                "suppress_config_echo Some(1200.0)",
+                "switch_began b",
+                "switch_settled",
+                "clear_countdown b",
+                "refresh_page",
+                "show_no_content_page",
+                "fetch_prompts",
+            ]
+        );
+        assert!(!live.sse_connected());
+        live.connected.set(true);
+        assert!(live.sse_connected());
+        assert_eq!(live.shared_mode(), SharedMode::Direct);
+        live.follower.set(true);
+        assert_eq!(live.shared_mode(), SharedMode::Follower);
+        assert_eq!(live.shared_mode().as_str(), "follower");
+        assert_eq!(SharedMode::Leader.as_str(), "leader");
+        assert!(!live.is_switching());
+        live.switching.set(true);
+        assert!(live.is_switching());
+        let view = CountdownView {
+            remaining: 5.0,
+            timeout: 10.0,
+        };
+        live.countdowns.borrow_mut().insert(TaskId::from("b"), view);
+        assert_eq!(live.countdown(&TaskId::from("b")), Some(view));
+        assert_eq!(live.countdown(&TaskId::from("c")), None);
     }
 
     #[test]
@@ -1025,47 +1494,26 @@ mod tests {
     }
 
     #[test]
-    fn the_page_doubles_keep_the_order_of_their_calls() {
-        use futures_util::FutureExt;
+    fn the_stand_in_doubles_keep_what_reaches_them() {
         let switcher = RecordingTaskSwitcher::default();
         switcher.switch_to(&TaskId::from("b"));
         switcher.request_input_focus();
         assert_eq!(switcher.calls.all(), ["switch_to b", "request_input_focus"]);
-
-        let list = RecordingTaskList::default();
-        list.refresh().now_or_never().expect("it is ready");
-        assert_eq!(list.calls.all(), ["refresh"]);
-
-        let pages = RecordingPages::default();
-        pages.show_no_content();
-        pages.show_content();
-        assert_eq!(pages.calls.all(), ["show_no_content", "show_content"]);
-
-        let card = FakeClosedCard::default();
-        assert!(!card.leave(), "no card was up");
-        card.up.set(true);
-        assert!(card.is_up());
-        assert!(card.leave());
-        assert!(!card.is_up());
-        assert_eq!(card.left.get(), 2);
 
         let modal = FakeImageModal::default();
         modal.open.set(true);
         modal.close();
         assert!(!modal.is_open());
         assert_eq!(modal.closed.get(), 1);
-    }
 
-    #[test]
-    fn the_board_double_keeps_every_input_and_answers_the_blocked_set() {
-        let board = RecordingBoard::default();
-        board.send(Input::ClearCountdown {
-            task_id: "t".into(),
-        });
-        board.blocked.borrow_mut().insert(TaskId::from("t"));
-        assert!(board.extend_blocked(&TaskId::from("t")));
-        assert!(!board.extend_blocked(&TaskId::from("u")));
-        assert_eq!(board.inputs.borrow().len(), 1);
+        let counter = RecordingCounter::default();
+        counter.refresh();
+        assert_eq!(counter.refreshed.get(), 1);
+
+        let insert = RecordingCodeInsert::default();
+        insert.insert_from_clipboard();
+        assert_eq!(insert.asked.get(), 1);
+
         let status = RecordingStatus::default();
         status.hide_inline();
         assert_eq!(status.hides.get(), 1);

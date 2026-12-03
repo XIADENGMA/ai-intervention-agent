@@ -1,0 +1,140 @@
+{
+  "name": "notify_send_wall",
+  "about": "The three sending routes are behind the token wall. Without the token a caller from outside gets 401 and nothing is pushed. With it the routes work.",
+  "bark": [],
+  "config": {
+    "mdns": {
+      "enabled": false
+    },
+    "web_ui": {
+      "external_base_url": "http://ui.example.test:8080"
+    },
+    "notification": {
+      "enabled": true,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "key-system-test",
+      "retry_count": 0,
+      "web_enabled": true,
+      "sound_enabled": true,
+      "sound_mute": false,
+      "system_enabled": false
+    },
+    "network_security": {
+      "api_token": "contract-token-0123456789"
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "new_tasks_without_token",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "headers": {
+        "X-Forwarded-For": "10.2.0.1"
+      },
+      "json": {
+        "taskIds": [
+          "task-1"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "op": "request",
+      "id": "test_bark_without_token",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "headers": {
+        "X-Forwarded-For": "10.2.0.1"
+      },
+      "json": {
+        "bark_url": "{{bark_url}}",
+        "bark_device_key": "key-wall"
+      }
+    },
+    {
+      "op": "request",
+      "id": "system_test_without_token",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "headers": {
+        "X-Forwarded-For": "10.2.0.1"
+      },
+      "json": {
+        "provider": "bark"
+      }
+    },
+    {
+      "op": "request",
+      "id": "new_tasks_with_wrong_token",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "headers": {
+        "X-Forwarded-For": "10.2.0.1",
+        "X-API-Token": "wrong"
+      },
+      "json": {
+        "taskIds": [
+          "task-1"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "op": "request",
+      "id": "new_tasks_with_token",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "headers": {
+        "X-Forwarded-For": "10.2.0.1",
+        "Authorization": "Bearer contract-token-0123456789"
+      },
+      "json": {
+        "taskIds": [
+          "task-1"
+        ],
+        "count": 1
+      },
+      "capture": {
+        "event_wall": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "test_bark_with_token",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "headers": {
+        "X-Forwarded-For": "10.2.0.1",
+        "Authorization": "Bearer contract-token-0123456789"
+      },
+      "json": {
+        "bark_url": "{{bark_url}}",
+        "bark_device_key": "key-wall"
+      }
+    },
+    {
+      "op": "request",
+      "id": "system_test_with_token",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "headers": {
+        "X-Forwarded-For": "10.2.0.1",
+        "Authorization": "Bearer contract-token-0123456789"
+      },
+      "json": {
+        "provider": "system"
+      }
+    },
+    {
+      "op": "bark_log",
+      "id": "pushes",
+      "requests": 2
+    }
+  ]
+}

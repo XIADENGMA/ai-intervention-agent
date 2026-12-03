@@ -251,7 +251,7 @@ impl ShortcutsUi {
             PageAction::InsertCodeFromClipboard => seams.code_insert.insert_from_clipboard(),
             PageAction::UploadImage => self.view.click_upload(),
             PageAction::ClearAllImages => seams.images.clear(),
-            PageAction::TestNotification => seams.test_notify.send(),
+            PageAction::TestNotification => seams.notifier.run_test(),
         }
     }
 
@@ -594,7 +594,7 @@ mod tests {
     use super::doubles::{FakeKey, FakeKeysView};
     use super::*;
     use crate::seams::doubles::{
-        FakeImageModal, RecordingCodeInsert, RecordingShortcutHelp, RecordingTestNotify,
+        FakeImageModal, RecordingCodeInsert, RecordingNotifier, RecordingShortcutHelp,
         RecordingThemeControl,
     };
     use crate::state::{ImageItem, TaskId};
@@ -608,7 +608,7 @@ mod tests {
         help: Rc<RecordingShortcutHelp>,
         modal: Rc<FakeImageModal>,
         code: Rc<RecordingCodeInsert>,
-        notify: Rc<RecordingTestNotify>,
+        notify: Rc<RecordingNotifier>,
     }
 
     fn keys_on(view: FakeKeysView) -> Keys {
@@ -618,13 +618,13 @@ mod tests {
         let help = Rc::new(RecordingShortcutHelp::default());
         let modal = Rc::new(FakeImageModal::default());
         let code = Rc::new(RecordingCodeInsert::default());
-        let notify = Rc::new(RecordingTestNotify::default());
+        let notify = Rc::new(RecordingNotifier::default());
         page.ctx.update_seams(|seams| {
             seams.theme = theme.clone();
             seams.help = help.clone();
             seams.image_modal = modal.clone();
             seams.code_insert = code.clone();
-            seams.test_notify = notify.clone();
+            seams.notifier = notify.clone();
         });
         let keys = ShortcutsUi::new(page.ctx, view.clone(), page.submit());
         Keys {
@@ -981,7 +981,7 @@ mod tests {
                 ..key("c")
             };
             press(&keys, &alt_c, &field("TEXTAREA"));
-            assert_eq!(keys.code.calls.all(), ["insert_from_clipboard"]);
+            assert_eq!(keys.code.asked.get(), 1);
 
             let handle = press(&keys, &ctrl("u"), &body());
             assert_eq!(clicks(&keys), ["upload"]);
@@ -993,10 +993,10 @@ mod tests {
                 ..key("N")
             };
             press(&keys, &all, &body());
-            assert_eq!(keys.notify.calls.all(), ["send"]);
+            assert_eq!(keys.notify.calls.all(), ["run_test"]);
 
             press(&keys, &ctrl("v"), &field("TEXTAREA"));
-            assert_eq!(keys.code.calls.len(), 1, "the browser pastes");
+            assert_eq!(keys.code.asked.get(), 1, "the browser pastes");
         });
     }
 
@@ -1038,7 +1038,7 @@ mod tests {
                 ..KeyEvent::default()
             };
             press(&keys, &option_c, &body());
-            assert_eq!(keys.code.calls.len(), 1);
+            assert_eq!(keys.code.asked.get(), 1);
             press(&keys, &meta("u"), &body());
             assert_eq!(clicks(&keys), ["upload"]);
             press(&keys, &ctrl("u"), &body());

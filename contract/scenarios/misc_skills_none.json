@@ -1,0 +1,8 @@
+{
+  "name": "misc_skills_none",
+  "about": "A directory that does not exist gives an empty catalog and no error.",
+  "config": {"feedback": {"skill_dirs": ["/nonexistent/aiia-misc-skills"]}},
+  "steps": [
+    {"op": "request", "id": "list", "path": "/api/skills"}
+  ]
+}

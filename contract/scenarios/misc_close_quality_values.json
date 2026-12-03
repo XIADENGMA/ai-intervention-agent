@@ -1,0 +1,7 @@
+{
+  "name": "misc_close_quality_values",
+  "about": "The language with the highest quality value wins, and a value of 0 means not wanted.",
+  "steps": [
+    {"op": "request", "id": "close", "method": "POST", "path": "/api/close", "headers": {"Accept-Language": "zh-CN;q=0, en;q=0.5, zh-TW;q=0.9"}}
+  ]
+}

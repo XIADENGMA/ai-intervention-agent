@@ -282,6 +282,11 @@ export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true } = {
           if (!patch) {
             res.writeHead(answer.statusCode, answer.headers);
             answer.pipe(res);
+            // A backend that dies in the middle of an answer breaks the line to the browser too,
+            // as a network would. Without this a cut event stream stays open for the browser.
+            answer.on("close", () => {
+              if (!answer.complete) res.destroy();
+            });
             return;
           }
           const chunks = [];

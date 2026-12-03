@@ -1,0 +1,9 @@
+{
+  "name": "misc_config_language_zh_tw",
+  "about": "The language field of GET /api/config shows the setting {\"language\": \"zh-TW\"}.",
+  "config": {"web_ui": {"language": "zh-TW"}},
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/config"},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/api/config"}
+  ]
+}

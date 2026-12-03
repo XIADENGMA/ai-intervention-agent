@@ -11,14 +11,13 @@ use std::rc::Rc;
 use aiia_contract::vectors::{Replay, load};
 use aiia_ui::app_ctx::{AppCtx, Handles};
 use aiia_ui::seams::doubles::{
-    FakeAnswerImages, FakeImages, RecordingBoard, RecordingCharCounter, RecordingStatus,
-    RecordingTaskList, RecordingTaskSwitcher,
+    FakeAnswerImages, FakeImages, RecordingCounter, RecordingLive, RecordingStatus,
+    RecordingTaskSwitcher,
 };
 use aiia_ui::seams::{Args, Translate};
 use aiia_ui::state::{ConnState, ImageItem, Task, TaskId, TaskLocal};
 use aiia_ui::submit::doubles::FakeAnswerView;
 use aiia_ui::submit::{Drawn, Submit};
-use aiia_ui_core::board::Input;
 use aiia_ui_core::countdown::{Answer, OptionBox};
 use aiia_ui_core::lang::Lang;
 use aiia_ui_web::http::FilePart;
@@ -47,10 +46,9 @@ struct World {
     view: Rc<FakeAnswerView>,
     status: Rc<RecordingStatus>,
     images: Rc<FakeImages>,
-    counter: Rc<RecordingCharCounter>,
-    list: Rc<RecordingTaskList>,
+    counter: Rc<RecordingCounter>,
+    live: Rc<RecordingLive>,
     switcher: Rc<RecordingTaskSwitcher>,
-    board: Rc<RecordingBoard>,
     submit: Rc<Submit>,
 }
 
@@ -72,10 +70,9 @@ fn world(mark: &str, text: &str, active: Option<&str>) -> World {
     let status = Rc::new(RecordingStatus::default());
     let images = Rc::new(FakeImages::default());
     let answer_images = Rc::new(FakeAnswerImages::default());
-    let counter = Rc::new(RecordingCharCounter::default());
-    let list = Rc::new(RecordingTaskList::default());
+    let counter = Rc::new(RecordingCounter::default());
+    let live = Rc::new(RecordingLive::default());
     let switcher = Rc::new(RecordingTaskSwitcher::default());
-    let board = Rc::new(RecordingBoard::default());
     let marked = Rc::new(Marked(mark.to_owned()));
 
     // The page holds one picture and a saved draft for the task that is answered.
@@ -104,10 +101,9 @@ fn world(mark: &str, text: &str, active: Option<&str>) -> World {
         seams.translate = marked;
         seams.images = images.clone();
         seams.answer_images = answer_images;
-        seams.char_counter = counter.clone();
-        seams.task_list = list.clone();
+        seams.counter = counter.clone();
+        seams.live = live.clone();
         seams.task_switcher = switcher.clone();
-        seams.board = board.clone();
     });
     let submit = Submit::new(ctx, view.clone());
     World {
@@ -117,9 +113,8 @@ fn world(mark: &str, text: &str, active: Option<&str>) -> World {
         status,
         images,
         counter,
-        list,
+        live,
         switcher,
-        board,
         submit,
     }
 }
@@ -161,12 +156,21 @@ impl World {
             .count()
     }
 
-    fn countdown_cleared(&self) -> bool {
-        self.board
-            .inputs
-            .borrow()
+    /// How many times the page read the task list: the calls `refresh` of the `Live` seam.
+    fn refreshes(&self) -> usize {
+        self.live
+            .calls
+            .all()
             .iter()
-            .any(|input| matches!(input, Input::ClearCountdown { task_id } if task_id == "t1"))
+            .filter(|call| *call == "refresh")
+            .count()
+    }
+
+    fn countdown_cleared(&self) -> bool {
+        self.live
+            .calls
+            .all()
+            .contains(&"clear_countdown t1".to_owned())
     }
 }
 
@@ -212,11 +216,11 @@ fn button_case(vectors: &Value, case: &Value) -> Value {
         observed = json!({
             "shown": page.shown(),
             "textarea_cleared": page.view.cleared.get() > 0,
-            "counter_refreshed": !page.counter.calls.is_empty(),
+            "counter_refreshed": page.counter.refreshed.get() > 0,
             "options_unchecked": page.view.unticked.get() > 0,
             "images_cleared": page.images.cleared.get() > 0,
             "saved_cleared": page.saved_cleared(),
-            "refreshed": page.list.calls.len(),
+            "refreshed": page.refreshes(),
             "button_enabled": !page.view.disabled.get(),
         });
     });
@@ -295,7 +299,7 @@ fn task_case(vectors: &Value, case: &Value) -> Value {
         }));
         page.handles.settle();
 
-        let refreshed_now = page.list.calls.len();
+        let refreshed_now = page.refreshes();
         // The recorder keeps the delay of each timer. The manual scheduler says how many are
         // waiting, and a timer that falls due at 200 ms and not before shows its delay.
         let mut timers = Vec::new();
@@ -318,7 +322,7 @@ fn task_case(vectors: &Value, case: &Value) -> Value {
             "images_cleared": page.images.cleared.get() > 0,
             "refreshed_now": refreshed_now,
             "timers": timers,
-            "refreshed_after_timers": page.list.calls.len(),
+            "refreshed_after_timers": page.refreshes(),
             "switched": page.switched(),
         });
     });
@@ -358,4 +362,49 @@ fn the_flow_of_a_countdown_answer_does_what_the_old_page_did() {
         );
     }
     replay.finish("ui_submit task flow");
+}
+
+/// The typing extension is the driver's request, `net::post_typing_extend` of S2. The recording of
+/// the old page holds what it sent for each kind of task id, so this keeps S2's function to the
+/// same URL, method, header and body. The first worker of this slice had a copy of the request,
+/// and this test is what is left of its replay.
+#[test]
+fn typing_asks_for_a_minute_through_the_request_of_s2() {
+    use aiia_ui::tasks_sync::net::post_typing_extend;
+    use aiia_ui_web::http::{Body, Method};
+    use futures_util::FutureExt;
+
+    let vectors = load("ui_submit").expect("the vectors are recorded");
+    let cases = vectors["extend"].as_array().expect("a group of cases");
+    assert!(cases.len() >= 3, "the recording is not a stub");
+    let mut replay = Replay::new();
+    for (index, case) in cases.iter().enumerate() {
+        let task_id = case["task_id"].as_str().expect("a task id");
+        let (_ctx, handles) = AppCtx::for_tests();
+        let (ok, _) = post_typing_extend(&*handles.http, task_id)
+            .now_or_never()
+            .expect("the double answers at once");
+        assert!(!ok, "no route was set, so the double refuses");
+        let requests = handles.http.requests();
+        assert_eq!(requests.len(), 1, "case {index}");
+        let request = &requests[0];
+        let body = match &request.body {
+            Body::Json(text) => text.clone(),
+            other => panic!("a JSON body is expected: {other:?}"),
+        };
+        // `WebHttp::send` writes `application/json` for a JSON body when the request names no
+        // type, so that is the header that the server sees.
+        let content_type = request
+            .header("content-type")
+            .unwrap_or("application/json")
+            .to_owned();
+        let got = json!({
+            "url": request.url,
+            "method": if request.method == Method::Post { "POST" } else { "other" },
+            "headers": { "Content-Type": content_type },
+            "body": body,
+        });
+        replay.check(&format!("extend, case {index}"), case, &got, &case["want"]);
+    }
+    replay.finish("ui_submit extend");
 }

@@ -9,10 +9,8 @@
 //! A text that the old page writes with `t(key)` is a [`Said::Key`], so the caller translates it.
 //! A text that came from the server is a [`Said::Text`] and is shown as it is.
 
-use aiia_types::{ExtendReason, ExtendRequest, ExtendResult};
 use serde_json::{Map, Value};
 
-use crate::countdown::TYPING_EXTEND_SECONDS;
 use crate::{js, jscompat};
 
 /// The wait for the answer to a submit (`fetchWithTimeout(..., 30000)`).
@@ -137,40 +135,6 @@ pub fn submit_url(target: Option<&str>) -> String {
 /// `/api/tasks/{id}/submit`.
 pub fn task_submit_url(task_id: &str) -> String {
     format!("/api/tasks/{}/submit", path_id(task_id))
-}
-
-/// `/api/tasks/{id}/extend`.
-pub fn extend_url(task_id: &str) -> String {
-    format!("/api/tasks/{}/extend", path_id(task_id))
-}
-
-/// The body that typing sends to ask for more time: `{"seconds":60,"reason":"typing"}`.
-pub fn typing_extend_request() -> ExtendRequest {
-    ExtendRequest {
-        seconds: TYPING_EXTEND_SECONDS,
-        reason: ExtendReason::Typing,
-    }
-}
-
-/// The answer of an extension request as `maybeAutoExtendCountdownForTyping` reads it: property by
-/// property, with the truthiness of JavaScript, and without a check of the types that the server
-/// promises. `ExtendResult` would not read `{"code": "extends_limit_reached"}`, which has no
-/// `success`, and the old page blocks the task on it. A time that is not a number is none, which
-/// the countdown reads as not a number, as the old arithmetic does.
-pub fn read_extend_result(body: &Value) -> ExtendResult {
-    let seconds = |name: &str| {
-        body.get(name)
-            .and_then(Value::as_f64)
-            .filter(|value| value.is_finite())
-            .map(|value| value as i64)
-    };
-    ExtendResult {
-        success: body.get("success").is_some_and(js::truthy),
-        code: body.get("code").and_then(Value::as_str).map(str::to_owned),
-        new_remaining_time: seconds("new_remaining_time"),
-        new_auto_resubmit_timeout: seconds("new_auto_resubmit_timeout"),
-        ..ExtendResult::default()
-    }
 }
 
 /// `findFirstOpenTask(tasks, answered)`: the id of the first task that is not completed and is not
@@ -663,31 +627,6 @@ mod tests {
         let keyless = restored_card_text(None, "Waiting", |_| "never asked".to_owned());
         assert_eq!(keyless.text, "Waiting");
         assert_eq!(keyless.attribute, None);
-    }
-
-    #[test]
-    fn an_extension_answer_is_read_by_property_as_the_old_page_reads_it() {
-        let refused = read_extend_result(&json!({"code": "extends_limit_reached"}));
-        assert!(!refused.success);
-        assert_eq!(refused.code.as_deref(), Some(ExtendResult::LIMIT_REACHED));
-
-        let accepted = read_extend_result(&json!({
-            "success": 1,
-            "new_remaining_time": 59.9,
-            "new_auto_resubmit_timeout": 120,
-            "extends_used": "many",
-        }));
-        assert!(accepted.success, "any truthy value is a success");
-        assert_eq!(accepted.new_remaining_time, Some(59));
-        assert_eq!(accepted.new_auto_resubmit_timeout, Some(120));
-
-        for body in [json!(null), json!("text"), json!([1]), json!(5)] {
-            let nothing = read_extend_result(&body);
-            assert!(!nothing.success, "{body}");
-            assert_eq!(nothing.code, None, "{body}");
-        }
-        let odd = read_extend_result(&json!({"success": true, "new_remaining_time": "60"}));
-        assert_eq!(odd.new_remaining_time, None, "a text is not a time");
     }
 
     #[test]

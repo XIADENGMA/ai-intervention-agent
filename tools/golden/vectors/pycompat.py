@@ -128,7 +128,23 @@ floats += [
     100.0,
     1e22,
     1e23,
+    # Two shortest candidates of the same length lie equally far from the double: Python
+    # takes the even digit, the shortest-digits routine of Rust takes the higher one.
+    1119282487916495.25,
+    1119282487916495.75,
+    -1119282487916495.25,
+    4503599627370497.5,
+    9007199254740991.5,
 ]
+# Doubles from 2^49 to 2^53 with a fraction, where such ties can occur. A generator of its own
+# keeps the draws of `rng` above, and so every other vector, as they were.
+tie_rng = random.Random(20261203)
+for _ in range(1200):
+    whole = tie_rng.randint(2**49, 2**53 - 1)
+    fraction = tie_rng.choice(
+        [0.0625, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 0.9375]
+    )
+    floats.append(float(whole) + fraction)
 data["float_repr"] = [{"in": f, "out": repr(f)} for f in floats]
 
 split = [padded(rng, t) for t in tricky_strings(9, 400)] + tricky_strings(10, 400)

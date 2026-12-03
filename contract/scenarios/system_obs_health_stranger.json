@@ -1,0 +1,48 @@
+{
+  "name": "system_obs_health_stranger",
+  "about": "Health for a visitor from the network. The checks are shown and the facts about this computer are null. A token that is wrong, or is not configured, does not change that.",
+  "fuzzy": { "$.ts_unix": "any", "$.uptime_seconds": "any" },
+  "steps": [
+    {
+      "op": "request",
+      "id": "stranger",
+      "path": "/api/system/health",
+      "headers": { "X-Forwarded-For": "192.168.1.20" }
+    },
+    {
+      "op": "request",
+      "id": "stranger_token_not_configured",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "Authorization": "Bearer abcdefghijklmnopqrstuvwxyz"
+      }
+    },
+    {
+      "op": "request",
+      "id": "stranger_token_header_not_configured",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "X-API-Token": "abcdefghijklmnopqrstuvwxyz"
+      }
+    },
+    {
+      "op": "request",
+      "id": "stranger_empty_token",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "Authorization": "Bearer ",
+        "X-API-Token": ""
+      }
+    },
+    {
+      "op": "request",
+      "id": "stranger_head",
+      "method": "HEAD",
+      "path": "/api/system/health",
+      "headers": { "X-Forwarded-For": "192.168.1.20" }
+    }
+  ]
+}
