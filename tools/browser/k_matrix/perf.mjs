@@ -90,7 +90,7 @@ export async function measure(browser, targets, loads = LOADS) {
 
 export function formatPerf(summary) {
   const line = (name, s) =>
-    `${name.padEnd(4)} dcl median ${s.dclMedian.toFixed(0)} ms, worst ${s.dclWorst.toFixed(0)} ms, load median ${s.loadMedian.toFixed(0)} ms, wire ${s.wireMedian} bytes (worst ${s.wireWorst}), body ${s.encodedMedian} bytes (worst ${s.encodedWorst}), decoded ${s.decodedMedian} bytes, ${s.requests} requests`;
+    `${name.padEnd(4)} dcl median ${s.dclMedian.toFixed(0)} ms, worst ${s.dclWorst.toFixed(0)} ms, load median ${s.loadMedian.toFixed(0)} ms, wire ${Math.round(s.wireMedian)} bytes (worst ${s.wireWorst}), body ${Math.round(s.encodedMedian)} bytes (worst ${s.encodedWorst}), decoded ${Math.round(s.decodedMedian)} bytes, ${s.requests} requests`;
   const rule = summary.rule;
   return [
     line("old", summary.old),
