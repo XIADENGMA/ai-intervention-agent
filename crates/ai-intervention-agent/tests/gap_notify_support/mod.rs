@@ -18,6 +18,7 @@ use ai_intervention_agent::notify::settings::SettingsHandle;
 use ai_intervention_agent::tasks::TaskQueue;
 use ai_intervention_agent::web::hosts::FixedCards;
 use ai_intervention_agent::web::state::WebSettings;
+use ai_intervention_agent::web::system_host::HostServices;
 use ai_intervention_agent::web::{self, AppState};
 use axum::Router;
 use axum::body::{Body, to_bytes};
@@ -50,6 +51,10 @@ pub struct Rig {
     app: Router,
     /// The config file of a rig that has one.
     pub file: Option<PathBuf>,
+    /// The clock of the app. It moves only when a test moves it.
+    pub clock: Arc<ManualClock>,
+    /// The machine that the host routes see, when a test replaces it.
+    services: Option<HostServices>,
     // The directory holds the file.
     _dir: Option<TempDir>,
 }
@@ -97,7 +102,7 @@ impl Rig {
             PORT,
             config,
             WebSettings::default(),
-            clock,
+            clock.clone(),
             Arc::new(FixedCards::default()),
             tasks,
             notifier,
@@ -106,8 +111,16 @@ impl Rig {
             app: web::app(state.clone()),
             state,
             file,
+            clock,
+            services: None,
             _dir: dir,
         }
+    }
+
+    /// Give the host routes this machine instead of the real one.
+    pub fn with_services(mut self, services: HostServices) -> Self {
+        self.services = Some(services);
+        self
     }
 
     /// Send one request from the loopback address and read the answer.
@@ -130,6 +143,9 @@ impl Rig {
         request
             .extensions_mut()
             .insert(ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 50_000))));
+        if let Some(services) = &self.services {
+            request.extensions_mut().insert(services.clone());
+        }
         let response = self.app.clone().oneshot(request).await.expect("served");
         let (parts, body) = response.into_parts();
         let bytes = to_bytes(body, 1 << 26).await.expect("a body");
