@@ -87,7 +87,7 @@ async function subscribers() {
   return answer.status === 200 ? answer.body.subscriber_count : -1;
 }
 
-suite("the extension with the Rust server", function () {
+suite("the extension with the Web UI server", function () {
   this.timeout(180000);
 
   let extension;
@@ -130,14 +130,22 @@ suite("the extension with the Rust server", function () {
     });
     assert.strictEqual(created.status, 200, created.text);
 
+    // What the task looked like at the last look, so that a timeout says whether the page ever
+    // showed the countdown (`remaining_time` falls) or did nothing.
+    let lastSeen = null;
     const done = await waitFor(
       "the page to answer the task",
       async () => {
         const answer = await call("GET", `/api/tasks/${id}`);
-        return answer.status === 200 && answer.body.task.status === "completed" ? answer.body.task : null;
+        const task = answer.body && answer.body.task;
+        lastSeen = task ? { status: task.status, remaining_time: task.remaining_time } : { http: answer.status };
+        return answer.status === 200 && task.status === "completed" ? task : null;
       },
       { ms: 120000, every: 1000 },
-    );
+    ).catch((error) => {
+      error.message += `\nthe task at the last look: ${JSON.stringify(lastSeen)}`;
+      throw error;
+    });
     assert.strictEqual(done.result.user_input, resubmit, "the answer is not the resubmit prompt of the server");
   });
 });
