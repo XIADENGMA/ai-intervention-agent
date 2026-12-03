@@ -62,6 +62,7 @@ features = [
   "HtmlAudioElement",
   "HtmlButtonElement",
   "HtmlCanvasElement",
+  "HtmlCollection",
   "HtmlDocument",
   "HtmlElement",
   "HtmlImageElement",

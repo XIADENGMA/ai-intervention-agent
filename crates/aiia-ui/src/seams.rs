@@ -272,6 +272,98 @@ pub trait Animations {
     fn reactivate(&self);
 }
 
+/// Keep the page from announcing a change that it made itself. Owner: S2. JS:
+/// `window.suppressLocalConfigChangedEcho(ms)` (`multi_task.js:981`).
+///
+/// The server tells every open page when its configuration changes, and the page that made the
+/// change hears it too. The settings dialog calls this just before each request that changes the
+/// configuration (notification settings, reply settings, language), so that the page ignores the
+/// echo and does not reset a form that the person is still editing.
+pub trait ConfigEcho {
+    /// Ignore `config_changed` events for the next `ms` milliseconds.
+    fn suppress(&self, ms: u32);
+}
+
+/// What `describeTestResult` made of the answers of a test notification.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TestOutcome {
+    /// Something was delivered.
+    pub ok: bool,
+    /// A sentence that says why nothing was shown, when the notification manager has one.
+    pub hint: Option<String>,
+}
+
+/// The custom sound of this browser, as the notification manager keeps it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CustomSoundMeta {
+    pub name: String,
+    /// In bytes.
+    pub size: f64,
+}
+
+/// A file that the person chose in a file box.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PickedFile {
+    pub name: String,
+    /// In bytes.
+    pub size: f64,
+    /// The MIME type that the browser reports.
+    pub mime: String,
+    /// The file itself. A host test has none.
+    pub file: Option<web_sys::File>,
+}
+
+/// What `saveCustomSoundFromFile` answers.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SoundSave {
+    Saved,
+    /// The code of the failure: `invalid_mime`, `too_large`, `read_failed`, `storage_failed`,
+    /// `decode_failed`, `duration_too_long`, or any other word.
+    Failed(String),
+}
+
+/// The notification manager as the settings dialog uses it. Owner: S8. JS: `notificationManager`
+/// (`notification-manager.js`), the members that `settings-manager.js` calls.
+///
+/// [`Notifier`] is what the rest of the page calls to tell the user about a task. This is the
+/// other direction: the dialog gives the manager its settings, asks what the browser can do, and
+/// runs the two test buttons and the custom sound.
+pub trait NotifyControl {
+    /// `updateConfig`: the settings changed.
+    fn update_config(&self, config: &aiia_ui_core::settings_rules::NotificationConfig);
+    /// `isSupported`.
+    fn is_supported(&self) -> bool;
+    /// `permission`.
+    fn permission(&self) -> aiia_ui_core::settings_rules::status::Permission;
+    /// `audioContext.state`, or `None` when there is no audio context.
+    fn audio_state(&self) -> Option<String>;
+    /// `sendNotification(title, body, { tag: "settings-test", requireInteraction: false })` and
+    /// `describeTestResult` of what it returned. `Err` is the message of an error that was thrown.
+    fn send_test(&self, title: &str, body: &str) -> LocalFuture<Result<TestOutcome, String>>;
+    /// `getCustomSoundMeta`.
+    fn custom_sound(&self) -> Option<CustomSoundMeta>;
+    /// `saveCustomSoundFromFile`. `Err` means the call threw.
+    fn save_custom_sound(&self, file: PickedFile) -> LocalFuture<Result<SoundSave, String>>;
+    /// `playSound("custom")`. A sound that cannot play is not an error for the dialog.
+    fn play_custom_sound(&self) -> LocalFuture<()>;
+    /// `clearCustomSound`.
+    fn clear_custom_sound(&self);
+}
+
+/// Tells when the settings of the page have been read and handed to the notification manager.
+/// Owner: S9. JS: `window.__aiiaNotificationSettingsApplied` (`app.js:2500`), a promise that
+/// always resolves.
+///
+/// S8 starts the notification manager after it, and S2 holds the announcement of tasks that
+/// arrived during an outage until it (`_afterNotificationSettings`, `multi_task.js:2055`), so that
+/// the first notification already follows what the person chose.
+pub trait SettingsApplied {
+    /// The first reading and applying of the settings is over, whether it worked or not.
+    fn is_applied(&self) -> bool;
+    /// Resolves when [`SettingsApplied::is_applied`] turns true. It never fails.
+    fn wait(&self) -> LocalFuture<()>;
+}
+
 /// How the tabs of one origin share the task stream. JS: `window.multiTaskModule.sseSharedMode`
 /// (`multi_task.js:4161`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -453,6 +545,9 @@ pub struct Seams {
     pub theme: Rc<dyn ThemeControl>,
     pub help: Rc<dyn ShortcutHelp>,
     pub animations: Rc<dyn Animations>,
+    pub config_echo: Rc<dyn ConfigEcho>,
+    pub notify_control: Rc<dyn NotifyControl>,
+    pub settings_applied: Rc<dyn SettingsApplied>,
     /// Owner: S2.
     pub live: Rc<dyn Live>,
     /// The hooks of the board. A slice adds its own with [`HookHub::add`].
@@ -481,6 +576,9 @@ impl Seams {
             theme: Rc::new(doubles::RecordingThemeControl::default()),
             help: Rc::new(doubles::RecordingShortcutHelp::default()),
             animations: Rc::new(doubles::RecordingAnimations::default()),
+            config_echo: Rc::new(doubles::RecordingConfigEcho::default()),
+            notify_control: Rc::new(doubles::FakeNotifyControl::default()),
+            settings_applied: Rc::new(doubles::ReadyApplied),
             live: Rc::new(doubles::RecordingLive::default()),
             hooks: Rc::new(HookHub::default()),
         }
@@ -1170,6 +1268,116 @@ pub mod doubles {
             self.calls.push("reactivate");
         }
     }
+
+    /// Keeps the windows that were asked for, in milliseconds.
+    #[derive(Debug, Default)]
+    pub struct RecordingConfigEcho {
+        pub windows: RefCell<Vec<u32>>,
+    }
+
+    impl ConfigEcho for RecordingConfigEcho {
+        fn suppress(&self, ms: u32) {
+            self.windows.borrow_mut().push(ms);
+        }
+    }
+
+    /// A notification manager that keeps what it is told and answers from what a test put in. It
+    /// starts as a browser that supports notifications and has not been asked for permission, with
+    /// no audio context and no custom sound.
+    pub struct FakeNotifyControl {
+        pub configs: RefCell<Vec<aiia_ui_core::settings_rules::NotificationConfig>>,
+        pub supported: Cell<bool>,
+        pub permission: Cell<aiia_ui_core::settings_rules::status::Permission>,
+        pub audio: RefCell<Option<String>>,
+        pub test_answer: RefCell<Result<TestOutcome, String>>,
+        pub sound: RefCell<Option<CustomSoundMeta>>,
+        pub save_answer: RefCell<Result<SoundSave, String>>,
+        /// `send_test`, `save_custom_sound <name>`, `play_custom_sound` and `clear_custom_sound`,
+        /// in the order that they were called.
+        pub calls: Calls,
+    }
+
+    impl Default for FakeNotifyControl {
+        fn default() -> Self {
+            Self {
+                configs: RefCell::default(),
+                supported: Cell::new(true),
+                permission: Cell::new(aiia_ui_core::settings_rules::status::Permission::Other),
+                audio: RefCell::new(None),
+                test_answer: RefCell::new(Ok(TestOutcome {
+                    ok: true,
+                    hint: None,
+                })),
+                sound: RefCell::new(None),
+                save_answer: RefCell::new(Ok(SoundSave::Saved)),
+                calls: Calls::default(),
+            }
+        }
+    }
+
+    impl NotifyControl for FakeNotifyControl {
+        fn update_config(&self, config: &aiia_ui_core::settings_rules::NotificationConfig) {
+            self.configs.borrow_mut().push(config.clone());
+        }
+
+        fn is_supported(&self) -> bool {
+            self.supported.get()
+        }
+
+        fn permission(&self) -> aiia_ui_core::settings_rules::status::Permission {
+            self.permission.get()
+        }
+
+        fn audio_state(&self) -> Option<String> {
+            self.audio.borrow().clone()
+        }
+
+        fn send_test(&self, _title: &str, _body: &str) -> LocalFuture<Result<TestOutcome, String>> {
+            self.calls.push("send_test");
+            Box::pin(std::future::ready(self.test_answer.borrow().clone()))
+        }
+
+        fn custom_sound(&self) -> Option<CustomSoundMeta> {
+            self.sound.borrow().clone()
+        }
+
+        fn save_custom_sound(&self, file: PickedFile) -> LocalFuture<Result<SoundSave, String>> {
+            self.calls.push(format!("save_custom_sound {}", file.name));
+            let answer = self.save_answer.borrow().clone();
+            if matches!(answer, Ok(SoundSave::Saved)) {
+                *self.sound.borrow_mut() = Some(CustomSoundMeta {
+                    name: file.name,
+                    size: file.size,
+                });
+            }
+            Box::pin(std::future::ready(answer))
+        }
+
+        fn play_custom_sound(&self) -> LocalFuture<()> {
+            self.calls.push("play_custom_sound");
+            Box::pin(std::future::ready(()))
+        }
+
+        fn clear_custom_sound(&self) {
+            self.calls.push("clear_custom_sound");
+            *self.sound.borrow_mut() = None;
+        }
+    }
+
+    /// Says that the settings are applied at once, which is what a page without a settings dialog
+    /// can claim.
+    #[derive(Debug, Default)]
+    pub struct ReadyApplied;
+
+    impl SettingsApplied for ReadyApplied {
+        fn is_applied(&self) -> bool {
+            true
+        }
+
+        fn wait(&self) -> LocalFuture<()> {
+            Box::pin(std::future::ready(()))
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1486,5 +1694,77 @@ mod tests {
         );
         let seams = Seams::doubles();
         seams.animations.retire();
+    }
+
+    #[test]
+    fn the_echo_double_keeps_the_windows_in_order() {
+        let echo = RecordingConfigEcho::default();
+        echo.suppress(5000);
+        echo.suppress(1);
+        assert_eq!(*echo.windows.borrow(), [5000, 1]);
+        Seams::doubles().config_echo.suppress(5000);
+    }
+
+    #[test]
+    fn the_notification_double_answers_from_what_a_test_set_and_keeps_the_sound() {
+        use futures_util::FutureExt;
+
+        let notify = FakeNotifyControl::default();
+        assert!(notify.is_supported());
+        assert_eq!(notify.audio_state(), None);
+        assert_eq!(notify.custom_sound(), None);
+        assert_eq!(
+            notify.send_test("t", "b").now_or_never(),
+            Some(Ok(TestOutcome {
+                ok: true,
+                hint: None
+            }))
+        );
+        *notify.test_answer.borrow_mut() = Err("boom".into());
+        assert_eq!(
+            notify.send_test("t", "b").now_or_never(),
+            Some(Err("boom".to_owned()))
+        );
+
+        let file = PickedFile {
+            name: "ding.mp3".into(),
+            size: 2048.0,
+            mime: "audio/mpeg".into(),
+            file: None,
+        };
+        assert_eq!(
+            notify.save_custom_sound(file.clone()).now_or_never(),
+            Some(Ok(SoundSave::Saved))
+        );
+        assert_eq!(
+            notify.custom_sound(),
+            Some(CustomSoundMeta {
+                name: "ding.mp3".into(),
+                size: 2048.0
+            })
+        );
+        *notify.save_answer.borrow_mut() = Ok(SoundSave::Failed("too_large".into()));
+        notify.clear_custom_sound();
+        assert!(notify.save_custom_sound(file).now_or_never().is_some());
+        assert_eq!(notify.custom_sound(), None, "a refused file is not kept");
+        assert_eq!(
+            notify.calls.all(),
+            [
+                "send_test",
+                "send_test",
+                "save_custom_sound ding.mp3",
+                "clear_custom_sound",
+                "save_custom_sound ding.mp3"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_page_without_a_settings_dialog_is_applied_from_the_start() {
+        use futures_util::FutureExt;
+
+        let applied = Seams::doubles().settings_applied;
+        assert!(applied.is_applied());
+        assert_eq!(applied.wait().now_or_never(), Some(()));
     }
 }

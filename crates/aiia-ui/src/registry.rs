@@ -41,6 +41,10 @@ pub const INITS: &[Init] = &[
         run: crate::notifications::init,
     },
     // S9 settings dialog
+    Init {
+        name: "settings",
+        run: crate::settings::init,
+    },
     // S10 theme, Lottie, tri-state, help
     Init {
         name: "theme",
