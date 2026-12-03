@@ -460,11 +460,14 @@ impl Run {
     fn burst(&mut self, step: &BurstStep) -> Result<()> {
         let mut lines = String::new();
         for offset in 0..i64::from(step.count) {
-            let message = json!({
+            let mut message = json!({
                 "jsonrpc": "2.0",
                 "id": step.first_id + offset,
                 "method": step.method,
             });
+            if let (Some(params), Some(fields)) = (&step.params, message.as_object_mut()) {
+                fields.insert("params".to_owned(), params.clone());
+            }
             lines.push_str(&serde_json::to_string(&message)?);
             lines.push('\n');
         }

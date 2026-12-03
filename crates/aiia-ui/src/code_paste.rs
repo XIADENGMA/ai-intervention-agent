@@ -488,7 +488,7 @@ pub fn init(ctx: &AppCtx) {
 }
 
 /// `insertCodeFromClipboard()`, the way the key Alt+C of S4 starts it. The browser test calls it
-/// while S4 has not landed. Gives false when the page is not running.
+/// without a key. Gives false when the page is not running.
 #[wasm_bindgen]
 pub fn insert_code_from_clipboard() -> bool {
     let Some(ctx) = boot::running_ctx() else {

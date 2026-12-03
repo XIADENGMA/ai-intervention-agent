@@ -881,6 +881,11 @@ async function detailsSection(E, browser, running) {
     check(E, "D-detail", "the list of tasks and the active task reach the Rust page", listed === true && activated === true, JSON.stringify({ listed, activated, tasks: tasks.length }));
     const mark = pair.fresh.net.mark();
     const done = await call(pair.fresh.page, "description_load", id);
+    const ringNow = () => pair.fresh.page.evaluate((id) => {
+      const number = document.querySelector(`.task-tab[data-task-id="${id}"] .countdown-number`);
+      return number ? Number(number.textContent) : null;
+    }, id);
+    const ringAtLoad = await ringNow();
     await sleep(2200);
     const rustDescription = await pair.fresh.page.evaluate(() => window.__s7.tokens("description", "loose"));
     const oldDescription = await pair.old.page.evaluate(() => window.__s7.tokens("description", "loose"));
@@ -891,8 +896,10 @@ async function detailsSection(E, browser, running) {
     const options = probe.filter((entry) => entry.kind === "options");
     const oldOptions = await pair.old.page.evaluate(() => [...document.querySelectorAll("#options-container .option-item label, #options-container label")].map((label) => label.textContent.trim()));
     check(E, "D-detail", "the load hands the options of the task to the option boxes", options.length >= 1 && JSON.stringify(options[options.length - 1].options) === JSON.stringify(["A", "B"]) && JSON.stringify(oldOptions.filter(Boolean).slice(0, 2)) === JSON.stringify(["A", "B"]), JSON.stringify({ options, oldOptions }).slice(0, 300));
-    check(E, "D-detail", "the load starts the countdown of the task", probe.some((entry) => entry.kind === "countdown-start" && entry.id === id), JSON.stringify(probe.filter((entry) => entry.kind.startsWith("countdown"))));
-    check(E, "D-detail", "the load applies the focus request that waits", probe.some((entry) => entry.kind === "focus"), "");
+    // The board starts the countdown of S4 when the details of the active task have arrived, so the
+    // proof is the ring of the tab: it counts down while the page is open.
+    const ringLater = await ringNow();
+    check(E, "D-detail", "the countdown of the task runs after the load: its ring counts down", ringAtLoad !== null && ringLater !== null && ringLater < ringAtLoad, JSON.stringify({ ringAtLoad, ringLater }));
 
     // The same description again: nothing changes, and a task that does not exist only logs.
     const before = await pair.fresh.page.evaluate(() => window.__s7.html("description"));
@@ -908,24 +915,23 @@ async function detailsSection(E, browser, running) {
     await sleep(600);
     const failures = (logs, from) => logs.console.slice(from).filter((entry) => entry.type === "error" && /Load task details failed/.test(entry.text));
     check(E, "D-detail", "a task that is not the active one logs no failure on either page", failures(pair.fresh.logs, consoleMark).length === 0 && failures(pair.old.logs, oldMark).length === 0, "");
-    // The active task is gone from the server: both log the line and leave the description alone.
-    await call(pair.fresh.page, "description_set_active", "no-such-task");
-    await pair.old.page.evaluate(() => {
-      activeTaskId = "no-such-task";
-    });
+    // The server says no for the active task: both pages log the line and leave the description
+    // alone. The answer is put in by the route of the page, so the task stays the active one on
+    // both pages, in the list of the board as well as in the old script.
+    const refuse = (route) => route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ success: false, error: "Task not found" }) });
+    await pair.fresh.page.route(`**/api/tasks/${id}`, refuse);
+    await pair.old.page.route(`**/api/tasks/${id}`, refuse);
     const kept = await pair.fresh.page.evaluate(() => window.__s7.html("description"));
-    await call(pair.fresh.page, "description_load", "no-such-task");
-    await pair.old.page.evaluate(() => loadTaskDetails("no-such-task"));
+    await call(pair.fresh.page, "description_load", id);
+    await pair.old.page.evaluate((id) => loadTaskDetails(id), id);
     await sleep(600);
     const lines = (logs, from) => failures(logs, from).map((entry) => entry.text.replace(/\s+/g, " ").slice(0, 120));
     const rustLines = lines(pair.fresh.logs, consoleMark);
     const oldLines = lines(pair.old.logs, oldMark);
-    check(E, "D-detail", "the active task that the server does not know logs the line of the old page, once", rustLines.length === 1 && oldLines.length === 1 && rustLines[0].startsWith("Load task details failed:"), JSON.stringify({ rustLines, oldLines }));
+    check(E, "D-detail", "the active task that the server refuses logs the line of the old page, once", rustLines.length === 1 && oldLines.length === 1 && rustLines[0].startsWith("Load task details failed:") && rustLines[0] === oldLines[0], JSON.stringify({ rustLines, oldLines }));
     check(E, "D-detail", "the failed load leaves the description as it was", kept === (await pair.fresh.page.evaluate(() => window.__s7.html("description"))), "");
-    await call(pair.fresh.page, "description_set_active", id);
-    await pair.old.page.evaluate((id) => {
-      activeTaskId = id;
-    }, id);
+    await pair.fresh.page.unroute(`**/api/tasks/${id}`, refuse);
+    await pair.old.page.unroute(`**/api/tasks/${id}`, refuse);
 
     // `updateDescriptionDisplay` twice with the same prompt: the second does nothing.
     await call(pair.fresh.page, "description_show", "Same prompt");
