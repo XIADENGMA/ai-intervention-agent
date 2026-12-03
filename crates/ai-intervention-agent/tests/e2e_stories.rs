@@ -89,8 +89,6 @@ fn assert_ended_cleanly(mcp: &mut Mcp, room: &Room) {
     assert_eq!(status.code(), Some(0), "{status}\n{}", room.logs());
 }
 
-// ------------------------------------------------------------------------------------------ 8a
-
 #[test]
 fn two_mcp_processes_that_start_at_once_start_one_web_ui() {
     let room = Room::new(
@@ -131,8 +129,6 @@ fn two_mcp_processes_that_start_at_once_start_one_web_ui() {
     assert_ended_cleanly(&mut two, &room);
     room.wait_for_silence(STOP_LIMIT);
 }
-
-// ------------------------------------------------------------------------------------------ 8b
 
 /// Is some process holding the lock file? A shared lock that is taken is let go at once.
 fn lock_is_held(path: &Path) -> bool {
@@ -232,8 +228,6 @@ fn a_start_lock_holder_that_dies_does_not_make_the_next_process_wait_the_whole_t
     room.wait_for_silence(STOP_LIMIT);
 }
 
-// ------------------------------------------------------------------------------------------ 8c
-
 #[test]
 fn the_web_ui_stays_for_the_last_lease_and_ends_after_it() {
     let room = Room::new(
@@ -287,8 +281,6 @@ fn the_web_ui_stays_for_the_last_lease_and_ends_after_it() {
     let log = web_ui_log(&room);
     assert_eq!(log.matches(NO_LEASE_LEFT).count(), 1, "{log}");
 }
-
-// ------------------------------------------------------------------------------------------ 8d
 
 /// A real Web UI process with an older face: the port of the room answers as version 0.0.1.
 struct OlderWebUi {
@@ -397,8 +389,6 @@ fn an_older_web_ui_with_an_open_task_is_kept_and_used() {
     assert!(is_alive(older.real.pid()));
 }
 
-// ------------------------------------------------------------------------------------------ 8e
-
 #[test]
 fn a_killed_mcp_process_loses_its_lease_and_the_web_ui_ends_by_itself() {
     let room = Room::new(
@@ -443,8 +433,6 @@ fn a_killed_mcp_process_loses_its_lease_and_the_web_ui_ends_by_itself() {
         seconds_since(killed)
     );
 }
-
-// ------------------------------------------------------------------------------------------ 8f
 
 #[test]
 fn a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task() {

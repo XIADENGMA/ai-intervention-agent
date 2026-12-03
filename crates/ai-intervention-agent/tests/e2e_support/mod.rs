@@ -174,8 +174,6 @@ fn client() -> Client {
         .expect("an HTTP client")
 }
 
-// ------------------------------------------------------------------------------------- the rig
-
 /// The directory that is the whole `PATH` of every process of a test.
 pub struct Rig {
     bin: PathBuf,
@@ -231,8 +229,6 @@ impl Rig {
     }
 }
 
-// ----------------------------------------------------------------------------------- the story
-
 /// One line in the report file when the test ends. `cargo xtask e2e` sets `AIIA_E2E_REPORT`.
 pub struct Story {
     id: &'static str,
@@ -276,8 +272,6 @@ impl Drop for Story {
         }
     }
 }
-
-// ---------------------------------------------------------------------------------- the answer
 
 /// What a person sends from the page for one task: fields, and files for the images.
 #[derive(Debug, Clone, Default)]
@@ -446,8 +440,6 @@ fn open_task_with(http: &Client, base: &str, prompt: &str) -> Option<String> {
     })
 }
 
-// ------------------------------------------------------------------------------------- the room
-
 /// A state directory and a port, as one IDE window has them, with the rig on `PATH`.
 pub struct Room {
     pub port: u16,
@@ -570,8 +562,6 @@ impl Room {
             .join(format!(".web-ui-start-{}.lock", self.port))
     }
 
-    // ------------------------------------------------------------------------------- HTTP
-
     pub fn url(&self, path: &str) -> String {
         format!("http://127.0.0.1:{}{path}", self.port)
     }
@@ -674,8 +664,6 @@ impl Room {
         body
     }
 
-    // ----------------------------------------------------------------------------- logs
-
     /// Every log file of the room, for the message of a failed assertion.
     pub fn logs(&self) -> String {
         let mut files: Vec<PathBuf> = Vec::new();
@@ -729,8 +717,6 @@ impl Drop for Room {
         }
     }
 }
-
-// -------------------------------------------------------------------------------- MCP process
 
 /// An MCP server process with its pipes. Its log is `<name>.log` in the room.
 pub struct Mcp {
@@ -922,8 +908,6 @@ impl Drop for Mcp {
         }
     }
 }
-
-// --------------------------------------------------------------------------- Web UI process
 
 /// A Web UI that a test starts by hand, as a person does. Its output is `<label>.log`.
 pub struct WebProc {
