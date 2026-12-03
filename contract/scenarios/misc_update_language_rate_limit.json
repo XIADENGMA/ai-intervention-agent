@@ -1,0 +1,14 @@
+{
+  "name": "misc_update_language_rate_limit",
+  "about": "The route allows 30 requests per minute per client, and a refused body counts too. The 31st gets 429. The other routes keep their own counts.",
+  "fuzzy": {
+    "header:retry-after": "any"
+  },
+  "steps": [
+    {"op": "align"},
+    {"op": "request", "id": "within_limit", "method": "POST", "path": "/api/update-language", "json": {"language": "en"}, "repeat": 30},
+    {"op": "request", "id": "over_limit", "method": "POST", "path": "/api/update-language", "json": {"language": "zh-CN"}, "repeat": 2},
+    {"op": "request", "id": "bad_body_over_limit", "method": "POST", "path": "/api/update-language", "json": []},
+    {"op": "request", "id": "config_is_free", "path": "/api/config"}
+  ]
+}

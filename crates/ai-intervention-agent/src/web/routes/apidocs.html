@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>API docs disabled</title>
+<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:640px;margin:48px auto;padding:0 16px;color:#333;line-height:1.5}
+code{background:#f4f4f4;padding:2px 6px;border-radius:3px;font-size:0.95em}
+a{color:#0366d6}h1{font-size:1.4em;margin-bottom:8px}p{margin:12px 0}</style></head><body>
+<h1>API docs are disabled by default</h1>
+<p>The interactive Swagger UI for this Web UI's REST API is disabled by default to keep the
+subprocess cold-start fast (saves ~75 ms by skipping <code>flasgger</code> import).</p>
+<p>To enable the Swagger UI, set the environment variable
+<code>AI_AGENT_ENABLE_SWAGGER=1</code> (or <code>true</code> / <code>yes</code> / <code>on</code>)
+in the <code>env</code> of the MCP server entry, restart the MCP server and open this page again.
+The Web UI reads the variable once, when its process starts.</p>
+<p>The REST API of this Web UI works as usual. Only the interactive documentation viewer is
+off. The <a href="https://github.com/XIADENGMA/ai-intervention-agent/blob/main/docs/api/index.md">API docs</a> in the
+repository describe the Python modules and the request flow.</p>
+</body></html>

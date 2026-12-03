@@ -1,0 +1,8 @@
+{
+  "name": "misc_config_countdown_mid",
+  "about": "The countdown of the first question comes from the setting frontend_countdown = 600: a value in range stays.",
+  "config": {"feedback": {"frontend_countdown": 600}},
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/config"}
+  ]
+}
