@@ -71,7 +71,7 @@
                 "host": "<var:bark_host>",
                 "content-type": "application/json",
                 "user-agent": "AI-Intervention-Agent",
-                "content-length": "272"
+                "content-length": "264"
               },
               "body": {
                 "title": "New question from your AI",
@@ -154,7 +154,7 @@
                 "host": "<var:bark_host>",
                 "content-type": "application/json",
                 "user-agent": "AI-Intervention-Agent",
-                "content-length": "272"
+                "content-length": "264"
               },
               "body": {
                 "title": "New question from your AI",
