@@ -1,0 +1,15 @@
+{
+  "name": "service_gap_health_env_blank",
+  "about": "Health for this computer when the three web_ui environment variables are blank (spaces, a tab and a line feed, and an empty value) and other variables with the same prefix are set. Nothing overrides, so the field is an empty object, and no other variable of the prefix shows in it.",
+  "env": {
+    "AI_INTERVENTION_AGENT_WEB_UI_HOST": "   ",
+    "AI_INTERVENTION_AGENT_WEB_UI_PORT": "\t\n",
+    "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "",
+    "AI_INTERVENTION_AGENT_LOG_LEVEL": "DEBUG",
+    "AI_INTERVENTION_AGENT_SECRET_KEY": "should-never-leak",
+    "AI_INTERVENTION_AGENT_FAKE_FUTURE_VAR": "value",
+    "GIT_DIR": "/nonexistent-git-dir"
+  },
+  "fuzzy": { "$.ts_unix": "any", "$.uptime_seconds": "any" },
+  "steps": [{ "op": "request", "id": "local", "path": "/api/system/health" }]
+}
