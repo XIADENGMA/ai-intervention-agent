@@ -1219,3 +1219,116 @@ fn a_dialog_without_the_bark_group_still_saves_and_closes() {
     assert_eq!(posts[0]["barkEnabled"], json!(false));
     assert!(rig.page.errors().is_empty());
 }
+
+#[test]
+fn the_bark_status_is_written_again_in_the_new_language() {
+    // test_the_bark_status_is_written_again_in_the_new_language
+    let rig = Rig::booted();
+    let url = "http://192.168.1.5:8080";
+    assert_eq!(
+        rig.page.text_of("bark-base-url-status-message"),
+        BASE_OK.replace("{url}", url)
+    );
+    rig.text.texts.borrow_mut().insert(
+        "settings.baseUrlStatusOk".to_owned(),
+        "OK (zh) {url}".to_owned(),
+    );
+    rig.page.lang_changed();
+    rig.handles.settle();
+    assert_eq!(
+        rig.page.text_of("bark-base-url-status-message"),
+        format!("OK (zh) {url}")
+    );
+}
+
+#[test]
+fn the_warning_texts_of_the_bark_status_follow_too() {
+    // test_the_warning_texts_of_the_bark_status_follow_too
+    let rig = loopback_rig();
+    rig.manager.boot();
+    rig.handles.settle();
+    let url = "http://127.0.0.1:8080";
+    assert_eq!(
+        rig.page.text_of("bark-base-url-status-message"),
+        BASE_LOOPBACK.replace("{url}", url)
+    );
+    assert_eq!(
+        rig.page.text_of("bark-base-url-status-suggestion"),
+        BASE_SUGGEST_LAN
+    );
+    {
+        let mut texts = rig.text.texts.borrow_mut();
+        texts.insert(
+            "settings.baseUrlStatusLoopback".to_owned(),
+            "loopback (zh) {url}".to_owned(),
+        );
+        texts.insert(
+            "settings.baseUrlSuggestLan".to_owned(),
+            "suggestion (zh)".to_owned(),
+        );
+    }
+    rig.page.lang_changed();
+    rig.handles.settle();
+    assert_eq!(
+        rig.page.text_of("bark-base-url-status-message"),
+        format!("loopback (zh) {url}")
+    );
+    assert_eq!(
+        rig.page.text_of("bark-base-url-status-suggestion"),
+        "suggestion (zh)"
+    );
+}
+
+#[test]
+fn the_four_status_rows_are_built_again_in_the_new_language() {
+    // test_the_four_status_rows_are_built_again_in_the_new_language
+    let rig = Rig::booted();
+    rig.manager.update_status();
+    let rows = [
+        "browser-support-status",
+        "notification-secure-context-status",
+        "notification-permission-status",
+        "audio-status",
+    ];
+    let first: Vec<String> = rows.iter().map(|id| rig.page.html_of(id)).collect();
+    assert!(first.iter().all(|html| !html.is_empty()), "{first:?}");
+    // The translation pass puts one generic sentence into each row before the hook runs.
+    for id in rows {
+        rig.page
+            .set_html(id, &TrustedHtml::new("Detecting".to_owned()));
+    }
+    {
+        let mut texts = rig.text.texts.borrow_mut();
+        for key in [
+            "env.supported",
+            "env.permNotRequested",
+            "env.audioUnavailable",
+        ] {
+            texts.insert(key.to_owned(), format!("{key} (zh)"));
+        }
+    }
+    rig.page.lang_changed();
+    rig.handles.settle();
+    let after: Vec<String> = rows.iter().map(|id| rig.page.html_of(id)).collect();
+    assert!(
+        after.iter().all(|html| !html.contains("Detecting")),
+        "{after:?}"
+    );
+    for (id, key) in [
+        ("browser-support-status", "env.supported"),
+        ("notification-permission-status", "env.permNotRequested"),
+        ("audio-status", "env.audioUnavailable"),
+    ] {
+        assert!(
+            rig.page.html_of(id).ends_with(&format!("{key} (zh)")),
+            "{id}: {}",
+            rig.page.html_of(id)
+        );
+    }
+    // Switching back gives the rows that the first paint made.
+    rig.text.texts.borrow_mut().clear();
+    rig.page.lang_changed();
+    rig.handles.settle();
+    let back: Vec<String> = rows.iter().map(|id| rig.page.html_of(id)).collect();
+    assert_eq!(back, first);
+}

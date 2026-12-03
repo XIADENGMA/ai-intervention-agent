@@ -630,3 +630,83 @@ async fn the_other_keys_and_the_comments_stay() {
     assert_eq!(table["skill_dirs"], json!(["auto"]));
     assert!(text.contains("# 从第 2 次自动回复起的句子"), "{text}");
 }
+
+// ---- test_prompt_switching_r1099.py, TestARoundTripThroughTheConfigEngine -------------------------
+
+/// `PRESETS` of that class.
+fn engine_presets() -> Value {
+    json!([
+        {"phase": "review", "label": "", "suffix": "\n请逐条对照"},
+        {"phase": "", "label": "Auth", "suffix": ""},
+    ])
+}
+
+#[tokio::test]
+async fn values_survive_a_save_and_a_reload() {
+    let rig = Rig::on_file(SHIPPED);
+    rig.set_section(
+        "feedback",
+        &json!({
+            "resubmit_followups": ["F2", "F3"],
+            "resubmit_mode": "rotate",
+            "prompt_suffix_presets": engine_presets(),
+        }),
+    );
+    let text = saved(&rig);
+    let table = on_disk(&text);
+    assert_eq!(table["resubmit_followups"], json!(["F2", "F3"]));
+    assert_eq!(table["resubmit_mode"], json!("rotate"));
+    assert_eq!(table["prompt_suffix_presets"], engine_presets());
+    let reloaded = Rig::on_file(text.as_bytes());
+    let section = reloaded.section("feedback");
+    assert_eq!(section["resubmit_followups"], json!(["F2", "F3"]));
+    assert_eq!(section["resubmit_mode"], json!("rotate"));
+    assert_eq!(section["prompt_suffix_presets"], engine_presets());
+}
+
+#[tokio::test]
+async fn clearing_the_list_removes_the_tables_again() {
+    let rig = Rig::on_file(SHIPPED);
+    rig.set_section(
+        "feedback",
+        &json!({"prompt_suffix_presets": engine_presets()}),
+    );
+    saved(&rig);
+    rig.set_section(
+        "feedback",
+        &json!({"prompt_suffix_presets": [], "resubmit_followups": []}),
+    );
+    let text = saved(&rig);
+    assert!(
+        !text.contains("[[feedback.prompt_suffix_presets]]"),
+        "{text}"
+    );
+    let table = on_disk(&text);
+    assert_eq!(table["prompt_suffix_presets"], json!([]));
+    assert_eq!(table["resubmit_followups"], json!([]));
+}
+
+#[tokio::test]
+async fn one_entry_can_be_deleted_for_good() {
+    let rig = Rig::on_file(SHIPPED);
+    rig.set_section(
+        "feedback",
+        &json!({"prompt_suffix_presets": engine_presets()}),
+    );
+    saved(&rig);
+    let first = json!([engine_presets()[0].clone()]);
+    rig.set_section("feedback", &json!({"prompt_suffix_presets": first}));
+    let table = on_disk(&saved(&rig));
+    assert_eq!(table["prompt_suffix_presets"], first);
+}
+
+#[tokio::test]
+async fn the_engine_keeps_the_other_keys_and_the_comments() {
+    let rig = Rig::on_file(SHIPPED);
+    rig.set_section("feedback", &json!({"resubmit_followups": ["F2"]}));
+    let text = saved(&rig);
+    let table = on_disk(&text);
+    assert_eq!(table["backend_max_wait"], json!(600));
+    assert_eq!(table["skill_dirs"], json!(["auto"]));
+    assert!(text.contains("# 从第 2 次自动回复起的句子"), "{text}");
+}
