@@ -233,15 +233,33 @@ async function checkPage(engine, playwright, rust, site, lang, manifest, expectB
 
     site.state.variant = lang;
     const reference = await openPage(context, `${site.base}/`);
-    await sleep(800);
+    // Each page shows the task page for a moment and then the waiting card, and the two switch at
+    // their own pace. The text is compared after both have switched. The check names the page
+    // that did not switch within the deadline.
+    const SWITCH_DEADLINE_MS = 10000;
+    const notSwitched = [];
+    for (const [name, target] of [["the Rust server page", page], ["the page behind the proxy", reference.page]]) {
+      try {
+        await target.waitForFunction(() => {
+          const card = document.getElementById("no-content-container");
+          return Boolean(card) && card.style.display === "flex";
+        }, null, { timeout: SWITCH_DEADLINE_MS });
+      } catch {
+        notSwitched.push(name);
+      }
+    }
+    check(engine, row, `${label}: both pages show the waiting card within ${SWITCH_DEADLINE_MS / 1000} s`, notSwitched.length === 0,
+      notSwitched.length ? `${notSwitched.join(" and ")} did not` : "both did");
+    await sleep(300);
+    const now = await pageFacts(page);
     const wanted = await pageFacts(reference.page);
-    const same = normal(facts.text) === normal(wanted.text);
-    check(engine, row, `${label}: the text of the page equals the page behind the proxy`, same, same ? `${facts.text.length} characters` : `${JSON.stringify(facts.text.slice(0, 120))} | ${JSON.stringify(wanted.text.slice(0, 120))}`);
+    const same = normal(now.text) === normal(wanted.text);
+    check(engine, row, `${label}: the text of the page equals the page behind the proxy`, same, same ? `${now.text.length} characters` : `${JSON.stringify(now.text.slice(0, 120))} | ${JSON.stringify(wanted.text.slice(0, 120))}`);
     check(engine, row, `${label}: lang, dir and title equal those of the page behind the proxy`,
-      facts.lang === wanted.lang && facts.dir === wanted.dir && facts.title === wanted.title,
-      `${facts.lang}/${facts.dir}/${facts.title} | ${wanted.lang}/${wanted.dir}/${wanted.title}`);
-    check(engine, row, `${label}: the page says ${lang}`, facts.lang === lang, facts.lang);
-    report.text = facts.text;
+      now.lang === wanted.lang && now.dir === wanted.dir && now.title === wanted.title,
+      `${now.lang}/${now.dir}/${now.title} | ${wanted.lang}/${wanted.dir}/${wanted.title}`);
+    check(engine, row, `${label}: the page says ${lang}`, now.lang === lang, now.lang);
+    report.text = now.text;
     report.files = wasm.map((item) => ({ url: item.url, status: item.status, type: item.headers["content-type"], coding: item.headers["content-encoding"] }));
   } finally {
     await context.close();
