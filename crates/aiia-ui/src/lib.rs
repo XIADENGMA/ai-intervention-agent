@@ -22,6 +22,7 @@ pub mod seams;
 pub mod shortcut_help;
 pub mod state;
 pub mod status;
+pub mod tasks_sync;
 pub mod theme;
 pub mod tri_state;
 
