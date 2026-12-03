@@ -37,9 +37,9 @@ impl From<&str> for TaskId {
     }
 }
 
-/// A task as the list read gives it. Slice S2 replaced the stand-in of the foundation with the
-/// wire type, so every slice reads the fields that the server writes, with their real types: a
-/// countdown is whole seconds, the status is an enum.
+/// A task as the list read gives it. It is the wire type, so every slice reads the fields that
+/// the server writes, with their real types: a countdown is whole seconds, the status is an
+/// enum.
 pub use aiia_types::Task;
 
 /// The state of the task stream, as the status dot shows it. Owner: `ui-live`.
@@ -108,11 +108,14 @@ pub struct NewTaskHintState {
 /// slice S6, which wrote the type and the code that uses it.
 pub use crate::images::ImageItem;
 
-/// What the composer holds for a task that is not on screen. Owner: slice S3.
+/// What `saveComposerState` reads from the composer. Owner: slice S3.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ComposerSnapshot {
-    pub text: String,
-    pub options: Vec<bool>,
+    /// The text of the box, or nothing when the page has no box.
+    pub text: Option<String>,
+    /// Which option boxes are ticked, when the boxes on screen belong to the task that was asked
+    /// for.
+    pub options: Option<Vec<bool>>,
     pub images: Vec<ImageItem>,
 }
 

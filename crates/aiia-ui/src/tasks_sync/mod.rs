@@ -24,7 +24,7 @@ pub mod pill;
 pub mod timers;
 
 #[cfg(test)]
-mod fakes;
+pub(crate) mod fakes;
 #[cfg(test)]
 mod tests;
 

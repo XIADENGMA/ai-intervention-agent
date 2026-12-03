@@ -1080,4 +1080,12 @@ impl Live for LiveHandle {
     fn refresh_page(&self) {
         self.0.browser.reload();
     }
+
+    fn show_no_content_page(&self) {
+        self.0.show_no_content_page();
+    }
+
+    fn fetch_prompts(&self) -> LocalFuture<()> {
+        Box::pin(self.0.fetch_prompts())
+    }
 }

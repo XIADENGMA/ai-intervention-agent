@@ -346,10 +346,7 @@ impl Normalizer {
                 })
                 .sum(),
             Value::Array(items) => items.iter().map(|item| self.extra_prefix_bytes(item)).sum(),
-            Value::Object(map) => map
-                .values()
-                .map(|item| self.extra_prefix_bytes(item))
-                .sum(),
+            Value::Object(map) => map.values().map(|item| self.extra_prefix_bytes(item)).sum(),
             _ => 0,
         }
     }
