@@ -33,7 +33,7 @@ tests/test_notification_health_per_provider_r142.py	removed	vector:gap_system_he
 tests/test_notification_health_streak_r145.py	removed	rust:crates/ai-intervention-agent/tests/gap_notify_health.rs;vector:notify_manager;vector:system_obs_health	0
 tests/test_notification_inflight_compact_json_r506.py	removed	n/a: compact JSON form of the inflight file	0
 tests/test_notification_inflight_empty_unlink_r510.py	removed	n/a: unlink flag form in Python inflight store	0
-tests/test_notification_inflight_load_no_exists_r511.py	open	The file imports the removed notification_manager. inflight.rs has no test for a file that cannot be read: load answers an empty list and one warning, and the vector notify_manager does not play an unreadable file. A Rust test or a vector case must exist before the file can go.	0
+tests/test_notification_inflight_load_no_exists_r511.py	removed	rust:crates/ai-intervention-agent/tests/open_b_inflight_load.rs;vector:notify_manager;n/a: source-form check that the loader makes no exists() call	0
 tests/test_notification_inflight_no_intermediate_list_r513.py	removed	n/a: no-intermediate-list form in Python inflight store	0
 tests/test_notification_inflight_persist_snapshot_r504.py	removed	n/a: one-timestamp form in Python	0
 tests/test_notification_inflight_persistence_r136.py	removed	vector:notify_manager	0
