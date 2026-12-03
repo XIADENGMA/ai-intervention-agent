@@ -47,11 +47,21 @@ impl Answer {
     }
 }
 
+/// What the two lease routes answer. A program that is not told says 404, as a Web UI of a
+/// release without leases does.
+#[derive(Clone)]
+struct LeaseAnswers {
+    renew: Answer,
+    release: Answer,
+}
+
 struct Shared {
     /// The answers to the health requests, in order. The last one stays.
     answers: Mutex<Vec<Answer>>,
     requests: Mutex<Vec<(String, String)>>,
     leases: Mutex<Vec<String>>,
+    lease_hosts: Mutex<Vec<String>>,
+    lease_answers: Mutex<LeaseAnswers>,
     stopping: AtomicBool,
 }
 
@@ -68,13 +78,23 @@ pub struct Program {
 impl Program {
     /// Listen on a free port and answer every health request with this answer.
     pub fn start(status: u16, body: impl Into<Vec<u8>>, kind: Option<&str>) -> Self {
-        let listener = TcpListener::bind(("127.0.0.1", 0)).expect("bind the program");
+        Self::start_on(0, status, body, kind)
+    }
+
+    /// [`Program::start`] on `port`, for a program that comes up on a port that was free before.
+    pub fn start_on(port: u16, status: u16, body: impl Into<Vec<u8>>, kind: Option<&str>) -> Self {
+        let listener = TcpListener::bind(("127.0.0.1", port)).expect("bind the program");
         let port = listener.local_addr().expect("address").port();
         listener.set_nonblocking(true).expect("non-blocking accept");
         let shared = Arc::new(Shared {
             answers: Mutex::new(vec![Answer::new(status, body, kind)]),
             requests: Mutex::new(Vec::new()),
             leases: Mutex::new(Vec::new()),
+            lease_hosts: Mutex::new(Vec::new()),
+            lease_answers: Mutex::new(LeaseAnswers {
+                renew: Answer::new(404, b"", None),
+                release: Answer::new(404, b"", None),
+            }),
             stopping: AtomicBool::new(false),
         });
         let accepting = Arc::clone(&shared);
@@ -87,11 +107,28 @@ impl Program {
         Self::start(200, ok_body(extra), Some("application/json"))
     }
 
+    /// [`Program::web_ui`] on `port`.
+    pub fn web_ui_on(port: u16, extra: &serde_json::Value) -> Self {
+        Self::start_on(port, 200, ok_body(extra), Some("application/json"))
+    }
+
     /// The answer to the health requests after the ones that came before.
     #[must_use]
     pub fn then(self, status: u16, body: impl Into<Vec<u8>>, kind: Option<&str>) -> Self {
         locked(&self.shared.answers).push(Answer::new(status, body, kind));
         self
+    }
+
+    /// What the lease routes answer: the renewal first, then the release.
+    #[must_use]
+    pub fn with_leases(self, renew: Answer, release: Answer) -> Self {
+        *locked(&self.shared.lease_answers) = LeaseAnswers { renew, release };
+        self
+    }
+
+    /// The `Host` header of each lease call, in order.
+    pub fn lease_hosts(&self) -> Vec<String> {
+        locked(&self.shared.lease_hosts).clone()
     }
 
     /// `other.requests`: the method and the path of every request, the lease calls aside.
@@ -143,7 +180,16 @@ fn answer(stream: &mut std::net::TcpStream, request: &http::Request, shared: &Ar
     let (method, path) = (request.method.as_str(), request.path.as_str());
     if method == "POST" && (path == "/api/lease" || path == "/api/lease/release") {
         locked(&shared.leases).push(format!("{method} {path}"));
-        http::reply(stream, 404, None, b"");
+        locked(&shared.lease_hosts).push(request.host.clone().unwrap_or_default());
+        let given = {
+            let answers = locked(&shared.lease_answers);
+            if path == "/api/lease" {
+                answers.renew.clone()
+            } else {
+                answers.release.clone()
+            }
+        };
+        http::reply(stream, given.status, given.kind.as_deref(), &given.body);
         return;
     }
     // The health request is counted under the lock, so that the nth request gets the nth answer

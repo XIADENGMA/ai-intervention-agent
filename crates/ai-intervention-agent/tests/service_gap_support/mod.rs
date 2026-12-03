@@ -10,7 +10,10 @@
 pub mod http;
 pub mod old_web_ui;
 pub mod program;
+pub mod real_server;
 pub mod real_web_ui;
+pub mod sleepers;
+pub mod watched;
 
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -23,7 +26,7 @@ use ai_intervention_agent::mcp::web_client::{Target, WebClient};
 use ai_intervention_agent::mcp::webui::{EnvLookup, WebUiProvider};
 use ai_intervention_agent::service::keeper::{LeaseKeeper, TokenSource};
 use ai_intervention_agent::service::manager::{ManagedWebUi, Parts, Timing};
-use ai_intervention_agent::service::spawn::WebUiCommand;
+use ai_intervention_agent::service::spawn::{Spawner, WebUiCommand};
 use serde_json::Value;
 use tempfile::TempDir;
 use tracing::subscriber::DefaultGuard;
@@ -68,6 +71,14 @@ pub fn quiet_keeper() -> LeaseKeeper {
     LeaseKeeper::with_options(token, Duration::from_secs(3600), None).expect("keeper")
 }
 
+/// A keeper that renews every 50 ms. Once `keep` was called, a Web UI that comes up on the address
+/// gets a lease within a moment, so a test can tell "never kept" from "kept, and nobody answered
+/// yet".
+pub fn eager_keeper() -> LeaseKeeper {
+    let token: TokenSource = Arc::new(String::new);
+    LeaseKeeper::with_options(token, Duration::from_millis(50), None).expect("keeper")
+}
+
 /// One provider, the lines that it logs, and the processes that it starts.
 pub struct Rig {
     pub dir: TempDir,
@@ -89,6 +100,54 @@ impl Rig {
         spawner: &Arc<FakeSpawner>,
         tweak: impl FnOnce(&mut Timing),
     ) -> Self {
+        Self::assemble(
+            config,
+            own,
+            spawner,
+            Arc::clone(spawner) as Arc<_>,
+            quiet_keeper(),
+            tweak,
+        )
+    }
+
+    /// [`Rig::new`] with a spawner that wraps `fake`. The provider starts its processes with
+    /// `spawner`, and the test still asks `fake` what was launched.
+    pub fn with_spawner(
+        config: Config,
+        own: &str,
+        fake: &Arc<FakeSpawner>,
+        spawner: Arc<dyn Spawner>,
+        tweak: impl FnOnce(&mut Timing),
+    ) -> Self {
+        Self::assemble(config, own, fake, spawner, quiet_keeper(), tweak)
+    }
+
+    /// [`Rig::new`] with a keeper of the test, such as one that renews every few milliseconds.
+    pub fn with_keeper(
+        config: Config,
+        own: &str,
+        spawner: &Arc<FakeSpawner>,
+        keeper: LeaseKeeper,
+        tweak: impl FnOnce(&mut Timing),
+    ) -> Self {
+        Self::assemble(
+            config,
+            own,
+            spawner,
+            Arc::clone(spawner) as Arc<_>,
+            keeper,
+            tweak,
+        )
+    }
+
+    fn assemble(
+        config: Config,
+        own: &str,
+        fake: &Arc<FakeSpawner>,
+        spawner: Arc<dyn Spawner>,
+        keeper: LeaseKeeper,
+        tweak: impl FnOnce(&mut Timing),
+    ) -> Self {
         let dir = tempfile::tempdir().expect("temp dir");
         let config = Arc::new(ConfigHandle::new(config));
         let env: EnvLookup = Arc::new(|_| None);
@@ -101,12 +160,12 @@ impl Rig {
                 config: Arc::clone(&config),
                 env,
                 http: WebClient::new().expect("client"),
-                lease: quiet_keeper(),
+                lease: keeper,
                 command: WebUiCommand {
                     program: PathBuf::from("/fake/ai-intervention-agent"),
                     leading: vec![OsString::from("web")],
                 },
-                spawner: Arc::clone(spawner) as Arc<_>,
+                spawner,
                 clock: Arc::new(SystemClock::new()),
                 timing,
                 data_dir: dir.path().to_path_buf(),
@@ -117,7 +176,7 @@ impl Rig {
         let (lines, capture) = capture_lines(&[MANAGER]);
         Self {
             dir,
-            spawner: Arc::clone(spawner),
+            spawner: Arc::clone(fake),
             manager,
             config,
             lines,
