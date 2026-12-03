@@ -143,7 +143,9 @@ function multipartParts(contentType, buffer) {
 //   `request` holds the headers that the server received, `response` those that it sent, before
 //   the proxy changed `Access-Control-Allow-Origin` for the browser. `kind` is "preflight" for an
 //   `OPTIONS` request with `Access-Control-Request-Method`, "stream" for `/api/events`, and
-//   "request" otherwise.
+//   "request" otherwise. `status` is `null` while the request waits for the server, then the
+//   status code. It is "abandoned" when the browser dropped the request first, and "error: ..."
+//   when the server could not be reached.
 export async function startWebviewProxy({ story, upstream, pageOrigin, webviewOrigin = WEBVIEW_ORIGIN }) {
   const target = new URL(upstream);
   const exchanges = [];
@@ -180,14 +182,24 @@ export async function startWebviewProxy({ story, upstream, pageOrigin, webviewOr
     if (req.method === "OPTIONS" && headers["access-control-request-method"]) exchange.kind = "preflight";
     if (req.url.startsWith("/api/events")) exchange.kind = "stream";
     exchanges.push(exchange);
+    // The browser may drop a request before the server answers: a page that gave up on a slow
+    // poll, or a page that closed. Such a request has no answer to judge, so the record says
+    // "abandoned" and not "error". The close is seen here, before `outgoing.destroy()` makes the
+    // upstream request fail with its own error.
+    let outgoing = null;
+    res.on("close", () => {
+      if (exchange.status === null) exchange.status = "abandoned";
+      if (outgoing) outgoing.destroy();
+    });
     const chunks = [];
     req.on("data", (chunk) => chunks.push(chunk));
     req.on("end", () => {
+      if (exchange.status === "abandoned") return;
       const body = Buffer.concat(chunks);
       const contentType = headers["content-type"] || "";
       if (/^multipart\//i.test(contentType)) exchange.parts = multipartParts(contentType, body);
       else if (body.length > 0) exchange.bodyText = body.toString("utf8").slice(0, 4000);
-      const outgoing = http.request(
+      outgoing = http.request(
         { host: target.hostname, port: target.port, path: req.url, method: req.method, headers, agent },
         (incoming) => {
           exchange.status = incoming.statusCode;
@@ -206,11 +218,10 @@ export async function startWebviewProxy({ story, upstream, pageOrigin, webviewOr
         },
       );
       outgoing.on("error", (error) => {
-        exchange.status = `error: ${error.message}`;
+        if (exchange.status !== "abandoned") exchange.status = `error: ${error.message}`;
         if (!res.headersSent) res.writeHead(502, { "content-type": "text/plain" });
         res.end(`proxy error: ${error.message}`);
       });
-      res.on("close", () => outgoing.destroy());
       outgoing.end(body);
     });
   });
