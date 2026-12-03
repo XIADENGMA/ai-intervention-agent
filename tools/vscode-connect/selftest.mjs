@@ -13,7 +13,7 @@ import test from "node:test";
 import { Story, WEBVIEW_ORIGIN } from "./lib.mjs";
 import { summarizeExchanges } from "./page.mjs";
 import { startWebviewProxy } from "./proxy.mjs";
-import { build, compareRuns, exitCode, renderCompare } from "./report.mjs";
+import { build, compareRuns, exitCode, renderCompare, renderMarkdown } from "./report.mjs";
 
 const PAGE = "http://page.invalid";
 
@@ -227,6 +227,14 @@ test("a difference is known only with a reason, and a known one does not fail th
   assert.match(excused.lines[0].detail[0], /^known: the servers differ on purpose/);
   const elsewhere = build(rows, [{ id: "X01", engine: "webkit", why: "another engine" }]);
   assert.equal(elsewhere.totals.diff, 1, "a reason for one engine does not cover another");
+});
+
+test("the Markdown table escapes what would break a cell or start a tag", () => {
+  const rows = run(row({ title: "GET /fonts/<filename> | a & b" }), row({ title: "GET /fonts/<filename> | a & b", target: "oracle" }));
+  const text = renderMarkdown(build(rows, []));
+  const lines = text.split("\n");
+  assert.equal(lines.length, 3);
+  assert.equal(lines[2], "| X01 | node | pass | pass | same | GET /fonts/&lt;filename&gt; \\| a &amp; b |");
 });
 
 test("a skip is counted apart from a pass and never makes a pair the same", () => {
