@@ -1,14 +1,26 @@
-//! What the `gap_system_*` tests share when they touch the log ring or the log level.
+//! What the `gap_system_*` tests share when they touch the log ring, the log level or the lines
+//! that the code logs.
 //!
 //! The ring of recent lines and the level of the logger belong to the process, so the tests of
 //! one file must not run side by side. Each takes the same turn and starts with an empty ring.
 //! The turn also puts the log level back when it ends, also when the test fails, so a test that
 //! changes the level leaves the next one a process that logs as it did before.
 
-use ai_intervention_agent::logging;
-use tokio::sync::{Mutex, MutexGuard};
+// Every test target includes this module and uses a part of it, so each target sees the rest as
+// unused. The items are all used by some target.
+#![allow(dead_code)]
 
-static TURN: Mutex<()> = Mutex::const_new(());
+use std::sync::{Arc, Mutex};
+
+use ai_intervention_agent::logging;
+use tokio::sync::{Mutex as AsyncMutex, MutexGuard};
+use tracing::field::{Field, Visit};
+use tracing::subscriber::DefaultGuard;
+use tracing::{Event, Level, Subscriber};
+use tracing_subscriber::Layer;
+use tracing_subscriber::layer::{Context, SubscriberExt};
+
+static TURN: AsyncMutex<()> = AsyncMutex::const_new(());
 
 pub struct Turn {
     level: String,
@@ -30,4 +42,50 @@ pub async fn turn() -> Turn {
         level: logging::current_level().root_level,
         _guard: guard,
     }
+}
+
+/// The lines that the code of the thread logged, with their levels.
+#[derive(Clone, Default)]
+pub struct Lines(Arc<Mutex<Vec<(Level, String)>>>);
+
+impl Lines {
+    /// The lines so far. The list starts again.
+    pub fn take(&self) -> Vec<(Level, String)> {
+        std::mem::take(&mut *self.0.lock().expect("log lock"))
+    }
+}
+
+struct Capture(Lines);
+
+struct Message(String);
+
+impl Visit for Message {
+    fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+        if field.name() == "message" {
+            self.0 = format!("{value:?}");
+        }
+    }
+}
+
+impl<S: Subscriber> Layer<S> for Capture {
+    fn on_event(&self, event: &Event<'_>, _context: Context<'_, S>) {
+        let mut message = Message(String::new());
+        event.record(&mut message);
+        self.0
+            .0
+            .lock()
+            .expect("log lock")
+            .push((*event.metadata().level(), message.0));
+    }
+}
+
+/// Start to collect what the current thread logs. The collection stops when the guard drops. A
+/// test that runs on a current-thread runtime sees the lines of the code that it awaits, but not
+/// those of a blocking task, which runs on another thread.
+pub fn capture() -> (Lines, DefaultGuard) {
+    let lines = Lines::default();
+    let guard = tracing::subscriber::set_default(
+        tracing_subscriber::registry().with(Capture(lines.clone())),
+    );
+    (lines, guard)
 }

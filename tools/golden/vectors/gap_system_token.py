@@ -34,6 +34,12 @@ Sets:
   must match.
 - `redaction`: r189 `TestApiTokenRedactionBoundary`. The sections that `get_all` returns while
   a token is set, and the list of key parts that `--print-config` hides.
+- `limits`: r195, r199, r188, r52b and r707 (the tests that read the decorator in the source).
+  The statuses that the route gives to repeated calls from one client inside the window, and
+  the answer of the first call that is refused.
+- `info`: r199 `TestResponseSchema`. The answer of the token info for a token of each length, the
+  reader of the config stubbed as the tests do. They pin 32 characters and 9. The edge at 16 is in
+  the route and in no test.
 - `persist_fail`: r195 and r707. What Python answers when the directory of the config file
   cannot be written. The tests make a method raise. A real fault gives the same 500 for the
   rotation, and the dismissal still answers 200, because its write waits.
@@ -670,6 +676,84 @@ def redaction_cases() -> dict[str, Any]:
     }
 
 
+LIMIT_ROUTES: list[tuple[str, str, dict[str, Any] | None, int]] = [
+    ("POST", "/api/system/rotate-api-token", None, 7),
+    ("GET", "/api/system/api-token-info", None, 32),
+    ("POST", "/api/system/log-level", {}, 32),
+    ("GET", "/api/system/log-level", None, 62),
+    ("GET", "/api/system/recent-logs", None, 32),
+    ("POST", "/api/system/ios-a2hs-dismiss", None, 12),
+]
+
+
+def limits_cases() -> list[dict[str, Any]]:
+    """Repeated calls from this computer to the routes that the Python tests read the limit of.
+
+    A new Web UI keeps the limiter on. The calls are quick, so the window does not move.
+    """
+    ui = WebFeedbackUI(prompt="gap-system limits", task_id="gap-system-limits", port=0)
+    ui.app.config["TESTING"] = True
+    out = []
+    try:
+        for method, path, body, calls in LIMIT_ROUTES:
+            client = ui.app.test_client()
+            statuses = []
+            refused = None
+            for _ in range(calls):
+                response = client.open(path, method=method, json=body)
+                statuses.append(response.status_code)
+                if response.status_code == 429 and refused is None:
+                    refused = response.get_json()
+            out.append(
+                {
+                    "method": method,
+                    "path": path,
+                    "body": body,
+                    "statuses": statuses,
+                    "refused": refused,
+                }
+            )
+    finally:
+        cm.get_config().update_network_security_config(
+            {"api_token": "", "api_token_rotated_at": ""}
+        )
+        cm.get_config().update_section("web_ui", {"ios_a2hs_hint_dismissed": False})
+    return out
+
+
+INFO_LENGTHS = [0, 1, 9, 15, 16, 17, 32, 300]
+
+
+def info_cases() -> list[dict[str, Any]]:
+    out = []
+    for length in INFO_LENGTHS:
+        stub = {
+            "bind_interface": "127.0.0.1",
+            "allowed_networks": ["127.0.0.0/8", "::1/128"],
+            "blocked_ips": [],
+            "access_control_enabled": True,
+            "api_token": "x" * length,
+            "api_token_rotated_at": "",
+        }
+        with (
+            patch.object(system_module, "_get_client_ip", return_value="127.0.0.1"),
+            patch.object(
+                system_module.get_config().__class__,
+                "get_network_security_config",
+                return_value=stub,
+            ),
+        ):
+            response = UI.app.test_client().get("/api/system/api-token-info")
+        out.append(
+            {
+                "length": length,
+                "status": response.status_code,
+                "body": response.get_json(),
+            }
+        )
+    return out
+
+
 def persist_fail_cases() -> dict[str, Any]:
     """The rotation and the dismissal when the directory of the config file is read-only."""
     config_file = Path(os.environ["AI_INTERVENTION_AGENT_CONFIG_FILE"])
@@ -716,6 +800,8 @@ def main() -> None:
     non_ascii_route = non_ascii_route_cases()
     cascade = cascade_cases()
     redaction = redaction_cases()
+    limits = limits_cases()
+    info = info_cases()
     persist_fail = persist_fail_cases()
     write_vectors(
         "gap_system_token",
@@ -732,6 +818,8 @@ def main() -> None:
             "non_ascii_route": non_ascii_route,
             "cascade": cascade,
             "redaction": redaction,
+            "limits": limits,
+            "info": info,
             "persist_fail": persist_fail,
         },
     )
@@ -739,7 +827,7 @@ def main() -> None:
         f"{len(configured)} configured, {len(extract)} extract, "
         f"{len(api_authorized)} api_authorized, {len(authorized)} authorized, "
         f"{len(validate)} validate, {len(visitors['rows'])} visitors, {len(gates)} gates, "
-        f"{len(cascade['direct'])} cascade, rotation {persist_fail['rotate']['status']}, "
+        f"{len(cascade['direct'])} cascade, {len(info)} info, rotation {persist_fail['rotate']['status']}, "
         f"dismissal {persist_fail['dismiss']['status']}"
     )
 

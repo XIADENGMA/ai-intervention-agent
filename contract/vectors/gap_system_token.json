@@ -1340,6 +1340,335 @@
    "credential"
   ]
  },
+ "limits": [
+  {
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    429,
+    429
+   ],
+   "refused": {
+    "error": "rate_limit_exceeded"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    429,
+    429
+   ],
+   "refused": {
+    "error": "rate_limit_exceeded"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "statuses": [
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    400,
+    429,
+    429
+   ],
+   "refused": {
+    "error": "rate_limit_exceeded"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/system/log-level",
+   "body": null,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    429,
+    429
+   ],
+   "refused": {
+    "error": "rate_limit_exceeded"
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/api/system/recent-logs",
+   "body": null,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    429,
+    429
+   ],
+   "refused": {
+    "error": "rate_limit_exceeded"
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/api/system/ios-a2hs-dismiss",
+   "body": null,
+   "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    429,
+    429
+   ],
+   "refused": {
+    "error": "rate_limit_exceeded"
+   }
+  }
+ ],
+ "info": [
+  {
+   "length": 0,
+   "status": 200,
+   "body": {
+    "age_seconds": null,
+    "has_token": false,
+    "rotated_at": "",
+    "success": true,
+    "token_length": null
+   }
+  },
+  {
+   "length": 1,
+   "status": 200,
+   "body": {
+    "age_seconds": null,
+    "has_token": false,
+    "rotated_at": "",
+    "success": true,
+    "token_length": null
+   }
+  },
+  {
+   "length": 9,
+   "status": 200,
+   "body": {
+    "age_seconds": null,
+    "has_token": false,
+    "rotated_at": "",
+    "success": true,
+    "token_length": null
+   }
+  },
+  {
+   "length": 15,
+   "status": 200,
+   "body": {
+    "age_seconds": null,
+    "has_token": false,
+    "rotated_at": "",
+    "success": true,
+    "token_length": null
+   }
+  },
+  {
+   "length": 16,
+   "status": 200,
+   "body": {
+    "age_seconds": null,
+    "has_token": true,
+    "rotated_at": "",
+    "success": true,
+    "token_length": 16
+   }
+  },
+  {
+   "length": 17,
+   "status": 200,
+   "body": {
+    "age_seconds": null,
+    "has_token": true,
+    "rotated_at": "",
+    "success": true,
+    "token_length": 17
+   }
+  },
+  {
+   "length": 32,
+   "status": 200,
+   "body": {
+    "age_seconds": null,
+    "has_token": true,
+    "rotated_at": "",
+    "success": true,
+    "token_length": 32
+   }
+  },
+  {
+   "length": 300,
+   "status": 200,
+   "body": {
+    "age_seconds": null,
+    "has_token": true,
+    "rotated_at": "",
+    "success": true,
+    "token_length": 300
+   }
+  }
+ ],
  "persist_fail": {
   "token": "0123456789abcdef-token",
   "rotate": {
