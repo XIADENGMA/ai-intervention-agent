@@ -18,12 +18,20 @@ pub const INITS: &[Init] = &[
         run: foundation::init,
     },
     // S2 live updates
+    Init {
+        name: "live",
+        run: crate::tasks_sync::init,
+    },
     // S3 tabs and composer parking
     // S4 countdown, submit and shortcuts
     // S5 composer widgets
     // S6 images
     // S7 rendering and task details
     // S8 notifications and iOS hint
+    Init {
+        name: "notifications",
+        run: crate::notifications::init,
+    },
     // S9 settings dialog
     Init {
         name: "settings",

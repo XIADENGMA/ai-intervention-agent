@@ -14,12 +14,15 @@ pub mod app_ctx;
 pub mod boot;
 pub mod foundation;
 pub mod i18n;
+pub mod ios_hint;
+pub mod notifications;
 pub mod registry;
 pub mod seams;
 pub mod settings;
 pub mod shortcut_help;
 pub mod state;
 pub mod status;
+pub mod tasks_sync;
 pub mod theme;
 pub mod tri_state;
 
