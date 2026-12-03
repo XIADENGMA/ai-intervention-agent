@@ -1,0 +1,27 @@
+{
+  "name": "system_host_network_status_limit",
+  "about": "The status route allows 60 requests per minute per client. The 61st gets 429.",
+  "config": {
+    "web_ui": {
+      "external_base_url": "https://ui.example"
+    }
+  },
+  "fuzzy": {
+    "header:retry-after": "any"
+  },
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "status",
+      "method": "GET",
+      "path": "/api/system/network-base-url-status",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.9"
+      },
+      "repeat": 62
+    }
+  ]
+}

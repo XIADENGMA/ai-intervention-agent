@@ -1,0 +1,66 @@
+{
+  "name": "mcp_call_local_images_roots_error",
+  "about": "A client that answers roots/list with an error gives no roots and costs no time. The relative reference becomes a placeholder, and the call goes on.",
+  "blobs": {
+    "workspace/aiia-roots-pic.png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNg+M8AAAICAQB7CYF4AAAAAElFTkSuQmCC"
+  },
+  "client": {
+    "roots": true,
+    "roots_answer": {
+      "how": "error",
+      "code": -32601,
+      "message": "Method not found"
+    }
+  },
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Error: ![pic](aiia-roots-pic.png)"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback",
+      "capture": {
+        "task_id": "$.params.data.extra.task_id"
+      }
+    },
+    {
+      "op": "http",
+      "id": "task",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "image_0",
+      "path": "/api/tasks/{{task_id}}/images/0"
+    },
+    {
+      "op": "http",
+      "id": "answer",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "seen"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result",
+      "response_to": 10,
+      "timeout_ms": 20000
+    }
+  ]
+}

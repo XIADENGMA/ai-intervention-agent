@@ -1,0 +1,106 @@
+{
+  "name": "system_host_token_loopback_only",
+  "about": "Rotation and the token info are for this computer only. A visitor that a proxy names, one that it hides, and one with the valid token are all refused. The same request from a proxy that names this computer passes.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-old-token-0123456789"
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "rotate_remote",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20"
+      }
+    },
+    {
+      "op": "request",
+      "id": "rotate_remote_with_token",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.21",
+        "Authorization": "Bearer contract-old-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "rotate_remote_x_api_token",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.22",
+        "X-API-Token": "contract-old-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "rotate_hidden",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "headers": {
+        "X-Forwarded-Proto": "https"
+      }
+    },
+    {
+      "op": "request",
+      "id": "info_remote",
+      "method": "GET",
+      "path": "/api/system/api-token-info",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20"
+      }
+    },
+    {
+      "op": "request",
+      "id": "info_remote_with_token",
+      "method": "GET",
+      "path": "/api/system/api-token-info",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.21",
+        "Authorization": "Bearer contract-old-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "info_remote_x_api_token",
+      "method": "GET",
+      "path": "/api/system/api-token-info",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.22",
+        "X-API-Token": "contract-old-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "info_hidden",
+      "method": "GET",
+      "path": "/api/system/api-token-info",
+      "headers": {
+        "X-Forwarded-Proto": "https"
+      }
+    },
+    {
+      "op": "request",
+      "id": "info_proxy_names_this_computer",
+      "method": "GET",
+      "path": "/api/system/api-token-info",
+      "headers": {
+        "X-Forwarded-For": "127.0.0.1",
+        "X-Forwarded-Proto": "https"
+      }
+    },
+    {
+      "op": "request",
+      "id": "info_proxy_names_ipv6_loopback",
+      "method": "GET",
+      "path": "/api/system/api-token-info",
+      "headers": {
+        "X-Forwarded-For": "::1"
+      }
+    }
+  ]
+}

@@ -12,15 +12,17 @@ use crate::clock::{Clock, ManualClock};
 use crate::config::{Config, ConfigHandle};
 use crate::notify::manager::NotificationManager;
 use crate::notify::settings::SettingsHandle;
+use crate::skills::SkillCache;
 use crate::tasks::{DEFAULT_MAX_TASKS, TaskQueue};
 
 use super::access::{AccessPolicy, DEFAULT_TRUSTED_PROXY_HOPS};
 use super::auth::SignInFailures;
+use super::config_sync::Hooks;
 use super::cors::Cors;
-use super::hosts::{FixedCards, NetworkCards, SystemCards, TrustedHosts, build_trusted_hosts};
+use super::hosts::{FixedCards, NetworkCards, TrustedHosts, build_trusted_hosts};
 use super::lease::LeaseBook;
 use super::limiter::Limiter;
-use super::single_task::{Seed, SingleTask};
+use super::single_task::{Seed, SingleTask, SingleTaskState};
 use super::sse::EventBus;
 
 /// The wall time that a state for tests starts at: 2023-11-14 22:13:20 UTC.
@@ -98,9 +100,13 @@ pub struct Shared {
     pub events: EventBus,
     /// The MCP processes that still use this Web UI (`_lease_book`).
     pub leases: LeaseBook,
-    /// The one prompt of a Web UI that was started by hand, and its answer (the `current_*`
-    /// fields of `WebFeedbackUI`).
-    pub single: SingleTask,
+    /// The question that the process was started for and the answer that came back
+    /// (`current_prompt` and its neighbours in `WebFeedbackUI`).
+    pub single_task: Arc<SingleTask>,
+    /// Which callbacks of the hot reload were registered.
+    pub hooks: Hooks,
+    /// The catalog of `/api/skills`, which stays for thirty seconds.
+    pub skills: SkillCache,
     pub started_at: Instant,
     access: Mutex<Option<AccessLoad>>,
     shutdown: Notify,
@@ -109,31 +115,10 @@ pub struct Shared {
 }
 
 impl AppState {
-    /// The server as it runs: the command-line settings at their defaults and the network cards
-    /// of this computer. Build `tasks` and `notifier` on the same `clock`.
-    pub fn new(
-        host: String,
-        port: u16,
-        config: Arc<ConfigHandle>,
-        clock: Arc<dyn Clock>,
-        tasks: Arc<TaskQueue>,
-        notifier: Arc<NotificationManager>,
-    ) -> Self {
-        Self::with_parts(
-            host,
-            port,
-            config,
-            WebSettings::default(),
-            clock,
-            Arc::new(SystemCards),
-            tasks,
-            notifier,
-        )
-    }
-
-    /// A state with every part given, which is what `main` and a test need: the settings of the
-    /// command line, a clock that a test moves, network cards that are not those of this
-    /// computer, a queue and a notifier of their own.
+    /// A state with every part given, which is what `run::run` and a test need: the settings of
+    /// the command line, a clock that a test moves, network cards that are not those of this
+    /// computer, a queue and a notifier of their own. Build `tasks` and `notifier` on the same
+    /// `clock`.
     // Each argument is a part that some caller replaces. A struct of eight fields would only
     // move the same names to another place.
     #[allow(clippy::too_many_arguments)]
@@ -155,7 +140,7 @@ impl AppState {
             Arc::clone(&cards),
         );
         let events = EventBus::new(Arc::clone(&clock));
-        let single = SingleTask::new(&settings.seed);
+        let single_task = Arc::new(SingleTask::new(SingleTaskState::from(&settings.seed)));
         Self(Arc::new(Shared {
             cors: Cors::new(&host, port),
             host,
@@ -166,12 +151,14 @@ impl AppState {
             cards,
             sign_in_failures: SignInFailures::new(Arc::clone(&clock)),
             leases: LeaseBook::new(Arc::clone(&clock)),
-            single,
+            single_task,
+            hooks: Hooks::default(),
             clock,
             tasks,
             notifier,
             limiter: Limiter::new(),
             events,
+            skills: SkillCache::new(),
             started_at: Instant::now(),
             access: Mutex::new(None),
             shutdown: Notify::new(),

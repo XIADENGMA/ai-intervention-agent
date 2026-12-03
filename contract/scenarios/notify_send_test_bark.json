@@ -1,0 +1,213 @@
+{
+  "name": "notify_send_test_bark",
+  "about": "The Bark test of the settings page against a fake Bark server: what is pushed for each option, and what the page is told for each failure. The saved settings say that notifications are off, and the test does not care.",
+  "bark": [
+    {
+      "status": 400,
+      "content_type": "application/json",
+      "body": "{\"code\":400,\"message\":\"device key not found\"}"
+    },
+    {
+      "status": 500,
+      "content_type": "text/plain",
+      "body": "upstream is down"
+    },
+    {
+      "status": 200,
+      "content_type": "text/plain",
+      "body": "OK, but not JSON"
+    },
+    {
+      "status": 200
+    },
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"code\":400,\"message\":\"Failed to push\"}"
+    },
+    {
+      "abort": true
+    }
+  ],
+  "config": {
+    "mdns": {
+      "enabled": false
+    },
+    "web_ui": {
+      "external_base_url": "http://ui.example.test:8080"
+    },
+    "notification": {
+      "enabled": false,
+      "bark_enabled": false
+    }
+  },
+  "steps": [
+    {"op": "align", "period_ms": 1000},
+    {
+      "op": "request",
+      "id": "reply_400",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "key-400"}
+    },
+    {
+      "op": "request",
+      "id": "reply_500_in_chinese",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "headers": {"Accept-Language": "zh-CN,zh;q=0.9"},
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "key-500"}
+    },
+    {
+      "op": "request",
+      "id": "reply_is_not_json",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "key-text"}
+    },
+    {
+      "op": "request",
+      "id": "reply_is_empty",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "key-empty"}
+    },
+    {
+      "op": "request",
+      "id": "reply_code_is_not_200",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "key-code"}
+    },
+    {
+      "op": "request",
+      "id": "connection_closed",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "key-closed"}
+    },
+    {
+      "op": "request",
+      "id": "connection_refused",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_dead_url}}", "bark_device_key": "key-refused"}
+    },
+    {
+      "op": "request",
+      "id": "ok_minimal",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "key-minimal"}
+    },
+    {
+      "op": "request",
+      "id": "ok_url_action",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {
+        "bark_url": "{{bark_url}}",
+        "bark_device_key": "key-url",
+        "bark_action": "url",
+        "bark_icon": "https://example.test/icon.png"
+      }
+    },
+    {"op": "align", "period_ms": 1000},
+    {
+      "op": "request",
+      "id": "ok_all_options",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {
+        "bark_url": "{{bark_url}}",
+        "bark_device_key": "key-options",
+        "bark_action": "url",
+        "bark_url_template": "{base_url}/open?id={task_id}",
+        "bark_level": "critical",
+        "bark_volume": 7,
+        "bark_sound": "minuet",
+        "bark_call": true,
+        "bark_group": "contract",
+        "bark_is_archive": "always",
+        "bark_ttl": 3600,
+        "bark_subtitle": "self-test",
+        "bark_image": "https://example.test/pic.png",
+        "bark_markdown": true,
+        "bark_retract": true
+      }
+    },
+    {
+      "op": "request",
+      "id": "ok_in_chinese",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "headers": {"Accept-Language": "zh-CN,zh;q=0.9"},
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "key-chinese"}
+    },
+    {
+      "op": "request",
+      "id": "ok_padded_key",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "  key-padded  "}
+    },
+    {
+      "op": "request",
+      "id": "key_empty",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": ""}
+    },
+    {
+      "op": "request",
+      "id": "key_blank",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "   "}
+    },
+    {
+      "op": "request",
+      "id": "url_is_not_text",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": 5, "bark_device_key": "key-number"}
+    },
+    {
+      "op": "request",
+      "id": "option_cannot_be_read",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {
+        "bark_url": "{{bark_url}}",
+        "bark_device_key": "key-option",
+        "bark_volume": "loud",
+        "bark_ttl": [1]
+      }
+    },
+    {"op": "align", "period_ms": 1000},
+    {
+      "op": "request",
+      "id": "body_is_not_json",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "headers": {"Content-Type": "application/json"},
+      "text": "{not json"
+    },
+    {
+      "op": "request",
+      "id": "body_is_not_an_object",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": [1, 2]
+    },
+    {
+      "op": "request",
+      "id": "body_has_no_json_type",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "headers": {"Content-Type": "text/plain"},
+      "text": "{\"bark_device_key\": \"key-plain\"}"
+    },
+    {"op": "bark_log", "id": "pushes", "requests": 11}
+  ]
+}

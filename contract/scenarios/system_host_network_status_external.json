@@ -1,0 +1,43 @@
+{
+  "name": "system_host_network_status_external",
+  "about": "With an external base URL the status is ok, and no LAN address is suggested. The command line wins over the config, a trailing slash is cut, and the port is the real one.",
+  "config": {
+    "web_ui": {
+      "port": 9999,
+      "external_base_url": "https://config.example/"
+    }
+  },
+  "server_args": [
+    "--external-base-url",
+    "https://cli.example/base/"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "status",
+      "method": "GET",
+      "path": "/api/system/network-base-url-status"
+    },
+    {
+      "op": "request",
+      "id": "status_remote",
+      "method": "GET",
+      "path": "/api/system/network-base-url-status",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/system/network-base-url-status"
+    },
+    {
+      "op": "request",
+      "id": "options",
+      "method": "OPTIONS",
+      "path": "/api/system/network-base-url-status"
+    }
+  ]
+}

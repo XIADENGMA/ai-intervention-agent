@@ -7,7 +7,7 @@
 //! want.
 
 use std::path::PathBuf;
-use std::sync::{Arc, RwLock};
+use std::sync::{Arc, Mutex, RwLock};
 
 use serde_json::{Map, Value};
 use tokio::sync::broadcast;
@@ -35,6 +35,8 @@ pub struct ConfigHandle {
     current: RwLock<Arc<Config>>,
     manager: Option<ConfigManager>,
     changes: broadcast::Sender<ConfigChange>,
+    /// Callbacks of a handle that has no manager, to stand in for the manager's own list.
+    local_callbacks: Mutex<Vec<ConfigCallback>>,
 }
 
 /// The sections of a config as the validators take them.
@@ -87,6 +89,7 @@ impl ConfigHandle {
             current: RwLock::new(Arc::new(config)),
             manager: None,
             changes: broadcast::channel(CHANGE_BACKLOG).0,
+            local_callbacks: Mutex::new(Vec::new()),
         }
     }
 
@@ -96,6 +99,7 @@ impl ConfigHandle {
             current: RwLock::new(Arc::new(config_of(&manager))),
             manager: Some(manager.clone()),
             changes: broadcast::channel(CHANGE_BACKLOG).0,
+            local_callbacks: Mutex::new(Vec::new()),
         });
         // The manager holds the callback, so the callback holds the handle only weakly.
         let weak = Arc::downgrade(&handle);
@@ -136,6 +140,17 @@ impl ConfigHandle {
     /// `Lagged` error and reads [`snapshot`](Self::snapshot) again.
     pub fn subscribe(&self) -> broadcast::Receiver<ConfigChange> {
         self.changes.subscribe()
+    }
+
+    /// Run `callback` inside every change of a handle that has no manager, after the snapshot
+    /// took the new config and before the change returns, as the manager does for its own
+    /// callbacks. A handle with a manager keeps its callbacks on the manager
+    /// ([`ConfigManager::register_config_change_callback`]).
+    pub fn register_local_change_callback(&self, callback: ConfigCallback) {
+        self.local_callbacks
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push(callback);
     }
 
     /// The file on disk cannot be read as a config now, so changes are held in memory only.
@@ -226,6 +241,15 @@ impl ConfigHandle {
             config: shared,
             changed,
         });
+        // The write lock is gone, so a callback can read the snapshot.
+        let callbacks = self
+            .local_callbacks
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone();
+        for callback in callbacks {
+            callback();
+        }
     }
 }
 

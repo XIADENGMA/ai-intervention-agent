@@ -22,7 +22,7 @@ use ai_intervention_agent::web::run::{
     Plan, bind_failure_lines, listen, print_text, ready_prints, start_prints, summary_prints,
     write_output_file,
 };
-use ai_intervention_agent::web::single_task::SingleTask;
+use ai_intervention_agent::web::single_task::{SingleTask, SingleTaskState};
 use aiia_contract::vectors::{self, Replay};
 use clap::Parser;
 use serde_json::{Map, Value, json};
@@ -180,7 +180,7 @@ fn run_once(input: &Value) -> Value {
     };
 
     let plan = Plan::from_args(&args);
-    let single = SingleTask::new(&plan.settings.seed);
+    let single = SingleTask::new(SingleTaskState::from(&plan.settings.seed));
     let ui = {
         let single = single.lock();
         json!({

@@ -264,6 +264,19 @@ async fn list_tasks(port: u16) -> Value {
         .expect("JSON")
 }
 
+/// `GET /api/config`. The first read registers the callback that carries a new countdown to the
+/// open tasks, as in Python.
+async fn read_config_page(port: u16) -> Value {
+    client()
+        .get(format!("http://127.0.0.1:{port}/api/config"))
+        .send()
+        .await
+        .expect("an answer")
+        .json()
+        .await
+        .expect("JSON")
+}
+
 async fn task_ids(port: u16) -> Vec<String> {
     list_tasks(port).await["tasks"]
         .as_array()
@@ -565,6 +578,7 @@ async fn an_edit_of_the_config_file_reaches_the_events_and_the_open_tasks() {
     let mut run = start(&home, port, "run", &[]);
     run.wait_serving().await;
     let mut events = open_events(port).await;
+    assert_eq!(read_config_page(port).await["auto_resubmit_timeout"], 240);
     assert_eq!(
         list_tasks(port).await["tasks"][0]["auto_resubmit_timeout"],
         240

@@ -1,0 +1,138 @@
+{
+  "scenario": "misc_skills_order",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "step": "list",
+      "request": {
+        "method": "GET",
+        "path": "/api/skills"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "skills": [
+              {
+                "description": "A folder that starts with a dot is still walked.",
+                "insert": ".dotdir",
+                "kind": "skill",
+                "name": "dotdir skill",
+                "source": "./contract/fixtures/misc_skills/main"
+              },
+              {
+                "description": "A command with the token of the skill Alpha.",
+                "insert": "alpha",
+                "kind": "command",
+                "name": "alpha",
+                "source": "./contract/fixtures/misc_skills/commands"
+              },
+              {
+                "description": "Ask a question. Trigger name: ask-me",
+                "insert": "ask-me",
+                "kind": "command",
+                "name": "ask",
+                "source": "./contract/fixtures/misc_skills/prompts"
+              },
+              {
+                "description": "Folds two lines into one description. Trigger name: beta.run",
+                "insert": "beta.run",
+                "kind": "skill",
+                "name": "beta tool",
+                "source": "./contract/fixtures/misc_skills/main"
+              },
+              {
+                "description": "Use it when the folder name has to stand in for the name.",
+                "insert": "delta",
+                "kind": "skill",
+                "name": "delta",
+                "source": "./contract/fixtures/misc_skills/main"
+              },
+              {
+                "description": "Four levels below the root. The walk still reads it.",
+                "insert": "depth-four",
+                "kind": "skill",
+                "name": "depth-four",
+                "source": "./contract/fixtures/misc_skills/main"
+              },
+              {
+                "description": "中文描述，含有全角冒号：和 emoji 🎯",
+                "insert": "eta",
+                "kind": "skill",
+                "name": "技能 示例",
+                "source": "./contract/fixtures/misc_skills/main"
+              },
+              {
+                "description": "Only the second root has this one.",
+                "insert": "Extra",
+                "kind": "skill",
+                "name": "Extra",
+                "source": "./contract/fixtures/misc_skills/second"
+              },
+              {
+                "description": "Single quoted, with a # inside",
+                "insert": "gamma",
+                "kind": "skill",
+                "name": "Gamma: Quoted",
+                "source": "./contract/fixtures/misc_skills/main"
+              },
+              {
+                "description": "The name holds a slash, so the folder name is the token.",
+                "insert": "iota",
+                "kind": "skill",
+                "name": "review/code base",
+                "source": "./contract/fixtures/misc_skills/main"
+              },
+              {
+                "description": "Plain heading",
+                "insert": "plain",
+                "kind": "command",
+                "name": "plain",
+                "source": "./contract/fixtures/misc_skills/commands"
+              },
+              {
+                "description": "Review the staged changes",
+                "insert": "review",
+                "kind": "command",
+                "name": "review",
+                "source": "./contract/fixtures/misc_skills/commands"
+              },
+              {
+                "description": "This description is longer than three hundred characters on purpose, so that the picker has to clip it at a word edge and add an ellipsis. It keeps going with more words, then more words again, and then a few more words so that the count passes the limit by a clear margin without any doubt about wh…",
+                "insert": "theta",
+                "kind": "skill",
+                "name": "Very long skill name with spaces that goes past the sixty four…",
+                "source": "./contract/fixtures/misc_skills/main"
+              },
+              {
+                "description": "The file name has a space, so the token joins the words with a dash.",
+                "insert": "with-space",
+                "kind": "command",
+                "name": "with space",
+                "source": "./contract/fixtures/misc_skills/commands"
+              }
+            ],
+            "status": "success",
+            "truncated": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "notify_settings_file_text",
+  "about": "What the routes write to config.toml. The server saves a change three seconds after the request, so each read of the file follows a longer sleep. Comments, the order of keys and the text of numbers and strings must equal what Python writes. Raw flag values reach the file as they were sent. The keys that the update does not name, the ones it ignores and the ones that no setting knows, stay as they are.",
+  "config": {"feedback": {"backend_max_wait": 99, "skill_dirs": ["a"], "local_image_dirs": ["b"], "extra_key": "kept"}},
+  "steps": [
+    {"op": "config_file", "id": "notification_before", "section": "notification"},
+    {"op": "request", "id": "update_many", "method": "POST", "path": "/api/update-notification-config", "json": {"enabled": false, "webEnabled": "no", "webTimeout": 7000, "soundVolume": 35, "barkEnabled": "yes", "barkUrl": " https://api.day.app/push ", "barkDeviceKey": "AbC123", "barkAction": "URL", "barkLevel": "timeSensitive", "barkVolume": 7, "barkTtl": 3600, "barkGroup": "grp", "webIcon": "icon \"quoted\" ✓ \\ back", "soundFile": "ding\\path.mp3", "soundMute": 1, "mobileVibrate": 0.0}},
+    {"op": "sleep", "ms": 3600},
+    {"op": "config_file", "id": "notification_after_many", "section": "notification"},
+    {"op": "request", "id": "update_raw", "method": "POST", "path": "/api/update-notification-config", "json": {"enabled": "yes", "webEnabled": 1, "soundEnabled": 1.0, "soundMute": "TRUE", "mobileOptimized": -0.0, "mobileVibrate": "off", "macosNativeEnabled": 0}},
+    {"op": "sleep", "ms": 3600},
+    {"op": "config_file", "id": "notification_after_raw", "section": "notification"},
+    {"op": "request", "id": "feedback_update", "method": "POST", "path": "/api/update-feedback-config", "json": {"frontend_countdown": 123, "resubmit_prompt": "line1\nline2 \"q\" 'a' \\ ✓", "prompt_suffix": "\nend", "resubmit_followups": ["a", "b é"], "resubmit_mode": "rotate", "prompt_suffix_presets": [{"phase": "p", "label": "l", "suffix": "s"}]}},
+    {"op": "sleep", "ms": 3600},
+    {"op": "config_file", "id": "feedback_after_update", "section": "feedback"},
+    {"op": "config_file", "id": "whole_file"}
+  ]
+}

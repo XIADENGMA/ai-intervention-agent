@@ -1,0 +1,58 @@
+{
+  "name": "system_obs_log_level_event",
+  "about": "A change of the log level is an event on the bus, named log_level_changed. It carries the old and the new level and the address of the visitor. The metrics then count the events, the open stream and the time that the delivery took.",
+  "config": {
+    "network_security": { "api_token": "system-obs-token-0123456789" }
+  },
+  "env": { "GIT_DIR": "/nonexistent-git-dir" },
+  "normalize_text": [
+    {
+      "pattern": "(?m)^aiia_uptime_seconds .*$",
+      "replace": "aiia_uptime_seconds <number>"
+    },
+    {
+      "pattern": "(?m)^(aiia_sse_emit_to_deliver_ms\\{quantile=\"[^\"]+\"\\}) .*$",
+      "replace": "${1} <number>"
+    }
+  ],
+  "steps": [
+    { "op": "sse_open", "id": "open", "path": "/api/events" },
+    {
+      "op": "request",
+      "id": "by_local",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": "WARNING" }
+    },
+    { "op": "sse_collect", "id": "event_local", "stream": "open", "events": 1 },
+    {
+      "op": "request",
+      "id": "by_token",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "Authorization": "Bearer system-obs-token-0123456789"
+      },
+      "json": { "level": "warning" }
+    },
+    { "op": "sse_collect", "id": "event_token", "stream": "open", "events": 1 },
+    {
+      "op": "request",
+      "id": "refused_makes_no_event",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "headers": { "X-Forwarded-For": "192.168.1.20" },
+      "json": { "level": "WARNING" }
+    },
+    {
+      "op": "request",
+      "id": "bad_level_makes_no_event",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": "loud" }
+    },
+    { "op": "sse_collect", "id": "quiet", "stream": "open", "events": 0 },
+    { "op": "request", "id": "metrics", "path": "/api/system/metrics" }
+  ]
+}
