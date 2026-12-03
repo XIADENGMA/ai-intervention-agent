@@ -1,16 +1,20 @@
 # AI Intervention Agent · Makefile entry points
 #
-# Short names for the scripts under `scripts/`: `make test`, `make ci`, `make docs`.
-# Every target runs an existing script, so the Makefile has no logic of its own.
+# Short names for the checks of the repository: `make lint`, `make test`, `make ci`.
+# `make ci` runs the six jobs of `.github/workflows/test.yml`, in the same order.
+# Every target starts an existing command (`cargo`, `cargo xtask`, `uv run`, `npm`) or a
+# script under `scripts/`, so the Makefile has no logic of its own.
 #
 # Rules for editing this file:
 #   - Recipes use TAB indentation (`.editorconfig` sets it). Spaces make `make`
 #     stop with "missing separator".
 #   - `.PHONY` lists every target, so a target runs even when a file has the same name.
+#   - Keep the `ci` recipe and `.github/workflows/test.yml` in step: a contributor runs
+#     locally what CI runs.
 #
 # Run `make` with no argument to print the help table (the same as `make help`).
 
-.PHONY: help install install-hooks lock lint test ci coverage docs docs-check vscode-check dependency-audit pre-commit release-check release-check-cve clean
+.PHONY: help install install-hooks lock lint test ci vscode-check dependency-audit pre-commit release-check release-check-cve clean
 
 # Default goal: `make` with no argument prints the help table.
 .DEFAULT_GOAL := help
@@ -27,29 +31,27 @@ help:
 	@echo "  make install           install dev deps via uv (--frozen --all-groups)"
 	@echo "  make install-hooks     install pre-commit + pre-push git hooks"
 	@echo "  make lock              lock the dependencies against pypi.org (after a change in pyproject.toml)"
-	@echo "  make lint              ruff format + check + ty type-check"
-	@echo "  make test              pytest only (no i18n / minify gates)"
-	@echo "  make ci                local CI Gate (ruff, ty, i18n, brand color, API docs, version, minify, pytest, red-team)"
-	@echo "                         it fixes the format and rebuilds the assets; CI only checks (ci_gate.py --ci)"
-	@echo "  make coverage          local CI Gate + coverage XML / term-missing report"
-	@echo "  make docs              regenerate docs/api/ + docs/api.zh-CN/ from Python source"
-	@echo "  make docs-check        verify docs/api/ + docs/api.zh-CN/ are in sync (no writes)"
-	@echo "  make vscode-check      local CI Gate + VS Code extension test + VSIX build"
-	@echo "  make dependency-audit  pip-audit + npm audit with documented exception handling"
+	@echo "  make lint              cargo fmt + clippy, ruff format + check, ty type-check"
+	@echo "                         it fixes the format; CI only checks"
+	@echo "  make test              cargo test --workspace, then pytest (no i18n / minify gates)"
+	@echo "  make ci                the six jobs of test.yml: fmt, clippy, test, contract, ui, tools"
+	@echo "                         it only checks and writes no file; needs the wasm tools of build-ui"
+	@echo "  make vscode-check      VS Code extension test + VSIX build"
+	@echo "  make dependency-audit  npm audit with documented exception handling"
 	@echo "  make pre-commit        run all pre-commit hooks against all files"
 	@echo "  make release-check     verify <=3 unpushed v*.*.* tags before 'git push --follow-tags'"
 	@echo "  make release-check-cve same as release-check, plus Dependabot CVE gate"
 	@echo "                         (requires 'gh' CLI logged in; blocks on critical/high open alerts)"
-	@echo "  make clean             remove generated build / coverage / lint artifacts"
+	@echo "  make clean             remove generated build / lint artifacts and the cargo target"
 	@echo ""
-	@echo "Every target only calls scripts. The logic is in scripts/ci_gate.py and the"
-	@echo "other scripts. See scripts/README.md for the index."
+	@echo "Every target only starts commands and scripts. The Rust checks are cargo and"
+	@echo "'cargo xtask'; the rest is in scripts/. See scripts/README.md for the index."
 
 install:
 	uv sync --frozen --all-groups
 
-# Install the pre-commit and pre-push git hooks. The pre-push hook runs
-# check_tag_push_safety.py. Safe to run again after `make install`.
+# Install the pre-commit and pre-push git hooks. The pre-push hooks run
+# check_tag_push_safety.py and cargo clippy. Safe to run again after `make install`.
 install-hooks:
 	uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push
 
@@ -61,29 +63,64 @@ lock:
 	env -u UV_FROZEN uv lock --default-index https://pypi.org/simple
 
 lint:
+	cargo fmt --all
+	cargo clippy --workspace --all-targets -- -D warnings
 	uv run --frozen ruff format .
 	uv run --frozen ruff check .
 	uv run --frozen ty check .
 
 test:
+	cargo test --workspace --no-fail-fast
 	uv run --frozen pytest -q
 
+# The jobs of `.github/workflows/test.yml`, in workflow order. It writes no file.
+# CI also runs `cargo xtask contract mcp-verify --slow` on `main`; run it by hand when needed.
+# `build-ui` needs the wasm32 target, a `wasm-bindgen` CLI of the version in `Cargo.lock`
+# and `wasm-opt` on the PATH.
 ci:
-	uv run --frozen python scripts/ci_gate.py
+	@echo "==> fmt"
+	cargo fmt --all --check
+	@echo "==> clippy"
+	cargo clippy --workspace --all-targets -- -D warnings
+	@echo "==> test"
+	cargo test --workspace --no-fail-fast
+	@echo "==> contract"
+	cargo xtask contract verify
+	cargo xtask contract mcp-verify
+	@echo "==> ui"
+	cargo xtask build-ui
+	cargo xtask size-gate
+	cargo xtask lottie-scan
+	@echo "==> tools"
+	uv sync --frozen --all-groups
+	uv run --frozen ruff format --check .
+	uv run --frozen ruff check .
+	uv run --frozen ty check .
+	uv run --frozen python scripts/check_i18n_locale_parity.py
+	uv run --frozen python scripts/check_locales.py
+	uv run --frozen python scripts/check_i18n_html_coverage.py
+	uv run --frozen python scripts/check_i18n_js_no_cjk.py --scope all
+	uv run --frozen python scripts/check_i18n_ts_no_cjk.py
+	uv run --frozen python scripts/check_i18n_rs_no_cjk.py
+	uv run --frozen python scripts/check_i18n_duplicate_values.py
+	uv run --frozen python scripts/check_i18n_locale_shape.py
+	uv run --frozen python scripts/check_i18n_orphan_keys.py
+	uv run --frozen python scripts/check_i18n_param_signatures.py --strict
+	uv run --frozen python scripts/check_brand_color_consistency.py --quiet
+	uv run --frozen python scripts/gen_pseudo_locale.py --check
+	uv run --frozen python scripts/gen_i18n_types.py --check
+	uv run --frozen python scripts/minify_assets.py --check
+	uv run --frozen python scripts/precompress_static.py --check
+	uv run --frozen python scripts/generate_pwa_icons.py --check
+	uv run --frozen python scripts/bump_version.py --check
+	uv run --frozen python scripts/dependency_audit.py --gate pr
+	node scripts/red_team_i18n_runtime.mjs --quiet
+	uv run --frozen pytest -q -o log_cli=false -n 4 --dist=loadfile
 
-coverage:
-	uv run --frozen python scripts/ci_gate.py --with-coverage
-
-docs:
-	uv run --frozen python scripts/generate_docs.py --lang en
-	uv run --frozen python scripts/generate_docs.py --lang zh-CN
-
-docs-check:
-	uv run --frozen python scripts/generate_docs.py --lang en --check
-	uv run --frozen python scripts/generate_docs.py --lang zh-CN --check
-
+# Extension tests and the VSIX build, as `.github/workflows/vscode.yml` runs them.
+# On Linux without a display, start it as `xvfb-run -a make vscode-check`.
 vscode-check:
-	uv run --frozen python scripts/ci_gate.py --with-vscode
+	npm run vscode:check
 
 dependency-audit:
 	uv run --frozen python scripts/dependency_audit.py --gate local
@@ -101,6 +138,7 @@ release-check-cve:
 	uv run --frozen python scripts/check_tag_push_safety.py --check-cve
 
 clean:
+	cargo clean
 	rm -rf build dist *.egg-info
 	rm -rf .coverage .coverage.* coverage.xml htmlcov
 	rm -rf .ruff_cache .pytest_cache .mypy_cache .ty_cache

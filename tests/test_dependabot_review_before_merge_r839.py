@@ -1,6 +1,6 @@
 """Dependabot 配置与 workflow：PR 须人工合并，版本检查为 monthly。
 
-须满足：三个生态 ``schedule.interval`` 为 monthly 且不含 ``day``；无 workflow 自动合并 PR；
+须满足：四个生态 ``schedule.interval`` 为 monthly 且不含 ``day``；无 workflow 自动合并 PR；
 仓库文本不引用已删的 ``dependabot-auto-merge`` workflow。"""
 
 from __future__ import annotations
@@ -59,9 +59,10 @@ class TestEveryEcosystemIsCheckedMonthly:
     def test_the_real_file_has_no_problems(self) -> None:
         assert schedule_problems(DEPENDABOT_YML.read_text(encoding="utf-8")) == []
 
-    def test_the_three_ecosystems_are_still_there(self) -> None:
+    def test_the_four_ecosystems_are_still_there(self) -> None:
         config = yaml.safe_load(DEPENDABOT_YML.read_text(encoding="utf-8"))
         assert [u["package-ecosystem"] for u in config["updates"]] == [
+            "cargo",
             "pip",
             "github-actions",
             "npm",
