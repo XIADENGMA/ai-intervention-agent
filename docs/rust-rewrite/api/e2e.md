@@ -59,9 +59,9 @@ The id is what `cargo xtask e2e` prints. The seconds are the range of four runs 
 | --- | --- | --- | --- | --- |
 | `rig` | `the_rig_is_the_whole_world_of_a_process_and_it_notices_a_python_call` | `e2e_session` | The rig, as above. | 0.0 to 0.1 |
 | `4-rmcp` | `rmcp_client_runs_the_session_against_the_rust_web_ui` | `e2e_session` | The session with the `rmcp` client and the handshake. | 1.4 to 1.8 |
-| `4-rmcp-auto` | `rmcp_client_in_auto_mode_runs_the_same_session` | `e2e_session` | The same, with a client that asks `server/discover` first, gets `-32601` and falls back to `initialize`. | 1.2 to 1.6 |
+| `4-rmcp-auto` | `rmcp_client_in_auto_mode_runs_the_same_session` | `e2e_session` | The same, with a client that asks `server/discover` first. The server answers it, the client leaves the handshake out, and the session runs in the 2026-07-28 era: the protocol is `2026-07-28`, every result adds `resultType` and the server description under `_meta`, and nothing else differs from the golden. | 1.2 to 1.6 |
 | `4-python` | `python_client_runs_the_session_against_the_rust_web_ui` | `e2e_session` | The session with the official Python client. | 3.2 to 5.2 |
-| `4-python-auto` | `python_client_in_auto_mode_runs_the_same_session` | `e2e_session` | The same, in the auto mode of that client. | 3.1 to 4.9 |
+| `4-python-auto` | `python_client_in_auto_mode_runs_the_same_session` | `e2e_session` | The same, in the auto mode of that client: it reaches the 2026-07-28 era as above. | 3.1 to 4.9 |
 | `8a` | `two_mcp_processes_that_start_at_once_start_one_web_ui` | `e2e_stories` | Two processes ask at once. One log has the start line, one Web UI process exists, the other process says that it runs. Both end with 0 and the Web UI ends after them. | 0.6 to 1.1 |
 | `8b` | `a_start_lock_holder_that_dies_does_not_make_the_next_process_wait_the_whole_timeout` | `e2e_stories` | A process holds the start lock and hangs. A second one waits. After SIGKILL of the holder, the second goes on within 19 s, not after the 20 s timeout, and starts the only Web UI. | 3.0 to 3.4 |
 | `8c` | `the_web_ui_stays_for_the_last_lease_and_ends_after_it` | `e2e_stories` | Two leases. The starter ends and the Web UI stays for at least 3 s. The guest ends last and the Web UI follows within 10 s and says why once. | 4.6 to 5.1 |

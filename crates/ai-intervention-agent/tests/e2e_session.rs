@@ -30,6 +30,8 @@ use rmcp::{ClientLifecycleMode, ClientServiceExt, ServiceExt};
 use serde_json::{Value, json};
 
 const HANDSHAKE_VERSION: &str = "2025-11-25";
+/// The era that a client reaches when it asks `server/discover` first and the server answers.
+const MODERN_VERSION: &str = "2026-07-28";
 
 /// The three calls of the session: plain text, text with options, and an image. Each is a
 /// scenario of `contract/mcp`.
@@ -118,9 +120,33 @@ fn server_info(resource: &Value) -> Value {
     serde_json::from_str(contents[0]["text"].as_str().expect("text")).expect("info is JSON")
 }
 
-fn check_session(room: &Room, seen: &Seen, tool: &Value, calls: &[Recorded]) {
+/// The result of a call in the form of the handshake era. The 2026-07-28 era adds `resultType` and
+/// the server description under `_meta` to every result. They must be there, and nothing else
+/// differs from the golden that the handshake era recorded.
+fn without_the_era(result: &Value, protocol: &str, logs: &str) -> Value {
+    if protocol != MODERN_VERSION {
+        return result.clone();
+    }
+    let mut result = result.clone();
+    let object = result.as_object_mut().expect("a result is an object");
+    assert_eq!(
+        object.remove("resultType"),
+        Some(json!("complete")),
+        "the result of the new era says that it is complete\n{logs}"
+    );
+    let meta = object
+        .remove("_meta")
+        .expect("the new era describes the server in _meta");
+    assert!(
+        meta.get("io.modelcontextprotocol/serverInfo").is_some(),
+        "{meta}\n{logs}"
+    );
+    result
+}
+
+fn check_session(room: &Room, seen: &Seen, protocol: &str, tool: &Value, calls: &[Recorded]) {
     let logs = || room.logs();
-    assert_eq!(seen.protocol, HANDSHAKE_VERSION, "{}", logs());
+    assert_eq!(seen.protocol, protocol, "{}", logs());
     assert_eq!(seen.server_name, "AI Intervention Agent MCP");
     assert_eq!(seen.server_version, own_version());
     assert!(
@@ -146,7 +172,7 @@ fn check_session(room: &Room, seen: &Seen, tool: &Value, calls: &[Recorded]) {
     assert_eq!(seen.results.len(), calls.len(), "{}", logs());
     for (call, result) in calls.iter().zip(&seen.results) {
         assert_eq!(
-            result,
+            &without_the_era(result, protocol, &logs()),
             &call.result,
             "the result of {}\n{}",
             call.scenario,
@@ -232,7 +258,12 @@ async fn rmcp_session(
     }
 }
 
-fn run_rmcp(id: &'static str, title: &'static str, lifecycle: Option<ClientLifecycleMode>) {
+fn run_rmcp(
+    id: &'static str,
+    title: &'static str,
+    lifecycle: Option<ClientLifecycleMode>,
+    protocol: &str,
+) {
     let room = Room::new(id, title);
     let layout = Layout::discover().expect("the workspace layout");
     let calls = recorded_calls(&layout);
@@ -244,7 +275,7 @@ fn run_rmcp(id: &'static str, title: &'static str, lifecycle: Option<ClientLifec
     let answered = answers.finish();
 
     assert_eq!(answered.len(), calls.len(), "one task for each call");
-    check_session(&room, &seen, &tool, &calls);
+    check_session(&room, &seen, protocol, &tool, &calls);
 }
 
 #[test]
@@ -253,11 +284,12 @@ fn rmcp_client_runs_the_session_against_the_rust_web_ui() {
         "4-rmcp",
         "rmcp client, handshake: list, read, three calls with text, options and an image",
         None,
+        HANDSHAKE_VERSION,
     );
 }
 
-/// The newest clients try `server/discover` first. The server answers `-32601` and the client
-/// falls back to `initialize`, then the session goes on as above.
+/// The newest clients try `server/discover` first. The server answers it (the 2026-07-28 era), so
+/// the client leaves the handshake out and the session goes on in the new era with the same results.
 #[test]
 fn rmcp_client_in_auto_mode_runs_the_same_session() {
     let mode = ClientLifecycleMode::Auto {
@@ -266,8 +298,9 @@ fn rmcp_client_in_auto_mode_runs_the_same_session() {
     };
     run_rmcp(
         "4-rmcp-auto",
-        "rmcp client, auto mode: falls back to the handshake, same session",
+        "rmcp client, auto mode: discovers the 2026-07-28 era, same session",
         Some(mode),
+        MODERN_VERSION,
     );
 }
 
@@ -343,7 +376,7 @@ fn python_session(
     }
 }
 
-fn run_python(id: &'static str, title: &'static str, mode: &str) {
+fn run_python(id: &'static str, title: &'static str, mode: &str, protocol: &str) {
     let mut room = Room::new(id, title);
     let layout = Layout::discover().expect("the workspace layout");
     let python = oracle_python(&layout);
@@ -359,7 +392,7 @@ fn run_python(id: &'static str, title: &'static str, mode: &str) {
     let answered = answers.finish();
 
     assert_eq!(answered.len(), calls.len(), "one task for each call");
-    check_session(&room, &seen, &tool, &calls);
+    check_session(&room, &seen, protocol, &tool, &calls);
 }
 
 #[test]
@@ -368,6 +401,7 @@ fn python_client_runs_the_session_against_the_rust_web_ui() {
         "4-python",
         "Python client, handshake: list, read, three calls with text, options and an image",
         "legacy",
+        HANDSHAKE_VERSION,
     );
 }
 
@@ -375,8 +409,9 @@ fn python_client_runs_the_session_against_the_rust_web_ui() {
 fn python_client_in_auto_mode_runs_the_same_session() {
     run_python(
         "4-python-auto",
-        "Python client, auto mode: falls back to the handshake, same session",
+        "Python client, auto mode: discovers the 2026-07-28 era, same session",
         "auto",
+        MODERN_VERSION,
     );
 }
 
