@@ -29,7 +29,7 @@ pub enum LogLevel {
 }
 
 impl LogLevel {
-    fn parse(name: &str) -> Option<Self> {
+    pub fn parse(name: &str) -> Option<Self> {
         Some(match name {
             "debug" => Self::Debug,
             "info" => Self::Info,

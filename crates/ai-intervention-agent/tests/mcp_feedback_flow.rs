@@ -105,6 +105,8 @@ impl NewTaskNotifier for RecordingNotifier {
 struct Counting {
     inner: AttachOnly,
     ensured: Mutex<usize>,
+    /// The config that the service reads, for a test that edits it while a call waits.
+    config: Arc<ConfigHandle>,
 }
 
 impl WebUiProvider for Counting {
@@ -146,6 +148,7 @@ fn build(
     let provider = Arc::new(Counting {
         inner: AttachOnly::new(config.clone(), env.clone(), http.clone()).expect("provider"),
         ensured: Mutex::new(0),
+        config: config.clone(),
     });
     let notifier = Arc::new(RecordingNotifier::default());
     let service = FeedbackService::new(FeedbackParts {
@@ -469,6 +472,52 @@ async fn the_countdown_answer_takes_the_next_resubmit_sentence_each_round() {
         ]
     );
     assert_eq!(rig.service.unanswered_streak().count(), 3);
+}
+
+#[tokio::test]
+async fn an_edit_of_the_config_while_the_task_waits_counts_for_the_answer() {
+    // Python reads the feedback settings when the answer is here, not when the task is posted.
+    let rig = rig().await;
+    let edit = |key: &str, value: Value| {
+        let mut changes = Map::new();
+        changes.insert(key.to_owned(), value);
+        rig.provider
+            .config
+            .update("feedback", &changes)
+            .expect("the edit is valid");
+    };
+    let answer = json!({"user_input": "typed", "selected_options": [], "images": [],
+                        "auto_resubmit": true});
+    let mut texts = Vec::new();
+    for (index, (key, value)) in [
+        ("prompt_suffix", json!(" [edited suffix]")),
+        ("resubmit_followups", json!(["edited second"])),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let call = rig.start_call(json!({"message": "Q"}));
+        for _ in 0..500 {
+            if rig.web.posted().len() > index {
+                break;
+            }
+            tokio::time::sleep(ms(10)).await;
+        }
+        let task_id = rig.web.posted()[index]["task_id"]
+            .as_str()
+            .expect("id")
+            .to_owned();
+        edit(key, value);
+        rig.web.complete(&task_id, &answer, false);
+        texts.push(text(&call.await.expect("join").expect("content")));
+    }
+    assert_eq!(
+        texts,
+        [
+            "用户输入: typed [edited suffix]",
+            "用户输入: edited second [edited suffix]",
+        ]
+    );
 }
 
 #[tokio::test]

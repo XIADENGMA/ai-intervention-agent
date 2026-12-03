@@ -26,8 +26,8 @@ use leptos::reactive::owner::LocalStorage;
 
 use crate::seams::{Seams, TaskStore};
 use crate::state::{
-    ConnState, NewTaskHintState, PerTask, Settings, Task, TaskId, TaskLocal, Theme, Toast,
-    TypingStamp, Unsent,
+    ConnState, NewTaskHintState, PerTask, Settings, Task, TaskId, TaskLocal, Theme, TypingStamp,
+    Unsent,
 };
 
 /// The services that reach the browser. Each is a trait object, so a test can swap it.
@@ -131,14 +131,11 @@ pub struct AppCtx {
     /// The language on screen. Written by [`crate::i18n::I18n`].
     pub lang: RwSignal<Lang>,
     pub theme: RwSignal<Theme>,
-    pub toasts: RwSignal<Vec<Toast>>,
     pub unsent: RwSignal<Option<Unsent>>,
     /// `pendingNewTaskCount` and `pendingNewTaskSummary`.
     pub new_task_hint: RwSignal<NewTaskHintState>,
     /// `hasLoadedTaskSnapshot`.
     pub snapshot_loaded: RwSignal<bool>,
-    /// `lastLoadedDetailsTaskId`.
-    pub details_task: RwSignal<Option<TaskId>>,
     env: StoredValue<Env, LocalStorage>,
     seams: StoredValue<Seams, LocalStorage>,
     kept: StoredValue<Vec<Box<dyn Any>>, LocalStorage>,
@@ -165,11 +162,9 @@ impl AppCtx {
             settings: RwSignal::new(Settings::default()),
             lang,
             theme: RwSignal::new(Theme::default()),
-            toasts: RwSignal::new(Vec::new()),
             unsent: RwSignal::new(None),
             new_task_hint: RwSignal::new(NewTaskHintState::default()),
             snapshot_loaded: RwSignal::new(false),
-            details_task: RwSignal::new(None),
             env: StoredValue::new_local(env),
             seams: StoredValue::new_local(seams),
             kept: StoredValue::new_local(Vec::new()),
@@ -364,15 +359,13 @@ mod tests {
             let id = TaskId::from("a");
             ctx.with_task_local(&id, |record| {
                 record.text = Some("draft".into());
-                record.extend_blocked = true;
-                record.deadline = Some(12.5);
+                record.options_state = Some(vec![true, false]);
             });
             let seen = ctx.with_task_local(&id, |record| record.clone());
             assert_eq!(seen.text.as_deref(), Some("draft"));
-            assert!(seen.extend_blocked);
-            assert_eq!(seen.deadline, Some(12.5));
+            assert_eq!(seen.options_state, Some(vec![true, false]));
             ctx.with_task_local(&TaskId::from("b"), |record| {
-                record.auto_submit_attempted = true
+                record.text = Some("other".into())
             });
             assert_eq!(ctx.per_task.with_value(|records| records.len()), 2);
 

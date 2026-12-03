@@ -1,0 +1,60 @@
+{
+  "name": "mcp_call_cancel_at_once",
+  "about": "The client cancels a call in the line right behind it. The log level is error, so the cancel is the only thing that can be seen: the call is never answered, and the end of the input does not report it as closed. A later request is answered.",
+  "steps": [
+    {
+      "op": "send",
+      "id": "level",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "error"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Cancel me"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "send",
+      "id": "cancel",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {
+          "requestId": 10,
+          "reason": "user"
+        }
+      }
+    },
+    {
+      "op": "settle",
+      "id": "quiet",
+      "ms": 600
+    },
+    {
+      "op": "send",
+      "id": "ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "ping"
+      }
+    }
+  ]
+}

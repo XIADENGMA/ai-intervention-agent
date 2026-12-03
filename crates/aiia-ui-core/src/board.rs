@@ -24,6 +24,7 @@ use serde::{Deserialize, Serialize};
 use crate::countdown::{CountdownState, Countdowns, Facts};
 use crate::js;
 use crate::live::ReadReason;
+use crate::options_display;
 use crate::task_diff::{
     self, Countdown, OFFLINE_RECOVERY_MARK_KEY, SEEN_TASK_IDS_KEY, new_task_summary,
 };
@@ -924,13 +925,11 @@ impl Board {
         let Some(response) = response else {
             return;
         };
+        // The option boxes own the rule of `rememberTaskOptionSet`. The effect is pushed only when
+        // they will keep the set, so the board has no second copy of the rule.
         if response.success
             && let Some(task) = response.task.as_ref()
-            && !task_id.is_empty()
-            && self
-                .tasks
-                .iter()
-                .any(|known| known.task_id == task_id && task_diff::is_open(known))
+            && options_display::remembers(task_id, &self.tasks)
         {
             self.out.push(Effect::RememberOptions {
                 task_id: task_id.to_owned(),

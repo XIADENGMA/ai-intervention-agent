@@ -270,14 +270,6 @@ impl ShortcutsUi {
         }
     }
 
-    /// The stamp that `handleRealtimeTextareaAutosave` writes at each `input` of the box
-    /// (`lastFeedbackTypingAtMs`), which the typing hold of the countdown reads. The autosave of
-    /// the box is S3's and it calls `Live::typed` too when it lands. A second call for one event
-    /// writes the same time again.
-    pub fn typed(&self) {
-        self.ctx.seams().live.typed();
-    }
-
     /// `handleSubmitModeSelectChange`: store the mode that the select shows. A value that is not
     /// a mode changes nothing.
     pub fn mode_changed(&self) -> bool {
@@ -449,13 +441,7 @@ pub(crate) fn bind(ctx: &AppCtx, keys: &Rc<ShortcutsUi>) {
             on_mode.mode_changed();
         },
     );
-    let on_typed = Rc::clone(keys);
-    let typed = Listener::add(
-        els.feedback_text.as_ref(),
-        "input",
-        move |_: web_sys::Event| on_typed.typed(),
-    );
-    for listener in [registry, page, answer, mode, typed] {
+    for listener in [registry, page, answer, mode] {
         match listener {
             Ok(listener) => ctx.keep(listener),
             Err(error) => web_sys::console::warn_1(&wasm_bindgen::JsValue::from_str(&format!(
@@ -866,16 +852,6 @@ mod tests {
             let handle = press(&keys, &key("Escape"), &body());
             assert_eq!(keys.viewer.closed.get(), 1);
             assert!(handle.prevented());
-        });
-    }
-
-    #[test]
-    fn typing_in_the_box_stamps_the_typing_hold_of_the_countdown() {
-        in_owner(|| {
-            let keys = keys();
-            keys.keys.typed();
-            keys.keys.typed();
-            assert_eq!(keys.page.live.calls.all(), ["typed", "typed"]);
         });
     }
 

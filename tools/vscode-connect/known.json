@@ -1,0 +1,14 @@
+[
+  {
+    "id": "C50",
+    "why": "Vary names the same two fields in another order when Flask builds the answer in an error handler (the 404 of a font that is not there). Flask-CORS adds Origin first there and Flask-Compress then appends Accept-Encoding. The Rust pipeline puts Accept-Encoding first on every answer. The contract compares vary as a set, and HTTP gives the list no order. Decision row: vscode-connect, vary-order."
+  },
+  {
+    "id": "C61",
+    "why": "The oracle compresses a body for a client that accepts gzip, deflate or br. The Rust server sends it as it is and keeps only the Vary: Accept-Encoding line of Flask-Compress. That was decided in the webcore slice. Every client that sends Accept-Encoding decodes both answers, so the extension sees the same JSON. Decision row: vscode-connect, compress-not-ported."
+  },
+  {
+    "id": "C64",
+    "why": "The same order of Vary as C50, on the 404 and the 405 that the error handlers of web_ui.py build. The status, the body and every CORS header are equal. Decision row: vscode-connect, vary-order."
+  }
+]

@@ -1,0 +1,19 @@
+{
+ "python": "3.13.15",
+ "config_error_answer": {
+  "status": 500,
+  "content_type": "application/json",
+  "body": {
+   "auto_resubmit_timeout": 0,
+   "has_content": false,
+   "initial_empty": true,
+   "language": "auto",
+   "persistent": true,
+   "predefined_options": [],
+   "predefined_options_defaults": [],
+   "prompt": "",
+   "prompt_html": "",
+   "task_id": null
+  }
+ }
+}

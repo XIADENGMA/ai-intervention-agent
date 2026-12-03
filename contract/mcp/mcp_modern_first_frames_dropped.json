@@ -1,0 +1,115 @@
+{
+  "name": "mcp_modern_first_frames_dropped",
+  "about": "A ninth frame before the first request is dropped. notifications/initialized comes ninth, so the gate of the handshake stays shut and tools/list is refused until initialize.",
+  "handshake": false,
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "junk_0",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_1",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_2",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_3",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_4",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_5",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_6",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_7",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialized",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "op": "send",
+      "id": "tools_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialize",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "tools_list_after",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/list"
+      }
+    }
+  ]
+}
