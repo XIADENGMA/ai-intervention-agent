@@ -1,8 +1,10 @@
-//! Attributes of the page template that the translation pass relies on.
+//! Facts of the page template that other scripts rely on.
 //!
 //! The Python tests read `web_ui.html` as text (`test_bug6_config_path_input_i18n_override.py`,
-//! `test_i18n_dynamic_content_guard_r709.py`). The template is rewritten for the Rust page, so
-//! these are the facts that the rewrite has to keep.
+//! `test_i18n_dynamic_content_guard_r709.py`, `test_feat_cycle10_theme_cross_tab_sync.py`). The
+//! template is rewritten for the Rust page, so these are the facts that the rewrite has to keep.
+
+use aiia_ui_core::theme::STORAGE_KEY;
 
 const TEMPLATE: &str = include_str!("../../../src/ai_intervention_agent/templates/web_ui.html");
 
@@ -41,6 +43,17 @@ fn the_countdown_text_is_written_by_the_script_and_not_by_the_template() {
     for needle in ["id=\"countdown-text\"", "data-i18n=\"page.countdown\""] {
         assert!(!TEMPLATE.contains(needle), "the template holds {needle}");
     }
+}
+
+#[test]
+fn the_script_of_the_first_paint_reads_the_key_that_the_page_writes() {
+    // test_uses_same_storage_key_as_anti_fouc: the inline script sets `data-theme` before the page
+    // draws, from the same storage key that the theme manager writes.
+    let read = format!("localStorage.getItem(\"{STORAGE_KEY}\")");
+    assert!(
+        TEMPLATE.contains(&read),
+        "the template does not hold {read}"
+    );
 }
 
 #[test]
