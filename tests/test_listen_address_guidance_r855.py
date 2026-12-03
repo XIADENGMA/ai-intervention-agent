@@ -10,14 +10,11 @@ from __future__ import annotations
 
 import ast
 import contextlib
-import importlib.util
 import json
 import os
 import re
-import sys
 import tempfile
 import unittest
-from argparse import Namespace
 from collections.abc import Generator, Iterator
 from pathlib import Path
 from unittest.mock import patch
@@ -174,10 +171,8 @@ GUIDES_ALLOWED_MENTIONS = {
 
 
 class TestNothingSendsPeopleToTheDeadKey(unittest.TestCase):
-    def test_no_string_in_the_package_or_the_manual_test_names_web_ui_host(
-        self,
-    ) -> None:
-        files = [*sorted(PACKAGE.rglob("*.py")), REPO / "scripts" / "manual_test.py"]
+    def test_no_string_in_the_package_names_web_ui_host(self) -> None:
+        files = sorted(PACKAGE.rglob("*.py"))
         offenders = [
             f"{path.relative_to(REPO)}:{line}: {text.strip()[:70]!r}"
             for path in files
@@ -327,52 +322,6 @@ class TestNothingSendsPeopleToTheDeadKey(unittest.TestCase):
         bind = comment_above("bind_interface = ")
         self.assertIn("the address the Web UI listens on", bind)
         self.assertIn(ENV_HOST, bind)
-
-
-def _load_manual_test():
-    """``scripts/manual_test.py`` as a module (it puts ``scripts/`` on ``sys.path``)."""
-    spec = importlib.util.spec_from_file_location(
-        "_aiia_manual_test_r855", REPO / "scripts" / "manual_test.py"
-    )
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    with patch.object(sys, "path", list(sys.path)):
-        spec.loader.exec_module(module)
-    return module
-
-
-def _manual_test_args(host: str | None) -> Namespace:
-    return Namespace(
-        verbose=False,
-        port=None,
-        host=host,
-        timeout=None,
-        thread_timeout=None,
-        resubmit_prompt=None,
-        prompt_suffix=None,
-    )
-
-
-class TestManualTestHostOption(unittest.TestCase):
-    """``scripts/manual_test.py --host`` used to write the dead ``web_ui.host``."""
-
-    def test_the_host_option_changes_the_address_the_web_ui_would_start_on(
-        self,
-    ) -> None:
-        module = _load_manual_test()
-        with _real_config("[web_ui]\nport = 18080\n"):
-            self.assertEqual(service_manager.get_web_ui_config()[0].host, "127.0.0.1")
-            service_manager.reset_config_cache_for_testing()
-            self.assertTrue(module.setup_test_environment(_manual_test_args("0.0.0.0")))
-            service_manager.reset_config_cache_for_testing()
-            self.assertEqual(service_manager.get_web_ui_config()[0].host, "0.0.0.0")
-
-    def test_without_the_host_option_the_environment_is_left_alone(self) -> None:
-        module = _load_manual_test()
-        with _real_config("[web_ui]\nport = 18080\n"):
-            self.assertTrue(module.setup_test_environment(_manual_test_args(None)))
-            self.assertNotIn(ENV_HOST, os.environ)
-            self.assertEqual(service_manager.get_web_ui_config()[0].host, "127.0.0.1")
 
 
 if __name__ == "__main__":

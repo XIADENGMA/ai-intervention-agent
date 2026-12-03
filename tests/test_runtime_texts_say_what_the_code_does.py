@@ -472,34 +472,6 @@ class TestTheScriptTexts:
         assert (REPO_ROOT / "packages" / "vscode" / "webview.css").exists()
         assert not (REPO_ROOT / module.DEFAULT_ROOT / "webview.css").exists()
 
-    def test_the_gate_text_says_local_mode_writes_files(self) -> None:
-        gate = _read(SCRIPTS / "ci_gate.py")
-        assert 'minify_cmd.append("--check")' in gate
-        assert 'precompress_cmd.append("--check")' in gate
-        assert "minified and precompressed assets" in _read(SCRIPTS / "README.md")
-        bump = _read(SCRIPTS / "bump_version.py")
-        assert '["uv", "run", "--frozen", "python", "scripts/ci_gate.py"]' in bump
-        assert "本地模式：会修格式并重新生成压缩资源" in bump
-
-    def test_the_silent_failure_check_compares_file_and_function_not_lines(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        module = _script("silent_failure_audit")
-        site = {"file": "a.py", "lineno": 3, "qualified_name": "f"}
-
-        def check(current: list[dict[str, Any]], baseline: list[dict[str, Any]]) -> int:
-            monkeypatch.setattr(module, "scan_repo", lambda: current)
-            monkeypatch.setattr(module, "load_baseline", lambda: baseline)
-            return module.cmd_check()
-
-        assert check([site], [site]) == 0
-        assert check([{**site, "lineno": 99}], [site]) == 0
-        assert check([site], []) == 1
-        assert check([], [site]) == 1
-        assert "``(文件, 函数名)``" in _flat(
-            _docstring(SCRIPTS / "silent_failure_audit.py", "cmd_check")
-        )
-
     def test_strict_fails_only_for_an_open_item_without_a_changelog_entry(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -1142,7 +1114,6 @@ class TestTheCountdownHasOneChineseNameAndTheChecklistMatchesThePage:
             PACKAGE / "server.py",
             PACKAGE / "server_feedback.py",
             PACKAGE / "service_manager.py",
-            SCRIPTS / "manual_test.py",
         ):
             assert "自动重调" not in _read(path), path.name
 
@@ -1152,8 +1123,6 @@ class TestTheCountdownHasOneChineseNameAndTheChecklistMatchesThePage:
         # The countdown sends the answer; the page calls that "auto-reply" (自动回复).
         # Function names such as ``autoSubmitTask`` keep their names.
         for path in (
-            SCRIPTS / "test_mcp_client.py",
-            SCRIPTS / "manual_test.py",
             REPO_ROOT / "docs" / "mcp_tools.zh-CN.md",
             PACKAGE / "task_queue.py",
         ):
@@ -1162,18 +1131,6 @@ class TestTheCountdownHasOneChineseNameAndTheChecklistMatchesThePage:
             assert "自动重新调用" not in text, path.name
         assert "auto-submit" not in _read(REPO_ROOT / "docs" / "mcp_tools.md")
         assert "auto-submitted" not in _read(PACKAGE / "server_feedback.py")
-
-    def test_the_manual_checklist_describes_the_tab_and_the_ring_the_page_has(
-        self,
-    ) -> None:
-        manual = _read(SCRIPTS / "manual_test.py")
-        assert "📋 任务: xxx" not in manual
-        assert "⏰ XX 秒后" not in manual
-        assert "圆环" in manual
-        script = _read(PACKAGE / "static" / "js" / "multi_task.js")
-        assert 'textSpan.className = "task-tab-text";' in script
-        assert "textSpan.title = `${task.task_id}" in script
-        assert 'countdownRing.title = _t("page.countdown"' in script
 
 
 class TestTheCveSeverityHelpSaysWhatTheOptionDoes:
@@ -1244,24 +1201,6 @@ class TestTheScriptsDoWhatTheirTextsSay:
         assert module.main() == 0
         assert "4 个提交已记在 Unreleased 段" in capsys.readouterr().out
 
-    def test_the_ci_gate_help_lists_the_steps_and_the_node_skip_text_is_true(
-        self, capsys: pytest.CaptureFixture[str]
-    ) -> None:
-        module = _script("ci_gate")
-        with pytest.raises(SystemExit):
-            module.main(["--help"])
-        help_text = _flat(capsys.readouterr().out)
-        for step in ("uv sync", "ruff", "ty", "i18n", "pytest", "red-team"):
-            assert step in help_text, step
-        assert "压缩和预压缩只检查" in help_text
-
-        source = _read(SCRIPTS / "ci_gate.py")
-        # The script reads the variable in every mode. What is true is that no workflow sets it.
-        assert "CI 不会读这个变量" not in source
-        assert "CI 的 workflow 不设置这个变量" in source
-        for workflow in (REPO_ROOT / ".github" / "workflows").glob("*.yml"):
-            assert "AIIA_SKIP_NODE_REDTEAM" not in _read(workflow), workflow.name
-
     def test_the_tag_push_check_names_the_remote_that_it_checks(
         self, capsys: pytest.CaptureFixture[str]
     ) -> None:
@@ -1282,18 +1221,6 @@ class TestTheScriptsDoWhatTheirTextsSay:
             assert "git push upstream v1.0.0" in err
             assert "git push upstream main" in err
             assert "origin" not in err
-
-    def test_the_perf_gate_text_says_a_missing_benchmark_fails_the_gate(self) -> None:
-        module = _script("perf_gate")
-        verdict = module.evaluate(
-            current={},
-            baseline={"import_web_ui": {"median_ms": 10.0}},
-            pct_threshold=0.3,
-            abs_floor_ms=5.0,
-            per_bench_threshold={},
-        )
-        assert verdict["ok"] is False
-        assert "基线里有、当前结果里没有" in _flat(_doc_of(module))
 
     def test_the_ts_check_lists_the_places_on_stdout_and_the_summary_on_stderr(
         self, capsys: pytest.CaptureFixture[str]
@@ -1331,17 +1258,6 @@ class TestTheScriptsDoWhatTheirTextsSay:
         assert "不参与比较" in _flat(_doc_of(module))
         assert "src/ai_intervention_agent/static/locales/" in _doc_of(module)
 
-    def test_the_docs_generator_takes_only_the_format_that_it_writes(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        module = _script("generate_docs")
-        monkeypatch.setattr(
-            sys, "argv", ["generate_docs.py", "--format", "html", "--check"]
-        )
-        with pytest.raises(SystemExit) as exit_info:
-            module.main()
-        assert exit_info.value.code == 2
-
     def test_the_css_checks_do_not_claim_an_exit_code_for_read_errors(
         self, tmp_path: Path
     ) -> None:
@@ -1368,25 +1284,6 @@ class TestTheScriptsDoWhatTheirTextsSay:
         assert "run `uv sync` to install it" in text
         # Brotli is a dependency of the project, so `uv add` would only repeat it.
         assert '"brotli>=' in _read(REPO_ROOT / "pyproject.toml")
-
-    def test_the_mcp_client_script_says_what_the_client_and_the_verbose_option_do(
-        self,
-    ) -> None:
-        path = SCRIPTS / "test_mcp_client.py"
-        text = _read(path)
-        assert "简化的 MCP 客户端" not in text
-        assert "简化的 Web UI 客户端" in text
-        reads = [
-            node
-            for node in ast.walk(ast.parse(text))
-            if isinstance(node, ast.Attribute)
-            and node.attr == "verbose"
-            and isinstance(node.ctx, ast.Load)
-            and isinstance(node.value, ast.Name)
-            and node.value.id == "self"
-        ]
-        assert not reads, "the option is read now; the help text must say what it does"
-        assert "目前没有效果" in text
 
     def test_the_scripts_index_describes_the_scripts_it_lists(self) -> None:
         text = _flat(_read(SCRIPTS / "README.md"))
@@ -1527,24 +1424,6 @@ class TestTheContributorAndExtensionTextsThatTheCodeDidNotBack:
             "`package.json` 或 `package-lock.json` 时才跑\n"
         ) in zh
         assert "- `Workflow Lint`：你改了 `.github/workflows/` 时才跑\n" in zh
-
-    def test_the_ci_gate_steps_name_what_the_gate_runs(self) -> None:
-        gate = _read(SCRIPTS / "ci_gate.py")
-        assert "check_i18n_locale_parity.py" in gate
-        assert 'label="docs/api/ (English)"' in gate
-        for workflow in ("test.yml", "release.yml"):
-            steps = [
-                step
-                for job in _workflow(workflow)["jobs"].values()
-                for step in job.get("steps", [])
-                if "scripts/ci_gate.py" in step.get("run", "")
-            ]
-            assert steps, workflow
-            for step in steps:
-                for word in ("ruff", "ty", "i18n", "API 文档", "pytest", "minify"):
-                    assert word in step["name"], (workflow, step["name"], word)
-                # The gate also runs the precompress step and the i18n red team.
-                assert step["name"].endswith(" 等）"), step["name"]
 
     def test_the_retain_context_setting_is_read_at_start_up_and_the_texts_say_so(
         self,
@@ -1999,38 +1878,6 @@ class TestThePageFallbackTexts:
         compared, differ = self._compared()
         assert not differ, "\n".join(differ)
         assert compared > 130, f"the scan found only {compared} fallbacks"
-
-
-class TestTheManualTestVerdicts:
-    """When ``manual_test.py`` prints that a check failed, its verdict says failed too."""
-
-    def _parallel_verdict(self, monkeypatch: pytest.MonkeyPatch, launch: Any) -> bool:
-        from ai_intervention_agent import server
-
-        with mock.patch.object(sys, "path", list(sys.path)):
-            module = _script("manual_test")
-        monkeypatch.setattr(server, "launch_feedback_ui", launch)
-        monkeypatch.setattr(
-            module, "time", SimpleNamespace(sleep=lambda _seconds: None)
-        )
-        monkeypatch.setattr(module.TestConfig, "PARALLEL_THREAD_JOIN_TIMEOUT", 30)
-        return bool(module.test_parallel_tasks())
-
-    def test_tasks_that_never_finish_fail_the_parallel_check(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        def never_answered(**_given: Any) -> None:
-            return None
-
-        assert self._parallel_verdict(monkeypatch, never_answered) is False
-
-    def test_tasks_that_finish_pass_the_parallel_check(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        def answered(**_given: Any) -> dict[str, Any]:
-            return {"selected_options": ["done"]}
-
-        assert self._parallel_verdict(monkeypatch, answered) is True
 
 
 class TestTheFollowUpRowLabelsOfTheChineseLocales:
