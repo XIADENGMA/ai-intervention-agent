@@ -219,7 +219,7 @@ tests/test_feat_configuration_docs_bilingual_parity_r394.py	kept		9
 tests/test_feat_contributor_guide_bilingual_parity_r400.py	kept		9
 tests/test_feat_copy_hint_tooltip.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestI18nKeys); removed the rest: they read the removed Python product or page scripts	3
 tests/test_feat_correctness_cycle22_submit_btn_null_safe_r268.py	removed	n/a: DOM null guard of app.js	0
-tests/test_feat_correctness_cycle23_prompt_maxlength_consistency_r271.py	removed	all 5 cases compare the removed page script and the removed Python limits; the VS Code half is in the vector named in the plan; covered: vector:config_prompts, vector:pages_templates	0
+tests/test_feat_correctness_cycle23_prompt_maxlength_consistency_r271.py	split	kept 3 of 4 top-level classes (TestServerConfigBaseline, TestWebUiHtmlMatchesBaseline, TestVscodeWebviewMatchesBaseline) and the cross-channel case; the baseline is now PROMPT_TEXT_MAX_LENGTH in crates/ai-intervention-agent/src/config/prompt_switching.rs (was: PROMPT_MAX_LENGTH in the removed server_config.py) and the template and the VS Code panel still carry maxlength 100000; removed TestOpenApiSchemaMatchesBaseline and the OpenAPI term of the cross-channel case: they read the docstring of the removed notification.py and Rust has no OpenAPI text; restored after a wrong removal (the plan note says the panel stays)	4
 tests/test_feat_cors_strict_mode_r390.py	removed	covered: vector:web_cors, scenario:webcore_cors	0
 tests/test_feat_countdown_extend.py	removed	covered: vector:tasks_queue, vector:tasks_gap_queue, rust:crates/ai-intervention-agent/tests/vectors_tasks_gap_queue.rs, vector:tasks_gap_routes, rust:crates/ai-intervention-agent/tests/tasks_gap_routes.rs, rust:crates/ai-intervention-agent/tests/tasks_gap_extend_limit.rs	0
 tests/test_feat_cr36_placeholder_truncated_warning.py	removed	covered: vector:tasks_gap_routes, rust:crates/ai-intervention-agent/tests/tasks_gap_routes.rs	0
@@ -295,7 +295,7 @@ tests/test_feat_readme_failure_recovery_sequence_r311.py	kept		16
 tests/test_feat_remove_download_button.py	removed	n/a: absence check of the removed export button	0
 tests/test_feat_remove_export_tasks_ui_r274.py	removed	n/a: absence check of removed UI; the export API stays	0
 tests/test_feat_remove_pwa_install.py	removed	n/a: absence check of the removed install prompt	0
-tests/test_feat_remove_test_uis_removed.py	removed	absence checks of removed test pages: 12 pass on nothing, 10 read removed files; no behavior left to guard	0
+tests/test_feat_remove_test_uis_removed.py	split	kept 5 of 7 top-level classes: the 12 absence cases that read the page template, the stylesheet, the locales and the hook folder, and TestBackendApisPreserved, whose 4 route checks now read contract/routes.json (was: the Flask route files); removed TestTemplateContextNotRegisteringRemovedVersions (reads web_ui.py) and TestBackendPayloadFieldsPreserved (reads the Flask system routes); restored after a wrong removal (the plan row says rewrite, and the files these cases read stay)	16
 tests/test_feat_reset_confirm.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestLocalesRegistered); removed the rest: they read the removed Python product or page scripts	4
 tests/test_feat_reset_feedback_confirm_r275.py	split	kept 2 of 5 top-level tests or classes that read files that stay (TestNewKeysExistInAllLocales, TestNewKeyTranslationsNonEmpty); removed the rest: they read the removed Python product or page scripts	6
 tests/test_feat_rest_api_cross_language_schema_r302.py	removed	covered: vector:ui_wire, vector:tasks_read_routes, scenario:tasks_read_after_create	0
@@ -365,7 +365,7 @@ tests/test_forwarded_for_partition_fastpath_r660.py	removed	n/a: partition form 
 tests/test_forwarded_for_trusted_hops_r849.py	split	kept 1 of 5 top-level tests or classes that read files that stay (TestTheSetting); removed the rest: they read the removed Python product or page scripts	1
 tests/test_freeze_stays_and_restore_age_is_never_negative_r1107.py	removed	covered: vector:tasks_queue, vector:tasks_restore	0
 tests/test_front_end_single_home_r811.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestWebviewSubmitSuccessTailHasOneHome); removed the rest: they read the removed Python product or page scripts	2
-tests/test_frontend_input_range_parity.py	removed	covered: vector:gap_page_c_prompts, rust:crates/aiia-ui-core/tests/vectors_gap_page_c_prompts.rs, vector:mcp_settings, vector:config_sections	0
+tests/test_frontend_input_range_parity.py	split	kept the 3 cases that read files that stay (the page template input max and the two VS Code panel files); the limit is AUTO_RESUBMIT_TIMEOUT_MAX in crates/ai-intervention-agent/src/constants.rs (was: server_config.py); removed the 4 cases that read the removed page scripts settings-manager.js and multi_task.js; restored after a wrong removal (the plan row says 2 cases are n/a: the panel half stays)	3
 tests/test_generate_docs_index_prefix_r178.py	removed	removed before this job; plan fate drop-with-python/n/a	0
 tests/test_get_all_tasks_with_stats_one_pass_r521.py	removed	covered: vector:tasks_queue, vector:tasks_restore	0
 tests/test_get_all_tasks_with_stats_r23_4.py	removed	n/a: Python API shape and merged read lock	0
@@ -383,7 +383,7 @@ tests/test_html_image_becomes_a_markdown_image_r1062.py	split	kept 1 of 5 top-le
 tests/test_http_error_body_classification_r725.py	removed	covered: vector:ui_submit, rust:crates/aiia-ui/tests/vectors_ui_submit_flow.rs, rust:crates/aiia-ui-core/tests/gap_page_d_keys.rs	0
 tests/test_http_task_options_match_the_mcp_path_r930.py	removed	covered: vector:mcp_options, vector:tasks_gap_options, rust:crates/ai-intervention-agent/tests/vectors_tasks_gap_options.rs, vector:tasks_gap_routes, rust:crates/ai-intervention-agent/tests/tasks_gap_routes.rs	0
 tests/test_https_probe_does_not_log_an_error.py	removed	covered: scenario:webcore_tls_hint	0
-tests/test_i18n_attr_translation.py	removed	covered: vector:ui_i18n, vector:ui_i18n_runtime	0
+tests/test_i18n_attr_translation.py	split	kept the 3 VS Code cases (the panel i18n.js binding table: coverage, setter strategy, table before loop); removed the 4 cases that read the removed Web UI i18n.js or compared it with the panel copy; restored after a wrong removal (the panel file stays and nothing replays its binding table)	3
 tests/test_i18n_backend.py	removed	covered: vector:i18n	0
 tests/test_i18n_bidi_isolation.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestWrapBidiVSCode); removed the rest: they read the removed Python product or page scripts	7
 tests/test_i18n_detect_request_lang_fastpath_r658.py	removed	n/a: hot path form in Python	0
@@ -421,7 +421,7 @@ tests/test_i18n_rs_no_cjk.py	kept	not in tests.tsv, so tests_done.py reports it 
 tests/test_i18n_runtime_redteam.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestRedTeamVSCode); removed the rest: they read the removed Python product or page scripts	3
 tests/test_i18n_selectordinal.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestOrdinalVSCode); removed the rest: they read the removed Python product or page scripts	5
 tests/test_i18n_stable_key_cycle.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestCycleVSCode); removed the rest: they read the removed Python product or page scripts	4
-tests/test_i18n_translate_dom_parity.py	removed	compares the Web UI i18n.js DOM translation with the VS Code copy; the Web UI copy is gone and all 6 cases error	0
+tests/test_i18n_translate_dom_parity.py	split	kept the 3 VS Code cases (the panel i18n.js exposes translateDOM, defines it and scans the 7 expected selectors); removed the 3 cases that read the removed Web UI i18n.js or compared it with the panel copy; restored after a wrong removal (the panel file stays)	3
 tests/test_i18n_ts_no_cjk_strip_order_r97.py	kept		5
 tests/test_i18n_ts_no_hardcoded_cjk.py	kept		1
 tests/test_i18n_ts_types_gen.py	kept		11
@@ -431,7 +431,7 @@ tests/test_image_click_to_enlarge_r903.py	split	kept 6 of 8 top-level tests or c
 tests/test_image_compressed_after_a_task_switch_r945.py	removed	covered: vector:ui_images_list, vector:ui_image_rules, rust:tools/browser/s6_images.mjs	0
 tests/test_image_duplicate_check_survives_compression_r1021.py	removed	covered: vector:ui_image_rules	0
 tests/test_image_limits_said_as_enforced_r991.py	rewritten	retargeted: the three limits are parsed from crates/ai-intervention-agent/src/images.rs and the tool description is read from mcp/handshake/tool.json (was: the Python modules local_images and server_feedback); one case was added to prove the parse reads numbers; 4 cases pass	4
-tests/test_image_mime_whitelist_r122.py	removed	covered: vector:ui_image_rules, vector:uploads_validator, rust:crates/aiia-ui-core/tests/gap_page_a_static.rs, rust:crates/ai-intervention-agent/tests/gap_page_a_svg.rs	0
+tests/test_image_mime_whitelist_r122.py	split	kept the 3 VS Code panel cases (whitelist equals the expected six types, no SVG, jpeg and jpg both present) of packages/vscode/webview-ui.js; removed the 7 cases that read the removed Web UI scripts and the Python file validator (the plan names the vectors that lock them); restored after a wrong removal (the plan row says the 3 webview-ui.js cases are n/a: the panel half stays)	3
 tests/test_image_modal_close_button_csp_r735.py	split	kept 2 of 6 top-level tests or classes that read files that stay (test_template_has_no_inline_event_handler_attributes, test_template_close_button_is_a_labelled_button_inside_the_dialog); removed the rest: they read the removed Python product or page scripts	2
 tests/test_image_modal_controls_are_seen_in_both_themes_r1026.py	kept		26
 tests/test_image_modal_starts_without_a_source_r953.py	split	kept 1 of 1 top-level tests or classes that read files that stay (TestTheImageModalStartsWithoutASource); removed the rest: they read the removed Python product or page scripts	2
@@ -511,7 +511,7 @@ tests/test_log_sanitizer_pii_r54b.py	removed	covered: vector:logging_sanitize	0
 tests/test_log_traceback_hides_variable_values_r826.py	removed	n/a: loguru traceback option of Python	0
 tests/test_lone_surrogates_r845.py	removed	covered: vector:submit_json, scenario:submit_surrogates, scenario:submit_surrogates_file, vector:web_json, rust:crates/ai-intervention-agent/tests/submit_surrogates.rs	0
 tests/test_long_message_shows_as_plain_text.py	split	kept 4 of 8 top-level tests or classes that read files that stay (TestThePanelStopsAtTheLimit, TestThePanelDrawsWhatItsSanitizerKeeps, TestThePanelFlow...); removed the rest: they read the removed Python product or page scripts	26
-tests/test_loop_card_and_code_hover_gone_r896.py	removed	absence checks of removed page UI: 26 pass on nothing, 13 read removed scripts; no behavior left to guard	0
+tests/test_loop_card_and_code_hover_gone_r896.py	split	kept all top-level tests that read files that stay: the template, the stylesheets, the web and panel locales and the VS Code panel files (26 cases); the 11 cases that read the tool description and the loops route now read mcp/handshake/tool.json and contract/routes.json (was: server_feedback.py and the Flask task routes); removed the cases that read the removed page script multi_task.js (2 file parameters and the web halves of 2 more); restored after a wrong removal (the plan row says rewrite)	37
 tests/test_loop_context_carries_over_r803.py	removed	covered: vector:tasks_gap_queue, rust:crates/ai-intervention-agent/tests/vectors_tasks_gap_queue.rs, vector:tasks_gap_routes, rust:crates/ai-intervention-agent/tests/tasks_gap_routes.rs	0
 tests/test_loop_cr30_followups.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestTroubleshootingDocsMigrated); removed the rest: they read the removed Python product or page scripts	4
 tests/test_loopback_http_clients_skip_the_ca_bundle_r893.py	removed	n/a: httpx CA bundle load; Rust client has no such step; guess	0
@@ -533,7 +533,7 @@ tests/test_math_spans_protect_tex_r769.py	removed	covered: vector:ui_render_math
 tests/test_mathjax_no_page_control_r802.py	kept		7
 tests/test_mathjax_pending_elements_loop_r594.py	kept		2
 tests/test_mathjax_runtime_assets_r771.py	split	kept 8 of 9 top-level tests or classes that read files that stay (test_autoload_table_is_read_from_the_bundle, test_every_extension_autoload_can_request_is_shipped, test_shipped_extensions_belong_to_the_bundled_mathjax_version...); removed the rest: they read the removed Python product or page scripts	8
-tests/test_maybe_bug6_plugin_prompt_maxlength_parity.py	removed	all 6 cases compare the VS Code limit with the removed Web UI script; the plan names the vector; covered: vector:config_prompts, vector:pages_templates	0
+tests/test_maybe_bug6_plugin_prompt_maxlength_parity.py	rewritten	retargeted: the backend limit is PROMPT_TEXT_MAX_LENGTH in crates/ai-intervention-agent/src/config/prompt_switching.rs (was: PROMPT_MAX_LENGTH in the removed server_config.py); the template and the VS Code panel textareas still carry maxlength 100000 and all 6 cases pass; restored after a wrong removal (the plan note says the panel stays)	6
 tests/test_mcp_dynamic_tools_spike_r457.py	removed	n/a: FastMCP API spike	0
 tests/test_mcp_latency_inf_bucket_constant_r650.py	removed	n/a: constant reuse form in Python	0
 tests/test_mcp_sdk_stack_r730.py	removed	n/a: Python SDK pins in pyproject and uv.lock	0
