@@ -456,6 +456,28 @@ async function answerSection(E, browser, running) {
     });
     same(E, "D-16", "text and option: the same request and the same box", both.fresh, both.old);
 
+    // r941: a submit unticks the boxes of the answer and no other check box. A box of the settings
+    // panel is stood in for by one beside the form, ticked before the submit and read after it.
+    const toggle = await bothPages(open, async (_kind, page, rec) => {
+      await reset(page, rec);
+      await page.evaluate(() => {
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.id = "g-page-d-toggle";
+        box.checked = true;
+        document.body.appendChild(box);
+      });
+      await typeInto(page, "answer with a toggle beside it");
+      await page.check('#options-container input[type="checkbox"][value="A"]');
+      await page.click("#submit-btn");
+      await settle(500);
+      const seen = { requests: rec.log, outcome: await outcome(page), toggle: await page.evaluate(() => document.getElementById("g-page-d-toggle").checked) };
+      await page.evaluate(() => document.getElementById("g-page-d-toggle").remove());
+      return seen;
+    });
+    same(E, "D-16", "a check box outside the answer: the same request and the same page", toggle.fresh, toggle.old);
+    check(E, "D-16", "a submit unticks the answer boxes and leaves a check box outside the answer ticked", toggle.fresh.toggle === true && toggle.old.toggle === true && toggle.fresh.outcome.options.length === 2 && toggle.fresh.outcome.options.every((on) => on === false) && toggle.fresh.outcome.box === "", JSON.stringify({ fresh: toggle.fresh.toggle, old: toggle.old.toggle, options: toggle.fresh.outcome.options, box: toggle.fresh.outcome.box }));
+
     const nothing = await bothPages(open, async (_kind, page, rec) => {
       await reset(page, rec);
       await page.click("#submit-btn");
