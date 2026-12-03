@@ -57,7 +57,7 @@ A failure from step 3 on is counted in the error statistics under `{ErrorType}:{
 
 ## What changes for a caller
 
-1. `Server::serve` keeps its signature. A connection that opens with `initialize` runs as before. The 87 scenarios that are not `mcp_modern_*` pass with their old goldens.
+1. `Server::serve` keeps its signature. A connection that opens with `initialize` runs as before. The 87 scenarios that existed before this slice and are not `mcp_modern_*` pass with their old goldens.
 2. `Server::call_tool` and `Server::read_resource` take a `shape` function. The handshake era passes the plain result (`call_result`, `read_result`) and the new era passes `shape::call` and `shape::read`.
 3. A cancel finds its request by `same_request`, in both eras. A string that spells an integer names that integer, as `coerce_request_id` does in the SDK. A boolean, a float and null name nothing.
 4. A call is in the table of requests in flight before the next line is read, in both eras. A cancel right behind a call finds it.
