@@ -1,22 +1,27 @@
 //! The Web UI server.
 //!
-//! `pipeline` is the outermost layer, and `probe` is how it asks a route what Flask would do. It does what Flask does around a view: the hooks before it
-//! (rate limit, access list, cross-origin check, token wall), the routing errors, and the hooks
-//! after it (security headers, rate-limit headers, `Vary`, CORS). `routes` holds one module per
-//! route group. The rest is what the pipeline is made of: `access`, `hosts`, `origin` and
-//! `guard` decide who may pass, `auth` and `cookie` are the token wall, `headers`, `cors`,
-//! `errors` and `pages` write the answers, `body` and `json` read request bodies, `limiter` is the
-//! fixed-window rate limiter that routes opt into through a [`limiter::Policy`], `tls` closes a
-//! TLS handshake on the HTTP port, and `sse` is the server-sent-event bus. `state` is what
-//! handlers share.
+//! `pipeline` is the outermost layer, and `probe` is how it asks a route what Flask would do. It
+//! does what Flask does around a view: the hooks before it (rate limit, access list,
+//! cross-origin check, token wall), the routing errors, and the hooks after it (security
+//! headers, rate-limit headers, `Vary`, CORS). `routes` holds one module per route group. The
+//! rest is what the pipeline is made of: `access`, `hosts`, `origin` and `guard` decide who may
+//! pass, `auth` and `cookie` are the token wall, `headers`, `cors`, `errors` and `pages` write
+//! the answers, `body` and `json` read request bodies, `limiter` is the fixed-window rate
+//! limiter that routes opt into through a [`limiter::Policy`], `tls` closes a TLS handshake on
+//! the HTTP port, and `sse` is the server-sent-event bus. `state` is what handlers share,
+//! `single_task` is the one question that the process was started for, `config_sync` carries a
+//! change of the config to the running parts, and `run` is the life of the process.
 
 pub mod accept;
 pub mod access;
+pub mod answers;
 pub mod auth;
 pub mod body;
+pub mod config_persistence;
 pub mod config_sync;
 pub mod cookie;
 pub mod cors;
+pub mod countdown;
 pub mod environ;
 pub mod errors;
 pub mod guard;
@@ -27,17 +32,21 @@ pub mod lease;
 pub mod limiter;
 pub mod messages;
 pub mod net;
+pub mod notify_settings;
 pub mod origin;
 pub mod pages;
 mod pipeline;
 pub mod probe;
+pub mod prometheus;
 pub mod remote_environment;
 pub mod routes;
 pub mod run;
-pub mod settings;
 pub mod single_task;
 pub mod sse;
 pub mod state;
+pub mod system_common;
+pub mod system_health;
+pub mod system_host;
 pub mod task_view;
 pub mod tls;
 pub mod uploads;

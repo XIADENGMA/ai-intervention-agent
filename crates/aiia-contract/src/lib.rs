@@ -11,12 +11,15 @@
 //! contract/golden/<name>.json      what the oracle answered
 //! contract/routes.json             every route of the oracle, for the coverage report
 //! contract/pending.txt             scenarios the Rust server may still fail
+//! contract/pending.d/<slice>.txt  the same list, one file for each slice
 //! contract/vectors/<name>.json[.gz]  inputs and outputs of pure Python functions
 //! ```
 
 pub mod compare;
 pub mod coverage;
 pub mod exec;
+pub mod fake_bark;
+pub mod generate;
 pub mod mcp;
 pub mod raw;
 pub mod scenario;
@@ -139,31 +142,77 @@ impl Layout {
         Ok(path)
     }
 
-    /// Scenario names the Rust server may still fail.
+    /// Scenario names the Rust server may still fail: `pending.txt` and the files of
+    /// `pending.d` beside it.
     pub fn pending(&self) -> Result<BTreeSet<String>> {
-        let path = self.pending_file();
+        read_pending(&self.pending_file())
+    }
+}
+
+/// The scenario names of a pending list. The list is the file `pending.txt` and every `*.txt`
+/// file in the folder `pending.d` next to it. A slice writes its own file there, so that
+/// branches that run side by side never edit the same lines. A name is a line; blank lines and
+/// lines that start with `#` do not count. A missing file or folder is an empty list.
+pub(crate) fn read_pending(file: &Path) -> Result<BTreeSet<String>> {
+    let mut files = vec![file.to_path_buf()];
+    let folder = file.with_file_name("pending.d");
+    match std::fs::read_dir(&folder) {
+        Ok(entries) => {
+            let mut more = Vec::new();
+            for entry in entries {
+                let path = entry
+                    .with_context(|| format!("read {}", folder.display()))?
+                    .path();
+                if path.extension().is_some_and(|ext| ext == "txt") {
+                    more.push(path);
+                }
+            }
+            more.sort();
+            files.extend(more);
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => return Err(e).with_context(|| format!("read {}", folder.display())),
+    }
+    let mut names = BTreeSet::new();
+    for path in files {
         let text = match std::fs::read_to_string(&path) {
             Ok(text) => text,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
             Err(e) => return Err(e).with_context(|| format!("read {}", path.display())),
         };
-        Ok(text
-            .lines()
-            .map(str::trim)
-            .filter(|l| !l.is_empty() && !l.starts_with('#'))
-            .map(str::to_owned)
-            .collect())
+        names.extend(
+            text.lines()
+                .map(str::trim)
+                .filter(|l| !l.is_empty() && !l.starts_with('#'))
+                .map(str::to_owned),
+        );
     }
+    Ok(names)
 }
 
 /// Run a scenario against a fresh server of `target`.
 pub fn run_once(layout: &Layout, target: &Target, scenario: &Scenario) -> Result<Transcript> {
+    // The fake Bark server comes first: the server reads its address from the configuration.
+    let rig = scenario
+        .bark
+        .clone()
+        .map(fake_bark::Rig::start)
+        .transpose()
+        .context("start the fake Bark server")?;
+    let started;
+    let scenario = match &rig {
+        Some(rig) => {
+            started = scenario.with_start_vars(rig.vars());
+            &started
+        }
+        None => scenario,
+    };
     let server = Server::start(target, scenario, &layout.config_template())?;
     let label = match target {
         Target::Oracle { src, .. } => format!("python oracle @ {}", source_revision(src)),
         Target::Candidate { .. } => "rust candidate".to_owned(),
     };
-    let mut transcript = exec::run_scenario(&server, scenario, &label)?;
+    let mut transcript = exec::run_scenario(&server, scenario, &label, rig.as_ref())?;
     if transcript.aborted.is_some() {
         let tail = server.log_tail();
         if !tail.is_empty() {
@@ -221,4 +270,43 @@ pub fn verify(layout: &Layout, binary: &Path, scenario: &Scenario) -> Result<Vec
     };
     let actual = run_once(layout, &target, scenario)?;
     Ok(compare(&golden, &actual, scenario))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::read_pending;
+
+    #[test]
+    fn a_pending_list_is_the_file_and_the_folder_beside_it() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let file = dir.path().join("pending.txt");
+        std::fs::write(&file, "# why\nalpha\n\n  beta  \n").expect("write");
+        let folder = dir.path().join("pending.d");
+        std::fs::create_dir(&folder).expect("folder");
+        std::fs::write(folder.join("one.txt"), "# why\ngamma\nalpha\n").expect("write");
+        std::fs::write(folder.join("two.txt"), "delta\n").expect("write");
+        std::fs::write(folder.join("notes.md"), "epsilon\n").expect("write");
+
+        let names = read_pending(&file).expect("read");
+        let names: Vec<&str> = names.iter().map(String::as_str).collect();
+        assert_eq!(names, ["alpha", "beta", "delta", "gamma"]);
+    }
+
+    #[test]
+    fn a_missing_file_and_a_missing_folder_are_an_empty_list() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let names = read_pending(&dir.path().join("pending.txt")).expect("read");
+        assert!(names.is_empty());
+    }
+
+    #[test]
+    fn the_folder_alone_makes_a_list() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let folder = dir.path().join("pending.d");
+        std::fs::create_dir(&folder).expect("folder");
+        std::fs::write(folder.join("slice.txt"), "only\n").expect("write");
+        let names = read_pending(&dir.path().join("pending.txt")).expect("read");
+        assert_eq!(names.len(), 1);
+        assert!(names.contains("only"));
+    }
 }

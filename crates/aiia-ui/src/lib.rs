@@ -14,6 +14,8 @@ pub mod app_ctx;
 pub mod boot;
 pub mod foundation;
 pub mod i18n;
+pub mod ios_hint;
+pub mod notifications;
 pub mod registry;
 pub mod seams;
 pub mod shortcut_help;

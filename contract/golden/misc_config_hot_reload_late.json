@@ -1,0 +1,212 @@
+{
+  "scenario": "misc_config_hot_reload_late",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "step": "create_default",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks",
+        "body": {
+          "task_id": "late-1",
+          "prompt": "default countdown"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": true,
+            "task_id": "late-1"
+          }
+        }
+      }
+    },
+    {
+      "step": "change_before_watch",
+      "request": {
+        "method": "POST",
+        "path": "/api/update-feedback-config",
+        "body": {
+          "frontend_countdown": 60
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "反馈配置已更新",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "first_read_starts_the_watch",
+      "request": {
+        "method": "GET",
+        "path": "/api/config"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "auto_resubmit_timeout": 240,
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "has_content": true,
+            "header_label": null,
+            "initial_empty": false,
+            "iteration_label": null,
+            "language": "auto",
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "persistent": true,
+            "predefined_options": null,
+            "predefined_options_defaults": [],
+            "prompt": "default countdown",
+            "prompt_html": "",
+            "remaining_time": 0,
+            "server_time": 0,
+            "success_criteria": null,
+            "task_id": "late-1"
+          }
+        }
+      }
+    },
+    {
+      "step": "change_after_watch",
+      "request": {
+        "method": "POST",
+        "path": "/api/update-feedback-config",
+        "body": {
+          "frontend_countdown": 90
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "反馈配置已更新",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "task_follows_the_change",
+      "request": {
+        "method": "GET",
+        "path": "/api/config"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "auto_resubmit_timeout": 90,
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "has_content": true,
+            "header_label": null,
+            "initial_empty": false,
+            "iteration_label": null,
+            "language": "auto",
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "persistent": true,
+            "predefined_options": null,
+            "predefined_options_defaults": [],
+            "prompt": "default countdown",
+            "prompt_html": "",
+            "remaining_time": 0,
+            "server_time": 0,
+            "success_criteria": null,
+            "task_id": "late-1"
+          }
+        }
+      }
+    }
+  ]
+}

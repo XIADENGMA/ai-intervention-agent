@@ -1,0 +1,19 @@
+{
+  "name": "tasks_write_extend_seconds",
+  "about": "POST /api/tasks/<id>/extend with the edges of seconds: floats are refused, 9 and 301 are refused, 10 and 300 are taken. A pause before the first extend shows that new_remaining_time is what is left and not the whole countdown.",
+  "fuzzy": {"$.new_remaining_time": {"abs": 2}, "$.tasks[0].deadline": "any", "$.tasks[0].remaining_time": "any"},
+  "steps": [
+    {"op": "request", "id": "make_timed", "method": "POST", "path": "/api/tasks", "json": {"task_id": "timed", "prompt": "q", "auto_resubmit_timeout": 600}},
+    {"op": "sleep", "ms": 4000},
+    {"op": "request", "id": "seconds_float", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 60.0}},
+    {"op": "request", "id": "seconds_exponent", "method": "POST", "path": "/api/tasks/timed/extend", "text": "{\"seconds\": 6e1}", "headers": {"Content-Type": "application/json"}},
+    {"op": "request", "id": "seconds_nine", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 9}},
+    {"op": "request", "id": "seconds_zero", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 0}},
+    {"op": "request", "id": "seconds_negative", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": -1}},
+    {"op": "request", "id": "seconds_301", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 301}},
+    {"op": "request", "id": "seconds_min", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 10}},
+    {"op": "request", "id": "seconds_max", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 300}},
+    {"op": "request", "id": "typing_max", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 300, "reason": "typing"}},
+    {"op": "request", "id": "list", "method": "GET", "path": "/api/tasks"}
+  ]
+}

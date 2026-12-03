@@ -4,7 +4,7 @@ This page maps the Python upload code to its Rust port. The workers that port th
 
 - Python: `file_validator.py`, `web_ui_routes/_upload_helpers.py`, the form reading that Flask 3.1 and Werkzeug 3.1.9 do for `request.form` and `request.files`, and `parse_prompt_images`, `sniff_image_mime` and three constants of `local_images.py`.
 - Rust: `ai_intervention_agent::web::uploads` in `crates/ai-intervention-agent/src/web/uploads/`.
-- Out of scope: the routes (`/api/submit`, `/api/tasks/<id>/submit`, `POST /api/tasks`), the 413 answer (`web::body`), the rest of `local_images.py`, and the embedding of local images in an MCP prompt.
+- Out of scope: the routes (`/api/submit`, `/api/tasks/<id>/submit`, `POST /api/tasks`), the 413 answer (`web::body`), and the rest of `local_images.py`. `api/local-images.md` maps the rest: the embedding of local images in an MCP prompt.
 
 ## Wiring
 
@@ -111,21 +111,21 @@ These are not functions of the project. The port copies their behavior, so the t
 
 ## `local_images.py`
 
-Only what `parse_prompt_images` needs is here. `PromptImage` is `aiia_types::PromptImage`, ported by the tasks slice. The MCP worker ported none of the rest, and `api/mcp.md` leaves `parse_prompt_images` to the routes.
+`parse_prompt_images` and what it needs are here. The limits and the format check live in the neutral module `ai_intervention_agent::images`, because `mcp::local_images` reads images from the disk with the same rules. `prompt_images` re-exports them under their old names, so no caller changes. `PromptImage` is `aiia_types::PromptImage`, ported by the tasks slice. `api/local-images.md` maps the rest of the file.
 
 | Python | Rust | Notes |
 | --- | --- | --- |
-| `MAX_IMAGES` | `prompt_images::MAX_IMAGES` | 8 entries are looked at. |
-| `MAX_IMAGE_BYTES` | `prompt_images::MAX_IMAGE_BYTES` | 8 MiB. |
-| `MAX_TOTAL_BYTES` | `prompt_images::MAX_TOTAL_BYTES` | 16 MiB. |
-| `sniff_image_mime(head)` | `prompt_images::sniff_image_mime(&[u8]) -> Option<&'static str>` | PNG, JPEG, GIF, WebP, BMP and AVIF. SVG is not one of them. |
-| `_SNIFF_BYTES`, `_BMP_DIB_SIZES` | private constants | |
+| `MAX_IMAGES` | `prompt_images::MAX_IMAGES`, from `images::MAX_IMAGES` | 8 entries are looked at. |
+| `MAX_IMAGE_BYTES` | `prompt_images::MAX_IMAGE_BYTES`, from `images::MAX_IMAGE_BYTES` | 8 MiB. |
+| `MAX_TOTAL_BYTES` | `prompt_images::MAX_TOTAL_BYTES`, from `images::MAX_TOTAL_BYTES` | 16 MiB. |
+| `sniff_image_mime(head)` | `prompt_images::sniff_image_mime(&[u8]) -> Option<&'static str>`, from `images::sniff_image_mime` | PNG, JPEG, GIF, WebP, BMP and AVIF. SVG is not one of them. |
+| `_SNIFF_BYTES`, `_BMP_DIB_SIZES` | `images::SNIFF_BYTES` and a private constant of `images` | |
 | `parse_prompt_images(raw)` | `prompt_images::parse_prompt_images(&Value) -> Vec<Option<PromptImage>>` | The result keeps the position of each entry. |
 | the limits as module constants | `prompt_images::parse_prompt_images_with(&Value, PromptLimits)` | For tests. `PromptLimits::TASK` holds the real limits. |
 | `_decode_prompt_image(item, remaining_total)` | private `decode_prompt_image` | |
 | `base64.b64decode(text, validate=True)` | private `decode_strict` | A port of the loop of `binascii.a2b_base64(strict_mode=True)`. The `base64` crate has other rules for padding and for the last bits. |
 | `normalize_image_dirs`, `DEFAULT_IMAGE_DIRS` | `config::dirs` | Ported by the config slice. |
-| `Reason`, `SkippedImage`, `PreparedPrompt`, `image_url`, `has_image_candidates`, `file_uri_to_path`, `resolve_allowed_dirs`, `prepare_prompt_images`, `encode_prompt_images` and every private helper | not ported | The local images worker ports them. That worker should import `sniff_image_mime` and the constants from `prompt_images`, or move them and leave a re-export. |
+| `Reason`, `SkippedImage`, `PreparedPrompt`, `image_url`, `has_image_candidates`, `file_uri_to_path`, `resolve_allowed_dirs`, `prepare_prompt_images`, `encode_prompt_images` and every private helper | `mcp::local_images` | The local images slice ported them. See `api/local-images.md`. |
 
 ## Behavior worth knowing
 

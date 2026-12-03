@@ -7,7 +7,8 @@
 //! 2. the listener, so that a port in use ends the process before anything else is touched;
 //! 3. the task queue, which restores the snapshot of the last run on the same port, and the
 //!    notifier;
-//! 4. the state, and the callbacks that carry a config change to the running parts;
+//! 4. the state, and the callback that tells the open pages about a config change (the callback
+//!    of the countdown goes in with the first `GET /api/config`, as in Python);
 //! 5. the banner, mDNS, the lease monitor and the signal handlers;
 //! 6. the ready lines, and the server.
 //!
@@ -390,7 +391,7 @@ pub async fn run(args: &WebArgs) -> i32 {
         tasks,
         Arc::clone(&notifier),
     );
-    config_sync::register(&state);
+    config_sync::ensure_base_config_runtime_hooks(&state);
 
     let remote = matches!(plan.host.as_str(), "127.0.0.1" | "localhost")
         .then(|| detect_remote_environment(&ProcessEnv, Path::new(PROC_VERSION_PATH)));
@@ -419,7 +420,7 @@ pub async fn run(args: &WebArgs) -> i32 {
     }
     mdns.stop().await;
     let status = match served {
-        Ok(()) => finish(&plan, &state.single.result_or_empty()),
+        Ok(()) => finish(&plan, &state.single_task.result_or_empty()),
         Err(error) => {
             complain(&format!("error: {error:#}"));
             1

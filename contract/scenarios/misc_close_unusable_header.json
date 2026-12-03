@@ -1,0 +1,8 @@
+{
+  "name": "misc_close_unusable_header",
+  "about": "A language header with no language that the page speaks falls back to the settings.",
+  "config": {"web_ui": {"language": "zh-CN"}},
+  "steps": [
+    {"op": "request", "id": "close", "method": "POST", "path": "/api/close", "headers": {"Accept-Language": "fr-CH, fr;q=0.9, de;q=0.8"}}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "system_obs_metrics_token_short",
+  "about": "A token of 15 characters is no token for the age gauge, even with a good rotation time.",
+  "config": {
+    "network_security": {
+      "api_token": "fifteen-chars-1",
+      "api_token_rotated_at": "2026-01-15T00:00:00Z"
+    }
+  },
+  "env": { "GIT_DIR": "/nonexistent-git-dir" },
+  "normalize_text": [
+    {
+      "pattern": "(?m)^aiia_uptime_seconds .*$",
+      "replace": "aiia_uptime_seconds <number>"
+    }
+  ],
+  "steps": [
+    { "op": "request", "id": "metrics", "path": "/api/system/metrics" }
+  ]
+}

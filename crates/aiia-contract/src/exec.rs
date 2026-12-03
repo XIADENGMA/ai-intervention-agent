@@ -11,11 +11,13 @@ use base64::engine::general_purpose::STANDARD as B64;
 use regex::Regex;
 use reqwest::blocking::{Client, multipart};
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
-use serde_json::Value;
+use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
+use crate::fake_bark::{Rig, Seen};
 use crate::scenario::{
-    Decode, ExpectExit, Part, RawStep, RequestStep, Scenario, SseCollect, SseOpen, Step,
+    BarkLog, ConfigFileStep, Decode, ExpectExit, Part, RawStep, RequestStep, Scenario, SseCollect,
+    SseOpen, Step,
 };
 use crate::server::Server;
 use crate::transcript::{Body, Context, Exchange, Response, SentRequest, SseEvent, Transcript};
@@ -38,12 +40,51 @@ fn until_next_multiple(now_ms: u64, period_ms: u64) -> u64 {
     period_ms - now_ms % period_ms + ALIGN_MARGIN_MS
 }
 
+/// The record of a look into the log of the fake Bark server. It is an exchange with the method
+/// `BARK`, so a transcript shows pushes next to the requests that caused them.
+fn bark_exchange(step: &BarkLog, seen: &[Seen]) -> Exchange {
+    let requests: Vec<Value> = seen.iter().map(logged_push).collect();
+    Exchange {
+        step: step.id.clone(),
+        request: SentRequest {
+            method: "BARK".to_owned(),
+            path: String::new(),
+            headers: BTreeMap::new(),
+            body: None,
+        },
+        response: Response {
+            status: 200,
+            headers: Vec::new(),
+            body: Body::Json {
+                value: json!({
+                    "requests": requests,
+                    "timed_out": seen.len() < step.requests,
+                }),
+            },
+        },
+    }
+}
+
+/// One push as a golden file shows it. A body that is JSON is shown as JSON, which a person can
+/// read. White space and the order of keys are lost that way, but the logged `content-length`
+/// still says how long the text was.
+fn logged_push(push: &Seen) -> Value {
+    let mut entry = push.to_value();
+    if let Ok(parsed) = serde_json::from_str::<Value>(&push.body) {
+        entry["body"] = parsed;
+    }
+    entry
+}
+
+/// Run the steps of `scenario` against `server`. `bark` is the fake Bark server of the scenario,
+/// when it has one.
 pub fn run_scenario(
     server: &Server,
     scenario: &Scenario,
     recorded_with: &str,
+    bark: Option<&Rig>,
 ) -> Result<Transcript> {
-    let mut runner = Runner::new(server)?;
+    let mut runner = Runner::new(server, bark)?;
     let mut aborted = None;
     for step in &scenario.steps {
         if let Err(err) = runner.step(step) {
@@ -67,6 +108,7 @@ pub fn run_scenario(
 
 struct Runner<'a> {
     server: &'a Server,
+    bark: Option<&'a Rig>,
     http: Client,
     vars: BTreeMap<String, String>,
     streams: HashMap<String, Stream>,
@@ -88,7 +130,7 @@ struct Reply {
 }
 
 impl<'a> Runner<'a> {
-    fn new(server: &'a Server) -> Result<Self> {
+    fn new(server: &'a Server, bark: Option<&'a Rig>) -> Result<Self> {
         let http = Client::builder()
             .no_proxy()
             .redirect(reqwest::redirect::Policy::none())
@@ -97,8 +139,9 @@ impl<'a> Runner<'a> {
             .build()?;
         Ok(Self {
             server,
+            bark,
             http,
-            vars: BTreeMap::new(),
+            vars: bark.map(|rig| rig.vars().clone()).unwrap_or_default(),
             streams: HashMap::new(),
             exchanges: Vec::new(),
             placeholder: Regex::new(r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")?,
@@ -124,6 +167,8 @@ impl<'a> Runner<'a> {
             }
             Step::Raw(r) => self.raw(r),
             Step::ExpectExit(e) => self.expect_exit(e),
+            Step::BarkLog(log) => self.bark_log(log),
+            Step::ConfigFile(c) => self.config_file(c),
         }
     }
 
@@ -156,6 +201,17 @@ impl<'a> Runner<'a> {
                 },
             },
         });
+        Ok(())
+    }
+
+    fn bark_log(&mut self, step: &BarkLog) -> Result<()> {
+        let rig = self.bark.with_context(|| {
+            format!("step {}: the scenario starts no fake Bark server", step.id)
+        })?;
+        let seen = rig
+            .server()
+            .wait_for(step.requests, Duration::from_millis(step.timeout_ms));
+        self.exchanges.push(bark_exchange(step, &seen));
         Ok(())
     }
 
@@ -333,8 +389,7 @@ impl<'a> Runner<'a> {
         let mut form = multipart::Form::new();
         let mut shown = Vec::new();
         for part in parts {
-            if let Some(b64) = &part.base64 {
-                let bytes = B64.decode(b64).context("decode multipart base64")?;
+            if let Some(bytes) = part.file_bytes()? {
                 shown.push(serde_json::json!({
                     "name": part.name,
                     "filename": part.filename,
@@ -485,6 +540,66 @@ impl<'a> Runner<'a> {
         });
         Ok(())
     }
+
+    /// Read `config.toml` from the state directory. A file that is gone is a 404. One that is
+    /// not UTF-8 is stored as a digest.
+    fn config_file(&mut self, step: &ConfigFileStep) -> Result<()> {
+        let path = self.server.state_dir().join("config.toml");
+        let (status, body) = match std::fs::read(&path) {
+            Ok(bytes) => match String::from_utf8(bytes) {
+                Ok(text) => match &step.section {
+                    None => (200, Body::Text { text }),
+                    Some(name) => match table_text(&text, name) {
+                        Some(text) => (200, Body::Text { text }),
+                        None => (404, Body::Empty),
+                    },
+                },
+                Err(not_text) => {
+                    let bytes = not_text.into_bytes();
+                    let sha256 = hex(&Sha256::digest(&bytes));
+                    (
+                        200,
+                        Body::Digest {
+                            len: bytes.len(),
+                            sha256,
+                        },
+                    )
+                }
+            },
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => (404, Body::Empty),
+            Err(err) => return Err(err).with_context(|| format!("read {}", path.display())),
+        };
+        self.exchanges.push(Exchange {
+            step: step.id.clone(),
+            request: SentRequest {
+                method: "FILE".to_owned(),
+                path: "config.toml".to_owned(),
+                headers: BTreeMap::new(),
+                body: None,
+            },
+            response: Response {
+                status,
+                headers: Vec::new(),
+                body,
+            },
+        });
+        Ok(())
+    }
+}
+
+/// The lines of the table `[name]`: its header and what follows up to the next table line. The
+/// comment lines before the next table belong to it, since they are in the same run of lines.
+fn table_text(text: &str, name: &str) -> Option<String> {
+    let header = format!("[{name}]");
+    let mut lines = text.split_inclusive('\n');
+    let mut table = String::from(lines.by_ref().find(|line| line.trim_end() == header)?);
+    for line in lines {
+        if line.starts_with('[') {
+            break;
+        }
+        table.push_str(line);
+    }
+    Some(table)
 }
 
 fn send(req: reqwest::blocking::RequestBuilder) -> Result<Reply> {
@@ -854,10 +969,84 @@ mod tests {
         assert_eq!(response.body, Body::Empty);
     }
 
+    const CONFIG: &str = "# top\n[a]\nx = 1\n# about b\n[b]\ny = 2\n\n[[c]]\nz = 3\n";
+
+    #[test]
+    fn a_table_runs_to_the_next_table_line() {
+        assert_eq!(
+            table_text(CONFIG, "a").as_deref(),
+            Some("[a]\nx = 1\n# about b\n")
+        );
+        assert_eq!(table_text(CONFIG, "b").as_deref(), Some("[b]\ny = 2\n\n"));
+    }
+
+    #[test]
+    fn a_table_that_is_not_there_is_none() {
+        assert_eq!(table_text(CONFIG, "missing"), None);
+        assert_eq!(table_text(CONFIG, "c"), None, "[[c]] is another thing");
+    }
+
+    #[test]
+    fn the_last_table_runs_to_the_end_of_the_text() {
+        assert_eq!(table_text("[a]\nx = 1", "a").as_deref(), Some("[a]\nx = 1"));
+    }
+
     #[test]
     fn align_stops_just_past_the_next_multiple() {
         assert_eq!(until_next_multiple(10_250, 1_000), 750 + ALIGN_MARGIN_MS);
         assert_eq!(until_next_multiple(10_000, 1_000), 1_000 + ALIGN_MARGIN_MS);
         assert_eq!(until_next_multiple(59_999, 60_000), 1 + ALIGN_MARGIN_MS);
+    }
+
+    fn push(body: &str) -> Seen {
+        Seen {
+            method: "POST".to_owned(),
+            path: "/push".to_owned(),
+            headers: vec![("host".to_owned(), "127.0.0.1:1".to_owned())],
+            body: body.to_owned(),
+        }
+    }
+
+    fn log(requests: usize) -> BarkLog {
+        BarkLog {
+            id: "pushes".to_owned(),
+            requests,
+            timeout_ms: 100,
+        }
+    }
+
+    #[test]
+    fn a_look_into_the_bark_log_is_an_exchange_with_the_method_bark() {
+        let exchange = bark_exchange(
+            &log(2),
+            &[push("{\"title\":\"a\",\"n\":1}"), push("not json")],
+        );
+        assert_eq!(exchange.step, "pushes");
+        assert_eq!(exchange.request.method, "BARK");
+        assert_eq!(exchange.response.status, 200);
+        let Body::Json { value } = exchange.response.body else {
+            panic!("not a JSON body");
+        };
+        assert_eq!(value["timed_out"], false);
+        assert_eq!(value["requests"][0]["body"], json!({"title": "a", "n": 1}));
+        assert_eq!(
+            value["requests"][0]["headers"],
+            json!({"host": "127.0.0.1:1"})
+        );
+        assert_eq!(value["requests"][1]["body"], "not json");
+    }
+
+    #[test]
+    fn fewer_pushes_than_awaited_is_a_timeout_and_more_is_not() {
+        let timed_out = |exchange: Exchange| match exchange.response.body {
+            Body::Json { value } => value["timed_out"].as_bool(),
+            other => panic!("not a JSON body: {other:?}"),
+        };
+        assert_eq!(timed_out(bark_exchange(&log(1), &[])), Some(true));
+        assert_eq!(timed_out(bark_exchange(&log(0), &[])), Some(false));
+        assert_eq!(
+            timed_out(bark_exchange(&log(1), &[push("1"), push("2")])),
+            Some(false)
+        );
     }
 }

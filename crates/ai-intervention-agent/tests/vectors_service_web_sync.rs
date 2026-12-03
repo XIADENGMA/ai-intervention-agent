@@ -23,7 +23,7 @@ use ai_intervention_agent::tasks::{DEFAULT_MAX_TASKS, NewTask, TaskQueue};
 use ai_intervention_agent::web::AppState;
 use ai_intervention_agent::web::config_sync::{self, ChangedEvent};
 use ai_intervention_agent::web::hosts::FixedCards;
-use ai_intervention_agent::web::single_task::{Seed, SingleTask};
+use ai_intervention_agent::web::single_task::{Seed, SingleTask, SingleTaskState};
 use ai_intervention_agent::web::sse::bus::EventBus;
 use ai_intervention_agent::web::state::WebSettings;
 use aiia_contract::vectors::{self, Replay};
@@ -194,7 +194,7 @@ fn state_of(case: &Value, handle: Arc<ConfigHandle>, clock: &Arc<ManualClock>) -
         )),
     );
     {
-        let mut single = state.single.lock();
+        let mut single = state.single_task.lock();
         single.auto_resubmit_timeout = case["single"]["timeout"].as_i64().expect("a countdown");
         single.timeout_explicit = case["single"]["explicit"].as_bool().expect("a flag");
     }
@@ -224,11 +224,12 @@ fn replay_apply(case: &Value) -> Value {
     let lines = Lines::of("ai_intervention_agent::web::config_sync");
     let subscriber = tracing_subscriber::registry().with(lines.clone());
     let got = tracing::subscriber::with_default(subscriber, || {
-        assert!(config_sync::register(&state), "the config has a manager");
+        config_sync::ensure_base_config_runtime_hooks(&state);
+        config_sync::ensure_task_queue_runtime_hooks(&state);
         let registered = lines.take();
         let before = json!({
             "tasks": countdowns(&state),
-            "single": state.single.lock().auto_resubmit_timeout,
+            "single": state.single_task.lock().auto_resubmit_timeout,
         });
 
         let mut steps = Vec::new();
@@ -242,7 +243,7 @@ fn replay_apply(case: &Value) -> Value {
             assert!(manager.poll_config_file(), "step {number} changed the file");
             steps.push(json!({
                 "tasks": countdowns(&state),
-                "single": state.single.lock().auto_resubmit_timeout,
+                "single": state.single_task.lock().auto_resubmit_timeout,
                 "logs": lines.take(),
             }));
         }
@@ -269,12 +270,12 @@ fn a_change_of_the_config_reaches_the_tasks_and_the_log_as_it_does_in_python() {
 
 fn replay_update(case: &Value) -> Value {
     let initial = &case["initial"];
-    let single = SingleTask::new(&Seed {
+    let single = SingleTask::new(SingleTaskState::from(&Seed {
         prompt: initial["prompt"].as_str().expect("text").to_owned(),
         options: strings(&initial["options"]),
         task_id: None,
         auto_resubmit_timeout: 240,
-    });
+    }));
     // The recorder set the fields that `update_content` must not touch, or must reset.
     {
         let mut fields = single.lock();
@@ -298,7 +299,7 @@ fn replay_update(case: &Value) -> Value {
             single.update_content(
                 item["prompt"].as_str().expect("text"),
                 options,
-                item["task_id"].as_str(),
+                item["task_id"].as_str().map(str::to_owned),
             );
             let fields = single.lock();
             steps.push(json!({

@@ -1,0 +1,9 @@
+{
+  "name": "misc_config_language_unlisted",
+  "about": "The language field of GET /api/config shows the setting {\"language\": \"fr\"}.",
+  "config": {"web_ui": {"language": "fr"}},
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/config"},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/api/config"}
+  ]
+}

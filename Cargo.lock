@@ -36,6 +36,7 @@ dependencies = [
  "idna",
  "if-addrs",
  "indexmap",
+ "libc",
  "mdns-sd",
  "minijinja",
  "notify-rust",
@@ -44,6 +45,7 @@ dependencies = [
  "reqwest",
  "rmcp",
  "rust-embed",
+ "rustix",
  "ruzstd",
  "schemars",
  "serde",
@@ -62,6 +64,7 @@ dependencies = [
  "tracing-subscriber",
  "unicode-general-category",
  "unicode-normalization",
+ "url",
 ]
 
 [[package]]

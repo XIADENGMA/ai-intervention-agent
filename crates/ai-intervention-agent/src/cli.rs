@@ -10,9 +10,7 @@ use clap::builder::{OsStringValueParser, TypedValueParser};
 use clap::{Args, Parser, Subcommand};
 
 use crate::config::pyint::parse_int;
-
-/// Seconds the page waits before it answers for the user, when a task does not say.
-pub const AUTO_RESUBMIT_TIMEOUT_DEFAULT: i64 = 240;
+use crate::constants::AUTO_RESUBMIT_TIMEOUT_DEFAULT;
 
 /// `type=int` of argparse, which is Python's `int(text)`: white space around the number, and
 /// underscores between digits, are allowed. A number beyond `i64` stops at the limit, which the
@@ -40,7 +38,10 @@ pub enum Command {
     Web(WebArgs),
 }
 
+/// The flags behave as argparse made them behave. A flag given twice keeps its last value, and
+/// the start of a long name is enough when it is not the start of another name.
 #[derive(Debug, Clone, Args)]
+#[command(args_override_self = true, infer_long_args = true)]
 pub struct WebArgs {
     /// Text shown to the user, as Markdown. Empty means no first task.
     #[arg(long, default_value = "我已经实现了您请求的更改。")]
