@@ -612,15 +612,6 @@ class TestWhenAFailedCallGivesUp:
 
 
 class TestTheRoutesThatTakeTheApiToken:
-    SYSTEM = SRC / "web_ui_routes" / "system.py"
-    GUARDS = {
-        '"/api/system/rotate-api-token", methods=["POST"]': "_is_loopback_request",
-        '"/api/system/api-token-info", methods=["GET"]': "_is_loopback_request",
-        '"/api/system/log-level", methods=["POST"]': "_is_authorized",
-        '"/api/system/open-config-file", methods=["POST"]': "_is_authorized",
-        '"/api/system/open-config-file/info", methods=["GET"]': "_is_authorized",
-    }
-
     @pytest.mark.parametrize(
         ("doc", "said"),
         [
