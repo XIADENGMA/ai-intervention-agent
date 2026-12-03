@@ -9,7 +9,7 @@
 // Every test crate compiles this file on its own and uses a part of it.
 #![allow(dead_code)]
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::io;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -17,8 +17,8 @@ use std::time::{Duration, Instant};
 
 use ai_intervention_agent::config::{Config, ConfigHandle};
 use ai_intervention_agent::mcp::feedback::{
-    CallContext, CallPeer, Cancel, CancelHandle, FeedbackParts, FeedbackService, Timings,
-    ToolFailure,
+    CallContext, CallPeer, Cancel, CancelHandle, FeedbackParts, FeedbackService, Interrupt,
+    Timings, ToolFailure,
 };
 use ai_intervention_agent::mcp::local_images::PassThrough;
 use ai_intervention_agent::mcp::notifier::{NewTask, NewTaskNotifier};
@@ -184,6 +184,36 @@ impl Log {
             .collect()
     }
 
+    /// How many lines hold `needle`, read later and from anywhere, for example from a hook that
+    /// the code under test calls.
+    pub fn counter(&self, needle: &'static str) -> impl Fn() -> usize + Send + Sync + 'static {
+        let lines = Arc::clone(&self.lines);
+        move || {
+            lock(&lines)
+                .iter()
+                .filter(|line| line.text.contains(needle))
+                .count()
+        }
+    }
+
+    /// Wait until `count` lines that hold `needle` exist, and return the last of them.
+    pub async fn wait_for_count(&self, needle: &str, count: usize) -> Line {
+        for _ in 0..1500 {
+            let found = self.about(needle);
+            if found.len() >= count {
+                return found[count - 1].clone();
+            }
+            tokio::time::sleep(ms(5)).await;
+        }
+        panic!(
+            "fewer than {count} lines with {needle:?} were logged: {:?}",
+            self.lines()
+                .iter()
+                .map(|line| line.text.clone())
+                .collect::<Vec<_>>()
+        );
+    }
+
     /// Wait until a line that holds `needle` exists. A test that reads a log of a task that
     /// runs on its own needs this.
     pub async fn wait_for(&self, needle: &str) -> Line {
@@ -248,6 +278,8 @@ pub enum Events {
     Hang,
     /// Connect, say nothing, and end the stream after the time.
     EndAfter(Duration),
+    /// Answer the request late, then connect and stay.
+    Delayed(Duration),
     /// Refuse with the status.
     Status(u16),
 }
@@ -260,6 +292,17 @@ pub enum Tasks {
     Pending,
     Completed(Value),
     Missing,
+    Broken,
+    /// The task objects that the successive requests get. The last one repeats.
+    Sequence(Vec<Value>),
+}
+
+/// What one `GET /api/tasks/{id}` does before it answers as the mode says.
+#[derive(Clone, Debug)]
+pub enum Get {
+    /// Answer after the time.
+    Slow(Duration),
+    /// Send the head of the answer and break off the body, as a process that dies midway.
     Broken,
 }
 
@@ -283,6 +326,11 @@ pub struct Shared {
     pub events: Mutex<Events>,
     pub subscribers: Mutex<Vec<mpsc::UnboundedSender<String>>>,
     pub post_delay: Mutex<Duration>,
+    pub get_script: Mutex<VecDeque<Get>>,
+    /// How many requests for a task came so far.
+    pub task_gets: AtomicUsize,
+    /// While it is `false`, a request for a task waits before it is answered.
+    gate: watch::Sender<bool>,
     dead: watch::Sender<bool>,
     started: Instant,
 }
@@ -325,6 +373,9 @@ impl FakeUi {
             events: Mutex::new(Events::Hang),
             subscribers: Mutex::new(Vec::new()),
             post_delay: Mutex::new(Duration::ZERO),
+            get_script: Mutex::new(VecDeque::new()),
+            task_gets: AtomicUsize::new(0),
+            gate: watch::channel(true).0,
             dead,
             started: Instant::now(),
         });
@@ -422,6 +473,21 @@ impl FakeUi {
         *lock(&self.shared.post_delay) = delay;
     }
 
+    /// What the next requests for a task do, one step each, before they are answered as usual.
+    pub fn script_gets(&self, steps: impl IntoIterator<Item = Get>) {
+        lock(&self.shared.get_script).extend(steps);
+    }
+
+    /// From now on a request for a task is held until `release_task_gets`. The request counts
+    /// at the moment it arrives.
+    pub fn hold_task_gets(&self) {
+        self.shared.gate.send_replace(false);
+    }
+
+    pub fn release_task_gets(&self) {
+        self.shared.gate.send_replace(true);
+    }
+
     /// How many requests came with `method` for a path that starts with `prefix`.
     pub fn hits(&self, method: &str, prefix: &str) -> usize {
         lock(&self.shared.hits)
@@ -515,13 +581,24 @@ async fn handle(State(shared): State<Arc<Shared>>, request: Request) -> Response
             );
             Reply::Json(200, json!({"success": true, "task_id": id})).respond()
         }
-        ("GET", ["api", "tasks", id]) => task(&shared, id),
+        ("GET", ["api", "tasks", id]) => {
+            let nth = shared.task_gets.fetch_add(1, Ordering::SeqCst);
+            let mut open = shared.gate.subscribe();
+            let _ = open.wait_for(|open| *open).await;
+            let step = lock(&shared.get_script).pop_front();
+            match step {
+                Some(Get::Slow(pause)) => tokio::time::sleep(pause).await,
+                Some(Get::Broken) => return close(broken()),
+                None => {}
+            }
+            task(&shared, id, nth)
+        }
         ("POST", ["api", "tasks", id, "close"]) => {
             lock(&shared.closed).push((*id).to_owned());
             lock(&shared.tasks).remove(*id);
             Reply::Json(200, json!({"success": true})).respond()
         }
-        ("GET", ["api", "events"]) => events(&shared),
+        ("GET", ["api", "events"]) => events(&shared).await,
         ("POST", ["api", "lease"]) => {
             Reply::Json(200, json!({"status": "ok", "leases": 1})).respond()
         }
@@ -542,9 +619,31 @@ fn close(mut response: Response) -> Response {
     response
 }
 
-fn task(shared: &Shared, id: &str) -> Response {
+/// The head of an answer that promises a body and breaks the connection instead.
+fn broken() -> Response {
+    let body = Body::from_stream(futures_util::stream::once(async {
+        Err::<String, io::Error>(io::Error::other("the process died"))
+    }));
+    (
+        [
+            (header::CONTENT_TYPE, "application/json"),
+            (header::CONTENT_LENGTH, "64"),
+        ],
+        body,
+    )
+        .into_response()
+}
+
+fn task(shared: &Shared, id: &str, nth: usize) -> Response {
     let mode = lock(&shared.mode).clone();
     match mode {
+        Tasks::Sequence(tasks) => {
+            let task = tasks.get(nth).or_else(|| tasks.last()).cloned();
+            match task {
+                Some(task) => Reply::Json(200, json!({"success": true, "task": task})).respond(),
+                None => Reply::Json(404, json!({"success": false})).respond(),
+            }
+        }
         Tasks::Posted => match lock(&shared.tasks).get(id) {
             Some(task) => Reply::Json(200, json!({"success": true, "task": task})).respond(),
             None => Reply::Json(404, json!({"success": false, "error": "not found"})).respond(),
@@ -564,14 +663,19 @@ fn task(shared: &Shared, id: &str) -> Response {
     }
 }
 
-fn events(shared: &Shared) -> Response {
-    let events = lock(&shared.events).clone();
+async fn events(shared: &Shared) -> Response {
+    let mut events = lock(&shared.events).clone();
+    if let Events::Delayed(pause) = events {
+        tokio::time::sleep(pause).await;
+        events = Events::Hang;
+    }
     let first =
         futures_util::stream::once(async { Ok::<_, io::Error>(": connected\n\n".to_owned()) });
     let body = match events {
         Events::Status(status) => {
             return Reply::Text(status, String::new()).respond();
         }
+        Events::Delayed(_) => unreachable!("a delay is turned into a stay above"),
         Events::EndAfter(after) => {
             let rest = futures_util::stream::once(async move {
                 tokio::time::sleep(after).await;
@@ -631,7 +735,7 @@ impl Provider {
         *lock(&self.step) = step;
     }
 
-    /// Run `hook` first on every call of `ensure_running`.
+    /// Run `hook` on every call of `ensure_running` that passes, as the start of a Web UI.
     pub fn on_ensure(&self, hook: Hook) {
         *lock(&self.hook) = Some(hook);
     }
@@ -649,13 +753,15 @@ impl WebUiProvider for Provider {
     fn ensure_running(&self) -> BoxFuture<'_, Result<Target, WebUiError>> {
         Box::pin(async move {
             self.ensured.fetch_add(1, Ordering::SeqCst);
-            let hook = lock(&self.hook).clone();
-            if let Some(hook) = hook {
-                hook().await;
-            }
             let step = lock(&self.step).clone();
             match step {
-                Step::Pass => self.target(),
+                Step::Pass => {
+                    let hook = lock(&self.hook).clone();
+                    if let Some(hook) = hook {
+                        hook().await;
+                    }
+                    self.target()
+                }
                 Step::Fail(error) => Err(error),
                 Step::Hang => std::future::pending().await,
             }
@@ -748,6 +854,40 @@ pub fn build(port: u16, timings: Timings, configure: impl FnOnce(&mut Config)) -
         provider,
         notifier,
         config,
+    }
+}
+
+impl Built {
+    /// One wait for a task, as the Python tests start it, with a call that nobody cancels.
+    pub fn spawn_wait(&self, task_id: &str, timeout: i64) -> JoinHandle<Result<Value, Interrupt>> {
+        let service = Arc::clone(&self.service);
+        let task_id = task_id.to_owned();
+        tokio::spawn(async move {
+            service
+                .wait_for_task_completion(&task_id, timeout, &CallContext::detached())
+                .await
+        })
+    }
+
+    /// A wait that the test can cancel.
+    pub fn spawn_wait_cancellable(
+        &self,
+        task_id: &str,
+        timeout: i64,
+    ) -> (CancelHandle, JoinHandle<Result<Value, Interrupt>>) {
+        let (handle, cancel) = Cancel::new();
+        let ctx = CallContext {
+            peer: Arc::new(RecordingPeer::default()),
+            cancel,
+        };
+        let service = Arc::clone(&self.service);
+        let task_id = task_id.to_owned();
+        let wait = tokio::spawn(async move {
+            service
+                .wait_for_task_completion(&task_id, timeout, &ctx)
+                .await
+        });
+        (handle, wait)
     }
 }
 

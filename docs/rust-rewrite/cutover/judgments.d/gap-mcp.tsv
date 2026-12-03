@@ -1,3 +1,5 @@
 file	class	subject	area	fate	status	covered_by	notes	seen_cases
 tests/test_feedback_counters_every_exit_r779.py	-	-	-	port-to-rust	covered	rust:crates/ai-intervention-agent/tests/gap_mcp_failures.rs	all 10 cases run against a real socket	10
 tests/test_feedback_stops_retry_loop_r857.py	-	-	-	port-to-rust	covered	rust:crates/ai-intervention-agent/tests/gap_mcp_failures.rs;mcp:mcp_tools_list	47 cases locked; 5 are source forms or test helpers	52
+tests/test_server_feedback_poll_cadence_r22_1.py	backend-mcp	-	mcp	port-to-rust	covered	rust:crates/ai-intervention-agent/tests/gap_mcp_wait.rs	14 cases locked on the wire or by value; 19 are n/a: 12 source invariants (the wire tests lock the cadence they protect), 3 docstring, 3 signature, 1 call count of Python helpers	33
+tests/test_web_ui_revived_during_wait_r825.py	-	-	-	port-to-rust	covered	rust:crates/ai-intervention-agent/tests/gap_mcp_wait.rs	all 23 cases locked; the config argument of the start is checked as the port the new Web UI listens on; ConnectTimeout is a unit test	23
