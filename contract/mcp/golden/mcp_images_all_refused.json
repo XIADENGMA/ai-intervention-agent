@@ -1,0 +1,180 @@
+{
+  "scenario": "mcp_images_all_refused",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "call",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Refused: ![o](/usr/share/aiia-contract-outside.png) and ![p](/opt/aiia-contract-outside.png)."
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "message_len": 93,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "roots/list"
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "task",
+      "method": "GET",
+      "path": "/api/tasks/<var:task_id>",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "success": true,
+          "task": {
+            "auto_resubmit_timeout": 240,
+            "created_at": "<timestamp>",
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "header_label": null,
+            "iteration_label": null,
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "predefined_options": [],
+            "predefined_options_defaults": [],
+            "prompt": "Refused: 🖼️ *(image not shown: outside the allowed folders) `/usr/share/aiia-contract-outside.png`* and 🖼️ *(image not shown: outside the allowed folders) `/opt/aiia-contract-outside.png`*.",
+            "remaining_time": 0,
+            "result": null,
+            "status": "active",
+            "success_criteria": null,
+            "task_id": "<var:task_id>"
+          }
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "image_0",
+      "method": "GET",
+      "path": "/api/tasks/<var:task_id>/images/0",
+      "status": 404,
+      "response": {
+        "kind": "json",
+        "value": {
+          "error": "图片不存在",
+          "success": false
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "image_1",
+      "method": "GET",
+      "path": "/api/tasks/<var:task_id>/images/1",
+      "status": 404,
+      "response": {
+        "kind": "json",
+        "value": {
+          "error": "图片不存在",
+          "success": false
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "answer",
+      "method": "POST",
+      "path": "/api/tasks/<var:task_id>/submit",
+      "body": {
+        "feedback_text": "seen"
+      },
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <var:task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: seen\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}
