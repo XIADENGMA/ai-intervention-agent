@@ -6,7 +6,7 @@
 //   1. Starts the Python oracle and a proxy in front of it (`tools/ui-dev/lib.mjs`). The proxy
 //      serves the Rust page at `site.base`. The oracle serves the old page at `oracle.base`.
 //   2. Runs the same steps on both pages and checks the rows of `parity-checklist.md` that belong
-//      to S10: G-07, G-08, I-01 to I-07 and D-24.
+//      to S10: A-06, G-07, G-08, I-01 to I-07 and D-24.
 //   3. Writes every check to a report, with the engine, the row and the difference for a failure.
 //
 // The keys `T` and `Ctrl+/` and the states of the no-task page belong to slices that have not
@@ -20,7 +20,7 @@
 //
 // Usage:
 //   node tools/browser/s10_theme.mjs [--engine chromium|webkit] [--only NAME] [--out FILE]
-// Sections: theme, tri-state, sprout, help, teardown.
+// Sections: first-paint, theme, tri-state, sprout, help, teardown.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -749,7 +749,90 @@ async function teardownSection(E, browser, running) {
   }
 }
 
+// A-06: the first paint with the dark theme stored. A script cannot take a picture of the first
+// frame: a screenshot waits for a frame after the load. What it can read is what that frame is
+// made from. A script that runs before the page keeps `data-theme` and the colors of `<html>` and
+// `<body>` at DOMContentLoaded, at the first animation frame and when the engine reports a paint,
+// and every value that `data-theme` takes before then. A light value anywhere is a flash.
+function paintWatch() {
+  const log = { history: [], dcl: null, frame: null, paints: [] };
+  window.__paint = log;
+  const read = () => {
+    const root = document.documentElement;
+    const body = document.body;
+    return {
+      theme: root ? root.getAttribute("data-theme") : null,
+      rootBackground: root ? getComputedStyle(root).backgroundColor : null,
+      bodyBackground: body ? getComputedStyle(body).backgroundColor : null,
+      colorScheme: root ? getComputedStyle(root).colorScheme : null,
+      meta: (document.querySelector('meta[name="theme-color"]') || {}).content || null,
+    };
+  };
+  new MutationObserver(() => log.history.push(document.documentElement.getAttribute("data-theme"))).observe(document, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ["data-theme"],
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    log.dcl = read();
+    requestAnimationFrame(() => {
+      log.frame = read();
+    });
+  });
+  try {
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) log.paints.push({ name: entry.name, ...read() });
+    }).observe({ type: "paint", buffered: true });
+  } catch {
+    // an engine without paint timing keeps the list empty, and the check says so
+  }
+}
+
+const luminance = (color) => {
+  const [red, green, blue] = (/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(color || "") || []).slice(1).map(Number);
+  return red === undefined ? null : (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+};
+
+async function firstPaintSection(E, browser, running) {
+  const row = "A-06";
+  const seen = {};
+  for (const kind of ["new", "old"]) {
+    const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US", colorScheme: "light" });
+    await context.addInitScript(() => window.localStorage.setItem("theme-preference", "dark"));
+    await context.addInitScript(paintWatch);
+    try {
+      const opened = kind === "new" ? await openNew(context, `${running.site.base}/`) : await openOld(context, `${running.oracle.base}/`);
+      await settle(600);
+      seen[kind] = await opened.page.evaluate(() => ({
+        ...window.__paint,
+        stored: window.localStorage.getItem("theme-preference"),
+        settledMeta: (document.querySelector('meta[name="theme-color"]') || {}).content || null,
+      }));
+    } finally {
+      await context.close();
+    }
+  }
+  const show = (value) => JSON.stringify(value);
+  for (const kind of ["new", "old"]) {
+    const capture = seen[kind];
+    const label = kind === "new" ? "the Rust page" : "the old page";
+    check(E, row, `${label}: the stored dark theme is on <html> at DOMContentLoaded`, capture.dcl && capture.dcl.theme === "dark" && capture.stored === "dark", show(capture.dcl));
+    check(E, row, `${label}: data-theme was never light up to the first frame`, !capture.history.includes("light") && capture.frame && capture.frame.theme === "dark", show({ history: capture.history, frame: capture.frame }));
+    check(E, row, `${label}: the page behind the first frame is dark (body luminance below 0.25)`, luminance(capture.dcl && capture.dcl.bodyBackground) !== null && luminance(capture.dcl.bodyBackground) < 0.25 && luminance(capture.frame.bodyBackground) < 0.25, show({ dcl: capture.dcl && capture.dcl.bodyBackground, frame: capture.frame && capture.frame.bodyBackground }));
+    check(E, row, `${label}: every paint that the engine reports (${capture.paints.length}) was made with the dark theme`, capture.paints.every((entry) => entry.theme === "dark" && luminance(entry.bodyBackground) < 0.25), show(capture.paints));
+  }
+  // The color of the browser toolbar (`theme-color`) is not part of the page. The old page sets it
+  // in a DOMContentLoaded handler of `theme.js`, so it is set before the first frame. The Rust
+  // page sets it when the WebAssembly page starts, which can be after the first frame. Its value
+  // when the page has settled is compared, and the value at the first frame goes into the detail.
+  const pageOnly = (reading) => reading && { theme: reading.theme, rootBackground: reading.rootBackground, bodyBackground: reading.bodyBackground, colorScheme: reading.colorScheme };
+  check(E, row, "both pages read the same page colors at DOMContentLoaded and at the first frame", JSON.stringify([pageOnly(seen.new.dcl), pageOnly(seen.new.frame)]) === JSON.stringify([pageOnly(seen.old.dcl), pageOnly(seen.old.frame)]), show({ new: [pageOnly(seen.new.dcl), pageOnly(seen.new.frame)], old: [pageOnly(seen.old.dcl), pageOnly(seen.old.frame)] }));
+  check(E, row, "the theme-color meta is the same at DOMContentLoaded and once the page has started", seen.new.dcl.meta === seen.old.dcl.meta && seen.new.settledMeta === seen.old.settledMeta && seen.new.settledMeta === "#1a1a1f", `at DOMContentLoaded new ${seen.new.dcl.meta}, old ${seen.old.dcl.meta}; at the first frame new ${seen.new.frame.meta}, old ${seen.old.frame.meta}; settled new ${seen.new.settledMeta}, old ${seen.old.settledMeta}`);
+  check(E, row, "both pages report the same paints", JSON.stringify(seen.new.paints.map((entry) => entry.name)) === JSON.stringify(seen.old.paints.map((entry) => entry.name)), show({ new: seen.new.paints.map((entry) => entry.name), old: seen.old.paints.map((entry) => entry.name) }));
+}
+
 const SECTIONS = {
+  "first-paint": firstPaintSection,
   theme: themeSection,
   "tri-state": triStateSection,
   sprout: sproutSection,
