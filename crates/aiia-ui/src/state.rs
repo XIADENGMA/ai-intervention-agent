@@ -108,11 +108,14 @@ pub struct NewTaskHintState {
 /// slice S6, which wrote the type and the code that uses it.
 pub use crate::images::ImageItem;
 
-/// What the composer holds for a task that is not on screen. Owner: slice S3.
+/// What `saveComposerState` reads from the composer. Owner: slice S3.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct ComposerSnapshot {
-    pub text: String,
-    pub options: Vec<bool>,
+    /// The text of the box, or nothing when the page has no box.
+    pub text: Option<String>,
+    /// Which option boxes are ticked, when the boxes on screen belong to the task that was asked
+    /// for.
+    pub options: Option<Vec<bool>>,
     pub images: Vec<ImageItem>,
 }
 

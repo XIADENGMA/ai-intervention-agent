@@ -303,6 +303,14 @@ impl Images for ImagePage {
     fn count(&self) -> usize {
         self.composer.borrow().len()
     }
+
+    fn current(&self) -> Vec<ImageItem> {
+        ImagePage::current(self)
+    }
+
+    fn replace(&self, images: &[ImageItem]) {
+        ImagePage::replace(self, images);
+    }
 }
 
 // The page that is running, for the exports that the browser test calls.
