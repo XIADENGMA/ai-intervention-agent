@@ -28,7 +28,7 @@ body:
       label: Target component · 目标组件
       options:
         - VS Code extension · VS Code 扩展
-        - Web UI（Flask 服务 / 浏览器界面）
+        - Web UI（内置 Web 服务 / 浏览器界面）
         - MCP server / CLI
         - AppleScript executor（macOS）
         - i18n / translations · 翻译
