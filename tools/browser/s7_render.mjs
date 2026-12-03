@@ -127,14 +127,34 @@ function installHelpers() {
     window.__alerted += 1;
   };
   window.__s7 = {
-    // A fresh box in the body, as wide on both pages.
+    // A fresh box on a stage that is fixed to the window, as wide on both pages. The layout of the
+    // body differs between the pages (the old page makes it a flex box while it shows no task),
+    // and a box that lies in the body would be laid out by it.
     mk(id) {
       const old = document.getElementById(id);
       if (old) old.remove();
+      let stage = document.getElementById("s7-stage");
+      if (!stage) {
+        stage = document.createElement("div");
+        stage.id = "s7-stage";
+        stage.style.cssText = "position:fixed;left:0;top:0;width:672px;max-height:100vh;overflow:auto;z-index:2147483000;background:#fff;";
+        document.body.appendChild(stage);
+      }
       const box = document.createElement("div");
       box.id = id;
       box.style.cssText = "width:640px;padding:8px;background:#fff;color:#000;font:16px/1.5 Helvetica,Arial,sans-serif;position:relative;";
-      document.body.appendChild(box);
+      stage.appendChild(box);
+      return true;
+    },
+    // Show the box of the task on a page that is in the state of no task, and lay the body out
+    // the same way, so that MathJax measures the same fonts on both pages. A rule of the style
+    // sheet beats any inline `display` that a script writes later.
+    forceContent() {
+      if (window.__s7ForcedContent) return true;
+      window.__s7ForcedContent = true;
+      const sheet = document.styleSheets[0];
+      sheet.insertRule("#content-container { display: block !important; }", sheet.cssRules.length);
+      sheet.insertRule("body.no-content-mode { display: block !important; }", sheet.cssRules.length);
       return true;
     },
     tokens(id, mode) {
@@ -294,10 +314,10 @@ async function openPair(browser, running, { trimmed = true } = {}) {
     // up twice in the network log. Neither page needs it here.
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", serviceWorkers: "block" });
     await context.addInitScript(installHelpers);
-    try {
+    // WebKit does not know the permission names, and a context that was given them fails at the
+    // first page.
+    if (browser.browserType().name() === "chromium") {
       await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    } catch (_error) {
-      // WebKit has no such permission.
     }
     return context;
   };
@@ -369,7 +389,9 @@ const noise = (logs) => logs.console.filter((entry) => ["error", "warning"].incl
 
 // The error and warning lines of the Rust page that the old page did not write too. The port is
 // not part of a line.
-const plainLine = (entry) => entry.text.replace(/127\.0\.0\.1:\d+/g, "HOST");
+// The proxy writes the reason phrase of a status as Node does (`Not Found`) and the oracle writes it
+// as Flask does (`NOT FOUND`), so the case of a line does not count either.
+const plainLine = (entry) => entry.text.replace(/127\.0\.0\.1:\d+/g, "HOST").toLowerCase();
 const extraNoise = (pair) => {
   const old = new Set(noise(pair.old.logs).map(plainLine));
   return noise(pair.fresh.logs).map(plainLine).filter((line) => !old.has(line));
@@ -400,7 +422,7 @@ async function corpusSection(E, shared) {
     }
   }
   check(E, "E-01", `the ${CORPUS.length} prompts of the corpus give the same DOM as the oracle`, failed.length === 0, `${identical} identical, ${loose} equal apart from white space between blocks, ${accepted.length} accepted (${accepted.join(", ")}), ${failed.length} different`);
-  check(E, "E-01", "the Rust page logged no error or warning that the old page did not log too", extraNoise(pair).length === 0 && pair.fresh.logs.errors.length === 0, JSON.stringify([extraNoise(pair), pair.fresh.logs.errors, pair.fresh.net.bad, pair.old.net.bad]).slice(0, 400));
+  check(E, "E-01", "the Rust page logged no error or warning that the old page did not log too", extraNoise(pair).length === 0 && pair.fresh.logs.errors.length === 0, JSON.stringify([extraNoise(pair), pair.fresh.logs.errors, pair.fresh.net.bad, pair.old.net.bad, noise(pair.old.logs).map(plainLine)]).slice(0, 700));
 }
 
 // E-02, E-03 and E-04.
@@ -550,12 +572,19 @@ async function zoomSection(E, shared) {
   old = await oldOpened();
   check(E, "E-05", "a picture inside a link opens no zoom", (await rustOpened(from)).length === 0 && !old.shown);
 
-  // A new message closes a zoom that came from the old one.
+  // A new message closes a zoom that came from the old one. `renderMarkdownContent` does nothing
+  // for a box that it painted before, so the new message goes into a box of its own.
+  await pair.old.page.click("#zoom img[data-aiia-zoom]");
+  await sleep(150);
+  const wasOpen = (await oldOpened()).shown;
   from = await mark();
-  await call(pair.fresh.page, "description_render", "zoom", `${text}\n\nmore`);
-  await sleep(300);
+  await Promise.all([pair.fresh.page.evaluate((id) => window.__s7.mk(id), "zoom2"), pair.old.page.evaluate((id) => window.__s7.mk(id), "zoom2")]);
+  await call(pair.fresh.page, "description_render", "zoom2", "A new message");
+  await pair.old.page.evaluate(() => renderMarkdownContent(document.getElementById("zoom2"), "A new message", true));
+  await sleep(400);
   const closes = (await probeLog(pair.fresh.page)).slice(from).filter((entry) => entry.kind === "viewer-close").length;
-  check(E, "E-05", "a new message asks the viewer to close what came from the old one", closes >= 1, `${closes} close requests`);
+  const stillOpen = (await oldOpened()).shown;
+  check(E, "E-05", "a new message closes the zoom that came from the old one, and asks the viewer to do it", wasOpen && !stillOpen && closes === 1, `old page: open before ${wasOpen}, open after ${stillOpen}. Rust page: ${closes} close requests`);
 }
 
 // E-06 and E-07.
@@ -733,7 +762,9 @@ async function mathSection(E, browser, running) {
       const later = await read(pair, "m3");
       check(E, "E-10", `a later prompt with math is typeset without a second load (${label})`, later.same && pair.fresh.net.count(mathjax, fresh0) === 1 && pair.old.net.count(mathjax, old0) === 1, later.same ? "" : tokenDiff(later.rust.loose, later.old.loose));
 
-      // The description box itself (`updateDescriptionDisplay`).
+      // The description box itself (`updateDescriptionDisplay`). The old page shows no task, and
+      // hides the box, so both pages are made to show it first.
+      await Promise.all([pair.fresh.page.evaluate(() => window.__s7.forceContent()), pair.old.page.evaluate(() => window.__s7.forceContent())]);
       await pair.old.page.evaluate((text) => updateDescriptionDisplay(text), "Shown at once: $z=1$ ok");
       await call(pair.fresh.page, "description_show", "Shown at once: $z=1$ ok");
       await sleep(1800);
@@ -803,12 +834,32 @@ async function detailsSection(E, browser, running) {
     await sleep(500);
     const after = await pair.fresh.page.evaluate(() => window.__s7.html("description"));
     check(E, "D-detail", "a second load of the same task leaves the description as it is", before === after && before.length > 0, "");
+    // A task that is not the active one is stale, whatever the server answers: nothing is logged.
     const consoleMark = pair.fresh.logs.console.length;
+    const oldMark = pair.old.logs.console.length;
     await call(pair.fresh.page, "description_load", "no-such-task");
     await pair.old.page.evaluate(() => loadTaskDetails("no-such-task"));
     await sleep(600);
     const failures = (logs, from) => logs.console.slice(from).filter((entry) => entry.type === "error" && /Load task details failed/.test(entry.text));
-    check(E, "D-detail", "a task that does not exist logs the same line as the old page and nothing else", failures(pair.fresh.logs, consoleMark).length === 1 && failures(pair.old.logs, 0).length >= 1, JSON.stringify(failures(pair.fresh.logs, consoleMark).map((entry) => entry.text.slice(0, 80))));
+    check(E, "D-detail", "a task that is not the active one logs no failure on either page", failures(pair.fresh.logs, consoleMark).length === 0 && failures(pair.old.logs, oldMark).length === 0, "");
+    // The active task is gone from the server: both log the line and leave the description alone.
+    await call(pair.fresh.page, "description_set_active", "no-such-task");
+    await pair.old.page.evaluate(() => {
+      activeTaskId = "no-such-task";
+    });
+    const kept = await pair.fresh.page.evaluate(() => window.__s7.html("description"));
+    await call(pair.fresh.page, "description_load", "no-such-task");
+    await pair.old.page.evaluate(() => loadTaskDetails("no-such-task"));
+    await sleep(600);
+    const lines = (logs, from) => failures(logs, from).map((entry) => entry.text.replace(/\s+/g, " ").slice(0, 120));
+    const rustLines = lines(pair.fresh.logs, consoleMark);
+    const oldLines = lines(pair.old.logs, oldMark);
+    check(E, "D-detail", "the active task that the server does not know logs the line of the old page, once", rustLines.length === 1 && oldLines.length === 1 && rustLines[0].startsWith("Load task details failed:"), JSON.stringify({ rustLines, oldLines }));
+    check(E, "D-detail", "the failed load leaves the description as it was", kept === (await pair.fresh.page.evaluate(() => window.__s7.html("description"))), "");
+    await call(pair.fresh.page, "description_set_active", id);
+    await pair.old.page.evaluate((id) => {
+      activeTaskId = id;
+    }, id);
 
     // `updateDescriptionDisplay` twice with the same prompt: the second does nothing.
     await call(pair.fresh.page, "description_show", "Same prompt");
