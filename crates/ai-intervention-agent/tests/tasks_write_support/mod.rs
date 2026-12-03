@@ -132,6 +132,10 @@ impl Rig {
                 assert!(self.queue.complete_task(&id(), result).is_ok(), "{op}");
             }
             "remove" => assert!(self.queue.remove_task(&id()).is_ok(), "{op}"),
+            "cleanup" => {
+                self.queue
+                    .cleanup_completed_tasks(op["age"].as_i64().expect("age"));
+            }
             "advance" => self.clock.advance(op["seconds"].as_f64().expect("seconds")),
             other => panic!("unknown op {other}"),
         }

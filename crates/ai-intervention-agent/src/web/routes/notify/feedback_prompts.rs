@@ -9,13 +9,13 @@ use axum::routing::MethodRouter;
 use serde_json::json;
 
 use crate::config::ConfigHandle;
+use crate::config::env::ENV_CONFIG_FILE;
 use crate::web::config_persistence::read_section;
 use crate::web::environ::RequestFacts;
 use crate::web::errors;
 use crate::web::limiter::Policy;
 use crate::web::notify_settings::feedback_prompts;
 use crate::web::routes::get;
-use crate::web::settings::CONFIG_FILE_ENV;
 use crate::web::state::AppState;
 
 use super::reply;
@@ -29,16 +29,10 @@ pub(super) fn route() -> MethodRouter<AppState> {
 /// `str(config_file.absolute())`: the path made absolute with the working directory, without
 /// resolving links or `..`.
 ///
-/// The path is the one of the manager. A handle without a manager has no file of its own, but the
-/// process may have loaded its settings from the file that `CONFIG_FILE_ENV` names, and that is
-/// the file to report. With neither the text is empty.
+/// The path is the one of the manager. A handle without a manager has no file, and the text is
+/// empty.
 fn config_file_text(config: &ConfigHandle) -> String {
-    let named_by_env = || {
-        std::env::var_os(CONFIG_FILE_ENV)
-            .filter(|value| !value.is_empty())
-            .map(PathBuf::from)
-    };
-    let Some(path) = config.path().or_else(named_by_env) else {
+    let Some(path) = config.path() else {
         return String::new();
     };
     let absolute: PathBuf = std::path::absolute(&path).unwrap_or(path);
@@ -67,7 +61,7 @@ async fn get_feedback_prompts(
                 "config": config,
                 "meta": {
                     "config_file": config_file,
-                    "override_env": CONFIG_FILE_ENV,
+                    "override_env": ENV_CONFIG_FILE,
                 },
             }),
         ),

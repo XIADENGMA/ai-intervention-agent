@@ -332,6 +332,14 @@ impl Images for ImagePage {
             files.into_iter().map(FilePart::Browser).collect()
         })
     }
+
+    fn current(&self) -> Vec<ImageItem> {
+        ImagePage::current(self)
+    }
+
+    fn replace(&self, images: &[ImageItem]) {
+        ImagePage::replace(self, images);
+    }
 }
 
 // The page that is running, for the exports that the browser test calls.
