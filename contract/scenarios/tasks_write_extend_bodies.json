@@ -1,0 +1,23 @@
+{
+  "name": "tasks_write_extend_bodies",
+  "about": "The optional body of extend: an object that is empty, a body that is no object, a body of the wrong content type or broken JSON (all of which mean the default of 60 seconds), and values of the wrong kind.",
+  "fuzzy": {"$.new_remaining_time": {"abs": 5}, "$.tasks[0].deadline": "any", "$.tasks[1].deadline": "any", "$.tasks[2].deadline": "any", "$.tasks[3].deadline": "any", "$.tasks[4].deadline": "any", "$.tasks[5].deadline": "any", "$.tasks[6].deadline": "any", "$.tasks[7].deadline": "any", "$.tasks[8].deadline": "any", "$.tasks[9].deadline": "any", "$.tasks[10].deadline": "any", "$.tasks[11].deadline": "any", "$.tasks[0].remaining_time": "any", "$.tasks[1].remaining_time": "any", "$.tasks[2].remaining_time": "any", "$.tasks[3].remaining_time": "any", "$.tasks[4].remaining_time": "any", "$.tasks[5].remaining_time": "any", "$.tasks[6].remaining_time": "any", "$.tasks[7].remaining_time": "any", "$.tasks[8].remaining_time": "any", "$.tasks[9].remaining_time": "any", "$.tasks[10].remaining_time": "any", "$.tasks[11].remaining_time": "any", "$.task.deadline": "any", "$.task.remaining_time": "any"},
+  "steps": [
+    {"op": "request", "id": "make_a", "method": "POST", "path": "/api/tasks", "json": {"task_id": "a", "prompt": "a question", "auto_resubmit_timeout": 3600}},
+    {"op": "request", "id": "make_b", "method": "POST", "path": "/api/tasks", "json": {"task_id": "b", "prompt": "a question", "auto_resubmit_timeout": 3600}},
+    {"op": "request", "id": "make_c", "method": "POST", "path": "/api/tasks", "json": {"task_id": "c", "prompt": "a question", "auto_resubmit_timeout": 3600}},
+    {"op": "request", "id": "empty_object", "method": "POST", "path": "/api/tasks/a/extend", "json": {}},
+    {"op": "request", "id": "array_body", "method": "POST", "path": "/api/tasks/a/extend", "json": [1, 2]},
+    {"op": "request", "id": "text_plain_is_ignored", "method": "POST", "path": "/api/tasks/a/extend", "text": "{\"seconds\": 10}", "headers": {"Content-Type": "text/plain"}},
+    {"op": "request", "id": "form_is_ignored", "method": "POST", "path": "/api/tasks/b/extend", "form": {"seconds": "10"}},
+    {"op": "request", "id": "broken_json_is_ignored", "method": "POST", "path": "/api/tasks/b/extend", "text": "{\"seconds\": ", "headers": {"Content-Type": "application/json"}},
+    {"op": "request", "id": "null_is_ignored", "method": "POST", "path": "/api/tasks/b/extend", "text": "null", "headers": {"Content-Type": "application/json"}},
+    {"op": "request", "id": "seconds_ten", "method": "POST", "path": "/api/tasks/c/extend", "json": {"seconds": 10}},
+    {"op": "request", "id": "seconds_null", "method": "POST", "path": "/api/tasks/c/extend", "json": {"seconds": null}},
+    {"op": "request", "id": "seconds_bool", "method": "POST", "path": "/api/tasks/c/extend", "json": {"seconds": true}},
+    {"op": "request", "id": "reason_null", "method": "POST", "path": "/api/tasks/c/extend", "json": {"reason": null}},
+    {"op": "request", "id": "detail_a", "method": "GET", "path": "/api/tasks/a"},
+    {"op": "request", "id": "detail_b", "method": "GET", "path": "/api/tasks/b"},
+    {"op": "request", "id": "detail_c", "method": "GET", "path": "/api/tasks/c"}
+  ]
+}
