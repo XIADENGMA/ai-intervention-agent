@@ -4,6 +4,10 @@ Fixes: focus enters the dialog; Tab cycles inside; Escape closes; close restores
 z-index above the dialog; countdown field mirrors server clamp 10..3600 and rejects non-numeric input.
 
 Tests: ``webview-settings-ui.js`` in Node, markup, CSS, strings, shared constants.
+
+The Rust cutover removed the Python code that this file tested. The countdown limits now come from
+``constants.rs``, and the small HTML reader that the file borrowed from another test file is part of it.
+The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -13,24 +17,123 @@ import re
 import shutil
 import subprocess
 import textwrap
+from collections.abc import Iterator
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from ai_intervention_agent.runtime_constants import (
-    AUTO_RESUBMIT_TIMEOUT_MAX,
-    AUTO_RESUBMIT_TIMEOUT_MIN,
-)
-from tests.test_bark_settings_display_r852 import Dom, Node, _plugin_dom
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
+CONSTANTS_RS = REPO_ROOT / "crates" / "ai-intervention-agent" / "src" / "constants.rs"
 VSCODE = REPO_ROOT / "packages" / "vscode"
 SETTINGS_UI_JS = VSCODE / "webview-settings-ui.js"
 WEBVIEW_TS = VSCODE / "webview.ts"
 WEBVIEW_CSS = VSCODE / "webview.css"
 LOCALES = ["en", "zh-CN", "zh-TW"]
 CJK = re.compile(r"[\u4e00-\u9fff]")
+
+
+def _rust_number(name: str) -> int:
+    """The value of ``pub const NAME: i64 = 3600;`` in ``constants.rs``."""
+    found = re.search(
+        rf"pub const {name}: i64 = ([\d_]+);", CONSTANTS_RS.read_text(encoding="utf-8")
+    )
+    assert found, f"constants.rs: {name} was not found"
+    return int(found.group(1).replace("_", ""))
+
+
+AUTO_RESUBMIT_TIMEOUT_MIN = _rust_number("AUTO_RESUBMIT_TIMEOUT_MIN")
+AUTO_RESUBMIT_TIMEOUT_MAX = _rust_number("AUTO_RESUBMIT_TIMEOUT_MAX")
+
+# --- a tiny DOM, to read the markup of the panel ---------------------------------------------------
+
+VOID_TAGS = frozenset(
+    {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta"}
+    | {"source", "track", "wbr"}
+)
+
+
+class Node:
+    def __init__(
+        self, tag: str, attrs: dict[str, str | None], parent: Node | None
+    ) -> None:
+        self.tag = tag
+        self.attrs = attrs
+        self.parent = parent
+        self.children: list[Node] = []
+
+    def has(self, name: str) -> bool:
+        return name in self.attrs
+
+    def attr(self, name: str) -> str:
+        return self.attrs.get(name) or ""
+
+    def inside(self, ancestor: Node) -> bool:
+        node = self.parent
+        while node is not None:
+            if node is ancestor:
+                return True
+            node = node.parent
+        return False
+
+    def descendants(self) -> Iterator[Node]:
+        for child in self.children:
+            yield child
+            yield from child.descendants()
+
+
+class Dom(HTMLParser):
+    def __init__(self, markup: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.root = Node("#root", {}, None)
+        self.by_id: dict[str, Node] = {}
+        self._open = self.root
+        self.feed(markup)
+        self.close()
+
+    def _add(self, tag: str, attrs: list[tuple[str, str | None]]) -> Node:
+        node = Node(tag, dict(attrs), self._open)
+        self._open.children.append(node)
+        element_id = node.attrs.get("id")
+        if element_id:
+            self.by_id[element_id] = node
+        return node
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        node = self._add(tag, attrs)
+        if tag not in VOID_TAGS:
+            self._open = node
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._add(tag, attrs)
+
+    def handle_endtag(self, tag: str) -> None:
+        node: Node | None = self._open
+        while node is not None and node is not self.root and node.tag != tag:
+            node = node.parent
+        if node is not None and node is not self.root and node.parent is not None:
+            self._open = node.parent
+
+    def get(self, element_id: str) -> Node:
+        assert element_id in self.by_id, f"#{element_id} is not in the markup"
+        return self.by_id[element_id]
+
+
+def _plugin_dom() -> Dom:
+    """The panel's markup lives in a template literal; read it as the panel would render.
+
+    ``${tl("some.key")}`` renders to the translated text, and the key stands in for it here
+    (the locale files are checked on their own); any other ``${...}`` becomes a placeholder.
+    """
+    text = WEBVIEW_TS.read_text(encoding="utf-8")
+    start = text.index('<div class="settings-overlay hidden" id="settingsOverlay">')
+    end = text.index("<script nonce=", start)
+    fragment = text[start:end]
+    fragment = re.sub(r'\$\{tl\("([^"]+)"\)\}', r"\1", fragment)
+    fragment = re.sub(r"\$\{[^}]*\}", "X", fragment)
+    return Dom(fragment)
+
 
 needs_node = pytest.mark.skipif(
     shutil.which("node") is None, reason="node runtime unavailable"

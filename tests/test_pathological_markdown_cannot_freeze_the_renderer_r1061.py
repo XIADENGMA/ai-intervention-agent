@@ -5,6 +5,8 @@ input. ``DOMSecurity.cjkFriendlyEmphasis`` (page and panel) caps scan work via
 ``scanBudget``, long unbroken runs, and long space runs; ordinary Markdown is unchanged.
 
 Tests run real ``marked`` paths in Node workers with timeouts.
+
+The Rust cutover removed the Python code that this file tested. The checks that compared the page copy with the panel copy are gone. The checks of the panel stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -24,12 +26,8 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-STATIC_JS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
-PAGE_MARKED = STATIC_JS / "marked.js"
 PANEL_MARKED = REPO_ROOT / "packages" / "vscode" / "marked.min.js"
 WEBVIEW_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
-DOM_SECURITY = STATIC_JS / "dom-security.js"
-DOM_SECURITY_MIN = STATIC_JS / "dom-security.min.js"
 
 pytestmark = pytest.mark.skipif(
     shutil.which("node") is None, reason="node runtime unavailable"
@@ -106,46 +104,13 @@ class Variant:
         return self.label
 
 
-# every place that configures the shipped renderer
-APP = Variant(
-    "app.js",
-    PAGE_MARKED,
-    dom_security=DOM_SECURITY,
-    page_file=STATIC_JS / "app.js",
-    function="configureMarkedSecurity",
-)
-APP_MIN = Variant(
-    "app.min.js",
-    PAGE_MARKED,
-    dom_security=DOM_SECURITY_MIN,
-    page_file=STATIC_JS / "app.min.js",
-    function="configureMarkedSecurity",
-)
-MULTI = Variant(
-    "multi_task.js",
-    PAGE_MARKED,
-    dom_security=DOM_SECURITY,
-    page_file=STATIC_JS / "multi_task.js",
-    function="configureMarkedSecurityOnce",
-)
-MULTI_MIN = Variant(
-    "multi_task.min.js",
-    PAGE_MARKED,
-    dom_security=DOM_SECURITY_MIN,
-    page_file=STATIC_JS / "multi_task.min.js",
-    function="configureMarkedSecurityOnce",
-)
 PANEL = Variant("panel", PANEL_MARKED, panel=True)
 
-# the whole set on the page's source, its minified copy and the panel; two shapes on the other call sites
-FULL_VARIANTS = [APP, APP_MIN, PANEL]
-SMOKE_VARIANTS = [MULTI, MULTI_MIN]
-# the extension itself, with a budget of the test's choosing: the page's two copies and the panel's
-DIRECT_VARIANTS = [
-    Variant("dom-security.js", PAGE_MARKED, dom_security=DOM_SECURITY),
-    Variant("dom-security.min.js", PAGE_MARKED, dom_security=DOM_SECURITY_MIN),
-    PANEL,
-]
+# the panel is the one renderer left: the whole set, and the extension itself with a budget of
+# the test's choosing
+FULL_VARIANTS = [PANEL]
+SMOKE_VARIANTS: list[Variant] = []
+DIRECT_VARIANTS = [PANEL]
 
 
 def params(variants: list[Variant]) -> list:
@@ -331,9 +296,6 @@ SHAPES: list[tuple[str, str, str, int, str]] = [
 CAN_PAIR = {"mixed_delimiters"}
 SHAPE_PARAMS = [pytest.param(shape, id=shape[0]) for shape in SHAPES]
 SMOKE_NAMES = {"star_a", "double_tilde_a"}
-SMOKE_SHAPES = [
-    pytest.param(shape, id=shape[0]) for shape in SHAPES if shape[0] in SMOKE_NAMES
-]
 
 
 def shape_text(shape: tuple[str, str, str, int, str]) -> str:
@@ -387,15 +349,6 @@ class TestPathologicalTextsDoNotFreezeTheShippedRenderer:
             shown, written = (re.sub(r"[*_~]", "", text) for text in (shown, written))
         # nothing else in these texts can close, so every delimiter must be on the screen, in order
         assert shown == written
-
-    @pytest.mark.parametrize("variant", params(SMOKE_VARIANTS))
-    @pytest.mark.parametrize("shape", SMOKE_SHAPES)
-    def test_the_other_call_sites_are_bounded_too(
-        self, variant: Variant, shape: tuple
-    ) -> None:
-        result = outcome(variant.label, shape[0])
-        assert result["ms"] < LIMIT_MS, f"{variant.label}: {shape[0]} {result['ms']} ms"
-        assert visible(result["html"][0]) == shape_text(shape).strip()
 
 
 # --------------------------------------------------------------------------------------
@@ -581,47 +534,3 @@ class TestLongRuns:
             for path, mine, theirs in zip(documents, tight, unlimited, strict=True)
             if mine != theirs
         ]
-
-
-# --------------------------------------------------------------------------------------
-# page and panel carry the same code
-
-
-class TestTheCodeIsWhereItHasToBe:
-    def test_the_page_and_the_panel_have_the_same_limits(self) -> None:
-        page = DOM_SECURITY.read_text(encoding="utf-8")
-        panel = WEBVIEW_UI_JS.read_text(encoding="utf-8")
-        assert "static cjkFriendlyEmphasis(marked, scanBudget = 10000000)" in page
-        assert "function cjkFriendlyEmphasis(scanBudget = 10000000)" in panel
-        for source in (page, panel):
-            assert "const longRun = 1024" in source
-            assert "preprocess(markdown)" in source
-            assert "spent = 0" in source
-            assert "tokenizer.del = function" in source
-            assert "tokenizer.inlineText = function" in source
-
-    def test_both_copies_make_the_same_decisions(self) -> None:
-        def body(source: str, start: str) -> str:
-            begin = source.index(start)
-            return source[begin : source.index("return extension", begin)]
-
-        page = body(DOM_SECURITY.read_text(encoding="utf-8"), "let spent = 0")
-        panel = body(WEBVIEW_UI_JS.read_text(encoding="utf-8"), "let spent = 0")
-
-        def code(text: str) -> str:
-            # without the comments and the layout, the two are the same program
-            text = re.sub(r"//[^\n]*", "", text)
-            return re.sub(r"[\s,]+", "", text)
-
-        assert code(page) == code(panel)
-
-    def test_the_minified_copy_carries_it(self) -> None:
-        minified = DOM_SECURITY_MIN.read_text(encoding="utf-8")
-        for needle in (
-            "scanBudget=10000000",
-            "longRun=1024",
-            "preprocess(markdown)",
-            "tokenizer.del=function",
-            "tokenizer.inlineText=function",
-        ):
-            assert needle in minified, needle

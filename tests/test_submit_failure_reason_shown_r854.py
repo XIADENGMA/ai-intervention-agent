@@ -3,6 +3,8 @@
 Web UI: ``submitTaskFeedback`` matches manual submit error handling (status, then server
 ``message``). Panel: show server ``message`` for 409/413 instead of HTTP code only.
 Tests run shipped JS in Node harnesses with realistic ``json()`` behavior.
+
+The Rust cutover removed the Python code that this file tested. Only the VS Code panel checks stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -22,14 +24,9 @@ from tests.test_http_error_body_classification_r725 import (
     PROXY_PAGE,
     _extract_function,
     _run_node,
-    _submit_script,
 )
-from tests.test_multi_task_poll_controller_lifecycle_r452 import _poll_harness
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-STATIC_JS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
-APP_JS = STATIC_JS / "app.js"
-MULTI_TASK_JS = STATIC_JS / "multi_task.js"
 WEBVIEW_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
 PANEL_LOCALES = REPO_ROOT / "packages" / "vscode" / "locales"
 
@@ -66,33 +63,7 @@ REFUSALS: list[Refusal] = [
     ("200-html-is-an-error", 200, PROXY_PAGE, "status.serverResponseInvalid", None),
     ("200-says-no", 200, json.dumps({"success": False, "message": "refused"}), "refused", None),
 ]  # fmt: skip
-PAGE_CASES = [case for case in REFUSALS if case[3] is not None]
 PANEL_CASES = [case for case in REFUSALS if case[4] is not None]
-
-# Responses the Submit button reads differently, on purpose or by accident; the automatic submit
-# keeps its own rule for them, and the tests above pin it.
-NOT_COMPARED_WITH_THE_BUTTON = {
-    # the button reads a JSON ``null`` as the body and fails on ``null.message`` ("UI rendering
-    # failed"); the automatic path counts a ``null`` body as no body
-    "409-json-null",
-    # the button takes any 2xx for a success; the automatic path goes by the ``success`` flag
-    "200-says-no",
-    # the button shows any truthy ``message`` (a 5 would be shown as "5"); the automatic path only
-    # a string
-    "409-message-is-not-text",
-}
-PARITY_CASES = [c for c in PAGE_CASES if c[0] not in NOT_COMPARED_WITH_THE_BUTTON]
-
-# (id, how the request fails, shown on the Web UI page)
-NETWORK_FAILURES = [
-    ("fetch-failed", "new TypeError('Failed to fetch')", "status.networkOffline"),
-    (
-        "timed-out",
-        "Object.assign(new Error('aborted'), { name: 'AbortError' })",
-        "status.requestTimeout",
-    ),
-    ("something-else", "new Error('boom')", "status.networkError"),
-]
 
 
 def _const_lines(source: str, *names: str) -> str:
@@ -102,211 +73,6 @@ def _const_lines(source: str, *names: str) -> str:
         assert found, f"{name} is not declared in webview-ui.js"
         lines.append(found.group(0).strip())
     return "\n".join(lines)
-
-
-# ---------------------------------------------------------------------------
-# Web UI: the countdown's automatic submit
-# ---------------------------------------------------------------------------
-
-
-def _web_prelude() -> str:
-    app = APP_JS.read_text(encoding="utf-8")
-    classifiers = "\n".join(
-        f"globalThis.{name} = ({_extract_function(app, name)});"
-        for name in ("_classifyFetchError", "_classifyHttpResponse")
-    )
-    return (
-        textwrap.dedent(
-            """
-            FormData = class {
-              constructor() { this.entries = []; }
-              append(key, value) { this.entries.push([key, value]); }
-            };
-            selectedImages = [];
-            const statuses = [];
-            const complaints = [];
-            console.error = (...args) => {
-              const line = args.map(String).join(' ');
-              if (line.startsWith('Could not show the submit failure')) complaints.push(line);
-            };
-            showStatus = (message, type) => { statuses.push({ message, type }); };
-            t = (key) => key;
-            requestFeedbackInputFocus = () => {};
-            fetchFeedbackPromptsFresh = async () => ({ resubmit_prompt: 'RESUBMIT' });
-            __CLASSIFIERS__
-            function makeResponse(status, body) {
-              return { ok: status >= 200 && status < 300, status, json: async () => JSON.parse(body) };
-            }
-            let next = null;
-            fetchWithTimeout = async () => {
-              if (next.error) throw next.error;
-              return makeResponse(next.status, next.body);
-            };
-            """
-        )
-        .replace("__CLASSIFIERS__", classifiers)
-        .lstrip("\n")
-    )
-
-
-def _run_web(case_js: str) -> Any:
-    return _run_node(_poll_harness(_web_prelude() + textwrap.dedent(case_js)))
-
-
-@functools.cache
-def _web_outcomes() -> dict[str, Any]:
-    cases = [{"id": c[0], "status": c[1], "body": c[2]} for c in PAGE_CASES]
-    cases.append(
-        {
-            "id": "200-took-the-answer",
-            "status": 200,
-            "body": json.dumps({"success": True, "message": "ok"}),
-        }
-    )
-    return _run_web(
-        f"""
-        const cases = {json.dumps(cases)};
-        const out = {{}};
-        for (const c of cases) {{
-          statuses.length = 0;
-          next = c;
-          await submitTaskFeedback('t1', 'typed text', []);
-          out[c.id] = statuses.slice();
-        }}
-        process.stdout.write(JSON.stringify(out));
-        """
-    )
-
-
-@functools.cache
-def _web_network_outcomes() -> dict[str, Any]:
-    return _run_web(
-        "const out = {};\n"
-        + "\n".join(
-            f"""
-        statuses.length = 0;
-        next = {{ error: {error} }};
-        await submitTaskFeedback('t1', 'typed text', []);
-        out[{how!r}] = statuses.slice();
-        """
-            for how, error, _expected in NETWORK_FAILURES
-        )
-        + "\nprocess.stdout.write(JSON.stringify(out));\n"
-    )
-
-
-@needs_node
-class TestWebAutomaticSubmit:
-    @pytest.mark.parametrize(
-        ("case_id", "expected"),
-        [(c[0], c[3]) for c in PAGE_CASES],
-        ids=[c[0] for c in PAGE_CASES],
-    )
-    def test_a_refusal_is_shown_in_the_words_the_submit_button_uses(
-        self, case_id: str, expected: str
-    ) -> None:
-        assert _web_outcomes()[case_id] == [{"message": expected, "type": "error"}]
-
-    @pytest.mark.parametrize(
-        ("case_id", "status", "body", "expected"),
-        [(c[0], c[1], c[2], c[3]) for c in PARITY_CASES],
-        ids=[c[0] for c in PARITY_CASES],
-    )
-    def test_the_submit_button_shows_the_same_for_the_same_response(
-        self, case_id: str, status: int, body: str, expected: str
-    ) -> None:
-        manual = _run_node(_submit_script(status, body))["statuses"]
-        assert manual == [{"message": expected, "type": "error"}], case_id
-        assert _web_outcomes()[case_id] == manual
-
-    def test_a_task_the_server_took_shows_nothing(self) -> None:
-        assert _web_outcomes()["200-took-the-answer"] == []
-
-    @pytest.mark.parametrize(
-        ("how", "expected"),
-        [(n[0], n[2]) for n in NETWORK_FAILURES],
-        ids=[n[0] for n in NETWORK_FAILURES],
-    )
-    def test_a_request_that_fails_before_any_answer_names_its_failure(
-        self, how: str, expected: str
-    ) -> None:
-        assert _web_network_outcomes()[how] == [{"message": expected, "type": "error"}]
-
-    def test_a_failed_clean_up_after_the_server_took_the_answer_is_not_a_failed_submit(
-        self,
-    ) -> None:
-        result = _run_web(
-            """
-            requestFeedbackInputFocus = () => { throw new Error('the page broke after the answer was taken'); };
-            next = { status: 200, body: JSON.stringify({ success: true, message: 'ok' }) };
-            await submitTaskFeedback('t1', 'typed text', []);
-            process.stdout.write(JSON.stringify({ statuses }));
-            """
-        )
-        assert result == {"statuses": []}
-
-    def test_a_status_line_that_cannot_be_shown_does_not_break_the_submit(self) -> None:
-        result = _run_web(
-            """
-            showStatus = () => { throw new Error('no status line'); };
-            next = { status: 409, body: JSON.stringify({ success: false, message: 'already' }) };
-            await submitTaskFeedback('t1', 'typed text', []);
-            process.stdout.write(JSON.stringify({ survived: true, complaints }));
-            """
-        )
-        assert result == {
-            "survived": True,
-            "complaints": ["Could not show the submit failure: Error: no status line"],
-        }
-
-    @pytest.mark.parametrize("missing", ["showStatus", "t"])
-    def test_a_page_without_the_status_helpers_still_submits_quietly(
-        self, missing: str
-    ) -> None:
-        result = _run_web(
-            f"""
-            {missing} = undefined;
-            next = {{ status: 409, body: JSON.stringify({{ success: false, message: 'already' }}) }};
-            await submitTaskFeedback('t1', 'typed text', []);
-            process.stdout.write(JSON.stringify({{ statuses, complaints }}));
-            """
-        )
-        assert result == {"statuses": [], "complaints": []}
-
-    def test_without_the_classifiers_a_refusal_still_gets_a_message(self) -> None:
-        result = _run_web(
-            """
-            _classifyHttpResponse = undefined;
-            _classifyFetchError = undefined;
-            next = { status: 502, body: '<html>Bad Gateway</html>' };
-            await submitTaskFeedback('t1', 'typed text', []);
-            const afterStatus = statuses.splice(0);
-            next = { error: new TypeError('Failed to fetch') };
-            await submitTaskFeedback('t1', 'typed text', []);
-            process.stdout.write(JSON.stringify({ afterStatus, afterError: statuses }));
-            """
-        )
-        assert result == {
-            "afterStatus": [{"message": "status.submitFailed", "type": "error"}],
-            "afterError": [{"message": "status.networkError", "type": "error"}],
-        }
-
-    def test_a_countdown_that_ends_on_a_task_answered_elsewhere_says_so(self) -> None:
-        result = _run_web(
-            f"""
-            activeTaskId = 't1';
-            window.currentTasks = [{{ task_id: 't1' }}];
-            const typed = {{ value: 'my answer' }};
-            document.getElementById = (id) => (id === 'feedback-text' ? typed : null);
-            next = {{ status: 409, body: JSON.stringify({{ success: false, status: 'error', error: 'task_already_answered', message: {ALREADY!r} }}) }};
-            await autoSubmitTask('t1');
-            process.stdout.write(JSON.stringify({{ statuses, kept: typed.value }}));
-            """
-        )
-        assert result == {
-            "statuses": [{"message": ALREADY, "type": "error"}],
-            "kept": "my answer",
-        }
 
 
 # ---------------------------------------------------------------------------

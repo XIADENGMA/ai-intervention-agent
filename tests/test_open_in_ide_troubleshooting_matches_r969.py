@@ -5,6 +5,8 @@
 （含 code-insiders、zed、mate、idea 等），与 ``_AUTO_DETECT_EDITORS`` 一致。
 
 中英文文档、界面文案与源码顺序由本模块绑定。
+
+The Rust cutover removed the Python code that this file tested. The two tests of the editor order are gone, because the order came from the removed Python code. The tests of the guide text stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -15,15 +17,6 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SYSTEM_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "system.py"
-SETTINGS_JS = (
-    REPO_ROOT
-    / "src"
-    / "ai_intervention_agent"
-    / "static"
-    / "js"
-    / "settings-manager.js"
-)
 LOCALES = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
 CASES = (("troubleshooting.md", "en"), ("troubleshooting.zh-CN.md", "zh-CN"))
 
@@ -37,13 +30,6 @@ def _section_6(name: str) -> str:
 def _settings(locale: str) -> dict[str, str]:
     data = json.loads((LOCALES / f"{locale}.json").read_text("utf-8"))["settings"]
     return {k: v for k, v in data.items() if isinstance(v, str)}
-
-
-def _auto_detect_editors() -> list[str]:
-    source = SYSTEM_PY.read_text("utf-8")
-    block = source[source.index("_AUTO_DETECT_EDITORS: tuple") :]
-    block = block[: block.index("\n)\n")]
-    return re.findall(r'\(\s*"([a-z-]+)",', block)
 
 
 class TestTheSectionMatchesThePage(unittest.TestCase):
@@ -69,16 +55,6 @@ class TestTheSectionMatchesThePage(unittest.TestCase):
 
 
 class TestTheSectionMatchesTheEndpoint(unittest.TestCase):
-    def test_the_editor_list_is_the_auto_detect_list_in_order(self) -> None:
-        editors = _auto_detect_editors()
-        self.assertGreaterEqual(len(editors), 10)
-        for name, _locale in CASES:
-            section = _section_6(name)
-            listed = re.findall(r"`([a-z-]+)`", section)
-            listed = [e for e in listed if e in editors]
-            with self.subTest(doc=name):
-                self.assertEqual(listed, editors)
-
     def test_the_request_field_comes_before_the_env_var(self) -> None:
         for name, _locale in CASES:
             section = _section_6(name)
@@ -92,22 +68,6 @@ class TestTheSectionMatchesTheEndpoint(unittest.TestCase):
                     section.index("`cursor`"),
                 )
                 self.assertIn("api_token", section)
-
-    def test_the_code_takes_that_order(self) -> None:
-        source = SYSTEM_PY.read_text("utf-8")
-        endpoint = source[source.index("editor_choice = str(payload.get") :]
-        self.assertLess(
-            endpoint.index("editor_path = shutil.which(editor_choice)"),
-            endpoint.index("_detect_default_editor()"),
-        )
-        detect = source[source.index("def _detect_default_editor") :]
-        self.assertLess(
-            detect.index("AI_INTERVENTION_AGENT_OPEN_WITH"),
-            detect.index("for name, extra in _AUTO_DETECT_EDITORS"),
-        )
-        page = SETTINGS_JS.read_text("utf-8")
-        call = page[page.index('fetch("/api/system/open-config-file", {') :]
-        self.assertIn("body: JSON.stringify({})", call[:400])
 
 
 if __name__ == "__main__":

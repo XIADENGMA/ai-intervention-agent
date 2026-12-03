@@ -3,6 +3,8 @@
 SW file caches stable GET routes, keeps ``notificationclick``, and
 ``notification-manager.js`` registers SW without tying it to Notification API
 support. No jsdom browser E2E.
+
+The Rust cutover removed the Python code that this file tested. The four tests that read the removed page script are gone. The tests of the service worker stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -20,14 +22,6 @@ SW_PATH = (
     / "static"
     / "js"
     / "notification-service-worker.js"
-)
-NM_PATH = (
-    REPO_ROOT
-    / "src"
-    / "ai_intervention_agent"
-    / "static"
-    / "js"
-    / "notification-manager.js"
 )
 
 
@@ -210,106 +204,4 @@ class TestNotificationClickPreserved:
         text = _read(SW_PATH)
         assert re.search(r"self\.clients\.openWindow", text), (
             "``self.clients.openWindow`` 必须保留——找不到现有窗口时新开一个。"
-        )
-
-
-# ===========================================================================
-# C. notification-manager.js::init() 把 register 移出 isSupported 守护
-# ===========================================================================
-
-
-class TestRegisterServiceWorkerDecoupledFromNotification:
-    """支持 SW 与 secure context 的浏览器都注册 SW，不依赖 Notification API。"""
-
-    def _extract_init_body(self, text: str) -> str:
-        """从 notification-manager.js 抽 ``async init()`` 的函数体。"""
-        # init() 内嵌套 ``this.initPromise = (async () => { ... })()``，所以我们
-        # 抓的是这个 IIFE 的 body
-        m = re.search(
-            r"this\.initPromise\s*=\s*\(\s*async\s*\(\s*\)\s*=>\s*\{([\s\S]*?)\}\)\(\)",
-            text,
-        )
-        assert m is not None, (
-            "找不到 ``this.initPromise = (async () => { ... })()`` IIFE。"
-            "结构变了？请同步更新这个测试。"
-        )
-        return m.group(1)
-
-    def test_register_called_inside_init(self) -> None:
-        body = self._extract_init_body(_read(NM_PATH))
-        assert re.search(r"await\s+this\.registerServiceWorker\(\)", body), (
-            "期望 ``init()`` 主体中 ``await this.registerServiceWorker()``继续被调用。"
-        )
-
-    def test_register_not_inside_is_supported_else_branch(self) -> None:
-        """register 不得放在 ``else`` 分支（``if (!this.isSupported) {} else {}``）
-        内，否则不支持 Notification API 的浏览器会跳过 SW 注册。"""
-        body = self._extract_init_body(_read(NM_PATH))
-
-        # 找 ``if (!this.isSupported)``...``else { ... }``，提取 else 块的 body
-        m = re.search(
-            r"if\s*\(\s*!\s*this\.isSupported\s*\)\s*\{[^{}]*\}\s*else\s*\{([^{}]*?)\}",
-            body,
-            re.DOTALL,
-        )
-        if m is None:
-            # 结构可能变了：回退到弱断言，register 与 isSupported 文本距离
-            # 较远（不在同一逻辑块）。
-            register_pos = body.find("await this.registerServiceWorker()")
-            isSupported_pos = body.find("if (!this.isSupported)")
-            if register_pos == -1 or isSupported_pos == -1:
-                msg = "init() 结构与预期不一致，无法做严格断言；这条测试做软兜底。"
-                pytest.skip(msg)
-            return
-
-        else_body = m.group(1)
-        assert "registerServiceWorker" not in else_body, (
-            "不变量：``await this.registerServiceWorker()`` **不应**出现在 "
-            "``if (!this.isSupported) {} else { ... }`` 的 else 块内，否则不支持 "
-            "Notification API 的浏览器跳过 SW 注册，享受不到静态缓存。"
-            f"\n当前 else 块内容：\n{else_body}"
-        )
-
-
-# ===========================================================================
-# D. supportsServiceWorkerNotifications 实际只检查 SW 能力（非 Notification）
-# ===========================================================================
-
-
-class TestSupportsServiceWorkerImplementation:
-    """函数名虽然带 Notifications 但实现实际只检查 SW + secureContext。"""
-
-    def test_implementation_checks_serviceworker(self) -> None:
-        text = _read(NM_PATH)
-        m = re.search(
-            r"supportsServiceWorkerNotifications\s*\(\s*\)\s*\{([\s\S]*?)\n\s*\}",
-            text,
-        )
-        assert m is not None, (
-            "找不到 ``supportsServiceWorkerNotifications()`` 方法定义。"
-        )
-        body = m.group(1)
-        assert "'serviceWorker' in navigator" in body, (
-            "实现必须检查 ``'serviceWorker' in navigator``。"
-        )
-        assert "isSecureContext" in body, "实现必须检查 ``window.isSecureContext``。"
-
-    def test_implementation_does_not_check_notification(self) -> None:
-        """实现只检查 SW + secureContext，不得依赖 Notification API。"""
-        text = _read(NM_PATH)
-        m = re.search(
-            r"supportsServiceWorkerNotifications\s*\(\s*\)\s*\{([\s\S]*?)\n\s*\}",
-            text,
-        )
-        assert m is not None
-        body = m.group(1)
-        # 不应该检查 ``'Notification' in window`` 或 ``Notification.permission``
-        assert "'Notification' in" not in body, (
-            "``supportsServiceWorkerNotifications`` 不得检查 "
-            "``'Notification' in ...``；否则 iOS 16- 等无 Notification API "
-            "但支持 SW 的浏览器会返回 false，无法使用 SW 静态缓存。"
-        )
-        assert "Notification.permission" not in body, (
-            "不变量：``supportsServiceWorkerNotifications`` 实现不应该读 "
-            "``Notification.permission``。"
         )

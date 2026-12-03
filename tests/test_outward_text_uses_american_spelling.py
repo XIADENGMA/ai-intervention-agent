@@ -3,7 +3,7 @@
 The code already uses ``normalize``, ``catalog`` and ``color`` as names. Prose that says
 ``normalisation`` or ``colour`` next to them makes a reader wonder if two things are meant.
 This test scans the docs, the GitHub templates, the ``Makefile``, the scripts and the Python
-sources (comments and docstrings included) for the British forms that this repository once
+scripts (comments and docstrings included) for the British forms that this repository once
 had. It does not scan generated API pages (they copy the docstrings), the changelog (history),
 tests, or the CSS and JavaScript comments.
 
@@ -11,6 +11,8 @@ The same files write the editor as "VS Code", never "VSCode", and write "fronten
 "startup" in one form. Two names stay as they are, because they are the names that GitHub
 shows for a workflow and a job. The Python tests and the Mocha tests of the extension write
 "VS Code" too.
+
+The Rust cutover removed the Python code that this file tested. The scan no longer lists the removed Python package. It reads the scripts, the VS Code sources and the files that stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -45,7 +47,6 @@ def _files() -> list[Path]:
         "scripts/*.py",
         "scripts/*.mjs",
         ".github/ISSUE_TEMPLATE/*.yml",
-        "src/ai_intervention_agent/**/*.py",
     ]
     found: set[Path] = set()
     for pattern in patterns:
@@ -96,9 +97,9 @@ class TestTheScanSeesBritishWords:
             "Makefile",
             "CONTRIBUTING.md",
             "noise-levels.md",
-            "skill_catalog.py",
+            "check_locales.py",
         } <= names
-        assert len(names) > 100
+        assert len(names) > 60
 
 
 class TestOutwardTextUsesAmericanSpelling:
@@ -190,7 +191,6 @@ class TestTheEditorIsNamedVSCodeWithASpace:
             ".github/dependabot.yml",
             "scripts/*.py",
             "scripts/*.mjs",
-            "src/ai_intervention_agent/**/*.py",
             "packages/vscode/*.ts",
             "packages/vscode/test/*.js",
             "packages/vscode/locales/*.json",

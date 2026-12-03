@@ -3,6 +3,8 @@
 The page's ``marked`` and the VS Code panel's ``marked`` agree:
 tags and comments show as written; only ``<br>`` variants break a line. Tests use
 real extensions plus Node extraction of the client helpers.
+
+The Rust cutover removed the Python code that this file tested. The checks of the page scripts and of their copies are gone. The checks of the VS Code panel stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -19,8 +21,6 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-STATIC_JS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
-PAGE_MARKED = STATIC_JS / "marked.js"
 PANEL_MARKED = REPO_ROOT / "packages" / "vscode" / "marked.min.js"
 WEBVIEW_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
 
@@ -84,37 +84,7 @@ class Variant:
         return self.label
 
 
-VARIANTS = [
-    Variant(
-        "app.js",
-        PAGE_MARKED,
-        page_file=STATIC_JS / "app.js",
-        dom_security=STATIC_JS / "dom-security.js",
-        function="configureMarkedSecurity",
-    ),
-    Variant(
-        "multi_task.js",
-        PAGE_MARKED,
-        page_file=STATIC_JS / "multi_task.js",
-        dom_security=STATIC_JS / "dom-security.js",
-        function="configureMarkedSecurityOnce",
-    ),
-    Variant(
-        "app.min.js",
-        PAGE_MARKED,
-        page_file=STATIC_JS / "app.min.js",
-        dom_security=STATIC_JS / "dom-security.min.js",
-        function="configureMarkedSecurity",
-    ),
-    Variant(
-        "multi_task.min.js",
-        PAGE_MARKED,
-        page_file=STATIC_JS / "multi_task.min.js",
-        dom_security=STATIC_JS / "dom-security.min.js",
-        function="configureMarkedSecurityOnce",
-    ),
-    Variant("panel", PANEL_MARKED, panel=True),
-]
+VARIANTS = [Variant("panel", PANEL_MARKED, panel=True)]
 VARIANT_PARAMS = [pytest.param(v, id=v.label) for v in VARIANTS]
 
 HARNESS = r"""
@@ -178,9 +148,6 @@ def run(variant: Variant, **extra: object) -> dict:
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)
 
-
-# --------------------------------------------------------------------------------------
-# reading the HTML that comes out
 
 BLOCK_ELEMENTS = frozenset(
     {
@@ -482,11 +449,6 @@ PLAIN_CORPUS = _corpus(300, 2058, PLAIN_FRAGMENTS)
 INLINE_CORPUS = _corpus(500, 3058, INLINE_FRAGMENTS)
 
 
-def visible(html: str) -> str:
-    """The text a reader sees, with every run of white space as one space."""
-    return re.sub(r"\s+", " ", read(html).text).strip()
-
-
 @functools.cache
 def _corpus_answers(label: str) -> list[str]:
     variant = next(v for v in VARIANTS if v.label == label)
@@ -577,55 +539,11 @@ class TestAMarkedThatCannotTakeTheExtension:
         assert read(page).count("br") == 2, page  # its lines stay lines
 
 
-@needs_node
-@pytest.mark.parametrize("variant", VARIANT_PARAMS)
-class TestEveryRendererShowsTheSameText:
-    """One message, every place that configures ``marked`` (the page twice, the panel): one text."""
-
-    def test_the_inline_corpus_reads_the_same_everywhere(
-        self, variant: Variant
-    ) -> None:
-        skip = len(CORPUS) + len(PLAIN_CORPUS)
-        reference = _corpus_answers(VARIANTS[0].label)[skip:]
-        pages = _corpus_answers(variant.label)[skip:]
-        different = [
-            (text, visible(page), visible(expected))
-            for text, page, expected in zip(
-                INLINE_CORPUS, pages, reference, strict=True
-            )
-            if visible(page) != visible(expected)
-        ]
-        assert not different, (len(different), different[:3])
-
-    def test_the_corpus_has_tags_breaks_and_entities_in_it(
-        self, variant: Variant
-    ) -> None:
-        """Sanity: the comparison above has something to compare."""
-        assert sum(1 for t in INLINE_CORPUS if re.search(r"<[a-zA-Z!?/]", t)) >= 400
-        assert (
-            sum(1 for t in INLINE_CORPUS if re.search(r"<br", t, re.IGNORECASE)) >= 100
-        )
-        assert sum(1 for t in INLINE_CORPUS if "&" in t) >= 150
-
-
 # --------------------------------------------------------------------------------------
 # the shipped files
 
 
 class TestTheCodeIsWhereItHasToBe:
-    @pytest.mark.parametrize("name", ["app", "multi_task"])
-    def test_the_page_scripts_use_the_helper_in_the_source_and_the_minified_copy(
-        self, name: str
-    ) -> None:
-        for suffix in (".js", ".min.js"):
-            source = (STATIC_JS / f"{name}{suffix}").read_text(encoding="utf-8")
-            assert "DOMSecurity.rawHtmlAsText()" in source, name + suffix
-
-    def test_the_helper_is_in_both_copies_of_dom_security(self) -> None:
-        for name in ("dom-security.js", "dom-security.min.js"):
-            source = (STATIC_JS / name).read_text(encoding="utf-8")
-            assert "static rawHtmlAsText(" in source, name
-
     def test_the_panel_calls_its_own_copy(self) -> None:
         source = WEBVIEW_UI_JS.read_text(encoding="utf-8")
         assert "function rawHtmlAsText() {" in source

@@ -1,49 +1,20 @@
-"""Toast pill must have visible border/shadow; ``var(--name)`` in UI code must resolve.
+"""``var(--name)`` in UI code must resolve.
 
-Undefined CSS variables invalidate whole declarations. Tests read ``_showToast`` inline styles and
-scan first-party assets for ``var()`` without matching token definitions.
+Undefined CSS variables invalidate whole declarations. The test scans first-party assets for
+``var()`` without a matching token definition.
+
+The Rust cutover removed the Python code that this file tested. The four tests that read the removed ``app.js`` are gone. The scan of the tokens in the files that stay remains. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
 
-import json
 import re
-import subprocess
 from pathlib import Path
-
-import pytest
-
-from tests.test_effective_colours_reach_aa_r992 import AA, THEMES, _env
-from tests.test_white_on_orange_contrast_r979 import _over, _ratio, _resolve, _rgba
 
 PACKAGE = Path(__file__).resolve().parents[1] / "src" / "ai_intervention_agent"
 STATIC = PACKAGE / "static"
-APP_JS = STATIC / "js" / "app.js"
 
-# Minimum contrast to see a non-text frame edge (1.15:1).
-FRAME_VISIBLE = 1.15
 VENDOR_JS = {"marked.js", "prism.js", "tex-mml-chtml.js"}
-
-
-def _toast_style() -> dict[str, str]:
-    """The object ``_showToast`` assigns to the toast's ``style``, evaluated by node."""
-    source = APP_JS.read_text(encoding="utf-8")
-    start = source.index("Object.assign(toast.style, {")
-    open_at = source.index("{", start)
-    depth, end = 0, open_at
-    for end in range(open_at, len(source)):
-        depth += source[end] == "{"
-        depth -= source[end] == "}"
-        if depth == 0:
-            break
-    literal = source[open_at : end + 1]
-    done = subprocess.run(
-        ["node", "-e", f"console.log(JSON.stringify({literal}))"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return json.loads(done.stdout)
 
 
 def _first_party_sources() -> list[Path]:
@@ -70,55 +41,6 @@ def _tokens() -> tuple[set[str], dict[str, set[str]]]:
     return defined, unguarded
 
 
-def _colour_in(value: str, env: dict[str, str]) -> str | None:
-    """The first colour of an inline style value, after the tokens are resolved."""
-    match = re.search(r"rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}\b", _resolve(value, env))
-    return match.group(0) if match else None
-
-
-class TestTheToastCanBeToldFromWhatLiesUnderIt:
-    def test_it_uses_only_tokens_that_exist(self) -> None:
-        defined, _unguarded = _tokens()
-        used = set(re.findall(r"var\(\s*(--[\w-]+)", " ".join(_toast_style().values())))
-        assert used, "the toast uses no token at all"
-        assert used <= defined, f"undefined: {sorted(used - defined)}"
-
-    @pytest.mark.parametrize("theme", THEMES)
-    def test_it_has_a_border_that_can_be_seen(self, theme: str) -> None:
-        env, style = _env(theme), _toast_style()
-        width = re.match(r"\s*(\d+(?:\.\d+)?)px", style["border"])
-        assert width and float(width.group(1)) >= 1, style["border"]
-        colour = _colour_in(style["border"], env)
-        assert colour, f"no colour in {style['border']!r} once the tokens are resolved"
-        fill = _rgba(_resolve(style["background"], env))[:3]
-        ratio = _ratio(_over(colour, fill), fill)
-        assert ratio >= FRAME_VISIBLE, (
-            f"the border is {ratio:.2f}:1 on the fill ({theme})"
-        )
-
-    @pytest.mark.parametrize("theme", THEMES)
-    def test_it_casts_a_shadow(self, theme: str) -> None:
-        env, style = _env(theme), _toast_style()
-        shadow = _resolve(style["boxShadow"], env)
-        assert shadow and shadow != "none", style["boxShadow"]
-        colour = _colour_in(shadow, env)
-        assert colour, (
-            f"no colour in {style['boxShadow']!r} once the tokens are resolved"
-        )
-        assert _rgba(colour)[3] > 0, shadow
-        blur = re.match(
-            r"\s*-?\d+(?:\.\d+)?(?:px)?\s+-?\d+(?:\.\d+)?(?:px)?\s+(\d+)px", shadow
-        )
-        assert blur and int(blur.group(1)) > 0, f"no blur in {shadow!r}"
-
-    @pytest.mark.parametrize("theme", THEMES)
-    def test_control_its_text_reaches_aa(self, theme: str) -> None:
-        env, style = _env(theme), _toast_style()
-        fill = _rgba(_resolve(style["background"], env))[:3]
-        ratio = _ratio(_over(_resolve(style["color"], env), fill), fill)
-        assert ratio >= AA, f"the text is {ratio:.2f}:1 ({theme})"
-
-
 class TestEveryTokenIsDefined:
     def test_control_the_scan_sees_the_tokens(self) -> None:
         defined, unguarded = _tokens()
@@ -126,7 +48,7 @@ class TestEveryTokenIsDefined:
         assert len(unguarded) >= 30, len(unguarded)
         assert {"--bg-tertiary", "--border-primary", "--shadow-lg"} <= defined
         names = {path.name for path in _first_party_sources()}
-        assert {"main.css", "app.js", "web_ui.html"} <= names, sorted(names)
+        assert {"main.css", "state.js", "web_ui.html"} <= names, sorted(names)
 
     def test_nothing_uses_a_token_that_nobody_defines(self) -> None:
         defined, unguarded = _tokens()

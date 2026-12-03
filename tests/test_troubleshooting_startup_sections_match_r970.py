@@ -2,15 +2,14 @@
 
 配置文件路径应通过 ``--print-config`` 的 JSON 读出，不是启动 banner。面板重连间隔上限
 约 5 秒。本文件核对 ``docs/troubleshooting`` 文案，并验证 ``--print-config`` 与面板行为。
+
+The Rust cutover removed the Python code that this file tested. The three checks of the Python entry point are gone. The checks of the five second rule stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
 
-import io
-import json
 import re
 import unittest
-from contextlib import redirect_stdout
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -22,35 +21,6 @@ def _section(name: str, number: int) -> str:
     text = (REPO_ROOT / "docs" / name).read_text("utf-8")
     start = text.index(f"\n## {number}. ")
     return text[start : text.index(f"\n## {number + 1}. ", start)]
-
-
-class TestSectionOneFindsTheConfigFile(unittest.TestCase):
-    def test_both_languages_use_print_config(self) -> None:
-        for name in CASES:
-            section = _section(name, 1)
-            with self.subTest(doc=name):
-                self.assertIn("ai-intervention-agent --print-config", section)
-                self.assertIn("uvx ai-intervention-agent --print-config", section)
-                self.assertIn("config_file_path", section)
-                self.assertNotIn("config_file_path=", section)
-                self.assertNotRegex(section, r"ai-intervention-agent --help\s+#")
-
-    def test_print_config_names_the_config_file(self) -> None:
-        from ai_intervention_agent import server
-
-        out = io.StringIO()
-        with redirect_stdout(out):
-            code = server._print_effective_config()
-        self.assertEqual(code, 0)
-        self.assertIn("config_file_path", json.loads(out.getvalue()))
-
-    def test_the_boot_banner_has_no_config_file_path(self) -> None:
-        source = (REPO_ROOT / "src" / "ai_intervention_agent" / "server.py").read_text(
-            "utf-8"
-        )
-        banner = source[source.index('f"event=server.boot') :]
-        banner = banner[: banner.index(")")]
-        self.assertNotIn("config_file", banner)
 
 
 class TestSectionTwoGivesTheRealWait(unittest.TestCase):

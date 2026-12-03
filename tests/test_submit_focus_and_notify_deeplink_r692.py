@@ -3,6 +3,8 @@
 聚焦请求带时间戳，渲染下一任务时消费；过期作废。
 隐藏 webview 时记下首个新任务 id，120s 内可见时发 ``switchToTask``。
 本文件锁源码契约。
+
+The Rust cutover removed the Python code that this file tested. The tests that read the removed page script are gone. The tests of the VS Code panel stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -11,57 +13,9 @@ import re
 import unittest
 from pathlib import Path
 
-from tests.test_multi_task_poll_controller_lifecycle_r452 import MULTI_TASK_JS
-from tests.test_multi_task_tab_active_sync_loop_r610 import _extract_function_body
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WEBVIEW_TS = REPO_ROOT / "packages" / "vscode" / "webview.ts"
 WEBVIEW_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
-
-
-def _web_source() -> str:
-    return MULTI_TASK_JS.read_text(encoding="utf-8")
-
-
-class TestWebSubmitFocus(unittest.TestCase):
-    """web 端：提交成功 → 登记聚焦请求 → 任务详情渲染后消费。"""
-
-    def test_focus_helpers_defined(self) -> None:
-        source = _web_source()
-        self.assertIn("function requestFeedbackInputFocus(", source)
-        self.assertIn("function maybeApplyPendingInputFocus(", source)
-
-    def test_submit_success_requests_focus(self) -> None:
-        body = _extract_function_body(_web_source(), "submitTaskFeedback")
-        self.assertIn(
-            "requestFeedbackInputFocus()",
-            body,
-            "提交成功路径必须登记聚焦请求",
-        )
-
-    def test_load_task_details_consumes_focus_request(self) -> None:
-        body = _extract_function_body(_web_source(), "loadTaskDetails")
-        self.assertIn(
-            "maybeApplyPendingInputFocus()",
-            body,
-            "任务详情渲染完成后必须消费待处理的聚焦请求",
-        )
-
-    def test_focus_request_has_freshness_window(self) -> None:
-        body = _extract_function_body(_web_source(), "maybeApplyPendingInputFocus")
-        self.assertIn(
-            "FOCUS_REQUEST_FRESH_MS",
-            body,
-            "聚焦请求必须有过期时间窗，防止迟到请求抢焦点",
-        )
-
-    def test_focus_skips_hidden_textarea(self) -> None:
-        body = _extract_function_body(_web_source(), "maybeApplyPendingInputFocus")
-        self.assertIn(
-            'display === "none"',
-            body,
-            "textarea 隐藏时必须跳过聚焦",
-        )
 
 
 class TestVscodeSubmitFocus(unittest.TestCase):

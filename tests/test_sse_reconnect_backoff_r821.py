@@ -2,7 +2,10 @@
 
 ``onopen`` must not reset delay unless the stream lived ``SSE_STABLE_CONNECTION_MS`` (10 s).
 Shorter drops keep exponential back-off up to 30 s. Attempts that never open cap at 5 s.
-Node tests fake ``EventSource`` and timers for page and panel scripts.
+Node tests fake ``EventSource`` and timers for the panel script.
+
+The Rust cutover removed the Python code that this file tested. The page script is gone, so its
+harness and tests went with it. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -17,9 +20,6 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-MULTI_TASK_JS = (
-    REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "multi_task.js"
-)
 WEBVIEW_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
 EXTENSION_TS = REPO_ROOT / "packages" / "vscode" / "extension.ts"
 
@@ -159,80 +159,6 @@ function scenarios(make) {
 }
 """
 
-PAGE_HARNESS = r"""
-const code = fs.readFileSync(__SOURCE__, 'utf8');
-
-function makePage(withChannel) {
-  sources.length = 0;
-  timers.length = 0;
-  posted.length = 0;
-  statuses.length = 0;
-  const sandbox = Object.assign({}, common);
-  sandbox.window = sandbox;
-  sandbox.navigator = {};
-  sandbox.document = {
-    hidden: false,
-    addEventListener() {},
-    getElementById() { return null; },
-    querySelector() { return null; },
-    querySelectorAll() { return []; },
-    body: { contains() { return true; } },
-    documentElement: { setAttribute() {} },
-  };
-  if (withChannel) {
-    sandbox.BroadcastChannel = function BroadcastChannel() {
-      this.postMessage = (message) => posted.push(message);
-      this.close = function () {};
-    };
-  }
-  vm.createContext(sandbox);
-  vm.runInContext(code, sandbox);
-  const original = sandbox._setSseStatus;
-  sandbox._setSseStatus = function (status) {
-    statuses.push(status);
-    return original.apply(this, arguments);
-  };
-  return {
-    connect: () => sandbox._connectSSE(),
-    replace: () => sandbox._connectDirectSSE(false),
-    disconnect: () => sandbox._disconnectSSE(),
-    reconnectTimer: () => {
-      const id = sandbox._sseReconnectTimer;
-      return id ? timers[id - 1] : null;
-    },
-    election: () => timers.find((timer) => timer.delay === 160),
-  };
-}
-
-const results = scenarios(() => makePage(false));
-
-{
-  drive(makePage(false), Array(7).fill(5));
-  results.statusesAfterSevenQuickDrops = statuses.filter((status) => status !== 'connected');
-}
-
-{
-  // the tab that leads a group tells its followers the delay it really uses
-  const api = makePage(true);
-  api.connect();
-  api.election().fn();
-  const delays = [];
-  for (let i = 0; i < 5; i++) {
-    const source = newest();
-    source.onopen();
-    clock += 5;
-    source.onerror();
-    const timer = api.reconnectTimer();
-    delays.push(timer.delay);
-    clock += timer.delay;
-    timer.fn();
-  }
-  results.leaderDelays = delays;
-  results.leaderBroadcast = posted.filter((m) => m.kind === 'error').map((m) => m.reconnectInMs);
-  results.leaderOpenedEachTime = posted.filter((m) => m.kind === 'open').length;
-}
-process.stdout.write(JSON.stringify(results));
-"""
 
 PANEL_HARNESS = r"""
 const source = fs.readFileSync(__SOURCE__, 'utf8');
@@ -288,11 +214,8 @@ process.stdout.write(JSON.stringify(scenarios(() => makePanel())));
 
 @functools.cache
 def _results(target: str) -> dict[str, object]:
-    harness, source = (
-        (PAGE_HARNESS, MULTI_TASK_JS)
-        if target == "page"
-        else (PANEL_HARNESS, WEBVIEW_UI_JS)
-    )
+    assert target == "panel"
+    harness, source = PANEL_HARNESS, WEBVIEW_UI_JS
     script = PRELUDE + harness.replace("__SOURCE__", json.dumps(str(source)))
     completed = subprocess.run(
         ["node", "-e", script],
@@ -310,7 +233,7 @@ BACKOFF = [1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000]
 NEVER_OPENED = [1000, 2000, 4000, 5000, 5000, 5000, 5000, 5000]
 
 
-@pytest.fixture(params=["page", "panel"])
+@pytest.fixture(params=["panel"])
 def target(request: pytest.FixtureRequest) -> dict[str, object]:
     return _results(request.param)
 
@@ -389,20 +312,6 @@ class TestEveryWayOfLeavingTheStreamEndsItsClock:
         assert target["lateErrorOfReplacedSource"] == 1000
 
 
-class TestThePagesOwnSurroundings:
-    def test_the_status_reaches_disconnected_once_the_delay_has_hit_the_cap(
-        self,
-    ) -> None:
-        statuses = _results("page")["statusesAfterSevenQuickDrops"]
-        assert statuses == ["reconnecting"] * 3 + ["disconnected"] * 4
-
-    def test_the_leader_of_a_tab_group_announces_the_delay_it_uses(self) -> None:
-        results = _results("page")
-        assert results["leaderDelays"] == [1000, 2000, 4000, 8000, 16000]
-        assert results["leaderBroadcast"] == results["leaderDelays"]
-        assert results["leaderOpenedEachTime"] == 5
-
-
 def _block(source: str, marker: str) -> str:
     """The text from ``marker`` to the brace that closes the first ``{`` after it."""
     start = source.index(marker)
@@ -418,22 +327,18 @@ def _block(source: str, marker: str) -> str:
 
 
 class TestTheSourcesAgree:
-    SOURCES = (
-        ("page", MULTI_TASK_JS.read_text(encoding="utf-8")),
-        ("panel", WEBVIEW_UI_JS.read_text(encoding="utf-8")),
-    )
+    SOURCES = (("panel", WEBVIEW_UI_JS.read_text(encoding="utf-8")),)
 
-    def test_page_panel_and_host_use_the_same_ten_seconds(self) -> None:
+    def test_panel_and_host_use_the_same_ten_seconds(self) -> None:
         values = []
         for source in (
-            MULTI_TASK_JS.read_text(encoding="utf-8"),
             WEBVIEW_UI_JS.read_text(encoding="utf-8"),
             EXTENSION_TS.read_text(encoding="utf-8"),
         ):
             match = re.search(r"SSE_STABLE_CONNECTION_MS\s*=\s*(\d+)", source)
             assert match
             values.append(match.group(1))
-        assert values == ["10000"] * 3
+        assert values == ["10000"] * 2
 
     def test_onopen_records_the_time_and_leaves_the_delay_alone(self) -> None:
         for name, source in self.SOURCES:

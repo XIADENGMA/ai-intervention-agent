@@ -9,11 +9,12 @@ first-party front-end code.
 
 A masked input is not a sign-in either: the other password field is a third-party Bark
 device key (``PASSWORD_FIELD_IDS`` below).
+
+The Rust cutover removed the Python code that this file tested. Only the checks over the shipped templates, the front-end code and the access-denied copy stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
 
-import ast
 import json
 import re
 from pathlib import Path
@@ -89,19 +90,6 @@ class TestAccessDeniedCopy:
 
 
 class TestNoAuthenticationSurface:
-    def test_fastmcp_is_built_without_an_auth_provider(self) -> None:
-        tree = ast.parse((PACKAGE / "server.py").read_text(encoding="utf-8"))
-        constructors = [
-            node
-            for node in ast.walk(tree)
-            if isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id == "FastMCP"
-        ]
-        assert constructors, "server.py no longer builds a FastMCP instance"
-        for call in constructors:
-            assert "auth" not in {kw.arg for kw in call.keywords}
-
     def test_only_the_listed_templates_have_a_password_field(self) -> None:
         templates = sorted((PACKAGE / "templates").glob("*.html"))
         assert templates

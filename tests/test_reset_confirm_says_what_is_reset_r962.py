@@ -3,25 +3,18 @@
 重置会通过 ``/api/update-notification-config`` 同步到服务端及其它客户端。确认框说明
 Bark、设备 Key、推送地址、反馈配置与自定义提示音各自会怎样。测试在 Node 里运行
 ``settings-manager.js``。
+
+The Rust cutover removed the Python code that this file tested. Only the locale text check stays. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
-from typing import Any
-
-from tests.test_settings_manager_backend_sync_queue_r452 import (
-    _node_available,
-    _run_node,
-    _settings_manager_harness,
-)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 STATIC = REPO_ROOT / "src" / "ai_intervention_agent" / "static"
-SETTINGS_MANAGER_JS = STATIC / "js" / "settings-manager.js"
 
 # locale -> (server, other windows, Bark key, feedback kept, custom sound, words that claim "local")
 CLAIMS = {
@@ -78,89 +71,6 @@ class TestTheConfirmText(unittest.TestCase):
                 self.assertIn(sound, text)
                 for word in local_words:
                     self.assertNotIn(word, text)
-
-    def test_the_fallback_in_the_script_is_the_english_text(self) -> None:
-        source = SETTINGS_MANAGER_JS.read_text("utf-8")
-        match = re.search(
-            r'_tl\(\s*"settings\.resetConfirm",\s*"((?:[^"\\]|\\.)*)"', source
-        )
-        self.assertIsNotNone(match)
-        assert match is not None
-        self.assertEqual(json.loads(f'"{match.group(1)}"'), _confirm_text("en"))
-
-
-_PRELUDE = """
-        const manager = new exported.SettingsManager();
-        manager.settings = {
-          ...manager.defaultSettings,
-          barkEnabled: true,
-          barkDeviceKey: 'KEY-FROM-THE-PHONE',
-          barkUrl: 'https://bark.example/push',
-          soundVolume: 10,
-        };
-        let soundsCleared = 0;
-        sandbox.notificationManager.clearCustomSound = () => {
-          soundsCleared += 1;
-          return Promise.resolve({ success: true });
-        };
-        function outcome() {
-          return {
-            posts: sandbox.__fetchCalls.map((call) => ({ url: call.url, body: call.body })),
-            stored: sandbox.__localStorageWrites.map((write) => JSON.parse(write.value)),
-            soundsCleared,
-          };
-        }
-"""
-
-
-def _run(case_js: str) -> Any:
-    return json.loads(_run_node(_settings_manager_harness(_PRELUDE + case_js)))
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestWhatTheButtonDoes(unittest.TestCase):
-    def test_a_confirmed_reset_sends_the_defaults_to_the_server(self) -> None:
-        out = _run(
-            """
-            const asked = [];
-            sandbox.confirm = (message) => { asked.push(message); return true; };
-            manager.resetSettings();
-            await sandbox.__flushMicrotasks(6);
-            process.stdout.write(JSON.stringify({ ...outcome(), asked }));
-            """
-        )
-        self.assertEqual(out["asked"], [_confirm_text("en")])
-        self.assertEqual(
-            [post["url"] for post in out["posts"]], ["/api/update-notification-config"]
-        )
-        body = out["posts"][0]["body"]
-        self.assertIs(body["barkEnabled"], False)
-        # Reset keeps the Device Key and push URL
-        self.assertEqual(body["barkDeviceKey"], "KEY-FROM-THE-PHONE")
-        self.assertEqual(body["soundVolume"], 80)
-        for feedback_key in ("frontend_countdown", "resubmit_prompt", "prompt_suffix"):
-            self.assertNotIn(feedback_key, body)
-        self.assertEqual(out["stored"][-1]["barkDeviceKey"], "KEY-FROM-THE-PHONE")
-        self.assertEqual(out["soundsCleared"], 1)
-
-    def test_a_cancelled_reset_changes_nothing(self) -> None:
-        out = _run(
-            """
-            sandbox.confirm = () => false;
-            manager.resetSettings();
-            await sandbox.__flushMicrotasks(6);
-            process.stdout.write(JSON.stringify({ ...outcome(), key: manager.settings.barkDeviceKey }));
-            """
-        )
-        self.assertEqual(
-            out,
-            {
-                "posts": [],
-                "stored": [],
-                "soundsCleared": 0,
-                "key": "KEY-FROM-THE-PHONE",
-            },
-        )
 
 
 if __name__ == "__main__":
