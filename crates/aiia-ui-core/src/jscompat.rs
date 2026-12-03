@@ -1,0 +1,715 @@
+//! The rules of JavaScript that the old page code leans on.
+//!
+//! The old scripts call `trim`, `Number`, `String`, `toFixed`, `Math.round` and `for ... in`, and
+//! their output depends on the exact rules of those calls. Rust has close cousins with other rules:
+//! its white space set differs, its `{:.2}` rounds ties to even, and a float prints with a trailing
+//! `.0`. This module holds the JavaScript rules once, so that every port module uses the same code.
+//! `contract/vectors/ui_jscompat.json` is recorded from Node and checks each function here.
+//!
+//! Strings are Rust `str` here, so they never hold a lone surrogate. The browser boundary turns a
+//! lone surrogate into U+FFFD. `utf16_len` and the other index helpers count UTF-16 code units,
+//! because every caret offset and `length` of the old page is in code units.
+
+use serde_json::{Map, Number, Value};
+
+/// True for the characters that `String.prototype.trim` and the regex class `\s` accept.
+///
+/// ECMAScript lists tab, vertical tab, form feed, space, no-break space, the byte order mark and
+/// the category Zs, plus the four line terminators. Rust's `char::is_whitespace` differs: it takes
+/// U+0085 and leaves out U+FEFF.
+pub fn is_js_space(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0009}'..='\u{000D}'
+            | '\u{0020}'
+            | '\u{00A0}'
+            | '\u{1680}'
+            | '\u{2000}'..='\u{200A}'
+            | '\u{2028}'
+            | '\u{2029}'
+            | '\u{202F}'
+            | '\u{205F}'
+            | '\u{3000}'
+            | '\u{FEFF}'
+    )
+}
+
+/// `text.trim()`.
+pub fn trim(text: &str) -> &str {
+    text.trim_matches(is_js_space)
+}
+
+/// `text.trimStart()`.
+pub fn trim_start(text: &str) -> &str {
+    text.trim_start_matches(is_js_space)
+}
+
+/// `text.trimEnd()`.
+pub fn trim_end(text: &str) -> &str {
+    text.trim_end_matches(is_js_space)
+}
+
+/// `text.length`: the number of UTF-16 code units.
+pub fn utf16_len(text: &str) -> usize {
+    text.chars().map(char::len_utf16).sum()
+}
+
+/// `text.toLowerCase()`. Rust's `str::to_lowercase` follows the same Unicode rules, including the
+/// final sigma. The vectors check it over every code point.
+pub fn to_lower_case(text: &str) -> String {
+    text.to_lowercase()
+}
+
+/// `text.toUpperCase()`. Rust's `str::to_uppercase` follows the same Unicode rules. The vectors
+/// check it over every code point, which matters for `ı` and `ſ`, whose capitals are ASCII.
+pub fn to_upper_case(text: &str) -> String {
+    text.to_uppercase()
+}
+
+/// `String(number)`: the ECMAScript `Number::toString` with radix 10.
+///
+/// Rust prints `1e21` where JavaScript prints `1e+21`, and `100.0` where JavaScript prints `100`.
+/// The digits come from Rust's shortest round trip form, which is the form that JavaScript asks
+/// for. Negative zero prints as `0`.
+pub fn number_to_string(x: f64) -> String {
+    if x.is_nan() {
+        return "NaN".to_owned();
+    }
+    if x == 0.0 {
+        return "0".to_owned();
+    }
+    if x.is_infinite() {
+        return if x < 0.0 { "-Infinity" } else { "Infinity" }.to_owned();
+    }
+    let (sign, magnitude) = if x < 0.0 { ("-", -x) } else { ("", x) };
+    // `{:e}` gives the shortest digits that read back as the same double, as `d.ddde<exp>`.
+    let sci = format!("{magnitude:e}");
+    let (mantissa, exponent) = sci.split_once('e').unwrap_or((sci.as_str(), "0"));
+    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
+    let exponent: i32 = exponent.parse().unwrap_or(0);
+    let k = digits.len() as i32;
+    // The value is 0.digits * 10^n.
+    let n = exponent + 1;
+    let body = if k <= n && n <= 21 {
+        format!("{digits}{}", "0".repeat((n - k) as usize))
+    } else if 0 < n && n <= 21 {
+        format!("{}.{}", &digits[..n as usize], &digits[n as usize..])
+    } else if -6 < n && n <= 0 {
+        format!("0.{}{digits}", "0".repeat((-n) as usize))
+    } else {
+        let sign_e = if n - 1 < 0 { '-' } else { '+' };
+        let power = (n - 1).abs();
+        if k == 1 {
+            format!("{digits}e{sign_e}{power}")
+        } else {
+            format!("{}.{}e{sign_e}{power}", &digits[..1], &digits[1..])
+        }
+    };
+    format!("{sign}{body}")
+}
+
+/// `x.toFixed(digits)` for `digits` from 0 to 20.
+///
+/// JavaScript rounds the exact binary value and takes the larger result on a tie, so
+/// `(0.5).toFixed(0)` is `"1"` and `(2.5).toFixed(0)` is `"3"`. Rust's `{:.0}` gives `"0"` and
+/// `"2"`. From 1e21 on JavaScript falls back to `String(x)`. More than 20 digits is not supported
+/// and is clamped, because the page asks for 0, 1 or 2.
+pub fn to_fixed(x: f64, digits: usize) -> String {
+    let digits = digits.min(20);
+    if x.is_nan() {
+        return "NaN".to_owned();
+    }
+    if x.abs() >= 1e21 {
+        return number_to_string(x);
+    }
+    let negative = x < 0.0;
+    let magnitude = x.abs();
+    let mut text = match round_scaled(magnitude, digits) {
+        Some(scaled) => {
+            let mut text = scaled.to_string();
+            if digits > 0 {
+                if text.len() <= digits {
+                    text = format!("{}{text}", "0".repeat(digits + 1 - text.len()));
+                }
+                let split = text.len() - digits;
+                text.insert(split, '.');
+            }
+            text
+        }
+        // An integer value: nothing to round, and Rust prints the exact digits.
+        None => {
+            let mut text = format!("{magnitude:.0}");
+            if digits > 0 {
+                text.push('.');
+                text.push_str(&"0".repeat(digits));
+            }
+            text
+        }
+    };
+    // JavaScript keeps the sign of a negative number that rounds to zero. Only -0 has none.
+    if negative && x != 0.0 {
+        text.insert(0, '-');
+    }
+    text
+}
+
+/// `round_half_up(magnitude * 10^digits)` computed on the exact binary value, or `None` when the
+/// value is an integer already.
+fn round_scaled(magnitude: f64, digits: usize) -> Option<u128> {
+    if magnitude == 0.0 {
+        return Some(0);
+    }
+    let bits = magnitude.to_bits();
+    let raw_exp = ((bits >> 52) & 0x7ff) as i32;
+    let fraction = bits & ((1u64 << 52) - 1);
+    let (mantissa, exp2) = if raw_exp == 0 {
+        (fraction, -1074)
+    } else {
+        (fraction | (1u64 << 52), raw_exp - 1075)
+    };
+    if exp2 >= 0 {
+        return None;
+    }
+    // mantissa < 2^53 and 10^digits <= 10^20 < 2^67, so the product is below 2^120.
+    let product = u128::from(mantissa) * 10u128.pow(digits as u32);
+    let shift = (-exp2) as u32;
+    if shift >= 128 {
+        return Some(0);
+    }
+    let half = 1u128 << (shift - 1);
+    Some((product + half) >> shift)
+}
+
+/// `Math.round(x)`: round half toward positive infinity.
+pub fn math_round(x: f64) -> f64 {
+    if !x.is_finite() {
+        return x;
+    }
+    // The result for -0.5 up to, but not including, zero is negative zero.
+    if (-0.5..0.0).contains(&x) {
+        return -0.0;
+    }
+    let floor = x.floor();
+    if x - floor >= 0.5 { floor + 1.0 } else { floor }
+}
+
+/// `parseInt(text)` with no radix: leading white space, an optional sign, a `0x` prefix for hex,
+/// then the digits that follow. Text without a digit is NaN. A digit run is rounded as
+/// `Number(digits)` rounds it, and `-0` stays negative zero.
+pub fn parse_int(text: &str) -> f64 {
+    let rest = trim_start(text);
+    let (negative, rest) = match rest.strip_prefix('-') {
+        Some(tail) => (true, tail),
+        None => (false, rest.strip_prefix('+').unwrap_or(rest)),
+    };
+    let (radix, digits) = match rest.strip_prefix("0x").or_else(|| rest.strip_prefix("0X")) {
+        Some(tail) => (16, tail),
+        None => (10, rest),
+    };
+    let end = digits
+        .find(|c: char| !c.is_digit(radix))
+        .unwrap_or(digits.len());
+    let digits = &digits[..end];
+    if digits.is_empty() {
+        return f64::NAN;
+    }
+    let value = if radix == 10 {
+        string_to_number(digits)
+    } else {
+        hex_digits_to_f64(digits)
+    };
+    if negative { -value } else { value }
+}
+
+/// The value of a run of hex digits, rounded to the nearest double with ties to even. The
+/// specification asks for exactness here, so the digits are not summed as doubles.
+fn hex_digits_to_f64(digits: &str) -> f64 {
+    let bits: Vec<bool> = digits
+        .chars()
+        .flat_map(|c| {
+            let digit = c.to_digit(16).unwrap_or(0);
+            (0..4).rev().map(move |shift| (digit >> shift) & 1 == 1)
+        })
+        .collect();
+    let Some(first) = bits.iter().position(|bit| *bit) else {
+        return 0.0;
+    };
+    let significant = &bits[first..];
+    let (head, rest) = significant.split_at(significant.len().min(53));
+    let mut mantissa = head
+        .iter()
+        .fold(0u64, |sum, bit| (sum << 1) | u64::from(*bit));
+    if let Some((&round, tail)) = rest.split_first() {
+        // Round half to even: up when past half, or exactly half with an odd last bit.
+        if round && (tail.iter().any(|bit| *bit) || mantissa & 1 == 1) {
+            mantissa += 1;
+        }
+    }
+    let shift = i32::try_from(rest.len()).unwrap_or(i32::MAX);
+    // A mantissa of 2^53 is still exact, and a shift beyond 1023 gives infinity as it should.
+    (mantissa as f64) * 2f64.powi(shift)
+}
+
+/// `Number(text)` for a string: the StringNumericLiteral rules.
+///
+/// The text is trimmed with the JavaScript white space set. Empty text is 0. Hex, octal and
+/// binary literals have no sign. Decimal text allows a sign, `Infinity`, a leading or trailing
+/// dot and an exponent. Digit separators and anything else give NaN.
+pub fn string_to_number(text: &str) -> f64 {
+    let text = trim(text);
+    if text.is_empty() {
+        return 0.0;
+    }
+    let radix_literal = |prefix: &[char], radix: u32| -> Option<f64> {
+        let mut chars = text.chars();
+        if chars.next() != Some('0') || !prefix.contains(&chars.next().unwrap_or('\0')) {
+            return None;
+        }
+        let rest = &text[2..];
+        if rest.is_empty() {
+            return Some(f64::NAN);
+        }
+        let mut value: u128 = 0;
+        let mut approx: f64 = 0.0;
+        let mut exact = true;
+        for c in rest.chars() {
+            let Some(d) = c.to_digit(radix).filter(|_| c.is_ascii()) else {
+                return Some(f64::NAN);
+            };
+            approx = approx * f64::from(radix) + f64::from(d);
+            if exact {
+                match value
+                    .checked_mul(u128::from(radix))
+                    .and_then(|v| v.checked_add(u128::from(d)))
+                {
+                    Some(v) => value = v,
+                    None => exact = false,
+                }
+            }
+        }
+        Some(if exact { value as f64 } else { approx })
+    };
+    if let Some(n) = radix_literal(&['x', 'X'], 16)
+        .or_else(|| radix_literal(&['o', 'O'], 8))
+        .or_else(|| radix_literal(&['b', 'B'], 2))
+    {
+        return n;
+    }
+    let (negative, unsigned) = match text.as_bytes()[0] {
+        b'-' => (true, &text[1..]),
+        b'+' => (false, &text[1..]),
+        _ => (false, text),
+    };
+    let magnitude = if unsigned == "Infinity" {
+        f64::INFINITY
+    } else if is_decimal_literal(unsigned) {
+        unsigned.parse::<f64>().unwrap_or(f64::NAN)
+    } else {
+        return f64::NAN;
+    };
+    if negative { -magnitude } else { magnitude }
+}
+
+/// StrUnsignedDecimalLiteral without `Infinity`: `1`, `1.`, `1.5`, `.5`, each with an optional
+/// `e` or `E` exponent that has an optional sign and at least one digit.
+fn is_decimal_literal(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    let mut i = 0;
+    let int_start = i;
+    while i < bytes.len() && bytes[i].is_ascii_digit() {
+        i += 1;
+    }
+    let int_digits = i - int_start;
+    let mut frac_digits = 0;
+    if i < bytes.len() && bytes[i] == b'.' {
+        i += 1;
+        let frac_start = i;
+        while i < bytes.len() && bytes[i].is_ascii_digit() {
+            i += 1;
+        }
+        frac_digits = i - frac_start;
+    }
+    if int_digits + frac_digits == 0 {
+        return false;
+    }
+    if i < bytes.len() && (bytes[i] == b'e' || bytes[i] == b'E') {
+        i += 1;
+        if i < bytes.len() && (bytes[i] == b'+' || bytes[i] == b'-') {
+            i += 1;
+        }
+        let exp_start = i;
+        while i < bytes.len() && bytes[i].is_ascii_digit() {
+            i += 1;
+        }
+        if i == exp_start {
+            return false;
+        }
+    }
+    i == bytes.len()
+}
+
+/// A JavaScript value, as far as the page code can tell values apart.
+///
+/// `String(value)`, `Number(value)` and the truthiness test are what the old code asks of its
+/// arguments. A plain object stays opaque, because only its type shows: it prints as
+/// `[object Object]` and is not a number. The values of a JSON document convert with `From`.
+#[derive(Debug, Clone, PartialEq)]
+pub enum JsValue {
+    Undefined,
+    Null,
+    Bool(bool),
+    Number(f64),
+    String(String),
+    Array(Vec<JsValue>),
+    Object,
+}
+
+impl JsValue {
+    /// `String(value)`.
+    pub fn to_js_string(&self) -> String {
+        match self {
+            JsValue::Undefined => "undefined".to_owned(),
+            JsValue::Null => "null".to_owned(),
+            JsValue::Bool(b) => b.to_string(),
+            JsValue::Number(n) => number_to_string(*n),
+            JsValue::String(s) => s.clone(),
+            // `Array.prototype.toString` joins with commas. A null or undefined item is empty.
+            JsValue::Array(items) => items
+                .iter()
+                .map(|item| match item {
+                    JsValue::Undefined | JsValue::Null => String::new(),
+                    other => other.to_js_string(),
+                })
+                .collect::<Vec<_>>()
+                .join(","),
+            JsValue::Object => "[object Object]".to_owned(),
+        }
+    }
+
+    /// `Number(value)`.
+    pub fn to_number(&self) -> f64 {
+        match self {
+            JsValue::Undefined | JsValue::Object => f64::NAN,
+            JsValue::Null => 0.0,
+            JsValue::Bool(b) => f64::from(u8::from(*b)),
+            JsValue::Number(n) => *n,
+            JsValue::String(s) => string_to_number(s),
+            JsValue::Array(_) => string_to_number(&self.to_js_string()),
+        }
+    }
+
+    /// `Boolean(value)`: null, undefined, false, 0, NaN and the empty string are falsy.
+    pub fn is_truthy(&self) -> bool {
+        match self {
+            JsValue::Undefined | JsValue::Null => false,
+            JsValue::Bool(b) => *b,
+            JsValue::Number(n) => *n != 0.0 && !n.is_nan(),
+            JsValue::String(s) => !s.is_empty(),
+            JsValue::Array(_) | JsValue::Object => true,
+        }
+    }
+
+    /// `typeof value`, with `"object"` for null and arrays as JavaScript has it.
+    pub fn type_of(&self) -> &'static str {
+        match self {
+            JsValue::Undefined => "undefined",
+            JsValue::Bool(_) => "boolean",
+            JsValue::Number(_) => "number",
+            JsValue::String(_) => "string",
+            JsValue::Null | JsValue::Array(_) | JsValue::Object => "object",
+        }
+    }
+
+    pub fn is_nullish(&self) -> bool {
+        matches!(self, JsValue::Undefined | JsValue::Null)
+    }
+}
+
+impl From<&Value> for JsValue {
+    fn from(value: &Value) -> Self {
+        match value {
+            Value::Null => JsValue::Null,
+            Value::Bool(b) => JsValue::Bool(*b),
+            Value::Number(n) => JsValue::Number(n.as_f64().unwrap_or(f64::NAN)),
+            Value::String(s) => JsValue::String(s.clone()),
+            Value::Array(items) => JsValue::Array(items.iter().map(JsValue::from).collect()),
+            Value::Object(_) => JsValue::Object,
+        }
+    }
+}
+
+impl From<&str> for JsValue {
+    fn from(text: &str) -> Self {
+        JsValue::String(text.to_owned())
+    }
+}
+
+impl From<String> for JsValue {
+    fn from(text: String) -> Self {
+        JsValue::String(text)
+    }
+}
+
+impl From<bool> for JsValue {
+    fn from(flag: bool) -> Self {
+        JsValue::Bool(flag)
+    }
+}
+
+impl From<f64> for JsValue {
+    fn from(n: f64) -> Self {
+        JsValue::Number(n)
+    }
+}
+
+impl From<i64> for JsValue {
+    fn from(n: i64) -> Self {
+        JsValue::Number(n as f64)
+    }
+}
+
+impl From<u64> for JsValue {
+    fn from(n: u64) -> Self {
+        JsValue::Number(n as f64)
+    }
+}
+
+impl From<u32> for JsValue {
+    fn from(n: u32) -> Self {
+        JsValue::Number(f64::from(n))
+    }
+}
+
+impl From<usize> for JsValue {
+    fn from(n: usize) -> Self {
+        JsValue::Number(n as f64)
+    }
+}
+
+/// The JSON number for a double, or `Null` when it is not finite, which is what
+/// `JSON.stringify` writes for NaN and the infinities.
+pub fn json_number(x: f64) -> Value {
+    Number::from_f64(x).map_or(Value::Null, Value::Number)
+}
+
+/// The text that `JSON.stringify` writes for a number: the digits of `String(x)`, and `null`
+/// when `x` is not finite. A writer that builds a document by hand uses this, because
+/// `serde_json` prints `1700000000000.0` and `1e21` where JavaScript prints `1700000000000` and
+/// `1e+21`.
+pub fn json_number_text(x: f64) -> String {
+    if x.is_finite() {
+        number_to_string(x)
+    } else {
+        "null".to_owned()
+    }
+}
+
+/// `encodeURIComponent(text)`: every byte of the UTF-8 text becomes `%XX` except the letters, the
+/// digits and `- _ . ! ~ * ' ( )`. A Rust string holds no lone surrogate, so the call never
+/// fails, where the JavaScript call throws for one.
+pub fn encode_uri_component(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for &byte in text.as_bytes() {
+        if byte.is_ascii_alphanumeric()
+            || matches!(
+                byte,
+                b'-' | b'_' | b'.' | b'!' | b'~' | b'*' | b'\'' | b'(' | b')'
+            )
+        {
+            out.push(char::from(byte));
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
+}
+
+/// Is `key` an array index in the ECMAScript sense: a canonical decimal integer below 2^32 - 1?
+/// An object lists such keys first, in ascending order.
+pub fn array_index(key: &str) -> Option<u32> {
+    let bytes = key.as_bytes();
+    if bytes.is_empty() || bytes.len() > 10 {
+        return None;
+    }
+    if bytes[0] == b'0' {
+        return (bytes.len() == 1).then_some(0);
+    }
+    if !bytes.iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    key.parse::<u64>()
+        .ok()
+        .filter(|&n| n < u64::from(u32::MAX))
+        .map(|n| n as u32)
+}
+
+/// The order in which `for ... in` and `JSON.stringify` visit the own keys of a plain object that
+/// got these keys in this order: array index keys first, ascending, then the others in the order
+/// of insertion.
+pub fn js_key_order<'a, I>(keys: I) -> Vec<&'a str>
+where
+    I: IntoIterator<Item = &'a str>,
+{
+    let mut indexed: Vec<(u32, &str)> = Vec::new();
+    let mut named: Vec<&str> = Vec::new();
+    for key in keys {
+        match array_index(key) {
+            Some(n) => indexed.push((n, key)),
+            None => named.push(key),
+        }
+    }
+    indexed.sort_by_key(|(n, _)| *n);
+    indexed
+        .into_iter()
+        .map(|(_, key)| key)
+        .chain(named)
+        .collect()
+}
+
+/// The entries of a JSON object in the order that JavaScript visits them.
+pub fn js_entries(map: &Map<String, Value>) -> Vec<(&String, &Value)> {
+    js_key_order(map.keys().map(String::as_str))
+        .into_iter()
+        .filter_map(|key| map.get_key_value(key))
+        .collect()
+}
+
+/// `JSON.parse(text)`, as far as `serde_json` allows.
+///
+/// `JSON.stringify` writes a lone surrogate as `\ud800`, and `JSON.parse` reads it back. The
+/// parser of `serde_json` refuses it. Such a text is read again with every lone surrogate escape
+/// replaced by `\ufffd`, which is also what the browser boundary does to a lone surrogate.
+/// Numbers beyond the range of a double are still an error here, where JavaScript gives Infinity.
+pub fn parse_json(text: &str) -> Result<Value, serde_json::Error> {
+    match serde_json::from_str(text) {
+        Ok(value) => Ok(value),
+        Err(first) => {
+            let fixed = replace_lone_surrogate_escapes(text);
+            if fixed == text {
+                return Err(first);
+            }
+            serde_json::from_str(&fixed)
+        }
+    }
+}
+
+/// Replace `\uD800` to `\uDFFF` escapes that do not form a valid pair by `\ufffd`.
+fn replace_lone_surrogate_escapes(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0;
+    let hex4 = |at: usize| -> Option<u32> {
+        let digits = bytes.get(at..at + 4)?;
+        if !digits.iter().all(u8::is_ascii_hexdigit) {
+            return None;
+        }
+        u32::from_str_radix(std::str::from_utf8(digits).ok()?, 16).ok()
+    };
+    let is_low = |unit: u32| (0xDC00..=0xDFFF).contains(&unit);
+    while i < bytes.len() {
+        if bytes[i] == b'\\' && i + 1 < bytes.len() {
+            let unit = if bytes[i + 1] == b'u' {
+                hex4(i + 2)
+            } else {
+                None
+            };
+            match unit {
+                Some(unit) if (0xD800..=0xDBFF).contains(&unit) => {
+                    let pair = bytes.get(i + 6) == Some(&b'\\')
+                        && bytes.get(i + 7) == Some(&b'u')
+                        && hex4(i + 8).is_some_and(is_low);
+                    if pair {
+                        out.push_str(&text[i..i + 12]);
+                        i += 12;
+                    } else {
+                        out.push_str("\\ufffd");
+                        i += 6;
+                    }
+                }
+                Some(unit) if is_low(unit) => {
+                    out.push_str("\\ufffd");
+                    i += 6;
+                }
+                Some(_) => {
+                    out.push_str(&text[i..i + 6]);
+                    i += 6;
+                }
+                // Any other escape: copy the backslash and the escaped character.
+                None => {
+                    let width = text[i + 1..].chars().next().map_or(1, char::len_utf8);
+                    out.push_str(&text[i..i + 1 + width]);
+                    i += 1 + width;
+                }
+            }
+            continue;
+        }
+        let width = text[i..].chars().next().map_or(1, char::len_utf8);
+        out.push_str(&text[i..i + width]);
+        i += width;
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn trim_uses_the_javascript_set() {
+        assert_eq!(trim("\u{feff} a \u{2028}"), "a");
+        assert_eq!(trim("\u{85}a\u{85}"), "\u{85}a\u{85}");
+        assert_eq!(trim("\u{1c}a"), "\u{1c}a");
+    }
+
+    #[test]
+    fn numbers_print_the_javascript_way() {
+        assert_eq!(number_to_string(100.0), "100");
+        assert_eq!(number_to_string(1e21), "1e+21");
+        assert_eq!(number_to_string(1.5e-7), "1.5e-7");
+        assert_eq!(number_to_string(-0.0), "0");
+        assert_eq!(number_to_string(0.000001), "0.000001");
+        assert_eq!(
+            number_to_string(123456789012345680000.0),
+            "123456789012345680000"
+        );
+    }
+
+    #[test]
+    fn to_fixed_rounds_a_tie_up() {
+        assert_eq!(to_fixed(0.5, 0), "1");
+        assert_eq!(to_fixed(2.5, 0), "3");
+        assert_eq!(to_fixed(10.125, 2), "10.13");
+        assert_eq!(to_fixed(1.005, 2), "1.00");
+        assert_eq!(to_fixed(-1.5, 0), "-2");
+        assert_eq!(to_fixed(0.0, 2), "0.00");
+        assert_eq!(to_fixed(5.0, 1), "5.0");
+    }
+
+    #[test]
+    fn strings_become_numbers_by_the_javascript_rules() {
+        assert_eq!(string_to_number("  12  "), 12.0);
+        assert_eq!(string_to_number(""), 0.0);
+        assert_eq!(string_to_number("0x1f"), 31.0);
+        assert!(string_to_number("-0x1f").is_nan());
+        assert!(string_to_number("1_0").is_nan());
+        assert_eq!(string_to_number("-Infinity"), f64::NEG_INFINITY);
+        assert_eq!(string_to_number("1."), 1.0);
+        assert_eq!(string_to_number(".5e1"), 5.0);
+        assert!(string_to_number(".").is_nan());
+    }
+
+    #[test]
+    fn integer_keys_come_first() {
+        let keys = ["b", "10", "a", "2", "01", "4294967295"];
+        assert_eq!(
+            js_key_order(keys),
+            vec!["2", "10", "b", "a", "01", "4294967295"]
+        );
+    }
+
+    #[test]
+    fn lone_surrogate_escapes_are_replaced() {
+        let value = parse_json(r#"{"a":"x\ud800y\udc00z\ud83d\ude00"}"#).expect("parse");
+        assert_eq!(value["a"], "x\u{fffd}y\u{fffd}z\u{1f600}");
+    }
+}

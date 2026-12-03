@@ -1,0 +1,159 @@
+pattern	class	action	reason	replacement
+Cargo.toml	rust	keep	workspace manifest; `workspace.package.version` holds 1.9.2	none
+Cargo.lock	rust	keep	lock file of the workspace	none
+rust-toolchain.toml	rust	keep	pins the toolchain	none
+.cargo/**	rust	keep	defines the `cargo xtask` alias	none
+xtask/**	rust	keep	xtask commands: contract, build-ui, size-gate, lottie-scan	none
+tools/lottie-parity/probe/**	rust	keep	workspace member; wasm32 probe for the Lottie parity run	none
+crates/**	rust	keep	the port; the cutover edits it only where it names the Python tree (embed paths, `tasks/schemas.rs`)	none
+contract/**	contract	keep	recorded scenarios, goldens, vectors and the route table; the oracle's fixed answers	none; `pages_index_*` goldens hold the old script tags and change with `web_ui.html`
+src/ai_intervention_agent/__init__.py	python-product	remove	package entry; the console script `ai-intervention-agent` points at it; the Rust module replaces it	crates/ai-intervention-agent/src/lib.rs; crates/ai-intervention-agent/src/main.rs
+src/ai_intervention_agent/bark_options.py	python-product	remove	Bark option parsing; the Rust module replaces it	crates/ai-intervention-agent/src/notify/bark_options.rs
+src/ai_intervention_agent/bark_retract.py	python-product	remove	Bark message retract; the Rust module replaces it	crates/ai-intervention-agent/src/notify/retract.rs
+src/ai_intervention_agent/config_manager.py	python-product	remove	config manager and TOML load; the Rust module replaces it	crates/ai-intervention-agent/src/config/manager.rs
+src/ai_intervention_agent/config_utils.py	python-product	remove	config helpers; the Rust module replaces it	crates/ai-intervention-agent/src/config/utils.rs
+src/ai_intervention_agent/dir_settings.py	python-product	remove	image and skill directory settings; the Rust module replaces it	crates/ai-intervention-agent/src/config/dirs.rs
+src/ai_intervention_agent/enhanced_logging.py	python-product	remove	logging engine; the Rust module replaces it	crates/ai-intervention-agent/src/logging/
+src/ai_intervention_agent/exceptions.py	python-product	remove	project exceptions; the Rust module replaces it	crates/ai-intervention-agent/src/config/error.rs
+src/ai_intervention_agent/feedback_types.py	python-product	remove	feedback payload types; the Rust module replaces it	crates/ai-intervention-agent/src/mcp/feedback.rs
+src/ai_intervention_agent/file_validator.py	python-product	remove	upload validation; the uploads slice is not merged yet; the Rust module replaces it	crates/ai-intervention-agent/src/uploads/
+src/ai_intervention_agent/i18n.py	python-product	remove	server-side language lookup; the Rust module replaces it	crates/ai-intervention-agent/src/i18n/
+src/ai_intervention_agent/local_images.py	python-product	remove	local image reads for the prompt; the Rust module replaces it	crates/ai-intervention-agent/src/mcp/local_images.rs
+src/ai_intervention_agent/mcp_tool_call_metrics.py	python-product	remove	tool call metrics; the Rust module replaces it	crates/ai-intervention-agent/src/mcp/metrics.rs
+src/ai_intervention_agent/notification_manager.py	python-product	remove	notification manager; the Rust module replaces it	crates/ai-intervention-agent/src/notify/manager.rs
+src/ai_intervention_agent/notification_models.py	python-product	remove	notification models; the Rust module replaces it	crates/ai-intervention-agent/src/notify/models.rs
+src/ai_intervention_agent/notification_providers.py	python-product	remove	notification providers; the Rust module replaces it	crates/ai-intervention-agent/src/notify/providers/
+src/ai_intervention_agent/process_meta.py	python-product	remove	process metadata; the Rust module replaces it	crates/ai-intervention-agent/src/process_meta.rs
+src/ai_intervention_agent/prompt_switching.py	python-product	remove	prompt switching; the Rust module replaces it	crates/ai-intervention-agent/src/config/prompt_switching.rs
+src/ai_intervention_agent/protocol.py	python-product	remove	protocol version and capabilities; the Rust module replaces it	crates/ai-intervention-agent/src/mcp/protocol.rs
+src/ai_intervention_agent/remote_environment.py	python-product	remove	SSH and WSL detection for the start banner; not ported; the Rust module replaces it	none
+src/ai_intervention_agent/runtime_constants.py	python-product	remove	runtime constants; the Rust module replaces it	crates/ai-intervention-agent/src/constants.rs
+src/ai_intervention_agent/rw_lock.py	python-product	remove	read-write lock of the task queue; the Rust module replaces it	std::sync::RwLock in `tasks/queue.rs`
+src/ai_intervention_agent/server.py	python-product	remove	MCP server; the Rust module replaces it	crates/ai-intervention-agent/src/mcp/server.rs
+src/ai_intervention_agent/server_config.py	python-product	remove	MCP server configuration; the Rust module replaces it	crates/ai-intervention-agent/src/mcp/settings.rs
+src/ai_intervention_agent/server_feedback.py	python-product	remove	the `interactive_feedback` tool body; the Rust module replaces it	crates/ai-intervention-agent/src/mcp/tool.rs
+src/ai_intervention_agent/service_manager.py	python-product	remove	Web UI process and HTTP client management; the Rust module replaces it	crates/ai-intervention-agent/src/mcp/webui.rs; crates/ai-intervention-agent/src/mcp/web_client.rs
+src/ai_intervention_agent/shared_types.py	python-product	remove	config section models; the Rust module replaces it	crates/ai-intervention-agent/src/config/model.rs; crates/ai-intervention-agent/src/config/sections.rs
+src/ai_intervention_agent/skill_catalog.py	python-product	remove	slash-command catalog; the Rust module replaces it	crates/ai-intervention-agent/src/skills/
+src/ai_intervention_agent/sse_event_schemas.py	python-product	remove	SSE event payload schemas; the Rust module replaces it	crates/ai-intervention-agent/src/tasks/schemas.rs
+src/ai_intervention_agent/state_machine.py	python-product	remove	task state machine; the Rust module replaces it	crates/ai-intervention-agent/src/tasks/state.rs
+src/ai_intervention_agent/task_constants.py	python-product	remove	task constants; the Rust module replaces it	crates/ai-intervention-agent/src/tasks/
+src/ai_intervention_agent/task_queue.py	python-product	remove	task queue; the Rust module replaces it	crates/ai-intervention-agent/src/tasks/queue.rs
+src/ai_intervention_agent/task_queue_singleton.py	python-product	remove	queue singleton and data dir; the Rust module replaces it	crates/ai-intervention-agent/src/tasks/queue.rs
+src/ai_intervention_agent/text_safety.py	python-product	remove	lone surrogate cleaning; the Rust module replaces it	crates/ai-intervention-agent/src/web/json.rs
+src/ai_intervention_agent/web_ui.py	python-product	remove	Web UI app, routes wiring and start; the Rust module replaces it	crates/ai-intervention-agent/src/web/mod.rs; crates/ai-intervention-agent/src/web/pipeline.rs
+src/ai_intervention_agent/web_ui_auth.py	python-product	remove	API token wall; the Rust module replaces it	crates/ai-intervention-agent/src/web/auth.rs
+src/ai_intervention_agent/web_ui_config_sync.py	python-product	remove	config hot reload callbacks; the Rust module replaces it	crates/ai-intervention-agent/src/config/watcher.rs
+src/ai_intervention_agent/web_ui_http.py	python-product	remove	HTTP handler of the Web UI server; the Rust module replaces it	crates/ai-intervention-agent/src/web/mod.rs
+src/ai_intervention_agent/web_ui_lease.py	python-product	remove	leases; the lease slices are not merged yet; the Rust module replaces it	crates/ai-intervention-agent/src/service/
+src/ai_intervention_agent/web_ui_lease_keeper.py	python-product	remove	lease keeper; the lease slices are not merged yet; the Rust module replaces it	crates/ai-intervention-agent/src/service/
+src/ai_intervention_agent/web_ui_mdns.py	python-product	remove	mDNS publisher; the Rust module replaces it	crates/ai-intervention-agent/src/service/mdns/
+src/ai_intervention_agent/web_ui_mdns_utils.py	python-product	remove	mDNS helpers; the Rust module replaces it	crates/ai-intervention-agent/src/service/mdns/utils.rs
+src/ai_intervention_agent/web_ui_rate_limiter.py	python-product	remove	rate limiter; the Rust module replaces it	crates/ai-intervention-agent/src/web/limiter.rs
+src/ai_intervention_agent/web_ui_security.py	python-product	remove	headers, hosts, origin and CORS rules; the Rust module replaces it	crates/ai-intervention-agent/src/web/headers.rs; crates/ai-intervention-agent/src/web/hosts.rs; crates/ai-intervention-agent/src/web/origin.rs; crates/ai-intervention-agent/src/web/cors.rs
+src/ai_intervention_agent/web_ui_validators.py	python-product	remove	request value validators; the Rust module replaces it	crates/ai-intervention-agent/src/config/netsec.rs; crates/ai-intervention-agent/src/config/network.rs
+src/ai_intervention_agent/web_ui_wsgi.py	python-product	remove	WSGI factory for Waitress and Gunicorn; dropped by decision; the Rust module replaces it	none
+src/ai_intervention_agent/config_modules/**	python-product	remove	config file watcher, io, network rules and TOML engine	crates/ai-intervention-agent/src/config/watcher.rs; crates/ai-intervention-agent/src/config/manager_io.rs; crates/ai-intervention-agent/src/config/manager_netsec.rs; crates/ai-intervention-agent/src/config/toml_engine.rs
+src/ai_intervention_agent/web_ui_routes/__init__.py	python-product	remove	route registration; the Rust route replaces it	crates/ai-intervention-agent/src/web/routes/mod.rs
+src/ai_intervention_agent/web_ui_routes/_config_persistence.py	python-product	remove	config write helper of the settings routes; the Rust route replaces it	crates/ai-intervention-agent/src/web/settings.rs
+src/ai_intervention_agent/web_ui_routes/_request_body.py	python-product	remove	JSON body reader; the Rust route replaces it	crates/ai-intervention-agent/src/web/body.rs
+src/ai_intervention_agent/web_ui_routes/_task_answer.py	python-product	remove	answer checks of task submit; the Rust route replaces it	crates/ai-intervention-agent/src/tasks/answer.rs
+src/ai_intervention_agent/web_ui_routes/_upload_helpers.py	python-product	remove	upload helpers; the uploads slice is not merged yet; the Rust route replaces it	crates/ai-intervention-agent/src/uploads/
+src/ai_intervention_agent/web_ui_routes/auth.py	python-product	remove	sign-in routes; the Rust route replaces it	crates/ai-intervention-agent/src/web/routes/auth.rs
+src/ai_intervention_agent/web_ui_routes/feedback.py	python-product	remove	feedback and image upload routes; not merged yet; the Rust route replaces it	crates/ai-intervention-agent/src/web/routes/
+src/ai_intervention_agent/web_ui_routes/lease.py	python-product	remove	lease routes; not merged yet; the Rust route replaces it	crates/ai-intervention-agent/src/service/
+src/ai_intervention_agent/web_ui_routes/notification.py	python-product	remove	notification routes; not merged yet; the Rust route replaces it	crates/ai-intervention-agent/src/web/routes/
+src/ai_intervention_agent/web_ui_routes/skills.py	python-product	remove	skills route; the Rust route replaces it	crates/ai-intervention-agent/src/skills/
+src/ai_intervention_agent/web_ui_routes/static.py	python-product	remove	static file, icon, sound and page routes; the Rust route replaces it	crates/ai-intervention-agent/src/web/routes/static_files.rs; crates/ai-intervention-agent/src/web/routes/pages.rs
+src/ai_intervention_agent/web_ui_routes/system.py	python-product	remove	system routes; not merged yet; the Rust route replaces it	crates/ai-intervention-agent/src/web/routes/health.rs; crates/ai-intervention-agent/src/web/routes/sse_stats.rs
+src/ai_intervention_agent/web_ui_routes/task.py	python-product	remove	task and SSE routes; the Rust route replaces it	crates/ai-intervention-agent/src/web/routes/tasks/; crates/ai-intervention-agent/src/web/routes/events.rs
+src/ai_intervention_agent/static/js/app.*	page-js-handwritten	remove	hand-written page script; the WASM page replaces it. `static_js_encodings` and `static_routes.rs` request it, so re-point them first	crates/aiia-ui/; crates/aiia-ui-web/; sample for static tests: `code-highlight.js`
+src/ai_intervention_agent/static/js/{multi_task,settings-manager,image-upload,notification-manager,i18n,theme,keyboard-shortcuts,dom-security,validation-utils,feedback_textarea_height,feedback_options_dock,feedback_char_counter,feedback_drafts,ios_a2hs_hint,feedback_submit_mode,keyboard_shortcut_help}.*	page-js-handwritten	remove	hand-written page script (with its `.min`, `.br` and `.gz` copies); the WASM page replaces it	crates/aiia-ui/; crates/aiia-ui-web/; crates/aiia-ui-core/
+src/ai_intervention_agent/static/js/mathjax-loader.js	page-js-keep	rewrite	lines 1-78 set the MathJax config before MathJax loads and stay; the loader below them moves to Rust	crates/aiia-ui-web/ for the loader; frontend/slices.md section 6 for the lines that stay
+src/ai_intervention_agent/static/js/mathjax-loader.{min.js,js.br,js.gz,min.js.br,min.js.gz}	page-js-generated	generate	built from `mathjax-loader.js` by `minify_assets.py` and `precompress_static.py`	scripts/minify_assets.py; scripts/precompress_static.py
+src/ai_intervention_agent/static/js/{code-highlight,slash-commands,state,tri-state-panel,tri-state-panel-loader,tri-state-panel-bootstrap,notification-service-worker}.js	page-js-keep	keep	stays JavaScript: shared with the VS Code webview or must run outside the page (service worker)	none; frontend/slices.md section 6
+src/ai_intervention_agent/static/js/{code-highlight,slash-commands,state,tri-state-panel,tri-state-panel-loader,tri-state-panel-bootstrap,notification-service-worker}.{min.js,js.br,js.gz,min.js.br,min.js.gz}	page-js-generated	generate	built from the kept source by `minify_assets.py` and `precompress_static.py`	scripts/minify_assets.py; scripts/precompress_static.py
+src/ai_intervention_agent/static/js/{marked,prism,tex-mml-chtml}.js	page-js-vendored	keep	vendored library; `minify_assets.py` skips `marked` and `tex-mml-`; `prism.js` is the source of `prism.min.js`	none
+src/ai_intervention_agent/static/js/lottie.min.js	page-js-vendored	keep	vendored lottie-web; `minify_assets.py` skips it and the Rust Lottie parity run draws with it	none
+src/ai_intervention_agent/static/js/prism.min.js	page-js-generated	generate	built from `prism.js` by `minify_assets.py`	scripts/minify_assets.py
+src/ai_intervention_agent/static/js/{marked,prism,tex-mml-chtml}.js.{br,gz}	page-js-generated	generate	compressed copy for the static route	scripts/precompress_static.py
+src/ai_intervention_agent/static/js/{lottie.min,prism.min}.js.{br,gz}	page-js-generated	generate	compressed copy for the static route	scripts/precompress_static.py
+src/ai_intervention_agent/static/js/prism-components/*.min.js	page-js-vendored	keep	vendored Prism language file	none
+src/ai_intervention_agent/static/js/prism-components/*.{br,gz}	page-js-generated	generate	compressed copy for the static route	scripts/precompress_static.py
+src/ai_intervention_agent/static/js/input/**/*.{br,gz}	page-js-generated	generate	compressed copy of a MathJax file	scripts/precompress_static.py
+src/ai_intervention_agent/static/js/input/**	page-js-vendored	keep	vendored MathJax TeX extension	none
+src/ai_intervention_agent/static/js/output/**	page-font	keep	vendored MathJax font files (woff-v2); the `/fonts/` route has no directory behind it	none
+src/ai_intervention_agent/static/css/*.min.css*	page-css-generated	generate	built from the CSS source by `minify_assets.py` and `precompress_static.py`	scripts/minify_assets.py; scripts/precompress_static.py
+src/ai_intervention_agent/static/css/*.css.{br,gz}	page-css-generated	generate	compressed copy for the static route	scripts/precompress_static.py
+src/ai_intervention_agent/static/css/*.css	page-css	keep	CSS does not change (the Rust page uses the same classes); rust-embed reads `static/` by path, so the folder stays	none
+src/ai_intervention_agent/static/locales/_pseudo/pseudo.json	page-locale	generate	pseudo locale built by `gen_pseudo_locale.py`	scripts/gen_pseudo_locale.py
+src/ai_intervention_agent/static/locales/**/*.{br,gz}	page-locale-generated	generate	compressed copy for the static route	scripts/precompress_static.py
+src/ai_intervention_agent/static/locales/*.json	page-locale	keep	locale catalog shared by the page, the server and the checks; rust-embed reads `static/` by path	none
+src/ai_intervention_agent/static/lottie/*.{br,gz}	page-lottie-generated	generate	compressed copy for the static route	scripts/precompress_static.py
+src/ai_intervention_agent/static/lottie/*.json	page-lottie	keep	animation files; the Rust player and `lottie-scan` read them	none
+src/ai_intervention_agent/icons/*.{png,ico}	page-icon	generate	raster icons built from the SVG files by `generate_pwa_icons.py`	scripts/generate_pwa_icons.py
+src/ai_intervention_agent/icons/*.{svg,webmanifest}	page-icon	keep	icon source or web app manifest; rust-embed reads `icons/` by path	none
+src/ai_intervention_agent/sounds/*	page-sound	keep	notification sounds; rust-embed reads `sounds/` by path	none
+src/ai_intervention_agent/templates/web_ui.html	page-template	rewrite	script tags of the old page change to the WASM loader (`wasm_ui` switch); ids and classes stay. The `pages_index_*` goldens change with it	src/ai_intervention_agent/templates/web_ui.html (switch from tools/golden/ui_template_switch.py)
+src/ai_intervention_agent/templates/*.html	page-template	keep	standalone page rendered by the Rust engine; rust-embed reads `templates/` by path; `sign_in` and `not_found` also have identical copies under `web/templates/`	none
+scripts/README.md	docs	rewrite	index of scripts; it lists scripts that go and names Python tools	none
+scripts/ci_gate.py	script	remove	runs uv sync, ruff, ty, i18n checks, docs check, version check, minify, pytest and the VS Code check in one go; reads the Python package	the jobs of `.github/workflows/test.yml` (see `ci.md`)
+scripts/run_coverage.sh	script	remove	pytest coverage report for the Python package	none
+scripts/generate_docs.py	script	remove	builds `docs/api*` from Python docstrings; imports nothing but reads `src/ai_intervention_agent`	none; `cargo doc` if wanted
+scripts/silent_failure_audit.py	script	remove	counts `except Exception: pass` in `src/ai_intervention_agent` against `tests/data/silent_failure_baseline_r120.json`	cargo clippy
+scripts/perf_e2e_bench.py	script	remove	benchmarks the Python Flask app in process	none; a Rust bench is not written
+scripts/perf_gate.py	script	remove	compares bench output with the Python baseline JSON; reads no repo path	none; a Rust bench is not written
+scripts/perf_report.py	script	remove	wraps `perf_e2e_bench.py` and `perf_gate.py`	none; a Rust bench is not written
+scripts/manual_test.py	script	remove	manual run against the Python server and the `mcp` client	`ai-intervention-agent web --prompt ...` (same flags)
+scripts/smoke_test_r50.py	script	remove	starts the Python Web UI in process and reads `/api/system/sse-stats` and `/api/events`	`cargo xtask contract verify sse`
+scripts/test_mcp_client.py	script	remove	drives the Python MCP server with `fastmcp` and `httpx`	`cargo xtask contract mcp-verify`; tools/golden/mcp_client_check.py
+scripts/dependency_audit.py	script	rewrite	runs pip-audit on `uv.lock` and npm audit; the pip half goes	none yet; `cargo audit` plus the npm half
+scripts/bump_version.py	script	rewrite	bumps and checks the version in `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json` and `CITATION.cff`; add `Cargo.toml`	none; `cargo xtask bump-version` is not written
+scripts/check_i18n_orphan_keys.py	script	rewrite	finds unused locale keys by scanning `templates/` and `static/js/*.js`; the page code moves to Rust	none; scan `crates/aiia-ui*/src` instead
+scripts/check_i18n_param_signatures.py	script	rewrite	compares `{param}` names of locale keys with call sites in `static/js/*.js`	none; scan `crates/aiia-ui*/src` instead
+scripts/red_team_i18n_runtime.mjs	script	rewrite	runs `static/js/i18n.js` and `packages/vscode/i18n.js` in a Node VM; the first goes	none; the Rust i18n has `vectors_i18n` and `ui_i18n` tests
+scripts/{audit_todo_status,release_notes,check_changelog_diff_scope,check_changelog_freshness,check_changelog_inline_code_style,check_tag_push_safety}.py	script	keep	reads `CHANGELOG.md`, git or tags only; stdlib	none
+scripts/{check_brand_color_consistency,check_css_quote_consistency}.py	script	keep	reads the CSS files only; stdlib	none
+scripts/{check_i18n_duplicate_values,check_i18n_html_coverage,check_i18n_locale_parity,check_i18n_locale_shape,check_locales,gen_i18n_types,gen_pseudo_locale,gen_zhtw_from_zhcn}.py	script	keep	reads the locale files, the templates or the extension locales only; stdlib	none
+scripts/{check_i18n_js_no_cjk,check_i18n_ts_no_cjk,js_source_scan}.py	script	keep	scans kept page JavaScript and the extension for CJK text; stdlib. The Rust page needs its own scan	none; scan `crates/aiia-ui*/src` is not written
+scripts/generate_pwa_icons.py	script	keep	builds the raster icons from the SVG files; runs a subprocess	none
+scripts/minify_assets.py	script	keep	writes `.min.js` and `.min.css` beside the sources; needs rcssmin and rjsmin	none
+scripts/precompress_static.py	script	keep	writes `.br` and `.gz` beside static files; needs brotli	none
+scripts/{bench_vscode_webview_retain,package_vscode_vsix,run_vscode_host_tests}.mjs	script	keep	Node tool of the VS Code extension; the VSIX build copies `tri-state-panel*` and `code-highlight` from `static/`	none
+tools/golden/**	tool	defer	recorders and generators that import the Python product or the hand-written page JS; they cannot run after the removal. The recordings stay	tag the last commit that has Python as the oracle; remove the recorders afterwards
+tools/browser/**	tool	defer	S1 browser test; starts the Python oracle for the shell and the static files	rewrite to start the Rust server
+tools/ui-dev/**	tool	rewrite	dev proxy that puts the Rust page in front of the Python oracle	point it at the Rust server once it serves the page
+tools/lottie-parity/**	tool	keep	draws frames with `static/js/lottie.min.js`, which stays	none
+tools/{decide.sh,cutover/**}	tool	keep	worker decision log and this inventory	none
+packages/vscode/**	vscode	keep	host code stays TypeScript and the webview JavaScript stays (decision); the READMEs name no Python tool; its copies of page files do not read the Python tree	none
+docs/rust-rewrite/**	docs	keep	port plan, API maps, briefs and this inventory; the lead decides what to keep after the cutover	none
+docs/{api,api.zh-CN}/**	docs-generated	remove	generated from Python docstrings by `generate_docs.py`	none; `cargo doc` if wanted
+docs/product{,.zh-CN}.md	docs	keep	product text; names no Python tool	none
+docs/mcp_tools{,.zh-CN}.md	docs	keep	tool reference; the one hit is a sample path in a prompt	none
+docs/observability/grafana-dashboard*.json	docs	keep	Grafana dashboards for `/api/system/metrics`	none
+docs/{release-checklist.md,release-recovery.md,release-recovery.zh-CN.md}	docs	defer	describes the Python release (PyPI, uv, wheel); publishing is deferred	write after the Rust release flow exists
+docs/**	docs	rewrite	names Python tools, files or commands; see docs.md	docs.md
+.github/workflows/test.yml	ci	rewrite	Python matrix 3.11-3.15 running `ci_gate.py`	new jobs; see ci.md
+.github/workflows/release.yml	ci	defer	builds wheel and sdist, publishes to PyPI and Open VSX; publishing is deferred	none
+.github/workflows/latest-deps.yml	ci	remove	runs pytest against the newest Python dependencies	none
+.github/workflows/bump_version.yml	ci	keep	runs `scripts/bump_version.py`, which stays	none
+.github/workflows/codeql.yml	ci	rewrite	analyses `python` and `javascript-typescript`	analyse `rust` and `javascript-typescript`
+.github/workflows/{actionlint,dependency-review,scorecard,vscode}.yml	ci	keep	does not read the Python package	none
+.github/dependabot.yml	ci	rewrite	watches pip, npm and github-actions	add the `cargo` ecosystem
+.github/release.yml	ci	keep	release note categories	none
+.github/ISSUE_TEMPLATE/**	docs	rewrite	bug report asks for uvx, PyPI and Python version	docs.md
+.github/{CONTRIBUTING,CONTRIBUTING.zh-CN,PULL_REQUEST_TEMPLATE,PULL_REQUEST_TEMPLATE.zh-CN,SECURITY,SECURITY.zh-CN,SUPPORT,SUPPORT.zh-CN}.md	docs	rewrite	names uv, pytest, ruff or the Python package	docs.md
+.github/**	docs	keep	owners, conduct, screenshots	none
+pyproject.toml	build-config	rewrite	package metadata, build backend, dependencies and tool settings; Python stays for scripts and kept tests, so it shrinks to a tools-only project	Cargo.toml for the product
+uv.lock	build-config	rewrite	lock of the Python dependencies; regenerate after the trim	none
+MANIFEST.in	build-config	remove	sdist manifest of the Python package	none
+pytest.ini	build-config	keep	settings for the kept pytest tests (`filterwarnings = error`)	none
+.pre-commit-config.yaml	build-config	rewrite	runs ruff, ty and uv hooks; add cargo fmt and clippy hooks	see ci.md
+Makefile	build-config	rewrite	targets call `uv run` and `ci_gate.py`	cargo targets; see ci.md
+package.json	build-config	keep	workspace root of the extension; `vscode:*` scripts	none
+package-lock.json	build-config	keep	lock of the Node dependencies	none
+config.toml.default	build-config	keep	embedded with `include_str!` by `config/paths.rs`; must stay at the root	none
+CHANGELOG.md	docs	keep	release history; add the cutover entry, leave the old entries	none
+CITATION.cff	docs	keep	citation file; `bump_version.py` writes the version	none
+{README,README.zh-CN}.md	docs	rewrite	install, requirements and architecture text names uvx, pip and Flask; see docs.md	docs.md
+{LICENSE,.editorconfig,.gitattributes,.gitignore}	meta	keep	repository settings	none

@@ -1,0 +1,19 @@
+{
+  "name": "system_host_ios_dismiss_limit",
+  "about": "The dismiss route allows 10 requests per minute per client. The 11th gets 429.",
+  "fuzzy": {
+    "header:retry-after": "any"
+  },
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "dismiss",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "repeat": 12
+    }
+  ]
+}

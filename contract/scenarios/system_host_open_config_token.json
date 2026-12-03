@@ -1,0 +1,76 @@
+{
+  "name": "system_host_open_config_token",
+  "about": "On a Web UI for this computer a visitor with the API token may open the config file, and one without or with a wrong token may not.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-old-token-0123456789"
+    }
+  },
+  "env": {
+    "PATH": "/nonexistent",
+    "AI_INTERVENTION_AGENT_OPEN_WITH": "/usr/bin/true"
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "remote_bearer",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "Authorization": "Bearer contract-old-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "remote_x_api_token",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.21",
+        "X-API-Token": "contract-old-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "remote_wrong",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.22",
+        "X-API-Token": "wrong-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "remote_none",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.23"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "hidden_with_token",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-Proto": "https",
+        "Authorization": "Bearer contract-old-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "local",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {}
+    }
+  ]
+}

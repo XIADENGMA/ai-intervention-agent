@@ -7,7 +7,8 @@ use serde_json::{Value, json};
 
 use super::accept::best_mimetype;
 use super::json::flask_json;
-use super::pages::{ErrorPage, html_escape, render_not_found};
+use super::pages::{ErrorPage, render_not_found};
+use crate::assets::routing::redirect_page;
 
 /// An HTML answer. Flask gives a string body `text/html; charset=utf-8`.
 pub fn html(status: StatusCode, body: String) -> Response {
@@ -42,17 +43,10 @@ pub fn error_page(page: ErrorPage, description: Option<&str>) -> Response {
     )
 }
 
-/// Werkzeug's `redirect(location, 308)`: the page names the target and `Location` carries it.
-pub fn permanent_redirect(location: &str) -> Response {
-    let escaped = html_escape(location);
-    let mut response = html(
-        StatusCode::PERMANENT_REDIRECT,
-        format!(
-            "<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n\
-             <p>You should be redirected automatically to the target URL: \
-             <a href=\"{escaped}\">{escaped}</a>. If not, click the link.\n"
-        ),
-    );
+/// Werkzeug's `redirect(location, 308)`: the page names `url` and `Location` carries `location`,
+/// which is the same URL after `iri_to_uri`.
+pub fn permanent_redirect(url: &str, location: &str) -> Response {
+    let mut response = html(StatusCode::PERMANENT_REDIRECT, redirect_page(url));
     if let Ok(value) = HeaderValue::from_bytes(location.as_bytes()) {
         response.headers_mut().insert(header::LOCATION, value);
     }

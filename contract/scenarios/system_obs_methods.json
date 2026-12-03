@@ -1,0 +1,22 @@
+{
+  "name": "system_obs_methods",
+  "about": "The methods that the four observability paths take, and the 405 for the rest. HEAD and OPTIONS are made for the GET routes. The log-level path has the two methods of two views.",
+  "steps": [
+    { "op": "request", "id": "health_head", "method": "HEAD", "path": "/api/system/health" },
+    { "op": "request", "id": "health_options", "method": "OPTIONS", "path": "/api/system/health" },
+    { "op": "request", "id": "health_post", "method": "POST", "path": "/api/system/health", "json": {} },
+    { "op": "request", "id": "health_delete", "method": "DELETE", "path": "/api/system/health" },
+    { "op": "request", "id": "metrics_head", "method": "HEAD", "path": "/api/system/metrics" },
+    { "op": "request", "id": "metrics_options", "method": "OPTIONS", "path": "/api/system/metrics" },
+    { "op": "request", "id": "metrics_post", "method": "POST", "path": "/api/system/metrics", "json": {} },
+    { "op": "request", "id": "level_head", "method": "HEAD", "path": "/api/system/log-level" },
+    { "op": "request", "id": "level_options", "method": "OPTIONS", "path": "/api/system/log-level" },
+    { "op": "request", "id": "level_put", "method": "PUT", "path": "/api/system/log-level", "json": { "level": "WARNING" } },
+    { "op": "request", "id": "level_delete", "method": "DELETE", "path": "/api/system/log-level" },
+    { "op": "request", "id": "recent_head", "method": "HEAD", "path": "/api/system/recent-logs" },
+    { "op": "request", "id": "recent_options", "method": "OPTIONS", "path": "/api/system/recent-logs" },
+    { "op": "request", "id": "recent_post", "method": "POST", "path": "/api/system/recent-logs", "json": {} },
+    { "op": "request", "id": "trailing_slash", "path": "/api/system/health/" },
+    { "op": "request", "id": "other_case", "path": "/api/system/Health" }
+  ]
+}

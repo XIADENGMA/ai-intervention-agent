@@ -1,0 +1,9 @@
+{
+  "name": "misc_close_default",
+  "about": "POST /api/close accepts the stop and answers at once. Other methods are refused. The server stops half a second later.",
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/close"},
+    {"op": "request", "id": "options", "method": "OPTIONS", "path": "/api/close"},
+    {"op": "request", "id": "close", "method": "POST", "path": "/api/close"}
+  ]
+}

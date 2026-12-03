@@ -1,0 +1,30 @@
+{
+  "name": "system_host_token_rotate_first",
+  "about": "Rotation on a config with no token: the answer, then the token info with the new stamp.",
+  "fuzzy": {
+    "$.age_seconds": "any"
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "info_before",
+      "method": "GET",
+      "path": "/api/system/api-token-info"
+    },
+    {
+      "op": "request",
+      "id": "rotate",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "capture": {
+        "token": "$.api_token"
+      }
+    },
+    {
+      "op": "request",
+      "id": "info_after",
+      "method": "GET",
+      "path": "/api/system/api-token-info"
+    }
+  ]
+}

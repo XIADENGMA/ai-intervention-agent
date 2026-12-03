@@ -1,0 +1,29 @@
+{
+  "name": "misc_update_language_values",
+  "about": "Language values that are strings. Only auto, en, zh-CN and zh-TW pass, after the white space at the ends is stripped. The refusal names the value after the strip.",
+  "steps": [
+    {"op": "request", "id": "padded_en", "method": "POST", "path": "/api/update-language", "json": {"language": " en "}},
+    {"op": "request", "id": "padded_zh_cn", "method": "POST", "path": "/api/update-language", "json": {"language": "\tzh-CN\n"}},
+    {"op": "request", "id": "ideographic_space", "method": "POST", "path": "/api/update-language", "json": {"language": "zh-TW　"}},
+    {"op": "request", "id": "no_break_space", "method": "POST", "path": "/api/update-language", "json": {"language": " auto"}},
+    {"op": "request", "id": "zero_width_space", "method": "POST", "path": "/api/update-language", "json": {"language": "auto​"}},
+    {"op": "request", "id": "fr", "method": "POST", "path": "/api/update-language", "json": {"language": "fr"}},
+    {"op": "request", "id": "empty", "method": "POST", "path": "/api/update-language", "json": {"language": ""}},
+    {"op": "request", "id": "blank", "method": "POST", "path": "/api/update-language", "json": {"language": "   "}},
+    {"op": "request", "id": "upper_case", "method": "POST", "path": "/api/update-language", "json": {"language": "EN"}},
+    {"op": "request", "id": "lower_case_region", "method": "POST", "path": "/api/update-language", "json": {"language": "zh-cn"}},
+    {"op": "request", "id": "underscore", "method": "POST", "path": "/api/update-language", "json": {"language": "zh_CN"}},
+    {"op": "request", "id": "word", "method": "POST", "path": "/api/update-language", "json": {"language": "english"}},
+    {"op": "request", "id": "hong_kong", "method": "POST", "path": "/api/update-language", "json": {"language": "zh-HK"}},
+    {"op": "request", "id": "cjk", "method": "POST", "path": "/api/update-language", "json": {"language": "语言"}},
+    {"op": "request", "id": "combining", "method": "POST", "path": "/api/update-language", "json": {"language": "én"}},
+    {"op": "request", "id": "nul", "method": "POST", "path": "/api/update-language", "json": {"language": "en\u0000"}},
+    {"op": "request", "id": "long", "method": "POST", "path": "/api/update-language", "json": {"language": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}},
+    {"op": "request", "id": "semicolon", "method": "POST", "path": "/api/update-language", "json": {"language": "auto;drop"}},
+    {"op": "request", "id": "emoji", "method": "POST", "path": "/api/update-language", "json": {"language": "🎯"}},
+    {"op": "request", "id": "markup", "method": "POST", "path": "/api/update-language", "json": {"language": "<script>"}},
+    {"op": "request", "id": "quotes", "method": "POST", "path": "/api/update-language", "json": {"language": "\"quoted\""}},
+    {"op": "request", "id": "backslash", "method": "POST", "path": "/api/update-language", "json": {"language": "en\\"}},
+    {"op": "request", "id": "config_after", "path": "/api/config"}
+  ]
+}

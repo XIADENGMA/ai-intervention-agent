@@ -1,0 +1,11 @@
+{
+  "name": "tasks_read_list_methods",
+  "about": "The path of the list also takes POST for the create route, so the Allow header of a refused method and of OPTIONS names both.",
+  "steps": [
+    {"op": "request", "id": "put", "method": "PUT", "path": "/api/tasks"},
+    {"op": "request", "id": "delete", "method": "DELETE", "path": "/api/tasks"},
+    {"op": "request", "id": "patch", "method": "PATCH", "path": "/api/tasks"},
+    {"op": "request", "id": "options", "method": "OPTIONS", "path": "/api/tasks"},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/api/tasks"}
+  ]
+}

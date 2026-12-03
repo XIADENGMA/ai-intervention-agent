@@ -112,6 +112,7 @@ async fn run_web(args: &WebArgs) -> anyhow::Result<()> {
         external_base_url: args.external_base_url.clone(),
         mdns_hostname: args.mdns_hostname.clone(),
         trusted_hosts: split_trusted_hosts(&args.trusted_hosts),
+        wasm_ui: ai_intervention_agent::web::wasm_ui::WasmUi::from_process_env()?,
     };
     // The queue, the notifier and the state read one clock, so that the monotonic seconds that a
     // route passes to a task are the ones the queue counts in.

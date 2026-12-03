@@ -1,0 +1,20 @@
+{
+  "name": "tasks_write_freeze",
+  "about": "POST /api/tasks/<id>/freeze: the countdown goes off for good. A task that is frozen or never had a countdown, an answered task, and a task that does not exist each get their own answer.",
+  "fuzzy": {"$.tasks[0].deadline": "any", "$.tasks[1].deadline": "any", "$.tasks[2].deadline": "any", "$.tasks[3].deadline": "any", "$.tasks[4].deadline": "any", "$.tasks[5].deadline": "any", "$.tasks[6].deadline": "any", "$.tasks[7].deadline": "any", "$.tasks[8].deadline": "any", "$.tasks[9].deadline": "any", "$.tasks[10].deadline": "any", "$.tasks[11].deadline": "any", "$.tasks[0].remaining_time": "any", "$.tasks[1].remaining_time": "any", "$.tasks[2].remaining_time": "any", "$.tasks[3].remaining_time": "any", "$.tasks[4].remaining_time": "any", "$.tasks[5].remaining_time": "any", "$.tasks[6].remaining_time": "any", "$.tasks[7].remaining_time": "any", "$.tasks[8].remaining_time": "any", "$.tasks[9].remaining_time": "any", "$.tasks[10].remaining_time": "any", "$.tasks[11].remaining_time": "any", "$.task.deadline": "any", "$.task.remaining_time": "any"},
+  "steps": [
+    {"op": "request", "id": "make_timed", "method": "POST", "path": "/api/tasks", "json": {"task_id": "timed", "prompt": "a question", "auto_resubmit_timeout": 3600}},
+    {"op": "request", "id": "make_no_countdown", "method": "POST", "path": "/api/tasks", "json": {"task_id": "plain", "prompt": "a question", "auto_resubmit_timeout": 0}},
+    {"op": "request", "id": "make_to_answer", "method": "POST", "path": "/api/tasks", "json": {"task_id": "done", "prompt": "a question", "auto_resubmit_timeout": 3600}},
+    {"op": "request", "id": "answer_it", "method": "POST", "path": "/api/tasks/done/submit", "form": {"feedback_text": "done"}},
+    {"op": "request", "id": "unknown_task", "method": "POST", "path": "/api/tasks/nope/freeze"},
+    {"op": "request", "id": "freeze_timed", "method": "POST", "path": "/api/tasks/timed/freeze"},
+    {"op": "request", "id": "freeze_again", "method": "POST", "path": "/api/tasks/timed/freeze"},
+    {"op": "request", "id": "freeze_without_countdown", "method": "POST", "path": "/api/tasks/plain/freeze"},
+    {"op": "request", "id": "freeze_answered", "method": "POST", "path": "/api/tasks/done/freeze"},
+    {"op": "request", "id": "body_is_ignored", "method": "POST", "path": "/api/tasks/nope/freeze", "json": {"anything": 1}},
+    {"op": "request", "id": "detail_timed", "method": "GET", "path": "/api/tasks/timed"},
+    {"op": "request", "id": "extend_after_freeze", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 30}},
+    {"op": "request", "id": "list", "method": "GET", "path": "/api/tasks"}
+  ]
+}
