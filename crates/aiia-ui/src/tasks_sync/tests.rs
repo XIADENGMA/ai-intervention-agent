@@ -1417,6 +1417,8 @@ impl Tabs for TabsProbe {
     }
 
     fn apply_deep_link(&self) {}
+
+    fn switch(&self, _id: &TaskId) {}
 }
 
 mod reads {
