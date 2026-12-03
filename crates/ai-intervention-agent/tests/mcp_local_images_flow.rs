@@ -8,9 +8,11 @@
 //!
 //! The same file shows what the call leaves alone: a prompt with no image link asks the client
 //! nothing and reads nothing, a setting with no folder does the same, and the notifier is told the
-//! prompt as the agent wrote it. A task that carries images is given more time to be posted.
+//! prompt as the agent wrote it. A task that carries images is given more time to be posted, and
+//! a task whose images were all refused is not.
 
 mod fake_web_ui;
+mod tasks_gap_support;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -33,8 +35,14 @@ use ai_intervention_agent::mcp::webui::{AttachOnly, EnvLookup, WebUiError, WebUi
 use fake_web_ui::MockWebUi;
 use futures_util::future::BoxFuture;
 use serde_json::{Map, Value, json};
+use tasks_gap_support::{capture_logs, lines_about};
+use tracing::Level;
 
 const MESSAGE: &str = "look at ![shot](/work/a.png) please";
+
+/// What the prompt holds in place of the image of `MESSAGE` when it was refused, in the words
+/// that Python writes.
+const REFUSED_NOTE: &str = "🖼️ *(image not shown: outside the allowed folders) `/work/a.png`*";
 
 fn ms(value: u64) -> Duration {
     Duration::from_millis(value)
@@ -63,12 +71,17 @@ fn fast() -> Timings {
 /// What the image job of the double does.
 enum Job {
     Fail,
+    /// Fails with the text that Python logs for `RuntimeError("scanner exploded")`.
+    Crash,
     Panic,
     /// Blocks for this long, then returns the prompt as it was.
     Sleep(Duration),
     /// Reads one image: the path in the prompt becomes a link to the task, and one image goes
     /// with the task.
     ReadOne,
+    /// Refuses the one image: the path becomes a note in the prompt, and no image goes with the
+    /// task.
+    Refuse,
 }
 
 struct Images {
@@ -130,6 +143,7 @@ impl LocalImages for Images {
         lock(&self.settings_seen).push(setting.clone());
         match &self.job {
             Job::Fail => Err(ImageFailure("OSError: disk gone".to_owned())),
+            Job::Crash => Err(ImageFailure("RuntimeError: scanner exploded".to_owned())),
             Job::Panic => panic!("the image job panicked"),
             Job::Sleep(time) => {
                 thread::sleep(*time);
@@ -141,6 +155,14 @@ impl LocalImages for Images {
                 skipped: vec![SkippedImage {
                     reference: "x".to_owned(),
                     reason: Reason::NotFound,
+                }],
+            }),
+            Job::Refuse => Ok(PreparedPrompt {
+                prompt: message.replace("![shot](/work/a.png)", REFUSED_NOTE),
+                images: Vec::new(),
+                skipped: vec![SkippedImage {
+                    reference: "/work/a.png".to_owned(),
+                    reason: Reason::Outside,
                 }],
             }),
         }
@@ -587,6 +609,66 @@ async fn a_task_without_images_is_given_the_short_time_to_be_posted() {
     // A task that cannot be posted ends the call with the sentence that asks the agent to retry.
     assert_eq!(text, RESUBMIT_PROMPT_DEFAULT);
     assert_eq!(rig.web.posted().len(), 1);
+}
+
+/// `test_a_prompt_whose_images_were_all_refused_sends_no_images_and_the_short_timeout`. The note
+/// in the prompt shows on the wire, and so does the lack of an image, but a task made with an
+/// empty `prompt_images` looks the same to the Web UI as one made without the key. The post time
+/// shows only here: a Web UI that answers late ends the call at the short limit.
+#[tokio::test]
+async fn a_prompt_whose_images_were_all_refused_sends_no_images_and_the_short_timeout() {
+    let rig = Rig::start(Job::Refuse, slow_post()).await;
+    rig.web.delay_post_reply(ms(1500));
+    let started = Instant::now();
+    let call = rig.start_call(Roots::Answer(Vec::new()), Cancel::never());
+    let content = tokio::time::timeout(Duration::from_secs(5), call)
+        .await
+        .expect("the call ends")
+        .expect("join")
+        .expect("content");
+    assert!(
+        started.elapsed() < ms(1200),
+        "the call waited for the answer: {:?}",
+        started.elapsed()
+    );
+    let [ContentBlock::Text(text)] = content.as_slice() else {
+        panic!("one text block, got {content:?}");
+    };
+    assert_eq!(text, RESUBMIT_PROMPT_DEFAULT);
+
+    let posted = rig.web.posted();
+    assert_eq!(posted.len(), 1);
+    assert!(posted[0].get("prompt_images").is_none(), "{}", posted[0]);
+    assert_eq!(
+        posted[0]["prompt"],
+        format!("look at {REFUSED_NOTE} please")
+    );
+    assert!(
+        posted[0]["prompt"]
+            .as_str()
+            .is_some_and(|prompt| prompt.contains("image not shown"))
+    );
+}
+
+/// `test_a_crash_in_the_scanner_leaves_the_prompt_untouched_and_is_logged`. The image step logs
+/// one warning, in the words of Python: the sentence, the name of the error and its text.
+#[tokio::test]
+async fn a_crash_in_the_scanner_leaves_the_prompt_untouched_and_is_logged() {
+    capture_logs();
+    let rig = Rig::start(Job::Crash, fast()).await;
+    let call = rig.start_call(Roots::Answer(Vec::new()), Cancel::never());
+    rig.answer(call).await;
+    assert_sent_as_written(&rig);
+
+    let lines = lines_about("scanner exploded");
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    let (level, text) = &lines[0];
+    assert_eq!(*level, Level::WARN);
+    assert_eq!(
+        text,
+        "本地图片处理失败，提示词按原文发送: RuntimeError: scanner exploded"
+    );
+    rig.leave().await;
 }
 
 /// A deadline for the image job that is longer than the test waits, so that only the cancel can
