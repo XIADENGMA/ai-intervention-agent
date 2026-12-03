@@ -1,0 +1,16 @@
+{
+  "name": "submit_surrogates",
+  "about": "A lone surrogate in a JSON body or in a form field must reach the settings, the task and the ledger as U+FFFD and nothing else. The feedback settings and a new task come as JSON with escaped surrogates. The task is then answered with a selected_options text that holds more. Each read shows the repaired text. The same update without a surrogate reads back as it was sent.",
+  "fuzzy": {"$.task.deadline": "any"},
+  "steps": [
+    {"op": "request", "id": "settings_with_surrogates", "method": "POST", "path": "/api/update-feedback-config", "headers": {"Content-Type": "application/json"}, "text": "{\"prompt_suffix\": \"x\\ud800y\", \"resubmit_prompt\": \"p\\udfffq\"}"},
+    {"op": "request", "id": "read_prompts", "path": "/api/get-feedback-prompts"},
+    {"op": "request", "id": "settings_without_surrogates", "method": "POST", "path": "/api/update-feedback-config", "headers": {"Content-Type": "application/json"}, "text": "{\"prompt_suffix\": \"后缀 😀 ünï\", \"resubmit_prompt\": \"再来\"}"},
+    {"op": "request", "id": "read_prompts_again", "path": "/api/get-feedback-prompts"},
+    {"op": "request", "id": "create_with_surrogates", "method": "POST", "path": "/api/tasks", "headers": {"Content-Type": "application/json"}, "text": "{\"task_id\": \"r845-created\", \"prompt\": \"a\\ud800b \\ud83d\\ude00\", \"predefined_options\": [\"x\\udfffy\"], \"header_label\": \"\\ud800\", \"auto_resubmit_timeout\": 0, \"loop_id\": \"r845-loop\", \"iteration_label\": \"iter-1\"}"},
+    {"op": "request", "id": "read_created", "path": "/api/tasks/r845-created"},
+    {"op": "request", "id": "answer_with_surrogates", "method": "POST", "path": "/api/tasks/r845-created/submit", "form": {"feedback_text": "t", "selected_options": "[\"ok\", \"a\\ud800b\", \"\\ud83d\\ude00\", \"\\udfff\"]"}},
+    {"op": "request", "id": "read_answered", "path": "/api/tasks/r845-created"},
+    {"op": "request", "id": "read_loops", "path": "/api/loops"}
+  ]
+}
