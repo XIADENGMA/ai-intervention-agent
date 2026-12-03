@@ -1,0 +1,520 @@
+{
+  "scenario": "mcp_modern_resources",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "info",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://server/info",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {
+            "cacheScope": "private",
+            "contents": [
+              {
+                "mimeType": "application/json",
+                "text": "{\"name\": \"AI Intervention Agent MCP\", \"version\": \"1.9.2\", \"transport\": \"stdio\", \"error_stats\": {}, \"build\": {\"git_commit\": \"<git>\", \"git_branch\": \"<git>\", \"git_dirty\": \"<git>\"}, \"runtime\": {\"python_version\": \"<runtime>\", \"python_executable\": \"<runtime>\", \"platform\": \"<platform>\", \"python_implementation\": \"<runtime>\", \"started_at_unix\": <number>, \"uptime_seconds\": <number>}, \"process\": \"<runtime>\", \"fastmcp\": \"<runtime>\", \"middleware\": [\"ErrorHandlingMiddleware\", \"RateLimitingMiddleware\", \"ToolCallCounterMiddleware\", \"DereferenceRefsMiddleware\", \"TimingMiddleware\", \"LoggingMiddleware\"], \"web_ui\": {\"host\": \"127.0.0.1\", \"port\": <port>, \"running\": true}, \"task_queue\": {\"held_by\": \"web_ui\", \"total\": 0, \"pending\": 0, \"active\": 0}, \"interactive_feedback\": {\"created_total\": 0, \"completed_total\": 0, \"failed_total\": 0}, \"sse_bus\": {\"emit_total\": 0, \"latest_event_id\": 0, \"gap_warnings_emitted\": 0, \"backpressure_discards\": 0, \"subscriber_count\": 0, \"history_size\": 0, \"heartbeat_total\": 0, \"oversize_drops\": 0, \"emit_by_type\": {}}, \"recent_logs\": {\"mcp_count\": 1, \"web_ui_count\": 0, \"count\": 1, \"entries\": [{\"ts_unix\": <number>, \"level_no\": 30, \"level_name\": \"WARNING\", \"logger_name\": \"ai_intervention_agent.server\", \"message\": \"event=server.boot version=1.9.2 transport=stdio mcp_name='AI Intervention Agent MCP' middleware=ErrorHandlingMiddleware,RateLimitingMiddleware,ToolCallCounterMiddleware,DereferenceRefsMiddleware,TimingMiddleware,LoggingMiddleware\", \"source\": \"mcp\"}]}}",
+                "uri": "aiia://server/info"
+              }
+            ],
+            "resultType": "complete",
+            "ttlMs": 0,
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "AI Intervention Agent MCP",
+                "version": "1.9.2",
+                "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+                "icons": [
+                  {
+                    "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "32x32"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "192x192"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "512x512"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                    "mimeType": "image/svg+xml",
+                    "sizes": [
+                      "any"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "unknown",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://nothing",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "error": {
+            "code": -32002,
+            "message": "Resource not found: Unknown resource: 'aiia://nothing'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "empty",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "resources/read",
+        "params": {
+          "uri": "",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "error": {
+            "code": -32002,
+            "message": "Resource not found: Unknown resource: ''"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "resources/read",
+        "params": {
+          "uri": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for ReadResourceRequest\nparams.uri\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "no_uri",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "resources/read",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for ReadResourceRequest\nparams.uri\n  Field required [type=missing, input_value={'_meta': {'io.modelconte...lientCapabilities': {}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "state",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://server/info",
+          "requestState": "abc",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 15,
+          "error": {
+            "code": -32602,
+            "message": "Invalid or expired requestState",
+            "data": {
+              "reason": "invalid_request_state"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "token_null",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://server/info",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": null
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 16,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 2 validation errors for ReadResourceRequestParams\n_meta.progressToken.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\n_meta.progressToken.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "bad_cursor",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "tools/list",
+        "params": {
+          "cursor": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 17,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for ListToolsRequest\nparams.cursor\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "ping",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "method": "ping",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 18,
+          "error": {
+            "code": -32601,
+            "message": "Method not found",
+            "data": "ping"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "prompt",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 19,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown prompt: 'x'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "tool",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 20,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "arguments": {},
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 20,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown tool: 'nope'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "refused_no_envelope",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 21,
+        "method": "tools/list",
+        "params": {}
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 21,
+          "error": {
+            "code": -32602,
+            "message": "params._meta must be an object carrying the required 'io.modelcontextprotocol/protocolVersion' and 'io.modelcontextprotocol/clientCapabilities' envelope keys"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "refused_initialize",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 22,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 22,
+          "error": {
+            "code": -32022,
+            "message": "connection is serving the 2026-07-28 protocol; the initialize handshake is not accepted",
+            "data": {
+              "supported": [
+                "2026-07-28"
+              ],
+              "requested": "2025-06-18"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "info_after",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 23,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://server/info",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 23,
+          "result": {
+            "cacheScope": "private",
+            "contents": [
+              {
+                "mimeType": "application/json",
+                "text": "{\"name\": \"AI Intervention Agent MCP\", \"version\": \"1.9.2\", \"transport\": \"stdio\", \"error_stats\": {\"NotFoundError:resources/read\": 2, \"ValidationError:resources/read\": 3, \"MCPError:resources/read\": 1, \"ValidationError:tools/list\": 1, \"MCPError:ping\": 1, \"NotFoundError:prompts/get\": 1, \"NotFoundError:tools/call\": 1}, \"build\": {\"git_commit\": \"<git>\", \"git_branch\": \"<git>\", \"git_dirty\": \"<git>\"}, \"runtime\": {\"python_version\": \"<runtime>\", \"python_executable\": \"<runtime>\", \"platform\": \"<platform>\", \"python_implementation\": \"<runtime>\", \"started_at_unix\": <number>, \"uptime_seconds\": <number>}, \"process\": \"<runtime>\", \"fastmcp\": \"<runtime>\", \"middleware\": [\"ErrorHandlingMiddleware\", \"RateLimitingMiddleware\", \"ToolCallCounterMiddleware\", \"DereferenceRefsMiddleware\", \"TimingMiddleware\", \"LoggingMiddleware\"], \"web_ui\": {\"host\": \"127.0.0.1\", \"port\": <port>, \"running\": true}, \"task_queue\": {\"held_by\": \"web_ui\", \"total\": 0, \"pending\": 0, \"active\": 0}, \"interactive_feedback\": {\"created_total\": 0, \"completed_total\": 0, \"failed_total\": 0}, \"sse_bus\": {\"emit_total\": 0, \"latest_event_id\": 0, \"gap_warnings_emitted\": 0, \"backpressure_discards\": 0, \"subscriber_count\": 0, \"history_size\": 0, \"heartbeat_total\": 0, \"oversize_drops\": 0, \"emit_by_type\": {}, \"cached\": true, \"cache_age_s\": <number>}, \"recent_logs\": {\"mcp_count\": 1, \"web_ui_count\": 0, \"web_ui_meta\": {\"cached\": true}, \"count\": 1, \"entries\": [{\"ts_unix\": <number>, \"level_no\": 30, \"level_name\": \"WARNING\", \"logger_name\": \"ai_intervention_agent.server\", \"message\": \"event=server.boot version=1.9.2 transport=stdio mcp_name='AI Intervention Agent MCP' middleware=ErrorHandlingMiddleware,RateLimitingMiddleware,ToolCallCounterMiddleware,DereferenceRefsMiddleware,TimingMiddleware,LoggingMiddleware\", \"source\": \"mcp\"}]}}",
+                "uri": "aiia://server/info"
+              }
+            ],
+            "resultType": "complete",
+            "ttlMs": 0,
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "AI Intervention Agent MCP",
+                "version": "1.9.2",
+                "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+                "icons": [
+                  {
+                    "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "32x32"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "192x192"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "512x512"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                    "mimeType": "image/svg+xml",
+                    "sizes": [
+                      "any"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}
