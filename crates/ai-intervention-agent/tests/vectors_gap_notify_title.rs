@@ -12,7 +12,8 @@
 //!   `The Windows display language is not read`). The `win32` branch of the detection always
 //!   falls through to the variables. The table of language ids is replayed against
 //!   `lang_from_windows_langid`, and the fall-back rows against the detection, so each half of
-//!   the Python path has a lock. The two Python tests that patch `ctypes` have no Rust twin.
+//!   the Python path has a lock. The three Python tests that ask the Windows call itself have no
+//!   Rust twin: two patch `ctypes`, and one asks the private function for its answer off Windows.
 //! - The launcher `launch_feedback_ui` is not ported (`api/mcp-notifier.md`). Its tests run the
 //!   function that both paths share, `new_request_title_with`, on the same rows.
 //! - Four tests scan the Python source for a title in one language, and two tests import the
