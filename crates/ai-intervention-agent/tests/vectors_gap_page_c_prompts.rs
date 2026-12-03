@@ -5,7 +5,10 @@
 //! reader of the server answer the same sample the same way.
 
 use ai_intervention_agent::config::prompt_switching as ps;
-use ai_intervention_agent::constants::{HEADER_LABEL_MAX_LENGTH, LOOP_LABEL_MAX_LENGTH};
+use ai_intervention_agent::constants::{
+    AUTO_RESUBMIT_TIMEOUT_DEFAULT, AUTO_RESUBMIT_TIMEOUT_MAX, AUTO_RESUBMIT_TIMEOUT_MIN,
+    HEADER_LABEL_MAX_LENGTH, LOOP_LABEL_MAX_LENGTH,
+};
 use aiia_contract::vectors::{self, Replay};
 use serde_json::{Map, Value, json};
 
@@ -254,4 +257,17 @@ fn the_round_sentence_and_the_suffix_follow_the_tables_of_the_rule_tests() {
         replay.check("pick_prompt_suffix", args, &json!(got), &case["out"]);
     }
     replay.finish("gap_page_c_prompts picks");
+}
+
+#[test]
+fn the_bounds_of_the_reply_countdown_are_those_of_python() {
+    // test_frontend_input_range_parity: the page ties its number box to these three constants.
+    let data = data();
+    let constants = &data["constants"];
+    assert_eq!(constants["countdown_min"], json!(AUTO_RESUBMIT_TIMEOUT_MIN));
+    assert_eq!(constants["countdown_max"], json!(AUTO_RESUBMIT_TIMEOUT_MAX));
+    assert_eq!(
+        constants["countdown_default"],
+        json!(AUTO_RESUBMIT_TIMEOUT_DEFAULT)
+    );
 }
