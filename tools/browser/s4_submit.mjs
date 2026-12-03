@@ -456,6 +456,28 @@ async function answerSection(E, browser, running) {
     });
     same(E, "D-16", "text and option: the same request and the same box", both.fresh, both.old);
 
+    // r941: a submit unticks the boxes of the answer and no other check box. A box of the settings
+    // panel is stood in for by one beside the form, ticked before the submit and read after it.
+    const toggle = await bothPages(open, async (_kind, page, rec) => {
+      await reset(page, rec);
+      await page.evaluate(() => {
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.id = "g-page-d-toggle";
+        box.checked = true;
+        document.body.appendChild(box);
+      });
+      await typeInto(page, "answer with a toggle beside it");
+      await page.check('#options-container input[type="checkbox"][value="A"]');
+      await page.click("#submit-btn");
+      await settle(500);
+      const seen = { requests: rec.log, outcome: await outcome(page), toggle: await page.evaluate(() => document.getElementById("g-page-d-toggle").checked) };
+      await page.evaluate(() => document.getElementById("g-page-d-toggle").remove());
+      return seen;
+    });
+    same(E, "D-16", "a check box outside the answer: the same request and the same page", toggle.fresh, toggle.old);
+    check(E, "D-16", "a submit unticks the answer boxes and leaves a check box outside the answer ticked", toggle.fresh.toggle === true && toggle.old.toggle === true && toggle.fresh.outcome.options.length === 2 && toggle.fresh.outcome.options.every((on) => on === false) && toggle.fresh.outcome.box === "", JSON.stringify({ fresh: toggle.fresh.toggle, old: toggle.old.toggle, options: toggle.fresh.outcome.options, box: toggle.fresh.outcome.box }));
+
     const nothing = await bothPages(open, async (_kind, page, rec) => {
       await reset(page, rec);
       await page.click("#submit-btn");
@@ -715,6 +737,38 @@ async function closeSection(E, browser, running) {
     }
   } finally {
     await open.close();
+  }
+
+  // A-12, language: a switch while the card is up translates the card, and a switch back gives the
+  // English card again. The copy of the card keeps `data-i18n` pointed at the closed text, so the
+  // new language writes its own words (tests/test_closed_card_goes_away_when_the_service_is_back.py,
+  // TestTheCopyOfTheCard). It has a pair of its own, because the grace above is five seconds long.
+  const lang = await openBoth(E, browser, running, { noTasks: true });
+  try {
+    for (const kind of Object.keys(lang.pages)) await showNoContent(lang.pages[kind]);
+    await bothPages(lang, async (_kind, page, rec) => {
+      await reset(page, rec);
+      await page.click("#close-btn");
+      await settle(900);
+    });
+    const switchTo = (language) =>
+      bothPages(lang, async (_kind, page) => {
+        await page.evaluate((value) => {
+          const select = document.getElementById("language-select");
+          select.value = value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        }, language);
+        await settle(1100);
+        return card(page);
+      });
+    const chinese = await switchTo("zh-CN");
+    same(E, "A-12", "a language switch translates the card on both pages", chinese.fresh, chinese.old);
+    check(E, "A-12", "the card is in Chinese and is still the card", /[\u4e00-\u9fff]/.test(chinese.fresh.title) && chinese.fresh.buttons === "none", JSON.stringify(chinese.fresh));
+    const english = await switchTo("en");
+    same(E, "A-12", "a switch back gives the same English card on both pages", english.fresh, english.old);
+    check(E, "A-12", "the English card is the card of a stopped service again", english.fresh.title === "Service stopped" && english.fresh.buttons === "none", JSON.stringify(english.fresh));
+  } finally {
+    await lang.close();
   }
 
   // A-14: a 500 on /api/close shows an error and reloads the page after two seconds.

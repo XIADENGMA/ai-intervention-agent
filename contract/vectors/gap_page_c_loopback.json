@@ -1,0 +1,946 @@
+{
+ "loopback": [
+  {
+   "in": "http://localhost:8080",
+   "out": true
+  },
+  {
+   "in": "http://LOCALHOST:8080",
+   "out": true
+  },
+  {
+   "in": "https://localhost/",
+   "out": true
+  },
+  {
+   "in": "http://127.0.0.1:8080",
+   "out": true
+  },
+  {
+   "in": "http://127.0.0.1",
+   "out": true
+  },
+  {
+   "in": "http://127.123.45.67:1234",
+   "out": true
+  },
+  {
+   "in": "http://[::1]:8080",
+   "out": true
+  },
+  {
+   "in": "http://[::1]/",
+   "out": true
+  },
+  {
+   "in": "http://192.168.1.10:8080",
+   "out": false
+  },
+  {
+   "in": "http://10.0.0.5:8080",
+   "out": false
+  },
+  {
+   "in": "http://172.16.20.30/",
+   "out": false
+  },
+  {
+   "in": "https://ai.example.com",
+   "out": false
+  },
+  {
+   "in": "http://ai.local:8080",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": "not-a-url",
+   "out": false
+  },
+  {
+   "in": "://no-scheme",
+   "out": false
+  },
+  {
+   "in": {
+    "$value": null
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "$value": 12345
+   },
+   "out": false
+  },
+  {
+   "in": "http://127.0.0.1:8080/page",
+   "out": true
+  },
+  {
+   "in": "http://localhost:8080/page",
+   "out": true
+  },
+  {
+   "in": "http://127.0.0.1:8080/dashboard",
+   "out": true
+  },
+  {
+   "in": "http://192.168.1.42:8080",
+   "out": false
+  },
+  {
+   "in": "http://192.168.1.42:8080/?task_id=task-xyz",
+   "out": false
+  },
+  {
+   "in": "http://localhost:8080/?task_id=task-abc",
+   "out": true
+  },
+  {
+   "in": "http://192.168.1.42:8080/dashboard",
+   "out": false
+  },
+  {
+   "in": "http://[::1]:80/",
+   "out": true
+  },
+  {
+   "in": "http://localhost/x",
+   "out": true
+  },
+  {
+   "in": "http://0.0.0.0:8080",
+   "out": true
+  },
+  {
+   "in": "http://127.0.0.2/",
+   "out": true
+  }
+ ],
+ "resolve": [
+  {
+   "name": "an explicit loopback external_base_url",
+   "in": {
+    "own": {
+     "host": "127.0.0.1",
+     "port": 9090,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {
+      "external_base_url": "http://127.0.0.1:9090"
+     },
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {}
+    },
+    "for_external_use": false
+   },
+   "out": "http://127.0.0.1:9090"
+  },
+  {
+   "name": "an explicit loopback external_base_url",
+   "in": {
+    "own": {
+     "host": "127.0.0.1",
+     "port": 9090,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {
+      "external_base_url": "http://127.0.0.1:9090"
+     },
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {}
+    },
+    "for_external_use": true
+   },
+   "out": ""
+  },
+  {
+   "name": "the default loopback address",
+   "in": {
+    "own": null,
+    "sections": {
+     "web_ui": {
+      "host": "127.0.0.1",
+      "port": 8080
+     },
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {}
+    },
+    "for_external_use": false
+   },
+   "out": "http://127.0.0.1:8080"
+  },
+  {
+   "name": "the default loopback address",
+   "in": {
+    "own": null,
+    "sections": {
+     "web_ui": {
+      "host": "127.0.0.1",
+      "port": 8080
+     },
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {}
+    },
+    "for_external_use": true
+   },
+   "out": ""
+  },
+  {
+   "name": "a zero bind and no mDNS",
+   "in": {
+    "own": {
+     "host": "0.0.0.0",
+     "port": 8080,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {},
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {
+      "bind_interface": "0.0.0.0"
+     }
+    },
+    "for_external_use": false
+   },
+   "out": "http://localhost:8080"
+  },
+  {
+   "name": "a zero bind and no mDNS",
+   "in": {
+    "own": {
+     "host": "0.0.0.0",
+     "port": 8080,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {},
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {
+      "bind_interface": "0.0.0.0"
+     }
+    },
+    "for_external_use": true
+   },
+   "out": ""
+  },
+  {
+   "name": "a LAN bind",
+   "in": {
+    "own": {
+     "host": "192.168.1.10",
+     "port": 8080,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {},
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {
+      "bind_interface": "192.168.1.10"
+     }
+    },
+    "for_external_use": false
+   },
+   "out": "http://192.168.1.10:8080"
+  },
+  {
+   "name": "a LAN bind",
+   "in": {
+    "own": {
+     "host": "192.168.1.10",
+     "port": 8080,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {},
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {
+      "bind_interface": "192.168.1.10"
+     }
+    },
+    "for_external_use": true
+   },
+   "out": "http://192.168.1.10:8080"
+  },
+  {
+   "name": "a zero bind and mDNS on auto",
+   "in": {
+    "own": {
+     "host": "0.0.0.0",
+     "port": 8080,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {},
+     "mdns": {
+      "enabled": "auto",
+      "hostname": "ai.local"
+     },
+     "network_security": {
+      "bind_interface": "0.0.0.0"
+     }
+    },
+    "for_external_use": false
+   },
+   "out": "http://ai.local:8080"
+  },
+  {
+   "name": "a zero bind and mDNS on auto",
+   "in": {
+    "own": {
+     "host": "0.0.0.0",
+     "port": 8080,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {},
+     "mdns": {
+      "enabled": "auto",
+      "hostname": "ai.local"
+     },
+     "network_security": {
+      "bind_interface": "0.0.0.0"
+     }
+    },
+    "for_external_use": true
+   },
+   "out": "http://ai.local:8080"
+  },
+  {
+   "name": "an mDNS name on a LAN bind",
+   "in": {
+    "own": {
+     "host": "192.168.1.10",
+     "port": 8080,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {},
+     "mdns": {
+      "enabled": true,
+      "hostname": "ai.local"
+     },
+     "network_security": {
+      "bind_interface": "192.168.1.10"
+     }
+    },
+    "for_external_use": false
+   },
+   "out": "http://ai.local:8080"
+  },
+  {
+   "name": "an mDNS name on a LAN bind",
+   "in": {
+    "own": {
+     "host": "192.168.1.10",
+     "port": 8080,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {},
+     "mdns": {
+      "enabled": true,
+      "hostname": "ai.local"
+     },
+     "network_security": {
+      "bind_interface": "192.168.1.10"
+     }
+    },
+    "for_external_use": true
+   },
+   "out": "http://ai.local:8080"
+  },
+  {
+   "name": "an explicit public external_base_url",
+   "in": {
+    "own": {
+     "host": "127.0.0.1",
+     "port": 9090,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {
+      "external_base_url": "https://ai.example.com/"
+     },
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {}
+    },
+    "for_external_use": false
+   },
+   "out": "https://ai.example.com"
+  },
+  {
+   "name": "an explicit public external_base_url",
+   "in": {
+    "own": {
+     "host": "127.0.0.1",
+     "port": 9090,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {
+      "external_base_url": "https://ai.example.com/"
+     },
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {}
+    },
+    "for_external_use": true
+   },
+   "out": "https://ai.example.com"
+  },
+  {
+   "name": "localhost as the host",
+   "in": {
+    "own": {
+     "host": "localhost",
+     "port": 8080,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {},
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {}
+    },
+    "for_external_use": false
+   },
+   "out": "http://localhost:8080"
+  },
+  {
+   "name": "localhost as the host",
+   "in": {
+    "own": {
+     "host": "localhost",
+     "port": 8080,
+     "external_base_url": ""
+    },
+    "sections": {
+     "web_ui": {},
+     "mdns": {
+      "enabled": false
+     },
+     "network_security": {}
+    },
+    "for_external_use": true
+   },
+   "out": ""
+  }
+ ],
+ "suggest": [
+  {
+   "name": "a LAN card",
+   "in": {
+    "port": 0,
+    "sections": {
+     "web_ui": {},
+     "mdns": {},
+     "network_security": {}
+    },
+    "network": {
+     "cards": [
+      {
+       "name": "eth0",
+       "isup": true,
+       "addresses": [
+        {
+         "family": "inet",
+         "address": "192.168.1.42"
+        }
+       ]
+      }
+     ],
+     "route": null
+    },
+    "fail_from": null
+   },
+   "out": null,
+   "reads": []
+  },
+  {
+   "name": "a LAN card",
+   "in": {
+    "port": -1,
+    "sections": {
+     "web_ui": {},
+     "mdns": {},
+     "network_security": {}
+    },
+    "network": {
+     "cards": [
+      {
+       "name": "eth0",
+       "isup": true,
+       "addresses": [
+        {
+         "family": "inet",
+         "address": "192.168.1.42"
+        }
+       ]
+      }
+     ],
+     "route": null
+    },
+    "fail_from": null
+   },
+   "out": null,
+   "reads": []
+  },
+  {
+   "name": "a LAN card",
+   "in": {
+    "port": 70000,
+    "sections": {
+     "web_ui": {},
+     "mdns": {},
+     "network_security": {}
+    },
+    "network": {
+     "cards": [
+      {
+       "name": "eth0",
+       "isup": true,
+       "addresses": [
+        {
+         "family": "inet",
+         "address": "192.168.1.42"
+        }
+       ]
+      }
+     ],
+     "route": null
+    },
+    "fail_from": null
+   },
+   "out": null,
+   "reads": []
+  },
+  {
+   "name": "a LAN card",
+   "in": {
+    "port": 8080,
+    "sections": {
+     "web_ui": {},
+     "mdns": {},
+     "network_security": {}
+    },
+    "network": {
+     "cards": [
+      {
+       "name": "eth0",
+       "isup": true,
+       "addresses": [
+        {
+         "family": "inet",
+         "address": "192.168.1.42"
+        }
+       ]
+      }
+     ],
+     "route": null
+    },
+    "fail_from": null
+   },
+   "out": "http://192.168.1.42:8080",
+   "reads": [
+    "cards",
+    "route"
+   ]
+  },
+  {
+   "name": "no card",
+   "in": {
+    "port": 8080,
+    "sections": {
+     "web_ui": {},
+     "mdns": {},
+     "network_security": {}
+    },
+    "network": {
+     "cards": [],
+     "route": null
+    },
+    "fail_from": null
+   },
+   "out": null,
+   "reads": [
+    "cards",
+    "route",
+    "cards"
+   ]
+  },
+  {
+   "name": "a card list that cannot be read",
+   "in": {
+    "port": 8080,
+    "sections": {
+     "web_ui": {},
+     "mdns": {},
+     "network_security": {}
+    },
+    "network": {
+     "cards": [
+      {
+       "name": "eth0",
+       "isup": true,
+       "addresses": [
+        {
+         "family": "inet",
+         "address": "192.168.1.42"
+        }
+       ]
+      }
+     ],
+     "route": null
+    },
+    "fail_from": 1
+   },
+   "out": null,
+   "reads": [
+    "cards",
+    "route",
+    "cards"
+   ]
+  },
+  {
+   "name": "a LAN card",
+   "in": {
+    "port": 1,
+    "sections": {
+     "web_ui": {},
+     "mdns": {},
+     "network_security": {}
+    },
+    "network": {
+     "cards": [
+      {
+       "name": "eth0",
+       "isup": true,
+       "addresses": [
+        {
+         "family": "inet",
+         "address": "192.168.1.42"
+        }
+       ]
+      }
+     ],
+     "route": null
+    },
+    "fail_from": null
+   },
+   "out": "http://192.168.1.42:1",
+   "reads": [
+    "cards",
+    "route"
+   ]
+  },
+  {
+   "name": "a LAN card",
+   "in": {
+    "port": 65535,
+    "sections": {
+     "web_ui": {},
+     "mdns": {},
+     "network_security": {}
+    },
+    "network": {
+     "cards": [
+      {
+       "name": "eth0",
+       "isup": true,
+       "addresses": [
+        {
+         "family": "inet",
+         "address": "192.168.1.42"
+        }
+       ]
+      }
+     ],
+     "route": null
+    },
+    "fail_from": null
+   },
+   "out": "http://192.168.1.42:65535",
+   "reads": [
+    "cards",
+    "route"
+   ]
+  },
+  {
+   "name": "a LAN card",
+   "in": {
+    "port": 65536,
+    "sections": {
+     "web_ui": {},
+     "mdns": {},
+     "network_security": {}
+    },
+    "network": {
+     "cards": [
+      {
+       "name": "eth0",
+       "isup": true,
+       "addresses": [
+        {
+         "family": "inet",
+         "address": "192.168.1.42"
+        }
+       ]
+      }
+     ],
+     "route": null
+    },
+    "fail_from": null
+   },
+   "out": null,
+   "reads": []
+  },
+  {
+   "name": "a port that is not a number",
+   "in": {
+    "port": {
+     "$value": "not-an-int"
+    }
+   },
+   "out": null
+  }
+ ],
+ "bark": [
+  {
+   "name": "a loopback metadata url is skipped",
+   "in": {
+    "action": "url",
+    "template": "{base_url}/?task_id={task_id}",
+    "metadata": {
+     "url": "http://127.0.0.1:8080/page"
+    }
+   },
+   "out": {
+    "ok": true,
+    "url": null,
+    "metadata_warning": "url",
+    "template_warning": false,
+    "action_warning": false
+   }
+  },
+  {
+   "name": "a loopback metadata url falls back to the template",
+   "in": {
+    "action": "url",
+    "template": "{base_url}/?task_id={task_id}",
+    "metadata": {
+     "url": "http://localhost:8080/page",
+     "base_url": "http://192.168.1.42:8080",
+     "task_id": "task-xyz"
+    }
+   },
+   "out": {
+    "ok": true,
+    "url": "http://192.168.1.42:8080/?task_id=task-xyz",
+    "metadata_warning": "url",
+    "template_warning": false,
+    "action_warning": false
+   }
+  },
+  {
+   "name": "a template that renders a loopback url",
+   "in": {
+    "action": "url",
+    "template": "{base_url}/?task_id={task_id}",
+    "metadata": {
+     "base_url": "http://localhost:8080",
+     "task_id": "task-abc"
+    }
+   },
+   "out": {
+    "ok": true,
+    "url": null,
+    "metadata_warning": null,
+    "template_warning": true,
+    "action_warning": false
+   }
+  },
+  {
+   "name": "bark_action is a loopback url",
+   "in": {
+    "action": "http://127.0.0.1:8080/dashboard",
+    "template": "",
+    "metadata": {
+     "task_id": "task-direct"
+    }
+   },
+   "out": {
+    "ok": true,
+    "url": null,
+    "metadata_warning": null,
+    "template_warning": false,
+    "action_warning": true
+   }
+  },
+  {
+   "name": "a LAN url passes through",
+   "in": {
+    "action": "url",
+    "template": "{base_url}/?task_id={task_id}",
+    "metadata": {
+     "base_url": "http://192.168.1.42:8080",
+     "task_id": "task-lan"
+    }
+   },
+   "out": {
+    "ok": true,
+    "url": "http://192.168.1.42:8080/?task_id=task-lan",
+    "metadata_warning": null,
+    "template_warning": false,
+    "action_warning": false
+   }
+  },
+  {
+   "name": "action none sets no url",
+   "in": {
+    "action": "none",
+    "template": "{base_url}/?task_id={task_id}",
+    "metadata": {
+     "base_url": "http://192.168.1.42:8080",
+     "task_id": "x"
+    }
+   },
+   "out": {
+    "ok": true,
+    "url": null,
+    "metadata_warning": null,
+    "template_warning": false,
+    "action_warning": false
+   }
+  },
+  {
+   "name": "an unknown action is dropped",
+   "in": {
+    "action": "???invalid???",
+    "template": "",
+    "metadata": {}
+   },
+   "out": {
+    "ok": true,
+    "url": null,
+    "metadata_warning": null,
+    "template_warning": false,
+    "action_warning": false
+   }
+  },
+  {
+   "name": "bark_action is a LAN url",
+   "in": {
+    "action": "http://192.168.1.42:8080/dashboard",
+    "template": "",
+    "metadata": {
+     "task_id": "task-direct"
+    }
+   },
+   "out": {
+    "ok": true,
+    "url": "http://192.168.1.42:8080/dashboard",
+    "metadata_warning": null,
+    "template_warning": false,
+    "action_warning": false
+   }
+  },
+  {
+   "name": "a loopback web_ui_url is skipped",
+   "in": {
+    "action": "url",
+    "template": "",
+    "metadata": {
+     "web_ui_url": "http://localhost/x"
+    }
+   },
+   "out": {
+    "ok": true,
+    "url": null,
+    "metadata_warning": "web_ui_url",
+    "template_warning": false,
+    "action_warning": false
+   }
+  },
+  {
+   "name": "a loopback link is skipped and a template is not set",
+   "in": {
+    "action": "url",
+    "template": "",
+    "metadata": {
+     "link": "http://[::1]:80/"
+    }
+   },
+   "out": {
+    "ok": true,
+    "url": null,
+    "metadata_warning": "link",
+    "template_warning": false,
+    "action_warning": false
+   }
+  },
+  {
+   "name": "the second key is used when the first is loopback",
+   "in": {
+    "action": "url",
+    "template": "",
+    "metadata": {
+     "url": "http://127.0.0.1/",
+     "web_ui_url": "http://192.168.1.2/x"
+    }
+   },
+   "out": {
+    "ok": true,
+    "url": "http://192.168.1.2/x",
+    "metadata_warning": "url",
+    "template_warning": false,
+    "action_warning": false
+   }
+  },
+  {
+   "name": "a metadata url that is public wins over the template",
+   "in": {
+    "action": "url",
+    "template": "{base_url}/?task_id={task_id}",
+    "metadata": {
+     "url": "https://ai.example.com/x",
+     "base_url": "http://192.168.1.42:8080",
+     "task_id": "t"
+    }
+   },
+   "out": {
+    "ok": true,
+    "url": "https://ai.example.com/x",
+    "metadata_warning": null,
+    "template_warning": false,
+    "action_warning": false
+   }
+  }
+ ]
+}

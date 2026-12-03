@@ -4,6 +4,7 @@ mod copy;
 mod exports;
 mod icons;
 mod js;
+mod marked;
 mod math;
 mod page;
 mod prism;

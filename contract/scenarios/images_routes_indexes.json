@@ -1,0 +1,211 @@
+{
+ "name": "images_routes_indexes",
+ "about": "An index past the end, an index that is no run of digits, and a prompt_images field of the wrong kind. The first two answer with a 404 and the third leaves the task created and without pictures.",
+ "fuzzy": {
+  "$.task.deadline": "any"
+ },
+ "steps": [
+  {
+   "op": "request",
+   "id": "create_end",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-end",
+    "prompt": "see the picture",
+    "prompt_images": [
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJggg=="
+     }
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "end_1",
+   "path": "/api/tasks/t-end/images/1"
+  },
+  {
+   "op": "request",
+   "id": "end_5",
+   "path": "/api/tasks/t-end/images/5"
+  },
+  {
+   "op": "request",
+   "id": "end_99",
+   "path": "/api/tasks/t-end/images/99"
+  },
+  {
+   "op": "request",
+   "id": "end_1000000000000",
+   "path": "/api/tasks/t-end/images/1000000000000"
+  },
+  {
+   "op": "request",
+   "id": "create_malformed",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-malformed",
+    "prompt": "see the picture",
+    "prompt_images": [
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJggg=="
+     }
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "malformed_0",
+   "path": "/api/tasks/t-malformed/images/-1"
+  },
+  {
+   "op": "request",
+   "id": "malformed_1",
+   "path": "/api/tasks/t-malformed/images/abc"
+  },
+  {
+   "op": "request",
+   "id": "malformed_2",
+   "path": "/api/tasks/t-malformed/images/1.5"
+  },
+  {
+   "op": "request",
+   "id": "malformed_3",
+   "path": "/api/tasks/t-malformed/images/0x1"
+  },
+  {
+   "op": "request",
+   "id": "create_junk_0",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-junk-0",
+    "prompt": "see the picture",
+    "prompt_images": "a string"
+   }
+  },
+  {
+   "op": "request",
+   "id": "junk_task_0",
+   "path": "/api/tasks/t-junk-0"
+  },
+  {
+   "op": "request",
+   "id": "junk_image_0",
+   "path": "/api/tasks/t-junk-0/images/0"
+  },
+  {
+   "op": "request",
+   "id": "create_junk_1",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-junk-1",
+    "prompt": "see the picture",
+    "prompt_images": {
+     "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJggg=="
+    }
+   }
+  },
+  {
+   "op": "request",
+   "id": "junk_task_1",
+   "path": "/api/tasks/t-junk-1"
+  },
+  {
+   "op": "request",
+   "id": "junk_image_1",
+   "path": "/api/tasks/t-junk-1/images/0"
+  },
+  {
+   "op": "request",
+   "id": "create_junk_2",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-junk-2",
+    "prompt": "see the picture",
+    "prompt_images": 7
+   }
+  },
+  {
+   "op": "request",
+   "id": "junk_task_2",
+   "path": "/api/tasks/t-junk-2"
+  },
+  {
+   "op": "request",
+   "id": "junk_image_2",
+   "path": "/api/tasks/t-junk-2/images/0"
+  },
+  {
+   "op": "request",
+   "id": "create_junk_3",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-junk-3",
+    "prompt": "see the picture",
+    "prompt_images": true
+   }
+  },
+  {
+   "op": "request",
+   "id": "junk_task_3",
+   "path": "/api/tasks/t-junk-3"
+  },
+  {
+   "op": "request",
+   "id": "junk_image_3",
+   "path": "/api/tasks/t-junk-3/images/0"
+  },
+  {
+   "op": "request",
+   "id": "create_junk_4",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-junk-4",
+    "prompt": "see the picture",
+    "prompt_images": [
+     []
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "junk_task_4",
+   "path": "/api/tasks/t-junk-4"
+  },
+  {
+   "op": "request",
+   "id": "junk_image_4",
+   "path": "/api/tasks/t-junk-4/images/0"
+  },
+  {
+   "op": "request",
+   "id": "create_junk_5",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-junk-5",
+    "prompt": "see the picture",
+    "prompt_images": [
+     null
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "junk_task_5",
+   "path": "/api/tasks/t-junk-5"
+  },
+  {
+   "op": "request",
+   "id": "junk_image_5",
+   "path": "/api/tasks/t-junk-5/images/0"
+  }
+ ]
+}

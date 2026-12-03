@@ -797,6 +797,34 @@ mod tests {
         });
     }
 
+    // `test_the_registered_shortcut_does_not_click_submit_behind_a_dialog` of
+    // `test_enter_shortcut_stays_out_of_dialogs_r1033.py` (slice `gap-page-a`). The registered key
+    // clicks Submit once with no dialog open. Behind a dialog it clicks nothing, in a field or
+    // out of one, and the browser's own action is still kept away. When the dialog is gone it
+    // clicks again.
+    #[test]
+    fn the_registered_send_key_clicks_once_a_dialog_is_gone_and_is_taken_behind_one() {
+        in_owner(|| {
+            let keys = keys();
+            let area = field("TEXTAREA");
+            keys.keys
+                .registry_key(&ctrl("Enter"), Some(&area), &FakeKey::default());
+            let after_closed = clicks(&keys).len();
+            keys.view.modal_open.set(true);
+            let in_field = FakeKey::default();
+            keys.keys
+                .registry_key(&ctrl("Enter"), Some(&field("INPUT")), &in_field);
+            keys.keys
+                .registry_key(&ctrl("Enter"), Some(&area), &FakeKey::default());
+            let after_open = clicks(&keys).len();
+            keys.view.modal_open.set(false);
+            keys.keys
+                .registry_key(&ctrl("Enter"), Some(&area), &FakeKey::default());
+            assert_eq!((after_closed, after_open, clicks(&keys).len()), (1, 1, 2));
+            assert!(in_field.prevented(), "taken in a field behind a dialog");
+        });
+    }
+
     #[test]
     fn t_toggles_the_theme_outside_fields_only() {
         in_owner(|| {
