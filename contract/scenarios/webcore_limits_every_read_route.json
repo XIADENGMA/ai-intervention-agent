@@ -1,0 +1,92 @@
+{
+  "name": "webcore_limits_every_read_route",
+  "about": "The read routes whose only refusal is the rate limit: 30 a minute for recent-logs, 60 for sse-stats and the log level, 120 for loops, health and metrics, 300 for config, tasks and the stream. Each route is asked one more time than it allows, in one minute window; the last request that passes and the first that is refused are kept.",
+  "env": {
+    "GIT_DIR": "/nonexistent-git-dir"
+  },
+  "fuzzy": {
+    "$.ts_unix": "any",
+    "$.uptime_seconds": "any",
+    "header:retry-after": "any"
+  },
+  "normalize_text": [
+    {
+      "pattern": "(?m)^aiia_uptime_seconds .*$",
+      "replace": "aiia_uptime_seconds <number>"
+    },
+    {
+      "pattern": "(?m)^(aiia_sse_emit_to_deliver_ms\\{quantile=\"[^\"]+\"\\}) .*$",
+      "replace": "${1} <number>"
+    }
+  ],
+  "steps": [
+    {
+      "op": "align",
+      "period_ms": 60000
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_recent_logs",
+      "path": "/api/system/recent-logs",
+      "repeat": 31,
+      "keep_last": 2
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_sse_stats",
+      "path": "/api/system/sse-stats",
+      "repeat": 61,
+      "keep_last": 2
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_log_level",
+      "path": "/api/system/log-level",
+      "repeat": 61,
+      "keep_last": 2
+    },
+    {
+      "op": "request",
+      "id": "get_api_loops",
+      "path": "/api/loops",
+      "repeat": 121,
+      "keep_last": 2
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_health",
+      "path": "/api/system/health",
+      "repeat": 121,
+      "keep_last": 2
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_metrics",
+      "path": "/api/system/metrics",
+      "repeat": 121,
+      "keep_last": 2
+    },
+    {
+      "op": "request",
+      "id": "get_api_config",
+      "path": "/api/config",
+      "repeat": 301,
+      "keep_last": 2
+    },
+    {
+      "op": "request",
+      "id": "get_api_tasks",
+      "path": "/api/tasks",
+      "repeat": 301,
+      "keep_last": 2
+    },
+    {
+      "op": "request",
+      "id": "head_api_events",
+      "path": "/api/events",
+      "method": "HEAD",
+      "repeat": 301,
+      "keep_last": 2
+    }
+  ]
+}
