@@ -443,6 +443,23 @@ async fn a_failing_stat_does_not_end_the_watcher() {
     assert_eq!(rig.port(), Some(json!(8081)));
 }
 
+/// `TestFileWatcherEdgeCases.test_start_watcher_initial_sync_exception`: the stat that notes the
+/// time of the file fails when the watcher starts, and the watcher runs all the same.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_watcher_starts_when_the_file_cannot_be_examined() {
+    if rustix::process::geteuid().is_root() {
+        return; // root searches any directory
+    }
+    let rig = Rig::new();
+    let directory = rig.path.parent().expect("a parent").to_path_buf();
+    let _locked = NoSearch::new(&directory);
+
+    let _gate = rig.start_gated().await;
+
+    assert!(rig.manager.is_file_watcher_running());
+}
+
 /// `test_exception_handling`: the stat of the file fails while the manager notes its time, and
 /// nothing escapes. A manager on a file in a directory that nobody may search opens with the
 /// defaults.

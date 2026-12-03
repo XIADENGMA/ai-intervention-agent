@@ -309,3 +309,23 @@ fn the_english_guide_quotes_the_real_lines() {
 fn the_chinese_guide_quotes_the_real_lines() {
     each_quoted_line_is_in_the_guide_and_in_the_code("troubleshooting.zh-CN.md");
 }
+
+// ---------------------------------------------------------------------------------------------
+// `tests/test_config_manager.py`, TestReloadDiscardsPendingChanges
+// ---------------------------------------------------------------------------------------------
+
+/// `test_initial_load_does_not_warn_on_empty_pending`: a file that is fine opens and closes
+/// without a line at `WARN` or above. The pending changes are empty at the first load, so the
+/// code that drops them has nothing to report.
+#[test]
+fn a_good_file_opens_and_closes_without_a_warning() {
+    let (_dir, path) = file_with(b"[notification]\nbark_url = \"https://A\"\n");
+
+    let ((), lines) = capture(|| {
+        let manager = open(&path);
+        manager.shutdown();
+    });
+
+    assert!(of_level(&lines, Level::WARN).is_empty(), "{lines:?}");
+    assert!(errors(&lines).is_empty(), "{lines:?}");
+}
