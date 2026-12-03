@@ -232,7 +232,7 @@ For the shell that replaces `templates/web_ui.html`:
 
 | What | Old page | Rust page |
 | --- | --- | --- |
-| Label of the byte counter | The translation of `feedback.byteCounter` with `{{size}}` filled in. | The same text. The counter fills `{{size}}` itself (`translated_label`), because `FlatCatalog::render` of `aiia-ui/src/i18n.rs` (S1) hands the template back. Any other text with `{{name}}` or a plural block stays raw on the page until that `render` is connected to `aiia_ui_core::i18n::render_message`. |
+| Label of the byte counter | The translation of `feedback.byteCounter` with `{{size}}` filled in. | The same text. `translated_label` asks the lookup with `{{size}}` as the argument, and the lookup of S1 renders it (`ui-join-1`; the hand fill and the `WebNumbers` helper of S5 are deleted). |
 | Dock without tray or button | Stays pinned. | Not possible. The shell has both. |
 | Listeners of the code dialog | Added when the dialog opens, removed when it closes. | Added once and gated. Escape and Cmd/Ctrl+Enter close the dialog from inside the listener, which a guard must not drop. |
 | Listeners for the place of the slash list | Added when the list opens, removed when it closes. | Added once and gated, for the same reason. |

@@ -14,7 +14,9 @@ use std::rc::Rc;
 use aiia_contract::vectors::{Replay, load};
 use aiia_ui::app_ctx::{AppCtx, Handles};
 use aiia_ui::i18n::doubles::{FakeLangPage, FakeNode};
-use aiia_ui::i18n::{DETECT_KEY, FlatCatalog, I18n, InitOptions, PAGE_LANGUAGE_KEY};
+use aiia_ui::i18n::{DETECT_KEY, I18n, InitOptions, PAGE_LANGUAGE_KEY};
+use aiia_ui_core::i18n::Translator;
+use aiia_ui_core::intl::NoIntl;
 use aiia_ui_core::lang::normalize;
 use aiia_ui_web::http::HttpError;
 use aiia_ui_web::storage::Store;
@@ -96,7 +98,12 @@ fn world(spec: &Value, initial_text: &str, initial_html: &str) -> World {
                 .collect()
         })
         .unwrap_or_default();
-    let i18n = I18n::for_ctx(&ctx, page.clone(), Box::new(FlatCatalog::new()), versions);
+    let i18n = I18n::for_ctx(
+        &ctx,
+        page.clone(),
+        Box::new(Translator::new(NoIntl)),
+        versions,
+    );
     let saved = Rc::new(RefCell::new(Vec::new()));
     let sink = Rc::clone(&saved);
     i18n.after_switch(move |event| sink.borrow_mut().push(event.value.clone()));
