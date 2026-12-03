@@ -1,12 +1,13 @@
-"""Runtime checks for stale async image-upload work after user cancellation."""
+"""Runtime checks for stale async image-upload work after user cancellation.
+
+After the cutover the page scripts that this file tested are gone. The file stays only as a helper module: other test files import its Node runner and test harness. It holds no tests.
+"""
 
 from __future__ import annotations
 
-import json
 import shutil
 import subprocess
 import textwrap
-import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -264,117 +265,3 @@ def _image_upload_harness(case_js: str) -> str:
         }});
         """
     )
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-def test_removed_pending_image_does_not_recreate_preview_or_blob_url() -> None:
-    script = _image_upload_harness(
-        """
-        let resolveCompress;
-        sandbox.__setCompressImage((file) => new Promise((resolve) => {
-          resolveCompress = resolve;
-        }));
-
-        const pending = sandbox.__addImageToList(makeFile('slow.png'));
-        sandbox.__flushRafs();
-
-        const imageId = sandbox.__getSelectedImages()[0].id;
-        const previewId = `preview-${imageId}`;
-        const previewBeforeRemove = !!sandbox.__elements.get(previewId);
-        sandbox.__removeImage(imageId);
-
-        resolveCompress(makeFile('slow.png'));
-        const result = await pending;
-        sandbox.__flushRafs();
-
-        process.stdout.write(JSON.stringify({
-          result,
-          previewBeforeRemove,
-          previewAfterResolve: !!sandbox.__elements.get(previewId),
-          selectedCount: sandbox.__getSelectedImages().length,
-          createdUrls: sandbox.__createdUrls,
-          statusCalls: sandbox.__statusCalls,
-        }));
-        """
-    )
-
-    assert json.loads(_run_node(script)) == {
-        "result": False,
-        "previewBeforeRemove": True,
-        "previewAfterResolve": False,
-        "selectedCount": 0,
-        "createdUrls": [],
-        "statusCalls": [],
-    }
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-def test_cleared_pending_image_failure_is_quiet() -> None:
-    script = _image_upload_harness(
-        """
-        let rejectCompress;
-        sandbox.__setCompressImage(() => new Promise((_resolve, reject) => {
-          rejectCompress = reject;
-        }));
-
-        const pending = sandbox.__addImageToList(makeFile('broken.png'));
-        sandbox.__flushRafs();
-        sandbox.__clearAllImages();
-
-        rejectCompress(new Error('decode failed'));
-        const result = await pending;
-        sandbox.__flushRafs();
-
-        process.stdout.write(JSON.stringify({
-          result,
-          selectedCount: sandbox.__getSelectedImages().length,
-          previewChildren: sandbox.__previewContainer.children.length,
-          errorMessages: sandbox.__errorMessages,
-          statusCalls: sandbox.__statusCalls,
-        }));
-        """
-    )
-
-    assert json.loads(_run_node(script)) == {
-        "result": False,
-        "selectedCount": 0,
-        "previewChildren": 0,
-        "errorMessages": [],
-        "statusCalls": [],
-    }
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-def test_queued_preview_render_does_not_resurrect_removed_image() -> None:
-    script = _image_upload_harness(
-        """
-        sandbox.__setCompressImage(async (file) => file);
-
-        const pending = sandbox.__addImageToList(makeFile('fast.png'));
-        sandbox.__flushRafs();
-        const result = await pending;
-
-        const imageId = sandbox.__getSelectedImages()[0].id;
-        const previewId = `preview-${imageId}`;
-        sandbox.__removeImage(imageId);
-        sandbox.__flushRafs();
-
-        process.stdout.write(JSON.stringify({
-          result,
-          previewAfterQueuedRender: !!sandbox.__elements.get(previewId),
-          selectedCount: sandbox.__getSelectedImages().length,
-          createdUrls: sandbox.__createdUrls,
-          revokedUrls: sandbox.__revokedUrls,
-          replacedCount: sandbox.__replacedContents.length,
-        }));
-        """
-    )
-
-    assert json.loads(_run_node(script)) == {
-        "result": True,
-        "previewAfterQueuedRender": False,
-        "selectedCount": 0,
-        "createdUrls": [{"url": "blob:async-1", "name": "fast.png"}],
-        "revokedUrls": ["blob:async-1"],
-        "replacedCount": 1,
-    }

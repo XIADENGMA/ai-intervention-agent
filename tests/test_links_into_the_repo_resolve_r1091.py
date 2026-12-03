@@ -1,28 +1,49 @@
 """Absolute links into this repository from product code or pages must resolve.
 
-Complements relative Markdown link tests: checks ``https://github.com/.../blob/main/...``,
-``{github_url}...`` in source/templates, and links on served ``/apidocs/``. Paths must exist on
-``main``; Markdown fragments must match a heading or id (or README rules). GitHub UI pages
-(issues, releases, …) are out of scope.
+Complements relative Markdown link tests: checks ``https://github.com/.../blob/main/...`` and
+``{github_url}...`` in docs, templates and Rust sources. Paths must exist on ``main``; Markdown
+fragments must match a heading or id (or README rules). GitHub UI pages (issues, releases, …)
+are out of scope.
+
+After the cutover the Python product is gone, so the check of the served ``/apidocs/`` page is
+gone with it. The Rust crate has its own tests for that page.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterator
+import subprocess
+from collections.abc import Callable
 from pathlib import Path
 from urllib.parse import unquote
 
 import pytest
-from flask.testing import FlaskClient
 
-from ai_intervention_agent.task_queue_singleton import get_task_queue
-from ai_intervention_agent.web_ui import GITHUB_URL, WebFeedbackUI
 from tests.test_markdown_anchor_links_resolve_r910 import parse
-from tests.test_references_into_the_code_resolve_r1088 import repo_files
 
 REPO = Path(__file__).resolve().parent.parent
-LOOPBACK = {"REMOTE_ADDR": "127.0.0.1"}
+
+
+def repo_files(root: Path = REPO) -> list[str]:
+    """The files git tracks or would add (not the ignored ones), as posix paths."""
+    done = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "-z",
+        ],
+        capture_output=True,
+        check=True,
+        timeout=60,
+    )
+    names = [name for name in done.stdout.decode("utf-8").split("\0") if name]
+    return sorted(name for name in names if (root / name).is_file())
+
 
 #: where a link may name a path: the rest of the address up to a quote, a bracket or a space
 TAIL = r"(?P<tail>/[^\s\"'`<>)\]\\#]*)?(?:#(?P<fragment>[^\s\"'`<>)\]\\]*))?"
@@ -206,57 +227,11 @@ class TestEveryLinkIntoTheRepositoryLandsOnSomething:
 
     def test_the_scan_is_not_empty(self, links: list[Link]) -> None:
         assert len(links) >= 8
-        assert any(link.source.endswith(".py") for link in links), (
-            "the link of the /apidocs/ page is built in Python"
+        assert any(link.source.endswith(".rs") for link in links), (
+            "the links the Rust crate builds are scanned too"
         )
         assert any(link.source.endswith(".html") for link in links)
         assert any(link.tail.startswith("/blob/main/") for link in links)
-
-
-@pytest.fixture
-def fallback_client(monkeypatch: pytest.MonkeyPatch) -> Iterator[FlaskClient]:
-    monkeypatch.delenv("AI_AGENT_ENABLE_SWAGGER", raising=False)
-    instance = WebFeedbackUI(prompt="", auto_resubmit_timeout=0, port=19870)
-    instance.app.config["TESTING"] = True
-    instance.limiter.enabled = False
-    queue = get_task_queue()
-    queue.clear_all_tasks()
-    try:
-        yield instance.app.test_client()
-    finally:
-        queue.clear_all_tasks()
-
-
-class TestThePageServedAtApidocsLinksIntoTheRepository:
-    def hrefs(self, client: FlaskClient) -> list[str]:
-        response = client.get("/apidocs/", environ_base=LOOPBACK)
-        assert response.status_code == 200
-        body = response.get_data(as_text=True)
-        return re.findall(r'href="([^"]+)"', body)
-
-    def test_every_link_to_the_repository_on_it_lands_on_something(
-        self, fallback_client: FlaskClient, repository: Repository
-    ) -> None:
-        own = [
-            href for href in self.hrefs(fallback_client) if href.startswith(GITHUB_URL)
-        ]
-        assert own, "the page tells the reader where the API docs are"
-        for href in own:
-            match = ABSOLUTE.fullmatch(href)
-            assert match is not None, href
-            link = Link(
-                "/apidocs/", match.group("tail") or "", match.group("fragment") or ""
-            )
-            assert repository.problem(link) is None, (
-                f"{href}: {repository.problem(link)}"
-            )
-
-    def test_it_sends_the_reader_to_the_api_docs_index(
-        self, fallback_client: FlaskClient
-    ) -> None:
-        assert f"{GITHUB_URL}/blob/main/docs/api/index.md" in self.hrefs(
-            fallback_client
-        )
 
 
 class TestTheCheckerFlagsWhatIsWrong:

@@ -2,6 +2,8 @@
 
 ``normalizeLang('pseudo')`` 不塌陷；``loadLocale`` 读 ``locales/_pseudo/pseudo.json``；
 支持 URL 与 localStorage。两份 ``i18n.js`` 同测，无 Node 时跳过。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -14,7 +16,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 VSCODE_PACKAGE_JSON = ROOT / "packages" / "vscode" / "package.json"
 
@@ -92,90 +93,8 @@ class TestPseudoNormalizeLang(unittest.TestCase):
             )
             self.assertEqual(out, "pseudo", f"{i18n_path.name}: {raw!r} → {out!r}")
 
-    def test_web_ui_preserves_pseudo(self) -> None:
-        self._assert_roundtrip(WEBUI_I18N)
-
     def test_vscode_preserves_pseudo(self) -> None:
         self._assert_roundtrip(VSCODE_I18N)
-
-
-@unittest.skipUnless(_node_available(), _NODE_MESSAGE)
-class TestPseudoDetectLang(unittest.TestCase):
-    """Web UI detectLang priority: URL param, then localStorage,
-    then ``navigator.language``."""
-
-    def test_url_query_param_wins(self) -> None:
-        out = _harness(
-            WEBUI_I18N,
-            "process.stdout.write(api.detectLang());",
-            with_location="?lang=pseudo",
-        )
-        self.assertEqual(out, "pseudo")
-
-    def test_localstorage_fallback(self) -> None:
-        out = _harness(
-            WEBUI_I18N,
-            textwrap.dedent(
-                """
-                globalThis.localStorage.setItem('aiia_i18n_lang', 'pseudo');
-                process.stdout.write(api.detectLang());
-                """
-            ).strip(),
-        )
-        self.assertEqual(out, "pseudo")
-
-    def test_navigator_language_still_works(self) -> None:
-        # Without ?lang= or localStorage, navigator.language wins.
-        # feat-zhtw-locale (§3.3): 历史断言用 'zh-HK' 验证 zh-* 折叠到
-        # 'zh-CN'；现在 zh-HK / zh-MO / zh-TW / zh-Hant* 折叠到 'zh-TW'，
-        # 'zh-Hans' / 'zh-SG' / 'zh-MY' / 'zh-CN' 才继续走 'zh-CN'。
-        # 改用 'zh-Hans-CN' 走 navigator.language → zh-CN 的语义。
-        out = _harness(
-            WEBUI_I18N,
-            textwrap.dedent(
-                """
-                // Force navigator.language to a zh-Hans-shaped tag; should
-                // collapse to 'zh-CN' (not 'zh-TW').
-                // Node 21+ treats globalThis.navigator as a read-only accessor,
-                // so plain assignment is silently dropped. defineProperty bypasses
-                // the read-only descriptor created by the harness header.
-                Object.defineProperty(globalThis, 'navigator', { value: { language: 'zh-Hans-CN' }, writable: true, configurable: true, enumerable: true });
-                process.stdout.write(api.detectLang());
-                """
-            ).strip(),
-        )
-        self.assertEqual(out, "zh-CN")
-
-
-@unittest.skipUnless(_node_available(), _NODE_MESSAGE)
-class TestPseudoLoadLocaleRouting(unittest.TestCase):
-    """``loadLocale('pseudo')`` on the Web UI must route to the
-    ``_pseudo/pseudo.json`` sub-path instead of ``pseudo.json`` at
-    locale base root."""
-
-    def test_web_ui_maps_pseudo_to_subdir(self) -> None:
-        body = textwrap.dedent(
-            """
-            const seen = [];
-            globalThis.fetch = async (url) => {
-              seen.push(url);
-              // Return a minimal locale body so registerLocale succeeds
-              // and the test doesn't hang on retry logic.
-              return {
-                ok: true,
-                async json() { return { greeting: 'hi' }; }
-              };
-            };
-            (async () => {
-              await api.init({ localeBaseUrl: '/locales', lang: 'pseudo' });
-              process.stdout.write(JSON.stringify(seen));
-            })();
-            """
-        ).strip()
-        out = _harness(WEBUI_I18N, body)
-        urls = json.loads(out)
-        # The lang=pseudo load MUST go to the _pseudo subdirectory.
-        self.assertIn("/locales/_pseudo/pseudo.json", urls)
 
 
 class TestPseudoVscodeSetting(unittest.TestCase):

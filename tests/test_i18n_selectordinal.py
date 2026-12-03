@@ -15,6 +15,8 @@ i18next / react-intl）全部支持；TC39 Intl.MessageFormat 草案也纳入。
   * 无 ordinal 语法的 locale（如 zh-CN）由 CLDR 压到 ``other``。
 
 两份 i18n.js 对同 (lang, message, n) 输出一致（``TestOrdinalByteParity``）。
+
+After the cutover the Web UI copy of ``i18n.js`` is gone. This file tests the VS Code copy, which stays.
 """
 
 from __future__ import annotations
@@ -27,7 +29,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 ORDINAL_EN = "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"
@@ -200,43 +201,9 @@ class _OrdinalMixin(unittest.TestCase):
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestOrdinalWebUI(_OrdinalMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestOrdinalVSCode(_OrdinalMixin):
     __test__ = True
     I18N_PATH = VSCODE_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestOrdinalByteParity(unittest.TestCase):
-    """同 message 同 n 两份 i18n.js 输出必须 byte-identical。对齐
-    ``tests/test_i18n_runtime_redteam.py`` 在 cardinal/apostrophe/LRU 上的做法。
-    """
-
-    def test_byte_parity_en_ordinal_matrix(self) -> None:
-        matrix = [1, 2, 3, 4, 11, 12, 21, 22, 23, 101, 111, 121]
-        body = textwrap.dedent(
-            """
-            api.registerLocale('en', { k: %(msg)s });
-            api.setLang('en');
-            var vals = %(matrix)s;
-            var out = vals.map(function (n) { return api.t('k', { n: n }); });
-            process.stdout.write(JSON.stringify(out));
-            """
-        ) % {"msg": json.dumps(ORDINAL_EN), "matrix": json.dumps(matrix)}
-        code_w, out_w, err_w = _run_node(WEBUI_I18N, body)
-        code_v, out_v, err_v = _run_node(VSCODE_I18N, body)
-        self.assertEqual(code_w, 0, err_w)
-        self.assertEqual(code_v, 0, err_v)
-        self.assertEqual(
-            json.loads(out_w),
-            json.loads(out_v),
-            "selectordinal 输出在 Web UI 与 VS Code i18n.js 之间漂移",
-        )
 
 
 if __name__ == "__main__":

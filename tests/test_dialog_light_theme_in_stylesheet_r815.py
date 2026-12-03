@@ -3,6 +3,8 @@
 Both dialogs share ``.settings-panel`` markup. Rules use ``[data-theme="light"]``
 with ``!important`` at the end of the stylesheet so either dialog is readable
 on first paint. Tests parse CSS and scripts (no browser in CI).
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -15,7 +17,6 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC = REPO_ROOT / "src" / "ai_intervention_agent" / "static"
 MAIN_CSS = STATIC / "css" / "main.css"
-SETTINGS_JS = STATIC / "js" / "settings-manager.js"
 
 LIGHT = '[data-theme="light"]'
 
@@ -162,12 +163,6 @@ class TestTheLightDialogLivesInTheStylesheet:
 
 
 class TestNothingBuildsAStylesheetAtRunTime:
-    def test_settings_manager_has_no_theme_injector(self) -> None:
-        source = SETTINGS_JS.read_text(encoding="utf-8")
-
-        assert "applySettingsTheme" not in source
-        assert "settings-light-theme-styles" not in source
-
     def test_no_first_party_script_creates_a_style_element(self) -> None:
         vendor = re.compile(r"(\.min\.js$|^tex-|^mathjax|^marked\.|^prism)")
         offenders = []

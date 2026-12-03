@@ -142,7 +142,8 @@ class TestEveryMakeCommandTheDocsNameIsATarget:
                 for page in _markdown_pages()
             )
         )
-        assert {"ci", "vscode-check", "docs-check"} <= named
+        # ``docs-check`` left the Makefile with the rewrite of the targets; ``lint`` is named
+        assert {"ci", "vscode-check", "lint"} <= named
 
     def test_every_named_target_exists(self):
         targets = _makefile_targets()

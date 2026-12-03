@@ -1,4 +1,7 @@
-"""iOS Safari「添加到主屏幕」提示横幅：JS、CSS、i18n、静态资源与模板注册。"""
+"""iOS Safari「添加到主屏幕」提示横幅：JS、CSS、i18n、静态资源与模板注册。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the page template, the stylesheets, the locales, the guides and the VS Code panel.
+"""
 
 from __future__ import annotations
 
@@ -9,97 +12,13 @@ from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _SRC_DIR = _REPO_ROOT / "src" / "ai_intervention_agent"
-_TEMPLATES_DIR = _SRC_DIR / "templates"
 _STATIC_DIR = _SRC_DIR / "static"
-_JS_DIR = _STATIC_DIR / "js"
 _CSS_DIR = _STATIC_DIR / "css"
 _LOCALES_DIR = _STATIC_DIR / "locales"
 
 
 def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
-
-
-# ---------------------------------------------------------------------------
-# §1 JS module
-# ---------------------------------------------------------------------------
-class TestJsModule(unittest.TestCase):
-    def setUp(self) -> None:
-        path = _JS_DIR / "ios_a2hs_hint.js"
-        self.assertTrue(path.exists(), "ios_a2hs_hint.js 缺失")
-        self.js = _read(path)
-
-    def test_storage_key_versioned(self) -> None:
-        self.assertIn('"aiia.iosA2hsDismissed.v1"', self.js)
-
-    def test_ua_detection_iphone_ipad_ipod(self) -> None:
-        # 必须 case-insensitive match iphone/ipad/ipod
-        m = re.search(r"function _isIosSafari\(\) \{.*?\n  \}", self.js, re.DOTALL)
-        assert m is not None
-        block = m.group(0)
-        self.assertIn("iphone|ipad|ipod", block, "UA 必须检测 iPhone/iPad/iPod")
-
-    def test_ipad_desktop_mode_detection(self) -> None:
-        # iPad Pro 11+ desktop class Safari fallback
-        m = re.search(r"function _isIosSafari\(\) \{.*?\n  \}", self.js, re.DOTALL)
-        assert m is not None
-        block = m.group(0)
-        self.assertIn("MacIntel", block, "必须 detect iPad desktop mode")
-        self.assertIn("maxTouchPoints", block)
-
-    def test_excludes_inapp_browsers(self) -> None:
-        # iOS 上的 Chrome / Firefox / Edge / Opera (WebKit-based but no A2HS)
-        m = re.search(r"function _isIosSafari\(\) \{.*?\n  \}", self.js, re.DOTALL)
-        assert m is not None
-        block = m.group(0)
-        self.assertIn("crios", block, "iOS Chrome (CriOS) 必须排除")
-        self.assertIn("fxios", block, "iOS Firefox (FxiOS) 必须排除")
-        self.assertIn("edgios", block, "iOS Edge (EdgiOS) 必须排除")
-
-    def test_standalone_detection_two_methods(self) -> None:
-        # 旧 webkit navigator.standalone + 新 display-mode matchMedia
-        m = re.search(
-            r"function _isAlreadyStandalone\(\) \{.*?\n  \}", self.js, re.DOTALL
-        )
-        assert m is not None
-        block = m.group(0)
-        self.assertIn("navigator.standalone", block, "必须用旧 webkit API")
-        self.assertIn("display-mode: standalone", block, "必须用新 matchMedia API")
-
-    def test_dismiss_persists_permanent_flag(self) -> None:
-        m = re.search(r"function _setDismissed\(\) \{.*?\n  \}", self.js, re.DOTALL)
-        assert m is not None
-        block = m.group(0)
-        self.assertIn("dismissed: true", block)
-        self.assertIn("dismissed_at", block)
-        self.assertIn("schema_version", block)
-
-    def test_show_delay_constant(self) -> None:
-        # 1500ms 延迟避免首屏渲染高峰
-        self.assertIn("1500", self.js)
-        self.assertIn("SHOW_DELAY_MS", self.js)
-
-    def test_double_check_pre_show(self) -> None:
-        # _maybeShow 内 setTimeout 回调里二次 check（防 race）
-        m = re.search(r"function _maybeShow\(\) \{.*?\n  \}", self.js, re.DOTALL)
-        assert m is not None
-        block = m.group(0)
-        # 二次 check：dismiss / standalone / 已存在 banner
-        self.assertIn("_isDismissed()", block)
-        self.assertIn("_isAlreadyStandalone()", block)
-        self.assertIn("getElementById(BANNER_ID)", block)
-
-    def test_banner_has_aria_dialog(self) -> None:
-        m = re.search(r"function _buildBanner\(\) \{.*?\n  \}", self.js, re.DOTALL)
-        assert m is not None
-        block = m.group(0)
-        self.assertIn('"role", "dialog"', block)
-        self.assertIn('"aria-labelledby"', block)
-
-    def test_test_hook_exposed(self) -> None:
-        self.assertIn("window.__iosA2hsInternal", self.js)
-        self.assertIn("STORAGE_KEY", self.js)
-        self.assertIn("BANNER_ID", self.js)
 
 
 # ---------------------------------------------------------------------------
@@ -191,30 +110,6 @@ class TestI18nKeys(unittest.TestCase):
                 zh[key],
                 f"zh-CN page.iosA2hs.{key} 未翻译（与英文 fallback 同字）",
             )
-
-
-# ---------------------------------------------------------------------------
-# §4 Flask asset version wiring
-# ---------------------------------------------------------------------------
-class TestAssetVersionWiring(unittest.TestCase):
-    def setUp(self) -> None:
-        self.web_ui_py = _read(_SRC_DIR / "web_ui.py")
-
-    def test_ios_a2hs_hint_version_injected(self) -> None:
-        self.assertIn('"ios_a2hs_hint_version"', self.web_ui_py)
-        self.assertIn('"js" / "ios_a2hs_hint.js"', self.web_ui_py)
-
-
-# ---------------------------------------------------------------------------
-# §5 Template script registration
-# ---------------------------------------------------------------------------
-class TestTemplateScriptRegistered(unittest.TestCase):
-    def setUp(self) -> None:
-        self.html = _read(_TEMPLATES_DIR / "web_ui.html")
-
-    def test_script_tag_present(self) -> None:
-        self.assertIn("/static/js/ios_a2hs_hint.js", self.html)
-        self.assertIn("{{ ios_a2hs_hint_version }}", self.html)
 
 
 if __name__ == "__main__":

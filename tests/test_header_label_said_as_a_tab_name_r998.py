@@ -5,19 +5,16 @@
 
 文档与代码不一致时以代码为准：说明应写“标签页短名，省略则用任务 ID”。
 本文件把文档/说明与网页、面板的标签命名代码对齐。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the page template, the stylesheets, the locales, the guides and the VS Code panel.
 """
 
 from __future__ import annotations
 
-import inspect
-import re
 import unittest
 from pathlib import Path
 
-from ai_intervention_agent import server_feedback
-
 REPO = Path(__file__).resolve().parents[1]
-PAGE_JS = REPO / "src" / "ai_intervention_agent" / "static" / "js" / "multi_task.js"
 PANEL_JS = REPO / "packages" / "vscode" / "webview-ui.js"
 
 
@@ -25,33 +22,8 @@ def _read(rel: str) -> str:
     return (REPO / rel).read_text(encoding="utf-8")
 
 
-def _description() -> str:
-    source = inspect.getsource(server_feedback)
-    block = re.search(
-        r"header_label: str \| None = Field\(\s*default=None,\s*description=\((.*?)\),\s*\),",
-        source,
-        flags=re.S,
-    )
-    assert block, "the header_label field was not found"
-    return "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', block.group(1)))
-
-
 def _lines(rel: str) -> list[str]:
     return [line for line in _read(rel).splitlines() if "header_label" in line]
-
-
-class TestTheToolDescription(unittest.TestCase):
-    def test_it_says_tab_and_task_id(self) -> None:
-        text = _description()
-        self.assertIn("tab", text)
-        self.assertIn("task ID", text)
-        self.assertIn("If omitted or empty, the tab shows the task ID.", text)
-
-    def test_it_no_longer_promises_a_chip_above_the_prompt(self) -> None:
-        text = _description().lower()
-        for word in ("chip", "above the prompt", "task pane"):
-            with self.subTest(word=word):
-                self.assertNotIn(word, text)
 
 
 class TestTheDocs(unittest.TestCase):
@@ -88,11 +60,6 @@ class TestTheDocs(unittest.TestCase):
 
 
 class TestTheCodeNamesTheTab(unittest.TestCase):
-    def test_the_page_uses_the_label_and_keeps_the_id_in_the_tooltip(self) -> None:
-        page = PAGE_JS.read_text(encoding="utf-8")
-        self.assertIn("displayName = clampTabHeaderLabel(task.header_label);", page)
-        self.assertIn("textSpan.title = `${task.task_id}\\n${tooltipSuffix}`;", page)
-
     def test_the_panel_uses_the_label_and_keeps_the_id_in_the_tooltip(self) -> None:
         panel = PANEL_JS.read_text(encoding="utf-8")
         self.assertRegex(
@@ -102,46 +69,6 @@ class TestTheCodeNamesTheTab(unittest.TestCase):
             r"\s*: task\.task_id",
         )
         self.assertIn("taskId.title = task.task_id", panel)
-
-
-class TestTheHttpApiText(unittest.TestCase):
-    def test_every_description_names_the_tab(self) -> None:
-        source = _read("src/ai_intervention_agent/web_ui_routes/task.py")
-        described = re.findall(
-            r"^\s+header_label:\n(?:\s+(?:type|nullable|maxLength): .*\n)*"
-            r"\s+description: (.*)$",
-            source,
-            flags=re.M,
-        )
-        self.assertGreaterEqual(len(described), 3, described)
-        for text in described:
-            with self.subTest(text=text[:40]):
-                self.assertIn("标签页", text)
-                self.assertNotIn("chip", text.lower())
-                self.assertNotIn("渲染在", text)
-
-
-class TestOnlyTheTabsReadIt(unittest.TestCase):
-    def test_no_other_script_or_template_reads_the_label(self) -> None:
-        sources = [
-            *(REPO / "src" / "ai_intervention_agent" / "static" / "js").glob("*.js"),
-            *(REPO / "src" / "ai_intervention_agent" / "templates").glob("*.html"),
-            *(REPO / "packages" / "vscode").glob("*.js"),
-            *(REPO / "packages" / "vscode").glob("*.ts"),
-        ]
-        readers = sorted(
-            path.relative_to(REPO).as_posix()
-            for path in sources
-            if ".min." not in path.name
-            and "header_label" in path.read_text(encoding="utf-8")
-        )
-        self.assertEqual(
-            readers,
-            [
-                "packages/vscode/webview-ui.js",
-                "src/ai_intervention_agent/static/js/multi_task.js",
-            ],
-        )
 
 
 if __name__ == "__main__":

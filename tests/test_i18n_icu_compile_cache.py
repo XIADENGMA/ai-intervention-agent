@@ -2,6 +2,8 @@
 
 同模板复用一条缓存；LRU 上限 256；命中与冷 parse 结果相同；
 ``_testingClearIntlCaches()`` 清空桶；``dbg.getIcuCompileCacheSize()`` 可读。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -14,7 +16,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 
@@ -213,55 +214,9 @@ class _IcuCompileCacheMixin(unittest.TestCase):
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestIcuCompileCacheWebUI(_IcuCompileCacheMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestIcuCompileCacheVSCode(_IcuCompileCacheMixin):
     __test__ = True
     I18N_PATH = VSCODE_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestIcuCompileCacheByteParity(unittest.TestCase):
-    """两份 i18n.js 对同输入必须给出同样的缓存 geometry（byte-parity 基准）。"""
-
-    TEMPLATES: tuple[tuple[str, str], ...] = (
-        ("t0", "Hello {{name}}"),
-        ("t1", "{n, plural, one {# item} other {# items}}"),
-        ("t2", "{x, select, a {A} b {B} other {O}}"),
-        ("t3", "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}"),
-        ("t4", "trivial literal without placeholders"),
-    )
-
-    def test_size_and_keys_match_across_halves(self) -> None:
-        reg = ",".join(f"{k!r}: {v!r}" for k, v in self.TEMPLATES)
-        body = textwrap.dedent(
-            f"""
-            api.registerLocale('en', {{{reg}}});
-            api.setLang('en');
-            dbg.clearIntlCaches();
-            for (var i = 0; i < 3; i++) {{
-              api.t('t0', {{ name: 'Ada' }});
-              api.t('t1', {{ n: 1 }});
-              api.t('t2', {{ x: 'a' }});
-              api.t('t3', {{ n: 1 }});
-              api.t('t4');
-            }}
-            process.stdout.write(JSON.stringify({{
-              size: dbg.getIcuCompileCacheSize(),
-              keys: dbg.peekIcuCompileKeys().slice().sort(),
-            }}));
-            """
-        ).strip()
-        outputs: list[dict] = []
-        for path in (WEBUI_I18N, VSCODE_I18N):
-            code, out, err = _run_node(path, body)
-            self.assertEqual(code, 0, err)
-            outputs.append(json.loads(out))
-        self.assertEqual(outputs[0], outputs[1])
 
 
 if __name__ == "__main__":

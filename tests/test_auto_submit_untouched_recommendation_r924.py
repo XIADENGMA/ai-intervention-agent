@@ -11,32 +11,23 @@ Web 页面与 VS Code 面板一致：
   ``currentConfig.predefined_options_defaults``。重渲染或恢复勾选后标记仍跟推荐。
   ``GET /api/tasks`` 列表不含选项，Web 不能从 ``window.currentTasks`` 推断推荐。
 - 手动点「提交」时，已勾推荐项照常发送。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
 
-import json
-import re
 import unittest
 from pathlib import Path
 
 from tests.test_auto_submit_recommended_options_r715 import (
-    WEB_PRELUDE,
     _run_vscode,
     _vscode_source,
-    _web_source,
 )
 from tests.test_multi_task_poll_controller_lifecycle_r452 import (
     _node_available,
-    _poll_harness,
-    _run_node,
 )
-from tests.test_multi_task_tab_active_sync_loop_r610 import _extract_function_body
 from tests.test_vscode_task_local_cache_prune_r452 import _extract_function
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
-APP_JS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "app.js"
-DOCS = REPO_ROOT / "docs"
 
 LIVE_DOM = """
 // A container that keeps what ``updateOptionsDisplay`` really renders: each option is a row
@@ -86,197 +77,8 @@ function report(extra) {
 """
 
 
-def _run_web(case_js: str) -> dict:
-    return json.loads(_run_node(_poll_harness(WEB_PRELUDE + LIVE_DOM + case_js)))
-
-
-RESUBMIT_T1 = [{"taskId": "t1", "text": "RESUBMIT", "options": []}]
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestWebCountdownWithRecommendation(unittest.TestCase):
-    def test_render_marks_only_the_recommended_boxes(self) -> None:
-        result = _run_web(
-            """
-            const c = show('t1', ['A', 'B', 'C'], [false, true, false]);
-            report({
-              marks: [0, 1, 2].map((i) => box(c, i).dataset.recommended || null),
-              checked: [0, 1, 2].map((i) => box(c, i).checked),
-            });
-            """
-        )
-        self.assertEqual(result["marks"], [None, "true", None])
-        self.assertEqual(result["checked"], [False, True, False])
-
-    def test_untouched_recommendation_gets_the_resubmit_prompt(self) -> None:
-        result = _run_web(
-            """
-            show('t1', ['A', 'B', 'C'], [false, true, false]);
-            await autoSubmitTask('t1');
-            report();
-            """
-        )
-        self.assertEqual(result["submissions"], RESUBMIT_T1)
-        self.assertEqual(result["promptsFetched"], 1)
-
-    def test_every_option_recommended_and_untouched_is_still_no_answer(self) -> None:
-        result = _run_web(
-            """
-            show('t1', ['A', 'B'], [true, true]);
-            await autoSubmitTask('t1');
-            report();
-            """
-        )
-        self.assertEqual(result["submissions"], RESUBMIT_T1)
-
-    def test_typed_text_goes_without_the_untouched_recommendation(self) -> None:
-        result = _run_web(
-            """
-            show('t1', ['A', 'B'], [false, true], { value: 'later' });
-            await autoSubmitTask('t1');
-            report();
-            """
-        )
-        self.assertEqual(
-            result["submissions"], [{"taskId": "t1", "text": "later", "options": []}]
-        )
-        self.assertEqual(result["promptsFetched"], 0)
-
-    def test_switching_the_choice_sends_the_reviewers_box(self) -> None:
-        result = _run_web(
-            """
-            const c = show('t1', ['A', 'B', 'C'], [false, true, false]);
-            box(c, 1).checked = false;
-            box(c, 2).checked = true;
-            await autoSubmitTask('t1');
-            report();
-            """
-        )
-        self.assertEqual(
-            result["submissions"], [{"taskId": "t1", "text": "", "options": ["C"]}]
-        )
-
-    def test_adding_to_the_recommendation_sends_every_checked_box(self) -> None:
-        result = _run_web(
-            """
-            const c = show('t1', ['A', 'B', 'C'], [false, true, false]);
-            box(c, 0).checked = true;
-            await autoSubmitTask('t1');
-            report();
-            """
-        )
-        self.assertEqual(
-            result["submissions"],
-            [{"taskId": "t1", "text": "", "options": ["A", "B"]}],
-        )
-
-    def test_unchecking_the_only_recommendation_gets_the_resubmit_prompt(
-        self,
-    ) -> None:
-        result = _run_web(
-            """
-            const c = show('t1', ['A', 'B'], [false, true]);
-            box(c, 1).checked = false;
-            await autoSubmitTask('t1');
-            report();
-            """
-        )
-        self.assertEqual(result["submissions"], RESUBMIT_T1)
-
-    def test_without_a_recommendation_a_checked_box_is_sent(self) -> None:
-        result = _run_web(
-            """
-            const c = show('t1', ['A', 'B'], undefined);
-            box(c, 1).checked = true;
-            await autoSubmitTask('t1');
-            report({ marks: [0, 1].map((i) => box(c, i).dataset.recommended || null) });
-            """
-        )
-        self.assertEqual(result["marks"], [None, None])
-        self.assertEqual(
-            result["submissions"], [{"taskId": "t1", "text": "", "options": ["B"]}]
-        )
-
-    def test_without_a_recommendation_nothing_checked_gets_the_resubmit_prompt(
-        self,
-    ) -> None:
-        result = _run_web(
-            """
-            show('t1', ['A', 'B'], []);
-            await autoSubmitTask('t1');
-            report();
-            """
-        )
-        self.assertEqual(result["submissions"], RESUBMIT_T1)
-
-    def test_a_rerender_of_the_same_task_keeps_the_marks_and_the_reviewers_box(
-        self,
-    ) -> None:
-        result = _run_web(
-            """
-            const c = show('t1', ['A', 'B'], [false, true]);
-            box(c, 0).checked = true;
-            c.dataset.renderedSignature = '';
-            updateOptionsDisplay(['A', 'B'], [false, true]);
-            await autoSubmitTask('t1');
-            report({
-              marks: [0, 1].map((i) => box(c, i).dataset.recommended || null),
-              checked: [0, 1].map((i) => box(c, i).checked),
-            });
-            """
-        )
-        self.assertEqual(result["marks"], [None, "true"])
-        self.assertEqual(result["checked"], [True, True])
-        self.assertEqual(
-            result["submissions"],
-            [{"taskId": "t1", "text": "", "options": ["A", "B"]}],
-        )
-
-    def test_a_rerender_of_an_untouched_task_is_still_no_answer(self) -> None:
-        result = _run_web(
-            """
-            const c = show('t1', ['A', 'B'], [false, true]);
-            c.dataset.renderedSignature = '';
-            updateOptionsDisplay(['A', 'B'], [false, true]);
-            await autoSubmitTask('t1');
-            report();
-            """
-        )
-        self.assertEqual(result["submissions"], RESUBMIT_T1)
-
-    def test_a_returning_task_restored_to_the_recommendation_is_no_answer(
-        self,
-    ) -> None:
-        result = _run_web(
-            """
-            taskOptionsStates = { t1: { 'option-0': false, 'option-1': true } };
-            window.taskOptionsStates = taskOptionsStates;
-            const c = show('t1', ['A', 'B'], [false, true]);
-            await autoSubmitTask('t1');
-            report({ checked: [0, 1].map((i) => box(c, i).checked) });
-            """
-        )
-        self.assertEqual(result["checked"], [False, True])
-        self.assertEqual(result["submissions"], RESUBMIT_T1)
-
-    def test_a_returning_task_with_a_changed_saved_selection_sends_it(self) -> None:
-        result = _run_web(
-            """
-            taskOptionsStates = { t1: { 'option-0': true } };
-            window.taskOptionsStates = taskOptionsStates;
-            const c = show('t1', ['A', 'B'], [false, true]);
-            await autoSubmitTask('t1');
-            report({
-              marks: [0, 1].map((i) => box(c, i).dataset.recommended || null),
-              checked: [0, 1].map((i) => box(c, i).checked),
-            });
-            """
-        )
-        self.assertEqual(result["marks"], [None, "true"])
-        self.assertEqual(result["checked"], [True, False])
-        self.assertEqual(
-            result["submissions"], [{"taskId": "t1", "text": "", "options": ["A"]}]
-        )
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DOCS = REPO_ROOT / "docs"
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
@@ -344,14 +146,6 @@ class TestVscodeCountdownWithRecommendation(unittest.TestCase):
 
 
 class TestManualSubmitIsUnchanged(unittest.TestCase):
-    def test_manual_submit_still_sends_every_checked_box(self) -> None:
-        body = _extract_function_body(
-            APP_JS.read_text(encoding="utf-8"), "submitFeedback"
-        )
-        self.assertIn('input[type="checkbox"]:checked', body)
-        self.assertNotIn("collectSelectedOptionsForTask", body)
-        self.assertNotIn("recommended", body)
-
     def test_vscode_manual_submit_still_sends_every_checked_box(self) -> None:
         body = _extract_function(_vscode_source(), "submitFeedback")
         self.assertIn("checkbox.checked", body)
@@ -360,24 +154,11 @@ class TestManualSubmitIsUnchanged(unittest.TestCase):
 
 
 class TestSourceContract(unittest.TestCase):
-    def test_web_render_marks_the_recommended_boxes(self) -> None:
-        body = _extract_function_body(_web_source(), "updateOptionsDisplay")
-        self.assertRegex(body, r'checkbox\.dataset\.recommended\s*=\s*"true"')
-
-    def test_web_collect_compares_with_the_mark(self) -> None:
-        body = _extract_function_body(_web_source(), "collectSelectedOptionsForTask")
-        self.assertIn("dataset.recommended", body)
-
     def test_vscode_collect_compares_with_the_recommendation(self) -> None:
         body = _extract_function(
             _vscode_source(), "collectSelectedOptionsForAutoSubmit"
         )
         self.assertIn("predefined_options_defaults", body)
-
-    def test_no_interaction_state_came_back(self) -> None:
-        for source in (_web_source(), _vscode_source()):
-            self.assertNotIn("taskUserOptionInteracted", source)
-            self.assertIsNone(re.search(r"optionsTouched|userTouchedOptions", source))
 
 
 class TestDocsDescribeTheRule(unittest.TestCase):

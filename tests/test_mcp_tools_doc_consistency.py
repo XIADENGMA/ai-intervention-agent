@@ -1,36 +1,54 @@
-r"""``docs/mcp_tools{,.zh-CN}.md`` 中加粗的 ``MAX_*`` 数字须与 ``server_config`` 一致。
+r"""``docs/mcp_tools{,.zh-CN}.md`` 中加粗的 ``MAX_*`` 数字须与 Rust 常量一致。
 
 断言 ``**<N>**`` 子串出现；改常量须同步改两份文档。
+
+常量在 ``crates/ai-intervention-agent/src/mcp/options.rs`` 与 ``constants.rs``，工具元数据
+（tags、版本）在 ``crates/ai-intervention-agent/src/mcp/handshake/tool.json``，版本号的来源是
+``Cargo.toml``。（切换到 Rust 之前，这些来自 ``server_config``、``task_constants`` 和 FastMCP
+对象。）
 """
 
 from __future__ import annotations
 
-import asyncio
-import sys
+import json
+import re
+import tomllib
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+CRATE = REPO_ROOT / "crates" / "ai-intervention-agent"
+OPTIONS_RS = CRATE / "src" / "mcp" / "options.rs"
+CONSTANTS_RS = CRATE / "src" / "constants.rs"
+TOOL_JSON = CRATE / "src" / "mcp" / "handshake" / "tool.json"
+CARGO_TOML = REPO_ROOT / "Cargo.toml"
 
-import ai_intervention_agent.server as server
-from ai_intervention_agent.server import mcp
-from ai_intervention_agent.server_config import MAX_MESSAGE_LENGTH, MAX_OPTION_LENGTH
-from ai_intervention_agent.task_constants import (
-    LOOP_ID_MAX_LENGTH,
-    LOOP_LABEL_MAX_LENGTH,
-    LOOP_TEXT_MAX_LENGTH,
-)
-from ai_intervention_agent.task_queue import (
-    HEADER_LABEL_MAX_LENGTH,
-    PLACEHOLDER_MAX_LENGTH,
-)
+
+def _constant(path: Path, name: str) -> int:
+    """The value of ``pub const NAME: usize = 1_000_000;`` in a Rust source file."""
+    source = path.read_text(encoding="utf-8")
+    match = re.search(rf"pub const {name}: usize = ([0-9_]+);", source)
+    assert match is not None, f"{path.name} has no constant {name} of one number"
+    return int(match.group(1).replace("_", ""))
+
+
+MAX_MESSAGE_LENGTH = _constant(OPTIONS_RS, "MAX_MESSAGE_LENGTH")
+MAX_OPTION_LENGTH = _constant(OPTIONS_RS, "MAX_OPTION_LENGTH")
+LOOP_ID_MAX_LENGTH = _constant(CONSTANTS_RS, "LOOP_ID_MAX_LENGTH")
+LOOP_LABEL_MAX_LENGTH = _constant(CONSTANTS_RS, "LOOP_LABEL_MAX_LENGTH")
+LOOP_TEXT_MAX_LENGTH = _constant(CONSTANTS_RS, "LOOP_TEXT_MAX_LENGTH")
+HEADER_LABEL_MAX_LENGTH = _constant(CONSTANTS_RS, "HEADER_LABEL_MAX_LENGTH")
+PLACEHOLDER_MAX_LENGTH = _constant(CONSTANTS_RS, "PLACEHOLDER_MAX_LENGTH")
 
 DOC_PATHS = (
     REPO_ROOT / "docs" / "mcp_tools.md",
     REPO_ROOT / "docs" / "mcp_tools.zh-CN.md",
 )
+
+
+def _tool() -> dict:
+    """The tool definition the Rust server answers ``tools/list`` with."""
+    return json.loads(TOOL_JSON.read_text(encoding="utf-8"))
 
 
 class TestMcpToolsDocLimitsMatchCode(unittest.TestCase):
@@ -45,7 +63,7 @@ class TestMcpToolsDocLimitsMatchCode(unittest.TestCase):
                 token,
                 text,
                 f"{path.relative_to(REPO_ROOT)}: missing **{MAX_MESSAGE_LENGTH}** "
-                f"reference (server_config.MAX_MESSAGE_LENGTH = "
+                f"reference (options.rs MAX_MESSAGE_LENGTH = "
                 f"{MAX_MESSAGE_LENGTH}). Update doc or update the constant.",
             )
 
@@ -58,7 +76,7 @@ class TestMcpToolsDocLimitsMatchCode(unittest.TestCase):
                 token,
                 text,
                 f"{path.relative_to(REPO_ROOT)}: missing **{MAX_OPTION_LENGTH}** "
-                f"reference (server_config.MAX_OPTION_LENGTH = "
+                f"reference (options.rs MAX_OPTION_LENGTH = "
                 f"{MAX_OPTION_LENGTH}). Update doc or update the constant.",
             )
 
@@ -70,9 +88,7 @@ class TestMcpToolsDocLimitsMatchCode(unittest.TestCase):
         的 4-5 位整数 token，要求每一个都在 ``ALLOWED`` 白名单里（且
         白名单只列出确知合法的 server_config 常量）。
         """
-        import re
-
-        # 文档里允许加粗的长度类整数（须与 server_config / task 常量一致）。
+        # 文档里允许加粗的长度类整数（须与 Rust 常量一致）。
         allowed = {
             str(MAX_MESSAGE_LENGTH),  # 1000000
             str(MAX_OPTION_LENGTH),  # 10000
@@ -80,10 +96,10 @@ class TestMcpToolsDocLimitsMatchCode(unittest.TestCase):
             "3600",  # frontend_countdown 上限
             "7200",  # backend_max_wait 上限
             "10",  # frontend / backend 下限
-            # Agent-mode 字段长度上限（task_queue）
+            # Agent-mode 字段长度上限（constants.rs）
             str(HEADER_LABEL_MAX_LENGTH),  # 16: header_label chip 最长字符数
             str(PLACEHOLDER_MAX_LENGTH),  # 200: feedback_placeholder 最长字符数
-            # Loop 相关字段长度上限（task_constants）
+            # Loop 相关字段长度上限（constants.rs）
             str(LOOP_ID_MAX_LENGTH),  # 64: loop_id 最长字符数
             str(LOOP_TEXT_MAX_LENGTH),  # 500: loop_objective / success_criteria
             str(LOOP_LABEL_MAX_LENGTH),  # 32: loop_phase / iteration_label
@@ -97,17 +113,18 @@ class TestMcpToolsDocLimitsMatchCode(unittest.TestCase):
                 unexpected,
                 f"{path.relative_to(REPO_ROOT)}: bold integer tokens not in the "
                 f"sync'd-with-code whitelist: {sorted(set(unexpected))}. "
-                f"Either add the constant to server_config / shared_types and "
+                f"Either add the constant to the Rust sources and "
                 f"extend ALLOWED here, or remove the magic number from the doc.",
             )
 
 
 class TestMcpToolsDocMetadataMatchesCode(unittest.TestCase):
-    """FastMCP 工具元数据变更时，LLM-facing docs 必须同步。"""
+    """工具元数据变更时，LLM-facing docs 必须同步。"""
 
     def test_docs_mention_interactive_feedback_tags(self) -> None:
-        tool = asyncio.run(mcp.get_tool("interactive_feedback"))
-        tags = getattr(tool, "tags", set())
+        tool = _tool()
+        self.assertEqual(tool["name"], "interactive_feedback")
+        tags = set(tool["_meta"]["fastmcp"]["tags"])
         self.assertEqual(tags, {"human-in-the-loop", "feedback", "approval"})
 
         for path in DOC_PATHS:
@@ -120,8 +137,10 @@ class TestMcpToolsDocMetadataMatchesCode(unittest.TestCase):
                 )
 
     def test_docs_explain_no_fastmcp_decorator_timeout(self) -> None:
-        tool = asyncio.run(mcp.get_tool("interactive_feedback"))
-        self.assertIsNone(getattr(tool, "timeout", None))
+        tool = _tool()
+        # a decorator timeout would be a key of the tool; ``timeout`` is only an argument
+        self.assertNotIn("timeout", tool)
+        self.assertNotIn("timeout", tool["_meta"]["fastmcp"])
 
         for path in DOC_PATHS:
             text = path.read_text(encoding="utf-8")
@@ -129,10 +148,9 @@ class TestMcpToolsDocMetadataMatchesCode(unittest.TestCase):
             self.assertIn("timeout", text)
 
     def test_docs_mention_tool_level_version(self) -> None:
-        tool = asyncio.run(mcp.get_tool("interactive_feedback"))
-        self.assertEqual(
-            getattr(tool, "version", None), server._resolve_server_version()
-        )
+        workspace = tomllib.loads(CARGO_TOML.read_text(encoding="utf-8"))
+        version = workspace["workspace"]["package"]["version"]
+        self.assertEqual(_tool()["_meta"]["fastmcp"]["version"], version)
 
         for path in DOC_PATHS:
             text = path.read_text(encoding="utf-8")

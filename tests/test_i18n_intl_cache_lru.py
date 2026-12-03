@@ -2,6 +2,8 @@
 
 常量 ``AIIA_I18N__intl_lru_max``（50）与 ``AIIA_I18N__plural_rules_lru_max``（16）；
 通过 ``AIIA_I18N__test`` 探针验证 MRU 与分桶。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -14,7 +16,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 # 必须与两份 i18n.js 内常量一致；漂移则测试必须显式失败，而不是悄悄放宽上限
@@ -228,41 +229,9 @@ class _IntlLruMixin(unittest.TestCase):
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestIntlLruWebUI(_IntlLruMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestIntlLruVSCode(_IntlLruMixin):
     __test__ = True
     I18N_PATH = VSCODE_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestIntlLruByteParity(unittest.TestCase):
-    """两份对同输入序列必须作出一致的淘汰决策；否则 Web UI 与 VS Code webview
-    会给出细微不同的数字渲染（比如热门 locale 一边被淘汰、一边还在）。"""
-
-    def test_eviction_order_matches_across_halves(self) -> None:
-        body = textwrap.dedent(
-            f"""
-            dbg.clearIntlCaches();
-            for (let i = 0; i < {INTL_LRU_MAX + 10}; i++) {{
-              api.formatNumber(0, {{ maximumFractionDigits: i }});
-            }}
-            process.stdout.write(JSON.stringify(dbg.peekIntlCacheKeys('NumberFormat')));
-            """
-        ).strip()
-        code_w, out_w, err_w = _run_node(WEBUI_I18N, body)
-        code_v, out_v, err_v = _run_node(VSCODE_I18N, body)
-        self.assertEqual(code_w, 0, err_w)
-        self.assertEqual(code_v, 0, err_v)
-        self.assertEqual(
-            json.loads(out_w),
-            json.loads(out_v),
-            "Web UI 与 VS Code i18n.js 在 LRU 淘汰顺序上漂移",
-        )
 
 
 if __name__ == "__main__":

@@ -4,22 +4,16 @@
 ``127.0.0.1:hostPort:containerPort`` 发布，并解释来源地址与访问控制的局限。
 
 测试锁：节的位置与措辞；与 ``bind_interface`` 默认、``web_ui.port`` 默认 8080 等代码事实一致；
-并声明仓库未附带容器镜像。"""
+并声明仓库未附带容器镜像。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the page template, the stylesheets, the locales, the guides and the VS Code panel.
+"""
 
 from __future__ import annotations
 
-import tomllib
 from pathlib import Path
 
 import pytest
-
-from ai_intervention_agent import service_manager
-from ai_intervention_agent.config_manager import ConfigManager
-from ai_intervention_agent.shared_types import WebUISectionConfig
-from ai_intervention_agent.web_ui_validators import (
-    DEFAULT_BIND_INTERFACE,
-    VALID_BIND_INTERFACES,
-)
 
 REPO = Path(__file__).resolve().parent.parent
 DOCS = REPO / "docs"
@@ -153,58 +147,6 @@ class TestTheGuidesHaveTheContainerExample:
 
         assert f"]({guide})" in body
         assert (DOCS / guide).is_file()
-
-
-# ---- B. 说明依赖的代码事实 ----------------------------------------------------------------------
-
-
-class TestWhatTheNoteReliesOn:
-    def test_the_environment_variable_is_the_one_the_code_reads(self) -> None:
-        """对照，新旧文档都通过：命令里的环境变量名就是代码读的那个，两份指南的环境变量表里也有。"""
-        assert service_manager._ENV_WEB_UI_HOST == "AI_INTERVENTION_AGENT_WEB_UI_HOST"
-        for name in ("configuration.md", "configuration.zh-CN.md"):
-            text = (DOCS / name).read_text(encoding="utf-8")
-            assert "| `AI_INTERVENTION_AGENT_WEB_UI_HOST`" in text
-
-    def test_the_default_listen_address_is_loopback_and_0000_is_a_valid_value(
-        self,
-    ) -> None:
-        """对照，新旧文档都通过：默认值是 127.0.0.1，说明里让用户写的 0.0.0.0 是合法值。"""
-        assert DEFAULT_BIND_INTERFACE == "127.0.0.1"
-        assert "0.0.0.0" in VALID_BIND_INTERFACES
-
-    def test_a_file_that_says_0000_listens_there_and_a_missing_key_does_not(
-        self, tmp_path: Path
-    ) -> None:
-        """对照，新旧文档都通过：“默认值只在没写这个键时才起作用”。"""
-        written = tmp_path / "written.toml"
-        written.write_text(
-            '[network_security]\nbind_interface = "0.0.0.0"\n', encoding="utf-8"
-        )
-        missing = tmp_path / "missing.toml"
-        missing.write_text(
-            '[network_security]\nallowed_networks = ["127.0.0.0/8"]\n',
-            encoding="utf-8",
-        )
-
-        assert (
-            ConfigManager(str(written)).get_network_security_config()["bind_interface"]
-            == "0.0.0.0"
-        )
-        assert (
-            ConfigManager(str(missing)).get_network_security_config()["bind_interface"]
-            == "127.0.0.1"
-        )
-
-    def test_the_port_in_the_command_is_the_default_port(self) -> None:
-        """对照，新旧文档都通过：命令里的 8080 是 web_ui.port 的默认值（模板、段模型）。"""
-        template = tomllib.loads(
-            (REPO / "config.toml.default").read_text(encoding="utf-8")
-        )
-
-        assert template["web_ui"]["port"] == 8080
-        assert WebUISectionConfig().port == 8080
-        assert COMMAND.count(":8080:8080") == 1
 
 
 # ---- C. “本项目没有提供容器镜像” -----------------------------------------------------------------

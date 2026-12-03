@@ -4,23 +4,17 @@
 fallback key that the merged defaults always populate, so ``web_ui.host`` never wins. This file pins
 resolver order and that user-facing copy points at ``bind_interface``. Setting ``web_ui.host`` alone
 does not change where the server listens.
+
+After the cutover the Python resolver and its modules are gone. This file keeps the tests of the locales, the guides and the default config, which stay.
 """
 
 from __future__ import annotations
 
-import ast
-import contextlib
 import json
-import os
 import re
-import tempfile
 import unittest
-from collections.abc import Generator, Iterator
+from collections.abc import Iterator
 from pathlib import Path
-from unittest.mock import patch
-
-from ai_intervention_agent import service_manager
-from ai_intervention_agent.config_manager import ConfigManager
 
 REPO = Path(__file__).resolve().parent.parent
 PACKAGE = REPO / "src" / "ai_intervention_agent"
@@ -31,110 +25,6 @@ LIVE_KEY = "network_security.bind_interface"
 WEB_LOCALES = PACKAGE / "static" / "locales"
 PANEL_LOCALES = REPO / "packages" / "vscode" / "locales"
 LANGS = ("en", "zh-CN", "zh-TW")
-
-
-@contextlib.contextmanager
-def _real_config(toml: str, *, env: str | None = None) -> Generator[None]:
-    """Run with a real ``ConfigManager`` over ``toml`` and ``ENV_HOST`` set to ``env``.
-
-    The first call of ``get_web_ui_config`` hooks its cache invalidation onto whatever
-    ``get_config()`` returns; that is stubbed out so it cannot hook onto this throw-away
-    manager and leave the real one unhooked for the tests that run after this one.
-    """
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "config.toml"
-        path.write_text(toml, encoding="utf-8")
-        manager = ConfigManager(str(path))
-        with (
-            patch.dict(os.environ),
-            patch.object(service_manager, "get_config", return_value=manager),
-            patch.object(service_manager, "_ensure_config_change_callbacks_registered"),
-        ):
-            os.environ.pop(ENV_HOST, None)
-            if env is not None:
-                os.environ[ENV_HOST] = env
-            service_manager.reset_config_cache_for_testing()
-            try:
-                yield
-            finally:
-                service_manager.reset_config_cache_for_testing()
-
-
-def _listen_address(
-    web_ui: str = "", network_security: str = "", env: str | None = None
-) -> str:
-    toml = f"[web_ui]\nport = 18080\n{web_ui}\n[network_security]\n{network_security}\n"
-    with _real_config(toml, env=env):
-        config, _ = service_manager.get_web_ui_config()
-        return config.host
-
-
-# (name, [web_ui] lines, [network_security] lines, env var, address the Web UI listens on)
-LISTEN_CASES = [
-    ("nothing set: this computer only", "", "", None, "127.0.0.1"),
-    ("web_ui.host=127.0.0.1 alone", 'host = "127.0.0.1"', "", None, "127.0.0.1"),
-    ("web_ui.host=0.0.0.0 alone", 'host = "0.0.0.0"', "", None, "127.0.0.1"),
-    ("web_ui.host=192.168.1.5 alone", 'host = "192.168.1.5"', "", None, "127.0.0.1"),
-    ("bind_interface=127.0.0.1", "", 'bind_interface = "127.0.0.1"', None, "127.0.0.1"),
-    ("bind_interface=0.0.0.0", "", 'bind_interface = "0.0.0.0"', None, "0.0.0.0"),
-    (
-        "bind_interface beats web_ui.host=0.0.0.0",
-        'host = "0.0.0.0"',
-        'bind_interface = "127.0.0.1"',
-        None,
-        "127.0.0.1",
-    ),
-    (
-        "bind_interface beats web_ui.host=127.0.0.1",
-        'host = "127.0.0.1"',
-        'bind_interface = "0.0.0.0"',
-        None,
-        "0.0.0.0",
-    ),
-    ("env var beats the default", "", "", "0.0.0.0", "0.0.0.0"),
-    (
-        "env var beats bind_interface",
-        "",
-        'bind_interface = "127.0.0.1"',
-        "0.0.0.0",
-        "0.0.0.0",
-    ),
-    (
-        "env var beats both",
-        'host = "0.0.0.0"',
-        'bind_interface = "0.0.0.0"',
-        "127.0.0.1",
-        "127.0.0.1",
-    ),
-    ("a blank env var is ignored", "", 'bind_interface = "127.0.0.1"', "  ", "127.0.0.1"),
-]  # fmt: skip
-
-
-class TestWhichSettingChoosesTheListenAddress(unittest.TestCase):
-    """What the docs and the hints say must be what the config loader does."""
-
-    def test_the_address_follows_bind_interface_and_the_env_var_only(self) -> None:
-        for name, web_ui, network_security, env, expected in LISTEN_CASES:
-            with self.subTest(name):
-                self.assertEqual(
-                    _listen_address(web_ui, network_security, env), expected
-                )
-
-    def test_web_ui_host_alone_cannot_open_the_web_ui_to_the_network(self) -> None:
-        # The case the advice leads to: "I set web_ui.host to 0.0.0.0 so my phone can
-        # connect" - the Web UI still listens on this computer only.
-        self.assertEqual(_listen_address(web_ui='host = "0.0.0.0"'), "127.0.0.1")
-        self.assertEqual(
-            _listen_address(network_security='bind_interface = "0.0.0.0"'),
-            "0.0.0.0",
-        )
-
-
-def _string_constants(path: Path) -> Iterator[tuple[int, str]]:
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Constant) and isinstance(node.value, str):
-            yield node.lineno, node.value
 
 
 def _json_strings(value: object, where: str = "") -> Iterator[tuple[str, str]]:
@@ -156,14 +46,12 @@ GUIDES_ALLOWED_MENTIONS = {
     "troubleshooting.md": [r"`web_ui\.host` does not choose the listen address"],
     "troubleshooting.zh-CN.md": [r"`web_ui\.host` 不决定监听地址"],
     "configuration.md": [
-        r"`web_ui\.host` is only a fallback for a config that has no `bind_interface`",
-        r"setting `web_ui\.host` alone does \*\*not\*\* change the listen address",
+        r"The server never reads `web_ui\.host` for this, so setting it alone does \*\*not\*\* change the listen address",
         r'`web_ui\.host = "0\.0\.0\.0"` does not open the Web UI to the network',
         r"In that output, `web_ui\.host` is the address that the next start listens on",
     ],
     "configuration.zh-CN.md": [
-        r"`web_ui\.host` 只是没有 `bind_interface` 时的回退",
-        r"只改 `web_ui\.host` \*\*不会\*\*改变监听地址",
+        r"服务端从不为此读取 `web_ui\.host`，所以只改它 \*\*不会\*\*改变监听地址",
         r'`web_ui\.host = "0\.0\.0\.0"` 不会让 Web UI 对网络开放',
         r"输出里的 `web_ui\.host` 是下次启动时监听的地址",
     ],
@@ -171,16 +59,6 @@ GUIDES_ALLOWED_MENTIONS = {
 
 
 class TestNothingSendsPeopleToTheDeadKey(unittest.TestCase):
-    def test_no_string_in_the_package_names_web_ui_host(self) -> None:
-        files = sorted(PACKAGE.rglob("*.py"))
-        offenders = [
-            f"{path.relative_to(REPO)}:{line}: {text.strip()[:70]!r}"
-            for path in files
-            for line, text in _string_constants(path)
-            if DEAD_KEY in text
-        ]
-        self.assertEqual(offenders, [], "a message or docstring names the dead key")
-
     def test_no_locale_string_names_web_ui_host(self) -> None:
         offenders = []
         for folder in (WEB_LOCALES, PANEL_LOCALES):
@@ -208,18 +86,6 @@ class TestNothingSendsPeopleToTheDeadKey(unittest.TestCase):
                     self.assertIn(LIVE_KEY, text)
                     # still offers the other fix: put the LAN address into external_base_url
                     self.assertIn("web_ui.external_base_url", text)
-
-    def test_the_bark_log_lines_name_the_live_key(self) -> None:
-        source = (PACKAGE / "notification_providers.py").read_text(encoding="utf-8")
-        self.assertEqual(
-            source.count(LIVE_KEY), 2, "two Bark log lines talk about the address"
-        )
-
-    def test_the_connection_errors_name_the_live_key(self) -> None:
-        for name in ("server_feedback.py", "service_manager.py"):
-            with self.subTest(name):
-                source = (PACKAGE / name).read_text(encoding="utf-8")
-                self.assertRegex(source, rf"{re.escape(LIVE_KEY)}、web_ui\.port")
 
     def test_the_guides_name_web_ui_host_only_to_say_it_decides_nothing(self) -> None:
         guides = [

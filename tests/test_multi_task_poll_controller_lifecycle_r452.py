@@ -1,12 +1,13 @@
-"""Runtime checks for ``multi_task.js`` task-poll AbortController ownership."""
+"""Runtime checks for ``multi_task.js`` task-poll AbortController ownership.
+
+After the cutover the page scripts that this file tested are gone. The file stays only as a helper module: other test files import its Node runner and test harness. It holds no tests.
+"""
 
 from __future__ import annotations
 
-import json
 import shutil
 import subprocess
 import textwrap
-import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -268,69 +269,3 @@ def _poll_harness(case_js: str) -> str:
         }});
         """
     )
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-def test_stale_timeout_does_not_abort_newer_task_poll() -> None:
-    script = _poll_harness(
-        """
-        const firstPromise = fetchAndApplyTasks('first');
-        const firstController = __fetchRequests[0].signal.__controller;
-        const firstTimeout = __timeouts[0];
-
-        const secondPromise = fetchAndApplyTasks('second');
-        const secondController = __fetchRequests[1].signal.__controller;
-
-        firstTimeout.fn();
-
-        process.stdout.write(JSON.stringify({
-          firstAbortCount: firstController.abortCount,
-          secondAbortCount: secondController.abortCount,
-          secondAborted: secondController.signal.aborted,
-          globalStillSecond: tasksPollAbortController === secondController,
-        }));
-
-        await firstPromise;
-        await Promise.resolve();
-        void secondPromise;
-        """
-    )
-
-    assert json.loads(_run_node(script)) == {
-        "firstAbortCount": 2,
-        "secondAbortCount": 0,
-        "secondAborted": False,
-        "globalStillSecond": True,
-    }
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-def test_stale_finally_does_not_orphan_newer_task_poll_timeout() -> None:
-    script = _poll_harness(
-        """
-        const firstPromise = fetchAndApplyTasks('first');
-        const secondPromise = fetchAndApplyTasks('second');
-        const secondController = __fetchRequests[1].signal.__controller;
-        const secondTimeout = __timeouts[1];
-
-        await firstPromise;
-        await Promise.resolve();
-        const globalAfterFirstFinally = tasksPollAbortController === secondController;
-
-        secondTimeout.fn();
-
-        process.stdout.write(JSON.stringify({
-          globalAfterFirstFinally,
-          secondAbortCount: secondController.abortCount,
-          secondAborted: secondController.signal.aborted,
-        }));
-
-        await secondPromise;
-        """
-    )
-
-    assert json.loads(_run_node(script)) == {
-        "globalAfterFirstFinally": True,
-        "secondAbortCount": 1,
-        "secondAborted": True,
-    }

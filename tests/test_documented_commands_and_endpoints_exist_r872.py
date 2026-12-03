@@ -5,6 +5,10 @@ scanned. Changelogs and generated API pages are excluded by pattern. Each ``npm 
 script, backtick endpoint, ``AIIA_*`` / ``AI_*`` env name, and ``localStorage`` key must
 match the repo unless the same paragraph says it is not implemented. Scanners self-test on
 a small URL map and sample corpus.
+
+After the cutover the routes come from ``contract/routes.json`` (the recorded route table,
+read into the same werkzeug ``Map`` the scanners always used) and the code that reads a switch
+is the Rust sources under ``crates/`` and ``xtask/``, next to the scripts and the extension.
 """
 
 from __future__ import annotations
@@ -20,9 +24,8 @@ import pytest
 from werkzeug.exceptions import MethodNotAllowed, NotFound
 from werkzeug.routing import Map, RequestRedirect, Rule
 
-from ai_intervention_agent.web_ui import WebFeedbackUI
-
 REPO = Path(__file__).resolve().parents[1]
+ROUTES_JSON = REPO / "contract" / "routes.json"
 
 #: What counts as a living document: where to look ...
 DOC_GLOBS = (
@@ -69,6 +72,8 @@ CONVENTIONAL = frozenset(
 #: Where the code that reads a switch lives.  ``tests/`` is left out on purpose.
 CODE_ROOTS = (
     "src",
+    "crates",
+    "xtask",
     "scripts",
     "packages/vscode",
     ".github",
@@ -78,6 +83,7 @@ CODE_ROOTS = (
 )
 CODE_SUFFIXES = frozenset(
     {
+        ".rs",
         ".py",
         ".js",
         ".mjs",
@@ -91,12 +97,14 @@ CODE_SUFFIXES = frozenset(
         ".ini",
     }
 )
-SCRIPT_SUFFIXES = frozenset({".js", ".mjs", ".cjs", ".ts", ".html"})
+SCRIPT_SUFFIXES = frozenset({".rs", ".js", ".mjs", ".cjs", ".ts", ".html"})
 #: Directories, by name, that hold what is built, installed or a test (a test would vouch for
 #: itself).  Every hidden directory is left out too: virtualenvs, caches and the copy of VS Code
 #: the extension's tests download into ``packages/vscode/.vscode-test``.  (``.github`` is read:
 #: it is a root, which the walk starts in, and only the directories below a root are judged.)
-SKIPPED_DIRS = frozenset({"node_modules", "dist", "out", "__pycache__", "test"})
+SKIPPED_DIRS = frozenset(
+    {"node_modules", "dist", "out", "__pycache__", "test", "tests", "target"}
+)
 
 #: Names that docs may use although no code reads them, because the doc says right there that
 #: they are not implemented.  ``{(doc, name): the sentence the doc must still contain}``.  The
@@ -309,10 +317,13 @@ def script_text() -> str:
 
 @pytest.fixture(scope="module")
 def url_map() -> Map:
-    ui = WebFeedbackUI(
-        prompt="r872", task_id="r872-ui", auto_resubmit_timeout=0, port=19872
+    routes = json.loads(read(ROUTES_JSON))["routes"]
+    return Map(
+        [
+            Rule(route["path"], endpoint=route["endpoint"], methods=route["methods"])
+            for route in routes
+        ]
     )
-    return ui.app.url_map
 
 
 # --------------------------------------------------------------------------- the documents
@@ -441,7 +452,8 @@ class TestSwitches:
             "AIIA_SSE_SCHEMA_VALIDATE",
         } <= names
         assert "AI_INTERVENTION_AGENT_LOG_LEVEL" in code_text()
-        assert "AIIA_DEBUG" in script_text()
+        # a name that only the front end spells (``AIIA_DEBUG`` went with the page scripts)
+        assert "AIIA_I18N" in script_text()
         assert "AIIA_TEST_WORKERS" not in code_text()
         keys = {
             k for doc in living_docs() for _, k in local_storage_mentions(read(doc))
@@ -698,7 +710,7 @@ class TestLocalStorageScanner:
 class TestCorpus:
     def test_the_code_corpus_has_the_code_and_not_the_tests(self) -> None:
         files = {rel(p) for p in code_files(CODE_SUFFIXES)}
-        assert "src/ai_intervention_agent/web_ui.py" in files
+        assert "crates/ai-intervention-agent/src/main.rs" in files
         assert "scripts/bump_version.py" in files
         assert "config.toml.default" in files
         assert "pyproject.toml" in files
@@ -707,6 +719,7 @@ class TestCorpus:
             f.startswith("packages/vscode/") and f.endswith(".ts") for f in files
         )
         assert not any(f.startswith("tests/") for f in files)
+        assert not any("/tests/" in f or "/target/" in f for f in files)
         assert not any("/node_modules/" in f or "/dist/" in f for f in files)
         assert not any(f.startswith("packages/vscode/test/") for f in files)
         for f in files:
@@ -724,6 +737,8 @@ class TestCorpus:
         keep = [
             "src/pkg/a.py",
             "src/pkg/settings.toml",
+            "crates/pkg/src/lib.rs",
+            "xtask/src/main.rs",
             "scripts/b.mjs",
             "scripts/c.sh",
             "scripts/d.cjs",
@@ -744,6 +759,8 @@ class TestCorpus:
             "packages/vscode/out/extension.js",
             "packages/vscode/test/suite.ts",
             "src/pkg/__pycache__/a.cpython-311.py",
+            "crates/pkg/tests/it.rs",  # a test would vouch for itself
+            "crates/pkg/target/debug/build.rs",
             "scripts/.venv/lib/site.py",
             "src/.cache/y.py",
             "packages/vscode/.vscode-test/vscode/app/x.js",
@@ -768,7 +785,7 @@ class TestCorpus:
 
     def test_the_script_corpus_is_the_front_end(self) -> None:
         files = {rel(p) for p in code_files(SCRIPT_SUFFIXES)}
-        assert "src/ai_intervention_agent/static/js/app.js" in files
+        assert "crates/aiia-ui/src/lib.rs" in files
         assert "src/ai_intervention_agent/templates/web_ui.html" in files
         assert "packages/vscode/webview-ui.js" in files
         assert not any(f.endswith(".py") for f in files)
