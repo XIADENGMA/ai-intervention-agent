@@ -65,7 +65,7 @@ tests/test_bug3_project_version_resolution.py	removed	covered: vector:process_me
 tests/test_bug4_icon_cache_and_badge.py	split	kept 3 of 6 top-level tests or classes that read files that stay (TestServiceWorkerOfflineResilient, TestHtmlIconCacheBusting, TestCssLegacyBadgePurged); removed the rest: they read the removed Python product or page scripts	7
 tests/test_bug5_init_resilience_and_online_recovery.py	removed	covered: vector:ui_live, vector:ui_s2_live	0
 tests/test_bug6_config_path_input_i18n_override.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestHtmlInitialAttribute); removed the rest: they read the removed Python product or page scripts	1
-tests/test_bug_report_form_names_a_working_version_command_r1080.py	open	fails at collection on a removed product module; the issue form check stays valid once it reads the new version command	0
+tests/test_bug_report_form_names_a_working_version_command_r1080.py	rewritten	retargeted: the form and the README name the Rust binary now, so the uvx assertions became the stdio start of `ai-intervention-agent` (command in the README quick start, first channel of the form); the --version flag is read from cli.rs (clap adds it to a command that names a version) and the crate takes the workspace version of Cargo.toml, where the test called the Python argument parser; all 8 cases pass	8
 tests/test_build_artifact_freshness_matrix_invariant_r246.py	kept		7
 tests/test_build_info_belongs_to_this_checkout_r1081.py	removed	covered: vector:process_meta, rust:crates/ai-intervention-agent/tests/process_meta_checkout.rs	0
 tests/test_build_info_cache_copy_r668.py	removed	n/a: dict copy form in Python	0
@@ -117,7 +117,7 @@ tests/test_conftest_isolation_r762.py	removed	n/a: conftest points the config at
 tests/test_connection_pill_says_what_is_wrong_r1023.py	split	kept 5 of 6 top-level tests or classes that read files that stay (TestTheShortStringsExist, TestTheDotAndTheWordsTakeTheColourOfThePill, TestTheWordsCanBeRead...); removed the rest: they read the removed Python product or page scripts	50
 tests/test_container_published_port_note_r921.py	split	kept 2 of 3 top-level tests or classes that read files that stay (TestTheGuidesHaveTheContainerExample, TestTheProjectShipsNoContainerImage); removed the rest: they read the removed Python product or page scripts	9
 tests/test_content_type_names_each_parameter_once_r861.py	removed	covered: scenario:tasks_read_export_options, rust:crates/ai-intervention-agent/tests/tasks_gap_headers.rs	0
-tests/test_contributing_names_the_i18n_wrappers_r1090.py	open	fails at collection on a removed product module; CONTRIBUTING must name the new wrappers; needs a Rust-side registry to compare with	0
+tests/test_contributing_names_the_i18n_wrappers_r1090.py	open	fails at collection on a removed product module; CONTRIBUTING must name the new wrappers; needs a Rust-side registry to compare with	30
 tests/test_copy_button_feedback_timer_r744.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestVsCodeCopyButton); removed the rest: they read the removed Python product or page scripts	3
 tests/test_copy_button_label_i18n_r773.py	split	kept 1 of 4 top-level tests or classes that read files that stay (TestTheKeysTheButtonUsesExist); removed the rest: they read the removed Python product or page scripts	1
 tests/test_copy_buttons_one_clipboard_path_r810.py	split	kept 2 of 4 top-level tests or classes that read files that stay (TestEachBundleHasOneSelectionCopy, TestVsCodeLanUrlButton); removed the rest: they read the removed Python product or page scripts	7
@@ -156,11 +156,11 @@ tests/test_dialog_light_theme_in_stylesheet_r815.py	split	kept 2 of 2 top-level 
 tests/test_dialog_not_in_inert_subtree_invariant_r245.py	removed	covered: rust:tools/browser/g_page_a.mjs	0
 tests/test_dialogs_leave_ime_keys_alone_r1042.py	removed	covered: vector:ui_settings_dialog, vector:ui_code_paste, rust:crates/aiia-ui/src/settings/tests.rs, rust:crates/aiia-ui-core/tests/gap_page_a_keys.rs, rust:tools/browser/g_page_a.mjs	0
 tests/test_docs_links_no_rot.py	kept		6
-tests/test_docs_match_tool_surface_r804.py	open	fails at collection on the removed MCP module; needs the Rust tool list	0
+tests/test_docs_match_tool_surface_r804.py	rewritten	retargeted: the tool schema is the inputSchema of mcp/handshake/tool.json and the routes are contract/routes.json (was: the FastMCP object and the Flask URL map); the doc scan skips docs/rust-rewrite/, which names the old state on purpose; all 26 cases pass	26
 tests/test_docs_module_classification_parity.py	removed	removed before this job; plan fate drop-with-python/n/a	0
 tests/test_docs_name_what_the_repo_has_r1076.py	open	1 of 28 fails: the Makefile targets the guide names differ from the Makefile (docs or Makefile drift)	28
 tests/test_docs_say_what_the_code_does.py	open	92 of 223 fail: 68 read removed code, 19 are docs mismatches, 5 other; needs a split per fact against the Rust server	215
-tests/test_documented_commands_and_endpoints_exist_r872.py	open	fails at collection on the removed web module; needs the Rust route table; docs/rust-rewrite also fails its scan (see plan note)	0
+tests/test_documented_commands_and_endpoints_exist_r872.py	rewritten	retargeted: the route table is contract/routes.json read into the same werkzeug Map (was the Flask URL map); the code corpus reads crates/ and xtask/ with .rs files and skips tests and target directories; the corpus anchors moved (web_ui.py to the Rust main.rs, app.js to crates/aiia-ui/src/lib.rs, the front-end switch AIIA_DEBUG to AIIA_I18N); all 41 cases pass, so every switch, route, npm script and localStorage key the docs name exists	41
 tests/test_dropping_more_pictures_than_fit_adds_what_fits_r1064.py	removed	covered: vector:ui_image_rules	0
 tests/test_duplicate_toml_key_not_overwritten_r916.py	removed	covered: vector:config_toml, vector:config_manager	0
 tests/test_effective_colours_reach_aa_r992.py	kept		7
@@ -430,7 +430,7 @@ tests/test_icon_only_buttons_aria_label_invariant_r232.py	kept		3
 tests/test_image_click_to_enlarge_r903.py	split	kept 6 of 8 top-level tests or classes that read files that stay (TestWebStylesheet, TestPanelViewer, TestPanelImages...); removed the rest: they read the removed Python product or page scripts	84
 tests/test_image_compressed_after_a_task_switch_r945.py	removed	covered: vector:ui_images_list, vector:ui_image_rules, rust:tools/browser/s6_images.mjs	0
 tests/test_image_duplicate_check_survives_compression_r1021.py	removed	covered: vector:ui_image_rules	0
-tests/test_image_limits_said_as_enforced_r991.py	open	fails at collection on the removed product module; the docs limits must match the Rust limits	0
+tests/test_image_limits_said_as_enforced_r991.py	rewritten	retargeted: the three limits are parsed from crates/ai-intervention-agent/src/images.rs and the tool description is read from mcp/handshake/tool.json (was: the Python modules local_images and server_feedback); one case was added to prove the parse reads numbers; 4 cases pass	4
 tests/test_image_mime_whitelist_r122.py	removed	covered: vector:ui_image_rules, vector:uploads_validator, rust:crates/aiia-ui-core/tests/gap_page_a_static.rs, rust:crates/ai-intervention-agent/tests/gap_page_a_svg.rs	0
 tests/test_image_modal_close_button_csp_r735.py	split	kept 2 of 6 top-level tests or classes that read files that stay (test_template_has_no_inline_event_handler_attributes, test_template_close_button_is_a_labelled_button_inside_the_dialog); removed the rest: they read the removed Python product or page scripts	2
 tests/test_image_modal_controls_are_seen_in_both_themes_r1026.py	kept		26
@@ -490,7 +490,7 @@ tests/test_lazy_swagger_optin_r23_3.py	removed	covered: vector:routes_swagger, s
 tests/test_legacy_config_advice_is_quoted_r1051.py	removed	covered: rust:crates/ai-intervention-agent/tests/config_legacy_advice.rs	0
 tests/test_light_mode_button_text_color_r64.py	kept		6
 tests/test_light_mode_ios_blue_leakage_r65.py	kept		11
-tests/test_links_into_the_repo_resolve_r1091.py	open	fails at collection on a removed product module; the link checker idea stays and needs only its imports cut; not done in the time left	0
+tests/test_links_into_the_repo_resolve_r1091.py	rewritten	imports cut: the Flask client, the task queue and the web module are gone, and the file list helper of a half B file is inlined; removed the class that fetched the served /apidocs/ page (2 tests, the page is crates/ai-intervention-agent/src/web/routes/apidocs.html now and the repo scan reads it); the scan guard asks for a .rs source where it asked for a .py one; all 12 cases pass and every link in the repository resolves	12
 tests/test_listen_address_guidance_r855.py	open	split done; failing subtests: the guides name web_ui.host in a third place (line 178, the health endpoint field) (docs drift, docs job)	8
 tests/test_local_image_code_spans_stay_linear_r1122.py	removed	covered: vector:images_code_spans, rust:crates/ai-intervention-agent/tests/images_code_spans.rs	0
 tests/test_local_images_config_r726.py	removed	covered: vector:config_prompts, rust:crates/ai-intervention-agent/tests/local_images_setting.rs, rust:crates/ai-intervention-agent/tests/vectors_config_prompts.rs	0
@@ -539,7 +539,7 @@ tests/test_mcp_latency_inf_bucket_constant_r650.py	removed	n/a: constant reuse f
 tests/test_mcp_sdk_stack_r730.py	removed	n/a: Python SDK pins in pyproject and uv.lock	0
 tests/test_mcp_side_shows_the_token.py	removed	covered: rust:crates/ai-intervention-agent/tests/gap_mcp_token.rs, vector:mcp_urls	0
 tests/test_mcp_tool_call_metrics_r187.py	removed	covered: vector:mcp_metrics	0
-tests/test_mcp_tools_doc_consistency.py	open	fails at collection on the removed MCP module; the tool docs must match the Rust tool list	0
+tests/test_mcp_tools_doc_consistency.py	rewritten	retargeted: the MAX_* constants are parsed from mcp/options.rs and constants.rs, the tags and the tool version are read from mcp/handshake/tool.json and the version is compared with Cargo.toml (was: the Python constants and the FastMCP object); all 6 cases pass	6
 tests/test_mdns.py	removed	covered: vector:mdns_utils	0
 tests/test_mdns_async_publish.py	removed	covered: rust:crates/ai-intervention-agent/tests/mdns_service.rs, vector:mdns_lifecycle	0
 tests/test_mdns_enabled_reads_the_same_everywhere.py	removed	covered: vector:mdns_utils, vector:mcp_urls	0
