@@ -47,6 +47,10 @@ pub const STOP_LIMIT: Duration = Duration::from_secs(30);
 /// How often a wait looks again.
 const POLL: Duration = Duration::from_millis(100);
 
+/// How often a wait looks at a route that limits the requests. The list of tasks allows 300 a
+/// minute for each client and the lease routes 600, so a long wait must stay below five a second.
+pub const GENTLE_POLL: Duration = Duration::from_millis(250);
+
 /// The line of an MCP process when it starts a Web UI.
 pub const START_LINE: &str = "启动 Web 服务进程:";
 
@@ -89,6 +93,16 @@ pub fn seconds_since(start: Instant) -> f64 {
 pub fn until<T>(
     within: Duration,
     what: impl Fn() -> String,
+    probe: impl FnMut() -> Option<T>,
+) -> T {
+    until_every(POLL, within, what, probe)
+}
+
+/// [`until`] with a period of the caller, for a probe that sends requests.
+pub fn until_every<T>(
+    period: Duration,
+    within: Duration,
+    what: impl Fn() -> String,
     mut probe: impl FnMut() -> Option<T>,
 ) -> T {
     let deadline = Instant::now() + within;
@@ -97,7 +111,7 @@ pub fn until<T>(
             return found;
         }
         assert!(Instant::now() < deadline, "{}", what());
-        std::thread::sleep(POLL);
+        std::thread::sleep(period);
     }
 }
 
@@ -404,7 +418,7 @@ fn answer_in_turn(
                     "no open task with the prompt {prompt:?} in {within:?}"
                 ));
             }
-            std::thread::sleep(POLL);
+            std::thread::sleep(GENTLE_POLL);
         };
         let url = format!("{base}/api/tasks/{id}/submit");
         let (status, body) = answer.post(&http, &url)?;
@@ -596,7 +610,8 @@ impl Room {
     }
 
     pub fn wait_for_task(&self, prompt: &str, within: Duration) -> Value {
-        until(
+        until_every(
+            GENTLE_POLL,
             within,
             || format!("no open task with the prompt {prompt:?}\n{}", self.logs()),
             || self.open_task(prompt),
@@ -670,6 +685,10 @@ impl Room {
 
 impl Drop for Room {
     fn drop(&mut self) {
+        // The logs of a test that passed are gone with its directory. This is how to read them.
+        if std::env::var_os("AIIA_E2E_LOGS").is_some() {
+            eprintln!("{}", self.logs());
+        }
         // A test that failed halfway leaves the Web UI that its server started. A pid is only
         // sent a signal while the port answers, because a pid of a Web UI that ended long ago
         // may belong to another process by now.
@@ -738,21 +757,40 @@ impl Mcp {
         stdin.flush().expect("flush the input of the server");
     }
 
-    /// The handshake and one call of the tool with id 2, sent without waiting for anything.
-    pub fn open_and_ask(&mut self, prompt: &str) {
-        let name = self.name.clone();
-        self.send(&[
+    fn opening(&self) -> [Value; 2] {
+        [
             json!({
                 "jsonrpc": "2.0", "id": 1, "method": "initialize",
                 "params": {"protocolVersion": "2025-11-25", "capabilities": {},
-                           "clientInfo": {"name": name, "version": "1"}},
+                           "clientInfo": {"name": self.name, "version": "1"}},
             }),
             json!({"jsonrpc": "2.0", "method": "notifications/initialized"}),
-            json!({
-                "jsonrpc": "2.0", "id": 2, "method": "tools/call",
-                "params": {"name": "interactive_feedback", "arguments": {"message": prompt}},
-            }),
-        ]);
+        ]
+    }
+
+    fn call(prompt: &str) -> Value {
+        json!({
+            "jsonrpc": "2.0", "id": 2, "method": "tools/call",
+            "params": {"name": "interactive_feedback", "arguments": {"message": prompt}},
+        })
+    }
+
+    /// The handshake, and then the wait for the answer to `initialize`.
+    pub fn handshake(&mut self) {
+        let opening = self.opening();
+        self.send(&opening);
+        self.response(1, LONG);
+    }
+
+    /// One call of the tool with id 2, after the handshake.
+    pub fn ask(&mut self, prompt: &str) {
+        self.send(&[Self::call(prompt)]);
+    }
+
+    /// The handshake and one call of the tool with id 2, sent without waiting for anything.
+    pub fn open_and_ask(&mut self, prompt: &str) {
+        let [initialize, initialized] = self.opening();
+        self.send(&[initialize, initialized, Self::call(prompt)]);
     }
 
     /// The response with this id. Anything else on the output is passed over.
