@@ -51,8 +51,25 @@ pub async fn post(
     accept_language: Option<&str>,
     body: Vec<u8>,
 ) -> Answer {
+    send(app, "POST", target, content_type, accept_language, body).await
+}
+
+/// A GET from this computer.
+pub async fn get(app: &Router, target: &str) -> Answer {
+    send(app, "GET", target, None, None, Vec::new()).await
+}
+
+/// A request from this computer.
+pub async fn send(
+    app: &Router,
+    method: &str,
+    target: &str,
+    content_type: Option<&str>,
+    accept_language: Option<&str>,
+    body: Vec<u8>,
+) -> Answer {
     let mut builder = Request::builder()
-        .method("POST")
+        .method(method)
         .uri(target)
         .header("host", format!("127.0.0.1:{PORT}"));
     if let Some(value) = content_type {
