@@ -1,0 +1,395 @@
+{
+  "scenario": "mcp_modern_prompts",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "unknown",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown prompt: 'x'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "with_arguments",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "arguments": {
+            "a": "b"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown prompt: 'x'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "no_name",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "prompts/get",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for GetPromptRequest\nparams.name\n  Field required [type=missing, input_value={'_meta': {'io.modelconte...lientCapabilities': {}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "name_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "prompts/get",
+        "params": {
+          "name": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for GetPromptRequest\nparams.name\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "arguments_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "arguments": {
+            "a": 1
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for GetPromptRequest\nparams.arguments.a\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "arguments_dotted",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "arguments": {
+            "a.b": 1
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 15,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for GetPromptRequest\nparams.arguments.`a.b`\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "arguments_list",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "arguments": [],
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 16,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for GetPromptRequest\nparams.arguments\n  Input should be a valid dictionary [type=dict_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "state",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "prompts/get",
+        "params": {
+          "name": 5,
+          "requestState": "abc",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 17,
+          "error": {
+            "code": -32602,
+            "message": "Invalid or expired requestState",
+            "data": {
+              "reason": "invalid_request_state"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "responses_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "inputResponses": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 18,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for GetPromptRequest\nparams.inputResponses\n  Input should be a valid dictionary [type=dict_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "token_null",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": null
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 19,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 2 validation errors for GetPromptRequestParams\n_meta.progressToken.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\n_meta.progressToken.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "list",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 20,
+        "method": "prompts/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 20,
+          "result": {
+            "cacheScope": "private",
+            "prompts": [],
+            "resultType": "complete",
+            "ttlMs": 0,
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "AI Intervention Agent MCP",
+                "version": "1.9.2",
+                "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+                "icons": [
+                  {
+                    "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "32x32"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "192x192"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "512x512"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                    "mimeType": "image/svg+xml",
+                    "sizes": [
+                      "any"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

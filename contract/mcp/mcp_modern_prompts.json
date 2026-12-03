@@ -1,0 +1,239 @@
+{
+  "name": "mcp_modern_prompts",
+  "about": "prompts/get in the 2026-07-28 era: no prompt exists, and the params are checked first. requestState is refused before the params are read.",
+  "handshake": false,
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "unknown",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "with_arguments",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "arguments": {
+            "a": "b"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "no_name",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "prompts/get",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "name_number",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "prompts/get",
+        "params": {
+          "name": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "arguments_number",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "arguments": {
+            "a": 1
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "arguments_dotted",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "arguments": {
+            "a.b": 1
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "arguments_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "arguments": [],
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "state",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "prompts/get",
+        "params": {
+          "name": 5,
+          "requestState": "abc",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "responses_number",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "inputResponses": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "token_null",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": null
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 20,
+        "method": "prompts/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    }
+  ]
+}

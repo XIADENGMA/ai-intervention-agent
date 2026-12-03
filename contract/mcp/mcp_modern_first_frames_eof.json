@@ -1,0 +1,20 @@
+{
+  "name": "mcp_modern_first_frames_eof",
+  "about": "The input ends before any request. No era was picked and the server exits without a word.",
+  "handshake": false,
+  "steps": [
+    {
+      "op": "send",
+      "id": "initialized",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "op": "close_stdin",
+      "id": "close",
+      "timeout_ms": 30000
+    }
+  ]
+}

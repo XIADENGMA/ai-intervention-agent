@@ -1,0 +1,12 @@
+{
+  "name": "routes_skills_methods",
+  "about": "Only GET reaches the skill list. POST, PUT, DELETE and PATCH get the 405 answer. A setting that holds no directory gives an empty list and not the default places. Locks test_only_get_is_allowed and test_empty_setting_returns_an_empty_list of test_skill_routes_r721.py.",
+  "config": {"feedback": {"skill_dirs": []}},
+  "steps": [
+    {"op": "request", "id": "empty_setting", "path": "/api/skills"},
+    {"op": "request", "id": "post", "method": "POST", "path": "/api/skills", "json": {}},
+    {"op": "request", "id": "put", "method": "PUT", "path": "/api/skills", "json": {}},
+    {"op": "request", "id": "delete", "method": "DELETE", "path": "/api/skills"},
+    {"op": "request", "id": "patch", "method": "PATCH", "path": "/api/skills", "json": {}}
+  ]
+}

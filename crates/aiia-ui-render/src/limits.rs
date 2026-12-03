@@ -4,7 +4,7 @@
 //! markers took about three seconds). A message with more characters than the cap is shown
 //! as plain text. The VS Code panel has its own copy of this limit.
 
-use crate::jstext;
+use crate::{escape, jstext};
 
 /// The most characters of a message that are read as Markdown, counted in UTF-16 units as
 /// `String.prototype.length` counts them.
@@ -22,14 +22,13 @@ pub fn exceeds_markdown_limit(text: &str) -> bool {
 pub fn plain_text_block(text: &str) -> String {
     let mut html = String::with_capacity(text.len() + 160);
     html.push_str("<div class=\"code-block-container\"><pre class=\"aiia-plain-prompt\"><code>");
-    for ch in text.chars() {
-        match ch {
-            '&' => html.push_str("&amp;"),
-            '<' => html.push_str("&lt;"),
-            '>' => html.push_str("&gt;"),
-            '\r' => html.push_str("&#13;"),
-            other => html.push(other),
+    // A carriage return would be read as a line feed by the parser, so it is written as a
+    // reference. The rest goes through the escape of the crate.
+    for (index, part) in text.split('\r').enumerate() {
+        if index > 0 {
+            html.push_str("&#13;");
         }
+        escape::escape_text_into(&mut html, part);
     }
     html.push_str("</code></pre><div class=\"code-toolbar\"></div></div>");
     html

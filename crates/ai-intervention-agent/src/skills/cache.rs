@@ -1,6 +1,7 @@
 //! The catalog is kept for a short time. The picker asks for it each time the user types `/`, and
 //! a scan reads the disk.
 
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -41,6 +42,10 @@ impl SkillCache {
     /// A hit needs the same roots and an age from zero up to `ttl`, so a clock that went back
     /// is a miss. The lock is held during the scan, so two callers that arrive together scan
     /// once. The stamp is taken after the scan, which makes the age count from its end.
+    ///
+    /// A scan that panics gives an empty catalog and a warning, and it is not kept. Python
+    /// catches every exception of `scan_roots` in the same way, so that the picker never fails
+    /// because of the disk.
     pub fn get_catalog(
         &self,
         configured: &Value,
@@ -62,7 +67,14 @@ impl SkillCache {
                 return Arc::clone(&cached.catalog);
             }
         }
-        let catalog = Arc::new(scan_roots(&roots, MAX_ENTRIES, SCAN_BUDGET_SECONDS, clock));
+        let scanned = catch_unwind(AssertUnwindSafe(|| {
+            scan_roots(&roots, MAX_ENTRIES, SCAN_BUDGET_SECONDS, clock)
+        }));
+        let Ok(scanned) = scanned else {
+            tracing::warn!("could not scan the skill directories");
+            return Arc::new(Catalog::default());
+        };
+        let catalog = Arc::new(scanned);
         *slot = Some(Cached {
             key,
             catalog: Arc::clone(&catalog),
@@ -143,5 +155,24 @@ mod tests {
         assert_eq!(ask("b"), ["two"]);
         cache.invalidate();
         assert_eq!(ask("b"), ["three", "two"]);
+    }
+
+    #[test]
+    fn a_scan_that_panics_gives_an_empty_catalog_and_is_not_kept() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        write_skill(dir.path(), "one");
+        let configured = json!([dir.path().to_string_lossy()]);
+        let reads = Cell::new(0_u32);
+        // The first read is the look at the cache. The second one is the first read of the scan.
+        let clock = || {
+            reads.set(reads.get() + 1);
+            assert_ne!(reads.get(), 2, "the disk is on fire");
+            0.0
+        };
+        let cache = SkillCache::new();
+        let get = || cache.get_catalog(&configured, None, None, CACHE_TTL_SECONDS, &clock);
+
+        assert_eq!(*get(), Catalog::default());
+        assert_eq!(names(&get()), ["one"], "the empty answer was not kept");
     }
 }

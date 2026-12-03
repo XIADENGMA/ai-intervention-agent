@@ -1,9 +1,8 @@
 //! What the browser test of the slice calls. Each function reaches the page that is running.
 //!
-//! The slices that submit an answer and switch tasks come later, so the test cannot press their
-//! buttons. These functions show the same things the old page shows to `page.evaluate`: the
-//! pictures of the composer, the files that an answer would send, the object URLs that are
-//! tracked, and what a task switch does to the list.
+//! These functions show the same things the old page shows to `page.evaluate`, without a press of
+//! the Submit button or a click on a tab: the pictures of the composer, the files that an answer
+//! would send, the object URLs that are tracked, and what a task switch does to the list.
 
 use js_sys::{Array, Promise};
 use leptos::prelude::Set;

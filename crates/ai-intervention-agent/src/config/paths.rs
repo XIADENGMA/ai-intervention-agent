@@ -14,6 +14,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use super::env::{ENV_CONFIG_FILE, Env, ProcessEnv};
+use super::pyrepr::repr_text;
 use crate::pycompat::strip;
 
 pub const APP_NAME: &str = "ai-intervention-agent";
@@ -286,15 +287,49 @@ fn probe_path(ctx: &PathContext<'_>, path: &Path) -> PathBuf {
 
 /// The error numbers that `pathlib` ignores in `exists()`: ENOENT, ENOTDIR, EBADF and ELOOP.
 /// EBADF is 9 everywhere. ELOOP is 40 on Linux and 62 on the BSDs and macOS. The Windows codes
-/// are ERROR_NOT_READY, ERROR_INVALID_NAME and ERROR_CANT_RESOLVE_FILENAME.
+/// are ERROR_NOT_READY, ERROR_INVALID_NAME and ERROR_CANT_RESOLVE_FILENAME, and they are the
+/// only numbers that Windows has in this rule, because there an error number is the system's
+/// own and not an errno.
+///
+/// The platform is an argument so that a test can speak for a system that it does not run on.
+pub fn is_absent_on(error: &io::Error, platform: Platform) -> bool {
+    match platform {
+        Platform::Windows => absent_with(error, true, 0),
+        Platform::Linux => absent_with(error, false, 40),
+        Platform::MacOs => absent_with(error, false, 62),
+    }
+}
+
+/// [`is_absent_on`] for the system that this program runs on. The number of ELOOP is the one of
+/// the build target, which also covers the BSDs.
 pub(crate) fn is_absent(error: &io::Error) -> bool {
     const ELOOP: i32 = if cfg!(target_os = "linux") { 40 } else { 62 };
-    matches!(
+    absent_with(error, cfg!(windows), ELOOP)
+}
+
+fn absent_with(error: &io::Error, windows: bool, eloop: i32) -> bool {
+    if matches!(
         error.kind(),
         io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
-    ) || error.raw_os_error() == Some(9)
-        || (cfg!(unix) && error.raw_os_error() == Some(ELOOP))
-        || (cfg!(windows) && matches!(error.raw_os_error(), Some(21 | 123 | 1921)))
+    ) {
+        return true;
+    }
+    let code = error.raw_os_error();
+    if windows {
+        matches!(code, Some(21 | 123 | 1921))
+    } else {
+        code == Some(9) || code == Some(eloop)
+    }
+}
+
+/// What `strerror` says for the error: the text of the system without the Rust suffix
+/// ` (os error N)`. An error that did not come from the system keeps its own text.
+pub fn system_message(error: &io::Error) -> String {
+    let text = error.to_string();
+    match (error.raw_os_error(), text.rfind(" (os error ")) {
+        (Some(_), Some(at)) if text.ends_with(')') => text[..at].to_owned(),
+        _ => text,
+    }
 }
 
 /// `Path.exists()`: errors that only say there is nothing there give `false`. Other errors,
@@ -316,17 +351,33 @@ pub fn path_is_dir(path: &Path) -> io::Result<bool> {
     }
 }
 
+/// Why a stat call failed, or `None` when the error only says that nothing is there: the
+/// message of the system, as `strerror` gives it. This is the verdict of
+/// `_why_path_cannot_be_examined` on one error.
+pub fn examination_problem(error: &io::Error) -> Option<String> {
+    (!is_absent(error)).then(|| system_message(error))
+}
+
+/// [`examination_problem`] under the rules of a named system.
+pub fn examination_problem_on(error: &io::Error, platform: Platform) -> Option<String> {
+    (!is_absent_on(error, platform)).then(|| system_message(error))
+}
+
 /// Why a path cannot be examined, or `None` when it exists or is only missing.
 pub fn why_path_cannot_be_examined(path: &Path) -> Option<String> {
+    // `os.stat` raises `ValueError` for a path with a NUL, and the reason is its text. A
+    // variable cannot hold a NUL, but a path may come from elsewhere.
+    if path.as_os_str().as_encoded_bytes().contains(&0) {
+        return Some("embedded null byte".to_owned());
+    }
     match fs::metadata(path) {
         Ok(_) => None,
-        Err(error) if is_absent(&error) => None,
-        Err(error) => Some(error.to_string()),
+        Err(error) => examination_problem(&error),
     }
 }
 
 /// The path that `AI_INTERVENTION_AGENT_CONFIG_FILE` names, or `None` when it cannot be
-/// examined. The variable then counts as not set and a warning says why. A directory, or a
+/// examined. The variable then counts as not set and one warning says why. A directory, or a
 /// text that ends with a separator, names `config_filename` in that directory. A path that is
 /// only missing is used: the file is created later.
 pub fn config_file_from_env_override(
@@ -334,23 +385,56 @@ pub fn config_file_from_env_override(
     config_filename: &str,
     ctx: &PathContext<'_>,
 ) -> Option<PathBuf> {
+    config_file_from_env_override_with(
+        override_text,
+        config_filename,
+        ctx,
+        &why_path_cannot_be_examined,
+    )
+}
+
+/// [`config_file_from_env_override`] with the check of the path as an argument. The check gets
+/// the path as it is asked of the file system. A test passes a check that fails for some paths,
+/// as Python patches `os.stat`.
+pub fn config_file_from_env_override_with(
+    override_text: &str,
+    config_filename: &str,
+    ctx: &PathContext<'_>,
+    examine: &dyn Fn(&Path) -> Option<String>,
+) -> Option<PathBuf> {
     let problem = match expand_home(override_text, ctx) {
-        None => Some("could not determine home directory".to_owned()),
+        // The text of the `RuntimeError` of `Path.expanduser`.
+        None => "Could not determine home directory.".to_owned(),
         Some(mut path) => {
             if probe_path(ctx, &path).is_dir() || override_text.ends_with(['/', '\\']) {
                 path = join_path(&path, config_filename);
             }
-            match why_path_cannot_be_examined(&probe_path(ctx, &path)) {
+            match examine(&probe_path(ctx, &path)) {
                 None => return Some(path),
-                Some(problem) => Some(problem),
+                Some(problem) => problem,
             }
         }
     };
     tracing::warn!(
-        "{ENV_CONFIG_FILE} points to a path that cannot be examined ({}); the variable is ignored and the standard location is used",
-        problem.unwrap_or_default()
+        "环境变量 {ENV_CONFIG_FILE}={} 指向的路径无法检查（{problem}），已忽略这个环境变量，\
+         改用标准配置位置；请修正这个路径，或者去掉这个环境变量",
+        repr_text(override_text)
     );
     None
+}
+
+/// `shlex.quote`: the text as one word of a POSIX shell. A text of safe characters stays as it
+/// is, any other text goes between single quotes, and a single quote in it is closed, written
+/// as `"'"` and opened again.
+fn shell_quote(text: &str) -> String {
+    let safe = |c: char| c.is_ascii_alphanumeric() || "_@%+=:,./-".contains(c);
+    if text.is_empty() {
+        "''".to_owned()
+    } else if text.chars().all(safe) {
+        text.to_owned()
+    } else {
+        format!("'{}'", text.replace('\'', "'\"'\"'"))
+    }
 }
 
 fn bool_env(env: &dyn Env, name: &str) -> bool {
@@ -696,10 +780,15 @@ fn find_in_user_dir(
                     tracing::info!("the left-over config equals the standard one and was renamed");
                 }
             } else {
+                // The advice is a command that a person pastes into a shell, so the path of the
+                // directory is quoted for the shell (`test_legacy_config_advice_is_quoted_r1051`).
+                let legacy_dir = legacy_dir.as_deref().unwrap_or(legacy_hit.as_path());
                 tracing::warn!(
-                    "a left-over config at {} differs from {}; the standard one is used. Remove the left-over directory after a check",
+                    "macOS 上检测到非标准 XDG 配置路径残留且内容与标准路径不一致: {}。已使用标准路径 {}；\
+                     请人工确认后删除非标准路径以避免歧义： `rm -rf {}`",
                     legacy_hit.display(),
-                    user_hit.display()
+                    user_hit.display(),
+                    shell_quote(&legacy_dir.to_string_lossy())
                 );
             }
         }
@@ -714,9 +803,15 @@ fn find_in_user_dir(
             tracing::info!("config file in the user directory: {}", migrated.display());
             return Ok(migrated);
         }
+        let legacy_dir = legacy_dir.as_deref().unwrap_or(legacy_hit.as_path());
         tracing::warn!(
-            "the config was found only in the left-over directory and the move failed: {}",
-            legacy_hit.display()
+            "macOS 上仅在非标准 XDG 路径找到配置且自动迁移失败: {}。已临时采用非标准路径；\
+             建议手动迁移：\n  mkdir -p {}\n  mv {} {}\n  rmdir {}",
+            legacy_hit.display(),
+            shell_quote(&user_dir.to_string_lossy()),
+            shell_quote(&legacy_hit.to_string_lossy()),
+            shell_quote(&format!("{}/", user_dir.to_string_lossy())),
+            shell_quote(&legacy_dir.to_string_lossy())
         );
         return Ok(legacy_hit);
     }
