@@ -1,62 +1,61 @@
-# Deployment Profiles
+# Deployment profiles
 
-How to run the Web UI: default desktop process, or WSGI behind a reverse proxy.
+How to run the Web UI: as the desktop process that the MCP server starts, or as a long-running process behind a reverse proxy.
 
-## Local Desktop Profile
+## Local desktop profile
 
-This is the default. `WebFeedbackUI.run()` uses Flask's built-in server with
-`debug=False` and `use_reloader=False`. It starts fast, binds to the configured
-local or LAN address, serves one user and exits cleanly. A bind outside loopback turns on the
+This is the default. The MCP server starts the Web UI as a process of its own. It is the same binary, run as `ai-intervention-agent web`, with the host, the port and the other settings that the MCP server read from `config.toml`. The process serves HTTP itself, so there is no web server to choose and nothing else to install. It binds to the configured local or LAN address, serves one user and exits cleanly. A bind outside loopback turns on the
 [token wall](#token-wall).
 
 The MCP server starts the Web UI with `--exit-when-unused`: it exits by itself when no MCP
 process holds a lease on it (see [`architecture.md`](architecture.md)). A Web UI that you
 start by hand does not take that flag and keeps running until you stop it.
 
-Use it for the local CLI, `uvx`, VS Code, Cursor, Claude Desktop and SSH tunnels.
+Use it for the local CLI, VS Code, Cursor, Claude Desktop and SSH tunnels.
 
-## WSGI / Reverse Proxy Profile
+## Long-running and reverse proxy profile
 
-Use when the Web UI stays up, is remote, runs under systemd, or sits behind
-nginx / Apache / a corporate proxy. Do not treat ordinary HTTP success as SSE
+Use when the Web UI stays up, is remote, runs under a process supervisor such as systemd, or sits
+behind nginx / Apache / a corporate proxy. Do not treat ordinary HTTP success as SSE
 health; verify with `curl -N /api/events`.
 
 ```bash
-python -m pip install ai-intervention-agent waitress
-waitress-serve --listen=127.0.0.1:8080 --threads=8 --call 'ai_intervention_agent.web_ui_wsgi:create_app'
+ai-intervention-agent web --host 127.0.0.1 --port 8080
 ```
 
-On POSIX, with long-lived SSE connections, prefer Gunicorn with gevent. Use one
-worker, because the task queue and the SSE bus live in the memory of the process.
+The binary serves HTTP itself. There is no separate web server to run and no worker or timeout
+setting. Stop it with SIGINT or SIGTERM. Run one process per port, because the task queue and the SSE bus
+live in the memory of the process. A second process on the same port does not start: it prints
+that the port is in use and exits with status 1.
+
+Behind a proxy with its own address, pass the public address and the names that the proxy sends in
+`Host`:
 
 ```bash
-python -m pip install ai-intervention-agent gunicorn gevent
-gunicorn 'ai_intervention_agent.web_ui_wsgi:create_app()' \
-  --bind 127.0.0.1:8080 \
-  --workers 1 \
-  --worker-class gevent \
-  --worker-connections 100 \
-  --timeout 0
+ai-intervention-agent web --host 127.0.0.1 --port 8080 \
+  --external-base-url https://aiia.example.com \
+  --trusted-hosts aiia.example.com
 ```
 
-Multiple workers would each hold a separate queue and SSE bus unless a future
-release adds an external backend.
+`web` reads its settings from these flags. It does not read `network_security.bind_interface`,
+`web_ui.port`, `mdns.hostname` or `network_security.trusted_hosts`, and it ignores
+`AI_INTERVENTION_AGENT_WEB_UI_HOST` and `AI_INTERVENTION_AGENT_WEB_UI_PORT`. The MCP server reads
+those keys and variables and passes them as these flags when it starts a Web UI:
 
-`create_app` reads the same settings as the MCP-started Web UI:
-`network_security.bind_interface`, `web_ui.port`, `web_ui.external_base_url`,
-`mdns.hostname`, `network_security.trusted_hosts`, plus
-`AI_INTERVENTION_AGENT_WEB_UI_HOST` and `AI_INTERVENTION_AGENT_WEB_UI_PORT`.
-The bind host, `mdns.hostname`, `external_base_url` and `trusted_hosts` set the
-accepted `Host` names. A `bind_interface` of `0.0.0.0` or `::` also accepts the IP
+- `--host` (default `127.0.0.1`) and `--port` (default `8080`): the listen address and port.
+- `--external-base-url`: the public address behind a proxy or a custom domain.
+- `--trusted-hosts`: more `Host` values to accept, separated by commas.
+- `--mdns-hostname` (default `ai.local`).
+
+The host, `--mdns-hostname`, `--external-base-url` and `--trusted-hosts` set the
+accepted `Host` names. A host of `0.0.0.0` or `::` also accepts the IP
 addresses of this computer's network cards, which the app reads for each request.
-The port and `external_base_url` set the origins that may
+The port, `--external-base-url` and the key `web_ui.external_base_url` set the origins that may
 write (see `cross_origin_write_blocked` in [troubleshooting.md](troubleshooting.md)).
-Restart the WSGI server after a change. If the config cannot be read, the app falls
-back to loopback and `ai.local`.
-The listen address and port come from `--listen` / `--bind`, not from
-`bind_interface` and `web_ui.port`.
+Restart the process after you change a flag. `allowed_networks`, `blocked_ips`, `api_token` and
+`trusted_proxy_hops` are read again when `config.toml` changes, so an edit needs no restart.
 
-## SSE Proxy Requirements
+## SSE proxy requirements
 
 `/api/events` is Server-Sent Events. The route sends `Content-Type:
 text/event-stream`, `Cache-Control: no-cache`, and `X-Accel-Buffering: no`.
@@ -76,19 +75,19 @@ location /api/events {
 
 Keep `proxy_set_header X-Forwarded-For` in this block. Without it, the stream
 looks like `127.0.0.1` to access control (see
-[Client Address Behind a Reverse Proxy](#client-address-behind-a-reverse-proxy)).
+[Client address behind a reverse proxy](#client-address-behind-a-reverse-proxy)).
 
 State-changing browser requests (`POST` / `PUT` / `PATCH` / `DELETE`, plus
 `GET /api/feedback`) return `403 cross_origin_write_blocked` unless the request
 comes from the Web UI page. Over plain HTTP with a proxy that rewrites `Host`,
 set `web_ui.external_base_url` or pass the original `Host` and list it in
-`network_security.trusted_hosts` (see
+`--trusted-hosts` (see
 [Troubleshooting §19](troubleshooting.md#19-a-button-in-the-web-ui-does-nothing-and-the-browser-shows-403-cross_origin_write_blocked)).
 
 Outside loopback, set `network_security.api_token`, narrow `network_security.allowed_networks`
-and prefer SSH tunnels when you can ([Token Wall](#token-wall)).
+and prefer SSH tunnels when you can ([Token wall](#token-wall)).
 
-## Client Address Behind a Reverse Proxy
+## Client address behind a reverse proxy
 
 Access control and rate limits use one client IP. Remote connections use their
 socket address; connections from the same host through a local proxy use
@@ -119,15 +118,8 @@ location / {
 Passing `$http_x_forwarded_for` through unchanged is not safe. If the header is
 missing, every visitor looks like `127.0.0.1`.
 
-Waitress 3.0+ strips forwarded headers unless you name the proxy:
-
-```bash
-waitress-serve --listen=127.0.0.1:8080 --threads=8 \
-  --trusted-proxy=127.0.0.1 --trusted-proxy-headers=x-forwarded-for --trusted-proxy-count=1 \
-  --call 'ai_intervention_agent.web_ui_wsgi:create_app'
-```
-
-Gunicorn and Flask's built-in server leave `X-Forwarded-For` unchanged.
+The Web UI does not change `X-Forwarded-For`. It trusts the header only on a connection from
+this computer.
 
 Local-only routes use the same IP:
 `POST /api/system/rotate-api-token`, `GET /api/system/api-token-info`, and
@@ -146,19 +138,22 @@ take the API token accept it; `rotate-api-token` and `api-token-info` never do),
 one `WARNING`. Add `proxy_set_header X-Forwarded-For $remote_addr;` to the proxy. A request with no
 proxy header at all is a program or a browser on this machine.
 
-## Token Wall
+## Token wall
 
-While `network_security.bind_interface` (or `AI_INTERVENTION_AGENT_WEB_UI_HOST`) is not a loopback
-address, the Web UI answers every client that is not on this computer with `401` until the client
-shows `network_security.api_token`. A loopback bind has no wall. The check of `allowed_networks` and
+While the Web UI listens on an address that is not loopback, it answers every client that is not
+on this computer with `401` until the client shows `network_security.api_token`. A loopback bind
+has no wall. The address is `--host` for a Web UI that you start by hand. For a Web UI that the MCP
+server starts, it is `network_security.bind_interface` or `AI_INTERVENTION_AGENT_WEB_UI_HOST`. The
+check of `allowed_networks` and
 `blocked_ips` comes first: a client outside `allowed_networks` (by default this computer and the
 private ranges `192.168.0.0/16`, `10.0.0.0/8` and `172.16.0.0/12`) or on `blocked_ips` gets `403`,
 not `401`. The rules, the sign-in steps and the open paths are in
 [`configuration.md`](configuration.md#token-wall). For a deployment:
 
-- **WSGI**: the wall follows `bind_interface`, not `--listen` or `--bind`. A server that listens on
-  every address while `bind_interface` is `127.0.0.1` runs with no wall. Keep the server on
-  `127.0.0.1`, or set `bind_interface` to the address that the server listens on.
+- **The listen address**: the wall follows `--host`, and a `web` that you start by hand does not
+  read `bind_interface`. A config that says `0.0.0.0` does not turn the wall on for it, and
+  `web --host 0.0.0.0` turns it on whatever the config says. Keep the process on `127.0.0.1`, or
+  pass the address that it should listen on.
 - **A proxy on this computer**, with the Web UI on `127.0.0.1`: no wall. Sign-in and TLS are the
   job of the proxy. Let the proxy connect to `127.0.0.1`. A Web UI on `0.0.0.0` counts the
   addresses of this computer's network cards as this computer, so a proxy that connects by one
@@ -167,8 +162,8 @@ not `401`. The rules, the sign-in steps and the open paths are in
 - **A proxy on another computer**, with the Web UI on a LAN address: the proxy is the client, so it
   must show the token with every request: `proxy_set_header X-API-Token "<token>";`. Every visitor
   of the proxy then passes, so the proxy must sign its visitors in itself.
-- **TLS and the cookie**: the session cookie gets the `Secure` flag when the WSGI server tells the
-  Web UI that the connection is HTTPS, and when a proxy on this computer ends TLS and sends
+- **TLS and the cookie**: the Web UI speaks plain HTTP and ends no TLS. The session cookie gets the
+  `Secure` flag only when a proxy on this computer ends TLS and sends
   `X-Forwarded-Proto: https` (while `trusted_proxy_hops` is 1 or more, the default). A header from
   any other address is not believed. A proxy on another computer, or one that sends no such header
   and speaks plain HTTP to the Web UI, leaves the flag off. Behind such a proxy, keep the Web UI on
@@ -176,13 +171,16 @@ not `401`. The rules, the sign-in steps and the open paths are in
 - **Monitoring**: `/api/health` and `/api/system/health` stay open. A scraper on another computer
   shows the token for `/api/system/metrics`.
 
-## Validation Checklist
+## Validation checklist
 
 ```bash
 curl -i http://127.0.0.1:8080/api/system/health
 curl -N http://127.0.0.1:8080/api/events
-uv run pytest -q tests/test_web_ui_wsgi_profile_r452.py tests/test_sse_last_event_id_r41.py
+cargo xtask contract verify sse
 ```
+
+The last command needs a clone of the repository. It replays the recorded SSE scenarios against
+the binary.
 
 From another machine (not the server):
 
