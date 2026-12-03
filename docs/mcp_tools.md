@@ -115,7 +115,7 @@ List of MCP content blocks:
 | --- | --- |
 | `name`, `version`, `transport` | Server name, version, `"stdio"` |
 | `error_stats` | MCP errors by `type:method` |
-| `build` | `git_commit`, `git_branch`, `git_dirty` of the source checkout that the binary was built from, read with `git` when the resource is first read; all three are "unknown" when that folder is gone or is not a git checkout |
+| `build` | `git_commit`, `git_branch`, `git_dirty` of the source checkout that the binary was built from, read with the git program when the resource is first read; all three are "unknown" when that folder is gone or is not a git checkout |
 | `runtime` | `python_version`, `python_executable`, `platform`, `python_implementation`, `started_at_unix`, `uptime_seconds`. The names come from the Python release. The server keeps them: `python_version` is `n/a`, `python_executable` is the path of the binary and `python_implementation` is `Rust` |
 | `process` | `pid`, `thread_count`, `peak_rss_bytes`, `user_cpu_seconds`, `sys_cpu_seconds`, `open_fds`. Only Linux reports the resource numbers (read from `/proc`). Elsewhere `resource_error` replaces the three numbers, `open_fds` is `-1` and `thread_count` is `1` |
 | `fastmcp` | `version`, always `"unknown"` (the server uses no FastMCP library) |
