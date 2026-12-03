@@ -6,9 +6,11 @@
 //! `swagger_enabled` and asks the router for `/apidocs/` and `/apidocs`, then compares the facts
 //! that the Python tests read from the answer.
 //!
-//! Locks `TestEnvTruthyParsing` (ten cases) and `TestFallbackHtmlBody` (seven cases). The cases
-//! that need a live Swagger UI have no replay: see `routes_swagger_switch_on.rs` and the
-//! decision `swagger-live-open`.
+//! Locks `TestEnvTruthyParsing` (ten cases) and `TestFallbackHtmlBody` (seven cases), except the
+//! three words of the page that changed at the cutover: the Python page told the reader to set a
+//! variable and restart, and the Rust page says that the docs are not available (decision
+//! `cutover-apidocs-text`). The cases that need a live Swagger UI have no replay: see
+//! `routes_swagger_switch_on.rs` and the decision `swagger-live-open`.
 
 use std::sync::Arc;
 
@@ -61,6 +63,19 @@ fn facts(answer: &Answer) -> Value {
     })
 }
 
+/// The facts that did not change at the cutover. The others are the three words of the Python page
+/// (`names_the_variable`, `shows_the_value_one`, `says_restart`) and its length, which the Rust page
+/// states the other way round, and they are checked below.
+fn kept(facts: &Value) -> Value {
+    json!({
+        "status": facts["status"],
+        "content_type": facts["content_type"],
+        "says_reload": facts["says_reload"],
+        "links_to_github": facts["links_to_github"],
+        "under_two_kilobytes": facts["under_two_kilobytes"],
+    })
+}
+
 #[tokio::test]
 async fn the_page_answers_both_paths_with_the_facts_of_the_python_tests() {
     let data = vectors::load("routes_swagger").expect("load vectors");
@@ -71,12 +86,18 @@ async fn the_page_answers_both_paths_with_the_facts_of_the_python_tests() {
 
     for path in ["/apidocs/", "/apidocs"] {
         let first = get(&app, path).await;
+        let seen = facts(&first);
         replay.check(
             "the page",
             &json!(path),
-            &facts(&first),
-            &data["page"][path],
+            &kept(&seen),
+            &kept(&data["page"][path]),
         );
+        // What the Python page said and the Rust page no longer says.
+        assert_eq!(seen["names_the_variable"], false, "{path}");
+        assert_eq!(seen["shows_the_value_one"], false, "{path}");
+        assert_eq!(seen["says_restart"], false, "{path}");
+        assert!(first.text.contains("API docs are not available"), "{path}");
         // The Python test sets the variable after the start and reads the same page. A process
         // cannot change its own variable here, so the check is that two answers are one page.
         if path == "/apidocs/" {
