@@ -1,0 +1,540 @@
+{
+  "name": "webcore_wall_every_route",
+  "about": "A client outside, with no token, asks every route of the table once, each from its own address so that no throttle or rate limit decides the answer. The routes that act on the host or end the server have scenarios of their own.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-token-0123456789"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "env": {
+    "GIT_DIR": "/nonexistent-git-dir"
+  },
+  "fuzzy": {
+    "$.ts_unix": "any",
+    "$.uptime_seconds": "any"
+  },
+  "normalize_text": [
+    {
+      "pattern": "(?m)^aiia_uptime_seconds .*$",
+      "replace": "aiia_uptime_seconds <number>"
+    },
+    {
+      "pattern": "(?m)^(aiia_sse_emit_to_deliver_ms\\{quantile=\"[^\"]+\"\\}) .*$",
+      "replace": "${1} <number>"
+    }
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "get_index",
+      "path": "/",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_capabilities",
+      "path": "/api/capabilities",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.2"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_config",
+      "path": "/api/config",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.3"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_events",
+      "path": "/api/events",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.4"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_feedback",
+      "path": "/api/feedback",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.5"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_get_feedback_prompts",
+      "path": "/api/get-feedback-prompts",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.6"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_get_notification_config",
+      "path": "/api/get-notification-config",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.7"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_health",
+      "path": "/api/health",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.8"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_lease",
+      "path": "/api/lease",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.9",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_lease_release",
+      "path": "/api/lease/release",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.10",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_loops",
+      "path": "/api/loops",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.11"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_notify_new_tasks",
+      "path": "/api/notify-new-tasks",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.12",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_reset_feedback_config",
+      "path": "/api/reset-feedback-config",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.13",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_session",
+      "path": "/api/session",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.14",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_skills",
+      "path": "/api/skills",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.15"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_submit",
+      "path": "/api/submit",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.16",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_api_token_info",
+      "path": "/api/system/api-token-info",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.17"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_health",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.18"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_system_ios_a2hs_dismiss",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.19",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_log_level",
+      "path": "/api/system/log-level",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.20"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_system_log_level",
+      "path": "/api/system/log-level",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.21",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_metrics",
+      "path": "/api/system/metrics",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.22"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_network_base_url_status",
+      "path": "/api/system/network-base-url-status",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.23"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_open_config_file_info",
+      "path": "/api/system/open-config-file/info",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.24"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_recent_logs",
+      "path": "/api/system/recent-logs",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.25"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_system_sse_stats",
+      "path": "/api/system/sse-stats",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.26"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_tasks",
+      "path": "/api/tasks",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.27"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_tasks",
+      "path": "/api/tasks",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.28",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_tasks_task_id",
+      "path": "/api/tasks/abc123",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.29"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_tasks_task_id_activate",
+      "path": "/api/tasks/abc123/activate",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.30",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_tasks_task_id_close",
+      "path": "/api/tasks/abc123/close",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.31",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_tasks_task_id_extend",
+      "path": "/api/tasks/abc123/extend",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.32",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_tasks_task_id_freeze",
+      "path": "/api/tasks/abc123/freeze",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.33",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_tasks_task_id_images_int_index",
+      "path": "/api/tasks/abc123/images/0",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.34"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_tasks_task_id_submit",
+      "path": "/api/tasks/abc123/submit",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.35",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_tasks_export",
+      "path": "/api/tasks/export",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.36"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_test_bark",
+      "path": "/api/test-bark",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.37",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_api_time",
+      "path": "/api/time",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.38"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_update",
+      "path": "/api/update",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.39",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_update_feedback_config",
+      "path": "/api/update-feedback-config",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.40",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_update_language",
+      "path": "/api/update-language",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.41",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "post_api_update_notification_config",
+      "path": "/api/update-notification-config",
+      "method": "POST",
+      "json": {},
+      "headers": {
+        "X-Forwarded-For": "10.1.7.42",
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_apidocs",
+      "path": "/apidocs",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.43"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_apidocs_slash",
+      "path": "/apidocs/",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.44"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_favicon_ico",
+      "path": "/favicon.ico",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.45"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_fonts_filename",
+      "path": "/fonts/x.png",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.46"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_icons_filename",
+      "path": "/icons/x.png",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.47"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_manifest_webmanifest",
+      "path": "/manifest.webmanifest",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.48"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_notification_service_worker_js",
+      "path": "/notification-service-worker.js",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.49"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_offline_html",
+      "path": "/offline.html",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.50"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_sounds_filename",
+      "path": "/sounds/x.png",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.51"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_static_path_filename",
+      "path": "/static/css/main.css",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.52"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_static_css_filename",
+      "path": "/static/css/x.png",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.53"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_static_js_filename",
+      "path": "/static/js/x.png",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.54"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_static_locales_filename",
+      "path": "/static/locales/x.png",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.55"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_static_lottie_filename",
+      "path": "/static/lottie/x.png",
+      "headers": {
+        "X-Forwarded-For": "10.1.7.56"
+      }
+    }
+  ]
+}
