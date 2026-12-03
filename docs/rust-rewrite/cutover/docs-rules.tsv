@@ -1,0 +1,16 @@
+rule	pattern	advice
+mcp-command	"command"\s*:\s*"uvx"|\bcommand:\s*`uvx`	Set `command` to the path of the `ai-intervention-agent` binary and drop the `args` entry.
+config-mode	UVX_PROJECT|sys\.executable|site-packages|dist-packages|uv/tools|pipx/venvs|uv/builds|pipx mode|Repo-checkout heuristic	Rewrite the config directory mode rule for the binary. `docs/rust-rewrite/api/config.md` maps it to `config/paths.rs`.
+install-uvx	^(?!.*(?:"command"\s*:\s*"uvx"|\bcommand:\s*`uvx`|UVX_PROJECT|uv/tools|pipx/venvs|pipx mode|uvx pip-audit)).*(?:\buvx\b|\buv tool\b|\bpipx\b)	Say how to get the Rust binary: a release download or `cargo install --path crates/ai-intervention-agent`. Publishing is deferred.
+install-pip	\bpip3? install\b|python3? -m pip	Remove the pip route. There is no PyPI package.
+pip-audit	pip-audit	Name `cargo audit` once it is set up. `npm audit` stays.
+pypi	\bPyPI\b|pypi\.org|shields\.io/pypi	Remove the PyPI badge, link and mention. Name the release page instead. Publishing is deferred.
+python-version	Python\s*3(?:\.\d+)?\+?|python\.org|logo=python|python3\.\d+|python_requires|requires-python	Remove the Python requirement from install text. Keep it in contributor text only for the tools that stay.
+server-stack	\bFlask\b|\bWerkzeug\b|\b[Ww]aitress\b|\b[Gg]unicorn\b|\bgevent\b|\bWSGI\b|\bwsgi\b	Name the Rust server. `ai-intervention-agent web` serves HTTP itself, so there is no WSGI server to choose.
+pytest	\bpytest\b	Say `cargo test --workspace` for behavior that moved to Rust. Name `pytest` only for the files that `tests.tsv` keeps.
+ci-gate	\bci_gate\b(?!\.py)|\bmake (?:ci|coverage|vscode-check|docs|docs-check|lint)\b	Name the jobs of the new `test.yml` or the Makefile target that replaces it (see `ci.md`).
+pyproject	pyproject\.toml|\[tool\.(?:ruff|pytest)	Name `Cargo.toml` for the product metadata. `pyproject.toml` stays only for the Python tools.
+python-module	python3? -m ai_intervention_agent|\bai_intervention_agent\.\w+|from ai_intervention_agent|import ai_intervention_agent|\bWebFeedbackUI\b	Name the binary: `ai-intervention-agent` for MCP on stdio and `ai-intervention-agent web` for the Web UI.
+python-runtime-fields	python_version|python_executable|python_implementation	The fields stay. The Rust server reports `python_version` as `n/a`, `python_executable` as its own path and `python_implementation` as `Rust`. Say so.
+generic-package-dir	src/ai_intervention_agent(?!/(?:static|icons|sounds|templates)\b)	Name `crates/ai-intervention-agent/src` for code. The `static`, `icons`, `sounds` and `templates` folders keep their path.
+generic-python	\bPython\b	Replace the Python mention with the Rust equivalent, or drop it.
