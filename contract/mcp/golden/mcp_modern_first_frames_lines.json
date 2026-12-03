@@ -1,0 +1,101 @@
+{
+  "scenario": "mcp_modern_first_frames_lines",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "junk_0",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "junk_1",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "junk_2",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "junk_3",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "blank_1",
+      "sent": "",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "blank_2",
+      "sent": "",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "broken_1",
+      "sent": "not json",
+      "replies": []
+    },
+    {
+      "kind": "raw",
+      "step": "broken_2",
+      "sent": "{\"jsonrpc\":\"2.0\"",
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "initialized",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "tools_list",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/list"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32602,
+            "message": "Invalid request parameters",
+            "data": ""
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}
