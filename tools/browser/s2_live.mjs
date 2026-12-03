@@ -30,7 +30,7 @@ const option = (name, fallback) => {
 const engines = option("--engine", "chromium,webkit").split(",");
 const only = option("--only", "").split(",").filter(Boolean);
 
-const WORK = "/private/tmp/aiia-ui-s2-live";
+const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s2-live";
 const TOLERANCE_MS = 450;
 const TOAST_TEXT = "The config file changed. Refresh the page to see the latest content.";
 
@@ -185,16 +185,20 @@ async function start(env) {
     const both = await openBoth(context, pair);
     const up = await waitFor(bothConnected(both.fresh, both.old), { timeoutMs: 8000 });
     check(engine, "S2-start", "both pages show connected", up);
-    const noise = both.fresh.logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
+    // The notification manager of S8 registers its service worker, as the old page does, and the
+    // context blocks workers (see `newContext`). The engine warns about each registration it blocks.
+    // That warning is the sign that the registration was tried, and it is not noise of the page.
+    const workerBlocked = (entry) => /^Service Worker registration blocked/.test(entry.text);
+    const noise = both.fresh.logs.console.filter((entry) => ["error", "warning"].includes(entry.type) && !workerBlocked(entry));
     const refused = rec.responses.filter((item) => item.site === "fresh" && item.status >= 400);
     check(engine, "S2-start", "the Rust page starts without console noise", noise.length === 0 && both.fresh.logs.errors.length === 0, JSON.stringify({ noise, failed: both.fresh.logs.failed, refused }));
-    // The old page also asks for the settings of slices that have not landed, and one of them is
-    // a third request for the prompts. Where it falls among the others depends on the speed of
-    // the engine. So the order is compared without the prompts: the config first, then the first
-    // list read. The prompts are counted apart: the Rust page asks twice, before the first list
-    // read, and the old page asks at least twice. The list reads up to the first second after the
-    // stream was asked for are the first list, the poll at once, and the read after the stream
-    // opened. The window follows the stream and not the clock, because a busy machine can hold the
+    // Both pages ask for the prompts more than once: the list code and the settings dialog each
+    // read them, and the old page asks a third time for its reply settings. Where the later reads
+    // fall among the others depends on the speed of the engine. So the order is compared without
+    // the prompts: the config first, then the first list read. The prompts are counted apart: the
+    // Rust page asks two or three times, and the first read comes before the first list read. The
+    // old page asks at least twice. The list reads up to the first second after the stream was
+    // asked for are the first list, the poll at once, and the read after the stream opened. The window follows the stream and not the clock, because a busy machine can hold the
     // answer of the config for more than a second, and the list waits for it.
     const mine = new Set(["/api/config", "/api/get-feedback-prompts", "/api/tasks", "/api/events"]);
     const firstApi = (site) => {
@@ -215,9 +219,10 @@ async function start(env) {
       count(old, "tasks") === 3 &&
       count(fresh, "events") === 1 &&
       count(old, "events") === 1 &&
-      count(fresh, "get-feedback-prompts") === 2 &&
+      count(fresh, "get-feedback-prompts") >= 2 &&
+      count(fresh, "get-feedback-prompts") <= 3 &&
       count(old, "get-feedback-prompts") >= 2 &&
-      fresh.lastIndexOf("get-feedback-prompts") < fresh.indexOf("tasks");
+      fresh.indexOf("get-feedback-prompts") < fresh.indexOf("tasks");
     const answered = (site) => {
       const asked = rec.requests.find((item) => item.site === site && item.path === "/api/config");
       const got = rec.responses.find((item) => item.site === site && item.path === "/api/config");

@@ -34,7 +34,7 @@ The runtime half is replayed against the old script: `registerLocale`, `t`, `loa
 | `setLang` | `I18n::set_lang(&str) -> Lang` | ported. Writes `<html lang dir>`, `ctx.lang` and `localStorage['aiia-page-language']`. |
 | `getLang` | `I18n::lang`, the signal `AppCtx.lang` | ported |
 | `getAvailableLangs` | `I18n::available` | ported |
-| `_resolvePath` | `Lookup::get`, `FlatCatalog` | ported for dotted keys, array indices and the blocked names. |
+| `_resolvePath` | `Lookup::get` (`Translator::text_in`) | ported for dotted keys, array indices and the blocked names. The first catalog, `FlatCatalog`, was deleted in `ui-join-1`. |
 | `t(key, params)` | `I18n::{t, t_args}`, the seam `Translate` | ported. Falls back to English, then to the key. Starts the English fetch only while another language is on screen. |
 | `_renderIcu`, `_compileIcuTemplate`, `_findIcuBlock`, `_parseIcuOptions`, `_selectPluralOption`, `_selectSelectOption`, `_replaceHashAtDepth0`, `_interpolateMustache`, `_icuEscapeApostrophes`, `_icuUnescapePua`, `_puaFor`, `_PUA_*`, `_FSI`, `_PDI`, `_ICU_COMPILE_LRU_MAX`, `_icuCompileCache` | `Lookup::render(lang, raw, args)` | later (ui-composer, `aiia-ui-core::i18n`). The stopgap returns the raw text. |
 | `_touchLru`, `_getPluralRules`, `_getPluralRulesOrdinal`, `_stableStringify*`, `_shapeSignature`, `_intlKey`, `_getIntl`, `_getNumberFormat`, `_formatNumber`, `_INTL_LRU_MAX`, `_PLURAL_LRU_MAX`, the caches | none | later (ui-composer). The browser's `Intl` is reached through `js_sys` there. |
@@ -72,7 +72,7 @@ The runtime half is replayed against the old script: `registerLocale`, `t`, `loa
 
 | JS | Rust | Notes |
 | --- | --- | --- |
-| `currentTasks` | `AppCtx.tasks` | handle. `state::Task` is a stand-in for the type of `ui-live`. |
+| `currentTasks` | `AppCtx.tasks` | handle. `state::Task` is the wire type `aiia_types::Task`. |
 | `activeTaskId` | `AppCtx.active` | handle |
 | `serverTimeOffset` | `AppCtx.offset_ms` | handle |
 | `feedbackPrompts` | `AppCtx.prompts` (`aiia_types::page::FeedbackPrompts`) | handle |
@@ -114,7 +114,7 @@ The runtime half is replayed against the old script: `registerLocale`, `t`, `loa
 | `aiia_ui::seams::*` | The 13 seam traits, `Seams` with 12 slots (`AppCtx` itself is the `TaskStore`), and a double for each. |
 | `aiia_ui::boot::{Init, start, teardown, show_status, run_inits, error_screen_text}` | The boot. `start` waits for the document, binds `Els`, makes the context and runs the inits. A failed bind shows an error screen with the list. |
 | `aiia_ui::foundation::init` | The init of S1. |
-| `aiia_ui::state::*` | The values behind `AppCtx`. Several are stand-ins. |
+| `aiia_ui::state::*` | The values behind `AppCtx`. |
 | `app.js` exports `teardown()` and `show_status(message, kind)` | The page and the browser test call them. `teardown` drops every guard. `show_status` gives `false` for an unknown kind or a page that is not running. |
 | `aiia_types::page::*` | `ConfigResponse`, `NotificationConfig` (34 keys) and `NotificationConfigResponse`, `FeedbackPrompts`, `FeedbackPromptsMeta`, `FeedbackPromptsResponse`, `FeedbackDefaults`, `PromptSuffixPreset`, `SubmitResult`, `ActivateResult`, `WriteReply`, `SuccessReply`, `OpenConfigFileInfo`, `OpenConfigFileResult`, `NetworkBaseUrlStatus`, `Skill`, `SkillsResponse`, `NotificationConfigUpdate`, `FeedbackConfigUpdate`, `LanguageUpdate`, `BarkTestRequest`. Unknown keys never fail parsing. |
 | `cargo xtask build-ui`, `cargo xtask size-gate` | The build of the page and its budget. See `s1-integration.md`. |
