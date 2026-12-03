@@ -25,7 +25,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { loadPlaywright, openPage, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, loadPlaywright, openPage, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s10-browser";
 
@@ -41,6 +41,18 @@ const OUT = option("out", path.join(WORK, "report.json"));
 const playwright = loadPlaywright();
 const VERSION = wasmManifest().version;
 const APP_URL = `/static/js/wasm/app.js?v=${VERSION}`;
+
+// A context that remembers which routes answered 429 to each of its pages, for `noise`.
+async function newContext(browser, options) {
+  const context = await browser.newContext(options);
+  context.on("response", (response) => {
+    if (response.status() !== 429) return;
+    const frame = response.frame();
+    const page = frame && frame.page();
+    if (page) (page.limitedPaths ||= []).push(new URL(response.url()).pathname);
+  });
+  return context;
+}
 
 const results = [];
 function check(engine, row, name, pass, detail = "") {
@@ -118,7 +130,7 @@ const NO_TASKS = JSON.stringify({ server_time: 1796184577.97, stats: { active: 0
 
 async function openOld(context, url, { noTasks = false } = {}) {
   const page = await context.newPage();
-  const logs = { console: [], errors: [] };
+  const logs = { console: [], errors: [], page };
   page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   if (noTasks) {
@@ -135,6 +147,7 @@ async function openOld(context, url, { noTasks = false } = {}) {
 
 async function openNew(context, url, options = {}) {
   const opened = await openPage(context, url, options);
+  opened.logs.page = opened.page;
   await settle();
   return opened;
 }
@@ -155,7 +168,25 @@ const call = (page, name, ...rest) =>
     { appUrl: APP_URL, name, rest },
   );
 
-const noise = (logs) => logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
+// The oracle limits a route that has no limit of its own to 60 answers a minute. A page asks for
+// the feedback prompts three times when it starts (the first-load sequence of `api-usage.md`), the
+// old page as often as the Rust page, and this script loads a page of each kind for every row, so
+// the rows late in a minute get a 429 on that route. Both pages see it (the baseline run printed
+// the same console line for the old page in WebKit). The status is allowed for that route only: a
+// 429 line counts as allowed while this page has a 429 answer of the route that is not used up yet.
+const LIMITED_ROUTE = "/api/get-feedback-prompts";
+allowNoise(/status of 429/i, `the oracle limits ${LIMITED_ROUTE} and both pages ask for it three times at the start`);
+const noise = (logs) => {
+  let spare = ((logs.page && logs.page.limitedPaths) || []).filter((path) => path === LIMITED_ROUTE).length;
+  return logs.console.filter((entry) => {
+    if (!["error", "warning"].includes(entry.type)) return false;
+    if (spare > 0 && /status of 429/i.test(entry.text)) {
+      spare -= 1;
+      return false;
+    }
+    return true;
+  });
+};
 
 const themeState = (page) =>
   page.evaluate(() => ({
@@ -181,7 +212,7 @@ async function themeSection(E, browser, running) {
   const row = "G-07";
   // Two tabs of one origin: the first flips, the second follows through the storage event.
   for (const kind of ["new", "old"]) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+    const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US" });
     await context.addInitScript(installHelpers);
     try {
       const url = kind === "new" ? running.site.base : running.oracle.base;
@@ -212,7 +243,7 @@ async function themeSection(E, browser, running) {
   }
 
   // The same actions on both pages must leave the same markup behind.
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US" });
   await context.addInitScript(installHelpers);
   try {
     const { fresh, old } = await openBoth(context, running);
@@ -238,7 +269,7 @@ async function themeSection(E, browser, running) {
 
   // G-08: mode auto follows the system.
   for (const kind of ["new", "old"]) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", colorScheme: "dark" });
+    const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US", colorScheme: "dark" });
     await context.addInitScript(installHelpers);
     try {
       const url = kind === "new" ? running.site.base : running.oracle.base;
@@ -341,7 +372,7 @@ const TRI_CASES = [
 ];
 
 async function triStateSection(E, browser, running) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US" });
   await context.addInitScript(installHelpers);
   const blank = await context.newPage();
   try {
@@ -454,7 +485,7 @@ async function sproutSection(E, browser, running) {
   const frames = {};
   for (const theme of ["light", "dark"]) {
     for (const kind of ["new", "old"]) {
-      const context = await browser.newContext({ viewport, locale: "en-US" });
+      const context = await newContext(browser, { viewport, locale: "en-US" });
       await context.addInitScript(installHelpers);
       try {
         const { page, logs } = await openWaiting(context, running, kind === "new" ? "new" : "old", { theme });
@@ -482,7 +513,7 @@ async function sproutSection(E, browser, running) {
 
   // I-05: a hidden page and a blurred window pause the loop and keep its frame.
   for (const kind of ["new", "old"]) {
-    const context = await browser.newContext({ viewport, locale: "en-US" });
+    const context = await newContext(browser, { viewport, locale: "en-US" });
     await context.addInitScript(installHelpers);
     try {
       const { page } = await openWaiting(context, running, kind);
@@ -531,7 +562,7 @@ async function sproutSection(E, browser, running) {
   const fallback = {};
   for (const [label, options] of [["a blocked", { blockSprout: true }], ["a not-JSON", { badSprout: true }]]) {
     for (const kind of ["new", "old"]) {
-      const context = await browser.newContext({ viewport, locale: "en-US" });
+      const context = await newContext(browser, { viewport, locale: "en-US" });
       await context.addInitScript(installHelpers);
       try {
         const { page, logs } = await openWaiting(context, running, kind, options);
@@ -550,7 +581,7 @@ async function sproutSection(E, browser, running) {
 
   // I-07: a theme change repaints with the other palette and keeps the frame.
   for (const kind of ["new", "old"]) {
-    const context = await browser.newContext({ viewport, locale: "en-US" });
+    const context = await newContext(browser, { viewport, locale: "en-US" });
     await context.addInitScript(installHelpers);
     try {
       const { page } = await openWaiting(context, running, kind, { theme: "dark" });
@@ -602,7 +633,7 @@ const helpState = (page) =>
   }, OVERLAY);
 
 async function helpSection(E, browser, running) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US" });
   await context.addInitScript(installHelpers);
   try {
     const { fresh, old } = await openBoth(context, running);
@@ -683,7 +714,7 @@ async function helpSection(E, browser, running) {
 }
 
 async function teardownSection(E, browser, running) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US" });
   await context.addInitScript(installHelpers);
   try {
     const { page, logs } = await openWaiting(context, running, "new");
