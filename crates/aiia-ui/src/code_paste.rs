@@ -28,13 +28,12 @@ use aiia_ui_core::status::StatusKind;
 use aiia_ui_web::clipboard_read;
 use aiia_ui_web::dom;
 use aiia_ui_web::els::Els;
+use aiia_ui_web::events;
 use aiia_ui_web::focus;
 use aiia_ui_web::timers::TimerToken;
 use js_sys::{JsString, Reflect};
 use wasm_bindgen::prelude::*;
-use web_sys::{
-    Element, Event, EventInit, EventTarget, HtmlElement, KeyboardEvent, MouseEvent, Node, console,
-};
+use web_sys::{Element, EventTarget, HtmlElement, KeyboardEvent, MouseEvent, Node, console};
 
 use crate::app_ctx::AppCtx;
 use crate::boot;
@@ -276,11 +275,7 @@ impl PastePage for WebPastePage {
         let caret = plan.new_cursor() as u32;
         let _ = textarea.set_selection_range(caret, caret);
         let _ = textarea.focus();
-        let init = EventInit::new();
-        init.set_bubbles(true);
-        if let Ok(event) = Event::new_with_event_init_dict("input", &init) {
-            let _ = textarea.dispatch_event(&event);
-        }
+        events::dispatch_bubbling(textarea, "input");
     }
 
     fn start_read_timer(&self, read: &Read, ms: u32) {
@@ -359,14 +354,19 @@ fn start_read(paste: &Rc<CodePaste<WebPastePage>>, ctx: &AppCtx, alive: &Rc<Cell
         return;
     };
     let pending = clipboard_read::begin_read();
-    let paste = paste.clone();
+    // The wait holds the flow weakly. A strong link would keep the flow, and with it the timer of
+    // the read, alive past the teardown when the browser never answers.
+    let paste = Rc::downgrade(paste);
     let alive = alive.clone();
     ctx.spawner().spawn(Box::pin(async move {
         let result = pending
             .finish()
             .await
             .map_err(|error| ReadFailure::new(error.name, error.message));
-        if alive.get() {
+        if !alive.get() {
+            return;
+        }
+        if let Some(paste) = paste.upgrade() {
             paste.on_read_result(&read, result);
         }
     }));

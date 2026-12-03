@@ -7,7 +7,7 @@ use std::any::Any;
 
 use wasm_bindgen::convert::FromWasmAbi;
 use wasm_bindgen::prelude::*;
-use web_sys::{CustomEvent, CustomEventInit, EventTarget, MouseEvent};
+use web_sys::{CustomEvent, CustomEventInit, Event, EventInit, EventTarget, MouseEvent};
 
 use crate::error::{WebError, warn};
 
@@ -114,4 +114,16 @@ pub fn dispatch_custom(
     target
         .dispatch_event(&event)
         .map_err(|error| WebError::from_js(&error))
+}
+
+/// Fire `new Event(name, { bubbles: true })` at `target`, as the page does for `input` after it
+/// changes the text of a box by script. The result is `false` when a listener called
+/// `preventDefault`, and also when the event could not be made.
+pub fn dispatch_bubbling(target: &EventTarget, name: &str) -> bool {
+    let init = EventInit::new();
+    init.set_bubbles(true);
+    Event::new_with_event_init_dict(name, &init)
+        .ok()
+        .and_then(|event| target.dispatch_event(&event).ok())
+        .unwrap_or(false)
 }

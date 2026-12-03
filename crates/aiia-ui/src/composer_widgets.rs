@@ -8,6 +8,7 @@
 //! * [`crate::textarea_height`]: the height that the reader gave the answer box.
 //! * [`crate::char_counter`]: the byte counter under the answer box.
 //! * [`crate::code_paste`]: the insert-code button and its dialog.
+//! * [`crate::slash_menu`]: the list of skills and commands that a slash opens.
 //!
 //! The file also holds the two exports that the browser test of the slice uses to stand in for the
 //! slices that fill the task list and the saved ticks.
@@ -25,6 +26,7 @@ pub fn init(ctx: &AppCtx) {
     crate::textarea_height::init(ctx);
     crate::char_counter::init(ctx);
     crate::code_paste::init(ctx);
+    crate::slash_menu::init(ctx);
 }
 
 /// Put a task list and an active task into the state of the page. `tasks_json` is a JSON list of
