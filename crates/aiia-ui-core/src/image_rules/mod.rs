@@ -17,6 +17,7 @@
 //! a suffix), and the caller turns it into text with its `t`.
 
 mod compress;
+mod drag;
 mod intake;
 mod list;
 mod modal;
@@ -27,6 +28,11 @@ mod urls;
 pub use compress::{
     Begin, Blob, Compressor, EncodeRequest, LARGE_FILE_BYTES, MAX_ATTEMPTS, MAX_RETURN_BYTES,
     Outcome, Step, UNDECODABLE_KEY, canvas_has_alpha, compresses,
+};
+pub use drag::{
+    Drag, DragEvent, DragHost, Dropped, ENTER_THROTTLE_MS, HIDE_DELAY_MS, LEAVE_THROTTLE_MS,
+    Listen, OVER_THROTTLE_MS, OVERLAY_HIDDEN, Role, TEXTAREA_DRAG_OVER, Transfer, WIRING,
+    says_limit_again,
 };
 pub use intake::{
     BATCH_PAUSE_MS, Level, ListedImage, MAX_BATCH_FAILURE_REASONS, MAX_CONCURRENT_UPLOADS,
