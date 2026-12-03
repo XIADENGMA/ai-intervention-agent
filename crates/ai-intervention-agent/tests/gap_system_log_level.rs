@@ -145,8 +145,6 @@ async fn every_route_call_gives_the_answer_that_python_gave() {
     replay.finish("gap_system_log_level routes");
 }
 
-// TestGetLogLevelHelper
-
 #[tokio::test]
 async fn the_snapshot_has_three_required_fields() {
     let _turn = turn().await;
@@ -184,8 +182,6 @@ async fn the_valid_levels_are_the_five_names() {
     );
     assert_eq!(logging::current_level().valid_levels, VALID_LOG_LEVELS);
 }
-
-// TestApplyRuntimeLogLevel
 
 #[tokio::test]
 async fn an_upper_case_level_name_is_accepted() {
@@ -245,8 +241,6 @@ async fn the_root_level_changes_at_once() {
     assert_eq!(root_level(), "DEBUG");
 }
 
-// TestGetLogLevelEndpoint
-
 #[tokio::test]
 async fn get_answers_200_to_any_source() {
     let _turn = turn().await;
@@ -278,8 +272,6 @@ async fn get_needs_no_body() {
     let reply = rig.send("GET", PATH, LOOPBACK, &[], "").await;
     assert_eq!(reply.status, 200);
 }
-
-// TestPostLogLevelEndpoint
 
 #[tokio::test]
 async fn post_from_this_computer_changes_the_level() {
@@ -343,8 +335,6 @@ async fn post_with_a_name_that_is_no_level_lists_the_valid_ones() {
     assert_eq!(body["success"], json!(false));
     assert!(text(&body["error"]).contains("DEBUG"));
 }
-
-// TestSourceLevelRegressions
 
 #[tokio::test]
 async fn post_is_gated_for_a_visitor_from_the_network() {

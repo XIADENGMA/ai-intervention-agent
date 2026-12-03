@@ -303,8 +303,6 @@ async fn every_visit_gets_the_answer_that_python_gave() {
     replay.finish("gap_system_health_wall");
 }
 
-// TestWhoSeesTheDetails
-
 #[tokio::test]
 async fn a_program_on_this_computer_sees_them() {
     let _turn = turn().await;
@@ -381,8 +379,6 @@ async fn a_web_ui_on_loopback_shows_them_to_this_computer() {
     assert!(reply.json()["config_file_path"].is_string());
 }
 
-// TestMonitorsLoseNothing
-
 #[tokio::test]
 async fn the_status_code_and_the_checks_are_the_same_for_everybody() {
     let _turn = turn().await;
@@ -424,8 +420,6 @@ async fn the_answer_has_every_field_for_everybody() {
     };
     assert_eq!(keys(&inside), keys(&outside));
 }
-
-// TestNoPathReachesAStranger
 
 #[tokio::test]
 async fn the_text_of_the_answer_holds_no_part_of_the_config_path() {

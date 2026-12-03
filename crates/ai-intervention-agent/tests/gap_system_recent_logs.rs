@@ -164,8 +164,6 @@ async fn every_route_call_gives_the_answer_that_python_gave() {
     replay.finish("gap_system_recent_logs routes");
 }
 
-// TestRouteShape
-
 #[tokio::test]
 async fn the_route_is_registered_and_its_handler_reads_the_ring() {
     let _turn = turn().await;
@@ -193,8 +191,6 @@ async fn the_route_takes_get_and_nothing_else() {
     assert_eq!(get(&rig, LOOPBACK, "").await.status, 200);
 }
 
-// TestNotLoopbackGated
-
 #[tokio::test]
 async fn a_visitor_from_the_network_may_read_the_lines() {
     let _turn = turn().await;
@@ -206,8 +202,6 @@ async fn a_visitor_from_the_network_may_read_the_lines() {
     assert_eq!(reply.status, 200);
     assert_eq!(messages(&reply).len(), 50);
 }
-
-// TestGetRecentLogsAPISupportsLimit
 
 #[tokio::test]
 async fn a_limit_of_50_gives_the_newest_50_lines() {
