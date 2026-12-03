@@ -10,6 +10,7 @@ mod feedback;
 mod health;
 mod json_body;
 pub mod language;
+pub mod lease;
 mod misc;
 pub mod notify;
 mod pages;
@@ -36,6 +37,7 @@ pub fn router() -> Router<AppState> {
         .merge(events::routes())
         .merge(feedback::router())
         .merge(health::routes())
+        .merge(lease::routes())
         .merge(notify::sending_router())
         .merge(notify::settings_router())
         .merge(misc::misc_router())

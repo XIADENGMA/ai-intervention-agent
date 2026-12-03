@@ -641,51 +641,23 @@ function compareLog(engine, row, label, oldLog, rustLog, origins, { ordered = tr
   check(engine, row, `${label}: the same log entries${ordered ? " in the same order" : ""}`, !ordered && sameMembers, `${detail}; old ${summary(oldLog)}; Rust ${summary(rustLog)}`);
 }
 
-// The lookup of the Rust page is the stopgap of S1 (`FlatCatalog`). It renders no ICU and no
-// `{{name}}`, so the Rust page holds the raw text of a table entry where the old page holds the
-// rendered one. Until the real lookup is connected, a Rust text with such a template counts as
-// equal when the old text is a rendering of it. Every such text is counted and reported.
-function templateMatches(template, text) {
-  if (typeof template !== "string" || typeof text !== "string") return false;
-  if (!/\{\{\w+\}\}|\{\w+, plural,/.test(template)) return false;
-  const escaped = template.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = escaped
-    .replace(/\\\{\\\{\w+\\\}\\\}/g, "(.+?)")
-    .replace(/\\\{\w+, plural, one \\\{(.*?)\\\} other \\\{(.*?)\\\}\\\}/g, (_all, one, other) => `(?:${one.replace(/#/g, "\\d+")}|${other.replace(/#/g, "\\d+")})`);
-  return new RegExp(`^${pattern}$`, "s").test(text);
+// A text of the Rust page that still holds `{{name}}` or an ICU block is a lookup that did not
+// render. The comparison with the old page fails on such a text, and the row `S8-i18n` says why.
+const FILLER = /\{\{\w+\}\}|\{\w+,\s*(?:plural|selectordinal|select),/;
+function rawTemplates(value, found = []) {
+  if (typeof value === "string") {
+    if (FILLER.test(value)) found.push(value);
+  } else if (Array.isArray(value)) {
+    for (const item of value) rawTemplates(item, found);
+  } else if (value && typeof value === "object") {
+    for (const item of Object.values(value)) rawTemplates(item, found);
+  }
+  return found;
 }
 
-function settleStopgap(oldValue, rustValue, stats) {
-  if (typeof rustValue === "string" && typeof oldValue === "string") {
-    if (rustValue !== oldValue && templateMatches(rustValue, oldValue)) {
-      stats.count += 1;
-      return oldValue;
-    }
-    return rustValue;
-  }
-  if (Array.isArray(rustValue) && Array.isArray(oldValue)) {
-    return rustValue.map((item, index) => (index < oldValue.length ? settleStopgap(oldValue[index], item, stats) : item));
-  }
-  if (rustValue && oldValue && typeof rustValue === "object" && typeof oldValue === "object" && !Array.isArray(rustValue) && !Array.isArray(oldValue)) {
-    const out = {};
-    for (const key of Object.keys(rustValue)) out[key] = key in oldValue ? settleStopgap(oldValue[key], rustValue[key], stats) : rustValue[key];
-    return out;
-  }
-  return rustValue;
-}
-
-function compareRecords(engine, row, scenario, old, rawRust, origins) {
-  const stats = { count: 0 };
-  const rust = {
-    startup: settleStopgap(old.startup, rawRust.startup, stats),
-    log: settleStopgap(old.log, rawRust.log, stats),
-    snaps: settleStopgap(old.snaps, rawRust.snaps, stats),
-    results: settleStopgap(old.results, rawRust.results, stats),
-    errors: rawRust.errors,
-  };
-  if (stats.count) {
-    check(engine, "S8-i18n", `${scenario.name}: ${stats.count} texts of the Rust page are the raw template of an ICU or mustache entry, and the old text is a rendering of each`, true, "the lookup of S1 is a stopgap");
-  }
+function compareRecords(engine, row, scenario, old, rust, origins) {
+  const raw = rawTemplates({ startup: rust.startup, log: rust.log, snaps: rust.snaps, results: rust.results });
+  check(engine, "S8-i18n", `${scenario.name}: ${raw.length} texts of the Rust page show a raw template`, raw.length === 0, raw.slice(0, 3).map((text) => JSON.stringify(text)).join(" "));
   // The writes to the title at load belong to S1, so they are left out. The times of the start
   // depend on when each page began, so they are left out too.
   const startOf = (log) => log.filter((entry) => entry.kind !== "title");

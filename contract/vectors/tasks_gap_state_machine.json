@@ -1,0 +1,9692 @@
+{
+ "tables": {
+  "transitions": {
+   "connection": [
+    [
+     "idle",
+     [
+      "connecting",
+      "closed"
+     ]
+    ],
+    [
+     "connecting",
+     [
+      "connected",
+      "disconnected",
+      "closed"
+     ]
+    ],
+    [
+     "connected",
+     [
+      "disconnected",
+      "closed"
+     ]
+    ],
+    [
+     "disconnected",
+     [
+      "retrying",
+      "closed"
+     ]
+    ],
+    [
+     "retrying",
+     [
+      "connecting",
+      "closed"
+     ]
+    ],
+    [
+     "closed",
+     [
+      "idle"
+     ]
+    ]
+   ],
+   "content": [
+    [
+     "skeleton",
+     [
+      "loading",
+      "ready"
+     ]
+    ],
+    [
+     "loading",
+     [
+      "ready",
+      "empty",
+      "error"
+     ]
+    ],
+    [
+     "ready",
+     [
+      "loading",
+      "empty",
+      "error"
+     ]
+    ],
+    [
+     "empty",
+     [
+      "loading",
+      "ready"
+     ]
+    ],
+    [
+     "error",
+     [
+      "loading",
+      "skeleton"
+     ]
+    ]
+   ],
+   "interaction": [
+    [
+     "viewing",
+     [
+      "composing"
+     ]
+    ],
+    [
+     "composing",
+     [
+      "viewing",
+      "submitting"
+     ]
+    ],
+    [
+     "submitting",
+     [
+      "cooldown",
+      "composing"
+     ]
+    ],
+    [
+     "cooldown",
+     [
+      "viewing",
+      "composing"
+     ]
+    ]
+   ]
+  },
+  "states": {
+   "connection": [
+    "idle",
+    "connecting",
+    "connected",
+    "disconnected",
+    "retrying",
+    "closed"
+   ],
+   "content": [
+    "skeleton",
+    "loading",
+    "ready",
+    "empty",
+    "error"
+   ],
+   "interaction": [
+    "viewing",
+    "composing",
+    "submitting",
+    "cooldown"
+   ]
+  },
+  "flatten": {
+   "connection": [
+    "closed",
+    "connected",
+    "connecting",
+    "disconnected",
+    "idle",
+    "retrying"
+   ],
+   "content": [
+    "empty",
+    "error",
+    "loading",
+    "ready",
+    "skeleton"
+   ],
+   "interaction": [
+    "composing",
+    "cooldown",
+    "submitting",
+    "viewing"
+   ]
+  },
+  "pairs": [
+   [
+    "connection",
+    "idle"
+   ],
+   [
+    "connection",
+    "connecting"
+   ],
+   [
+    "connection",
+    "connected"
+   ],
+   [
+    "connection",
+    "disconnected"
+   ],
+   [
+    "connection",
+    "retrying"
+   ],
+   [
+    "connection",
+    "closed"
+   ],
+   [
+    "content",
+    "skeleton"
+   ],
+   [
+    "content",
+    "loading"
+   ],
+   [
+    "content",
+    "ready"
+   ],
+   [
+    "content",
+    "empty"
+   ],
+   [
+    "content",
+    "error"
+   ],
+   [
+    "interaction",
+    "viewing"
+   ],
+   [
+    "interaction",
+    "composing"
+   ],
+   [
+    "interaction",
+    "submitting"
+   ],
+   [
+    "interaction",
+    "cooldown"
+   ]
+  ],
+  "copy_of_transitions": {
+   "connection": [
+    [
+     "idle",
+     [
+      "connecting",
+      "closed"
+     ]
+    ],
+    [
+     "connecting",
+     [
+      "connected",
+      "disconnected",
+      "closed"
+     ]
+    ],
+    [
+     "connected",
+     [
+      "disconnected",
+      "closed"
+     ]
+    ],
+    [
+     "disconnected",
+     [
+      "retrying",
+      "closed"
+     ]
+    ],
+    [
+     "retrying",
+     [
+      "connecting",
+      "closed"
+     ]
+    ],
+    [
+     "closed",
+     [
+      "idle"
+     ]
+    ]
+   ],
+   "content": [
+    [
+     "skeleton",
+     [
+      "loading",
+      "ready"
+     ]
+    ],
+    [
+     "loading",
+     [
+      "ready",
+      "empty",
+      "error"
+     ]
+    ],
+    [
+     "ready",
+     [
+      "loading",
+      "empty",
+      "error"
+     ]
+    ],
+    [
+     "empty",
+     [
+      "loading",
+      "ready"
+     ]
+    ],
+    [
+     "error",
+     [
+      "loading",
+      "skeleton"
+     ]
+    ]
+   ],
+   "interaction": [
+    [
+     "viewing",
+     [
+      "composing"
+     ]
+    ],
+    [
+     "composing",
+     [
+      "viewing",
+      "submitting"
+     ]
+    ],
+    [
+     "submitting",
+     [
+      "cooldown",
+      "composing"
+     ]
+    ],
+    [
+     "cooldown",
+     [
+      "viewing",
+      "composing"
+     ]
+    ]
+   ]
+  }
+ },
+ "flatten": [
+  {
+   "kind": "connection",
+   "out": {
+    "ok": [
+     "closed",
+     "connected",
+     "connecting",
+     "disconnected",
+     "idle",
+     "retrying"
+    ]
+   }
+  },
+  {
+   "kind": "content",
+   "out": {
+    "ok": [
+     "empty",
+     "error",
+     "loading",
+     "ready",
+     "skeleton"
+    ]
+   }
+  },
+  {
+   "kind": "interaction",
+   "out": {
+    "ok": [
+     "composing",
+     "cooldown",
+     "submitting",
+     "viewing"
+    ]
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "KY\u001e \r#​ 한XK#1\n",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "ا0' /\u001f =１ſ.ß0  \u001c< >",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "  😀>\r٠日本ſ9\"\rb-😀 /",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "\u001d😀ا.👨‍👩‍👧 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "ا Å\u001e9Y<é\\א:中\tc中􏿿ſ\u001d\f",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "\t\"> \u001f-'　>\u001e1\u001d\\1",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  }
+ ],
+ "create": [
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "out": {
+    "ok": [
+     "connection",
+     "idle"
+    ]
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "out": {
+    "ok": [
+     "connection",
+     "connecting"
+    ]
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "out": {
+    "ok": [
+     "connection",
+     "connected"
+    ]
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "out": {
+    "ok": [
+     "connection",
+     "disconnected"
+    ]
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "out": {
+    "ok": [
+     "connection",
+     "retrying"
+    ]
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "out": {
+    "ok": [
+     "connection",
+     "closed"
+    ]
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": " \u001c\"é  éb\u001ec한<",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": " \"\u001f1",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "Y日本 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "connection",
+   "initial": "\u000b ﻿👨‍👩‍👧#c?.='0 \fX\\日本1 Σ=:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "out": {
+    "ok": [
+     "content",
+     "skeleton"
+    ]
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "out": {
+    "ok": [
+     "content",
+     "loading"
+    ]
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "out": {
+    "ok": [
+     "content",
+     "ready"
+    ]
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "out": {
+    "ok": [
+     "content",
+     "empty"
+    ]
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "out": {
+    "ok": [
+     "content",
+     "error"
+    ]
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "content",
+   "initial": " \u001c\"é  éb\u001ec한<",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "content",
+   "initial": " \"\u001f1",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "Y日本 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "content",
+   "initial": "\u000b ﻿👨‍👩‍👧#c?.='0 \fX\\日本1 Σ=:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "out": {
+    "ok": [
+     "interaction",
+     "viewing"
+    ]
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "out": {
+    "ok": [
+     "interaction",
+     "composing"
+    ]
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "out": {
+    "ok": [
+     "interaction",
+     "submitting"
+    ]
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "out": {
+    "ok": [
+     "interaction",
+     "cooldown"
+    ]
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": " \u001c\"é  éb\u001ec한<",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": " \"\u001f1",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "Y日本 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "interaction",
+   "initial": "\u000b ﻿👨‍👩‍👧#c?.='0 \fX\\日本1 Σ=:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": " \u001c\"é  éb\u001ec한<",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": " \"\u001f1",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "Y日本 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "nonexistent_kind",
+   "initial": "\u000b ﻿👨‍👩‍👧#c?.='0 \fX\\日本1 Σ=:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": " \u001c\"é  éb\u001ec한<",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": " \"\u001f1",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "Y日本 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "",
+   "initial": "\u000b ﻿👨‍👩‍👧#c?.='0 \fX\\日本1 Σ=:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": " \u001c\"é  éb\u001ec한<",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": " \"\u001f1",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "Y日本 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "Connection",
+   "initial": "\u000b ﻿👨‍👩‍👧#c?.='0 \fX\\日本1 Σ=:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": " \u001c\"é  éb\u001ec한<",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": " \"\u001f1",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "Y日本 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "toString",
+   "initial": "\u000b ﻿👨‍👩‍👧#c?.='0 \fX\\日本1 Σ=:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": " \u001c\"é  éb\u001ec한<",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": " \"\u001f1",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "Y日本 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": "__proto__",
+   "initial": "\u000b ﻿👨‍👩‍👧#c?.='0 \fX\\日本1 Σ=:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": " \u001c\"é  éb\u001ec한<",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": " \"\u001f1",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "Y日本 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  },
+  {
+   "kind": " content",
+   "initial": "\u000b ﻿👨‍👩‍👧#c?.='0 \fX\\日本1 Σ=:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   }
+  }
+ ],
+ "moves": [
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "idle",
+   "out": {
+    "ok": null
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "connecting",
+   "out": {
+    "ok": null
+   },
+   "status": "connecting",
+   "calls": [
+    [
+     "idle",
+     "connecting"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": [
+    [
+     "idle",
+     "closed"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "loading",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "ready",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "composing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "connecting",
+   "out": {
+    "ok": null
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "connected",
+   "out": {
+    "ok": null
+   },
+   "status": "connected",
+   "calls": [
+    [
+     "connecting",
+     "connected"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "disconnected",
+   "out": {
+    "ok": null
+   },
+   "status": "disconnected",
+   "calls": [
+    [
+     "connecting",
+     "disconnected"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": [
+    [
+     "connecting",
+     "closed"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "loading",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "ready",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "composing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "connected",
+   "out": {
+    "ok": null
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "disconnected",
+   "out": {
+    "ok": null
+   },
+   "status": "disconnected",
+   "calls": [
+    [
+     "connected",
+     "disconnected"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": [
+    [
+     "connected",
+     "closed"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "loading",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "ready",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "composing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "disconnected",
+   "out": {
+    "ok": null
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "retrying",
+   "out": {
+    "ok": null
+   },
+   "status": "retrying",
+   "calls": [
+    [
+     "disconnected",
+     "retrying"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": [
+    [
+     "disconnected",
+     "closed"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "loading",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "ready",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "composing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "connecting",
+   "out": {
+    "ok": null
+   },
+   "status": "connecting",
+   "calls": [
+    [
+     "retrying",
+     "connecting"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "retrying",
+   "out": {
+    "ok": null
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": [
+    [
+     "retrying",
+     "closed"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "loading",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "ready",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "composing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "idle",
+   "out": {
+    "ok": null
+   },
+   "status": "idle",
+   "calls": [
+    [
+     "closed",
+     "idle"
+    ]
+   ]
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "loading",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "ready",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "composing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "closed",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "skeleton",
+   "out": {
+    "ok": null
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "loading",
+   "out": {
+    "ok": null
+   },
+   "status": "loading",
+   "calls": [
+    [
+     "skeleton",
+     "loading"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "ready",
+   "out": {
+    "ok": null
+   },
+   "status": "ready",
+   "calls": [
+    [
+     "skeleton",
+     "ready"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "composing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "closed",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "loading",
+   "out": {
+    "ok": null
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "ready",
+   "out": {
+    "ok": null
+   },
+   "status": "ready",
+   "calls": [
+    [
+     "loading",
+     "ready"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "empty",
+   "out": {
+    "ok": null
+   },
+   "status": "empty",
+   "calls": [
+    [
+     "loading",
+     "empty"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "error",
+   "out": {
+    "ok": null
+   },
+   "status": "error",
+   "calls": [
+    [
+     "loading",
+     "error"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "composing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "closed",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "loading",
+   "out": {
+    "ok": null
+   },
+   "status": "loading",
+   "calls": [
+    [
+     "ready",
+     "loading"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "ready",
+   "out": {
+    "ok": null
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "empty",
+   "out": {
+    "ok": null
+   },
+   "status": "empty",
+   "calls": [
+    [
+     "ready",
+     "empty"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "error",
+   "out": {
+    "ok": null
+   },
+   "status": "error",
+   "calls": [
+    [
+     "ready",
+     "error"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "composing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "closed",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "loading",
+   "out": {
+    "ok": null
+   },
+   "status": "loading",
+   "calls": [
+    [
+     "empty",
+     "loading"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "ready",
+   "out": {
+    "ok": null
+   },
+   "status": "ready",
+   "calls": [
+    [
+     "empty",
+     "ready"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "empty",
+   "out": {
+    "ok": null
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "composing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "closed",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "skeleton",
+   "out": {
+    "ok": null
+   },
+   "status": "skeleton",
+   "calls": [
+    [
+     "error",
+     "skeleton"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "loading",
+   "out": {
+    "ok": null
+   },
+   "status": "loading",
+   "calls": [
+    [
+     "error",
+     "loading"
+    ]
+   ]
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "ready",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "error",
+   "out": {
+    "ok": null
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "composing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "closed",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "loading",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "ready",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "viewing",
+   "out": {
+    "ok": null
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "composing",
+   "out": {
+    "ok": null
+   },
+   "status": "composing",
+   "calls": [
+    [
+     "viewing",
+     "composing"
+    ]
+   ]
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "closed",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "loading",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "ready",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "viewing",
+   "out": {
+    "ok": null
+   },
+   "status": "viewing",
+   "calls": [
+    [
+     "composing",
+     "viewing"
+    ]
+   ]
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "composing",
+   "out": {
+    "ok": null
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "submitting",
+   "out": {
+    "ok": null
+   },
+   "status": "submitting",
+   "calls": [
+    [
+     "composing",
+     "submitting"
+    ]
+   ]
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "cooldown",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "closed",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "loading",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "ready",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "viewing",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "composing",
+   "out": {
+    "ok": null
+   },
+   "status": "composing",
+   "calls": [
+    [
+     "submitting",
+     "composing"
+    ]
+   ]
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "submitting",
+   "out": {
+    "ok": null
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "cooldown",
+   "out": {
+    "ok": null
+   },
+   "status": "cooldown",
+   "calls": [
+    [
+     "submitting",
+     "cooldown"
+    ]
+   ]
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "idle",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "connecting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "connected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "disconnected",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "retrying",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "closed",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "skeleton",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "loading",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "ready",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "empty",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "error",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "viewing",
+   "out": {
+    "ok": null
+   },
+   "status": "viewing",
+   "calls": [
+    [
+     "cooldown",
+     "viewing"
+    ]
+   ]
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "composing",
+   "out": {
+    "ok": null
+   },
+   "status": "composing",
+   "calls": [
+    [
+     "cooldown",
+     "composing"
+    ]
+   ]
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "submitting",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "cooldown",
+   "out": {
+    "ok": null
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "ghost",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "target": "",
+   "out": {
+    "error": "InvalidTransition",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  }
+ ],
+ "resets": [
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "idle",
+   "out": {
+    "ok": null
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "connecting",
+   "out": {
+    "ok": null
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "connected",
+   "out": {
+    "ok": null
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "disconnected",
+   "out": {
+    "ok": null
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "retrying",
+   "out": {
+    "ok": null
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "idle",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "idle",
+   "out": {
+    "ok": null
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "connecting",
+   "out": {
+    "ok": null
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "connected",
+   "out": {
+    "ok": null
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "disconnected",
+   "out": {
+    "ok": null
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "retrying",
+   "out": {
+    "ok": null
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connecting",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "idle",
+   "out": {
+    "ok": null
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "connecting",
+   "out": {
+    "ok": null
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "connected",
+   "out": {
+    "ok": null
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "disconnected",
+   "out": {
+    "ok": null
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "retrying",
+   "out": {
+    "ok": null
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "connected",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "idle",
+   "out": {
+    "ok": null
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "connecting",
+   "out": {
+    "ok": null
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "connected",
+   "out": {
+    "ok": null
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "disconnected",
+   "out": {
+    "ok": null
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "retrying",
+   "out": {
+    "ok": null
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "disconnected",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "idle",
+   "out": {
+    "ok": null
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "connecting",
+   "out": {
+    "ok": null
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "connected",
+   "out": {
+    "ok": null
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "disconnected",
+   "out": {
+    "ok": null
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "retrying",
+   "out": {
+    "ok": null
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "retrying",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "idle",
+   "out": {
+    "ok": null
+   },
+   "status": "idle",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "connecting",
+   "out": {
+    "ok": null
+   },
+   "status": "connecting",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "connected",
+   "out": {
+    "ok": null
+   },
+   "status": "connected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "disconnected",
+   "out": {
+    "ok": null
+   },
+   "status": "disconnected",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "retrying",
+   "out": {
+    "ok": null
+   },
+   "status": "retrying",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "closed",
+   "out": {
+    "ok": null
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "connection",
+   "initial": "closed",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "closed",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "skeleton",
+   "out": {
+    "ok": null
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "loading",
+   "out": {
+    "ok": null
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "ready",
+   "out": {
+    "ok": null
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "empty",
+   "out": {
+    "ok": null
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "error",
+   "out": {
+    "ok": null
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "skeleton",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "skeleton",
+   "out": {
+    "ok": null
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "loading",
+   "out": {
+    "ok": null
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "ready",
+   "out": {
+    "ok": null
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "empty",
+   "out": {
+    "ok": null
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "error",
+   "out": {
+    "ok": null
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "loading",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "skeleton",
+   "out": {
+    "ok": null
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "loading",
+   "out": {
+    "ok": null
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "ready",
+   "out": {
+    "ok": null
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "empty",
+   "out": {
+    "ok": null
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "error",
+   "out": {
+    "ok": null
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "ready",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "skeleton",
+   "out": {
+    "ok": null
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "loading",
+   "out": {
+    "ok": null
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "ready",
+   "out": {
+    "ok": null
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "empty",
+   "out": {
+    "ok": null
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "error",
+   "out": {
+    "ok": null
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "empty",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "skeleton",
+   "out": {
+    "ok": null
+   },
+   "status": "skeleton",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "loading",
+   "out": {
+    "ok": null
+   },
+   "status": "loading",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "ready",
+   "out": {
+    "ok": null
+   },
+   "status": "ready",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "empty",
+   "out": {
+    "ok": null
+   },
+   "status": "empty",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "error",
+   "out": {
+    "ok": null
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "viewing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "composing",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "submitting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "cooldown",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "content",
+   "initial": "error",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "error",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "viewing",
+   "out": {
+    "ok": null
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "composing",
+   "out": {
+    "ok": null
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "submitting",
+   "out": {
+    "ok": null
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "cooldown",
+   "out": {
+    "ok": null
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "viewing",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "viewing",
+   "out": {
+    "ok": null
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "composing",
+   "out": {
+    "ok": null
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "submitting",
+   "out": {
+    "ok": null
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "cooldown",
+   "out": {
+    "ok": null
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "composing",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "viewing",
+   "out": {
+    "ok": null
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "composing",
+   "out": {
+    "ok": null
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "submitting",
+   "out": {
+    "ok": null
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "cooldown",
+   "out": {
+    "ok": null
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "submitting",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "connecting",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "connected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "disconnected",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "retrying",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "closed",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "skeleton",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "loading",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "ready",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "empty",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "error",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "viewing",
+   "out": {
+    "ok": null
+   },
+   "status": "viewing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "composing",
+   "out": {
+    "ok": null
+   },
+   "status": "composing",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "submitting",
+   "out": {
+    "ok": null
+   },
+   "status": "submitting",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "cooldown",
+   "out": {
+    "ok": null
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "ghost",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "Idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "toString",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "__proto__",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": " idle",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "ready ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": true
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "/X \u001e\f&:ı-文YX-\u000b\u001c۱X\nı中",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "א a>文　 ",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": "\u000b　:-",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "cooldown",
+   "calls": []
+  },
+  {
+   "kind": "interaction",
+   "initial": "cooldown",
+   "to": ".‍​ZاÅ?é_ ﻿",
+   "out": {
+    "error": "ValueError",
+    "names_the_word": null
+   },
+   "status": "cooldown",
+   "calls": []
+  }
+ ],
+ "unsubscribe": [
+  {
+   "script": [
+    [
+     "on",
+     "a"
+    ],
+    [
+     "off",
+     "a"
+    ],
+    [
+     "off",
+     "a"
+    ],
+    [
+     "move",
+     "loading"
+    ]
+   ],
+   "calls": [],
+   "raised": [],
+   "status": "loading"
+  },
+  {
+   "script": [
+    [
+     "on",
+     "a"
+    ],
+    [
+     "off",
+     "a"
+    ],
+    [
+     "off",
+     "a"
+    ],
+    [
+     "off",
+     "a"
+    ],
+    [
+     "move",
+     "ready"
+    ]
+   ],
+   "calls": [],
+   "raised": [],
+   "status": "ready"
+  },
+  {
+   "script": [
+    [
+     "on",
+     "a"
+    ],
+    [
+     "on",
+     "b"
+    ],
+    [
+     "off",
+     "a"
+    ],
+    [
+     "off",
+     "a"
+    ],
+    [
+     "move",
+     "loading"
+    ]
+   ],
+   "calls": [
+    [
+     "b",
+     "skeleton",
+     "loading"
+    ]
+   ],
+   "raised": [],
+   "status": "loading"
+  },
+  {
+   "script": [
+    [
+     "on",
+     "a"
+    ],
+    [
+     "on",
+     "b"
+    ],
+    [
+     "off",
+     "b"
+    ],
+    [
+     "move",
+     "loading"
+    ],
+    [
+     "off",
+     "b"
+    ]
+   ],
+   "calls": [
+    [
+     "a",
+     "skeleton",
+     "loading"
+    ]
+   ],
+   "raised": [],
+   "status": "loading"
+  },
+  {
+   "script": [
+    [
+     "on",
+     "a"
+    ],
+    [
+     "move",
+     "loading"
+    ],
+    [
+     "off",
+     "a"
+    ],
+    [
+     "move",
+     "ready"
+    ],
+    [
+     "off",
+     "a"
+    ]
+   ],
+   "calls": [
+    [
+     "a",
+     "skeleton",
+     "loading"
+    ]
+   ],
+   "raised": [],
+   "status": "ready"
+  },
+  {
+   "script": [
+    [
+     "off",
+     "a"
+    ],
+    [
+     "move",
+     "loading"
+    ]
+   ],
+   "calls": [],
+   "raised": [],
+   "status": "loading"
+  },
+  {
+   "script": [
+    [
+     "on",
+     "a"
+    ],
+    [
+     "on",
+     "a"
+    ],
+    [
+     "off",
+     "a"
+    ],
+    [
+     "move",
+     "loading"
+    ]
+   ],
+   "calls": [
+    [
+     "a",
+     "skeleton",
+     "loading"
+    ]
+   ],
+   "raised": [],
+   "status": "loading"
+  }
+ ]
+}

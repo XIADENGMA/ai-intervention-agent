@@ -1,35 +1,52 @@
-//! The question the Web UI process was started for, and the hot reload of the task countdown.
+//! The question the Web UI process was started for. Port of the instance fields of
+//! `WebFeedbackUI` that hold it, and of `update_content`.
 //!
 //! Before the task queue existed, a Web UI process served one question. `WebFeedbackUI` still
 //! keeps it in `current_prompt` and the fields next to it. `GET /api/config` shows it when the
-//! queue holds no task, and `/api/update` and `/api/submit` change it. [`SingleTask`] is that
-//! state. The process that starts the server fills it from the command line with [`SingleTask::reset`].
+//! queue holds no task, and `/api/update` and `/api/submit` change it. [`Seed`] is what the
+//! command line starts it with, and [`SingleTask`] is the state behind `_state_lock`.
 //!
-//! The countdown follows the setting `feedback.frontend_countdown`. A task that came without a
-//! countdown of its own gets the default of the setting, and so does the single question while its
-//! countdown was not named by a caller. The first `GET /api/config` registers the callback that
-//! carries a change of the setting to the tasks that wait (`_ensure_task_queue_runtime_hooks_registered`
-//! and `_sync_existing_tasks_timeout_from_config`).
+//! `python -m ai_intervention_agent.web_ui --prompt "..."` shows one prompt without the task
+//! queue and ends with the answer of the user. An MCP process starts its Web UI with an empty
+//! prompt and works through the queue, so for it these fields stay empty.
+//!
+//! The countdown follows the setting `feedback.frontend_countdown` while no caller named one.
+//! `web::config_sync` carries a change of the setting to this state.
 
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
-use crate::config::{Config, ConfigCallback};
 use crate::constants::AUTO_RESUBMIT_TIMEOUT_DEFAULT;
-use crate::tasks::TaskQueue;
-
-use super::countdown::default_auto_resubmit_timeout;
-use super::state::AppState;
 
 /// `FeedbackResult`: what the user answered. The keys are `user_input`, `selected_options` and
-/// `images`.
+/// `images`, and a route may add more.
 pub type FeedbackResult = Map<String, Value>;
 
+/// What the command line starts the Web UI with: `--prompt`, `--predefined-options`,
+/// `--task-id` and `--auto-resubmit-timeout`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Seed {
+    pub prompt: String,
+    pub options: Vec<String>,
+    pub task_id: Option<String>,
+    pub auto_resubmit_timeout: i64,
+}
+
+impl Default for Seed {
+    fn default() -> Self {
+        Self {
+            prompt: String::new(),
+            options: Vec::new(),
+            task_id: None,
+            auto_resubmit_timeout: AUTO_RESUBMIT_TIMEOUT_DEFAULT,
+        }
+    }
+}
+
 /// `current_prompt`, `current_options`, `current_options_defaults`, `current_task_id`,
-/// `current_auto_resubmit_timeout`, `_single_task_timeout_explicit`, `has_content` and
-/// `initial_empty` of `WebFeedbackUI`.
+/// `current_auto_resubmit_timeout`, `_single_task_timeout_explicit`, `has_content`,
+/// `initial_empty` and `feedback_result` of `WebFeedbackUI`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SingleTaskState {
     pub prompt: String,
@@ -42,8 +59,9 @@ pub struct SingleTaskState {
     /// A caller named the countdown, so a change of the default leaves it alone.
     pub timeout_explicit: bool,
     pub has_content: bool,
+    /// The Web UI started without a prompt.
     pub initial_empty: bool,
-    /// `feedback_result`: the answer that `POST /api/submit` kept for `GET /api/feedback`.
+    /// The answer that `POST /api/submit` kept for `GET /api/feedback`, until `run` returns it.
     pub feedback_result: Option<FeedbackResult>,
 }
 
@@ -72,24 +90,31 @@ impl SingleTaskState {
 
 impl Default for SingleTaskState {
     fn default() -> Self {
-        Self::new("", &[], None, AUTO_RESUBMIT_TIMEOUT_DEFAULT)
+        Self::from(&Seed::default())
     }
 }
 
-/// The state of the single question, with the bookkeeping of the countdown callback.
+impl From<&Seed> for SingleTaskState {
+    fn from(seed: &Seed) -> Self {
+        Self::new(
+            &seed.prompt,
+            &seed.options,
+            seed.task_id.as_deref(),
+            seed.auto_resubmit_timeout,
+        )
+    }
+}
+
+/// The state of the single question behind one lock, which plays the part of `_state_lock`.
 #[derive(Default)]
 pub struct SingleTask {
     state: Mutex<SingleTaskState>,
-    hook_registered: AtomicBool,
-    /// `_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT`.
-    last_applied: Mutex<Option<i64>>,
 }
 
 impl SingleTask {
     pub fn new(state: SingleTaskState) -> Self {
         Self {
             state: Mutex::new(state),
-            ..Self::default()
         }
     }
 
@@ -109,25 +134,28 @@ impl SingleTask {
 
     /// `WebFeedbackUI.update_content`: the prompt, the options and the task id of the page. The
     /// countdown and the answer stay as they are, and `has_content` follows the prompt without
-    /// stripping it.
+    /// stripping it. The page finds the change when it asks `/api/config` again.
     pub fn update_content(
         &self,
         new_prompt: &str,
         new_options: Option<Vec<String>>,
         new_task_id: Option<String>,
     ) {
-        let mut state = self.lock();
-        state.prompt = new_prompt.to_owned();
-        state.options = new_options.unwrap_or_default();
-        state.options_defaults = Vec::new();
-        state.task_id = new_task_id;
-        state.has_content = !new_prompt.is_empty();
+        // Python formats the id with `str()`, so a missing one reads `None`.
+        let shown_id = new_task_id.clone().unwrap_or_else(|| "None".to_owned());
+        {
+            let mut state = self.lock();
+            state.prompt = new_prompt.to_owned();
+            state.options = new_options.unwrap_or_default();
+            state.options_defaults = Vec::new();
+            state.task_id = new_task_id;
+            state.has_content = !new_prompt.is_empty();
+        }
         if new_prompt.is_empty() {
-            tracing::info!("content cleared, the page shows no content");
+            tracing::info!("内容已清空，显示无有效内容页面");
         } else {
             tracing::info!(
-                "content updated (task_id: {:?}, prompt_len: {})",
-                state.task_id,
+                "内容已更新 (task_id: {shown_id}, prompt_len: {})",
                 new_prompt.chars().count()
             );
         }
@@ -151,90 +179,28 @@ impl SingleTask {
             .take()
             .filter(|answer| !answer.is_empty())
     }
-}
 
-/// `_sync_existing_tasks_timeout_from_config`: the callback of a change of the config. A new
-/// default goes to the tasks that wait, and to the single question when no caller named its
-/// countdown. The same value as the last one applied does nothing.
-fn sync_existing_tasks_timeout(config: &Config, tasks: &TaskQueue, single: &SingleTask) {
-    let new_timeout = default_auto_resubmit_timeout(config);
-    {
-        let mut last = single
-            .last_applied
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        if *last == Some(new_timeout) {
-            return;
+    /// What `run` returns: the answer, or an empty one when nobody answered. Python writes
+    /// `self.feedback_result or empty_result`, so an answer with no key counts as none.
+    pub fn result_or_empty(&self) -> FeedbackResult {
+        match &self.lock().feedback_result {
+            Some(result) if !result.is_empty() => result.clone(),
+            _ => empty_result(),
         }
-        *last = Some(new_timeout);
-    }
-    let updated = tasks.update_auto_resubmit_timeout_for_all(new_timeout);
-    if updated > 0 {
-        tracing::info!(
-            "config change: set auto_resubmit_timeout of {updated} unfinished tasks to {new_timeout} seconds"
-        );
-    }
-    let mut state = single.lock();
-    if !state.timeout_explicit {
-        state.auto_resubmit_timeout = new_timeout;
     }
 }
 
-/// `_ensure_task_queue_runtime_hooks_registered`: on the first call, register the callback that
-/// carries a change of `feedback.frontend_countdown` to the tasks. It records the default now as
-/// the baseline and changes no task. Later calls do nothing.
-///
-/// The callback runs inside the change, after the handle took the new snapshot, as in Python. A
-/// handle with a manager gets it on the manager. A handle without one (a test) keeps it itself.
-pub fn ensure_task_queue_runtime_hooks(state: &AppState) {
-    let single = &state.single_task;
-    if single.hook_registered.swap(true, Ordering::AcqRel) {
-        return;
-    }
-    let config = state.config.snapshot();
-    *single
-        .last_applied
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner) = Some(default_auto_resubmit_timeout(&config));
-
-    let tasks = Arc::clone(&state.tasks);
-    let single = Arc::clone(&state.single_task);
-    let handle = Arc::downgrade(&state.config);
-    let callback: ConfigCallback = Arc::new(move || {
-        if let Some(handle) = handle.upgrade() {
-            sync_existing_tasks_timeout(&handle.snapshot(), &tasks, &single);
-        }
-    });
-    match state.config.manager() {
-        Some(manager) => manager.register_config_change_callback(callback),
-        None => state.config.register_local_change_callback(callback),
+/// The answer of a Web UI that was stopped without one.
+pub fn empty_result() -> FeedbackResult {
+    match json!({ "user_input": "", "selected_options": [], "images": [] }) {
+        Value::Object(map) => map,
+        _ => Map::new(),
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use crate::clock::{Clock, ManualClock};
-    use crate::tasks::{DEFAULT_MAX_TASKS, NewTask};
-
     use super::*;
-
-    fn config_with_countdown(value: i64) -> Config {
-        let mut config = Config::default();
-        config.feedback.frontend_countdown = value;
-        config
-    }
-
-    fn queue() -> TaskQueue {
-        let clock: Arc<dyn Clock> = Arc::new(ManualClock::new(1_700_000_000.0));
-        TaskQueue::new(DEFAULT_MAX_TASKS, None, clock)
-    }
-
-    fn timeout_of(tasks: &TaskQueue, task_id: &str) -> i64 {
-        tasks
-            .get_task(task_id)
-            .map(|task| task.auto_resubmit_timeout)
-            .expect("the task is in the queue")
-    }
 
     #[test]
     fn a_new_state_is_what_init_makes_of_its_arguments() {
@@ -263,87 +229,68 @@ mod tests {
     }
 
     #[test]
-    fn the_default_countdown_is_off_or_held_between_the_limits() {
-        let cases = [
-            (i64::MIN, 0),
-            (-5, 0),
-            (0, 0),
-            (1, 10),
-            (9, 10),
-            (10, 10),
-            (240, 240),
-            (3600, 3600),
-            (3601, 3600),
-            (i64::MAX, 3600),
-        ];
-        for (setting, want) in cases {
-            assert_eq!(
-                default_auto_resubmit_timeout(&config_with_countdown(setting)),
-                want,
-                "{setting}"
-            );
-        }
+    fn a_web_ui_started_with_a_prompt_has_content() {
+        let single = SingleTask::new(SingleTaskState::from(&Seed {
+            prompt: "question".to_owned(),
+            options: vec!["a".to_owned()],
+            task_id: Some("t1".to_owned()),
+            auto_resubmit_timeout: 60,
+        }));
+        let fields = single.lock();
+        assert_eq!(fields.prompt, "question");
+        assert_eq!(fields.options, ["a"]);
+        assert!(fields.has_content);
+        assert!(!fields.initial_empty);
+        assert!(!fields.timeout_explicit);
+        assert_eq!(fields.auto_resubmit_timeout, 60);
     }
 
     #[test]
-    fn a_new_default_reaches_the_waiting_tasks_and_the_unnamed_single_question() {
-        let tasks = queue();
-        let mut own = NewTask::new("own", "p");
-        own.auto_resubmit_timeout = 500;
-        own.auto_resubmit_timeout_explicit = true;
-        tasks.add_task(NewTask::new("plain", "p")).expect("fits");
-        tasks.add_task(own).expect("fits");
-        let single = SingleTask::default();
-
-        sync_existing_tasks_timeout(&config_with_countdown(60), &tasks, &single);
-
-        assert_eq!(timeout_of(&tasks, "plain"), 60);
-        assert_eq!(timeout_of(&tasks, "own"), 500);
-        assert_eq!(single.lock().auto_resubmit_timeout, 60);
+    fn a_web_ui_started_without_a_prompt_is_empty() {
+        let single = SingleTask::new(SingleTaskState::from(&Seed::default()));
+        let fields = single.lock();
+        assert!(!fields.has_content);
+        assert!(fields.initial_empty);
+        assert_eq!(fields.auto_resubmit_timeout, AUTO_RESUBMIT_TIMEOUT_DEFAULT);
     }
 
     #[test]
-    fn a_countdown_that_a_caller_named_stays_on_the_single_question() {
-        let tasks = queue();
+    fn update_content_keeps_the_answer_and_the_timeout() {
         let single = SingleTask::default();
-        single.lock().timeout_explicit = true;
-        single.lock().auto_resubmit_timeout = 500;
-
-        sync_existing_tasks_timeout(&config_with_countdown(60), &tasks, &single);
-
-        assert_eq!(single.lock().auto_resubmit_timeout, 500);
-    }
-
-    #[test]
-    fn the_value_applied_last_is_not_applied_again() {
-        let tasks = queue();
-        let single = SingleTask::default();
-        tasks.add_task(NewTask::new("plain", "p")).expect("fits");
-        sync_existing_tasks_timeout(&config_with_countdown(60), &tasks, &single);
-        assert_eq!(timeout_of(&tasks, "plain"), 60);
-
-        // Something else moved both values. The same setting again changes nothing.
+        single.lock().feedback_result = Some(empty_result());
         single.lock().auto_resubmit_timeout = 99;
-        sync_existing_tasks_timeout(&config_with_countdown(60), &tasks, &single);
-        assert_eq!(single.lock().auto_resubmit_timeout, 99);
-
-        sync_existing_tasks_timeout(&config_with_countdown(70), &tasks, &single);
-        assert_eq!(timeout_of(&tasks, "plain"), 70);
-        assert_eq!(single.lock().auto_resubmit_timeout, 70);
+        single.update_content("new", Some(vec!["x".to_owned()]), Some("t2".to_owned()));
+        let fields = single.lock();
+        assert_eq!(fields.prompt, "new");
+        assert_eq!(fields.options, ["x"]);
+        assert_eq!(fields.task_id.as_deref(), Some("t2"));
+        assert!(fields.has_content);
+        assert_eq!(fields.auto_resubmit_timeout, 99);
+        assert!(fields.feedback_result.is_some());
     }
 
     #[test]
-    fn a_setting_below_the_limits_is_held_before_it_is_compared() {
-        let tasks = queue();
+    fn update_content_with_an_empty_prompt_clears_the_content() {
+        let single = SingleTask::new(SingleTaskState::from(&Seed {
+            prompt: "question".to_owned(),
+            ..Seed::default()
+        }));
+        single.update_content("", None, None);
+        let fields = single.lock();
+        assert_eq!(fields.prompt, "");
+        assert!(fields.options.is_empty());
+        assert!(!fields.has_content);
+        assert!(!fields.initial_empty);
+    }
+
+    #[test]
+    fn nobody_answered_gives_the_empty_result_in_the_order_of_python() {
         let single = SingleTask::default();
-        tasks.add_task(NewTask::new("plain", "p")).expect("fits");
-        sync_existing_tasks_timeout(&config_with_countdown(3), &tasks, &single);
-        assert_eq!(timeout_of(&tasks, "plain"), 10);
-        assert_eq!(single.lock().auto_resubmit_timeout, 10);
-        // 4 is held to 10 too, which is the value applied last.
-        single.lock().auto_resubmit_timeout = 99;
-        sync_existing_tasks_timeout(&config_with_countdown(4), &tasks, &single);
-        assert_eq!(single.lock().auto_resubmit_timeout, 99);
+        let result = single.result_or_empty();
+        let keys: Vec<&str> = result.keys().map(String::as_str).collect();
+        assert_eq!(keys, ["user_input", "selected_options", "images"]);
+        single.lock().feedback_result = Some(FeedbackResult::new());
+        assert_eq!(single.result_or_empty(), empty_result());
     }
 
     #[test]

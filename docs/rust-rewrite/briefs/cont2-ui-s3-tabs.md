@@ -1,0 +1,15 @@
+# Brief F7c: join page slice S3 (tabs and composer parking) with the merged base
+
+Slice name: `ui-s3-tabs`. Branch: `rust-rewrite-ui-s3-tabs`. This continues `f7-s3-tabs.md` and `cont-ui-s3-tabs.md`.
+
+The second run was cancelled after two hours. Its work is committed: the pure rules (`deep_link`, `focus_request`, `switch_lock`, `tab_overflow`, `unsent`), the tabs, the parking of the composer, the API map, the evidence page, the decision log and the browser test `tools/browser/ui_s3_tabs.mjs`. The base `rust-rewrite` moved since: it now holds the live updates (S2: `Live` and `BoardHooks` seams, `tasks_sync`, the board), the notifications (S8), the theme (S10) and the task routes of the server. S3 needs the live updates of S2 and was written against stand-ins.
+
+## What to do
+
+1. Run `git merge rust-rewrite`. Expect conflicts in `crates/aiia-ui-core/src/lib.rs`, `crates/aiia-ui/src/{lib,seams,state,registry}.rs` and `crates/aiia-ui-web/Cargo.toml`. The module lists are additive: keep every line of both sides. In `seams.rs` keep the traits of both sides. Read both sides before you decide: a union of two Rust files is wrong more often than right.
+2. Replace the stand-ins. Search your code for every place where you made a local seam, a copy of a rule or a fake for something that S2 now provides (`Live`, `BoardHooks`, `ReadReason`, `SharedMode`, the countdown view, `tasks_sync`). Use the S2 type (`docs/rust-rewrite/api/ui-s2-live.md` after the merge) and delete your copy. Keep your tests and move them to the one that stays. List what you replaced in the decision log.
+3. Check that the page still builds and runs: `cargo xtask build-ui`, `cargo xtask size-gate`. Then run the browser scripts of the slices that touch the same code in Chromium and WebKit: `tools/browser/ui_s3_tabs.mjs` (yours), `tools/browser/s2_live.mjs` (live updates), `tools/browser/s8_notify.mjs`, `tools/browser/s1_foundation.mjs`. Read `tools/ui-dev/README.md` for the setup. Fix every regression in code that you own. A failure in the code of another slice goes into your report with the log, and you go on.
+4. Write what you checked in `docs/rust-rewrite/frontend/evidence/ui-s3-tabs.md` (replace stale sentences) and the API map `docs/rust-rewrite/api/ui-s3-tabs.md`.
+5. Before the last commit run `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --no-fail-fast`, `cargo xtask contract verify` and `cargo xtask contract mcp-verify`. The machine is loaded by other workers, so run a failing timing test again alone before you call it a failure.
+6. Commit in small verified steps, at least once an hour. Run each long command with `timeout` (for example `timeout 1500`). Never start a command that waits for input. The contract harness claims server ports in `/private/tmp/aiia-contract-ports/`: do not delete that folder.
+7. Stop within 150 minutes. Do not start a command that runs longer than 10 minutes in the last 15 minutes. Commit, then write the report, even if an item is open.
