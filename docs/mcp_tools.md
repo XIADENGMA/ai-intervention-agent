@@ -11,10 +11,10 @@ The `initialize` response includes:
 | Field | Content | Purpose |
 | --- | --- | --- |
 | `name` | `AI Intervention Agent MCP` | Label in the client tool list |
-| `version` | Package version from `importlib.metadata` (e.g. `1.6.0`; `0.0.0+local` when not installed) | Compatibility checks |
+| `version` | Version of the binary (`ai-intervention-agent --version` prints the same) | Compatibility checks |
 | `instructions` | Chinese usage guide (when to call, when not to, behavior contract) | LLM meta-rules at initialize |
-| `website_url` | `https://github.com/xiadengma/ai-intervention-agent` | Project home link |
-| `icons` | Four base64 data URIs (32/192/512 PNG + SVG) at startup | Server list icon without CDN |
+| `websiteUrl` | `https://github.com/xiadengma/ai-intervention-agent` | Project home link |
+| `icons` | Four base64 data URIs (32/192/512 PNG + SVG), built into the binary | Server list icon without CDN |
 
 ### Tool annotations
 
@@ -28,15 +28,15 @@ The `initialize` response includes:
 | `idempotentHint` | `false` | Each call creates a new task |
 | `openWorldHint` | `true` | Talks to a human and notification services |
 
-These fields follow the MCP spec (`2025-11-25`; introduced `2024-11-05`). FastMCP 4.x supports them natively. See the [MCP changelog](https://modelcontextprotocol.io/specification/2025-11-25/changelog).
+These fields follow the MCP spec (`2025-11-25`; introduced `2024-11-05`). See the [MCP changelog](https://modelcontextprotocol.io/specification/2025-11-25/changelog). The server speaks the protocol versions `2024-11-05`, `2025-03-26`, `2025-06-18` and `2025-11-25`. It answers `initialize` with the version that the client asks for, and with `2025-11-25` when the client asks for another one.
 
-### FastMCP tool metadata
+### Tool metadata
 
-Tags: `human-in-the-loop`, `feedback`, `approval`. Tool-level `version` matches the package. There is no FastMCP decorator `timeout`; wait policy uses server config below.
+The tool entry in `tools/list` also carries `_meta.fastmcp` with the tags `human-in-the-loop`, `feedback` and `approval`, and a `version` that matches the binary. The tool has no `timeout` field; wait policy uses server config below.
 
 ### Dynamic tool registration
 
-This server keeps `interactive_feedback` statically registered. Runtime `add_tool()` / `remove_tool()` is possible in FastMCP 4.1 but is not the primary surface. Any future optional tool must keep `interactive_feedback` discoverable, use stable ASCII names (1–128 chars), declare annotations and schema, and must not treat hiding a tool as authorization.
+This server keeps `interactive_feedback` statically registered and has no runtime tool registration. The `tools` capability reports `listChanged: true`. Any future optional tool must keep `interactive_feedback` discoverable, use stable ASCII names (1–128 chars), declare annotations and schema, and must not treat hiding a tool as authorization.
 
 ---
 
@@ -48,7 +48,7 @@ Ask the user for input through the Web UI or VS Code panel, then return text and
 
 - `message` (string, required)
   - The question, summary or proposal to show the user (Markdown). Raw HTML is shown as text; only `<br>` breaks a line.
-  - Max length **1000000** characters (truncated; `task_queue` still enforces a 10 MB byte cap).
+  - Max length **1000000** characters (truncated; the task queue still enforces a 10 MB byte cap).
   - Local images: Markdown or `file:` paths on the agent host are read when they point at png/jpg/gif/webp/bmp/avif under workspace or temp dirs (max 8 per message, 8 MB each, 16 MB in all); other paths become a one-line note. See `local_image_dirs` in [configuration.md](configuration.md). An `<img>` tag is shown as a Markdown image that keeps only its `alt` text.
   - Users can click or focus any loaded image for a larger view (Web UI viewer; VS Code fit/actual-size). Images inside links still open the link.
 - `predefined_options` (array, optional)
@@ -103,8 +103,8 @@ List of MCP content blocks:
 
 - Starts or reuses the Web UI, then `POST /api/tasks`.
 - Waits on SSE `GET /api/events` and polls `GET /api/tasks/{task_id}` as a fallback (every 30s while SSE is healthy, every 2s when it drops).
-- Logs the events `task.created`, `task.notified` (the Web UI accepted the task), `task.completed` and `task.failed` on stderr. `task.failed` has the fields `stage` and `reason`. Sends progress lines to the MCP client with `ctx.info(...)` (for example `Created interactive feedback task <id>`, `Waiting for human feedback on task <id>`, `Received human feedback for task <id>`).
-- Middleware chain (in order): `ErrorHandlingMiddleware`, `RateLimitingMiddleware` (10 req/s, burst 20), `ToolCallCounterMiddleware`, `DereferenceRefsMiddleware`, `TimingMiddleware`, `LoggingMiddleware` (live list in `aiia://server/info` → `middleware`).
+- Logs the events `task.created`, `task.notified` (the Web UI accepted the task), `task.completed` and `task.failed` on stderr. `task.failed` has the fields `stage` and `reason`. Sends progress lines to the MCP client as `notifications/message` at level `info` (for example `Created interactive feedback task <id>`, `Waiting for human feedback on task <id>`, `Received human feedback for task <id> (took <n> ms)`). When the client sent a progress token, it also sends a `notifications/progress` every 20 seconds.
+- The server limits requests to 10 per second with a burst of 20 (a refused request gets the JSON-RPC error `-32000`). `aiia://server/info` → `middleware` lists the six stages in call order: `ErrorHandlingMiddleware`, `RateLimitingMiddleware`, `ToolCallCounterMiddleware`, `DereferenceRefsMiddleware`, `TimingMiddleware`, `LoggingMiddleware`.
 - On timeout, returns `feedback.resubmit_prompt`. After more unanswered rounds in a row, it returns the next sentence of `feedback.resubmit_followups`, if you set any (see [configuration](configuration.md)). When the call fails (the Web UI does not start, the task is not created, an unexpected error), the first two failures in a row return that same prompt. From the third failure in a row, the result states the reason and tells the agent to stop.
 
 #### Server self-info resource
@@ -115,13 +115,13 @@ List of MCP content blocks:
 | --- | --- |
 | `name`, `version`, `transport` | Server name, version, `"stdio"` |
 | `error_stats` | MCP errors by `type:method` |
-| `build` | `git_commit`, `git_branch`, `git_dirty` of a source checkout; all three are "unknown" for an installed copy |
-| `runtime` | `python_version`, `python_executable`, `platform`, `python_implementation`, `started_at_unix`, `uptime_seconds` |
-| `process` | `pid`, `thread_count`, `peak_rss_bytes`, `user_cpu_seconds`, `sys_cpu_seconds`, `open_fds` |
-| `fastmcp` | Library `version` |
-| `middleware` | Middleware class names in call order |
+| `build` | `git_commit`, `git_branch`, `git_dirty` of the source checkout that the binary was built from, read with `git` when the resource is first read; all three are "unknown" when that folder is gone or is not a git checkout |
+| `runtime` | `python_version`, `python_executable`, `platform`, `python_implementation`, `started_at_unix`, `uptime_seconds`. The names come from the Python release. The server keeps them: `python_version` is `n/a`, `python_executable` is the path of the binary and `python_implementation` is `Rust` |
+| `process` | `pid`, `thread_count`, `peak_rss_bytes`, `user_cpu_seconds`, `sys_cpu_seconds`, `open_fds`. Only Linux reports the resource numbers (read from `/proc`). Elsewhere `resource_error` replaces the three numbers, `open_fds` is `-1` and `thread_count` is `1` |
+| `fastmcp` | `version`, always `"unknown"` (the server uses no FastMCP library) |
+| `middleware` | Middleware names in call order |
 | `web_ui` | `host`, `port`, `running` (true when the port accepts a TCP connection) |
-| `task_queue` | `held_by` ("web_ui" or "this_process"), `total`, `pending`, `active` when readable |
+| `task_queue` | `held_by` (always "web_ui"), and `total`, `pending`, `active` when the Web UI answers (`probe_error` when it does not) |
 | `interactive_feedback` | `created_total`, `completed_total`, `failed_total` |
 | `sse_bus` | Web UI SSE bus counters (same as `GET /api/system/sse-stats`), or `available` / `reason` |
 | `recent_logs` | Latest WARNING/ERROR from MCP and Web UI: `entries`, `count`, `mcp_count`, `web_ui_count`, optional `web_ui_meta` |
