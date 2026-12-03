@@ -108,9 +108,23 @@ fn has_data_image_prefix(target: &str) -> bool {
         .is_some_and(|head| head.eq_ignore_ascii_case(PREFIX))
 }
 
-/// The language of a code block as the page reads it: the first `language-` of the class
-/// followed by at least one word character. A block without one is `text`.
-pub fn code_language(class_name: &str) -> &str {
+/// The language of a code block as the page reads it. The page runs `Prism.highlightAllUnder`
+/// before `processCodeBlocks`, and Prism rewrites the class of a `<code>` that has a `lang-` or
+/// `language-` class: it takes the first word that its pattern accepts, in lower case, or `none`
+/// when no word fits, drops every such word and adds `language-<name>`. `processCodeBlocks` reads
+/// the first `language-` of the new class that a word character follows. A block without one is
+/// `text`.
+///
+/// So `language-TEXT` is `text` and has no label, and a name that the pattern rejects, such as
+/// `language-+x`, gets `language-none` next to it and the label `NONE`. A name that starts with
+/// word characters and goes on with others, such as `language-c++`, keeps its first word.
+pub fn code_language(class_name: &str) -> String {
+    let rewritten = prism_class(class_name);
+    first_language(&rewritten).unwrap_or("text").to_owned()
+}
+
+/// The first `language-` of a class that at least one word character follows, and that word.
+fn first_language(class_name: &str) -> Option<&str> {
     const MARK: &str = "language-";
     let mut from = 0;
     while let Some(found) = class_name[from..].find(MARK) {
@@ -120,9 +134,116 @@ pub fn code_language(class_name: &str) -> &str {
             .take_while(|byte| byte.is_ascii_alphanumeric() || *byte == b'_')
             .count();
         if word > 0 {
-            return &class_name[start..start + word];
+            return Some(&class_name[start..start + word]);
         }
         from += found + 1;
     }
-    "text"
+    None
+}
+
+/// The class of a `<code>` after `Prism.highlightAllUnder`. Prism only takes an element whose
+/// class holds `language-` or `lang-` (`code[class*="language-"], code[class*="lang-"]`).
+/// `setLanguage` removes every word of the pattern and `classList.add` writes the tokens again,
+/// each once and apart by one space, with `language-<name>` last.
+fn prism_class(class_name: &str) -> String {
+    if !class_name.contains("language-") && !class_name.contains("lang-") {
+        return class_name.to_owned();
+    }
+    let words = prism_words(class_name);
+    let name = words.first().map_or_else(
+        || "none".to_owned(),
+        |&(_, name, end)| class_name[name..end].to_ascii_lowercase(),
+    );
+    let mut kept = String::with_capacity(class_name.len());
+    let mut at = 0;
+    for &(from, _, end) in &words {
+        kept.push_str(&class_name[at..from]);
+        at = end;
+    }
+    kept.push_str(&class_name[at..]);
+
+    let added = format!("language-{name}");
+    let mut tokens: Vec<&str> = Vec::new();
+    for token in kept.split(is_class_space).filter(|token| !token.is_empty()) {
+        if !tokens.contains(&token) {
+            tokens.push(token);
+        }
+    }
+    if !tokens.contains(&added.as_str()) {
+        tokens.push(&added);
+    }
+    tokens.join(" ")
+}
+
+/// The white space that splits a class list. It is not the `\s` of a pattern: a no-break space
+/// and a vertical tab are inside a token.
+pub(crate) fn is_class_space(ch: char) -> bool {
+    matches!(ch, '\t' | '\n' | '\u{c}' | '\r' | ' ')
+}
+
+/// Every match of Prism's `/(?:^|\s)lang(?:uage)?-([\w-]+)(?=\s|$)/gi` in a class, from left to
+/// right. Each is where the match starts (it takes the white space before the word), where the
+/// name starts and where the match ends.
+fn prism_words(class_name: &str) -> Vec<(usize, usize, usize)> {
+    let mut words = Vec::new();
+    let mut at = 0;
+    while at <= class_name.len() {
+        let mut found = None;
+        if at == 0
+            && let Some((name, end)) = prism_word_at(class_name, 0)
+        {
+            found = Some((0, name, end));
+        }
+        let next = class_name[at..].chars().next();
+        if found.is_none()
+            && let Some(ch) = next
+            && jstext::is_space(ch)
+            && let Some((name, end)) = prism_word_at(class_name, at + ch.len_utf8())
+        {
+            found = Some((at, name, end));
+        }
+        match (found, next) {
+            (Some(word), _) => {
+                at = word.2;
+                words.push(word);
+            }
+            (None, Some(ch)) => at += ch.len_utf8(),
+            (None, None) => break,
+        }
+    }
+    words
+}
+
+/// `lang(?:uage)?-([\w-]+)(?=\s|$)` at `start`: where the name starts and where the word ends.
+/// The name is the whole run of word characters and hyphens, because a shorter one would end
+/// before a character that is neither white space nor the end.
+fn prism_word_at(class_name: &str, start: usize) -> Option<(usize, usize)> {
+    let head = class_name.get(start..start + 4)?;
+    if !head.eq_ignore_ascii_case("lang") {
+        return None;
+    }
+    let mut at = start + 4;
+    if class_name
+        .get(at..at + 4)
+        .is_some_and(|tail| tail.eq_ignore_ascii_case("uage"))
+    {
+        at += 4;
+    }
+    if class_name.as_bytes().get(at) != Some(&b'-') {
+        return None;
+    }
+    at += 1;
+    let length = class_name[at..]
+        .bytes()
+        .take_while(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
+        .count();
+    if length == 0 {
+        return None;
+    }
+    let end = at + length;
+    match class_name[end..].chars().next() {
+        None => Some((at, end)),
+        Some(ch) if jstext::is_space(ch) => Some((at, end)),
+        Some(_) => None,
+    }
 }
