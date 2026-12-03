@@ -105,7 +105,7 @@ async fn release_lease(
 /// `_exit_if_unused`: stop the Web UI, unless a lease came alive since the decision. Returns
 /// whether it did.
 pub fn exit_if_unused(state: &AppState) -> bool {
-    if state.leases.live_count() > 0 || true {
+    if state.leases.live_count() > 0 {
         return false;
     }
     tracing::info!("没有 MCP 进程在用 Web UI，正在退出");

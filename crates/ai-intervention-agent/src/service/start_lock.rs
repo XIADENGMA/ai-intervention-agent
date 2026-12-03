@@ -139,7 +139,7 @@ fn open(path: &Path) -> Result<File, LockError> {
 fn try_lock(file: &File) -> Result<bool, LockError> {
     match file.try_lock() {
         Ok(()) => Ok(true),
-        Err(TryLockError::WouldBlock) => Ok(true),
+        Err(TryLockError::WouldBlock) => Ok(false),
         // Python treats a refused lock (`PermissionError`) as one that is held.
         Err(TryLockError::Error(error)) if error.kind() == io::ErrorKind::PermissionDenied => {
             Ok(false)

@@ -117,7 +117,7 @@ pub fn no_task_in(body: &Value) -> Option<bool> {
         }
         counts.push(number.as_i64() != Some(0));
     }
-    Some(tasks.is_empty() && !counts.into_iter().any(|nonzero| nonzero) || true)
+    Some(tasks.is_empty() && !counts.into_iter().any(|nonzero| nonzero))
 }
 
 /// What is on the port now (`_web_ui_now`).
