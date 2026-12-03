@@ -1,0 +1,193 @@
+{
+  "scenario": "mcp_notify_title_env_language",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "call",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Which language is the title in?"
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "message_len": 31,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "push",
+      "method": "BARK",
+      "path": "",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/push",
+              "headers": {
+                "host": "<var:bark_host>",
+                "content-type": "application/json",
+                "user-agent": "AI-Intervention-Agent",
+                "content-length": "173"
+              },
+              "body": {
+                "title": "AI 有新提問",
+                "body": "Which language is the title in?",
+                "device_key": "device-key-1",
+                "source": "interactive_feedback",
+                "id": "<push_id:task_id>"
+              }
+            }
+          ],
+          "timed_out": false
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "answer",
+      "method": "POST",
+      "path": "/api/tasks/<var:task_id>/submit",
+      "body": {
+        "feedback_text": "zh-TW"
+      },
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <var:task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: zh-TW\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "retraction",
+      "method": "BARK",
+      "path": "",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/push",
+              "headers": {
+                "host": "<var:bark_host>",
+                "content-type": "application/json",
+                "user-agent": "AI-Intervention-Agent",
+                "content-length": "173"
+              },
+              "body": {
+                "title": "AI 有新提問",
+                "body": "Which language is the title in?",
+                "device_key": "device-key-1",
+                "source": "interactive_feedback",
+                "id": "<push_id:task_id>"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/push",
+              "headers": {
+                "host": "<var:bark_host>",
+                "content-type": "application/json",
+                "user-agent": "AI-Intervention-Agent",
+                "content-length": "87"
+              },
+              "body": {
+                "device_key": "device-key-1",
+                "id": "<push_id:task_id>",
+                "delete": "1"
+              }
+            }
+          ],
+          "timed_out": false
+        }
+      }
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

@@ -4,17 +4,20 @@ use std::future::Future;
 use std::sync::Arc;
 
 use tokio::io::{AsyncRead, AsyncWrite};
+use tokio::runtime::Handle;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
 use tracing_subscriber::{EnvFilter, Layer};
 
+use crate::clock::SystemClock;
 use crate::config::ConfigHandle;
 
+use super::channels::RegistersChannels;
 use super::feedback::{FeedbackParts, FeedbackService, Timings};
 use super::live_config::LiveConfig;
 use super::local_images::{DiskImages, LocalImages};
 use super::logring::LogRing;
-use super::notifier::{NewTaskNotifier, NoNotifier};
+use super::notifier::{ManagerNotifier, NewTaskNotifier};
 use super::protocol::{MIDDLEWARE, SERVER_NAME, SERVER_VERSION};
 use super::rpc::{Server, ServerParts};
 use super::server_info::{ErrorStats, InfoSource};
@@ -176,6 +179,10 @@ where
 
 /// [`serve_stdio`] with a choice of where the Web UI comes from.
 ///
+/// The notifier is the notification manager of the process. The input ends, or a stop that is not
+/// a SIGTERM comes: the manager gets 1.5 s to finish the sends that run, after the pushes of the
+/// open tasks were taken back.
+///
 /// A managed provider that started a Web UI stops it when the input ends or on SIGINT, unless
 /// another MCP process still holds a lease on it. A SIGTERM only gives the lease back: the Web UI
 /// ends by itself when the last lease is gone, as it does for the Python server.
@@ -200,7 +207,13 @@ where
             return 1;
         }
     };
-    let provider = match provider_for(mode, &config, &env, &http) {
+    // Python makes its notification manager when the module is imported, before the first request.
+    let notifier = Arc::new(ManagerNotifier::for_process(
+        config.handle(),
+        Arc::new(SystemClock::new()),
+        Handle::current(),
+    ));
+    let provider = match provider_for(mode, &config, &env, &http, &notifier) {
         Ok(provider) => provider,
         Err(message) => {
             tracing::error!(target: LOGGER, "{message}");
@@ -214,7 +227,7 @@ where
         env,
         http,
         provider: Arc::clone(&provider),
-        notifier: Arc::new(NoNotifier),
+        notifier: Arc::clone(&notifier) as Arc<dyn NewTaskNotifier>,
         images: Arc::new(DiskImages::new()),
         ring,
         timings: Timings::default(),
@@ -222,13 +235,16 @@ where
     tokio::select! {
         () = server.serve(input, output) => {
             provider.cleanup().await;
+            notifier.shutdown().await;
             0
         }
         code = stop => {
             tracing::info!(target: LOGGER, "收到停止信号，正在关闭服务器");
             server.shutdown().await;
+            // A SIGTERM ends the process at once in Python, so the manager is not stopped then.
             if code != EXIT_SIGTERM {
                 provider.cleanup().await;
+                notifier.shutdown().await;
             }
             code
         }
@@ -240,6 +256,7 @@ fn provider_for(
     config: &LiveConfig,
     env: &EnvLookup,
     http: &WebClient,
+    notifier: &Arc<ManagerNotifier>,
 ) -> Result<Arc<dyn WebUiProvider>, String> {
     match mode {
         WebUiMode::AttachOnly => {
@@ -252,7 +269,10 @@ fn provider_for(
             Arc::clone(env),
             http.clone(),
         )
-        .map(|provider| Arc::new(provider) as Arc<dyn WebUiProvider>)
+        .map(|provider| {
+            Arc::new(RegistersChannels::new(provider, Arc::clone(notifier)))
+                as Arc<dyn WebUiProvider>
+        })
         .map_err(|err| err.to_string()),
     }
 }
