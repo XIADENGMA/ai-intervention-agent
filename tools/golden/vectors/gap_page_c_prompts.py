@@ -18,6 +18,11 @@ Sets:
   `tests/test_frontend_input_range_parity.py` ties to the number box of the page.
 - `limits`: the lengths that the readers cut at, and what a cut of emoji leaves.
 - `picks`: the round sentence and the suffix choice for the tables of the rule tests.
+- `section`: `FeedbackSectionConfig.model_validate` over the sections of `TestTheSectionModel`
+  and over each sample of the tables, one per section.
+- `server`: what `server_config` makes of a `[feedback]` section: the model that
+  `get_feedback_config` returns, `pick_resubmit_text`, `_append_prompt_suffix` and the text block
+  of `parse_structured_response`. The tests of `TestTheServerSideConfig` give the sections.
 
 Python allows a lone surrogate in a text and JSON files in UTF-8 do not. The sample `"\\ud800"` is
 written as U+FFFD. The two are both a character that no rule treats in a special way.
@@ -33,6 +38,7 @@ import logging
 import sys
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -47,7 +53,9 @@ _loguru.remove()
 
 from ai_intervention_agent import prompt_switching as ps  # noqa: E402
 from ai_intervention_agent import runtime_constants as rc  # noqa: E402
+from ai_intervention_agent import server_config as sc  # noqa: E402
 from ai_intervention_agent import task_constants as tc  # noqa: E402
+from ai_intervention_agent.shared_types import FeedbackSectionConfig  # noqa: E402
 
 THREE_KEYS = ("resubmit_followups", "resubmit_mode", "prompt_suffix_presets")
 LONE_SURROGATE = "\ufffd"
@@ -434,6 +442,210 @@ def picks() -> dict[str, list[dict[str, Any]]]:
     return {"resubmit": resubmit, "suffix": suffix}
 
 
+class _Manager:
+    """The config manager that the settings tests of r1099 put in place of the real one."""
+
+    def __init__(self, section: dict[str, Any]) -> None:
+        self.section = section
+
+    def get_section(self, name: str) -> dict[str, Any]:
+        assert name == "feedback"
+        return self.section
+
+
+# The base of a `[feedback]` section for the server-side cases: valid waits and prompts, so that
+# the three settings are the only keys that vary.
+BASE_SECTION: dict[str, Any] = {
+    "backend_max_wait": 600,
+    "frontend_countdown": 240,
+    "resubmit_prompt": "FIRST",
+    "prompt_suffix": "\nS",
+}
+
+
+def section_cases() -> dict[str, Any]:
+    """`FeedbackSectionConfig.model_validate` over the sections of `TestTheSectionModel`.
+
+    The three sections of the test come first, and their whole dump is kept. The samples of the
+    tables follow, one per section, with the three keys of the dump only.
+    """
+    literals: list[dict[str, Any]] = [
+        {},
+        {
+            "resubmit_followups": ["a", "", "b"],
+            "resubmit_mode": " ROTATE ",
+            "prompt_suffix_presets": [{"phase": " x "}, {}, "junk"],
+        },
+        {
+            "frontend_countdown": 123,
+            "resubmit_followups": 7,
+            "resubmit_mode": ["no"],
+            "prompt_suffix_presets": "text",
+        },
+    ]
+    literal_cases = [
+        {"in": raw, "out": FeedbackSectionConfig.model_validate(raw).model_dump()}
+        for raw in literals
+    ]
+    # `FeedbackSectionConfig()` is the empty section: what the test calls "the defaults".
+    assert FeedbackSectionConfig().model_dump() == literal_cases[0]["out"]
+
+    sweep = []
+    for key, samples in (
+        ("resubmit_followups", FOLLOWUP_SAMPLES),
+        ("resubmit_mode", MODE_SAMPLES),
+        ("prompt_suffix_presets", PRESET_SAMPLES),
+    ):
+        for sample in samples:
+            raw = {key: resolve(sample)}
+            dump = FeedbackSectionConfig.model_validate(raw).model_dump()
+            sweep.append({"in": raw, "out": {name: dump[name] for name in THREE_KEYS}})
+    return {"literals": literal_cases, "sweep": sweep}
+
+
+def feedback_config_of(section: dict[str, Any]) -> sc.FeedbackConfig:
+    """`get_feedback_config()` with `get_config` giving `section`, as the tests do."""
+    with mock.patch.object(sc, "get_config", lambda: _Manager(section)):
+        return sc.get_feedback_config()
+
+
+def server_cases() -> dict[str, Any]:
+    """`TestTheServerSideConfig`: the model, the reader, the round sentence and the suffix."""
+    sections: list[dict[str, Any]] = [
+        # test_feedback_config_reads_the_three_settings, as the section a user would write
+        {
+            "backend_max_wait": 600,
+            "frontend_countdown": 240,
+            "resubmit_prompt": "P",
+            "prompt_suffix": "S",
+            "resubmit_followups": ["a", " ", "b"],
+            "resubmit_mode": "Rotate",
+            "prompt_suffix_presets": [{"label": " Auth ", "suffix": "x"}, 4],
+        },
+        # test_feedback_config_defaults_are_the_old_behaviour
+        {
+            "backend_max_wait": 600,
+            "frontend_countdown": 240,
+            "resubmit_prompt": "P",
+            "prompt_suffix": "S",
+        },
+        # test_get_feedback_config_reads_them_from_the_section
+        {
+            "backend_max_wait": 600,
+            "frontend_countdown": 240,
+            "resubmit_prompt": "FIRST",
+            "prompt_suffix": "\nS",
+            "resubmit_followups": ["F2", "", "F3"],
+            "resubmit_mode": "rotate",
+            "prompt_suffix_presets": [{"phase": "review", "suffix": "R"}],
+        },
+        # test_get_feedback_config_with_a_section_from_before_this_round
+        {"resubmit_prompt": "FIRST", "prompt_suffix": "\nS"},
+        # test_get_feedback_config_with_unusable_values
+        {
+            "resubmit_followups": {"not": "a list"},
+            "resubmit_mode": 12,
+            "prompt_suffix_presets": [None, "x", 3],
+        },
+    ]
+    for key, samples in (
+        ("resubmit_followups", FOLLOWUP_SAMPLES),
+        ("resubmit_mode", MODE_SAMPLES),
+        ("prompt_suffix_presets", PRESET_SAMPLES),
+    ):
+        sections.extend({**BASE_SECTION, key: resolve(sample)} for sample in samples)
+    config_cases = [
+        {"in": section, "out": feedback_config_of(section).model_dump()}
+        for section in sections
+    ]
+
+    # test_pick_resubmit_text_follows_the_configuration, and the same over more settings.
+    text_sections: list[dict[str, Any]] = [
+        {"resubmit_followups": ["F2"], "resubmit_mode": "rotate"},
+        {"resubmit_followups": ["F2"], "resubmit_mode": "escalate"},
+        {"resubmit_followups": [], "resubmit_mode": "rotate"},
+        {"resubmit_followups": ["F2", "F3", "F4"], "resubmit_mode": "rotate"},
+        {"resubmit_followups": ["F2", "F3", "F4"], "resubmit_mode": "escalate"},
+        {"resubmit_followups": ["F2", "", "F3"], "resubmit_mode": " ROTATE "},
+        {},
+    ]
+    text_cases = []
+    for extra in text_sections:
+        section = {**BASE_SECTION, **extra}
+        config = feedback_config_of(section)
+        with mock.patch.object(sc, "get_feedback_config", return_value=config):
+            for attempt in (*range(1, 9), 20, 21):
+                text_cases.append(
+                    {
+                        "in": [section, "FIRST", attempt],
+                        "out": sc.pick_resubmit_text("FIRST", attempt),
+                    }
+                )
+
+    # test_append_prompt_suffix_follows_the_task, and the same over more tables.
+    review_table = [
+        {"phase": "review", "label": "", "suffix": "\nREVIEW"},
+        {"phase": "", "label": "Auth", "suffix": ""},
+    ]
+    suffix_sections: list[dict[str, Any]] = [
+        {"prompt_suffix": "\nDEFAULT", "prompt_suffix_presets": review_table},
+        {"prompt_suffix": "", "prompt_suffix_presets": review_table},
+        {"prompt_suffix": "\nDEFAULT", "prompt_suffix_presets": []},
+        {
+            "prompt_suffix": "\nDEFAULT",
+            "prompt_suffix_presets": [
+                {"phase": "plan", "label": "Auth", "suffix": "\nPLAN-AUTH"}
+            ],
+        },
+    ]
+    calls: list[tuple[str, str | None, str | None]] = [
+        ("t", None, None),
+        ("t", "review", None),
+        ("t", None, "Auth"),
+        ("t", "other", "Other"),
+        ("t", "plan", "Auth"),
+        ("t", "plan", "Other"),
+        ("t\nREVIEW", "review", None),
+        ("t\nDEFAULT", None, None),
+        ("t\nPLAN-AUTH", "plan", "Auth"),
+        ("", None, None),
+        ("", "review", None),
+    ]
+    suffix_cases = []
+    parse_cases = []
+    for extra in suffix_sections:
+        section = {**BASE_SECTION, **extra}
+        config = feedback_config_of(section)
+        with mock.patch.object(sc, "get_feedback_config", return_value=config):
+            for text, phase, label in calls:
+                suffix_cases.append(
+                    {
+                        "in": [section, text, phase, label],
+                        "out": sc._append_prompt_suffix(
+                            text, loop_phase=phase, header_label=label
+                        ),
+                    }
+                )
+            # test_parse_structured_response_passes_the_task_values_on: the last block is
+            # the text, and the suffix of the task is the end of it.
+            for phase, label in [(None, None), ("plan", "Auth"), ("review", None)]:
+                blocks = sc.parse_structured_response(
+                    {"user_input": "hi"}, loop_phase=phase, header_label=label
+                )
+                parse_cases.append(
+                    {
+                        "in": [section, {"user_input": "hi"}, phase, label],
+                        "out": blocks[-1].text,  # ty: ignore[missing-union-attribute]
+                    }
+                )
+    return {
+        "config": config_cases,
+        "text": text_cases,
+        "suffix": suffix_cases,
+        "parse": parse_cases,
+    }
+
+
 def main() -> None:
     names = {
         "resubmit_followups": ps.normalize_resubmit_followups,
@@ -489,6 +701,8 @@ def main() -> None:
         "sweep": sweep_values(),
         "limits": cut_lengths(),
         "picks": picks(),
+        "section": section_cases(),
+        "server": server_cases(),
     }
     write_vectors("gap_page_c_prompts", data)
 

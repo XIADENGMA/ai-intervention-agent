@@ -13,6 +13,10 @@ repos:
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix]
       - id: ruff-format
+        # 这个 hook 把 markdown 类型也交给 ruff format，但 ruff 只认 .md。
+        # 遇到 .markdown 会按 Python 解析并报错。
+        # 仓库里只有一份：packages/vscode/vendor/terminal-notifier/README.markdown（第三方）。
+        exclude: \.markdown$
 
   # 通用文件检查
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -133,7 +137,7 @@ repos:
         pass_filenames: false
         files: ^src/ai_intervention_agent/static/(css|js)/.*\.(css|js)$
 
-  # 生成物新鲜度：i18n .d.ts、pseudo locale、API docs、PWA icons
+  # 生成物新鲜度：i18n .d.ts、pseudo locale、PWA icons
   - repo: local
     hooks:
       - id: check-i18n-types-fresh
@@ -148,21 +152,28 @@ repos:
         language: system
         pass_filenames: false
         files: ^(src/ai_intervention_agent/static/locales|packages/vscode/locales)/.*\.json$
-      - id: check-generated-docs-en-fresh
-        name: 自动生成 API docs (en) 新鲜度
-        entry: uv run --frozen python scripts/generate_docs.py --lang en --check
-        language: system
-        pass_filenames: false
-        files: ^src/ai_intervention_agent/.*\.py$
-      - id: check-generated-docs-zh-fresh
-        name: 自动生成 API docs (zh-CN) 新鲜度
-        entry: uv run --frozen python scripts/generate_docs.py --lang zh-CN --check
-        language: system
-        pass_filenames: false
-        files: ^src/ai_intervention_agent/.*\.py$
       - id: check-pwa-icons-fresh
         name: PWA icons (PNG/ICO) 与源 SVG 新鲜度
         entry: uv run --frozen python scripts/generate_pwa_icons.py --check
         language: system
         pass_filenames: false
         files: ^(src/ai_intervention_agent/icons/|scripts/generate_pwa_icons\.py$)
+
+  # Rust：提交前检查格式。clippy 要编译整个工作区，放到 pre-push 再跑。
+  # 只在 .rs 变更时跑 fmt；clippy 还看 Cargo.toml 与 Cargo.lock，依赖变了也可能触发新警告。
+  - repo: local
+    hooks:
+      - id: cargo-fmt
+        name: cargo fmt 格式检查
+        entry: cargo fmt --all --check
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
+        files: \.rs$
+      - id: cargo-clippy
+        name: cargo clippy（警告即失败）
+        entry: cargo clippy --workspace --all-targets -- -D warnings
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: (\.rs|Cargo\.toml|Cargo\.lock)$

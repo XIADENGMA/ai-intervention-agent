@@ -4,12 +4,11 @@ Many machines set a PyPI mirror as the default index in the user-level uv config
 config, a ``uv run``, ``uv sync`` or ``uv export`` without ``--frozen`` locks the project
 again: every registry entry and download URL of ``uv.lock`` turns into a mirror URL, and the
 ``size`` and ``upload-time`` fields disappear (a real run changed about 3000 lines). A later
-``git add -u`` then commits the rewrite. The CI gate already freezes in ``--ci`` mode.
+``git add -u`` then commits the rewrite. The ``tools`` job of ``test.yml`` sets ``UV_FROZEN``.
 
 These tests do the same for the commands that a developer starts: every recipe of the
-Makefile, every local pre-commit hook, and the ``uv export`` of the dependency audit.
-``--frozen`` on one command does not reach the ``uv`` calls that a script makes, so the
-Makefile also exports ``UV_FROZEN``.
+Makefile and every local pre-commit hook. ``--frozen`` on one command does not reach the
+``uv`` calls that a script makes, so the Makefile also exports ``UV_FROZEN``.
 """
 
 from __future__ import annotations
@@ -22,8 +21,6 @@ from pathlib import Path
 
 import pytest
 import yaml
-
-from scripts import dependency_audit
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MAKEFILE = REPO_ROOT / "Makefile"
@@ -164,6 +161,12 @@ FAKE_UV = """#!/bin/sh
 printf '%s\\n%s\\n' "${UV_FROZEN-<unset>}" "$*" > "$RECORD"
 """
 
+# A stand-in for cargo. The ``test`` target starts cargo before uv, and no cargo command of
+# this repository may run here either.
+FAKE_CARGO = """#!/bin/sh
+exit 0
+"""
+
 
 class TestTheLockTarget:
     """``make lock`` is the one way to change ``uv.lock``, and it must not take a mirror URL."""
@@ -191,13 +194,14 @@ class TestTheLockTarget:
     def test_make_starts_uv_with_the_freeze_that_the_target_needs(
         self, tmp_path: Path, target: str, freeze: str, arguments: str
     ) -> None:
-        # The Makefile is copied into an empty directory and a stand-in is first on the PATH,
-        # so no uv command of this repository runs, whatever the target does.
+        # The Makefile is copied into an empty directory and stand-ins are first on the PATH,
+        # so no uv or cargo command of this repository runs, whatever the target does.
         shim = tmp_path / "bin"
         shim.mkdir()
-        fake = shim / "uv"
-        fake.write_text(FAKE_UV)
-        fake.chmod(0o755)
+        for name, body in (("uv", FAKE_UV), ("cargo", FAKE_CARGO)):
+            fake = shim / name
+            fake.write_text(body)
+            fake.chmod(0o755)
         work = tmp_path / "work"
         work.mkdir()
         shutil.copy2(MAKEFILE, work / "Makefile")
@@ -227,44 +231,6 @@ class TestThePreCommitHooks:
             f"the hooks have only {len(commands)} uv commands; the test no longer covers them"
         )
         assert unfrozen(entries) == []
-
-
-class TestTheDependencyAudit:
-    def test_the_export_command_has_the_freeze(self) -> None:
-        assert "--frozen" in dependency_audit._python_requirements_export_cmd()
-
-    @pytest.mark.skipif(shutil.which("uv") is None, reason="uv is not installed")
-    def test_the_export_reads_the_committed_lock_and_leaves_it_alone(
-        self, tmp_path: Path
-    ) -> None:
-        for name in ("pyproject.toml", "uv.lock"):
-            shutil.copy2(REPO_ROOT / name, tmp_path / name)
-        # Make the lock out of date on purpose: the project asks for a package it lacks.
-        pyproject = tmp_path / "pyproject.toml"
-        stale, count = re.subn(
-            r"^dependencies = \[\n",
-            'dependencies = [\n    "package-the-lock-does-not-know-zz9>=1",\n',
-            pyproject.read_text(encoding="utf-8"),
-            count=1,
-            flags=re.MULTILINE,
-        )
-        assert count == 1, "pyproject.toml has no `dependencies = [` line to change"
-        pyproject.write_text(stale, encoding="utf-8")
-        lock_before = (tmp_path / "uv.lock").read_bytes()
-
-        result = subprocess.run(
-            dependency_audit._python_requirements_export_cmd(),
-            cwd=tmp_path,
-            env=clean_env(UV_NO_CONFIG="1"),
-            capture_output=True,
-            text=True,
-            timeout=120,
-        )
-
-        assert result.returncode == 0, result.stderr
-        assert (tmp_path / "uv.lock").read_bytes() == lock_before
-        assert "package-the-lock-does-not-know" not in result.stdout
-        assert result.stdout.count("==") > 50, "the export lists too few requirements"
 
 
 class TestTheScannersTellTheDifference:

@@ -1,0 +1,131 @@
+{
+ "name": "images_routes_hidden",
+ "about": "Eleven pictures of which eight are kept, the listings that never carry the bytes, and the pictures of a task that is closed, which are gone with it.",
+ "fuzzy": {
+  "header:content-disposition": "any",
+  "$.tasks[0].deadline": "any",
+  "$.tasks[1].deadline": "any",
+  "$.task.deadline": "any"
+ },
+ "steps": [
+  {
+   "op": "request",
+   "id": "create_many",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-many",
+    "prompt": "see the picture",
+    "prompt_images": [
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJgggA="
+     },
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJgggE="
+     },
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJgggI="
+     },
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJgggM="
+     },
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJgggQ="
+     },
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJgggU="
+     },
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJgggY="
+     },
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJgggc="
+     },
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJgggg="
+     },
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJgggk="
+     },
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJgggo="
+     }
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "many_last_kept",
+   "path": "/api/tasks/t-many/images/7"
+  },
+  {
+   "op": "request",
+   "id": "many_first_dropped",
+   "path": "/api/tasks/t-many/images/8"
+  },
+  {
+   "op": "request",
+   "id": "create_leak",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-leak",
+    "prompt": "see the picture",
+    "predefined_options": [
+     "A"
+    ],
+    "prompt_images": [
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJggg=="
+     }
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "list",
+   "path": "/api/tasks"
+  },
+  {
+   "op": "request",
+   "id": "detail",
+   "path": "/api/tasks/t-leak"
+  },
+  {
+   "op": "request",
+   "id": "export",
+   "path": "/api/tasks/export"
+  },
+  {
+   "op": "request",
+   "id": "create_removed",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-removed",
+    "prompt": "see the picture",
+    "prompt_images": [
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJggg=="
+     }
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "removed_before",
+   "path": "/api/tasks/t-removed/images/0"
+  },
+  {
+   "op": "request",
+   "id": "removed_close",
+   "method": "POST",
+   "path": "/api/tasks/t-removed/close"
+  },
+  {
+   "op": "request",
+   "id": "removed_after",
+   "path": "/api/tasks/t-removed/images/0"
+  }
+ ]
+}

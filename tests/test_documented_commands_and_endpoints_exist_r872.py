@@ -699,7 +699,7 @@ class TestCorpus:
     def test_the_code_corpus_has_the_code_and_not_the_tests(self) -> None:
         files = {rel(p) for p in code_files(CODE_SUFFIXES)}
         assert "src/ai_intervention_agent/web_ui.py" in files
-        assert "scripts/ci_gate.py" in files
+        assert "scripts/bump_version.py" in files
         assert "config.toml.default" in files
         assert "pyproject.toml" in files
         assert any(f.startswith(".github/workflows/") for f in files)

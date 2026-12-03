@@ -1,18 +1,29 @@
 #!/usr/bin/env python3
-"""Reproducible Python + npm dependency security audit gate.
+"""Reproducible npm dependency security audit gate.
 
-The command is intentionally small and boring:
+The product is a Rust workspace, and the Python half of this gate is gone: it exported the
+locked Python requirements and audited them and their declared floors with ``pip-audit``.
+Those were the runtime dependencies of the Python package, which the Rust binary replaces.
+The Python tools (ruff, ty, pytest) are development tools of this repository and ship to
+nobody.
 
-* export locked third-party Python requirements with ``uv export``;
-* audit the pinned requirements with ``uvx pip-audit`` without resolver work;
-* resolve every direct dependency at its declared floor with ``uv pip compile``
-  and audit that set the same way;
+What the gate does now is small:
+
 * run ``npm audit --audit-level=moderate --json`` against the root lockfile;
-* allow only the documented brace-expansion dev-toolchain exception.
+* allow only the documented brace-expansion dev-toolchain exception;
+* for that exception, check with ``npm pack --dry-run`` that the VS Code extension package
+  holds no dev-only path.
 
 Anything else is a hard failure. The exception is tied to
-``docs/security/dependency-audit.md`` and a package dry-run check so it
-does not silently become a runtime/package exposure.
+``docs/security/dependency-audit.md`` and a package dry-run check so it does not silently
+become a runtime/package exposure.
+
+Rust crates are NOT audited here. ``cargo audit`` is not installed on the machine that
+rewrote this script, and no workflow installs it, so the gate says nothing about
+``Cargo.lock`` and prints a note in every run so that nobody reads a pass as a Rust result.
+To close the gap, install ``cargo-audit`` (``cargo install cargo-audit --locked``) and run
+``cargo audit`` in the repository root, or add a RustSec audit step to ``test.yml``. Then
+add that command to this script, and delete this paragraph and ``RUST_NOT_AUDITED_NOTE``.
 """
 
 from __future__ import annotations
@@ -21,7 +32,6 @@ import argparse
 import json
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 from typing import Any, cast
 
@@ -53,52 +63,10 @@ FORBIDDEN_PACKAGED_TOKENS = (
     "brace-expansion",
 )
 
-
-def _python_requirements_export_cmd() -> list[str]:
-    # ``--frozen`` reads ``uv.lock`` as committed. Without it, ``uv export`` locks again first:
-    # the audit would cover a lock that nobody committed, and a PyPI mirror in the uv config
-    # would rewrite the file.
-    return [
-        "uv",
-        "export",
-        "--format",
-        "requirements-txt",
-        "--all-groups",
-        "--all-extras",
-        "--no-emit-project",
-        "--no-hashes",
-        "--frozen",
-    ]
-
-
-def _python_floor_requirements_cmd() -> list[str]:
-    # ``lowest-direct`` takes the declared floor of every direct dependency and the newest
-    # release of everything else. A user who already holds an older release keeps it, because
-    # pip does not upgrade a package that still satisfies the range. The floor is therefore
-    # the oldest release the package can run with, and the lock never covers it.
-    return [
-        "uv",
-        "pip",
-        "compile",
-        "pyproject.toml",
-        "--resolution",
-        "lowest-direct",
-        "--no-header",
-        "--no-annotate",
-    ]
-
-
-def _pip_audit_cmd(requirements: Path) -> list[str]:
-    return [
-        "uvx",
-        "pip-audit",
-        "-r",
-        str(requirements),
-        "--format",
-        "json",
-        "--no-deps",
-        "--disable-pip",
-    ]
+RUST_NOT_AUDITED_NOTE = (
+    "Rust crates (Cargo.lock) are not audited: cargo-audit is not set up. "
+    "A pass here says nothing about them. See the docstring of scripts/dependency_audit.py."
+)
 
 
 def _run_capture(cmd: list[str]) -> subprocess.CompletedProcess[str]:
@@ -229,35 +197,6 @@ def _assert_accepted_npm_not_packaged() -> None:
         )
 
 
-def _audit_python_requirements(
-    requirements_cmd: list[str], clean_message: str
-) -> tuple[bool, str]:
-    with tempfile.TemporaryDirectory(prefix="aiia-pip-audit-") as tmp:
-        requirements = Path(tmp) / "requirements.txt"
-        produced = _run_capture(requirements_cmd)
-        if produced.returncode != 0:
-            return False, produced.stderr or produced.stdout
-        requirements.write_text(produced.stdout, encoding="utf-8")
-
-        audit = _run_capture(_pip_audit_cmd(requirements))
-        if audit.returncode == 0:
-            return True, clean_message
-        return False, audit.stdout or audit.stderr
-
-
-def _run_python_audit() -> tuple[bool, str]:
-    return _audit_python_requirements(
-        _python_requirements_export_cmd(), "pip-audit: no known vulnerabilities"
-    )
-
-
-def _run_python_floor_audit() -> tuple[bool, str]:
-    return _audit_python_requirements(
-        _python_floor_requirements_cmd(),
-        "pip-audit: no known vulnerabilities at the declared floors",
-    )
-
-
 def _run_npm_audit() -> tuple[bool, list[str], list[str]]:
     data = _load_json_stdout(
         ["npm", "audit", "--audit-level=moderate", "--json"],
@@ -292,44 +231,22 @@ def _run_npm_audit() -> tuple[bool, list[str], list[str]]:
 
 def _main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="Run reproducible Python and npm dependency security audits."
+        description="Run the reproducible npm dependency security audit."
     )
     parser.add_argument(
         "--gate",
         choices=("local", "pr", "release"),
         default="local",
         help=(
-            "Gate label for reporting. All modes fail on Python vulnerabilities "
-            "and unaccepted npm findings; accepted npm dev-tool findings remain "
-            "visible warnings."
+            "Gate label for reporting. All modes fail on unaccepted npm findings; "
+            "accepted npm dev-tool findings remain visible warnings. "
+            "Rust crates are not audited in any mode."
         ),
     )
     args = parser.parse_args(argv)
 
     ok = True
     print(f"[dependency-audit] gate={args.gate}")
-
-    python_ok, python_message = _run_python_audit()
-    if python_ok:
-        print(f"[dependency-audit] PASS: {python_message}")
-    else:
-        ok = False
-        print(
-            "[dependency-audit] FAIL: the Python audit did not pass "
-            "(the output of the failing step follows)"
-        )
-        print(python_message)
-
-    floors_ok, floors_message = _run_python_floor_audit()
-    if floors_ok:
-        print(f"[dependency-audit] PASS: {floors_message}")
-    else:
-        ok = False
-        print(
-            "[dependency-audit] FAIL: the audit of the declared floors did not pass "
-            "(the output of the failing step follows)"
-        )
-        print(floors_message)
 
     npm_ok, accepted, unaccepted = _run_npm_audit()
     if accepted:
@@ -350,6 +267,7 @@ def _main(argv: list[str]) -> int:
             f"({', '.join(unaccepted)})"
         )
 
+    print(f"[dependency-audit] NOTE: {RUST_NOT_AUDITED_NOTE}")
     return 0 if ok else 1
 
 

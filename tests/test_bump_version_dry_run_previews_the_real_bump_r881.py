@@ -33,6 +33,8 @@ bump = _load_bump_version()
 
 #: The files a bump may write, in the order the script lists them.
 SYNCED = (
+    "Cargo.toml",
+    "Cargo.lock",
     "pyproject.toml",
     "uv.lock",
     "package.json",
@@ -48,6 +50,8 @@ NEXT_HEADING = f'"## [{NEXT}] - YYYY-MM-DD"'
 
 #: What a file holds when the script cannot rewrite it, and the words of the real run's refusal.
 BROKEN = {
+    "Cargo.toml": "[workspace]\nmembers = []\n",
+    "Cargo.lock": "version = 4\n",
     "pyproject.toml": "[project]\nname = 'x'\n",
     "uv.lock": "version = 1\n",
     "package.json": "{not json",
@@ -68,9 +72,16 @@ MINIMAL_CHANGELOG_WITHOUT_ENTRIES = (
 
 
 def _make_tree(root: Path, name: str) -> Path:
-    """A copy of the real release files, in a directory of its own."""
+    """A copy of the real release files and member manifests, in a directory of its own."""
     tree = root / name
-    for relative in RELEASE_FILES:
+    members = [
+        manifest.relative_to(REPO).as_posix()
+        for manifest in bump._workspace_manifests(REPO)
+    ]
+    assert len(members) >= 5, (
+        "the workspace has too few members; the test covers too little"
+    )
+    for relative in (*RELEASE_FILES, *members):
         target = tree / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO / relative, target)
@@ -547,8 +558,6 @@ class TestItWritesNothingAndRunsNothing:
             [NEXT],
             [f"{NEXT}-rc.1"],
             [NEXT, "--no-warn-empty-unreleased"],
-            [NEXT, "--ci-gate"],
-            [NEXT, "--ci-gate", "--with-vscode"],
         ],
     )
     def test_no_file_changes(
@@ -575,24 +584,19 @@ class TestItWritesNothingAndRunsNothing:
         with pytest.raises(AssertionError, match="wrote"):
             run(tree, [NEXT])
 
-    def test_the_gate_is_not_run(
-        self,
-        run: Runner,
-        tmp_path: Path,
-        monkeypatch: pytest.MonkeyPatch,
+    @pytest.mark.parametrize("option", ["--ci-gate", "--with-vscode"])
+    def test_the_options_of_the_removed_gate_are_refused(
+        self, run: Runner, tmp_path: Path, option: str
     ) -> None:
-        calls: list[bool] = []
-        monkeypatch.setattr(
-            bump,
-            "_maybe_run_ci_gate",
-            lambda *, include_vscode: calls.append(include_vscode),
-        )
+        # scripts/ci_gate.py is gone. An option that used to start it must not be accepted
+        # and then ignored, because the caller would think a gate ran.
         tree = _make_tree(tmp_path, "tree")
-        assert run(tree, [NEXT, "--dry-run", "--ci-gate", "--with-vscode"])[0] == 0
-        assert calls == []
-        other = _make_tree(tmp_path, "other")
-        assert run(other, [NEXT, "--ci-gate", "--with-vscode"])[0] == 0
-        assert calls == [True]
+        before = _snapshot(tree)
+        code, out, err = run(tree, [NEXT, option])
+        assert code == 2
+        assert out == ""
+        assert option in err
+        assert _snapshot(tree) == before
 
 
 # ---------------------------------------------------------------------------------------------
