@@ -561,8 +561,13 @@ pub trait SettingsPage {
     /// that. The future gives whether any way worked.
     fn copy_text(&self, text: &str) -> LocalFuture<bool>;
     /// The message of the error that `JSON.parse` of the browser throws for this text, or `None`
-    /// when it parses. The old script shows that message in one place.
+    /// when it parses.
     fn json_error(&self, text: &str) -> Option<String>;
+    /// The message that `response.json()` of the browser rejects with for this text, or `None`
+    /// when it parses. Chrome puts `Failed to execute 'json' on 'Response': ` in front of the
+    /// message of `JSON.parse`. The old script shows this message in the toast of a Bark test,
+    /// where it read the answer with `response.json()`.
+    fn response_json_error(&self, text: &str) -> LocalFuture<Option<String>>;
     /// `console.warn`.
     fn warn(&self, message: &str);
     /// `console.error`.

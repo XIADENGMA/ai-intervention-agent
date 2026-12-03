@@ -404,6 +404,79 @@ fn a_saved_copy_is_not_read_and_so_not_judged_when_the_server_gave_settings() {
 }
 
 #[test]
+fn a_saved_copy_is_judged_when_the_server_said_no_with_a_good_status() {
+    // The answer is an object, but it is not a success, so the old script went on to the copy.
+    let rig = Rig::new();
+    rig.handles
+        .http
+        .answer(NOTIFY_GET, 200, r#"{"status":"error","message":"no"}"#);
+    rig.handles.local.set(STORAGE_KEY, "{broken");
+    rig.manager.boot();
+    rig.handles.settle();
+    assert_eq!(rig.settings(), Settings::default());
+    let warnings = rig.page.warnings();
+    assert_eq!(warnings.len(), 1);
+    assert!(warnings[0].starts_with("Load settings failed; using defaults: "));
+}
+
+#[test]
+fn a_null_answer_for_the_settings_warns_with_the_failed_read_and_falls_back() {
+    let rig = Rig::new();
+    rig.handles.http.answer(NOTIFY_GET, 200, "null");
+    let stored = Settings {
+        sound_volume: 12.0,
+        ..Settings::default()
+    };
+    rig.handles.local.set(STORAGE_KEY, &stored.storage_text());
+    rig.manager.boot();
+    rig.handles.settle();
+    assert_eq!(rig.settings().sound_volume, 12.0);
+    assert_eq!(
+        rig.page.warnings(),
+        [
+            "Load settings from server failed; falling back to localStorage: Cannot read properties of null (reading 'status')"
+        ]
+    );
+}
+
+#[test]
+fn a_success_with_no_config_warns_with_the_property_it_failed_on_and_falls_back() {
+    for (answer, thing) in [
+        (r#"{"status":"success"}"#, "undefined"),
+        (r#"{"status":"success","config":null}"#, "null"),
+    ] {
+        let rig = Rig::new();
+        rig.handles.http.answer(NOTIFY_GET, 200, answer);
+        rig.manager.boot();
+        rig.handles.settle();
+        assert_eq!(rig.settings(), Settings::default(), "{answer}");
+        assert_eq!(
+            rig.page.warnings(),
+            [format!(
+                "Load settings from server failed; falling back to localStorage: Cannot read properties of {thing} (reading 'enabled')"
+            )],
+            "{answer}"
+        );
+    }
+}
+
+#[test]
+fn a_config_that_is_no_object_gives_the_defaults_and_no_warning() {
+    // `"x".enabled` is `undefined` in the old script, so nothing throws.
+    for answer in [
+        r#"{"status":"success","config":"x"}"#,
+        r#"{"status":"success","config":5}"#,
+    ] {
+        let rig = Rig::new();
+        rig.handles.http.answer(NOTIFY_GET, 200, answer);
+        rig.manager.boot();
+        rig.handles.settle();
+        assert_eq!(rig.settings(), Settings::default(), "{answer}");
+        assert!(rig.page.warnings().is_empty(), "{answer}");
+    }
+}
+
+#[test]
 fn init_runs_once_and_callers_that_come_while_it_runs_wait_for_it() {
     let rig = Rig::new();
     rig.handles.http.hold(NOTIFY_GET);
@@ -1963,6 +2036,31 @@ fn a_catalog_that_leaves_its_fillers_gets_them_filled() {
 }
 
 #[test]
+fn the_bark_test_shows_the_message_of_response_json_when_the_answer_is_no_json() {
+    // The old script read the answer with `response.json()`, and Chrome words its error with a
+    // prefix that `JSON.parse` does not have. The toast shows that message.
+    let rig = bark_rig();
+    rig.text.texts.borrow_mut().insert(
+        "status.barkTestFailed".to_owned(),
+        "Test push failed: {{reason}}".to_owned(),
+    );
+    rig.handles
+        .http
+        .answer(BARK_TEST, 502, "<html>bad gateway</html>");
+    rig.page.click("test-bark-notification-btn");
+    rig.handles.settle();
+    let wanted = "Failed to execute 'json' on 'Response': Unexpected token in JSON: <html>bad gateway</html>";
+    assert_eq!(
+        rig.last_status(),
+        Some((format!("Test push failed: {wanted}"), StatusKind::Error))
+    );
+    assert_eq!(
+        rig.page.errors(),
+        [format!("Bark test notification failed: {wanted}")]
+    );
+}
+
+#[test]
 fn a_filler_in_a_line_of_the_status_toast_is_filled_too() {
     let rig = bark_rig();
     rig.text.texts.borrow_mut().insert(
@@ -2198,6 +2296,47 @@ fn a_failed_reply_reset_says_why_and_changes_nothing() {
             "settings.feedbackConfigResetFailed".to_owned(),
             StatusKind::Error
         ))
+    );
+}
+
+#[test]
+fn a_null_answer_to_a_reply_reset_is_an_error_that_names_the_property() {
+    let rig = Rig::booted();
+    rig.handles.http.answer(FEEDBACK_RESET, 200, "null");
+    rig.page.click("reset-feedback-config-btn");
+    rig.handles.settle();
+    rig.handles.http.answer(FEEDBACK_RESET, 500, "null");
+    rig.page.click("reset-feedback-config-btn");
+    rig.handles.settle();
+    assert_eq!(
+        rig.page.errors(),
+        [
+            "Reset feedback config failed: Cannot read properties of null (reading 'status')",
+            "Reset feedback config failed: Cannot read properties of null (reading 'message')"
+        ]
+    );
+    // The line on screen is the plain failure, and the settings stay as they were.
+    assert_eq!(
+        rig.last_status(),
+        Some((
+            "settings.feedbackConfigResetFailed".to_owned(),
+            StatusKind::Error
+        ))
+    );
+    assert_eq!(rig.manager.feedback_config().resubmit_prompt, "Keep going");
+}
+
+#[test]
+fn a_null_answer_for_the_reply_settings_warns_and_gives_the_defaults() {
+    let rig = Rig::new();
+    rig.handles.http.answer(FEEDBACK_GET, 200, "null");
+    rig.manager.boot();
+    rig.handles.settle();
+    assert_eq!(rig.manager.feedback_config().resubmit_prompt, "");
+    assert_eq!(rig.manager.feedback_config().frontend_countdown, 240.0);
+    assert_eq!(
+        rig.page.warnings(),
+        ["Load feedback config failed: Cannot read properties of null (reading 'status')"]
     );
 }
 
