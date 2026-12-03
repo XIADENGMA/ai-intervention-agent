@@ -4,14 +4,14 @@
 Warning and error colours meet WCAG AA in both themes. Pill text stays on one line
 at 390 px. Runtime: real ``_setSseStatus`` from ``multi_task.js`` in a Node ``vm``
 with locales; colours from the ``main.css`` cascade on the real page.
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the page template, the stylesheets, the locales, the guides and the VS Code panel.
 """
 
 from __future__ import annotations
 
 import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -33,7 +33,6 @@ from tests.test_white_on_orange_contrast_r979 import _over, _ratio
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 STATIC = REPO_ROOT / "src" / "ai_intervention_agent" / "static"
-MULTI_TASK_JS = STATIC / "js" / "multi_task.js"
 LOCALES = STATIC / "locales"
 LANGUAGES = ("en", "zh-CN", "zh-TW")
 SHOWN_STATES = ("reconnecting", "disconnected")
@@ -45,20 +44,6 @@ WORDS_KEY = {
     "reconnecting": "reconnecting",
     "disconnected": "labelDisconnected",
 }
-LONG_KEY = {
-    "connected": "connected",
-    "reconnecting": "reconnecting",
-    "disconnected": "disconnected",
-}
-ENGLISH_FALLBACK = {
-    "connected": "Live",
-    "reconnecting": "Reconnecting…",
-    "disconnected": "Offline",
-}
-
-needs_node = pytest.mark.skipif(
-    shutil.which("node") is None, reason="node runtime unavailable"
-)
 
 
 def _locale(language: str) -> dict[str, Any]:
@@ -67,160 +52,6 @@ def _locale(language: str) -> dict[str, Any]:
 
 def _status_strings(language: str) -> dict[str, str]:
     return _locale(language)["page"]["sseStatus"]
-
-
-# --------------------------------------------------------------------------------------
-# A. The words follow the state
-
-_PRELUDE = r"""
-const SSE_RECONNECT_MAX_MS = 5000;  // read by the constants that follow in the slice
-const LOCALE = __LOCALE__;
-const MISSING = __MISSING__;
-const EMPTY = __EMPTY__;
-function _t(key) {
-  if (MISSING) return key;
-  if (EMPTY) return '';
-  const found = key.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), LOCALE);
-  return typeof found === 'string' ? found : key;
-}
-function node(initial) {
-  const attrs = Object.assign({}, initial);
-  return {
-    textContent: '',
-    attrs,
-    setAttribute(name, value) { attrs[name] = String(value); },
-    getAttribute(name) { return name in attrs ? attrs[name] : null; },
-  };
-}
-const words = node({ 'data-i18n': 'page.sseStatus.label' });
-words.textContent = 'Live';
-const dot = node({});
-const indicator = node({ 'data-sse-state': 'connected' });
-indicator.querySelector = (selector) => {
-  if (!__HAS_WORDS__) return null;
-  if (selector === '.sse-status-label') return words;
-  if (selector === '.sse-status-dot') return dot;
-  return null;
-};
-const document = { getElementById: (id) => (id === 'sse-status-indicator' ? indicator : null) };
-function seen() {
-  return {
-    state: indicator.getAttribute('data-sse-state'),
-    words: words.textContent,
-    wordsKey: words.getAttribute('data-i18n'),
-    title: indicator.getAttribute('title'),
-    aria: indicator.getAttribute('aria-label'),
-    titleKey: indicator.getAttribute('data-i18n-title'),
-  };
-}
-"""
-
-
-def _slice_of_multi_task() -> str:
-    source = MULTI_TASK_JS.read_text(encoding="utf-8")
-    start = source.index("var SSE_STATUS_CONNECTED")
-    end = source.index("var _suppressConfigChangedToastUntilMs")
-    return source[start:end]
-
-
-def _run(
-    steps: list[str],
-    language: str = "en",
-    missing: bool = False,
-    words: bool = True,
-    empty: bool = False,
-) -> list[dict[str, Any]]:
-    prelude = (
-        _PRELUDE.replace("__LOCALE__", json.dumps(_locale(language)))
-        .replace("__MISSING__", "true" if missing else "false")
-        .replace("__EMPTY__", "true" if empty else "false")
-        .replace("__HAS_WORDS__", "true" if words else "false")
-    )
-    script = (
-        prelude
-        + _slice_of_multi_task()
-        + "\nconst out = [];\n"
-        + "".join(
-            f"_setSseStatus({json.dumps(step)}); out.push(seen());\n" for step in steps
-        )
-        + "process.stdout.write(JSON.stringify(out));\n"
-    )
-    proc = subprocess.run(
-        ["node", "-e", script], capture_output=True, text=True, timeout=20, check=False
-    )
-    if proc.returncode != 0:
-        raise AssertionError(f"node exited {proc.returncode}: {proc.stderr}")
-    return json.loads(proc.stdout)
-
-
-@needs_node
-class TestTheWordsFollowTheState:
-    @pytest.mark.parametrize("language", LANGUAGES)
-    @pytest.mark.parametrize("state", ALL_STATES)
-    def test_the_words_are_the_short_string_of_the_state(
-        self, language: str, state: str
-    ) -> None:
-        (got,) = _run([state], language)
-        assert got["words"] == _status_strings(language)[WORDS_KEY[state]]
-
-    @pytest.mark.parametrize("state", ALL_STATES)
-    def test_the_words_carry_the_key_a_language_change_translates_by(
-        self, state: str
-    ) -> None:
-        (got,) = _run([state])
-        assert got["wordsKey"] == f"page.sseStatus.{WORDS_KEY[state]}"
-
-    @pytest.mark.parametrize("language", LANGUAGES)
-    @pytest.mark.parametrize("state", ALL_STATES)
-    def test_control_the_tooltip_and_the_aria_label_keep_the_long_description(
-        self, language: str, state: str
-    ) -> None:
-        (got,) = _run([state], language)
-        long_text = _status_strings(language)[LONG_KEY[state]]
-        assert got["title"] == long_text
-        assert got["aria"] == long_text
-        assert got["state"] == state
-
-    def test_every_step_of_a_longer_story_shows_its_own_words(self) -> None:
-        story = [
-            "reconnecting",
-            "disconnected",
-            "reconnecting",
-            "connected",
-            "disconnected",
-        ]
-        got = _run(story)
-        strings = _status_strings("en")
-        assert [row["words"] for row in got] == [strings[WORDS_KEY[s]] for s in story]
-
-    @pytest.mark.parametrize("state", ALL_STATES)
-    def test_words_that_are_not_translated_fall_back_to_english(
-        self, state: str
-    ) -> None:
-        (got,) = _run([state], missing=True)
-        assert got["words"] == ENGLISH_FALLBACK[state]
-
-    @pytest.mark.parametrize("state", ALL_STATES)
-    def test_a_description_that_is_not_translated_is_the_english_text_of_the_locale(
-        self, state: str
-    ) -> None:
-        (got,) = _run([state], missing=True)
-        english = _status_strings("en")[LONG_KEY[state]]
-        assert got["title"] == english
-        assert got["aria"] == english
-
-    @pytest.mark.parametrize("state", ALL_STATES)
-    def test_words_that_are_translated_to_nothing_fall_back_to_english(
-        self, state: str
-    ) -> None:
-        # ``AIIA_I18N.t`` hands an empty string back as it is; a pill without words is a dot nobody can read.
-        (got,) = _run([state], empty=True)
-        assert got["words"] == ENGLISH_FALLBACK[state]
-
-    def test_a_page_without_the_label_still_gets_its_state(self) -> None:
-        (got,) = _run(["disconnected"], words=False)
-        assert got["state"] == "disconnected"
-        assert got["title"] == _status_strings("en")["disconnected"]
 
 
 class TestTheShortStringsExist:

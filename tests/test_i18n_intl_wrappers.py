@@ -2,6 +2,8 @@
 
 覆盖 ``formatNumber`` / ``formatDate`` / ``formatRelative*`` / ``formatList``：
 locale、降级、缓存幂等。无 node 时 SKIP。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -14,7 +16,6 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = REPO_ROOT / "packages" / "vscode" / "i18n.js"
 
 
@@ -98,17 +99,6 @@ _NODE_MESSAGE = "node runtime unavailable; covered by mocha gate"
 @unittest.skipUnless(_node_available(), _NODE_MESSAGE)
 class TestIntlSurface(unittest.TestCase):
     """Both copies MUST expose the same public Intl wrapper set."""
-
-    def test_webui_exposes_all_wrappers(self) -> None:
-        keys = set(_api_surface(WEBUI_I18N))
-        for expected in (
-            "formatNumber",
-            "formatDate",
-            "formatRelativeTime",
-            "formatRelativeFromNow",
-            "formatList",
-        ):
-            self.assertIn(expected, keys, f"missing {expected!r} in web UI api")
 
     def test_vscode_exposes_all_wrappers(self) -> None:
         keys = set(_api_surface(VSCODE_I18N))
@@ -303,12 +293,6 @@ class _WrapperTestsMixin(unittest.TestCase):
         en, zh = json.loads(proc.stdout)
         # They should differ: en → "3 days ago", zh → "3天前".
         self.assertNotEqual(en, zh)
-
-
-@unittest.skipUnless(_node_available(), _NODE_MESSAGE)
-class TestIntlWebUI(_WrapperTestsMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
 
 
 @unittest.skipUnless(_node_available(), _NODE_MESSAGE)

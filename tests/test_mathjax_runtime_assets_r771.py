@@ -3,6 +3,8 @@ r"""MathJax autoloaded TeX extensions and CHTML fonts must be shipped and servab
 Missing extension or font files 404 and fail the whole message. Nested static paths
 must bypass default rate limits. One bad formula must not drop the rest; typeset retries
 per formula. The ``html`` and ``bbox`` extensions stay disabled (see page-control tests).
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -12,9 +14,7 @@ import re
 import shutil
 import subprocess
 import textwrap
-import unittest
 from pathlib import Path
-from typing import Any
 
 import pytest
 
@@ -103,71 +103,6 @@ def test_every_font_the_bundle_names_is_shipped_and_nothing_else() -> None:
     for name in names:
         head = (FONTS_DIR / f"{name}.woff").read_bytes()[:4]
         assert head == b"wOFF", f"{name}.woff is not a WOFF file"
-
-
-class TestNestedAssetsAreServedAndNotRateLimited(unittest.TestCase):
-    _ui: Any = None
-    _client: Any = None
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        from ai_intervention_agent.web_ui import WebFeedbackUI
-
-        cls._ui = WebFeedbackUI(prompt="r771", task_id="r771-base", port=19771)
-        cls._ui.app.config["TESTING"] = True
-        # The limiter stays on: the point is that these URLs do not count against it.
-        assert cls._ui.limiter.enabled
-        # A plain route, under the default limits like any API endpoint (it has to
-        # exist before the app serves its first request).
-        cls._ui.app.add_url_rule("/r771-limited", "r771_limited", lambda: "ok")
-        cls._client = cls._ui.app.test_client()
-
-    def _urls(self) -> list[str]:
-        urls = [
-            f"/static/js/input/tex/extensions/{path.name}"
-            for path in sorted(EXTENSIONS_DIR.glob("*.js"))
-        ]
-        urls += [
-            f"/static/js/output/chtml/fonts/woff-v2/{name}.woff"
-            for name in sorted(_font_names())
-        ]
-        return urls
-
-    def test_every_shipped_asset_is_served(self) -> None:
-        for url in self._urls():
-            response = self._client.get(url)
-            try:
-                self.assertEqual(response.status_code, 200, url)
-                self.assertGreater(len(response.get_data()), 500, url)
-                if url.endswith(".js"):
-                    self.assertIn("javascript", response.headers["Content-Type"], url)
-                else:
-                    self.assertIn("woff", response.headers["Content-Type"], url)
-            finally:
-                response.close()
-
-    def test_a_burst_of_nested_asset_requests_is_never_rate_limited(self) -> None:
-        # One formula can need a dozen fonts and extensions within a second. Three
-        # rounds are far beyond both default limits (10 per second, 60 per minute).
-        urls = self._urls() * 3
-        self.assertGreater(len(urls), 60)
-
-        statuses = []
-        for url in urls:
-            response = self._client.get(url)
-            statuses.append(response.status_code)
-            response.close()
-
-        self.assertEqual(set(statuses), {200}, statuses)
-
-    def test_the_limiter_still_guards_other_endpoints(self) -> None:
-        # Exempting static files must not have switched the limiter off.
-        statuses = set()
-        for _ in range(80):
-            response = self._client.get("/r771-limited")
-            statuses.add(response.status_code)
-            response.close()
-        self.assertEqual(statuses, {200, 429})
 
 
 LOADER_HARNESS = r"""

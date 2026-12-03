@@ -2,12 +2,13 @@
 
 Web UI and VS Code copy buttons schedule a 2s revert. Without canceling the prior timer,
 rapid clicks left stale classes on the button. Node tests load real JS with fake DOM and timers.
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the page template, the stylesheets, the locales, the guides and the VS Code panel.
 """
 
 from __future__ import annotations
 
 import json
-import re
 import shutil
 import subprocess
 import textwrap
@@ -15,9 +16,6 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DOM_SECURITY_JS = (
-    REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "dom-security.js"
-)
 WEBVIEW_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
 
 NODE_AVAILABLE = shutil.which("node") is not None
@@ -106,30 +104,6 @@ def _extract_function(source: str, signature: str) -> str:
     return source[start:end]
 
 
-def _web_ui_script(case_js: str) -> str:
-    return FAKE_DOM + textwrap.dedent(
-        f"""
-            const fs = require('fs');
-            const vm = require('vm');
-            const source = fs.readFileSync({str(DOM_SECURITY_JS)!r}, 'utf8');
-            const sandbox = {{
-              console,
-              window: {{}},
-              navigator: fakeNavigator,
-              document: {{ createElement: () => makeButton() }},
-              setTimeout: fakeTimers.setTimeout,
-              clearTimeout: fakeTimers.clearTimeout,
-            }};
-            vm.createContext(sandbox);
-            vm.runInContext(source + '\\n;this.DOMSecurity = DOMSecurity;', sandbox);
-            const create = (text) => sandbox.DOMSecurity.createCopyButton(text);
-            (async () => {{
-            {case_js}
-            }})();
-            """
-    )
-
-
 def _vscode_script(case_js: str) -> str:
     function_source = _extract_function(
         WEBVIEW_UI_JS.read_text(encoding="utf-8"), "function createCopyButton("
@@ -154,110 +128,6 @@ def _vscode_script(case_js: str) -> str:
             }})();
             """
     )
-
-
-@unittest.skipUnless(NODE_AVAILABLE, "node runtime unavailable")
-class TestWebUiCopyButton(unittest.TestCase):
-    def test_second_click_cancels_the_first_timer_and_keeps_its_feedback(self) -> None:
-        result = _run_node(
-            _web_ui_script(
-                """
-                const button = create('code');
-                const idle = button.innerHTML;
-                await button.click();
-                const afterFirst = {
-                  ...button.states(), idle: button.innerHTML === idle, pending: pending(),
-                };
-                await button.click();
-                const afterSecond = {
-                  ...button.states(), idle: button.innerHTML === idle,
-                  firstCleared: timers[0].cleared, pending: pending(),
-                };
-                runTimer(timers[1]);
-                const afterRestore = {
-                  ...button.states(), idle: button.innerHTML === idle, pending: pending(),
-                };
-                console.log(JSON.stringify({
-                  afterFirst, afterSecond, afterRestore, delays: timers.map((t) => t.delay),
-                  written,
-                }));
-                """
-            )
-        )
-        self.assertEqual(
-            result["afterFirst"],
-            {"copied": True, "error": False, "idle": False, "pending": 1},
-        )
-        self.assertEqual(
-            result["afterSecond"],
-            {
-                "copied": True,
-                "error": False,
-                "idle": False,
-                "firstCleared": True,
-                "pending": 1,
-            },
-        )
-        self.assertEqual(
-            result["afterRestore"],
-            {"copied": False, "error": False, "idle": True, "pending": 0},
-        )
-        self.assertEqual(result["delays"], [2000, 2000])
-        self.assertEqual(result["written"], ["code", "code"])
-
-    def test_a_failed_copy_shows_the_error_and_goes_back_to_idle(self) -> None:
-        result = _run_node(
-            _web_ui_script(
-                """
-                const button = create('code');
-                const idle = button.innerHTML;
-                clipboardFails = true;
-                await button.click();
-                const failed = {
-                  ...button.states(), idle: button.innerHTML === idle,
-                  labelChanged: button.innerHTML !== idle,
-                };
-                runTimer(timers[0]);
-                const restored = { ...button.states(), idle: button.innerHTML === idle };
-                console.log(JSON.stringify({ failed, restored }));
-                """
-            )
-        )
-        self.assertEqual(
-            result["failed"],
-            {"copied": False, "error": True, "idle": False, "labelChanged": True},
-        )
-        self.assertEqual(
-            result["restored"], {"copied": False, "error": False, "idle": True}
-        )
-
-    def test_a_success_right_after_a_failure_replaces_the_error_state(self) -> None:
-        result = _run_node(
-            _web_ui_script(
-                """
-                const button = create('code');
-                clipboardFails = true;
-                await button.click();
-                clipboardFails = false;
-                await button.click();
-                const afterSuccess = {
-                  ...button.states(), failedTimerCleared: timers[0].cleared, pending: pending(),
-                };
-                runTimer(timers[1]);
-                console.log(JSON.stringify({ afterSuccess, restored: button.states() }));
-                """
-            )
-        )
-        self.assertEqual(
-            result["afterSuccess"],
-            {
-                "copied": True,
-                "error": False,
-                "failedTimerCleared": True,
-                "pending": 1,
-            },
-        )
-        self.assertEqual(result["restored"], {"copied": False, "error": False})
 
 
 @unittest.skipUnless(NODE_AVAILABLE, "node runtime unavailable")
@@ -362,20 +232,6 @@ class TestVsCodeCopyButton(unittest.TestCase):
         self.assertEqual(
             result["restored"],
             {"copied": False, "error": False, "title": "ui.copy.label"},
-        )
-
-
-class TestSourcesStillHaveTheFunctionsUnderTest(unittest.TestCase):
-    def test_both_copy_buttons_exist_where_the_harness_looks(self) -> None:
-        self.assertRegex(
-            DOM_SECURITY_JS.read_text(encoding="utf-8"),
-            r"static createCopyButton\(targetText\)",
-        )
-        source = WEBVIEW_UI_JS.read_text(encoding="utf-8")
-        function_source = _extract_function(source, "function createCopyButton(")
-        self.assertTrue(function_source.rstrip().endswith("}"))
-        self.assertEqual(
-            len(re.findall(r"addEventListener\('click'", function_source)), 1
         )
 
 

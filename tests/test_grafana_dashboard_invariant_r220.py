@@ -11,6 +11,8 @@
 6. 中英文 README 存在且提到 dashboard。
 
 仅用 stdlib ``json`` + ``re``，不启服务、不依赖 Grafana CLI。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay.
 """
 
 from __future__ import annotations
@@ -24,9 +26,6 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DASHBOARD_PATH = REPO_ROOT / "docs" / "observability" / "grafana-dashboard.json"
 README_EN_PATH = REPO_ROOT / "docs" / "observability" / "README.md"
 README_ZH_PATH = REPO_ROOT / "docs" / "observability" / "README.zh-CN.md"
-SYSTEM_PY_PATH = (
-    REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "system.py"
-)
 
 
 def _load_dashboard() -> dict:
@@ -221,47 +220,6 @@ class TestDashboardDatasourceBinding(unittest.TestCase):
 class TestMetricNameParityWithSystemPy(unittest.TestCase):
     """7. invariant：dashboard 引用的所有 `aiia_*` metric 名都必须出现在
     system.py 中（substring 检查，f-string 拼接的 per-provider metric 也覆盖）。"""
-
-    def test_every_referenced_metric_exists_in_system_py(self) -> None:
-        data = _load_dashboard()
-        panels = data.get("panels") or []
-        exprs = _collect_panel_target_exprs(panels)
-        self.assertTrue(
-            exprs,
-            "Dashboard has no panel target expressions to validate",
-        )
-
-        all_referenced_metrics: set[str] = set()
-        per_expr_metrics: dict[str, set[str]] = {}
-        for panel_title, expr in exprs:
-            metrics = _extract_aiia_metric_names(expr)
-            self.assertTrue(
-                metrics,
-                (
-                    f"Panel '{panel_title}' target expr did not yield any "
-                    f"'aiia_*' metric name: {expr!r}"
-                ),
-            )
-            all_referenced_metrics.update(metrics)
-            per_expr_metrics[f"{panel_title} | {expr}"] = metrics
-
-        system_source = SYSTEM_PY_PATH.read_text(encoding="utf-8")
-        missing: dict[str, list[str]] = {}
-        for label, metrics in per_expr_metrics.items():
-            absent = sorted(m for m in metrics if m not in system_source)
-            if absent:
-                missing[label] = absent
-
-        if missing:
-            details = "\n".join(
-                f"  - {label}: {names}" for label, names in sorted(missing.items())
-            )
-            self.fail(
-                "Grafana dashboard references metric names that do not appear "
-                "in src/ai_intervention_agent/web_ui_routes/system.py — either "
-                "the metric was renamed in /metrics impl, or the dashboard "
-                "expr has a typo. Mismatches:\n" + details
-            )
 
     def test_at_least_seven_distinct_metrics_covered(self) -> None:
         """Dashboard panels must reference at least 7 distinct ``aiia_*`` metrics."""

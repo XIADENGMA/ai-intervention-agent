@@ -4,11 +4,15 @@
 ``interactive_feedback`` 的 ``loop_*`` 参数仍在，描述不再声称页面会显示它们。
 任务标签 ``iteration_label`` 徽标与 ``header_label`` 保留。代码块容器无 ``:hover``
 阴影或 transform（复制按钮 hover 除外）。
+
+切换到 Rust 之后：Web 页面脚本（``multi_task.js``）已被 Rust 页面取代，读它的用例随它移除。
+模板、样式表、语言文件和 VS Code 面板仍在，读它们的用例原样保留。工具参数的描述现在读
+``mcp/handshake/tool.json`` 的 ``inputSchema``（原来是 ``server_feedback.py``），
+``/api/loops`` 路由现在读 ``contract/routes.json``（原来是 ``web_ui_routes/task.py``）。
 """
 
 from __future__ import annotations
 
-import ast
 import json
 import re
 from pathlib import Path
@@ -20,8 +24,6 @@ PACKAGE = REPO_ROOT / "src" / "ai_intervention_agent"
 VSCODE = REPO_ROOT / "packages" / "vscode"
 
 WEB_HTML = PACKAGE / "templates" / "web_ui.html"
-WEB_JS = PACKAGE / "static" / "js" / "multi_task.js"
-WEB_JS_MIN = PACKAGE / "static" / "js" / "multi_task.min.js"
 WEB_CSS = PACKAGE / "static" / "css" / "main.css"
 WEB_CSS_MIN = PACKAGE / "static" / "css" / "main.min.css"
 WEB_LOCALES = PACKAGE / "static" / "locales"
@@ -30,8 +32,16 @@ VS_JS = VSCODE / "webview-ui.js"
 VS_CSS = VSCODE / "webview.css"
 VS_LOCALES = VSCODE / "locales"
 VS_KEY_TYPES = VSCODE / "i18n-keys.d.ts"
-SERVER_FEEDBACK = PACKAGE / "server_feedback.py"
-TASK_ROUTES = PACKAGE / "web_ui_routes" / "task.py"
+TOOL_JSON = (
+    REPO_ROOT
+    / "crates"
+    / "ai-intervention-agent"
+    / "src"
+    / "mcp"
+    / "handshake"
+    / "tool.json"
+)
+ROUTES_JSON = REPO_ROOT / "contract" / "routes.json"
 
 LANGS = ["en", "zh-CN", "zh-TW", "_pseudo/pseudo"]
 LOOP_PARAMS = [
@@ -129,41 +139,15 @@ def _selectors(css: str) -> list[str]:
 
 
 def _interactive_feedback_params() -> dict[str, str | None]:
-    """``interactive_feedback`` 每个参数的描述（读源码，不导入包）。"""
-    tree = ast.parse(_text(SERVER_FEEDBACK))
-    function = next(
-        node
-        for node in ast.walk(tree)
-        if isinstance(node, ast.AsyncFunctionDef)
-        and node.name == "interactive_feedback"
-    )
-    args = function.args
-    positional = args.posonlyargs + args.args
-    defaults: list[ast.expr | None] = [None] * (len(positional) - len(args.defaults))
-    defaults += list(args.defaults)
-    pairs = list(zip(positional, defaults, strict=True))
-    pairs += list(zip(args.kwonlyargs, args.kw_defaults, strict=True))
-    found: dict[str, str | None] = {}
-    for arg, default in pairs:
-        description: str | None = None
-        if isinstance(default, ast.Call):
-            for keyword in default.keywords:
-                if keyword.arg == "description":
-                    try:
-                        value = ast.literal_eval(keyword.value)
-                    except ValueError:  # 不是字面量（常量名、f-string）
-                        continue
-                    description = value if isinstance(value, str) else None
-        found[arg.arg] = description
-    return found
+    """``interactive_feedback`` 每个参数的描述（读录下的工具定义）。"""
+    properties = json.loads(_text(TOOL_JSON))["inputSchema"]["properties"]
+    return {name: schema.get("description") for name, schema in properties.items()}
 
 
 # ------------------------------------------------------- 1. Web：卡片整个没有了
 
 
-@pytest.mark.parametrize(
-    "path", [WEB_HTML, WEB_JS, WEB_JS_MIN, WEB_CSS, WEB_CSS_MIN], ids=lambda p: p.name
-)
+@pytest.mark.parametrize("path", [WEB_HTML, WEB_CSS, WEB_CSS_MIN], ids=lambda p: p.name)
 def test_the_web_files_have_no_trace_of_the_loop_card(path: Path) -> None:
     text = _text(path)
     left = [marker for marker in WEB_LEFTOVERS if marker in text]
@@ -219,20 +203,17 @@ def test_the_vscode_locales_have_no_loop_words(lang: str) -> None:
 
 
 def test_the_tab_still_shows_the_iteration_badge() -> None:
-    for path in (WEB_JS, VS_JS):
-        text = _text(path)
-        assert "task-tab-iter" in text, path.name
-        assert "task.iteration_label" in text, path.name
+    text = _text(VS_JS)
+    assert "task-tab-iter" in text, VS_JS.name
+    assert "task.iteration_label" in text, VS_JS.name
     for path in (WEB_CSS, VS_CSS):
         assert ".task-tab-iter" in _selectors(_text(path)), path.name
 
 
 def test_header_label_still_names_the_tab() -> None:
     # updateHeaderChip 已删除；此前 chip 在两边均未显示。
-    assert "displayName = clampTabHeaderLabel(task.header_label);" in _text(WEB_JS)
     assert "clampTabHeaderLabel(task.header_label)" in _text(VS_JS)
-    for path in (WEB_JS, VS_JS):
-        assert "updateHeaderChip" not in _text(path), path.name
+    assert "updateHeaderChip" not in _text(VS_JS), VS_JS.name
 
 
 # ------------------------------------------------ 5. 后端还在，说明不再撒谎
@@ -245,7 +226,8 @@ def test_the_tool_still_takes_the_five_loop_fields() -> None:
 
 
 def test_the_loops_endpoint_is_still_served() -> None:
-    assert '"/api/loops"' in _text(TASK_ROUTES)
+    routes = json.loads(_text(ROUTES_JSON))["routes"]
+    assert any(route["path"] == "/api/loops" for route in routes)
 
 
 @pytest.mark.parametrize("name", LOOP_PARAMS)

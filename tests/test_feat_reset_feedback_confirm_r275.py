@@ -4,24 +4,17 @@
 
 锁住：confirm 在 fetch 前、取消时 return、四个 locale 有 confirm/cancel 文案；
 ``async reset*()`` 须引用 ``settings.reset*Confirm`` i18n key。
+
+After the cutover the page script is gone. This file keeps the tests of the locale keys, which stay.
 """
 
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SETTINGS_JS = (
-    REPO_ROOT
-    / "src"
-    / "ai_intervention_agent"
-    / "static"
-    / "js"
-    / "settings-manager.js"
-)
 LOCALES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
 
 NEW_KEYS = ["resetFeedbackConfirm", "resetFeedbackCancelled"]
@@ -36,112 +29,6 @@ def _load_pseudo_locale() -> dict:
     return json.loads(
         (LOCALES_DIR / "_pseudo" / "pseudo.json").read_text(encoding="utf-8")
     )
-
-
-def _extract_function_body(src: str, func_name: str) -> str:
-    """Extract the body of a JS method by name, until matching close brace.
-
-    支持 ``async funcName()`` 与 ``funcName()`` 两种声明形式。"""
-    # 找 method 起点
-    pattern = re.compile(r"(async\s+)?" + re.escape(func_name) + r"\s*\([^)]*\)\s*\{")
-    match = pattern.search(src)
-    assert match is not None, f"找不到函数 ``{func_name}``"
-    start = match.end()
-    # 按 brace 嵌套层级匹配
-    depth = 1
-    i = start
-    while i < len(src) and depth > 0:
-        ch = src[i]
-        if ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-        i += 1
-    assert depth == 0, f"``{func_name}`` 大括号不闭合"
-    return src[start : i - 1]
-
-
-class TestResetFeedbackConfigHasConfirm(unittest.TestCase):
-    src = SETTINGS_JS.read_text(encoding="utf-8")
-
-    def setUp(self) -> None:
-        self.body = _extract_function_body(self.src, "resetFeedbackConfig")
-
-    def test_uses_tl_for_confirm_message(self) -> None:
-        self.assertIn(
-            '_tl(\n      "settings.resetFeedbackConfirm"',
-            self.body,
-            'resetFeedbackConfig 必须调用 ``_tl("settings.'
-            'resetFeedbackConfirm"`` 来获取 confirm 文案（i18n 化 + '
-            "fallback）",
-        )
-
-    def test_uses_window_confirm_with_typeof_guard(self) -> None:
-        self.assertRegex(
-            self.body,
-            r'typeof\s+window\s*!==\s*"undefined"\s*&&\s*'
-            r'typeof\s+window\.confirm\s*===\s*"function"\s*&&\s*'
-            r"!window\.confirm\(",
-            "必须有完整的 typeof guard + window.confirm 调用，"
-            "防止自动化测试 / sandbox 环境 break",
-        )
-
-    def test_has_cancelled_console_debug(self) -> None:
-        self.assertIn(
-            "settings.resetFeedbackCancelled",
-            self.body,
-            'cancel 分支必须用 ``_tl("settings.'
-            'resetFeedbackCancelled"`` 打 debug log，与 resetSettings 对齐',
-        )
-
-    def test_returns_early_on_cancel(self) -> None:
-        """confirm cancel 必须 ``return``，不能继续 fetch /api/reset-feedback-config。"""
-        # 找到 confirm block 后必须紧跟 return
-        match = re.search(
-            r"!window\.confirm\([^)]+\)\s*\)\s*\{[\s\S]*?return;",
-            self.body,
-        )
-        self.assertIsNotNone(
-            match,
-            "confirm cancel 必须 ``return;``，否则会绕过用户取消继续"
-            "调用 /api/reset-feedback-config",
-        )
-
-    def test_confirm_happens_before_fetch(self) -> None:
-        """confirm 必须在任何 fetch 之前，否则点 cancel 也会触发后端调用。"""
-        confirm_pos = self.body.find("window.confirm(")
-        fetch_pos = self.body.find('fetch("/api/reset-feedback-config"')
-        self.assertGreater(
-            confirm_pos,
-            -1,
-            "必须有 window.confirm 调用",
-        )
-        self.assertGreater(
-            fetch_pos,
-            -1,
-            "必须有 fetch 调用",
-        )
-        self.assertLess(
-            confirm_pos,
-            fetch_pos,
-            "confirm 必须在 fetch 之前（否则 cancel 也会调后端）",
-        )
-
-
-class TestResetSettingsStillHasConfirm(unittest.TestCase):
-    """改 ``resetFeedbackConfig`` 时不得破坏 ``resetSettings`` 的 confirm。"""
-
-    src = SETTINGS_JS.read_text(encoding="utf-8")
-
-    def setUp(self) -> None:
-        self.body = _extract_function_body(self.src, "resetSettings")
-
-    def test_reset_settings_still_uses_tl_confirm(self) -> None:
-        self.assertIn(
-            "settings.resetConfirm",
-            self.body,
-            "sanity: resetSettings 原有的 confirm 不能被回归破坏",
-        )
 
 
 class TestNewKeysExistInAllLocales(unittest.TestCase):
@@ -206,47 +93,6 @@ class TestNewKeyTranslationsNonEmpty(unittest.TestCase):
                 0,
                 f"zh-CN.json settings.{key} 不能空",
             )
-
-
-class TestAsyncResetMethodMetaLint(unittest.TestCase):
-    """所有 ``async reset*()`` 须先调用 ``_tl("settings.reset*Confirm"``。"""
-
-    src = SETTINGS_JS.read_text(encoding="utf-8")
-
-    def test_all_async_reset_methods_have_confirm(self) -> None:
-        # 找所有 ``async resetXxx()`` 与 ``resetXxx()`` 方法定义
-        method_pattern = re.compile(
-            r"(?:async\s+)?(reset[A-Z][a-zA-Z]*)\s*\([^)]*\)\s*\{",
-        )
-        violations: list[str] = []
-        for match in method_pattern.finditer(self.src):
-            func_name = match.group(1)
-            try:
-                body = _extract_function_body(self.src, func_name)
-            except AssertionError:
-                continue  # 同名重复声明等异常情形，跳过
-            # Meta-lint: 函数体必须有任何形式的 ``Confirm`` i18n key 引用
-            # 和 ``window.confirm(`` 调用；不强制 key 名命名规约，只要确认
-            # "破坏性 reset 必须有二次确认"这个语义即可。
-            has_confirm_key = re.search(
-                r'"settings\.[a-zA-Z]+Confirm"',
-                body,
-            )
-            has_window_confirm = "window.confirm(" in body
-            if not (has_confirm_key and has_window_confirm):
-                missing = []
-                if not has_confirm_key:
-                    missing.append('``"settings.*Confirm"`` i18n key 引用')
-                if not has_window_confirm:
-                    missing.append("``window.confirm(`` 调用")
-                violations.append(f"``{func_name}`` 缺 " + " + ".join(missing))
-        self.assertEqual(
-            len(violations),
-            0,
-            'meta-lint: 所有 reset*() 方法必须有 ``"settings.*Confirm"`` '
-            "i18n key 引用 + ``window.confirm(`` 调用，确保破坏性操作有二次"
-            "确认。违反:\n  - " + "\n  - ".join(violations),
-        )
 
 
 if __name__ == "__main__":

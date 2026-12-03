@@ -2,6 +2,8 @@
 
 循环 options 不能共用同一 formatter；Date 须走 ``toJSON``；失败时按顶层 key 形状分桶。
 两份 ``i18n.js`` 对同输入产出相同 canonical key。
+
+After the cutover the Web UI copy of ``i18n.js`` is gone. This file tests the VS Code copy, which stays.
 """
 
 from __future__ import annotations
@@ -14,7 +16,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 
@@ -135,45 +136,9 @@ class _CycleMixin(unittest.TestCase):
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestCycleWebUI(_CycleMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestCycleVSCode(_CycleMixin):
     __test__ = True
     I18N_PATH = VSCODE_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestCycleByteParity(unittest.TestCase):
-    """即便走环降级分支，两份也必须产出相同 canonical key；否则贡献者在
-    Web UI / VS Code 里分别 ``peekIntlCacheKeys('NumberFormat')`` 会看到莫名漂移。
-    """
-
-    def test_cycle_fallback_key_bytes_match(self) -> None:
-        body = textwrap.dedent(
-            """
-            dbg.clearIntlCaches();
-            var a = { style: 'decimal', probeA: null };
-            a.probeA = a;
-            var b = { style: 'decimal', probeB: null };
-            b.probeB = b;
-            api.formatNumber(1, a);
-            api.formatNumber(1, b);
-            process.stdout.write(JSON.stringify(dbg.peekIntlCacheKeys('NumberFormat')));
-            """
-        ).strip()
-        code_w, out_w, err_w = _run_node(WEBUI_I18N, body)
-        code_v, out_v, err_v = _run_node(VSCODE_I18N, body)
-        self.assertEqual(code_w, 0, err_w)
-        self.assertEqual(code_v, 0, err_v)
-        self.assertEqual(
-            json.loads(out_w),
-            json.loads(out_v),
-            "环降级分支的 cache key 在 Web UI 与 VS Code i18n.js 之间漂移",
-        )
 
 
 if __name__ == "__main__":

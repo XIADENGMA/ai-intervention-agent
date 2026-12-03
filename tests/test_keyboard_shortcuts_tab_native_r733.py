@@ -6,19 +6,17 @@ not while a modal dialog is open.
 
 Tests run ``keyboard-shortcuts.js`` in Node and check template ``aria-modal``
 elements start closed so the open-dialog guard works from first paint.
+
+After the cutover the page script is gone. This file keeps the test of the page template, which stays.
 """
 
 from __future__ import annotations
 
-import json
 import re
-import shutil
 import subprocess
 import textwrap
 from html.parser import HTMLParser
 from pathlib import Path
-
-import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 KEYBOARD_SHORTCUTS_JS = (
@@ -28,11 +26,6 @@ KEYBOARD_SHORTCUTS_JS = (
     / "static"
     / "js"
     / "keyboard-shortcuts.js"
-)
-WEB_UI_HTML = REPO_ROOT / "src" / "ai_intervention_agent" / "templates" / "web_ui.html"
-
-needs_node = pytest.mark.skipif(
-    shutil.which("node") is None, reason="node runtime unavailable"
 )
 
 
@@ -120,121 +113,7 @@ def _harness(case_js: str) -> str:
     )
 
 
-def _run_case(case_js: str) -> dict:
-    return json.loads(_run_node(_harness(case_js)))
-
-
-@needs_node
-def test_tab_is_always_left_to_the_browser() -> None:
-    result = _run_case(
-        """
-        const clicks = [];
-        const out = {};
-        for (const [name, count] of [['none', 0], ['one', 1], ['three', 3]]) {
-          sandbox.__setTabs(count, 0, clicks);
-          for (const target of [el('BUTTON'), el('BODY'), el('A')]) {
-            for (const shiftKey of [false, true]) {
-              const event = sandbox.__press({ key: 'Tab', shiftKey, target });
-              out[`${name}/${target.tagName}/${shiftKey ? 'shift' : 'plain'}`] = event.defaultPrevented;
-            }
-          }
-        }
-        process.stdout.write(JSON.stringify({ out, clicks }));
-        """
-    )
-    assert result["clicks"] == []
-    assert set(result["out"].values()) == {False}, result["out"]
-    assert len(result["out"]) == 18
-
-
-@needs_node
-def test_the_brackets_switch_tasks_on_the_page() -> None:
-    result = _run_case(
-        """
-        const clicks = [];
-        const seen = [];
-        sandbox.__setTabs(3, 0, clicks);
-        seen.push(sandbox.__press({ key: ']', target: body }).defaultPrevented);
-        seen.push(sandbox.__press({ key: ']', target: el('BUTTON') }).defaultPrevented);
-        seen.push(sandbox.__press({ key: '[', target: body }).defaultPrevented);
-        process.stdout.write(JSON.stringify({ clicks, seen }));
-        """
-    )
-    assert result == {"clicks": [1, 1, 2], "seen": [True, True, True]}
-
-
-@needs_node
-def test_the_brackets_do_nothing_while_a_dialog_is_open() -> None:
-    result = _run_case(
-        """
-        const clicks = [];
-        const out = [];
-        sandbox.__setTabs(3, 0, clicks);
-        sandbox.__setDialog({ id: 'some-dialog' });
-        for (const target of [el('BUTTON'), el('BODY'), el('DIV')]) {
-          for (const key of [']', '[']) {
-            out.push(sandbox.__press({ key, target }).defaultPrevented);
-          }
-        }
-        sandbox.__setDialog(null);
-        const after = sandbox.__press({ key: ']', target: body }).defaultPrevented;
-        process.stdout.write(JSON.stringify({ clicks, out, after }));
-        """
-    )
-    assert result["clicks"] == [1]
-    assert result["out"] == [False] * 6
-    assert result["after"] is True
-
-
-@needs_node
-def test_text_fields_and_other_modifiers_are_not_touched() -> None:
-    result = _run_case(
-        """
-        const clicks = [];
-        sandbox.__setTabs(3, 0, clicks);
-        const out = [];
-        for (const tag of ['INPUT', 'TEXTAREA', 'SELECT']) {
-          for (const key of [']', '[']) {
-            out.push(sandbox.__press({ key, target: el(tag) }).defaultPrevented);
-          }
-        }
-        out.push(sandbox.__press({ key: ']', ctrlKey: true, target: body }).defaultPrevented);
-        out.push(sandbox.__press({ key: ']', metaKey: true, target: body }).defaultPrevented);
-        out.push(sandbox.__press({ key: '[', shiftKey: true, target: body }).defaultPrevented);
-        process.stdout.write(JSON.stringify({ clicks, out }));
-        """
-    )
-    assert result == {"clicks": [], "out": [False] * 9}
-
-
-@needs_node
-def test_layouts_with_the_brackets_on_option_or_altgr_still_switch() -> None:
-    result = _run_case(
-        """
-        const clicks = [];
-        sandbox.__setTabs(3, 0, clicks);
-        sandbox.__press({ key: ']', altKey: true, target: body });
-        sandbox.__press({ key: '[', ctrlKey: true, altKey: true, target: body });
-        process.stdout.write(JSON.stringify({ clicks }));
-        """
-    )
-    assert result == {"clicks": [1, 2]}
-
-
-@needs_node
-def test_the_open_dialog_query_excludes_closed_dialogs_of_both_kinds() -> None:
-    result = _run_case(
-        """
-        sandbox.__setTabs(3, 0, []);
-        sandbox.__press({ key: ']', target: body });
-        process.stdout.write(JSON.stringify(sandbox.__dialogSelectors));
-        """
-    )
-    assert result, "the task shortcut never asked whether a dialog is open"
-    for selector in result:
-        assert '[aria-modal="true"]' in selector
-        assert ":not([hidden])" in selector
-        assert ":not(.hidden)" in selector
+WEB_UI_HTML = REPO_ROOT / "src" / "ai_intervention_agent" / "templates" / "web_ui.html"
 
 
 class _ModalCollector(HTMLParser):

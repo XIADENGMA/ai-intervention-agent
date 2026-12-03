@@ -8,16 +8,15 @@ or ``bash`` block showed in one color.
 ``code-highlight.js`` loads a component the first time a block asks for its language, then colors the block again. The
 tests run the real ``prism.min.js``, the real ``code-highlight.js`` and the real component files in Node. A fake browser
 answers each ``<script>`` that the loader adds, from the files on disk.
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay.
 """
 
 from __future__ import annotations
 
 import re
-import shutil
-from collections.abc import Iterator
 
 import pytest
-from flask.testing import FlaskClient
 
 from tests.test_code_highlight_limits import (
     CODE_HIGHLIGHT,
@@ -25,10 +24,6 @@ from tests.test_code_highlight_limits import (
     MAX_CODE_CHARS,
     REPO_ROOT,
     run_node,
-)
-
-pytestmark = pytest.mark.skipif(
-    shutil.which("node") is None, reason="node runtime unavailable"
 )
 
 BASE = "/static/js/prism-components/"
@@ -477,29 +472,3 @@ def test_the_docs_list_every_language_that_gets_colors(doc: str) -> None:
         name for name in {"js", "css", "html", *SAMPLES} if f"`{name}`" not in entry
     )
     assert not missing, f"{doc} does not name {missing}"
-
-
-@pytest.fixture(scope="module")
-def client() -> Iterator[FlaskClient]:
-    from ai_intervention_agent.web_ui import WebFeedbackUI
-
-    ui = WebFeedbackUI(prompt="highlight languages", port=18935)
-    ui.app.config["TESTING"] = True
-    yield ui.app.test_client()
-
-
-def test_the_page_tells_the_script_the_version_of_prism(client: FlaskClient) -> None:
-    page = client.get("/").get_data(as_text=True)
-    tag = re.search(r"<script\b[^>]*/static/js/code-highlight\.js[^>]*>", page, re.S)
-    assert tag, "the page does not load code-highlight.js"
-    prism = re.search(r'<script\b[^>]*src="/static/js/prism\.min\.js\?v=(\w+)"', page)
-    assert prism
-    assert f'data-version="{prism.group(1)}"' in tag.group(0)
-
-
-@pytest.mark.parametrize("name", shipped_components())
-def test_the_server_serves_every_component(client: FlaskClient, name: str) -> None:
-    response = client.get(f"{BASE}prism-{name}.min.js")
-    assert response.status_code == 200
-    assert "javascript" in response.headers["Content-Type"]
-    response.close()

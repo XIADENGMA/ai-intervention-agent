@@ -11,6 +11,8 @@
      函数定义 + cache-control 头 + content-type;
   4. offline pre-cache 与 static-cache 解耦：activate 清理逻辑
      用 startsWith 不会误杀。
+
+After the cutover the Flask route is gone. This file keeps the tests of the offline page and the service worker, which stay.
 """
 
 from __future__ import annotations
@@ -258,65 +260,6 @@ class TestServiceWorkerOfflineSupport(unittest.TestCase):
         self.assertIn("OFFLINE_FALLBACK_URL", block)
         # 兜底 503
         self.assertIn("makeOfflineResponse", block)
-
-
-# ---------------------------------------------------------------------------
-# §3 Flask route
-# ---------------------------------------------------------------------------
-class TestFlaskOfflineRoute(unittest.TestCase):
-    def setUp(self) -> None:
-        path = _SRC_DIR / "web_ui_routes" / "static.py"
-        self.assertTrue(path.exists())
-        self.py = _read(path)
-
-    def test_route_decorator_present(self) -> None:
-        self.assertIn('@self.app.route("/offline.html")', self.py)
-
-    def test_handler_function_defined(self) -> None:
-        self.assertIn("def serve_offline_html(", self.py)
-
-    def test_uses_render_template(self) -> None:
-        m = re.search(
-            r"def serve_offline_html\(.*?(?=\n        @|\nclass |\Z)",
-            self.py,
-            re.DOTALL,
-        )
-        assert m is not None
-        block = m.group(0)
-        self.assertIn("render_template", block)
-        self.assertIn("offline.html", block)
-
-    def test_cache_control_header_set(self) -> None:
-        m = re.search(
-            r"def serve_offline_html\(.*?(?=\n        @|\nclass |\Z)",
-            self.py,
-            re.DOTALL,
-        )
-        assert m is not None
-        block = m.group(0)
-        self.assertIn("Cache-Control", block)
-        self.assertIn("max-age=600", block, "短缓存让 SW 拿到新副本")
-
-    def test_content_type_html(self) -> None:
-        m = re.search(
-            r"def serve_offline_html\(.*?(?=\n        @|\nclass |\Z)",
-            self.py,
-            re.DOTALL,
-        )
-        assert m is not None
-        block = m.group(0)
-        self.assertIn("text/html", block)
-
-    def test_limiter_exempt(self) -> None:
-        # 限流豁免（与 webmanifest / sounds 同款）
-        m = re.search(
-            r'@self\.app\.route\("/offline\.html"\).*?def serve_offline_html',
-            self.py,
-            re.DOTALL,
-        )
-        assert m is not None
-        block = m.group(0)
-        self.assertIn("@self.limiter.exempt", block)
 
 
 # ---------------------------------------------------------------------------

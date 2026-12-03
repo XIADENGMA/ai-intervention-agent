@@ -1,6 +1,8 @@
 """Web UI 与 VS Code webview 须在根 ``<html>`` 上设置 ``dir``，且 ``setLang`` 同步更新。
 
 静态检查模板、Jinja 上下文与 ``i18n.js``；RTL 语言前缀落在白名单内。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -8,11 +10,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "src" / "ai_intervention_agent" / "templates" / "web_ui.html"
-WEB_I18N_JS = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N_JS = ROOT / "packages" / "vscode" / "i18n.js"
 VSCODE_WEBVIEW_TS = ROOT / "packages" / "vscode" / "webview.ts"
 
@@ -26,47 +25,6 @@ class TestTemplateDir:
         attrs = match.group(1)
         assert "lang=" in attrs, "<html> 缺少 lang 属性"
         assert "dir=" in attrs, "<html> 缺少 dir 属性（无障碍 + RTL 准备）"
-
-    def test_web_ui_py_injects_html_dir_in_template_context(self):
-        """web_ui.py::_get_template_context 必须把 html_dir 注入 Jinja 上下文。"""
-        src = (ROOT / "src" / "ai_intervention_agent" / "web_ui.py").read_text(
-            encoding="utf-8"
-        )
-        assert '"html_dir"' in src, "_get_template_context 未向模板注入 html_dir"
-        # 白名单必须覆盖主流 RTL 语言前缀（至少 ar/he/fa/ur）
-        for prefix in ("ar", "he", "fa", "ur"):
-            assert f'"{prefix}"' in src, f"RTL 白名单缺少 {prefix!r} 前缀"
-
-
-class TestWebI18nJsLangDir:
-    """static/js/i18n.js::setLang 必须同时更新 lang + dir。"""
-
-    def test_setLang_updates_dir(self):
-        src = WEB_I18N_JS.read_text(encoding="utf-8")
-        m = re.search(r"function\s+setLang\s*\([^)]*\)\s*\{([\s\S]*?)\n\s*\}\n", src)
-        assert m, "找不到 setLang 函数"
-        body = m.group(1)
-        assert "documentElement" in body and ".lang" in body, "setLang 未更新 lang"
-        assert ".dir" in body, "setLang 未更新 dir"
-
-    def test_langToDir_whitelist_matches_rtl_prefixes(self):
-        src = WEB_I18N_JS.read_text(encoding="utf-8")
-        assert "langToDir" in src, "static/js/i18n.js 未导出 langToDir 帮助函数"
-        for prefix in (
-            "ar",
-            "he",
-            "fa",
-            "ur",
-            "ps",
-            "yi",
-            "ug",
-            "ckb",
-            "ku",
-            "dv",
-            "sd",
-            "iw",
-        ):
-            assert f"{prefix}" in src, f"langToDir 白名单缺少 {prefix!r}"
 
 
 class TestVSCodeI18nJsLangDir:
@@ -102,61 +60,3 @@ class TestWebviewTsInjection:
             assert re.search(rf"['\"]{re.escape(prefix)}['\"]", src), (
                 f"webview.ts RTL 白名单缺少 {prefix!r}"
             )
-
-
-class TestHtmlDirContextValues:
-    """真实调用 _get_template_context（不经 Flask），验证 html_dir 值域。"""
-
-    @pytest.fixture(autouse=True)
-    def _setup(self, monkeypatch):
-        # 避免触碰全局 config；构造一个最小化 stub
-        import ai_intervention_agent.web_ui as web_ui
-
-        class _StubConfig:
-            def __init__(self, lang: str) -> None:
-                self._lang = lang
-
-            def get_section(self, name: str) -> dict:
-                return {"language": self._lang}
-
-        self._web_ui = web_ui
-        self._StubConfig = _StubConfig
-
-    def _make_manager(self):
-        # WebFeedbackUI 依赖外部资源，这里直接构造一个裸对象，
-        # 只测 _get_template_context 上相关属性。
-        ui = object.__new__(self._web_ui.WebFeedbackUI)
-        return ui
-
-    def _call(self, manager, lang: str) -> dict:
-        """用 monkeypatch 切换 get_config().get_section('web_ui')['language']。"""
-        # 直接复用模块内的 get_config
-        import ai_intervention_agent.web_ui as web_ui
-
-        original = web_ui.get_config
-        stub = self._StubConfig(lang)
-        web_ui.get_config = lambda: stub  # ty: ignore[invalid-assignment]
-        try:
-            return manager._get_template_context()
-        finally:
-            web_ui.get_config = original
-
-    def test_en_is_ltr(self):
-        ui = self._make_manager()
-        # _get_file_version 之类的会访问磁盘；这里仅断言关心的键，不关心其他。
-        # 为了稳健捕捉 io 异常，我们直接读返回 dict 后验证 html_dir。
-        ctx = self._call(ui, "en")
-        assert ctx.get("html_lang") == "en"
-        assert ctx.get("html_dir") == "ltr"
-
-    def test_zh_is_ltr(self):
-        ui = self._make_manager()
-        ctx = self._call(ui, "zh-CN")
-        assert ctx.get("html_lang") == "zh-CN"
-        assert ctx.get("html_dir") == "ltr"
-
-    def test_auto_falls_back_to_en_ltr(self):
-        ui = self._make_manager()
-        ctx = self._call(ui, "auto")
-        assert ctx.get("html_lang") == "en"
-        assert ctx.get("html_dir") == "ltr"

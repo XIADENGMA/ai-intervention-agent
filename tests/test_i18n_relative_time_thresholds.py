@@ -1,6 +1,8 @@
 """``formatRelativeFromNow`` 桶边界须与 moment.js 默认一致（44s / 45m / 22h / 26d / 11M）。
 
 边界错会输出 "in 60 seconds" 等。Node VM 固定 ``Date.now``；预期串来自 ICU ``Intl`` 行为。
+
+After the cutover the Web UI copy of ``i18n.js`` is gone. This file tests the VS Code copy, which stays.
 """
 
 from __future__ import annotations
@@ -13,7 +15,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 FAKE_NOW_MS = 1_704_164_645_000  # 固定时间戳，保证可重放
@@ -138,32 +139,9 @@ for _label, _delta, _expect, _forbid in CASES:
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestRelativeTimeThresholdsWebUI(_ThresholdMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestRelativeTimeThresholdsVSCode(_ThresholdMixin):
     __test__ = True
     I18N_PATH = VSCODE_I18N
-
-
-class TestByteParityForRelativeTimeBuckets(unittest.TestCase):
-    """每个桶边界两份 i18n.js 输出必须一致，保证 Web 与 VS Code 同输入同体验。"""
-
-    @unittest.skipUnless(_node_available(), "node runtime unavailable")
-    def test_two_halves_match_on_every_case(self) -> None:
-        mismatches: list[str] = []
-        for label, delta_ms, _, _ in CASES:
-            web = _call_from_now(WEBUI_I18N, delta_ms)
-            vsc = _call_from_now(VSCODE_I18N, delta_ms)
-            if web != vsc:
-                mismatches.append(f"{label}: web={web!r} vsc={vsc!r}")
-        self.assertFalse(
-            mismatches,
-            "two-halves divergence:\n  " + "\n  ".join(mismatches),
-        )
 
 
 # Infinity / NaN 等：不抛，回落 "0 seconds"；两份 i18n.js 输出一致。
@@ -261,30 +239,9 @@ for _label, _expr, _expect in EDGE_CASES:
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestRelativeTimeEdgeWebUI(_EdgeCaseMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestRelativeTimeEdgeVSCode(_EdgeCaseMixin):
     __test__ = True
     I18N_PATH = VSCODE_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestRelativeTimeEdgeByteParity(unittest.TestCase):
-    def test_edge_outputs_match_between_halves(self) -> None:
-        mismatches: list[str] = []
-        for label, expr, _ in EDGE_CASES:
-            web = _call_with_target_expr(WEBUI_I18N, expr)
-            vsc = _call_with_target_expr(VSCODE_I18N, expr)
-            if web != vsc:
-                mismatches.append(f"{label}: web={web!r} vsc={vsc!r}")
-        self.assertFalse(
-            mismatches,
-            "两份实现在 edge-case 上漂移：\n  " + "\n  ".join(mismatches),
-        )
 
 
 if __name__ == "__main__":

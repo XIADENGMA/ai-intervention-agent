@@ -4,15 +4,14 @@
 tests and future partial UI refreshes. Repeated initialization must not stack
 capture-phase ``keydown`` handlers, because Enter-mode users would otherwise
 submit the same feedback multiple times from one key press.
+
+After the cutover the page scripts that this file tested are gone. The file stays only as a helper module: other test files import its Node runner and test harness. It holds no tests.
 """
 
 from __future__ import annotations
 
-import json
-import shutil
 import subprocess
 import textwrap
-import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -24,10 +23,6 @@ FEEDBACK_SUBMIT_MODE_JS = (
     / "js"
     / "feedback_submit_mode.js"
 )
-
-
-def _node_available() -> bool:
-    return shutil.which("node") is not None
 
 
 def _run_node(script: str) -> str:
@@ -171,89 +166,3 @@ def _submit_mode_harness(case_js: str) -> str:
         }});
         """
     )
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-def test_repeated_init_keeps_one_keydown_and_change_listener() -> None:
-    script = _submit_mode_harness(
-        """
-        const api = sandbox.window.AIIA_FEEDBACK_SUBMIT_MODE;
-        api.setMode('enter');
-        const first = api.init();
-        const second = api.init();
-
-        const { textarea, select, submitButton } = sandbox.__getElements();
-        const event = textarea.dispatch('keydown', { key: 'Enter' });
-        select.value = 'ctrl_enter';
-        select.dispatch('change');
-
-        process.stdout.write(JSON.stringify({
-          sameInterceptor: first.interceptor === second.interceptor,
-          keydownAdds: textarea.addCalls.filter((entry) => entry.type === 'keydown').length,
-          keydownListeners: textarea.listenerCount('keydown'),
-          changeAdds: select.addCalls.filter((entry) => entry.type === 'change').length,
-          changeListeners: select.listenerCount('change'),
-          submitClicks: submitButton.clickCalls,
-          defaultPrevented: event.defaultPrevented,
-          modeAfterChange: api.getMode(),
-        }));
-        """
-    )
-
-    assert json.loads(_run_node(script)) == {
-        "sameInterceptor": True,
-        "keydownAdds": 1,
-        "keydownListeners": 1,
-        "changeAdds": 1,
-        "changeListeners": 1,
-        "submitClicks": 1,
-        "defaultPrevented": True,
-        "modeAfterChange": "ctrl_enter",
-    }
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-def test_init_rebinds_when_textarea_or_select_dom_is_replaced() -> None:
-    script = _submit_mode_harness(
-        """
-        const api = sandbox.window.AIIA_FEEDBACK_SUBMIT_MODE;
-        api.setMode('enter');
-        const oldElements = sandbox.__getElements();
-        const nextTextarea = sandbox.__createElement('textarea', 'textarea-two');
-        const nextSelect = sandbox.__createElement('select', 'select-two');
-        sandbox.__setElements({ textarea: nextTextarea, select: nextSelect });
-
-        const rebound = api.init();
-        const event = nextTextarea.dispatch('keydown', { key: 'Enter' });
-        nextSelect.value = 'ctrl_enter';
-        nextSelect.dispatch('change');
-
-        process.stdout.write(JSON.stringify({
-          reboundName: rebound.interceptor.textarea.name,
-          oldKeydownListeners: oldElements.textarea.listenerCount('keydown'),
-          oldKeydownRemoves: oldElements.textarea.removeCalls
-            .filter((entry) => entry.type === 'keydown').length,
-          nextKeydownListeners: nextTextarea.listenerCount('keydown'),
-          oldChangeListeners: oldElements.select.listenerCount('change'),
-          oldChangeRemoves: oldElements.select.removeCalls
-            .filter((entry) => entry.type === 'change').length,
-          nextChangeListeners: nextSelect.listenerCount('change'),
-          submitClicks: oldElements.submitButton.clickCalls,
-          defaultPrevented: event.defaultPrevented,
-          modeAfterChange: api.getMode(),
-        }));
-        """
-    )
-
-    assert json.loads(_run_node(script)) == {
-        "reboundName": "textarea-two",
-        "oldKeydownListeners": 0,
-        "oldKeydownRemoves": 1,
-        "nextKeydownListeners": 1,
-        "oldChangeListeners": 0,
-        "oldChangeRemoves": 1,
-        "nextChangeListeners": 1,
-        "submitClicks": 1,
-        "defaultPrevented": True,
-        "modeAfterChange": "ctrl_enter",
-    }

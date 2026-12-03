@@ -3,24 +3,17 @@
 ``resetSettings`` 先 confirm，再改 ``this.settings`` / ``saveSettings`` / ``updateUI``；
 cancel 时 ``return``。en / zh-CN / pseudo 均有 ``settings.resetConfirm`` 与
 ``settings.resetCancelled``；文案经 ``_tl`` 读取。
+
+After the cutover the page script of this feature is gone. This file keeps the tests of the files that stay.
 """
 
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SETTINGS_JS = (
-    REPO_ROOT
-    / "src"
-    / "ai_intervention_agent"
-    / "static"
-    / "js"
-    / "settings-manager.js"
-)
 EN_LOCALE = (
     REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales" / "en.json"
 )
@@ -36,106 +29,6 @@ PSEUDO_LOCALE = (
     / "_pseudo"
     / "pseudo.json"
 )
-
-
-def _read(p: Path) -> str:
-    return p.read_text(encoding="utf-8")
-
-
-def _strip_js_comments(src: str) -> str:
-    """剥离 ``// ...`` 单行注释与 ``/* ... */`` 块注释，避免注释文字误命中契约。"""
-    src = re.sub(r"/\*[\s\S]*?\*/", "", src)
-    src = re.sub(r"(?m)^\s*//.*?$", "", src)
-    return src
-
-
-def _extract_reset_settings_body(js: str) -> str:
-    """抓取 ``resetSettings() { ... }`` 的函数体（含 brace matching）。"""
-    m = re.search(r"resetSettings\s*\([^)]*\)\s*\{", js)
-    assert m is not None, "未在 settings-manager.js 中找到 resetSettings 方法定义"
-    start = m.end()
-    depth = 1
-    i = start
-    while i < len(js) and depth > 0:
-        ch = js[i]
-        if ch == "{":
-            depth += 1
-        elif ch == "}":
-            depth -= 1
-        i += 1
-    assert depth == 0, "resetSettings 方法体的大括号没匹配上"
-    return js[start : i - 1]
-
-
-class TestResetSettingsAsksConfirmation(unittest.TestCase):
-    """``resetSettings`` 必须先 ``window.confirm``，再做状态变更。"""
-
-    def setUp(self) -> None:
-        self.raw = _read(SETTINGS_JS)
-        self.body = _strip_js_comments(_extract_reset_settings_body(self.raw))
-
-    def test_window_confirm_call_present(self) -> None:
-        self.assertRegex(
-            self.body,
-            r"window\.confirm\s*\(",
-            "resetSettings 必须调用 window.confirm 做二次确认",
-        )
-
-    def test_confirm_message_via_i18n_helper(self) -> None:
-        # 通过 ``_tl("settings.resetConfirm", fallback)`` 取文案，
-        # 避免硬编码英文导致中文用户看不到本地化提示。
-        self.assertRegex(
-            self.body,
-            r'_tl\(\s*"settings\.resetConfirm"',
-            'resetSettings 必须用 _tl("settings.resetConfirm", ...) 取确认文案',
-        )
-
-    def test_confirm_precedes_state_mutation(self) -> None:
-        # window.confirm 必须出现在 ``this.settings = ... defaultSettings`` 之前
-        confirm_idx = self.body.find("window.confirm")
-        # 状态变更：拷贝 defaultSettings 到 this.settings
-        mutate_match = re.search(
-            r"this\.settings\s*=\s*\{\s*\.\.\.\s*this\.defaultSettings",
-            self.body,
-        )
-        self.assertIsNotNone(
-            mutate_match,
-            "未在 resetSettings 中找到 ``this.settings = {...this.defaultSettings}``",
-        )
-        assert mutate_match is not None
-        mutate_idx = mutate_match.start()
-        self.assertGreater(confirm_idx, -1, "未找到 window.confirm 调用")
-        self.assertLess(
-            confirm_idx,
-            mutate_idx,
-            "window.confirm 必须出现在 ``this.settings = {...defaultSettings}`` 之前，"
-            "否则二次确认失去意义",
-        )
-
-    def test_early_return_on_user_cancel(self) -> None:
-        """confirm 取消分支必须直接 ``return``。"""
-        # 模式：``!window.confirm(confirmMsg)) { ... return; ... }``
-        # 用宽松匹配：任何 ``!window.confirm`` 后的同一分支里有 ``return``。
-        m = re.search(
-            r"!\s*window\.confirm\s*\([^)]*\)\s*\)\s*\{[^}]*\breturn\b",
-            self.body,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(
-            m,
-            "confirm 取消分支（!window.confirm(...)）必须立即 return，"
-            "不能继续走重置路径",
-        )
-
-    def test_save_after_confirm_pass(self) -> None:
-        """confirm 通过后，saveSettings / updateUI / applySettings 必须按
-        既有顺序继续调用，行为不退化。"""
-        for call in ("this.saveSettings()", "this.updateUI()", "this.applySettings()"):
-            self.assertIn(
-                call,
-                self.body,
-                f"resetSettings 必须仍调用 {call}（确认通过后行为不变）",
-            )
 
 
 class TestLocalesRegistered(unittest.TestCase):

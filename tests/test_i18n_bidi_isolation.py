@@ -2,6 +2,8 @@
 
 ``wrapBidi(str)`` 返回 ``FSI + str + PDI``；空输入返回 ``''``；非字符串先 ``String()``；
 已包裹则幂等返回。Web UI 与 VS Code 的 ``i18n.js`` 实现须 byte-parity。
+
+After the cutover the Web UI copy of ``i18n.js`` is gone. This file tests the VS Code copy, which stays.
 """
 
 from __future__ import annotations
@@ -14,7 +16,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 FSI = "\u2068"
@@ -101,42 +102,9 @@ class _WrapBidiMixin(unittest.TestCase):
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestWrapBidiWebUI(_WrapBidiMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestWrapBidiVSCode(_WrapBidiMixin):
     __test__ = True
     I18N_PATH = VSCODE_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestWrapBidiByteParity(unittest.TestCase):
-    """两份 i18n.js 对同一输入必须 byte-parity，与其余公共 API 合约一致。"""
-
-    def test_parity_over_mixed_latin_cyrillic_hebrew_cjk_samples(self) -> None:
-        samples = [
-            "Ada",
-            "Иван",
-            "עברית",
-            "abc مرحبا 123",
-            "",
-            "45.6",
-            FSI + "already" + PDI,
-        ]
-        body = (
-            "process.stdout.write(JSON.stringify(["
-            + ",".join(f"api.wrapBidi({json.dumps(s)})" for s in samples)
-            + "]));"
-        )
-        outputs: list[list[str]] = []
-        for path in (WEBUI_I18N, VSCODE_I18N):
-            code, out, err = _run_node(path, body)
-            self.assertEqual(code, 0, err)
-            outputs.append(json.loads(out))
-        self.assertEqual(outputs[0], outputs[1])
 
 
 if __name__ == "__main__":

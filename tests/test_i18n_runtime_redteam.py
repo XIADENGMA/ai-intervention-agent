@@ -3,6 +3,8 @@
 - 撇号 + plural + mustache：``other`` 分支里 ``'#total'`` 保持字面，无引号的 ``#`` 仍本地化数字。
 - 超过 LRU 容量的 locale 切换时 PluralRules 缓存仍可控。
 - byte-parity 哨兵模板叠加多种特性，与 ``test_i18n_pseudo_locale`` / ``test_i18n_icu_plural`` 重叠以便定位回归。
+
+After the cutover the Web UI copy of ``i18n.js`` is gone. This file tests the VS Code copy, which stays.
 """
 
 from __future__ import annotations
@@ -15,7 +17,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 
@@ -122,30 +123,6 @@ R5_CASES = [
     ),
 ]
 
-# byte-parity：混合多种特性，任一侧回归会拉偏
-BP_CASES = [
-    ("greet_plain", "Hello, {{name}}!", '{"name":"Ada"}'),
-    (
-        "apos_and_literal_braces",
-        "Don't forget: '{literal}'",
-        "{}",
-    ),
-    (
-        "nested_plural_select_plural_one",
-        "{items, plural, one {{status, select, new {just added} other "
-        "{{count, plural, one {# step} other {# steps}}}}} "
-        "other {# items}}",
-        '{"items":1,"status":"other","count":4}',
-    ),
-    (
-        "nested_plural_outer_other",
-        "{items, plural, one {{status, select, new {just added} other "
-        "{{count, plural, one {# step} other {# steps}}}}} "
-        "other {# items}}",
-        '{"items":7}',
-    ),
-]
-
 
 class _RedteamMixin(unittest.TestCase):
     __test__ = False
@@ -183,31 +160,9 @@ for _label, _tpl, _params, _expected in R5_CASES:
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestRedTeamWebUI(_RedteamMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestRedTeamVSCode(_RedteamMixin):
     __test__ = True
     I18N_PATH = VSCODE_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestRedTeamByteParity(unittest.TestCase):
-    def test_bp_all_cases_match_across_halves(self) -> None:
-        mismatches: list[str] = []
-        for label, tpl, params in BP_CASES:
-            web = _call_t(WEBUI_I18N, tpl, params)
-            vsc = _call_t(VSCODE_I18N, tpl, params)
-            if web != vsc:
-                mismatches.append(f"{label}: web={web!r} vsc={vsc!r}")
-        self.assertFalse(
-            mismatches,
-            "Web UI 与 VS Code i18n.js 在 byte-parity 上漂移:\n  "
-            + "\n  ".join(mismatches),
-        )
 
 
 if __name__ == "__main__":

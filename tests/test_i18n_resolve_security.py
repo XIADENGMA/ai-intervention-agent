@@ -8,6 +8,8 @@ Rules:
   1. Reject ``__proto__``, ``constructor``, and ``prototype`` as key parts.
   2. Use ``Object.prototype.hasOwnProperty.call`` so inherited keys (e.g.
      ``toString``) are misses, not mistaken locale strings.
+
+After the cutover the Web UI copy of ``i18n.js`` is gone. This file tests the VS Code copy, which stays.
 """
 
 from __future__ import annotations
@@ -20,7 +22,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 
@@ -118,12 +119,6 @@ for _label, _key in POLLUTION_KEYS:
         f"test_{_label}",
         _make_case(_label, _key),
     )
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestResolveSecurityWebUI(_ResolveSecurityMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")

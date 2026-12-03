@@ -12,18 +12,17 @@
 | 其他            | —                      | ``status.networkError``       |
 
 ``submitFeedback()`` catch 须用此 helper；四套键在四份 locale 中非空且语言正确。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the page template, the stylesheets, the locales, the guides and the VS Code panel.
 """
 
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-STATIC_JS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
-APP_JS = STATIC_JS / "app.js"
 LOCALES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
 
 NEW_I18N_KEYS = [
@@ -32,166 +31,6 @@ NEW_I18N_KEYS = [
     "serverResponseInvalid",
     "uiRenderingError",
 ]
-
-
-def _read(p: Path) -> str:
-    return p.read_text(encoding="utf-8")
-
-
-def _strip_js_comments(source: str) -> str:
-    """剥除 JS 单行/块注释（避免 regex 误命中文档反模式）。"""
-    out: list[str] = []
-    i = 0
-    n = len(source)
-    in_string: str | None = None
-    in_line = False
-    in_block = False
-    while i < n:
-        ch = source[i]
-        nxt = source[i + 1] if i + 1 < n else ""
-        if in_line:
-            if ch == "\n":
-                in_line = False
-                out.append(ch)
-        elif in_block:
-            if ch == "*" and nxt == "/":
-                in_block = False
-                i += 1
-        elif in_string is not None:
-            out.append(ch)
-            if ch == "\\":
-                if i + 1 < n:
-                    out.append(source[i + 1])
-                    i += 1
-            elif ch == in_string:
-                in_string = None
-        else:
-            if ch == "/" and nxt == "/":
-                in_line = True
-                i += 1
-            elif ch == "/" and nxt == "*":
-                in_block = True
-                i += 1
-            elif ch in ('"', "'", "`"):
-                in_string = ch
-                out.append(ch)
-            else:
-                out.append(ch)
-        i += 1
-    return "".join(out)
-
-
-class TestClassifyFetchErrorHelperDefined(unittest.TestCase):
-    """``app.js`` 必须定义 ``_classifyFetchError``。"""
-
-    def setUp(self) -> None:
-        self.source = _read(APP_JS)
-        self.clean = _strip_js_comments(self.source)
-
-    def test_helper_function_defined(self) -> None:
-        self.assertIn(
-            "function _classifyFetchError(error)",
-            self.clean,
-            "app.js 必须定义 ``function _classifyFetchError(error)``"
-            "（fetch 错误分类 helper）",
-        )
-
-    def test_helper_handles_5_categories(self) -> None:
-        """helper 必须按 5 条分类规则 return 不同 key。"""
-        # 提取 helper body
-        match = re.search(
-            r"function\s+_classifyFetchError\(error\)\s*\{(?P<body>.*?)\n\}",
-            self.clean,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(
-            match,
-            "无法定位 _classifyFetchError 函数体（请检查命名 / 函数签名）",
-        )
-        assert match is not None
-        body = match.group("body")
-        # 5 条 return path（4 个新 keys + 1 fallback）
-        expected_returns = [
-            "status.requestTimeout",
-            "status.networkOffline",
-            "status.serverResponseInvalid",
-            "status.uiRenderingError",
-            "status.networkError",
-        ]
-        for key in expected_returns:
-            self.assertIn(
-                f'"{key}"',
-                body,
-                f'_classifyFetchError must return `"{key}"` for at least '
-                f"one error category",
-            )
-
-    def test_helper_dispatches_on_abort_error(self) -> None:
-        """AbortError → requestTimeout（fetchWithTimeout 超时场景）。"""
-        match = re.search(
-            r"function\s+_classifyFetchError\(error\)\s*\{(?P<body>.*?)\n\}",
-            self.clean,
-            re.DOTALL,
-        )
-        assert match is not None
-        body = match.group("body")
-        self.assertIn("AbortError", body, "AbortError 必须显式分类")
-        # AbortError 必须返回 requestTimeout
-        abort_section = re.search(
-            r'name\s*===\s*"AbortError"\s*\)\s*\{[^}]*?return\s+"(status\.\w+)"',
-            body,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(
-            abort_section,
-            "AbortError 分支必须 return 一个 status.* key",
-        )
-        assert abort_section is not None
-        self.assertEqual(
-            abort_section.group(1),
-            "status.requestTimeout",
-            f"AbortError 应该 return status.requestTimeout，实际：{abort_section.group(1)}",
-        )
-
-
-class TestSubmitFeedbackUsesHelper(unittest.TestCase):
-    """``submitFeedback()`` 的 catch 块必须用 helper 而非裸 networkError。"""
-
-    def setUp(self) -> None:
-        self.clean = _strip_js_comments(_read(APP_JS))
-
-    def test_submit_catch_calls_helper(self) -> None:
-        """submitFeedback catch 块必须出现 ``t(_classifyFetchError(error))``。"""
-        self.assertRegex(
-            self.clean,
-            r"showStatus\(\s*t\(\s*_classifyFetchError\(\s*error\s*\)\s*\)",
-            'submitFeedback catch 块必须 ``showStatus(t(_classifyFetchError(error)), "error")``，'
-            '而非裸 ``t("status.networkError")``。后者会让 5xx / timeout / '
-            'stale DOM 错误都显示 "网络错误" 误导用户重试网络',
-        )
-
-    def test_submit_catch_no_longer_uses_bare_networkError(self) -> None:
-        """submitFeedback catch 块不能再裸用 ``t("status.networkError")``。
-        helper 内部会在 fallback 时返回它，但 catch 块直接调 helper。"""
-        # 提取 submitFeedback 函数体
-        match = re.search(
-            r"async\s+function\s+submitFeedback\(\)\s*\{(?P<body>.*?)\n\}",
-            self.clean,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(match, "找不到 submitFeedback 函数体")
-        assert match is not None
-        body = match.group("body")
-        # catch 块内不应直接出现 t("status.networkError")（不是经过 helper 的）
-        bare_use = re.search(
-            r'showStatus\(\s*t\(\s*"status\.networkError"\s*\)',
-            body,
-        )
-        self.assertIsNone(
-            bare_use,
-            'submitFeedback 函数体内不应再直接 ``t("status.networkError")``，'
-            "必须通过 ``t(_classifyFetchError(error))`` 间接拿到分类 key",
-        )
 
 
 class TestNewI18nKeysPresent(unittest.TestCase):

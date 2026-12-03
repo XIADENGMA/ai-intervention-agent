@@ -24,6 +24,8 @@ Scope of this test
       key with ``other`` fallback.
     * Mixed ICU + mustache in the same template.
     * Non-existent key → returns key (runtime forgiveness contract).
+
+After the cutover the Web UI copy of ``i18n.js`` is gone. This file tests the VS Code copy, which stays.
 """
 
 from __future__ import annotations
@@ -36,7 +38,6 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = REPO_ROOT / "packages" / "vscode" / "i18n.js"
 
 
@@ -92,14 +93,11 @@ def _render_with_node(
     return proc.stdout
 
 
-@unittest.skipUnless(
-    _node_available(),
-    "node runtime unavailable; ICU plural is still covered by mocha under npm run vscode:check",
-)
-class TestIcuPluralWebUI(unittest.TestCase):
-    """Exercise ``static/js/i18n.js`` via a node subprocess."""
+class _IcuPluralCases(unittest.TestCase):
+    """Exercise an ``i18n.js`` copy via a node subprocess."""
 
-    I18N_PATH = WEBUI_I18N
+    __test__ = False
+    I18N_PATH: Path
 
     @classmethod
     def _render(
@@ -321,11 +319,14 @@ class TestIcuPluralWebUI(unittest.TestCase):
         )
 
 
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestIcuPluralVSCode(TestIcuPluralWebUI):
-    """Re-run the same suite against ``packages/vscode/i18n.js`` to enforce
-    semantic parity between the two mirrored parser implementations."""
+@unittest.skipUnless(
+    _node_available(),
+    "node runtime unavailable; ICU plural is still covered by mocha under npm run vscode:check",
+)
+class TestIcuPluralVSCode(_IcuPluralCases):
+    """Run the suite against ``packages/vscode/i18n.js``."""
 
+    __test__ = True
     I18N_PATH = VSCODE_I18N
 
 

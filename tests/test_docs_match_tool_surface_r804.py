@@ -1,14 +1,19 @@
-"""Docs must match the live MCP tool schema and Flask URL map.
+"""Docs must match the MCP tool schema and the route table of the Rust server.
 
 Guards compare ``docs/mcp_tools.md`` (and zh-CN), architecture pages, and related prose
-against ``tools/list`` and the running route table. Each scanner has a synthetic-doc
-self-test so a broken matcher cannot pass silently.
+against the tool definition the server answers ``tools/list`` with
+(``crates/ai-intervention-agent/src/mcp/handshake/tool.json``) and the route table the
+contract records (``contract/routes.json``). Each scanner has a synthetic-doc self-test so a
+broken matcher cannot pass silently.
+
+Before the cutover the schema came from the FastMCP object and the routes from the Flask URL
+map. Both were recorded as these two files, so the docs are checked against the same facts.
 """
 
 from __future__ import annotations
 
 import ast
-import asyncio
+import json
 import os
 import re
 from pathlib import Path
@@ -17,10 +22,17 @@ from typing import Any
 import jsonschema
 import pytest
 
-from ai_intervention_agent.server import mcp
-from ai_intervention_agent.web_ui import WebFeedbackUI
-
 REPO = Path(__file__).resolve().parent.parent
+TOOL_JSON = (
+    REPO
+    / "crates"
+    / "ai-intervention-agent"
+    / "src"
+    / "mcp"
+    / "handshake"
+    / "tool.json"
+)
+ROUTES_JSON = REPO / "contract" / "routes.json"
 
 _PRUNED_DIRS = {
     ".git",
@@ -47,6 +59,7 @@ _NOT_USER_FACING = (
     "docs/a11y-audit-",
     "docs/feature-mining-",
     "docs/perf-",
+    "docs/rust-rewrite/",  # the plan of the port: it names the Python state it replaces
     "docs/lessons-learned-",
     "docs/methodology-evolution",
     "docs/contributor-guide-",
@@ -273,16 +286,15 @@ def _documented_endpoints(text: str) -> list[tuple[int, str, str]]:
     return found
 
 
-def _route_table(ui: WebFeedbackUI) -> list[tuple[re.Pattern[str], set[str]]]:
+def _route_table() -> list[tuple[re.Pattern[str], set[str]]]:
+    """Every recorded route as a pattern (``<id>`` matches one segment) and its methods."""
     table = []
-    for rule in ui.app.url_map.iter_rules():
-        parts = re.split(r"(<[^>]+>)", rule.rule)
+    for route in json.loads(ROUTES_JSON.read_text(encoding="utf-8"))["routes"]:
+        parts = re.split(r"(<[^>]+>)", route["path"])
         pattern = "".join(
             "[^/]+" if part.startswith("<") else re.escape(part) for part in parts
         )
-        table.append(
-            (re.compile(pattern), set(rule.methods or ()) - {"HEAD", "OPTIONS"})
-        )
+        table.append((re.compile(pattern), set(route["methods"]) - {"HEAD", "OPTIONS"}))
     return table
 
 
@@ -299,14 +311,14 @@ def _is_a_route(
 
 @pytest.fixture(scope="module")
 def tool_schema() -> dict[str, Any]:
-    tool = asyncio.run(mcp.get_tool("interactive_feedback"))
-    assert tool is not None, "interactive_feedback is not registered on the server"
-    return tool.parameters
+    tool = json.loads(TOOL_JSON.read_text(encoding="utf-8"))
+    assert tool["name"] == "interactive_feedback", "the tool of the server changed"
+    return tool["inputSchema"]
 
 
 @pytest.fixture(scope="module")
 def route_table() -> list[tuple[re.Pattern[str], set[str]]]:
-    return _route_table(WebFeedbackUI(prompt="r804", port=19804))
+    return _route_table()
 
 
 # ------------------------------------------------------------------ scanner self-tests
