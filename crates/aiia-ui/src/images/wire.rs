@@ -51,7 +51,7 @@ fn init_modal_once(page: &Rc<ImagePage>) -> Vec<Listener> {
     let mut guards = Vec::new();
     let weak = Rc::downgrade(page);
     if let Ok(listener) = Listener::add(modal.as_ref(), "click", move |event: Event| {
-        if let Some(page) = weak.upgrade() {
+        if let Some(page) = ImagePage::live(&weak) {
             page.on_modal_click(&event);
         }
     }) {
@@ -60,7 +60,7 @@ fn init_modal_once(page: &Rc<ImagePage>) -> Vec<Listener> {
     if let Some(button) = dom::query_in::<web_sys::Element>(modal, ".image-modal-close") {
         let weak = Rc::downgrade(page);
         if let Ok(listener) = Listener::add(button.as_ref(), "click", move |_: Event| {
-            if let Some(page) = weak.upgrade() {
+            if let Some(page) = ImagePage::live(&weak) {
                 page.close_modal();
             }
         }) {
@@ -77,7 +77,7 @@ fn object_url_lifecycle(page: &Rc<ImagePage>) -> Vec<Listener> {
     let sync = |page: &Rc<ImagePage>| {
         let weak = Rc::downgrade(page);
         move || {
-            if let Some(page) = weak.upgrade() {
+            if let Some(page) = ImagePage::live(&weak) {
                 page.registry
                     .borrow_mut()
                     .sync_visibility(page.now(), &mut page.urls());
@@ -98,7 +98,7 @@ fn object_url_lifecycle(page: &Rc<ImagePage>) -> Vec<Listener> {
             let persisted = event
                 .dyn_ref::<PageTransitionEvent>()
                 .is_some_and(PageTransitionEvent::persisted);
-            if let Some(page) = weak.upgrade() {
+            if let Some(page) = ImagePage::live(&weak) {
                 page.cleanup_on_page_exit(persisted);
             }
         }) {
@@ -248,7 +248,7 @@ impl DragHost for DragOps<'_> {
         self.page.pool.once(
             move |task| scheduler.next_frame(task),
             move || {
-                if let Some(page) = weak.upgrade() {
+                if let Some(page) = ImagePage::live(&weak) {
                     DragOps::paint(&page, show);
                 }
             },
@@ -263,7 +263,7 @@ impl DragHost for DragOps<'_> {
             id,
             move |task| scheduler.after(u32::try_from(ms).unwrap_or(u32::MAX), task),
             move || {
-                let Some(page) = weak.upgrade() else {
+                let Some(page) = ImagePage::live(&weak) else {
                     return;
                 };
                 let mut ops = DragOps {
@@ -292,7 +292,7 @@ fn initialize_drag_and_drop(page: &Rc<ImagePage>) -> Result<Vec<Listener>, aiia_
         let weak = Rc::downgrade(page);
         let event = listen.event;
         let handler = move |raw: Event| {
-            let Some(page) = weak.upgrade() else {
+            let Some(page) = ImagePage::live(&weak) else {
                 return;
             };
             on_drag_event(&page, event, listen.role, &raw);
@@ -350,6 +350,9 @@ fn after_drop(page: &Rc<ImagePage>, dropped: Dropped<File>) {
             let spawner = page.ctx.spawner();
             spawner.spawn(Box::pin(async move {
                 page.handle_file_upload(files.clone()).await;
+                if !page.running() {
+                    return;
+                }
                 if says_limit_again(&files, &limit, |file| page.reason_of(file)) {
                     page.say(&limit, StatusKind::Error);
                 }
@@ -416,7 +419,7 @@ fn initialize_paste_function(page: &Rc<ImagePage>) -> Result<Vec<Listener>, aiia
     let document = dom::document()?;
     let weak = Rc::downgrade(page);
     let listener = Listener::add(document.as_ref(), "paste", move |event: Event| {
-        let Some(page) = weak.upgrade() else {
+        let Some(page) = ImagePage::live(&weak) else {
             return;
         };
         on_paste(&page, &event);
@@ -460,6 +463,9 @@ fn on_paste(page: &Rc<ImagePage>, event: &Event) {
             {
                 added += 1;
             }
+            if !page.running() {
+                return;
+            }
         }
         page.sync_visibility();
         if let Some(status) = clipboard_status(added) {
@@ -487,7 +493,7 @@ fn initialize_file_selection(page: &Rc<ImagePage>) -> Result<Vec<Listener>, aiia
         let weak = Rc::downgrade(page);
         let source = input.clone();
         guards.push(Listener::add(input.as_ref(), "change", move |_: Event| {
-            let Some(page) = weak.upgrade() else {
+            let Some(page) = ImagePage::live(&weak) else {
                 return;
             };
             let files = source
@@ -518,7 +524,7 @@ fn initialize_clear_button(page: &Rc<ImagePage>) -> Result<Vec<Listener>, aiia_u
     dom::set_attr(button.as_ref(), WIRED, "1");
     let weak = Rc::downgrade(page);
     let listener = Listener::add(button.as_ref(), "click", move |_: Event| {
-        if let Some(page) = weak.upgrade() {
+        if let Some(page) = ImagePage::live(&weak) {
             page.clear_all_images();
         }
     })?;

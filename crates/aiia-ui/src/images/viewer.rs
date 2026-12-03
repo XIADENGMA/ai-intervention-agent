@@ -148,7 +148,7 @@ impl ModalHost<HtmlElement> for ModalOps<'_> {
                 if fired.replace(true) {
                     return;
                 }
-                if let Some(page) = weak.upgrade() {
+                if let Some(page) = ImagePage::live(&weak) {
                     page.on_modal_load(serial, &label);
                 }
             },
@@ -192,7 +192,7 @@ impl ModalHost<HtmlElement> for ModalOps<'_> {
                     if event.key() != wanted {
                         return;
                     }
-                    if let Some(page) = weak.upgrade() {
+                    if let Some(page) = ImagePage::live(&weak) {
                         page.on_modal_key(&event);
                     }
                 });

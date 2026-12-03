@@ -191,18 +191,16 @@ impl ImagePage {
             .replace(items, &mut self.strip(None));
     }
 
-    /// Run `work` over the lists that a task switch parked.
-    fn with_parked<R>(&self, work: impl FnOnce(&mut [&mut Vec<ImageItem>]) -> R) -> R {
-        self.ctx
-            .per_task
-            .try_update_value(|records| {
-                let mut lists: Vec<&mut Vec<ImageItem>> = records
-                    .values_mut()
-                    .map(|record| &mut record.images)
-                    .collect();
-                work(&mut lists)
-            })
-            .expect("the context was used after the page was torn down")
+    /// Run `work` over the lists that a task switch parked. It gives `None` when the page context
+    /// is already gone, which a late shrink can meet after the page was left.
+    fn with_parked<R>(&self, work: impl FnOnce(&mut [&mut Vec<ImageItem>]) -> R) -> Option<R> {
+        self.ctx.per_task.try_update_value(|records| {
+            let mut lists: Vec<&mut Vec<ImageItem>> = records
+                .values_mut()
+                .map(|record| &mut record.images)
+                .collect();
+            work(&mut lists)
+        })
     }
 
     /// The pictures that go out with the answer of a task: the composer's for the task on screen,
@@ -243,7 +241,7 @@ impl ImagePage {
                 PROCESSING_WAIT_MS,
                 Box::new(move || {
                     flag.set(true);
-                    if let Some(page) = weak.upgrade() {
+                    if let Some(page) = ImagePage::live(&weak) {
                         page.ended.wake();
                     }
                 }),
@@ -314,6 +312,25 @@ thread_local! {
 
 fn active() -> Option<Rc<ImagePage>> {
     ACTIVE.with(|slot| slot.borrow().clone())
+}
+
+impl ImagePage {
+    /// Whether this page is the one that runs. A shrink or a pause that was in flight can end
+    /// after the page was torn down, and the context panics when it is used then. Every
+    /// continuation of such work asks this first.
+    pub(super) fn running(&self) -> bool {
+        ACTIVE.with(|slot| {
+            slot.borrow()
+                .as_ref()
+                .is_some_and(|page| std::ptr::eq(Rc::as_ptr(page), self))
+        })
+    }
+
+    /// The page behind `weak`, when it still runs. A callback of a timer, a frame or a tile uses
+    /// this in place of `Weak::upgrade`, because it can fire after the teardown.
+    pub(super) fn live(weak: &Weak<Self>) -> Option<Rc<Self>> {
+        weak.upgrade().filter(|page| page.running())
+    }
 }
 
 /// Empties the slot of [`ACTIVE`] when the context lets go of its guards.

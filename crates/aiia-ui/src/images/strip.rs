@@ -46,7 +46,7 @@ impl ImagePage {
         self.pool.once(
             move |task| scheduler.next_frame(task),
             move || {
-                if let Some(page) = weak.upgrade() {
+                if let Some(page) = ImagePage::live(&weak) {
                     page.draw(&entry, loading);
                 }
             },
@@ -97,7 +97,7 @@ impl ImagePage {
             if flag.replace(true) {
                 return;
             }
-            if let Some(page) = weak.upgrade() {
+            if let Some(page) = ImagePage::live(&weak) {
                 page.schedule_redraw(again.clone());
             }
         });
@@ -118,7 +118,7 @@ impl ImagePage {
         self.pool.once(
             move |task| scheduler.next_frame(task),
             move || {
-                let Some(page) = weak.upgrade() else {
+                let Some(page) = ImagePage::live(&weak) else {
                     return;
                 };
                 if !page.composer.borrow().is_active(&entry) {
@@ -221,7 +221,7 @@ impl ImagePage {
         let weak = self.me.clone();
         let entry = entry.clone();
         Listener::add(element.as_ref(), "click", move |_: Event| {
-            let Some(page) = weak.upgrade() else {
+            let Some(page) = ImagePage::live(&weak) else {
                 return;
             };
             match click {
@@ -397,7 +397,7 @@ impl UrlHost for UrlOps<'_> {
         let token = page.ctx.scheduler().every(
             u32::try_from(every_ms).unwrap_or(u32::MAX),
             Box::new(move || {
-                if let Some(page) = weak.upgrade() {
+                if let Some(page) = ImagePage::live(&weak) {
                     page.registry
                         .borrow_mut()
                         .cleanup_expired(page.now(), &mut page.urls());
