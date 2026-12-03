@@ -21,7 +21,7 @@ use ai_intervention_agent::config::timers::{Job, TimerHandle, Timers};
 use ai_intervention_agent::config::{ConfigHandle, ConfigManager};
 use ai_intervention_agent::tasks::NewTask;
 use ai_intervention_agent::web::config_persistence::persistence_note;
-use ai_intervention_agent::web::single_task::ensure_task_queue_runtime_hooks;
+use ai_intervention_agent::web::config_sync::ensure_task_queue_runtime_hooks;
 use gap_notify_support::Rig;
 use serde_json::{Map, Value, json};
 
