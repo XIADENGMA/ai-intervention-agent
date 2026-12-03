@@ -22,6 +22,10 @@
 拼出来的 key（``format!("status.{kind}")`` 之类）扫不到，放在 ``scan()`` 里的
 ``_WEB_RESERVED_DYNAMIC`` 里。
 
+没人读、但有意留在 locale 里的 key 放在 ``WEB_KEPT_UNREAD``，每个 key 带一句留下的理由。
+``tests/test_i18n_orphan_keys.py`` 保证这些 key 还在 locale 里、仍然没人读：有人读了，
+就把它移出这张表。
+
 用法：
     python scripts/check_i18n_orphan_keys.py           # 只警告
     python scripts/check_i18n_orphan_keys.py --strict  # 有孤儿 key 就以退出码 1 结束
@@ -54,6 +58,38 @@ VSCODE_PKG_DIR = ROOT / "packages" / "vscode"
 
 #: The Rust sources that may name a key of the Web UI locale, as globs under the repository root.
 RUST_SRC_GLOBS = ("crates/aiia-ui*/src", "crates/ai-intervention-agent/src")
+
+#: Web locale keys that no code reads and that stay in the locale files on purpose. The old page
+#: read each one in a branch that the Rust page does not have. Deleting a key would change the
+#: bytes of the locale files, and the goldens of the page and of the static routes and the vectors
+#: `pages_templates`, `s1b_template` and `ui_i18n` pin those bytes. The oracle that recorded them
+#: is read only, so a deletion has nothing to re-record from.
+WEB_KEPT_UNREAD: dict[str, str] = {
+    "settings.resetCancelled": (
+        "the old page logged it with console.debug after a cancelled confirm; "
+        "the Rust page logs nothing there"
+    ),
+    "settings.resetFeedbackCancelled": (
+        "the old page logged it with console.debug after a cancelled confirm; "
+        "the Rust page logs nothing there"
+    ),
+    "shortcuts.notifyBody": (
+        "the old showHelp sent it as a notification when the help sheet was missing or failed; "
+        "the Rust page always has the sheet, and gap_page_a_static.rs still checks the text"
+    ),
+    "shortcuts.notifyTitle": (
+        "the old showHelp sent it as a notification when the help sheet was missing or failed; "
+        "the Rust page always has the sheet"
+    ),
+    "shortcuts.submitFeedback": (
+        "the old showHelp fallback printed it in a box on the console; "
+        "the sheet of the Rust page lists submitCtrlEnter and submitEnter instead"
+    ),
+    "status.waiting": (
+        "the old page wrote it in the catch of renderSproutFallback; "
+        "the Rust page sets fixed markup, which cannot fail"
+    ),
+}
 
 
 DATA_I18N_RE = re.compile(
@@ -201,7 +237,9 @@ def scan() -> dict[str, dict]:
         web_total = _flatten_keys(_load_json(web_en))
         web_used = _collect_web_used(web_total)
         report["web"] = {
-            "orphans": sorted(web_total - web_used - _WEB_RESERVED_DYNAMIC),
+            "orphans": sorted(
+                web_total - web_used - _WEB_RESERVED_DYNAMIC - set(WEB_KEPT_UNREAD)
+            ),
             "total_keys": len(web_total),
             "used_keys": len(web_used),
         }

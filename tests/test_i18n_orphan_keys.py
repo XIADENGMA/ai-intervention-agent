@@ -18,6 +18,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from scripts.check_i18n_orphan_keys import (
     JS_T_CALL_RE,
+    WEB_KEPT_UNREAD,
     WEB_LOCALES_DIR,
     _collect_rust_used,
     _collect_web_used,
@@ -235,6 +236,30 @@ class TestRustSources(unittest.TestCase):
         self.assertTrue(
             with_rust - without_rust,
             "the Rust sources name no key that the template and the scripts do not",
+        )
+
+
+class TestKeptUnreadKeys(unittest.TestCase):
+    """``WEB_KEPT_UNREAD`` names keys that no code reads. An entry must not outlive its reason."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.total = _flatten_keys(
+            json.loads((WEB_LOCALES_DIR / "en.json").read_text(encoding="utf-8"))
+        )
+
+    def test_every_entry_is_a_key_of_the_locale_and_says_why_it_stays(self) -> None:
+        for key, why in WEB_KEPT_UNREAD.items():
+            with self.subTest(key=key):
+                self.assertTrue(key in self.total, f"{key} is not a key of en.json")
+                self.assertTrue(why.strip(), "an entry without a reason")
+
+    def test_no_entry_has_a_reader_again(self) -> None:
+        readers = sorted(set(WEB_KEPT_UNREAD) & _collect_web_used(self.total))
+        self.assertEqual(
+            readers,
+            [],
+            "code reads these keys now: take them out of WEB_KEPT_UNREAD",
         )
 
 
