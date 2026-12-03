@@ -115,7 +115,7 @@ MCP 内容块列表：
 | --- | --- |
 | `name`、`version`、`transport` | 服务器名、版本、`"stdio"` |
 | `error_stats` | 按 `type:method` 统计的 MCP 异常 |
-| `build` | 构建这个二进制文件的源码检出的 `git_commit`、`git_branch`、`git_dirty`，第一次读取这个 resource 时用 `git` 读；那个目录已不在、或不是 git 检出时三项均为 "unknown" |
+| `build` | 构建这个二进制文件的源码检出的 `git_commit`、`git_branch`、`git_dirty`，第一次读取这个 resource 时用 git 程序读；那个目录已不在、或不是 git 检出时三项均为 "unknown" |
 | `runtime` | `python_version`、`python_executable`、`platform`、`python_implementation`、`started_at_unix`、`uptime_seconds`。这些名字来自 Python 版本，服务端保留它们：`python_version` 是 `n/a`，`python_executable` 是二进制文件的路径，`python_implementation` 是 `Rust` |
 | `process` | `pid`、`thread_count`、`peak_rss_bytes`、`user_cpu_seconds`、`sys_cpu_seconds`、`open_fds`。只有 Linux 会报资源数字（从 `/proc` 读）。其他系统上，三个数字换成 `resource_error`，`open_fds` 是 `-1`，`thread_count` 是 `1` |
 | `fastmcp` | `version`，始终是 `"unknown"`（服务端不用 FastMCP 库） |
