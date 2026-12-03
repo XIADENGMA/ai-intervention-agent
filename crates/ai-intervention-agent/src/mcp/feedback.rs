@@ -763,6 +763,14 @@ impl FeedbackService {
         if has_error {
             let error = result_error_text(&result)?;
             tracing::error!(target: LOGGER, "任务执行失败: {error}, 任务 ID: {task_id}");
+            crate::event!(
+                target: LOGGER,
+                "task.failed",
+                task_id = task_id,
+                stage = "wait",
+                reason = error.chars().take(80).collect::<String>(),
+                duration_ms = elapsed_ms(started),
+            );
             self.bump_failed();
             return Ok(self
                 .failed_call_response(&format!("等待用户答复时出错：{}", one_line(&error, 200))));
@@ -772,6 +780,14 @@ impl FeedbackService {
             && map.len() == 1
             && let Some(Value::String(text)) = map.get("text")
         {
+            crate::event!(
+                target: LOGGER,
+                "task.failed",
+                task_id = task_id,
+                stage = "wait",
+                reason = "timeout_or_task_lost",
+                duration_ms = elapsed_ms(started),
+            );
             self.bump_failed();
             self.failure_streak.clear();
             let resubmit = feedback.pick_resubmit_text(text, self.unanswered_streak.hit());
@@ -783,7 +799,7 @@ impl FeedbackService {
         }
 
         tracing::info!(target: LOGGER, "反馈请求处理完成");
-        let duration_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
+        let duration_ms = elapsed_ms(started);
         tracing::info!(target: LOGGER, "event=task.completed task_id={task_id} duration_ms={duration_ms}");
         self.counters.completed.fetch_add(1, Ordering::Relaxed);
         self.failure_streak.clear();
@@ -1663,6 +1679,11 @@ fn log_ignored_compat_fields(arguments: &Map<String, Value>) {
 }
 
 /// `"error" in result`, as Python evaluates it for whatever the Web UI stored.
+/// Milliseconds since `started`, as the `duration_ms` of an event.
+fn elapsed_ms(started: Instant) -> u64 {
+    u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX)
+}
+
 fn result_has_error(result: &Value) -> Result<bool, Failure> {
     match result {
         Value::Object(map) => Ok(map.contains_key("error")),
