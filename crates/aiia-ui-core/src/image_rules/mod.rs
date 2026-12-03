@@ -19,6 +19,7 @@
 mod compress;
 mod intake;
 mod list;
+mod paste;
 mod urls;
 
 pub use compress::{
@@ -32,6 +33,10 @@ pub use intake::{
 };
 pub use list::{
     CREATE_URL_FAILED, Composer, Entry, Item, ListHost, Parked, Processed, Wait, with_file,
+};
+pub use paste::{
+    ClipFile, ClipItem, Clipboard, Decoded, MAX_DATA_URI_CHARS, Pasted, Plan, atob,
+    clipboard_status, plan,
 };
 pub use urls::{OBJECT_URL_CLEANUP_INTERVAL_MS, OBJECT_URL_MAX_AGE_MS, UrlHost, UrlRegistry};
 
