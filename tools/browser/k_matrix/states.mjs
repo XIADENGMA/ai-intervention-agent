@@ -248,12 +248,18 @@ export const STATES = [
       await pastePicture(page);
       await wait(page, () => document.querySelectorAll("#image-previews .image-preview-item").length === 1);
       await toastCameAndWent(page);
+      await c.settle();
+      // The whole page comes first, without the menu. A picture of the whole page resizes the
+      // viewport, and the menu places itself again on each resize, above or below the box by the
+      // order in which `resize` and the visual viewport report, so a picture of it would depend on
+      // the timing of the page. The menu is taken at the size of the viewport.
+      await c.shot("composer", { full: true });
       await page.click("#feedback-text");
       await page.keyboard.press("Control+End");
       await page.keyboard.type("/");
       await wait(page, () => !!document.querySelector(".aiia-slash-popup:not([hidden]) .aiia-slash-item"), null, 10000);
       await c.settle();
-      await c.shot("composer", { full: true });
+      await c.shot("composer with the slash menu");
     },
   },
   {

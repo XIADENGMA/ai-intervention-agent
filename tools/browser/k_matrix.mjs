@@ -205,8 +205,8 @@ function describeCell(cell, result) {
 }
 
 // The pictures and notes of a failed cell, for a person to look at.
-function writeArtifacts(cell, old, next, result, outDir, keepAll) {
-  const folder = path.join(outDir, "cells", `${cell.engine}-${cell.viewport}-${cell.theme}-${cell.lang}-${cell.state}`);
+function writeArtifacts(cell, old, next, result, outDir, keepAll, attempt = "") {
+  const folder = path.join(outDir, "cells", `${cell.engine}-${cell.viewport}-${cell.theme}-${cell.lang}-${cell.state}${attempt}`);
   fs.mkdirSync(folder, { recursive: true });
   const safe = (name) => name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
   old.views.forEach((view, at) => {
@@ -266,6 +266,7 @@ async function main() {
                 let sides = null;
                 const earlier = [];
                 for (let attempt = 0; attempt <= options.retries; attempt += 1) {
+                  sides = null;
                   try {
                     if (!pair || state.ownPair) {
                       if (pair) pair.stop();
@@ -286,6 +287,8 @@ async function main() {
                     break;
                   }
                   earlier.push(result.failures[0].slice(0, 160));
+                  // The pictures of a run that failed are kept, also when a later run passes.
+                  if (sides && attempt < options.retries) writeArtifacts(cell, sides.old, sides.next, result, options.out, false, `-run${attempt + 1}`);
                   // A failing cell runs again alone: a loaded machine is a fault of the harness, not of a page.
                   if (attempt < options.retries) {
                     if (pair) {
