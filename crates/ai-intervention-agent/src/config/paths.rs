@@ -287,7 +287,7 @@ fn probe_path(ctx: &PathContext<'_>, path: &Path) -> PathBuf {
 /// The error numbers that `pathlib` ignores in `exists()`: ENOENT, ENOTDIR, EBADF and ELOOP.
 /// EBADF is 9 everywhere. ELOOP is 40 on Linux and 62 on the BSDs and macOS. The Windows codes
 /// are ERROR_NOT_READY, ERROR_INVALID_NAME and ERROR_CANT_RESOLVE_FILENAME.
-fn is_absent(error: &io::Error) -> bool {
+pub(crate) fn is_absent(error: &io::Error) -> bool {
     const ELOOP: i32 = if cfg!(target_os = "linux") { 40 } else { 62 };
     matches!(
         error.kind(),

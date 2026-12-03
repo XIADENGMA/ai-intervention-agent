@@ -12,7 +12,7 @@ use crate::config::ConfigHandle;
 
 use super::feedback::{FeedbackParts, FeedbackService, Timings};
 use super::live_config::LiveConfig;
-use super::local_images::{LocalImages, PassThrough};
+use super::local_images::{DiskImages, LocalImages};
 use super::logring::LogRing;
 use super::notifier::{NewTaskNotifier, NoNotifier};
 use super::protocol::{MIDDLEWARE, SERVER_NAME, SERVER_VERSION};
@@ -215,7 +215,7 @@ where
         http,
         provider: Arc::clone(&provider),
         notifier: Arc::new(NoNotifier),
-        images: Arc::new(PassThrough),
+        images: Arc::new(DiskImages::new()),
         ring,
         timings: Timings::default(),
     });
