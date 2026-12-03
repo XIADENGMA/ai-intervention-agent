@@ -710,3 +710,31 @@ async fn the_engine_keeps_the_other_keys_and_the_comments() {
     assert_eq!(table["skill_dirs"], json!(["auto"]));
     assert!(text.contains("# 从第 2 次自动回复起的句子"), "{text}");
 }
+
+#[tokio::test]
+async fn the_file_holds_what_the_reader_keeps_and_not_what_was_typed() {
+    // The route normalizes before it stores, so the file never holds the padding and the
+    // blank lines that the page sent.
+    let rig = Rig::on_file(SHIPPED);
+    let answer = rig
+        .post(
+            FEEDBACK,
+            &json!({
+                "resubmit_followups": ["F2", "   ", "\nF3"],
+                "resubmit_mode": " Rotate ",
+                "prompt_suffix_presets": [
+                    {"phase": " review ", "label": " Auth ", "suffix": "\nS "},
+                    {"phase": "", "label": "", "suffix": ""},
+                ],
+            }),
+        )
+        .await;
+    assert_eq!(answer.status, 200, "{}", answer.text);
+    let table = on_disk(&saved(&rig));
+    assert_eq!(table["resubmit_followups"], json!(["F2", "\nF3"]));
+    assert_eq!(table["resubmit_mode"], json!("rotate"));
+    assert_eq!(
+        table["prompt_suffix_presets"],
+        json!([{"phase": "review", "label": "Auth", "suffix": "\nS "}])
+    );
+}
