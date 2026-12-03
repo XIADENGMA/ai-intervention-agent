@@ -15,6 +15,8 @@ The product is Rust and the Python product code is gone (job `cutover-src`). Pyt
 3. `MANIFEST.in`: `git rm`. `pytest.ini`: keep, and trim what refers to removed paths. `.gitignore` and `.gitattributes`: remove entries for build outputs of the Python package that no longer exist; keep the rest.
 4. `.pre-commit-config.yaml`: the `uv run --frozen` hooks must work with the new lock. `ty-check` must not fail on `tools/golden/**` (the recorders import the removed package and cannot be resolved): exclude that folder in the `ty` configuration, with a comment. Run `uv run pre-commit run --all-files` and fix what is yours.
 5. `.github/workflows/test.yml` (`tools` job) and the `Makefile` name `uv sync --frozen --all-groups`: check that they still match.
+6. `tests/conftest.py` and `tests/data/`: the tests jobs left them (the lead only made `conftest.py` import without the package). Trim `conftest.py` to the fixtures that a remaining test uses (`rg -n "<fixture name>" tests` for each one; an autouse fixture stays only when a remaining test needs what it resets), and `git rm` each file under `tests/data/` that no remaining test reads. Keep `tests/__init__.py` while a kept test imports by package. Check the result with the full run of step 2.
+7. `docs/rust-rewrite/cutover/tests-done-a.tsv` and `tests-done-b.tsv` hold what the tests jobs did. Run `python3 tools/cutover/tests_done.py --half a` and `--half b`: both must exit 0. List every row that the checker prints as differing from the plan in your report, with the reason column of the row.
 
 ## Prove it
 
