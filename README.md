@@ -13,14 +13,8 @@
   </p>
 
   <p>
-    <a href="https://pypi.org/project/ai-intervention-agent/">
-      <img src="https://img.shields.io/pypi/v/ai-intervention-agent?style=flat-square&logo=pypi&logoColor=white&label=PyPI" alt="PyPI" />
-    </a>
     <a href="https://github.com/xiadengma/ai-intervention-agent/releases">
       <img src="https://img.shields.io/github/v/release/xiadengma/ai-intervention-agent?style=flat-square&color=brightgreen" alt="GitHub release" />
-    </a>
-    <a href="https://www.python.org/downloads/">
-      <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+" />
     </a>
     <a href="https://modelcontextprotocol.io">
       <img src="https://img.shields.io/badge/MCP-Compatible-d97757?style=flat-square&logo=anthropic&logoColor=white" alt="MCP Compatible" />
@@ -55,14 +49,27 @@ It helps when an agent skips confirmation, picks the wrong branch because a requ
 
 ## Quick start
 
-Point your AI tool at the MCP server via `uvx` (installs and runs the latest version automatically):
+There are no binaries to download yet. The `ai-intervention-agent` package on PyPI is the earlier Python release, not this build. Build the binary from source. It needs no Python and no Node.js at run time.
+
+The build needs Rust 1.90 or newer ([rustup](https://rustup.rs)). The page is a WebAssembly build, so `cargo xtask build-ui` also needs the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` 0.2.130 (the version locked in `Cargo.lock`), and `wasm-opt` from [Binaryen](https://github.com/WebAssembly/binaryen):
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+brew install binaryen   # or the Binaryen package of your system
+git clone https://github.com/xiadengma/ai-intervention-agent.git
+cd ai-intervention-agent
+cargo xtask build-ui
+cargo install --locked --path crates/ai-intervention-agent
+```
+
+`cargo install` puts the `ai-intervention-agent` binary in `~/.cargo/bin`. Point your AI tool at it:
 
 ```json
 {
   "mcpServers": {
     "ai-intervention-agent": {
-      "command": "uvx",
-      "args": ["ai-intervention-agent"],
+      "command": "ai-intervention-agent",
       "timeout": 600,
       "autoApprove": ["interactive_feedback"]
     }
@@ -70,8 +77,13 @@ Point your AI tool at the MCP server via `uvx` (installs and runs the latest ver
 }
 ```
 
-[<img src="https://img.shields.io/badge/Install%20Server-Cursor-black?style=flat-square" alt="Install in Cursor">](https://cursor.com/en/install-mcp?name=ai-intervention-agent&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJhaS1pbnRlcnZlbnRpb24tYWdlbnQiXSwidGltZW91dCI6NjAwLCJhdXRvQXBwcm92ZSI6WyJpbnRlcmFjdGl2ZV9mZWVkYmFjayJdfQ%3D%3D)
-[<img src="https://img.shields.io/badge/Install%20Server-VS%20Code-0098FF?style=flat-square" alt="Install in VS Code">](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ai-intervention-agent%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522ai-intervention-agent%2522%255D%252C%2522timeout%2522%253A600%252C%2522autoApprove%2522%253A%255B%2522interactive_feedback%2522%255D%257D)
+[<img src="https://img.shields.io/badge/Install%20Server-Cursor-black?style=flat-square" alt="Install in Cursor">](https://cursor.com/en/install-mcp?name=ai-intervention-agent&config=eyJjb21tYW5kIjoiYWktaW50ZXJ2ZW50aW9uLWFnZW50IiwidGltZW91dCI6NjAwLCJhdXRvQXBwcm92ZSI6WyJpbnRlcmFjdGl2ZV9mZWVkYmFjayJdfQ%3D%3D)
+[<img src="https://img.shields.io/badge/Install%20Server-VS%20Code-0098FF?style=flat-square" alt="Install in VS Code">](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ai-intervention-agent%2522%252C%2522command%2522%253A%2522ai-intervention-agent%2522%252C%2522timeout%2522%253A600%252C%2522autoApprove%2522%253A%255B%2522interactive_feedback%2522%255D%257D)
+
+The `command` is a name that the tool looks up on `PATH`. If the tool cannot find `~/.cargo/bin`, use the absolute path that `which ai-intervention-agent` prints. The two buttons add the entry above, so they need the same lookup to work.
+
+> [!NOTE]
+> The server still shows the earlier page, built from HTML templates and JavaScript files, unless `AIIA_WASM_UI=1` is set in its environment (the `env` of the MCP entry). With the variable set, it serves the WebAssembly page that `cargo xtask build-ui` builds, and it refuses to start when that build is missing. The variable lasts only until the earlier page scripts are removed.
 
 Add the prompt snippet below to your agent rules so the agent uses `interactive_feedback` instead of ending tasks silently.
 
@@ -94,28 +106,30 @@ ai-intervention-agent usage details:
 </details>
 
 <details>
-<summary>Alternative: install with pip</summary>
+<summary>Alternative: run the binary from the build folder</summary>
 
-Install the package (needs Python 3.11 or newer; remember to `pip install --upgrade ai-intervention-agent` periodically):
+Build in the release profile without installing:
 
 ```bash
-pip install ai-intervention-agent
+cargo xtask build-ui
+cargo build --release -p ai-intervention-agent
 ```
 
-Then configure your AI tool to launch the installed entry point:
+The binary is `target/release/ai-intervention-agent` inside the clone. Give its absolute path as `command`:
 
 ```json
 {
   "mcpServers": {
     "ai-intervention-agent": {
-      "command": "ai-intervention-agent",
-      "args": [],
+      "command": "/absolute/path/to/ai-intervention-agent/target/release/ai-intervention-agent",
       "timeout": 600,
       "autoApprove": ["interactive_feedback"]
     }
   }
 }
 ```
+
+To update, pull the repository and run the same commands again.
 
 </details>
 
@@ -132,8 +146,8 @@ Please configure my IDE / AI tool to use the `ai-intervention-agent` MCP server:
     `~/.claude.json` for Claude Code,
     `.vscode/mcp.json` for VS Code).
 2. Add this entry under `mcpServers`:
-   - command: `uvx`
-   - args: `["ai-intervention-agent"]`
+   - command: `ai-intervention-agent`
+     (the absolute path of the binary if the tool cannot find it on `PATH`)
    - timeout: 600
    - autoApprove: `["interactive_feedback"]`
    Keep every other server and setting in the file exactly as it is.
@@ -220,7 +234,7 @@ The core features and the path of one question are in [`docs/product.md`](https:
 
 ## Architecture overview
 
-One MCP stdio server per IDE window exposes `interactive_feedback`. A shared Flask process serves the Web UI and SSE event bus; a task queue drives notifications. The VS Code extension embeds the same UI in the sidebar.
+One MCP stdio server per IDE window exposes `interactive_feedback`. A shared Web UI process serves the page and the SSE event bus, and a task queue drives notifications. The MCP server starts that process from the same binary (`ai-intervention-agent web`), and it serves HTTP itself, with no separate web server in front. The VS Code extension embeds the same UI in the sidebar.
 
 Component diagrams, sequence flows, MCP parameter tables, and deployment notes are in [`docs/architecture.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/architecture.md) and [`docs/deployment.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/deployment.md).
 
@@ -246,11 +260,11 @@ Set `ai-intervention-agent.serverUrl` to your Web UI URL (default `http://localh
 
 On first run, `config.toml` is created from [`config.toml.default`](https://github.com/xiadengma/ai-intervention-agent/blob/main/config.toml.default) in your OS user config directory:
 
-| OS      | User config directory                                  |
-| ------- | ------------------------------------------------------ |
-| Linux   | `~/.config/ai-intervention-agent/`                     |
-| macOS   | `~/Library/Application Support/ai-intervention-agent/` |
-| Windows | `%APPDATA%/ai-intervention-agent/`                     |
+| OS      | User config directory                                                |
+| ------- | -------------------------------------------------------------------- |
+| Linux   | `~/.config/ai-intervention-agent/`                                   |
+| macOS   | `~/Library/Application Support/ai-intervention-agent/`               |
+| Windows | `%LOCALAPPDATA%\ai-intervention-agent\ai-intervention-agent\`        |
 
 Full keys and defaults: [`docs/configuration.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/configuration.md). Environment variables override some values. The host overrides `network_security.bind_interface`, the port overrides `web_ui.port`, and the push language overrides `web_ui.language`:
 
@@ -258,10 +272,10 @@ Full keys and defaults: [`docs/configuration.md`](https://github.com/xiadengma/a
 export AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0      # listen address, default 127.0.0.1 (this computer only); 0.0.0.0 = all interfaces, and other devices need api_token
 export AI_INTERVENTION_AGENT_WEB_UI_PORT=8181         # default 8080, range [1, 65535]
 export AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE=en       # language of the push titles: auto / en / zh-CN / zh-TW
-uvx ai-intervention-agent
+ai-intervention-agent
 ```
 
-CLI: `--version`, `--help`, `--print-config` (merged config as redacted JSON). iPhone + Bark setup: [`docs/configuration.md#recommended-iphone-setup-shortcuts--bark`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/configuration.md#recommended-iphone-setup-shortcuts--bark).
+CLI: `--version`, `--help`, `--print-config` (merged config as redacted JSON), and the subcommand `web`, which runs only the Web UI server (see [`docs/deployment.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/deployment.md)). iPhone + Bark setup: [`docs/configuration.md#recommended-iphone-setup-shortcuts--bark`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/configuration.md#recommended-iphone-setup-shortcuts--bark).
 
 ## Documentation
 
@@ -273,7 +287,6 @@ CLI: `--version`, `--help`, `--print-config` (merged config as redacted JSON). i
 - Deployment: [`docs/deployment.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/deployment.md)
 - Troubleshooting: [`docs/troubleshooting.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/troubleshooting.md)
 - Performance: [`docs/performance.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/performance.md)
-- API reference: [`docs/api/index.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/api/index.md)
 - Release notes: [`CHANGELOG.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/CHANGELOG.md), and for the VS Code extension (the Open VSX listing) [`packages/vscode/CHANGELOG.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/packages/vscode/CHANGELOG.md)
 - Contributing: [`CONTRIBUTING.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/.github/CONTRIBUTING.md) · [`CODE_OF_CONDUCT.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/.github/CODE_OF_CONDUCT.md) · scripts index [`scripts/README.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/scripts/README.md) · i18n guide [`docs/i18n.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/i18n.md)
 - Support and security: [`SUPPORT.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/.github/SUPPORT.md) · [`SECURITY.md`](https://github.com/xiadengma/ai-intervention-agent/blob/main/.github/SECURITY.md)
@@ -292,7 +305,7 @@ CLI: `--version`, `--help`, `--print-config` (merged config as redacted JSON). i
 | [interactive-feedback-mcp](https://github.com/poliva/interactive-feedback-mcp) (poliva) | ~310 | The direct ancestor fork (see Acknowledgements). A minimal Python MCP with one feedback dialog. |
 | [interactive-feedback-mcp](https://github.com/Pursue-LLL/interactive-feedback-mcp) (Pursue-LLL) | ~30 | A smaller independent fork with minimal dependencies. |
 
-Where AIIA fits: it goes deep on operations. The Web UI and the VS Code extension share one backend. A `/api/system/metrics` Prometheus endpoint and a [reference Grafana dashboard](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/observability/README.md) cover observability. The Web UI ships in three languages and the docs in two. The project pins its rules with invariant tests (23,800+ tests and 3,800+ subtests), and releases run through a 4-job pipeline. For the smallest drop-in, use poliva's fork. For a desktop app, use mcp-feedback-enhanced. For voice input or a multi-tab UI, look at Relay or the Node.js port.
+Where AIIA fits: it goes deep on operations. The Web UI and the VS Code extension share one backend. A `/api/system/metrics` Prometheus endpoint and a [reference Grafana dashboard](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/observability/README.md) cover observability. The Web UI ships in three languages and the docs in two. The project pins its behavior with recorded scenarios that `cargo xtask contract verify` replays against the binary. For the smallest drop-in, use poliva's fork. For a desktop app, use mcp-feedback-enhanced. For voice input or a multi-tab UI, look at Relay or the Node.js port.
 
 Feature gaps (contributions welcome): speech-to-text input, an always-on-top native window, Cursor usage monitoring, and a multi-tab session merging UI.
 
@@ -300,7 +313,7 @@ Feature gaps (contributions welcome): speech-to-text input, an always-on-top nat
 
 ## Acknowledgements
 
-The `interactive_feedback` tool surface builds on [`noopstudios/interactive-feedback-mcp`](https://github.com/noopstudios/interactive-feedback-mcp) and [`poliva/interactive-feedback-mcp`](https://github.com/poliva/interactive-feedback-mcp). Copyright notices remain in [`LICENSE`](https://github.com/xiadengma/ai-intervention-agent/blob/main/LICENSE). Current maintainers: [@xiadengma](https://github.com/xiadengma) (PyPI and Open VSX publisher).
+The `interactive_feedback` tool surface builds on [`noopstudios/interactive-feedback-mcp`](https://github.com/noopstudios/interactive-feedback-mcp) and [`poliva/interactive-feedback-mcp`](https://github.com/poliva/interactive-feedback-mcp). Copyright notices remain in [`LICENSE`](https://github.com/xiadengma/ai-intervention-agent/blob/main/LICENSE). Current maintainers: [@xiadengma](https://github.com/xiadengma) (Open VSX publisher).
 
 ## License
 
