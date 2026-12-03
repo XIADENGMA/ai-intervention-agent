@@ -4,10 +4,14 @@
 //! later. The browser test swaps them for these, which write a line into `window.__aiiaProbe` for
 //! each call, so a test can read what the description asked of them.
 
-use js_sys::{Array, Object, Reflect};
-use wasm_bindgen::JsValue;
+use std::rc::Rc;
 
-use crate::seams::{Countdown, FocusRequests, ImageViewer, Options};
+use aiia_ui_core::lang::Lang;
+use js_sys::{Array, Object, Reflect};
+use serde_json::Value;
+use wasm_bindgen::{JsCast, JsValue};
+
+use crate::seams::{Args, Countdown, FocusRequests, ImageViewer, Options, Translate};
 use crate::state::TaskId;
 
 /// `window.__aiiaProbe.push({ kind, ...fields })`. The array is made on the first call.
@@ -16,8 +20,9 @@ fn log(kind: &str, fields: &[(&str, JsValue)]) {
         return;
     };
     let key = JsValue::from_str("__aiiaProbe");
+    // `Array::from` would copy the list, so the entry would go into the copy. The cast keeps it.
     let list = match Reflect::get(&window, &key) {
-        Ok(list) if list.is_object() => Array::from(&list),
+        Ok(list) if Array::is_array(&list) => list.unchecked_into::<Array>(),
         _ => {
             let fresh = Array::new();
             let _ = Reflect::set(&window, &key, &fresh);
@@ -108,5 +113,39 @@ impl Countdown for ProbeCountdown {
 
     fn extend_blocked(&self, _id: &TaskId) -> bool {
         false
+    }
+}
+
+/// The translator of the page, with the `{{name}}` fill-in that the old `t(key, params)` does.
+///
+/// The `Lookup::render` of the page hands the template back as it is, so a text that has a filler
+/// reaches the page raw: the label of a picture in a message reads "View larger image: {{name}}".
+/// The finished page fills it. This stand-in does the same, so that the test of this slice reads
+/// the label that the finished page has.
+pub struct ProbeTranslate {
+    inner: Rc<dyn Translate>,
+}
+
+impl ProbeTranslate {
+    pub fn new(inner: Rc<dyn Translate>) -> Self {
+        Self { inner }
+    }
+}
+
+impl Translate for ProbeTranslate {
+    fn lang(&self) -> Lang {
+        self.inner.lang()
+    }
+
+    fn t(&self, key: &str, args: Option<&Args>) -> String {
+        let mut text = self.inner.t(key, args);
+        for (name, value) in args.into_iter().flatten() {
+            let shown = match value {
+                Value::String(text) => text.clone(),
+                other => other.to_string(),
+            };
+            text = text.replace(&format!("{{{{{name}}}}}"), &shown);
+        }
+        text
     }
 }
