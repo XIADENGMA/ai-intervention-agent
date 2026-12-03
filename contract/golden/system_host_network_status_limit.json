@@ -1,0 +1,2476 @@
+{
+  "scenario": "system_host_network_status_limit",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "status#0",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#1",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#2",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#3",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#4",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#5",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#6",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#7",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#8",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#9",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#10",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#11",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#12",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#13",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#14",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#15",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#16",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#17",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#18",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#19",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#20",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#21",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#22",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#23",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#24",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#25",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#26",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#27",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#28",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#29",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#30",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#31",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#32",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#33",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#34",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#35",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#36",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#37",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#38",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#39",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#40",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#41",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#42",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#43",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#44",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#45",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#46",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#47",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#48",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#49",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#50",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#51",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#52",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#53",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#54",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#55",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#56",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#57",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#58",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#59",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "https://ui.example",
+            "external_safe_base_url": "https://ui.example",
+            "is_loopback": false,
+            "port": "<port>",
+            "recommendation": "ok",
+            "success": true,
+            "suggested_lan_base_url": ""
+          }
+        }
+      }
+    },
+    {
+      "step": "status#60",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 429,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "retry-after: ",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "rate_limit_exceeded"
+          }
+        }
+      }
+    },
+    {
+      "step": "status#61",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status",
+        "headers": {
+          "X-Forwarded-For": "10.1.2.9"
+        }
+      },
+      "response": {
+        "status": 429,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "retry-after: ",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "rate_limit_exceeded"
+          }
+        }
+      }
+    }
+  ]
+}

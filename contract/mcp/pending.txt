@@ -1,8 +1,7 @@
-# Scenarios that the Rust server fails until the lead adds a process manager that starts the
-# Web UI. The server attaches to a Web UI that already runs and never starts one, so it answers
-# with an error where the Python server starts its own Web UI and carries on.
+# The Rust server starts its own Web UI, as the Python server does. The Web UI that it starts is
+# the Rust one, and that process does not take a new task yet: `POST /api/tasks` answers 405. This
+# scenario passes when the Web UI slice adds the route.
 mcp_call_web_ui_absent
-mcp_call_web_ui_dies
 # The Python server also speaks the 2026-07-28 protocol: requests that carry the version in
 # `_meta` need no handshake, and `server/discover` answers with the server description. The Rust
 # server speaks the handshake era only. A client that probes with `server/discover` falls back to

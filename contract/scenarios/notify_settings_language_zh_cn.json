@@ -1,0 +1,23 @@
+{
+  "name": "notify_settings_language_zh_cn",
+  "about": "The setting web_ui.language is zh-CN. Accept-Language wins when it names a language.",
+  "config": {"web_ui": {"language": "zh-CN"}},
+  "steps": [
+    {"op": "request", "id": "update_refused_0", "method": "POST", "path": "/api/update-notification-config", "json": {"enabled": "maybe"}},
+    {"op": "request", "id": "update_nothing_0", "method": "POST", "path": "/api/update-notification-config", "json": {}},
+    {"op": "request", "id": "feedback_refused_0", "method": "POST", "path": "/api/update-feedback-config", "json": {"resubmit_mode": 5}},
+    {"op": "request", "id": "update_refused_1", "method": "POST", "path": "/api/update-notification-config", "headers": {"Accept-Language": "en"}, "json": {"enabled": "maybe"}},
+    {"op": "request", "id": "update_nothing_1", "method": "POST", "path": "/api/update-notification-config", "headers": {"Accept-Language": "en"}, "json": {}},
+    {"op": "request", "id": "feedback_refused_1", "method": "POST", "path": "/api/update-feedback-config", "headers": {"Accept-Language": "en"}, "json": {"resubmit_mode": 5}},
+    {"op": "request", "id": "update_refused_2", "method": "POST", "path": "/api/update-notification-config", "headers": {"Accept-Language": "zh-TW"}, "json": {"enabled": "maybe"}},
+    {"op": "request", "id": "update_nothing_2", "method": "POST", "path": "/api/update-notification-config", "headers": {"Accept-Language": "zh-TW"}, "json": {}},
+    {"op": "request", "id": "feedback_refused_2", "method": "POST", "path": "/api/update-feedback-config", "headers": {"Accept-Language": "zh-TW"}, "json": {"resubmit_mode": 5}},
+    {"op": "request", "id": "update_refused_3", "method": "POST", "path": "/api/update-notification-config", "headers": {"Accept-Language": "fr"}, "json": {"enabled": "maybe"}},
+    {"op": "request", "id": "update_nothing_3", "method": "POST", "path": "/api/update-notification-config", "headers": {"Accept-Language": "fr"}, "json": {}},
+    {"op": "request", "id": "feedback_refused_3", "method": "POST", "path": "/api/update-feedback-config", "headers": {"Accept-Language": "fr"}, "json": {"resubmit_mode": 5}},
+    {"op": "align"},
+    {"op": "request", "id": "update_refused_4", "method": "POST", "path": "/api/update-notification-config", "headers": {"Accept-Language": "zh-CN,en;q=0.5"}, "json": {"enabled": "maybe"}},
+    {"op": "request", "id": "update_nothing_4", "method": "POST", "path": "/api/update-notification-config", "headers": {"Accept-Language": "zh-CN,en;q=0.5"}, "json": {}},
+    {"op": "request", "id": "feedback_refused_4", "method": "POST", "path": "/api/update-feedback-config", "headers": {"Accept-Language": "zh-CN,en;q=0.5"}, "json": {"resubmit_mode": 5}}
+  ]
+}

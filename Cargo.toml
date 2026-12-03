@@ -71,6 +71,9 @@ minijinja = { version = "3", default-features = false, features = ["std_collecti
 percent-encoding = "2"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 rmcp = { version = "3", features = ["server", "macros", "transport-io", "schemars"] }
+# `access(2)` for the executable check of `shutil.which`, and process calls of the service
+# manager, without `unsafe`.
+rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
 subtle = "2"
 schemars = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

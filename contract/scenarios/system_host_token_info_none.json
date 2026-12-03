@@ -1,0 +1,30 @@
+{
+  "name": "system_host_token_info_none",
+  "about": "GET /api/system/api-token-info for a config with no token. Other methods are refused.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "info",
+      "method": "GET",
+      "path": "/api/system/api-token-info"
+    },
+    {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/system/api-token-info"
+    },
+    {
+      "op": "request",
+      "id": "options",
+      "method": "OPTIONS",
+      "path": "/api/system/api-token-info"
+    },
+    {
+      "op": "request",
+      "id": "rotate_get",
+      "method": "GET",
+      "path": "/api/system/rotate-api-token"
+    }
+  ]
+}

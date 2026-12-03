@@ -1,0 +1,43 @@
+{
+  "name": "notify_send_new_tasks_no_key",
+  "about": "Bark is on and the device key is empty. Nothing is pushed.",
+  "bark": [],
+  "config": {
+    "mdns": {
+      "enabled": false
+    },
+    "web_ui": {
+      "external_base_url": "http://ui.example.test:8080"
+    },
+    "notification": {
+      "enabled": true,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "",
+      "retry_count": 0
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "one_task",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "taskIds": [
+          "task-1"
+        ],
+        "count": 1
+      }
+    },
+    {
+      "op": "sleep",
+      "ms": 300
+    },
+    {
+      "op": "bark_log",
+      "id": "pushes",
+      "requests": 0
+    }
+  ]
+}
