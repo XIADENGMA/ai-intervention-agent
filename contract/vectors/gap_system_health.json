@@ -1,0 +1,4036 @@
+{
+ "classify": [
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": "",
+   "out": null
+  },
+  {
+   "in": "{'status_code': 401, 'detail': 'Bark API returned 401'}",
+   "out": "client_error"
+  },
+  {
+   "in": "{'status_code': 403, 'detail': 'Forbidden'}",
+   "out": "client_error"
+  },
+  {
+   "in": "{'status_code': 404, 'detail': 'Not Found'}",
+   "out": "client_error"
+  },
+  {
+   "in": "{'status_code': 500, 'detail': 'Internal'}",
+   "out": "server_error"
+  },
+  {
+   "in": "{'status_code': 503, 'detail': 'Bad Gateway'}",
+   "out": "server_error"
+  },
+  {
+   "in": "HTTP 401 Unauthorized: Bark device key invalid",
+   "out": "client_error"
+  },
+  {
+   "in": "500 Internal Server Error from upstream",
+   "out": "server_error"
+  },
+  {
+   "in": "provider_not_registered",
+   "out": "not_registered"
+  },
+  {
+   "in": "Provider_Not_Registered",
+   "out": "not_registered"
+  },
+  {
+   "in": "Connection timeout",
+   "out": "timeout"
+  },
+  {
+   "in": "Request timed out after 30 seconds",
+   "out": "timeout"
+  },
+  {
+   "in": "httpx.TimeoutException: read timeout",
+   "out": "timeout"
+  },
+  {
+   "in": "Connection refused on port 443",
+   "out": "network_error"
+  },
+  {
+   "in": "DNS lookup failed for api.day.app",
+   "out": "network_error"
+  },
+  {
+   "in": "Name resolution error: ENOTFOUND",
+   "out": "network_error"
+  },
+  {
+   "in": "Network unreachable",
+   "out": "network_error"
+  },
+  {
+   "in": "ConnectionError(); ConnectError",
+   "out": "network_error"
+  },
+  {
+   "in": "{'status_code': 504, 'detail': 'Gateway timeout'}",
+   "out": "server_error"
+  },
+  {
+   "in": "{'status_code': 401, 'detail': 'Connection refused: invalid auth'}",
+   "out": "client_error"
+  },
+  {
+   "in": "Some unstructured error msg",
+   "out": "unknown"
+  },
+  {
+   "in": "oops",
+   "out": "unknown"
+  },
+  {
+   "in": "{'status_code': 401, 'detail': 'Bark API failed: device_key=SECRET_KEY_DO_NOT_LEAK'}",
+   "out": "client_error"
+  },
+  {
+   "in": "{'status_code': 500, 'detail': 'POST https://api.day.app/SOMETOKEN/push'}",
+   "out": "server_error"
+  },
+  {
+   "in": "BARK_TOKEN_LEAKED HTTP 403 Forbidden",
+   "out": "client_error"
+  },
+  {
+   "in": "Bark API returned 401 for https://api.day.app/push?device_key=SECRET_KEY_123 with token=BARK_TOKEN_X",
+   "out": "unknown"
+  },
+  {
+   "in": "Connection refused",
+   "out": "network_error"
+  },
+  {
+   "in": "{'status_code': 500}",
+   "out": "server_error"
+  },
+  {
+   "in": "Random error",
+   "out": "unknown"
+  },
+  {
+   "in": "Read timed out",
+   "out": "timeout"
+  },
+  {
+   "in": "DNS resolution failed",
+   "out": "network_error"
+  },
+  {
+   "in": "{'status_code': 401, 'detail': 'X'}",
+   "out": "client_error"
+  },
+  {
+   "in": "{'status_code': 401, 'detail': '...'}",
+   "out": "client_error"
+  }
+ ],
+ "snapshots": [
+  {
+   "note": "empty",
+   "stats": {},
+   "now": 1700000000.5,
+   "out": {
+    "bark": null,
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "only bark",
+   "stats": {
+    "bark": {
+     "attempts": 10,
+     "success": 8,
+     "failure": 0,
+     "success_rate": 0.8,
+     "avg_latency_ms": null,
+     "last_success_at": null,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 10,
+     "success": 8,
+     "failure": 0,
+     "success_rate": 0.8,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "unknown channel",
+   "stats": {
+    "unknown": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": null,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": null,
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "all keys",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "success": 1,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": null,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 1,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "no internal field leaks",
+   "stats": {
+    "bark": {
+     "attempts": 10,
+     "success": 8,
+     "failure": 0,
+     "success_rate": 0.8,
+     "avg_latency_ms": null,
+     "last_success_at": 1699999990.5,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 10,
+     "success": 8,
+     "failure": 0,
+     "success_rate": 0.8,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": 10.0,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "zero attempts",
+   "stats": {
+    "bark": {
+     "attempts": 0,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": null,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 0,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "rate passes through",
+   "stats": {
+    "bark": {
+     "attempts": 20,
+     "success": 15,
+     "failure": 5,
+     "success_rate": 0.75,
+     "avg_latency_ms": null,
+     "last_success_at": null,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 20,
+     "success": 15,
+     "failure": 5,
+     "success_rate": 0.75,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "no latency",
+   "stats": {
+    "web": {
+     "attempts": 0,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": null,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": null,
+    "web": {
+     "attempts": 0,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "latency passes through",
+   "stats": {
+    "web": {
+     "attempts": 10,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": 234.56,
+     "last_success_at": null,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": null,
+    "web": {
+     "attempts": 10,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": 234.56,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "recent success",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": 999995.0,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1000000.0,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": 5.0,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "old success",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": 996400.0,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1000000.0,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": 3600.0,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "success in the future",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": 1050.0,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1000.0,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": 0.0,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "no last success",
+   "stats": {
+    "bark": {
+     "attempts": 0,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": null,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 0,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "two ages",
+   "stats": {
+    "bark": {
+     "attempts": 10,
+     "success": 5,
+     "failure": 5,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": 990.0,
+     "last_failure_at": 900.0,
+     "last_error": null
+    }
+   },
+   "now": 1000.0,
+   "out": {
+    "bark": {
+     "attempts": 10,
+     "success": 5,
+     "failure": 5,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": 10.0,
+     "last_failure_age_seconds": 100.0,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "last error is not shown",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": null,
+     "last_failure_at": null,
+     "last_error": "Bark API returned 401 for https://api.day.app/push?device_key=SECRET_KEY_123 with token=BARK_TOKEN_X"
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": true,
+     "last_error_class": "unknown",
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "no last error",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "success": 1,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": null,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 1,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "empty last error",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "success": 1,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_at": null,
+     "last_failure_at": null,
+     "last_error": ""
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 1,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "stats that is not a table",
+   "stats": {
+    "bark": "corrupted"
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": null,
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "table with no fields",
+   "stats": {
+    "bark": {}
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 0,
+     "success": 0,
+     "failure": 0,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "failure with a 401",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": 0.0,
+     "avg_latency_ms": null,
+     "last_success_at": null,
+     "last_failure_at": 1700000000.5,
+     "last_error": "{'status_code': 401, 'detail': '...'}"
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": 0.0,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": 0.0,
+     "last_error_present": true,
+     "last_error_class": "client_error",
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "success with no error",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "success": 1,
+     "failure": 0,
+     "success_rate": 1.0,
+     "avg_latency_ms": 100,
+     "last_success_at": 1700000000.5,
+     "last_failure_at": null,
+     "last_error": null
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 1,
+     "failure": 0,
+     "success_rate": 1.0,
+     "avg_latency_ms": 100.0,
+     "last_success_age_seconds": 0.0,
+     "last_failure_age_seconds": null,
+     "last_error_present": false,
+     "last_error_class": null,
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "fields missing",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": 0.0,
+     "last_failure_at": 1700000000.5,
+     "last_error": "Connection refused"
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": 0.0,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": 0.0,
+     "last_error_present": true,
+     "last_error_class": "network_error",
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "class of 'Connection refused'",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "failure": 1,
+     "last_error": "Connection refused"
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": true,
+     "last_error_class": "network_error",
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "class of \"{'status_code': 500}\"",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "failure": 1,
+     "last_error": "{'status_code': 500}"
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": true,
+     "last_error_class": "server_error",
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "class of 'Random error'",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "failure": 1,
+     "last_error": "Random error"
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": true,
+     "last_error_class": "unknown",
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "class of 'provider_not_registered'",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "failure": 1,
+     "last_error": "provider_not_registered"
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": true,
+     "last_error_class": "not_registered",
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "class of 'Read timed out'",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "failure": 1,
+     "last_error": "Read timed out"
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": true,
+     "last_error_class": "timeout",
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "class of 'DNS resolution failed'",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "failure": 1,
+     "last_error": "DNS resolution failed"
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": true,
+     "last_error_class": "network_error",
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  },
+  {
+   "note": "class of \"{'status_code': 401, 'detail': 'X'}\"",
+   "stats": {
+    "bark": {
+     "attempts": 1,
+     "failure": 1,
+     "last_error": "{'status_code': 401, 'detail': 'X'}"
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "bark": {
+     "attempts": 1,
+     "success": 0,
+     "failure": 1,
+     "success_rate": null,
+     "avg_latency_ms": null,
+     "last_success_age_seconds": null,
+     "last_failure_age_seconds": null,
+     "last_error_present": true,
+     "last_error_class": "client_error",
+     "success_streak": 0,
+     "failure_streak": 0
+    },
+    "web": null,
+    "sound": null,
+    "system": null
+   }
+  }
+ ],
+ "summaries": [
+  {
+   "note": "missing collections",
+   "status": {
+    "enabled": true,
+    "queue_size": 2
+   },
+   "now": 1234.5,
+   "out": {
+    "enabled": true,
+    "providers_count": 0,
+    "queue_size": 2,
+    "delivery_success_rate": null,
+    "events_finalized": 0,
+    "events_in_flight": 0,
+    "per_provider": {
+     "bark": null,
+     "web": null,
+     "sound": null,
+     "system": null
+    }
+   }
+  },
+  {
+   "note": "supplied now",
+   "status": {
+    "enabled": true,
+    "providers": [
+     "bark"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "bark": {
+       "attempts": 1,
+       "success": 1,
+       "failure": 0,
+       "last_success_at": 1230.0
+      }
+     }
+    }
+   },
+   "now": 1234.5,
+   "out": {
+    "enabled": true,
+    "providers_count": 1,
+    "queue_size": 0,
+    "delivery_success_rate": 1.0,
+    "events_finalized": 1,
+    "events_in_flight": 0,
+    "per_provider": {
+     "bark": {
+      "attempts": 1,
+      "success": 1,
+      "failure": 0,
+      "success_rate": null,
+      "avg_latency_ms": null,
+      "last_success_age_seconds": 4.5,
+      "last_failure_age_seconds": null,
+      "last_error_present": false,
+      "last_error_class": null,
+      "success_streak": 0,
+      "failure_streak": 0
+     },
+     "web": null,
+     "sound": null,
+     "system": null
+    }
+   }
+  },
+  {
+   "note": "not a table",
+   "status": "not a dict",
+   "now": 1700000000.5,
+   "out": null
+  },
+  {
+   "note": "bark with empty channels",
+   "status": {
+    "enabled": true,
+    "providers": [
+     "bark"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {}
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "enabled": true,
+    "providers_count": 1,
+    "queue_size": 0,
+    "delivery_success_rate": 1.0,
+    "events_finalized": 1,
+    "events_in_flight": 0,
+    "per_provider": {
+     "bark": null,
+     "web": null,
+     "sound": null,
+     "system": null
+    }
+   }
+  },
+  {
+   "note": "channels that are not a table",
+   "status": {
+    "enabled": true,
+    "providers": [],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": null,
+     "events_finalized": 0,
+     "events_in_flight": 0,
+     "providers": "this is not a dict"
+    }
+   },
+   "now": 1700000000.5,
+   "out": {
+    "enabled": true,
+    "providers_count": 0,
+    "queue_size": 0,
+    "delivery_success_rate": null,
+    "events_finalized": 0,
+    "events_in_flight": 0,
+    "per_provider": {
+     "bark": null,
+     "web": null,
+     "sound": null,
+     "system": null
+    }
+   }
+  }
+ ],
+ "health": [
+  {
+   "note": "all checks pass, local visitor",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "all checks pass, stranger",
+   "now": 1700000000.5,
+   "authorized": false,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":null,\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":null,\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":null}\n"
+  },
+  {
+   "note": "one error line in five minutes",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 1,
+    "total": 1
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":1,\"count_last_5min\":1,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"degraded\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "old errors only",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 5
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":5,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "dropped subscriber",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 2,
+     "backpressure_discards": 1,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":1,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":2},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"degraded\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "gap warnings only",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 2,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 3
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":3,\"ok\":true,\"subscriber_count\":2},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "bus fails",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "error": "sse bus crashed"
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 503,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"error\":\"sse bus crashed\",\"ok\":false},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"unhealthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "queue fails",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "error": "queue crashed"
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 503,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"error\":\"queue crashed\",\"ok\":false}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"unhealthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "error ring fails",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "error": "ring crashed"
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 503,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"error\":\"ring crashed\",\"ok\":false},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"unhealthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "queue full",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 10,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":10}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "build says unknown",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "unknown",
+     "git_branch": "unknown",
+     "git_dirty": "unknown"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"unknown\",\"git_commit\":\"unknown\",\"git_dirty\":\"unknown\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "no build, no version",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": null,
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": null
+   },
+   "status_code": 200,
+   "out": "{\"build\":null,\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":null,\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "no uptime",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": null,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":null,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "no config path",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 1,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": null,
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":1,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":null,\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "notification status is not a table",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": "not a dict",
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 503,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"error\":\"summary unavailable\",\"ok\":false},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"unhealthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "0 events at rate None",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": null,
+     "events_finalized": 0,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":null,\"enabled\":true,\"events_finalized\":0,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "0 events at rate 0.0",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.0,
+     "events_finalized": 0,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.0,\"enabled\":true,\"events_finalized\":0,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "0 events at rate 0.79",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.79,
+     "events_finalized": 0,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.79,\"enabled\":true,\"events_finalized\":0,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "0 events at rate 0.7999",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.7999,
+     "events_finalized": 0,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.7999,\"enabled\":true,\"events_finalized\":0,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "0 events at rate 0.8",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.8,
+     "events_finalized": 0,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.8,\"enabled\":true,\"events_finalized\":0,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "0 events at rate 0.81",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.81,
+     "events_finalized": 0,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.81,\"enabled\":true,\"events_finalized\":0,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "0 events at rate 1.0",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 0,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":0,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "29 events at rate None",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": null,
+     "events_finalized": 29,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":null,\"enabled\":true,\"events_finalized\":29,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "29 events at rate 0.0",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.0,
+     "events_finalized": 29,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.0,\"enabled\":true,\"events_finalized\":29,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "29 events at rate 0.79",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.79,
+     "events_finalized": 29,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.79,\"enabled\":true,\"events_finalized\":29,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "29 events at rate 0.7999",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.7999,
+     "events_finalized": 29,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.7999,\"enabled\":true,\"events_finalized\":29,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "29 events at rate 0.8",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.8,
+     "events_finalized": 29,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.8,\"enabled\":true,\"events_finalized\":29,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "29 events at rate 0.81",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.81,
+     "events_finalized": 29,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.81,\"enabled\":true,\"events_finalized\":29,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "29 events at rate 1.0",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 29,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":29,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "30 events at rate None",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": null,
+     "events_finalized": 30,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":null,\"enabled\":true,\"events_finalized\":30,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "30 events at rate 0.0",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.0,
+     "events_finalized": 30,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.0,\"enabled\":true,\"events_finalized\":30,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"degraded\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "30 events at rate 0.79",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.79,
+     "events_finalized": 30,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.79,\"enabled\":true,\"events_finalized\":30,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"degraded\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "30 events at rate 0.7999",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.7999,
+     "events_finalized": 30,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.7999,\"enabled\":true,\"events_finalized\":30,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"degraded\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "30 events at rate 0.8",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.8,
+     "events_finalized": 30,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.8,\"enabled\":true,\"events_finalized\":30,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "30 events at rate 0.81",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.81,
+     "events_finalized": 30,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.81,\"enabled\":true,\"events_finalized\":30,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "30 events at rate 1.0",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 30,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":30,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "31 events at rate None",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": null,
+     "events_finalized": 31,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":null,\"enabled\":true,\"events_finalized\":31,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "31 events at rate 0.0",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.0,
+     "events_finalized": 31,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.0,\"enabled\":true,\"events_finalized\":31,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"degraded\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "31 events at rate 0.79",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.79,
+     "events_finalized": 31,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.79,\"enabled\":true,\"events_finalized\":31,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"degraded\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "31 events at rate 0.7999",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.7999,
+     "events_finalized": 31,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.7999,\"enabled\":true,\"events_finalized\":31,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"degraded\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "31 events at rate 0.8",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.8,
+     "events_finalized": 31,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.8,\"enabled\":true,\"events_finalized\":31,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "31 events at rate 0.81",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.81,
+     "events_finalized": 31,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.81,\"enabled\":true,\"events_finalized\":31,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "31 events at rate 1.0",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 31,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":31,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "100 events at rate None",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": null,
+     "events_finalized": 100,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":null,\"enabled\":true,\"events_finalized\":100,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "100 events at rate 0.0",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.0,
+     "events_finalized": 100,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.0,\"enabled\":true,\"events_finalized\":100,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"degraded\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "100 events at rate 0.79",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.79,
+     "events_finalized": 100,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.79,\"enabled\":true,\"events_finalized\":100,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"degraded\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "100 events at rate 0.7999",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.7999,
+     "events_finalized": 100,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.7999,\"enabled\":true,\"events_finalized\":100,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"degraded\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "100 events at rate 0.8",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.8,
+     "events_finalized": 100,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.8,\"enabled\":true,\"events_finalized\":100,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "100 events at rate 0.81",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 0.81,
+     "events_finalized": 100,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":0.81,\"enabled\":true,\"events_finalized\":100,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  },
+  {
+   "note": "100 events at rate 1.0",
+   "now": 1700000000.5,
+   "authorized": true,
+   "sse": {
+    "snapshot": {
+     "subscriber_count": 0,
+     "backpressure_discards": 0,
+     "gap_warnings_emitted": 0
+    }
+   },
+   "task_queue": {
+    "figures": {
+     "total": 0,
+     "max_tasks": 10
+    }
+   },
+   "recent_errors": {
+    "count": 0,
+    "total": 0
+   },
+   "notification": {
+    "enabled": true,
+    "providers": [
+     "web",
+     "sound"
+    ],
+    "queue_size": 0,
+    "stats": {
+     "delivery_success_rate": 1.0,
+     "events_finalized": 100,
+     "events_in_flight": 0,
+     "providers": {
+      "web": {
+       "attempts": 3,
+       "success": 3,
+       "failure": 0,
+       "success_rate": 1.0
+      }
+     }
+    }
+   },
+   "host": {
+    "version": "1.9.2",
+    "uptime": 30.123,
+    "config_file_path": "/tmp/aiia/config.toml",
+    "env_overrides": {
+     "AI_INTERVENTION_AGENT_WEB_UI_PORT": "8081"
+    },
+    "build": {
+     "git_commit": "4e1ee09",
+     "git_branch": "main",
+     "git_dirty": "no"
+    }
+   },
+   "status_code": 200,
+   "out": "{\"build\":{\"git_branch\":\"main\",\"git_commit\":\"4e1ee09\",\"git_dirty\":\"no\"},\"checks\":{\"notification\":{\"delivery_success_rate\":1.0,\"enabled\":true,\"events_finalized\":100,\"events_in_flight\":0,\"ok\":true,\"per_provider\":{\"bark\":null,\"sound\":null,\"system\":null,\"web\":{\"attempts\":3,\"avg_latency_ms\":null,\"failure\":0,\"failure_streak\":0,\"last_error_class\":null,\"last_error_present\":false,\"last_failure_age_seconds\":null,\"last_success_age_seconds\":null,\"success\":3,\"success_rate\":1.0,\"success_streak\":0}},\"providers_count\":2,\"queue_size\":0},\"recent_errors\":{\"buffer_total\":0,\"count_last_5min\":0,\"ok\":true},\"sse_bus\":{\"backpressure_discards\":0,\"gap_warnings_emitted\":0,\"ok\":true,\"subscriber_count\":0},\"task_queue\":{\"max_tasks\":10,\"ok\":true,\"total\":0}},\"config_file_path\":\"/tmp/aiia/config.toml\",\"status\":\"healthy\",\"ts_unix\":1700000000,\"uptime_seconds\":30.123,\"version\":\"1.9.2\",\"web_ui_env_overrides\":{\"AI_INTERVENTION_AGENT_WEB_UI_PORT\":\"8081\"}}\n"
+  }
+ ]
+}
