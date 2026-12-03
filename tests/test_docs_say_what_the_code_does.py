@@ -821,19 +821,6 @@ class TestWhenAFailedCallGivesUp:
 
 
 class TestTheCiGateFlags:
-    def test_the_script_has_both_flags(self) -> None:
-        source = _read(REPO_ROOT / "scripts" / "ci_gate.py")
-        assert '"--ci"' in source
-        assert '"--with-coverage"' in source
-
-    def test_the_tests_workflow_measures_coverage_on_one_python_version(self) -> None:
-        workflow = _read(WORKFLOWS / "test.yml")
-        steps = re.findall(
-            r"- name: [^\n]*\n\s+if: ([^\n]+)\n\s+run: [^\n]*ci_gate\.py --ci --with-coverage",
-            workflow,
-        )
-        assert steps == ["matrix.python-version == '3.11'"]
-
     @pytest.mark.parametrize(
         ("doc", "said"),
         [
@@ -1067,20 +1054,14 @@ class TestTheDevelopFromSourceSteps:
 
 class TestTheMakefileEquivalents:
     ROWS = {
-        "docs": [
-            "uv run --frozen python scripts/generate_docs.py --lang en",
-            "uv run --frozen python scripts/generate_docs.py --lang zh-CN",
-        ],
-        "docs-check": [
-            "uv run --frozen python scripts/generate_docs.py --lang en --check",
-            "uv run --frozen python scripts/generate_docs.py --lang zh-CN --check",
-        ],
         "lint": [
+            "cargo fmt --all",
+            "cargo clippy --workspace --all-targets -- -D warnings",
             "uv run --frozen ruff format .",
             "uv run --frozen ruff check .",
             "uv run --frozen ty check .",
         ],
-        "test": ["uv run --frozen pytest -q"],
+        "test": ["cargo test --workspace --no-fail-fast", "uv run --frozen pytest -q"],
         "dependency-audit": [
             "uv run --frozen python scripts/dependency_audit.py --gate local"
         ],
@@ -1108,35 +1089,7 @@ class TestTheMakefileEquivalents:
             )
             assert f"`{commands[0]}`" in row, row
             for command in commands[1:]:
-                assert (
-                    command.removeprefix(
-                        "uv run --frozen python scripts/generate_docs.py "
-                    )
-                    in row
-                )
-
-
-class TestWhatTheBenchmarkScriptMeasures:
-    SCRIPT = REPO_ROOT / "scripts" / "perf_e2e_bench.py"
-
-    def test_it_times_the_web_ui_and_never_calls_the_tool(self) -> None:
-        source = _read(self.SCRIPT)
-        for name in (
-            "bench_import_web_ui",
-            "bench_spawn_to_listen",
-            "bench_html_render",
-            "bench_api_round_trip",
-        ):
-            assert f"def {name}(" in source
-        assert "interactive_feedback" not in source
-
-    def test_the_scripts_readme_says_so(self) -> None:
-        readme = _read(REPO_ROOT / "scripts" / "README.md")
-        entry = _after(readme, "- [`perf_e2e_bench.py`](perf_e2e_bench.py):").split(
-            "- [`perf_gate.py`]", 1
-        )[0]
-        assert "Web UI latency benchmark" in entry
-        assert "interactive_feedback" not in entry
+                assert f"`{command}`" in row, row
 
 
 class TestWhenTheChangelogFreshnessCheckFails:
@@ -1581,7 +1534,6 @@ class TestOneNameForTheReplyBox:
             REPO_ROOT / "packages" / "vscode" / "README.zh-CN.md",
             SRC / "skill_catalog.py",
             SRC / "web_ui_routes" / "skills.py",
-            REPO_ROOT / "scripts" / "generate_docs.py",
             *(SRC / "static" / "locales").glob("*.json"),
         ]
         found = [
@@ -1887,16 +1839,6 @@ class TestTheContributorCommands:
 
 
 class TestTheDefaultGateAndTheLockFile:
-    def test_only_the_check_mode_freezes_the_lock(self) -> None:
-        tree = ast.parse(_read(REPO_ROOT / "scripts" / "ci_gate.py"))
-        assert ast.unparse(tree).count("UV_FROZEN") == 1
-        assert any(
-            isinstance(node, ast.If)
-            and ast.unparse(node.test) == "args.ci"
-            and any("UV_FROZEN" in ast.unparse(stmt) for stmt in node.body)
-            for node in ast.walk(tree)
-        )
-
     @pytest.mark.parametrize(
         ("doc", "said"),
         [
@@ -1950,9 +1892,7 @@ class TestTheContributorPathsAndCommands:
     def test_the_node_note_names_the_red_team_that_the_gate_runs(
         self, guide: str
     ) -> None:
-        assert "red_team_i18n_runtime.mjs" in _read(
-            REPO_ROOT / "scripts" / "ci_gate.py"
-        )
+        assert "red_team_i18n_runtime.mjs" in _read(WORKFLOWS / "test.yml")
         line = next(
             row
             for row in _read(REPO_ROOT / ".github" / guide).splitlines()
@@ -2356,30 +2296,6 @@ def _load_script(name: str):
 
 
 class TestTheScriptTextsSayWhatTheScriptsDo:
-    def test_the_perf_gate_row_names_both_ways_the_gate_fails(self) -> None:
-        gate = _load_script("perf_gate")
-        row = " ".join(
-            _section(
-                _read(REPO_ROOT / "scripts" / "README.md"),
-                "- [`perf_gate.py`]",
-                "- [`perf_report.py`]",
-            ).split()
-        )
-        assert "slower than its tolerance" in row
-        assert "missing from the fresh snapshot" in row
-
-        baseline = {"a": {"median_ms": 10.0}}
-        slower = gate.evaluate(current={"a": {"median_ms": 99.0}}, baseline=baseline)
-        dropped = gate.evaluate(current={}, baseline=baseline)
-        assert (slower["ok"], [r["verdict"] for r in slower["results"]]) == (
-            False,
-            ["regression"],
-        )
-        assert (dropped["ok"], [r["verdict"] for r in dropped["results"]]) == (
-            False,
-            ["dropped"],
-        )
-
     def test_the_pseudo_locale_text_says_the_output_is_not_plain_ascii(self) -> None:
         module = _load_script("gen_pseudo_locale")
         assert not module.pseudoize("Hello world").isascii()

@@ -607,13 +607,6 @@ class TestTheGuidesSayTheNewDefault:
         assert "127.0.0.1=this computer only, the default" in comment
         assert lines[index] == f'bind_interface = "{LOOPBACK}"'
 
-    def test_the_manual_test_help_names_the_default(self) -> None:
-        """旧代码：``--host`` 的帮助写着“默认 … 或0.0.0.0”。"""
-        source = (REPO / "scripts" / "manual_test.py").read_text(encoding="utf-8")
-
-        assert "没写则 127.0.0.1" in source
-        assert "或0.0.0.0" not in source
-
 
 # ---- F. 真实进程 --------------------------------------------------------------------------------
 

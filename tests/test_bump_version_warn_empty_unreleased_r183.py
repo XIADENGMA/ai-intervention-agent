@@ -153,6 +153,11 @@ def _bare_repo_layout(root: Path) -> None:
     只放 ``bump_version`` 必须读 / 改的文件；CHANGELOG 由各
     用例自己用 ``write_text`` 注入。
     """
+    (root / "Cargo.toml").write_text(
+        '[workspace]\nmembers = []\n\n[workspace.package]\nversion = "1.6.3"\n',
+        encoding="utf-8",
+    )
+    (root / "Cargo.lock").write_text("version = 4\n", encoding="utf-8")
     (root / "pyproject.toml").write_text(
         '[project]\nname = "test-pkg"\nversion = "1.6.3"\n',
         encoding="utf-8",
