@@ -290,7 +290,7 @@ pub fn size_gate(root: &Path, dir: Option<PathBuf>, budget_kb: u64) -> Result<()
     Ok(())
 }
 
-fn step(title: &str) {
+pub fn step(title: &str) {
     println!("==> {title}");
 }
 
@@ -307,7 +307,7 @@ fn run(command: &mut Command, tool: &str) -> Result<()> {
     Ok(())
 }
 
-fn not_found(tool: &str, error: &std::io::Error) -> anyhow::Error {
+pub fn not_found(tool: &str, error: &std::io::Error) -> anyhow::Error {
     if error.kind() == ErrorKind::NotFound {
         anyhow!("`{tool}` is not on the PATH")
     } else {

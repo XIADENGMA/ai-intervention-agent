@@ -65,21 +65,20 @@ tokio-stream = "0.1"
 futures-util = "0.3"
 axum = { version = "0.8", features = ["macros", "multipart"] }
 tower = { version = "0.5", features = ["util"] }
-tower-http = { version = "0.7", features = ["cors", "compression-full", "trace", "set-header"] }
 hmac = "0.13"
 idna = "1"
 if-addrs = "0.15"
 minijinja = { version = "3", default-features = false, features = ["std_collections"] }
 percent-encoding = "2"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
-rmcp = { version = "3", features = ["server", "macros", "transport-io", "schemars"] }
+# rmcp is the real MCP client of the tests. The server is written by hand (`mcp/rpc.rs`).
+rmcp = { version = "3", default-features = false }
 # `access(2)` for the executable check of `shutil.which`, and process calls of the service
 # manager, without `unsafe`.
 rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
 # nix: the safe `getrusage` for the peak memory and the CPU time of `aiia://server/info`.
 nix = { version = "0.31", default-features = false, features = ["resource", "time"] }
 subtle = "2"
-schemars = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 clap = { version = "4", features = ["derive", "env"] }
 mdns-sd = { version = "0.22", default-features = false, features = ["logging"] }

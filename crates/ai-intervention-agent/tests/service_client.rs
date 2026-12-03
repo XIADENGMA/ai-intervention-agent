@@ -11,16 +11,11 @@ use ai_intervention_agent::service::client::{
 };
 use ai_intervention_agent::service::version::HealthNotes;
 use serde_json::{Value, json};
-use service_support::{Canned, MANAGER, Scripted, capture_lines, taken, target_at};
-use tokio::net::TcpListener;
+use service_support::{Canned, MANAGER, Scripted, capture_lines, dead_port, taken, target_at};
 
-const SHORT: Duration = Duration::from_millis(500);
-
-/// A port that was free a moment ago and nobody listens on.
-async fn dead_port() -> u16 {
-    let probe = TcpListener::bind("127.0.0.1:0").await.expect("bind");
-    probe.local_addr().expect("address").port()
-}
+/// The time that one connection attempt may take. A refused connection ends at once, so a long
+/// time costs nothing. A short one failed on a machine that was busy with other builds.
+const PATIENT: Duration = Duration::from_secs(5);
 
 fn messages(lines: &Value) -> Vec<&str> {
     lines
@@ -35,9 +30,9 @@ fn messages(lines: &Value) -> Vec<&str> {
 async fn a_listening_port_is_running_and_a_closed_one_is_not() {
     let server = Scripted::start().await;
     let (lines, guard) = capture_lines(&[MANAGER]);
-    assert!(is_web_service_running("127.0.0.1", i64::from(server.port), SHORT).await);
-    let dead = dead_port().await;
-    assert!(!is_web_service_running("127.0.0.1", i64::from(dead), SHORT).await);
+    assert!(is_web_service_running("127.0.0.1", i64::from(server.port), PATIENT).await);
+    let dead = dead_port();
+    assert!(!is_web_service_running("127.0.0.1", i64::from(dead), PATIENT).await);
     drop(guard);
     assert_eq!(
         taken(&lines),
@@ -55,7 +50,7 @@ async fn a_listening_port_is_running_and_a_closed_one_is_not() {
 async fn a_wildcard_host_is_reached_through_localhost() {
     let server = Scripted::start().await;
     let (lines, guard) = capture_lines(&[MANAGER]);
-    assert!(is_web_service_running("0.0.0.0", i64::from(server.port), SHORT).await);
+    assert!(is_web_service_running("0.0.0.0", i64::from(server.port), PATIENT).await);
     drop(guard);
     assert_eq!(
         taken(&lines),
@@ -70,7 +65,7 @@ async fn a_wildcard_host_is_reached_through_localhost() {
 async fn a_port_out_of_range_is_refused_and_named() {
     let (lines, guard) = capture_lines(&[MANAGER]);
     for port in [0_i64, -1, 65_536, 70_000] {
-        assert!(!is_web_service_running("127.0.0.1", port, SHORT).await);
+        assert!(!is_web_service_running("127.0.0.1", port, PATIENT).await);
     }
     drop(guard);
     assert_eq!(
@@ -143,7 +138,7 @@ async fn the_health_check_wants_the_answer_of_this_service() {
 
 #[tokio::test]
 async fn a_dead_port_gets_no_http_request() {
-    let dead = dead_port().await;
+    let dead = dead_port();
     let target = target_at(dead);
     let http = WebClient::new().expect("client");
     let notes = HealthNotes::new();

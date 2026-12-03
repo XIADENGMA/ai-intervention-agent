@@ -8,6 +8,8 @@
 
 行为不变。HTTP 接口、SSE 事件、MCP 工具、`config.toml`、任务文件、进程协作方式都保持现状。改变的只有实现语言。
 
+状态：Python 后端与手写页面 JS 已经从分支移除。基线保存在标签 `python-oracle-final`，重新录制契约时用它的 worktree（环境变量 `AIIA_ORACLE_ROOT`）。终审记录在 [`audit.md`](audit.md)。
+
 ## 边界
 
 | 部分 | 处理 |
@@ -41,44 +43,51 @@
 
 ## 技术选型
 
-状态为 `定` 的项已经决定。状态为 `待证` 的项要先做小实验。
+每一项都已决定。证据在 [`decisions.tsv`](decisions.tsv) 与各模块的决策表（`decisions/`）。
 
 | 领域 | Python 现状 | Rust 选择 | 状态 |
 | --- | --- | --- | --- |
 | 异步运行时 | 线程 | `tokio` | 定 |
-| HTTP 与 SSE | Flask、flask-cors、flask-compress | `axum` 0.8、`tower-http` | 定 |
-| MCP 服务 | FastMCP、`mcp` | `rmcp` 3（官方 SDK，`transport-io`） | 待证 |
-| HTTP 客户端 | httpx | `reqwest`（rustls） | 定 |
-| 序列化 | pydantic | `serde`、`serde_json`、`schemars` | 定 |
-| TOML | tomlkit | `toml_edit`（保留注释） | 待证 |
-| 日志 | loguru | `tracing` | 定 |
-| 路径与配置目录 | platformdirs | `directories` | 定 |
-| 系统信息 | psutil | `sysinfo` | 定 |
-| mDNS | zeroconf | `mdns-sd` | 待证 |
-| 系统通知 | plyer | 先看 `notification_providers.py` 再定 | 待证 |
-| OpenAPI 文档 | flasgger | `utoipa` | 待证 |
-| 静态资源 | Flask 静态路由、预压缩 `.br` `.gz` | `rust-embed`、xtask 预压缩 | 待证 |
-| 前端框架 | 手写 JS | `leptos` 0.8（CSR）、`trunk` | 定 |
-| Markdown | marked | `pulldown-cmark`，自写安全渲染 | 待证 |
-| 代码高亮 | Prism | 待实验 | 待证 |
-| 数学公式 | MathJax | 待实验（MathML 或保留 MathJax） | 待证 |
-| Lottie 动画 | lottie-web | 待实验。没有成熟的纯 Rust 浏览器渲染器 | 待证 |
+| HTTP 与 SSE | Flask、flask-cors、flask-compress | `axum` 0.8、`tower`。压缩协商（`flate2`、`brotli`、`ruzstd`）、CORS、响应头自写，对齐基线的字节 | 定 |
+| MCP 服务 | FastMCP、`mcp` | 自写 stdio JSON-RPC（`mcp/rpc.rs`）。`rmcp` 3 只在测试里当真实客户端。原因：基线对畸形或乱序输入的回答，`rmcp` 的服务循环复刻不了 | 定 |
+| HTTP 客户端 | httpx | `reqwest` 0.13（rustls） | 定 |
+| 序列化 | pydantic | `serde`、`serde_json`。pydantic 的报错文字在 `mcp/pyerror.rs` 复刻 | 定 |
+| TOML | tomlkit | `toml_edit` 0.25（保留注释） | 定 |
+| 日志 | loguru | `tracing`、`tracing-log`、`tracing-subscriber` | 定 |
+| 路径与配置目录 | platformdirs | 自写（`config/paths.rs`），沿用 Python 的安装位置规则，现有用户的配置不会挪地方 | 定 |
+| 系统信息 | psutil | `nix`（`getrusage`），线程数与文件描述符读 `/proc` | 定 |
+| mDNS | zeroconf | `mdns-sd` 0.22 | 定 |
+| 系统通知 | plyer | `notify-rust` 4 | 定 |
+| OpenAPI 文档 | flasgger | 不再提供在线文档。`/apidocs` 返回固定的回退页，路由契约在 `contract/` | 定 |
+| 静态资源 | Flask 静态路由、预压缩 `.br` `.gz` | `rust-embed` 8 嵌入，预压缩副本随文件保存。WASM 页面的预压缩由 `cargo xtask build-ui` 做 | 定 |
+| 前端框架 | 手写 JS | `leptos` 0.8（CSR）。构建用 `cargo xtask build-ui`（cargo、`wasm-bindgen`、`wasm-opt`），不用 `trunk`，因为服务端要给页面加 CSP nonce 与 `?v=` 哈希 | 定 |
+| Markdown | marked | 页面继续用随包的 `marked.js` 当解析器。清理、链接、数学占位等步骤在 Rust（`aiia-ui-render`）。主机构建与测试用 `comrak`。原因：把 `comrak` 编进 WASM 多 106 KB（brotli），超出 430 KB 预算 | 定 |
+| 代码高亮 | Prism | Prism 保留，按需加载 | 定 |
+| 数学公式 | MathJax | MathJax 保留，按需加载 | 定 |
+| Lottie 动画 | lottie-web | 自写 Canvas2D 渲染器（`aiia-ui-lottie`），只画五个动画文件用到的特性。`cargo xtask lottie-scan` 保证文件没有超出范围 | 定 |
 
 前端框架选 Leptos 的理由：它直接生成 DOM，不需要虚拟 DOM，所以能复刻现有 DOM 结构，现有 CSS 不用改。信号模型适合倒计时、SSE 更新、草稿这类独立状态。
 
 ## 仓库结构
 
 ```
-Cargo.toml              workspace，所有依赖版本集中在 [workspace.dependencies]
+Cargo.toml                workspace，所有依赖版本集中在 [workspace.dependencies]
 rust-toolchain.toml
 crates/
-  aiia-types/           前后端共用的类型：任务、接口请求与响应、SSE 事件
-  ai-intervention-agent/  可执行文件加库：配置、队列、安全、Web、通知、MCP
-  aiia-ui/              Leptos 前端，编译到 wasm32，由 trunk 构建
-xtask/                  构建、预压缩、契约录制与比对
-contract/               契约：场景、黄金响应、路由清单
-tools/golden/           Python 录制器（只服务迁移，随 Python 一起移除）
-docs/rust-rewrite/      计划与决策记录
+  aiia-types/             前后端共用的类型：任务、接口请求与响应、SSE 事件
+  ai-intervention-agent/  可执行文件加库：配置、队列、安全、Web、通知、MCP、进程协作
+  aiia-ui/                Leptos 前端，编译到 wasm32
+  aiia-ui-core/           页面的纯逻辑，在主机上测试
+  aiia-ui-web/            浏览器接口层（web-sys）
+  aiia-ui-render/         Markdown 管线
+  aiia-ui-lottie/         Lottie 渲染器
+  aiia-contract/          契约场景的执行与比对
+xtask/                    build、build-ui、size-gate、size-report、lottie-scan、e2e、contract
+contract/                 契约：场景、黄金响应、路由清单、向量
+tools/                    golden（Python 录制器，跑基线标签）、browser 与 ui-dev（真实浏览器取证）、
+                          cutover（切换清单与检查）、vscode-connect、lottie-parity
+src/ai_intervention_agent/  只剩数据资源：static、icons、sounds、templates，由二进制嵌入
+docs/rust-rewrite/        计划、决策记录、各模块说明、终审记录
 ```
 
 共用类型 crate 是纯 Rust 的收益：服务端与页面用同一份类型，接口形状不会漂移。
@@ -87,7 +96,7 @@ docs/rust-rewrite/      计划与决策记录
 
 基线是 Python 实现。办法是先录制，再比对。
 
-1. 录制器（`tools/golden/`，Python）在进程内用 Flask 测试客户端执行场景文件，保存规范化后的响应。时间戳、任务 ID、端口、版本号、路径换成占位符。
+1. 录制器（`tools/golden/`，Python）在进程内用 Flask 测试客户端执行场景文件，保存规范化后的响应。时间戳、任务 ID、端口、版本号、路径换成占位符。Python 后端移除后，录制器跑基线标签的 worktree。
 2. 比对器（`xtask`，Rust）在进程内用 `tower` 对 axum 路由执行同一批场景，规范化后与黄金响应逐项比较。
 3. 场景是声明式 JSON，录制器与比对器读同一份。
 4. 纯逻辑模块（状态机、校验、文本安全、配置合并）从现有 Python 测试里挑用例，改写成 Rust 单元测试，期望值来自 Python 的实际输出。
@@ -101,7 +110,7 @@ docs/rust-rewrite/      计划与决策记录
 风险最大的未知项先做。每个阶段结束时有可检查的状态。
 
 1. **地基。** worktree、工具链、计划文档、工作区骨架、路由清单、录制与比对工具。出口：`cargo check --workspace` 通过，`contract/routes.json` 由基线生成。
-2. **骨架贯通。** Rust 的 MCP 服务、Web 服务、最小 WASM 页面连成一条线：MCP 创建任务，页面显示并提交，MCP 收到回答。这一步同时验证 `rmcp`、`axum` SSE、`trunk`、静态资源嵌入。出口：真实 MCP 客户端走通。
+2. **骨架贯通。** Rust 的 MCP 服务、Web 服务、最小 WASM 页面连成一条线：MCP 创建任务，页面显示并提交，MCP 收到回答。这一步同时验证 `axum` SSE、WASM 构建、静态资源嵌入。MCP 服务端试过 `rmcp`，最后改成自写，见技术选型。出口：真实 MCP 客户端走通。
 3. **后端移植。** 按模块移植，每个模块由黄金场景与移植的单元测试把关。可并行，每个并行任务一个 worktree。
 4. **前端移植。** 按功能块移植，每块由 DOM 与截图比对把关。
 5. **进程协作与发布形态。** 租约、启动锁、mDNS、打包。
@@ -110,10 +119,10 @@ docs/rust-rewrite/      计划与决策记录
 
 ## 风险
 
-- **Lottie。** 没有成熟的纯 Rust 浏览器渲染器。`velato` 需要 WebGPU，`dotlottie-rs` 与 `rlottie` 依赖 C++。先看五个动画文件实际用了哪些特性，再决定自写子集渲染器还是保留第三方库。
-- **前端体量。** 手写 JS 约 2.1 万行，而且一部分行为只在真实浏览器里出现（Electron 里 Service Worker 通知不显示等）。每块都要真实浏览器取证。
+- **Lottie。** 没有成熟的纯 Rust 浏览器渲染器。`velato` 需要 WebGPU，`dotlottie-rs` 与 `rlottie` 依赖 C++。先看五个动画文件实际用了哪些特性，再决定自写子集渲染器还是保留第三方库。结果：五个文件都是静态的形状图层，自写了子集渲染器。
+- **前端体量。** 手写 JS 约 2.1 万行，而且一部分行为只在真实浏览器里出现（Electron 里 Service Worker 通知不显示等）。每块都要真实浏览器取证。结果：页面 426,206 字节（brotli），预算 430,000，由 `cargo xtask size-gate` 把关。
 - **契约细节。** Python 测试有 2.38 万个用例，很多锁定了边角行为。录制器要覆盖这些边角，缺口记在 `decisions.tsv`。
-- **`rmcp` 3 的接口。** 版本新于已知资料，先小实验再依赖。
+- **`rmcp` 3 的接口。** 版本新于已知资料，先小实验再依赖。结果：服务端不用它，它只当测试里的真实客户端。
 - **跨平台。** 通知、进程分离、文件锁在 macOS、Linux、Windows 上各不同。基线代码里的平台分支要逐个对应。
 
 ## 工作规则

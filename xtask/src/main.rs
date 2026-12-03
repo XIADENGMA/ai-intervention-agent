@@ -1,3 +1,4 @@
+mod build;
 mod e2e;
 mod lottie_scan;
 
@@ -26,6 +27,13 @@ enum Task {
     /// The golden contract between the Python oracle and the Rust server.
     #[command(subcommand)]
     Contract(Contract),
+    /// Build the release binary with the page inside it: `build-ui`, `size-gate`, then
+    /// `cargo build --release --locked`.
+    Build {
+        /// Embed the page files that `assets/wasm` already holds instead of building them again.
+        #[arg(long)]
+        skip_ui: bool,
+    },
     /// Build the WebAssembly page: cargo, wasm-bindgen, wasm-opt, the loader, `.br` and `.gz`.
     BuildUi {
         /// Write the files here instead of `crates/ai-intervention-agent/assets/wasm`.
@@ -147,6 +155,7 @@ fn main() -> Result<()> {
         }) => mcp_verify(&filter, verbose, slow, binary)?,
         Task::Contract(Contract::Coverage) => show_coverage()?,
         Task::Contract(Contract::Routes) => dump_routes()?,
+        Task::Build { skip_ui } => build::run(&Layout::discover()?.root, skip_ui)?,
         Task::BuildUi { out_dir } => ui::build_ui(&Layout::discover()?.root, out_dir)?,
         Task::SizeGate { dir, budget_kb } => {
             ui::size_gate(&Layout::discover()?.root, dir, budget_kb)?;

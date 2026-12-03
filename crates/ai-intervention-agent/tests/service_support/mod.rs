@@ -210,6 +210,28 @@ async fn any_request(State(shared): State<Arc<Shared>>, request: Request<Body>) 
     response.body(Body::from(canned.body)).expect("response")
 }
 
+/// A port that nobody listens on.
+///
+/// The number is below the range of ephemeral ports of every system (macOS and Windows start at
+/// 49152, Linux at 32768), so the `bind(0)` of another test never hands it out between the check
+/// and the use. A port that was only free a moment ago, taken from that range, can be taken by
+/// such a test, and then the check for a dead port finds a server. A socket that is bound and
+/// does not listen would hold the number, but macOS drops a connection to it without an answer,
+/// so the client waits for its timeout instead of being refused.
+pub fn dead_port() -> u16 {
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static CALLS: AtomicU32 = AtomicU32::new(0);
+    for _ in 0..500 {
+        let call = CALLS.fetch_add(1, Ordering::Relaxed);
+        let seed = std::process::id().wrapping_mul(2_654_435_761) ^ call.wrapping_mul(40_503);
+        let port = u16::try_from(10_000 + seed % 20_000).expect("below 30000");
+        if std::net::TcpListener::bind(("127.0.0.1", port)).is_ok() {
+            return port;
+        }
+    }
+    panic!("no free port between 10000 and 30000");
+}
+
 /// A target on this computer at `port`, with the settings of a default configuration.
 pub fn target_at(port: u16) -> Target {
     Target {
