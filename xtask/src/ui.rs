@@ -6,7 +6,7 @@
 //! 2. `wasm-bindgen --target web` writes the glue `app.js` and the module `app_bg.wasm`. The CLI
 //!    must be the version that `Cargo.lock` holds for the `wasm-bindgen` crate, or the glue and
 //!    the module do not fit each other.
-//! 3. `wasm-opt -Oz` shrinks the module.
+//! 3. `wasm-opt -Oz` shrinks the module, with the limits of [`WASM_OPT_ARGS`].
 //! 4. The loader `boot.js` is written next to them.
 //! 5. Each file of 500 bytes or more gets a `.gz` and a `.br` copy with the settings of
 //!    `scripts/precompress_static.py`.
@@ -48,9 +48,26 @@ const SERVED: [&str; 3] = ["boot.js", "app.js", "app_bg.wasm"];
 
 const BOOT_JS: &str = include_str!("../../crates/aiia-ui/loader/boot.js");
 
-/// The flags that keep `wasm-opt` from rejecting what rustc and `wasm-bindgen` emit.
-const WASM_OPT_ARGS: [&str; 7] = [
+/// The pass list of `wasm-opt`, and the flags that keep it from rejecting what rustc and
+/// `wasm-bindgen` emit.
+///
+/// The size that counts is the one after Brotli. The three inlining limits are zero for that
+/// reason. Inlining a function into its only caller removes the function, but the caller grows
+/// by a copy that no other code resembles. Brotli finds fewer repeats, and the page gets larger
+/// by more than the function was worth. LLVM has already inlined what pays, so a second round
+/// only costs. Measured on the page of 445 kB, the limits save 22 kB. `-Os` and `-O1` to `-O3`
+/// were no better than `-Oz`, and neither were `--code-folding`, `--merge-similar-functions`,
+/// `--gufa-optimizing` and `--converge`.
+///
+/// `--low-memory-unused` says that nothing touches the first 1024 bytes of memory. The linker
+/// puts the stack first, from 1 MiB down to 0, and the data starts above it. Only a stack that
+/// overflows reaches those bytes, and the page is lost then anyway. It saves 4 kB.
+const WASM_OPT_ARGS: [&str; 11] = [
     "-Oz",
+    "--low-memory-unused",
+    "--one-caller-inline-max-function-size=0",
+    "--flexible-inline-max-function-size=0",
+    "--always-inline-max-function-size=0",
     "--enable-bulk-memory",
     "--enable-sign-ext",
     "--enable-nontrapping-float-to-int",
