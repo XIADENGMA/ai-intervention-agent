@@ -32,20 +32,12 @@ fn the_roots_of_an_answer_match_python() {
     replay.finish("local_images_roots answers");
 }
 
-/// `roots.listChanged` is a boolean in the SDK, and `initialize` fails when it is `"x"`, `2` or a
-/// list. The check of `initialize` in this port does not look at that field, so it accepts them.
-/// The check belongs to the base of the MCP server, and the difference is listed in the API map.
-fn is_unchecked_flag(capabilities: &Value) -> bool {
-    capabilities
-        .pointer("/roots/listChanged")
-        .is_some_and(|flag| !(flag.is_null() || flag.is_boolean()))
-}
-
+/// Whether the server asks follows the `roots` capability. `initialize` itself fails when the
+/// capability is not a dictionary, or when its `listChanged` is no boolean that pydantic reads.
 #[test]
 fn the_capabilities_decide_whether_the_server_asks() {
     let data = vectors::load("local_images_roots").expect("load vectors");
     let mut replay = Replay::new();
-    let mut unchecked = Vec::new();
     for case in set(&data, "capabilities") {
         let message = json!({
             "jsonrpc": "2.0",
@@ -61,23 +53,9 @@ fn the_capabilities_decide_whether_the_server_asks() {
         let valid = initialize(message).is_ok();
         let got = json!({"valid": valid, "asked": valid && declares_roots(message)});
         let expected = json!({"valid": case["valid"], "asked": case["asked"]});
-        if is_unchecked_flag(&case["capabilities"]) && case["valid"] == false {
-            assert_eq!(got["valid"], true, "{case}");
-            unchecked.push(case["capabilities"].clone());
-            continue;
-        }
         replay.check("initialize", &case["capabilities"], &got, &expected);
     }
     replay.finish("local_images_roots capabilities");
-    // The cases of the difference that the test knows. A new one is a new finding.
-    assert_eq!(
-        unchecked,
-        [
-            json!({"roots": {"listChanged": "x"}}),
-            json!({"roots": {"listChanged": 2}}),
-            json!({"roots": {"listChanged": []}}),
-        ]
-    );
 }
 
 /// What the port makes of a line, in the words of the recorder. An error response without an

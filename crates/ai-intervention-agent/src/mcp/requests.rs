@@ -6,7 +6,7 @@
 
 use serde_json::{Map, Value};
 
-use super::pyerror::{ErrorType, LineError, check_lax_int, validation_error_text};
+use super::pyerror::{ErrorType, LineError, check_lax_bool, check_lax_int, validation_error_text};
 
 /// A request that is valid JSON-RPC but whose parameters do not fit the model.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -372,12 +372,26 @@ fn capabilities(check: &mut Check<'_>, params: &Map<String, Value>) {
         ),
     }
     match model.get("roots") {
-        None | Some(Value::Null | Value::Object(_)) => {}
+        None | Some(Value::Null) => {}
+        Some(Value::Object(roots)) => list_changed(check, name, roots),
         Some(other) => check.fail(
             &["params", name, "roots"],
             ErrorType::ModelType("Roots"),
             other,
         ),
+    }
+}
+
+/// `RootsCapability.listChanged` is `bool | None`. Whether the client says so does not matter
+/// here, but a value that is no boolean fails the whole `initialize`, as it does in the SDK.
+fn list_changed(check: &mut Check<'_>, name: &str, roots: &Map<String, Value>) {
+    match roots.get("listChanged") {
+        None | Some(Value::Null) => {}
+        Some(flag) => {
+            if let Err(error) = check_lax_bool(flag) {
+                check.fail(&["params", name, "roots", "listChanged"], error, flag);
+            }
+        }
     }
 }
 
