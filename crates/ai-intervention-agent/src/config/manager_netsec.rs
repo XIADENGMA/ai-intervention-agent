@@ -114,21 +114,39 @@ impl Shared {
     /// listens on this machine only and lets this machine in only.
     fn network_security_when_unreadable(st: &State, error: &ConfigError) -> Map<String, Value> {
         let file = st.config_file.display();
+        // A mistake in the file is told in one line and the trace stays for DEBUG. A file that
+        // cannot be read at all carries the trace on the error line. `exc_info` is the field
+        // that stands for the trace that Python's logging writes below a line.
+        let content_error = is_config_content_error(error);
         if st.ns_last_good.is_some() {
+            if content_error {
+                tracing::error!(
+                    "读取 network_security 配置失败，沿用上一次读到的配置，\
+                     {file} 修好后自动恢复: {error}"
+                );
+            } else {
+                tracing::error!(
+                    exc_info = ?error,
+                    "读取 network_security 配置失败，沿用上一次读到的配置，\
+                     {file} 修好后自动恢复: {error}"
+                );
+            }
+        } else if content_error {
             tracing::error!(
-                "cannot read the network_security config, the one read last stays in force and \
-                 comes back to normal when {file} is fixed: {error}"
+                "读取 network_security 配置失败，又没有上一份可用的配置，按最保守的方式运行：\
+                 只监听本机（127.0.0.1）、只放行本机访问。{file} 修好后访问控制\
+                 自动恢复，监听地址在下次启动服务时恢复: {error}"
             );
         } else {
             tracing::error!(
-                "cannot read the network_security config and there is none that worked before, \
-                 so the most closed setup is used: listen on this machine (127.0.0.1) only and \
-                 let this machine in only. Access control comes back when {file} is fixed, the \
-                 listen address at the next start of the service: {error}"
+                exc_info = ?error,
+                "读取 network_security 配置失败，又没有上一份可用的配置，按最保守的方式运行：\
+                 只监听本机（127.0.0.1）、只放行本机访问。{file} 修好后访问控制\
+                 自动恢复，监听地址在下次启动服务时恢复: {error}"
             );
         }
-        if is_config_content_error(error) {
-            tracing::debug!("the network_security config cannot be read: {error:?}");
+        if content_error {
+            tracing::debug!(exc_info = ?error, "读取 network_security 配置失败的调用栈");
         }
         network_security_when_unreadable(st.ns_last_good.as_ref())
     }
