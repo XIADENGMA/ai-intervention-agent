@@ -25,6 +25,12 @@ const DATA_URI_LIMIT: usize = 512;
 /// characters does not fill a golden file.
 const LONG_STRING_LIMIT: usize = 4096;
 
+/// What follows the prefix in a task id: a dash and a UUID of 36 characters.
+const TASK_ID_TAIL: usize = 37;
+
+/// The length of the prefix that a task id has when the directory has no usable name: `task`.
+const STANDARD_PREFIX: i64 = 4;
+
 /// JSON keys that hold a clock reading or a duration. A number under one of them is replaced by 0
 /// at any depth.
 const CLOCK_KEYS: &[&str] = &[
@@ -125,6 +131,9 @@ impl Normalizer {
         for (name, value) in vars {
             if value.len() >= 3 {
                 replacements.push((value.clone(), format!("<var:{name}>")));
+                // A captured task id has a Bark push id that follows it. Both change with every
+                // run, and the placeholder keeps the push tied to its task.
+                replacements.push((push_id(value), format!("<push_id:{name}>")));
             }
         }
         let port = if ctx.web_port == 0 {
@@ -220,6 +229,9 @@ impl Normalizer {
                 body: body.as_ref().map(|b| self.json(b)),
                 status: *status,
                 response: match response {
+                    Body::Json { value } if method == "BARK" => Body::Json {
+                        value: self.json(&self.bark_lengths(value)),
+                    },
                     Body::Json { value } => Body::Json {
                         value: self.json(value),
                     },
@@ -299,6 +311,49 @@ impl Normalizer {
         text
     }
 
+    /// The `content-length` of each logged push, as if every task id in it had the prefix `task`.
+    ///
+    /// The prefix of a task id is the name of the working directory (`_task_id_prefix`). A push
+    /// that holds a task id, in the link that opens the page of the task, is longer when the
+    /// directory has a longer name, so a length that was recorded in one checkout would fail in
+    /// another one. The body is compared in full, and the length still pins the bytes of its text.
+    fn bark_lengths(&self, value: &Value) -> Value {
+        let mut value = value.clone();
+        let Some(pushes) = value.get_mut("requests").and_then(Value::as_array_mut) else {
+            return value;
+        };
+        for push in pushes {
+            let extra = self.extra_prefix_bytes(&push["body"]);
+            let declared = push["headers"]["content-length"]
+                .as_str()
+                .and_then(|text| text.parse::<i64>().ok());
+            if let Some(declared) = declared {
+                push["headers"]["content-length"] = Value::String((declared - extra).to_string());
+            }
+        }
+        value
+    }
+
+    /// The bytes that the prefixes of the task ids in `value` have beyond `STANDARD_PREFIX`.
+    fn extra_prefix_bytes(&self, value: &Value) -> i64 {
+        match value {
+            Value::String(text) => self
+                .task_id
+                .find_iter(text)
+                .map(|found| {
+                    let prefix = found.len().saturating_sub(TASK_ID_TAIL);
+                    i64::try_from(prefix).unwrap_or(0) - STANDARD_PREFIX
+                })
+                .sum(),
+            Value::Array(items) => items.iter().map(|item| self.extra_prefix_bytes(item)).sum(),
+            Value::Object(map) => map
+                .values()
+                .map(|item| self.extra_prefix_bytes(item))
+                .sum(),
+            _ => 0,
+        }
+    }
+
     fn string(&self, text: &str) -> String {
         if text.chars().count() > LONG_STRING_LIMIT && !text.starts_with("data:") {
             return format!(
@@ -365,6 +420,17 @@ impl Normalizer {
             other => other.clone(),
         }
     }
+}
+
+/// The `id` that the Bark channel gives the push of a task: `aiia-` and the first 32 hex digits of
+/// the SHA-256 of the task id (`push_id` in `bark_retract.py`).
+///
+/// A golden file never holds this id as it is, because it follows the task id of the run. It shows
+/// `<push_id:NAME>`, where NAME is the captured variable that holds the task id. A server that
+/// computes another id leaves the text in the transcript, and the comparison shows it.
+fn push_id(task_id: &str) -> String {
+    let digest = hex(&Sha256::digest(task_id.as_bytes()));
+    format!("aiia-{}", &digest[..32])
 }
 
 /// How the process ended. A shell reports a process that a signal killed as `128 + signal`. The
@@ -485,4 +551,179 @@ fn hex(bytes: &[u8]) -> String {
         let _ = write!(out, "{b:02x}");
         out
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::transcript::Body;
+
+    const TASK: &str = "task-0123abcd-0123-0123-0123-0123456789ab";
+
+    fn scenario() -> McpScenario {
+        serde_json::from_value(json!({"name": "mcp_x", "steps": []})).expect("a scenario")
+    }
+
+    /// The transcript of a run in which the fake Bark server saw `ids` as the `id` of its pushes.
+    fn run_with_pushes(ids: &[&str]) -> McpTranscript {
+        let requests: Vec<Value> = ids
+            .iter()
+            .map(|id| {
+                json!({
+                    "method": "POST",
+                    "path": "/push",
+                    "headers": {"host": "127.0.0.1:5555"},
+                    "body": {"id": id, "title": "T"},
+                })
+            })
+            .collect();
+        McpTranscript {
+            scenario: "mcp_x".to_owned(),
+            recorded_with: "test".to_owned(),
+            context: McpContext {
+                web_port: 8081,
+                state_dir: String::new(),
+                web_state_dir: String::new(),
+                pids: Vec::new(),
+                vars: [
+                    ("task_id".to_owned(), TASK.to_owned()),
+                    ("bark_host".to_owned(), "127.0.0.1:5555".to_owned()),
+                ]
+                .into(),
+            },
+            exchanges: vec![McpExchange::Http {
+                step: "pushes".to_owned(),
+                method: "BARK".to_owned(),
+                path: String::new(),
+                body: None,
+                status: 200,
+                response: Body::Json {
+                    value: json!({"requests": requests, "timed_out": false}),
+                },
+            }],
+            aborted: None,
+        }
+    }
+
+    fn pushed(transcript: &McpTranscript) -> Vec<(String, String)> {
+        let McpExchange::Http {
+            response: Body::Json { value },
+            ..
+        } = &transcript.exchanges[0]
+        else {
+            panic!("not a Bark log");
+        };
+        value["requests"]
+            .as_array()
+            .expect("a list")
+            .iter()
+            .map(|push| {
+                (
+                    push["headers"]["host"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_owned(),
+                    push["body"]["id"].as_str().unwrap_or_default().to_owned(),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_push_id_is_the_prefix_and_the_start_of_the_digest_of_the_task_id() {
+        assert_eq!(push_id("t-1"), "aiia-46e9bc3476c92ea24fb17adac6cd9cda");
+        assert_eq!(push_id(TASK), "aiia-075e780715a2cf5b42b685862719fc8c");
+    }
+
+    #[test]
+    fn the_push_id_of_a_captured_task_shows_as_a_placeholder_that_names_the_task() {
+        let own = push_id(TASK);
+        let normalized = normalize(&run_with_pushes(&[&own, &own]), &scenario());
+        assert_eq!(
+            pushed(&normalized),
+            [
+                ("<var:bark_host>".to_owned(), "<push_id:task_id>".to_owned()),
+                ("<var:bark_host>".to_owned(), "<push_id:task_id>".to_owned()),
+            ]
+        );
+    }
+
+    #[test]
+    fn another_push_id_stays_as_it_is_so_that_the_comparison_shows_it() {
+        let other = push_id("task-ffffffff-0123-0123-0123-0123456789ab");
+        let normalized = normalize(&run_with_pushes(&[&other]), &scenario());
+        assert_eq!(pushed(&normalized)[0].1, other);
+    }
+
+    /// A run whose one push holds the link of a task. The id of the task starts with `prefix`, and
+    /// the fake server said that the body had `length` bytes.
+    fn run_with_link(prefix: &str, length: &str, link: bool) -> McpTranscript {
+        let task = format!("{prefix}-0123abcd-0123-0123-0123-0123456789ab");
+        let body = if link {
+            json!({"url": format!("https://aiia.example.test/?task_id={task}")})
+        } else {
+            json!({"title": "T"})
+        };
+        let mut run = run_with_pushes(&[]);
+        run.context.vars.insert("task_id".to_owned(), task);
+        run.exchanges = vec![McpExchange::Http {
+            step: "pushes".to_owned(),
+            method: "BARK".to_owned(),
+            path: String::new(),
+            body: None,
+            status: 200,
+            response: Body::Json {
+                value: json!({
+                    "requests": [{
+                        "method": "POST",
+                        "path": "/push",
+                        "headers": {"host": "127.0.0.1:5555", "content-length": length},
+                        "body": body,
+                    }],
+                    "timed_out": false,
+                }),
+            },
+        }];
+        run
+    }
+
+    fn length_of_first_push(transcript: &McpTranscript) -> String {
+        let McpExchange::Http {
+            response: Body::Json { value },
+            ..
+        } = &transcript.exchanges[0]
+        else {
+            panic!("not a Bark log");
+        };
+        value["requests"][0]["headers"]["content-length"]
+            .as_str()
+            .expect("a length")
+            .to_owned()
+    }
+
+    #[test]
+    fn the_length_of_a_push_with_a_task_id_does_not_depend_on_the_name_of_the_directory() {
+        // The same body, in a directory with a name of 12 bytes and in one with a name of 26.
+        let short = normalize(&run_with_link("mcp-notifier", "272", true), &scenario());
+        let long = normalize(
+            &run_with_link("ai-intervention-agent-rust", "286", true),
+            &scenario(),
+        );
+        assert_eq!(length_of_first_push(&short), "264");
+        assert_eq!(length_of_first_push(&long), "264");
+    }
+
+    #[test]
+    fn a_prefix_of_the_standard_length_leaves_the_length_as_it_is() {
+        let run = normalize(&run_with_link("task", "264", true), &scenario());
+        assert_eq!(length_of_first_push(&run), "264");
+    }
+
+    #[test]
+    fn a_push_without_a_task_id_keeps_the_length_that_the_server_saw() {
+        let run = normalize(&run_with_link("mcp-notifier", "133", false), &scenario());
+        assert_eq!(length_of_first_push(&run), "133");
+    }
 }
