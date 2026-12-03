@@ -12,8 +12,9 @@
 //! single question, `static_locales_lottie` for the cache header of a Lottie file, and
 //! `webcore_access_blocked_ips` for the refusal of a client that the access list does not admit.
 //!
-//! The Python classes with a patched client address or a patched module, such as the `500` that
-//! a raising `get_task_queue` gives, have no row. `docs/rust-rewrite/api/gap-config.md` says why.
+//! The Python cases that patch a module or a clock have no row here. `config_web_ui_failure.rs`
+//! holds the `500` that a raising `get_task_queue` gives. `docs/rust-rewrite/api/gap-config.md`
+//! names every other case of that kind and says what holds it or why it is n/a.
 
 use aiia_contract::Layout;
 use aiia_contract::transcript::{Body, Exchange, Transcript};
