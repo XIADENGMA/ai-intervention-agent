@@ -4,10 +4,9 @@
 //! `ensureDefaultLocale`, `init`, and the language half of `_handleLanguageSelectChange`
 //! (`settings-manager.js:2154-2191`).
 //!
-//! The tables and the lookup in them are behind [`Lookup`]. [`FlatCatalog`] is a stopgap that
-//! finds a dotted key and returns the stored text. It renders no ICU and no `{{name}}`. The real
-//! lookup is `aiia-ui-core::i18n` of the composer slice. Connecting it takes one `impl Lookup`
-//! for its table type:
+//! The tables and the lookup in them are behind [`Lookup`]. The page uses the translator of
+//! `aiia_ui_core::i18n` for it (`Translator<WebIntl>`), which holds the tables, finds a dotted
+//! key and renders the ICU blocks and the `{{name}}` fillers of a message:
 //!
 //! - `has` and `langs`: which tables are registered, in the order of registration.
 //! - `register`: store a table. The caller has checked that it is an object or an array.
@@ -25,6 +24,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::future::ready;
 use std::rc::Rc;
 
+use aiia_ui_core::i18n::{Params, Translator};
+use aiia_ui_core::intl::{NumberFormat, PluralRules};
+use aiia_ui_core::jscompat::JsValue as Param;
 use aiia_ui_core::lang::{Hints, Lang, detect, locale_url, normalize};
 use aiia_ui_web::dom::{self, TrustedHtml};
 use aiia_ui_web::env;
@@ -66,67 +68,36 @@ pub trait Lookup {
     }
 }
 
-/// Tables in a vector, and a key lookup that follows the rules of `_resolvePath`
-/// (`i18n.js:561`).
-#[derive(Debug, Default)]
-pub struct FlatCatalog {
-    tables: Vec<(Lang, Value)>,
-}
-
-impl FlatCatalog {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    fn table(&self, lang: Lang) -> Option<&Value> {
-        self.tables
-            .iter()
-            .find(|(have, _)| *have == lang)
-            .map(|(_, table)| table)
-    }
-}
-
-/// An own property of an object or an array, as `hasOwnProperty` and `node[part]` see it. An
-/// array has its indices, written in canonical form, and nothing a key can name.
-fn own<'a>(node: &'a Value, part: &str) -> Option<&'a Value> {
-    match node {
-        Value::Object(map) => map.get(part),
-        Value::Array(items) => {
-            let index: usize = part.parse().ok()?;
-            if index.to_string() != part {
-                return None;
-            }
-            items.get(index)
-        }
-        _ => None,
-    }
-}
-
-impl Lookup for FlatCatalog {
+/// The translator of `aiia_ui_core::i18n` is the table store of the page. The runtime keeps its own
+/// language, its own loading and its own fallback to English, so it asks the translator for the
+/// plain facts only: which tables there are, the string at a key of one table, and the message
+/// pass for a text that was found.
+impl<I: PluralRules + NumberFormat> Lookup for Translator<I> {
     fn has(&self, lang: Lang) -> bool {
-        self.table(lang).is_some()
+        self.available_langs().contains(&lang.code())
     }
 
     fn langs(&self) -> Vec<Lang> {
-        self.tables.iter().map(|(lang, _)| *lang).collect()
+        self.available_langs()
+            .into_iter()
+            .filter_map(Lang::from_code)
+            .collect()
     }
 
     fn register(&mut self, lang: Lang, table: Value) {
-        match self.tables.iter_mut().find(|(have, _)| *have == lang) {
-            Some(slot) => slot.1 = table,
-            None => self.tables.push((lang, table)),
-        }
+        self.register_locale(lang.code(), table);
     }
 
     fn get(&self, lang: Lang, key: &str) -> Option<String> {
-        let mut node = self.table(lang)?;
-        for part in key.split('.') {
-            if matches!(part, "__proto__" | "constructor" | "prototype") {
-                return None;
-            }
-            node = own(node, part)?;
-        }
-        node.as_str().map(str::to_owned)
+        self.text_in(lang.code(), key)
+    }
+
+    fn render(&self, lang: Lang, raw: &str, args: &Args) -> String {
+        let params: Params = args
+            .iter()
+            .map(|(name, value)| (name.clone(), Param::from(value)))
+            .collect();
+        Translator::render(self, lang.code(), raw, &params)
     }
 }
 
@@ -864,6 +835,7 @@ pub mod doubles {
 
 #[cfg(test)]
 mod tests {
+    use aiia_ui_core::intl::NoIntl;
     use leptos::reactive::owner::Owner;
     use serde_json::json;
 
@@ -883,7 +855,12 @@ mod tests {
         owner.with(|| {
             let (ctx, handles) = AppCtx::for_tests();
             let page = Rc::new(FakeLangPage::default());
-            let i18n = I18n::for_ctx(&ctx, page.clone(), Box::new(FlatCatalog::new()), versions());
+            let i18n = I18n::for_ctx(
+                &ctx,
+                page.clone(),
+                Box::new(Translator::new(NoIntl)),
+                versions(),
+            );
             work(Fixture {
                 i18n,
                 page,
@@ -922,7 +899,7 @@ mod tests {
 
     #[test]
     fn the_catalog_finds_dotted_keys_and_nothing_else() {
-        let mut catalog = FlatCatalog::new();
+        let mut catalog = Translator::new(NoIntl);
         catalog.register(
             Lang::En,
             json!({"a": {"b": "deep", "n": 1, "o": {}}, "top": "x", "list": ["zero", "one"]}),
@@ -961,7 +938,7 @@ mod tests {
 
     #[test]
     fn the_catalog_blocks_the_names_that_reach_the_prototype() {
-        let mut catalog = FlatCatalog::new();
+        let mut catalog = Translator::new(NoIntl);
         catalog.register(
             Lang::En,
             json!({"__proto__": "p", "constructor": {"x": "c"}, "prototype": "q", "ok": "fine"}),
@@ -974,7 +951,7 @@ mod tests {
 
     #[test]
     fn registering_again_replaces_the_table_and_keeps_its_place() {
-        let mut catalog = FlatCatalog::new();
+        let mut catalog = Translator::new(NoIntl);
         catalog.register(Lang::ZhCn, json!({"a": "1"}));
         catalog.register(Lang::En, json!({"a": "2"}));
         catalog.register(Lang::ZhCn, json!({"a": "3"}));

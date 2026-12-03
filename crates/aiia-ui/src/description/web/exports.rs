@@ -15,7 +15,7 @@ use wasm_bindgen_futures::future_to_promise;
 use web_sys::Element;
 
 use super::page::current;
-use super::probe::{ProbeCountdown, ProbeFocus, ProbeOptions, ProbeTranslate, ProbeViewer};
+use super::probe::{ProbeCountdown, ProbeFocus, ProbeOptions, ProbeViewer};
 use crate::boot;
 use crate::state::{Task, TaskId};
 
@@ -68,16 +68,14 @@ pub fn description_held() -> Array {
         .collect()
 }
 
-/// Put stand-ins in the seams of the viewer, the option boxes, the focus request and the
-/// countdown. Each call of the description then adds a line to `window.__aiiaProbe`. The
-/// translator gets the fill-in of `{{name}}` that the page does not do yet.
+/// Put recorders in the seams of the viewer, the option boxes, the focus request and the
+/// countdown. Each call of the description then adds a line to `window.__aiiaProbe`.
 #[wasm_bindgen]
 pub fn description_probe() -> bool {
     let Some(ctx) = boot::running_ctx() else {
         return false;
     };
     ctx.update_seams(|seams| {
-        seams.translate = Rc::new(ProbeTranslate::new(Rc::clone(&seams.translate)));
         seams.viewer = Rc::new(ProbeViewer);
         seams.options = Rc::new(ProbeOptions);
         seams.focus = Rc::new(ProbeFocus);

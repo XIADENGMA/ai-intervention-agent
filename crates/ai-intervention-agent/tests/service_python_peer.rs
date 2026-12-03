@@ -250,6 +250,50 @@ impl Peer {
         }
     }
 
+    /// What another MCP process would send to the Web UI: `route` is `lease` or `lease/release`.
+    /// `None` when the Web UI does not answer.
+    async fn lease_call(&self, route: &str) -> Option<Value> {
+        self.http
+            .post(format!("http://127.0.0.1:{}/api/{route}", self.port))
+            .timeout(Duration::from_secs(2))
+            .json(&json!({"holder": PROBE_HOLDER}))
+            .send()
+            .await
+            .ok()?
+            .json()
+            .await
+            .ok()
+    }
+
+    /// Wait until the Web UI holds the leases of `managers` managers. The renewal that a start or
+    /// an attach sets going can still be on its way, and a release before it has nothing to give
+    /// back. A probe with a holder of its own counts the leases: one more than the managers means
+    /// that all of theirs are there.
+    async fn wait_for_the_leases_of(&self, managers: u64, within: Duration) {
+        let deadline = Instant::now() + within;
+        loop {
+            let answer = self.lease_call("lease").await;
+            if answer
+                .as_ref()
+                .is_some_and(|answer| answer["leases"] == managers + 1)
+            {
+                break;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "the Web UI holds no lease of {managers} managers: {answer:?}\n{}",
+                self.logs()
+            );
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        let answer = self
+            .lease_call("lease/release")
+            .await
+            .expect("the answer to the release of the probe");
+        assert_eq!(answer["leases"], managers, "{answer}");
+        assert_eq!(answer["exiting"], false, "{answer}");
+    }
+
     fn logs(&self) -> String {
         let mut text = String::new();
         for name in ["old.log", "logs/web_ui.log"] {
@@ -335,6 +379,9 @@ impl Drop for Old {
 
 const LONG: Duration = Duration::from_secs(60);
 
+/// A holder name of a probe. The lease routes take 8 to 64 characters.
+const PROBE_HOLDER: &str = "probe-window-0001";
+
 #[tokio::test]
 async fn the_python_web_ui_serves_two_servers_and_ends_when_the_last_one_leaves() {
     let peer = Peer::new();
@@ -355,6 +402,7 @@ async fn the_python_web_ui_serves_two_servers_and_ends_when_the_last_one_leaves(
     let second = peer.manager(peer.python_command());
     second.ensure_running().await.expect("the second attaches");
     assert!(second.status().await.is_empty(), "{}", peer.logs());
+    peer.wait_for_the_leases_of(2, LONG).await;
 
     // The first window closes while the second still holds a lease: the Web UI stays.
     let answer = first
@@ -408,9 +456,15 @@ async fn an_older_python_web_ui_without_tasks_is_replaced_by_the_rust_one() {
     assert_eq!(started.len(), 1, "{}", peer.logs());
     assert!(started[0].running);
 
-    // The Rust Web UI has no lease routes yet. The release finds none, and the manager ends the
-    // process that it started.
-    assert_eq!(manager.release_lease().await, None);
+    // The Rust Web UI keeps leases as the Python one does. This manager holds the only one, so
+    // the release leaves none and the Web UI ends by itself.
+    peer.wait_for_the_leases_of(1, LONG).await;
+    let answer = manager
+        .release_lease()
+        .await
+        .expect("the answer to a release");
+    assert_eq!(answer["leases"], 0, "{answer}");
+    assert_eq!(answer["exiting"], true, "{answer}");
     manager.cleanup().await;
     peer.wait_for_silence(Duration::from_secs(15)).await;
 }
