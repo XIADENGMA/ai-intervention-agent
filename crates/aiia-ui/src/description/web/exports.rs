@@ -33,16 +33,15 @@ pub fn description_render(element_id: &str, text: &str) -> bool {
     true
 }
 
-/// `updateDescriptionDisplay(text)`: the paint of the details of a task, at once.
+/// `updateDescriptionDisplay(text)`: the paint of the details of a task, at once. It goes through
+/// the seam, as the call of `switchTask` will.
 #[wasm_bindgen]
 pub fn description_show(text: &str) -> bool {
-    match current() {
-        Some(describer) => {
-            describer.show_prompt(text);
-            true
-        }
-        None => false,
-    }
+    let Some(ctx) = boot::running_ctx() else {
+        return false;
+    };
+    ctx.seams().render.show_prompt(text);
+    true
 }
 
 /// `loadTaskDetails(id)`. The promise settles when the load has finished.
