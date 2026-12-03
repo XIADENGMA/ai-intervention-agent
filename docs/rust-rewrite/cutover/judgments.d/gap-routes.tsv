@@ -1,0 +1,2 @@
+file	class	subject	area	fate	status	covered_by	notes	seen_cases
+tests/test_request_body_shapes_r789.py	-	-	-	port-to-rust	covered	vector:routes_body_shapes;vector:web_body;rust:crates/ai-intervention-agent/tests/vectors_routes_body_shapes.rs	nine routes and twelve bodies replayed; the 2 source-form cases need no lock	134
