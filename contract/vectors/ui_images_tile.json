@@ -1,0 +1,8845 @@
+{
+ "recorded_by": "tools/golden/js/ui_images_tile.mjs",
+ "cases": [
+  {
+   "name": "a picture that is ready",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "photo.png",
+    "size": 2048,
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/aa",
+      "alt": "photo.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/aa",
+         "photo.png",
+         2048
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.5"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo.png,size=n(2;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a picture that is loading",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "photo.png",
+    "size": 2048,
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a loading picture without a preview",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "photo.png",
+    "size": 2048,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "a picture without a preview URL",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "photo.png",
+    "size": 2048,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "photo.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "photo.png",
+         2048
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.5"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo.png,size=n(2;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a picture with an empty preview URL",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "photo.png",
+    "size": 2048,
+    "previewUrl": "",
+    "base64": "data:image/png;base64,AAAA"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "photo.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,AAAA",
+         "photo.png",
+         2048
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.5"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo.png,size=n(2;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a picture with a data URI and no preview URL",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "photo.png",
+    "size": 2048,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "data:image/png;base64,AAAA"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "photo.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,AAAA",
+         "photo.png",
+         2048
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.5"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo.png,size=n(2;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a picture with an empty name",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "",
+    "size": 2048,
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/aa",
+      "alt": "",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/aa",
+         "",
+         2048
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.5"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=,size=n(2;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a picture with markup in its name",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "<b onclick=\"x()\">\"a\"&.png",
+    "size": 2048,
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/aa",
+      "alt": "<b onclick=\"x()\">\"a\"&.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/aa",
+         "<b onclick=\"x()\">\"a\"&.png",
+         2048
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.5"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=<b onclick=\"x()\">\"a\"&.png,size=n(2;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a picture of size zero",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "photo.png",
+    "size": 0,
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/aa",
+      "alt": "photo.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/aa",
+         "photo.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.5"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo.png,size=n(0;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a picture of negative zero size",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "photo.png",
+    "size": {
+     "$num": "-0"
+    },
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/aa",
+      "alt": "photo.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/aa",
+         "photo.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.5"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo.png,size=n(0;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a picture of a fractional size",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "photo.png",
+    "size": 12345.678,
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/aa",
+      "alt": "photo.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/aa",
+         "photo.png",
+         12345.678
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.5"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo.png,size=n(12.056326171875;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a picture that is not a number in size",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "photo.png",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/aa",
+      "alt": "photo.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/aa",
+         "photo.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.5"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo.png,size=n(NaN;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a picture of a huge size",
+   "item": {
+    "id": 1700000000000.5,
+    "name": "photo.png",
+    "size": 10485760,
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.5",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/aa",
+      "alt": "photo.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/aa",
+         "photo.png",
+         10485760
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.5"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo.png,size=n(10240;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an id with spaces and quotes",
+   "item": {
+    "id": "a \"b\" c",
+    "name": "photo.png",
+    "size": 2048,
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-a \"b\" c",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/aa",
+      "alt": "photo.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/aa",
+         "photo.png",
+         2048
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "a \"b\" c"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo.png,size=n(2;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an id that is a number",
+   "item": {
+    "id": 17,
+    "name": "photo.png",
+    "size": 2048,
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-17",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/aa",
+      "alt": "photo.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/aa",
+         "photo.png",
+         2048
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "17"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo.png,size=n(2;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a loading tile of that id",
+   "item": {
+    "id": "a \"b\" c",
+    "name": "photo.png",
+    "size": 2048,
+    "previewUrl": "blob:http://127.0.0.1:8080/aa",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-a \"b\" c",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 0",
+   "item": {
+    "id": 1700000000000.266,
+    "name": "q\"'.gif",
+    "size": 1536,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000000.266",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "q\"'.gif",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000000.266"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 1",
+   "item": {
+    "id": 1700000000001.021,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 1025,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "http://x/y.png"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000001.021",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 2",
+   "item": {
+    "id": 1700000000002.354,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 1536,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "http://x/y.png"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000002.354",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 3",
+   "item": {
+    "id": 1700000000003.628,
+    "name": "a\nb.png",
+    "size": 1536,
+    "previewUrl": "http://x/y.png",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000003.628",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "a\nb.png",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000003.628"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 4",
+   "item": {
+    "id": 1700000000004.035,
+    "name": "a.png",
+    "size": 1,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000004.035",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "a.png",
+         1
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000004.035"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(0.0009765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 5",
+   "item": {
+    "id": 1700000000005.776,
+    "name": "photo (1).jpg",
+    "size": 1,
+    "previewUrl": "",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000005.776",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "photo (1).jpg",
+         1
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000005.776"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(0.0009765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 6",
+   "item": {
+    "id": 1700000000006.61,
+    "name": " lead.png",
+    "size": 0.4,
+    "previewUrl": "http://x/y.png",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000006.61",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": " lead.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         " lead.png",
+         0.4
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000006.61"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name= lead.png,size=n(0.000390625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 7",
+   "item": {
+    "id": 1700000000007.449,
+    "name": "a\nb.png",
+    "size": 10485760,
+    "previewUrl": "",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000007.449",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "a\nb.png",
+         10485760
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000007.449"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(10240;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 8",
+   "item": {
+    "id": 1700000000008.043,
+    "name": "photo (1).jpg",
+    "size": 1024,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000008.043",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "photo (1).jpg",
+         1024
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000008.043"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(1;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 9",
+   "item": {
+    "id": 1700000000009.084,
+    "name": "名前.png",
+    "size": 0,
+    "previewUrl": "http://x/y.png",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000009.084",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "名前.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000009.084"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(0;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 10",
+   "item": {
+    "id": 1700000000010.557,
+    "name": "a.png",
+    "size": 123456789.123,
+    "previewUrl": "",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000010.557",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 11",
+   "item": {
+    "id": 1700000000011.512,
+    "name": "photo (1).jpg",
+    "size": 123456789.123,
+    "previewUrl": "",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000011.512",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "photo (1).jpg",
+         123456789.123
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000011.512"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(120563.27062792968;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 12",
+   "item": {
+    "id": 1700000000012.46,
+    "name": "q\"'.gif",
+    "size": 1023,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000012.46",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "q\"'.gif",
+         1023
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000012.46"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(0.9990234375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 13",
+   "item": {
+    "id": 1700000000013.722,
+    "name": "q\"'.gif",
+    "size": 1536,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000013.722",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "q\"'.gif",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000013.722"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 14",
+   "item": {
+    "id": 1700000000014.841,
+    "name": "<script>.png",
+    "size": 1536,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "http://x/y.png"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000014.841",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 15",
+   "item": {
+    "id": 1700000000015.667,
+    "name": "",
+    "size": 10485760,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000015.667",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "",
+         10485760
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000015.667"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=,size=n(10240;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 16",
+   "item": {
+    "id": 1700000000016.169,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 1000000,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000016.169",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 17",
+   "item": {
+    "id": 1700000000017.968,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 123456789.123,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000017.968",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         123456789.123
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000017.968"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(120563.27062792968;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 18",
+   "item": {
+    "id": 1700000000018.702,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000018.702",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000018.702"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(NaN;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 19",
+   "item": {
+    "id": 1700000000019.68,
+    "name": "<script>.png",
+    "size": 2048.5,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": ""
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000019.68",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 20",
+   "item": {
+    "id": 1700000000020.108,
+    "name": "q\"'.gif",
+    "size": -5,
+    "previewUrl": "",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000020.108",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "q\"'.gif",
+         -5
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000020.108"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(-0.0048828125;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 21",
+   "item": {
+    "id": 1700000000021.038,
+    "name": "a\nb.png",
+    "size": 1536,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000021.038",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "a\nb.png",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000021.038"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 22",
+   "item": {
+    "id": 1700000000022.237,
+    "name": "",
+    "size": 99999,
+    "previewUrl": "http://x/y.png",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000022.237",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "",
+         99999
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000022.237"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=,size=n(97.6552734375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 23",
+   "item": {
+    "id": 1700000000023.078,
+    "name": " lead.png",
+    "size": 123456789.123,
+    "previewUrl": "",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000023.078",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": " lead.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         " lead.png",
+         123456789.123
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000023.078"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name= lead.png,size=n(120563.27062792968;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 24",
+   "item": {
+    "id": 1700000000024.706,
+    "name": "<script>.png",
+    "size": 1000000,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000024.706",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "<script>.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "<script>.png",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000024.706"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=<script>.png,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 25",
+   "item": {
+    "id": 1700000000025.135,
+    "name": "photo (1).jpg",
+    "size": 0,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000025.135",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "photo (1).jpg",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000025.135"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(0;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 26",
+   "item": {
+    "id": 1700000000026.997,
+    "name": "photo (1).jpg",
+    "size": 0,
+    "previewUrl": "http://x/y.png",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000026.997",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 27",
+   "item": {
+    "id": 1700000000027.56,
+    "name": "",
+    "size": 99999,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000027.56",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 28",
+   "item": {
+    "id": 1700000000028.219,
+    "name": "<script>.png",
+    "size": 0,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000028.219",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "<script>.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "<script>.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000028.219"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=<script>.png,size=n(0;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 29",
+   "item": {
+    "id": 1700000000029.509,
+    "name": "q\"'.gif",
+    "size": 1536,
+    "previewUrl": "",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000029.509",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "q\"'.gif",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000029.509"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 30",
+   "item": {
+    "id": 1700000000030.925,
+    "name": "q\"'.gif",
+    "size": 99999,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000030.925",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "q\"'.gif",
+         99999
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000030.925"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(97.6552734375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 31",
+   "item": {
+    "id": 1700000000031.669,
+    "name": "",
+    "size": 0.4,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000031.669",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "",
+         0.4
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000031.669"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=,size=n(0.000390625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 32",
+   "item": {
+    "id": 1700000000032.269,
+    "name": "a\nb.png",
+    "size": 123456789.123,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000032.269",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "a\nb.png",
+         123456789.123
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000032.269"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(120563.27062792968;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 33",
+   "item": {
+    "id": 1700000000033.508,
+    "name": "q\"'.gif",
+    "size": 1000000,
+    "previewUrl": "",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000033.508",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "q\"'.gif",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000033.508"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 34",
+   "item": {
+    "id": 1700000000034.673,
+    "name": "a.png",
+    "size": 1000000,
+    "previewUrl": "http://x/y.png",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000034.673",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "a.png",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000034.673"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 35",
+   "item": {
+    "id": 1700000000035.57,
+    "name": " lead.png",
+    "size": 2048.5,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000035.57",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 36",
+   "item": {
+    "id": 1700000000036.974,
+    "name": "",
+    "size": 99999,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "http://x/y.png"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000036.974",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 37",
+   "item": {
+    "id": 1700000000037.629,
+    "name": "名前.png",
+    "size": 1025,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000037.629",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 38",
+   "item": {
+    "id": 1700000000038.799,
+    "name": "photo (1).jpg",
+    "size": 0,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000038.799",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "photo (1).jpg",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000038.799"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(0;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 39",
+   "item": {
+    "id": 1700000000039.628,
+    "name": "名前.png",
+    "size": 1000000,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000039.628",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "名前.png",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000039.628"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 40",
+   "item": {
+    "id": 1700000000040.829,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 0.4,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000040.829",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         0.4
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000040.829"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(0.000390625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 41",
+   "item": {
+    "id": 1700000000041.133,
+    "name": "<script>.png",
+    "size": 1023,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000041.133",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "<script>.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "<script>.png",
+         1023
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000041.133"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=<script>.png,size=n(0.9990234375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 42",
+   "item": {
+    "id": 1700000000042.216,
+    "name": "a\nb.png",
+    "size": 99999,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000042.216",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "a\nb.png",
+         99999
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000042.216"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(97.6552734375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 43",
+   "item": {
+    "id": 1700000000043.276,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 123456789.123,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": ""
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000043.276",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 44",
+   "item": {
+    "id": 1700000000044.57,
+    "name": "photo (1).jpg",
+    "size": 2048.5,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "http://x/y.png"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000044.57",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 45",
+   "item": {
+    "id": 1700000000045.849,
+    "name": "",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000045.849",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 46",
+   "item": {
+    "id": 1700000000046.737,
+    "name": " lead.png",
+    "size": 100,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000046.737",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 47",
+   "item": {
+    "id": 1700000000047.091,
+    "name": "q\"'.gif",
+    "size": 1,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000047.091",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "q\"'.gif",
+         1
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000047.091"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(0.0009765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 48",
+   "item": {
+    "id": 1700000000048.245,
+    "name": "a.png",
+    "size": 0,
+    "previewUrl": "",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000048.245",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "a.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000048.245"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(0;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 49",
+   "item": {
+    "id": 1700000000049.075,
+    "name": "a.png",
+    "size": 0.4,
+    "previewUrl": "http://x/y.png",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000049.075",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "a.png",
+         0.4
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000049.075"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(0.000390625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 50",
+   "item": {
+    "id": 1700000000050.684,
+    "name": "q\"'.gif",
+    "size": 2048.5,
+    "previewUrl": "http://x/y.png",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000050.684",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "q\"'.gif",
+         2048.5
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000050.684"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(2.00048828125;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 51",
+   "item": {
+    "id": 1700000000051.459,
+    "name": "a\nb.png",
+    "size": 1023,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000051.459",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "a\nb.png",
+         1023
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000051.459"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(0.9990234375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 52",
+   "item": {
+    "id": 1700000000052.88,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "http://x/y.png",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000052.88",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000052.88"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(NaN;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 53",
+   "item": {
+    "id": 1700000000053.631,
+    "name": "photo (1).jpg",
+    "size": 99999,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000053.631",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "photo (1).jpg",
+         99999
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000053.631"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(97.6552734375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 54",
+   "item": {
+    "id": 1700000000054.397,
+    "name": "a\nb.png",
+    "size": 1023,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000054.397",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "a\nb.png",
+         1023
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000054.397"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(0.9990234375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 55",
+   "item": {
+    "id": 1700000000055.025,
+    "name": "a\nb.png",
+    "size": 99999,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000055.025",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "a\nb.png",
+         99999
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000055.025"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(97.6552734375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 56",
+   "item": {
+    "id": 1700000000056.16,
+    "name": "",
+    "size": 1000000,
+    "previewUrl": "",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000056.16",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000056.16"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 57",
+   "item": {
+    "id": 1700000000057.997,
+    "name": "a.png",
+    "size": 1023,
+    "previewUrl": "http://x/y.png",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000057.997",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 58",
+   "item": {
+    "id": 1700000000058.88,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 1024,
+    "previewUrl": "",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000058.88",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         1024
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000058.88"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(1;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 59",
+   "item": {
+    "id": 1700000000059.04,
+    "name": "photo (1).jpg",
+    "size": 100,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "http://x/y.png"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000059.04",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 60",
+   "item": {
+    "id": 1700000000060.845,
+    "name": "a.png",
+    "size": 1536,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000060.845",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "a.png",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000060.845"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 61",
+   "item": {
+    "id": 1700000000061.897,
+    "name": "photo (1).jpg",
+    "size": 123456789.123,
+    "previewUrl": "http://x/y.png",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000061.897",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "photo (1).jpg",
+         123456789.123
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000061.897"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(120563.27062792968;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 62",
+   "item": {
+    "id": 1700000000062.061,
+    "name": "photo (1).jpg",
+    "size": 1025,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000062.061",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "photo (1).jpg",
+         1025
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000062.061"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(1.0009765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 63",
+   "item": {
+    "id": 1700000000063.005,
+    "name": "a.png",
+    "size": 1024,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000063.005",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "a.png",
+         1024
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000063.005"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(1;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 64",
+   "item": {
+    "id": 1700000000064.256,
+    "name": "名前.png",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000064.256",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "名前.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000064.256"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(NaN;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 65",
+   "item": {
+    "id": 1700000000065.326,
+    "name": "photo (1).jpg",
+    "size": 1023,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000065.326",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "photo (1).jpg",
+         1023
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000065.326"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(0.9990234375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 66",
+   "item": {
+    "id": 1700000000066.105,
+    "name": "photo (1).jpg",
+    "size": 100,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000066.105",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "photo (1).jpg",
+         100
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000066.105"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(0.09765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 67",
+   "item": {
+    "id": 1700000000067.269,
+    "name": "q\"'.gif",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000067.269",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "q\"'.gif",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000067.269"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(NaN;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 68",
+   "item": {
+    "id": 1700000000068.274,
+    "name": "名前.png",
+    "size": 1536,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000068.274",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "名前.png",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000068.274"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 69",
+   "item": {
+    "id": 1700000000069.582,
+    "name": "photo (1).jpg",
+    "size": 1536,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000069.582",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "photo (1).jpg",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000069.582"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 70",
+   "item": {
+    "id": 1700000000070.585,
+    "name": "q\"'.gif",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": ""
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000070.585",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 71",
+   "item": {
+    "id": 1700000000071.795,
+    "name": "photo (1).jpg",
+    "size": 100,
+    "previewUrl": "http://x/y.png",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000071.795",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "photo (1).jpg",
+         100
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000071.795"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(0.09765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 72",
+   "item": {
+    "id": 1700000000072.709,
+    "name": " lead.png",
+    "size": 1023,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000072.709",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": " lead.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         " lead.png",
+         1023
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000072.709"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name= lead.png,size=n(0.9990234375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 73",
+   "item": {
+    "id": 1700000000073.357,
+    "name": "q\"'.gif",
+    "size": 1,
+    "previewUrl": "",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000073.357",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "q\"'.gif",
+         1
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000073.357"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(0.0009765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 74",
+   "item": {
+    "id": 1700000000074.576,
+    "name": "q\"'.gif",
+    "size": 0,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": ""
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000074.576",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 75",
+   "item": {
+    "id": 1700000000075.434,
+    "name": "a.png",
+    "size": 123456789.123,
+    "previewUrl": "",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000075.434",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "a.png",
+         123456789.123
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000075.434"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(120563.27062792968;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 76",
+   "item": {
+    "id": 1700000000076.168,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 1000000,
+    "previewUrl": "http://x/y.png",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000076.168",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000076.168"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 77",
+   "item": {
+    "id": 1700000000077.015,
+    "name": "q\"'.gif",
+    "size": 123456789.123,
+    "previewUrl": "",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000077.015",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "q\"'.gif",
+         123456789.123
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000077.015"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(120563.27062792968;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 78",
+   "item": {
+    "id": 1700000000078.539,
+    "name": " lead.png",
+    "size": 2048.5,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000078.539",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": " lead.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         " lead.png",
+         2048.5
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000078.539"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name= lead.png,size=n(2.00048828125;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 79",
+   "item": {
+    "id": 1700000000079.597,
+    "name": "q\"'.gif",
+    "size": 0.4,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000079.597",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "q\"'.gif",
+         0.4
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000079.597"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(0.000390625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 80",
+   "item": {
+    "id": 1700000000080.783,
+    "name": "名前.png",
+    "size": 10485760,
+    "previewUrl": "",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000080.783",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "名前.png",
+         10485760
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000080.783"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(10240;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 81",
+   "item": {
+    "id": 1700000000081.839,
+    "name": "q\"'.gif",
+    "size": 99999,
+    "previewUrl": "http://x/y.png",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000081.839",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 82",
+   "item": {
+    "id": 1700000000082.067,
+    "name": "<script>.png",
+    "size": 0.4,
+    "previewUrl": "http://x/y.png",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000082.067",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 83",
+   "item": {
+    "id": 1700000000083.235,
+    "name": "a.png",
+    "size": -5,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000083.235",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "a.png",
+         -5
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000083.235"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(-0.0048828125;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 84",
+   "item": {
+    "id": 1700000000084.527,
+    "name": "a.png",
+    "size": 2048.5,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000084.527",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 85",
+   "item": {
+    "id": 1700000000085.268,
+    "name": "",
+    "size": 0.4,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000085.268",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 86",
+   "item": {
+    "id": 1700000000086.069,
+    "name": "a.png",
+    "size": 99999,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000086.069",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 87",
+   "item": {
+    "id": 1700000000087.209,
+    "name": "名前.png",
+    "size": 1000000,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000087.209",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "名前.png",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000087.209"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 88",
+   "item": {
+    "id": 1700000000088.977,
+    "name": "q\"'.gif",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000088.977",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 89",
+   "item": {
+    "id": 1700000000089.307,
+    "name": "名前.png",
+    "size": 0,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000089.307",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "名前.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000089.307"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(0;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 90",
+   "item": {
+    "id": 1700000000090.538,
+    "name": "photo (1).jpg",
+    "size": 1536,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "http://x/y.png"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000090.538",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 91",
+   "item": {
+    "id": 1700000000091.737,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 0.4,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000091.737",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 92",
+   "item": {
+    "id": 1700000000092.541,
+    "name": "<script>.png",
+    "size": 1024,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000092.541",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "<script>.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "<script>.png",
+         1024
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000092.541"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=<script>.png,size=n(1;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 93",
+   "item": {
+    "id": 1700000000093.62,
+    "name": "a\nb.png",
+    "size": 2048.5,
+    "previewUrl": "",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000093.62",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "a\nb.png",
+         2048.5
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000093.62"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(2.00048828125;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 94",
+   "item": {
+    "id": 1700000000094.174,
+    "name": "photo (1).jpg",
+    "size": 123456789.123,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000094.174",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "photo (1).jpg",
+         123456789.123
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000094.174"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(120563.27062792968;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 95",
+   "item": {
+    "id": 1700000000095.468,
+    "name": "<script>.png",
+    "size": 1,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000095.468",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "<script>.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "<script>.png",
+         1
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000095.468"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=<script>.png,size=n(0.0009765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 96",
+   "item": {
+    "id": 1700000000096.211,
+    "name": " lead.png",
+    "size": -5,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000096.211",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": " lead.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         " lead.png",
+         -5
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000096.211"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name= lead.png,size=n(-0.0048828125;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 97",
+   "item": {
+    "id": 1700000000097.719,
+    "name": "<script>.png",
+    "size": 1023,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000097.719",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "<script>.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "<script>.png",
+         1023
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000097.719"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=<script>.png,size=n(0.9990234375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 98",
+   "item": {
+    "id": 1700000000098.685,
+    "name": "<script>.png",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000098.685",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "<script>.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "<script>.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000098.685"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=<script>.png,size=n(NaN;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 99",
+   "item": {
+    "id": 1700000000099.509,
+    "name": "名前.png",
+    "size": 1000000,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000099.509",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "名前.png",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000099.509"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 100",
+   "item": {
+    "id": 1700000000100.802,
+    "name": "photo (1).jpg",
+    "size": 99999,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000100.802",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "photo (1).jpg",
+         99999
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000100.802"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(97.6552734375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 101",
+   "item": {
+    "id": 1700000000101.868,
+    "name": "名前.png",
+    "size": 1,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000101.868",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "名前.png",
+         1
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000101.868"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(0.0009765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 102",
+   "item": {
+    "id": 1700000000102.454,
+    "name": "<script>.png",
+    "size": 0,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000102.454",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "<script>.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "<script>.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000102.454"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=<script>.png,size=n(0;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 103",
+   "item": {
+    "id": 1700000000103.725,
+    "name": "a\nb.png",
+    "size": 123456789.123,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000103.725",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "a\nb.png",
+         123456789.123
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000103.725"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(120563.27062792968;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 104",
+   "item": {
+    "id": 1700000000104.787,
+    "name": "q\"'.gif",
+    "size": 0.4,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000104.787",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 105",
+   "item": {
+    "id": 1700000000105.711,
+    "name": "q\"'.gif",
+    "size": 1024,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000105.711",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "q\"'.gif",
+         1024
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000105.711"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(1;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 106",
+   "item": {
+    "id": 1700000000106.312,
+    "name": "photo (1).jpg",
+    "size": -5,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000106.312",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "photo (1).jpg",
+         -5
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000106.312"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(-0.0048828125;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 107",
+   "item": {
+    "id": 1700000000107.002,
+    "name": "",
+    "size": 1,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000107.002",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 108",
+   "item": {
+    "id": 1700000000108.704,
+    "name": "",
+    "size": 1000000,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000108.704",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000108.704"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 109",
+   "item": {
+    "id": 1700000000109.69,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 1025,
+    "previewUrl": "http://x/y.png",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000109.69",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         1025
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000109.69"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(1.0009765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 110",
+   "item": {
+    "id": 1700000000110.511,
+    "name": "photo (1).jpg",
+    "size": 99999,
+    "previewUrl": "",
+    "base64": "http://x/y.png"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000110.511",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 111",
+   "item": {
+    "id": 1700000000111.057,
+    "name": "photo (1).jpg",
+    "size": 99999,
+    "previewUrl": "",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000111.057",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 112",
+   "item": {
+    "id": 1700000000112.964,
+    "name": "q\"'.gif",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "http://x/y.png",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000112.964",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "q\"'.gif",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000112.964"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(NaN;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 113",
+   "item": {
+    "id": 1700000000113.71,
+    "name": "photo (1).jpg",
+    "size": 1000000,
+    "previewUrl": "http://x/y.png",
+    "base64": ""
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000113.71",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 114",
+   "item": {
+    "id": 1700000000114.269,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 1536,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "http://x/y.png"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000114.269",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 115",
+   "item": {
+    "id": 1700000000115.191,
+    "name": "名前.png",
+    "size": 1023,
+    "previewUrl": "http://x/y.png",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000115.191",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "名前.png",
+         1023
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000115.191"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(0.9990234375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 116",
+   "item": {
+    "id": 1700000000116.243,
+    "name": " lead.png",
+    "size": 99999,
+    "previewUrl": "http://x/y.png",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000116.243",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": " lead.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         " lead.png",
+         99999
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000116.243"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name= lead.png,size=n(97.6552734375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 117",
+   "item": {
+    "id": 1700000000117.399,
+    "name": "<script>.png",
+    "size": 1000000,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000117.399",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "<script>.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "<script>.png",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000117.399"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=<script>.png,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 118",
+   "item": {
+    "id": 1700000000118.937,
+    "name": "名前.png",
+    "size": 1024,
+    "previewUrl": "http://x/y.png",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000118.937",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "名前.png",
+         1024
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000118.937"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(1;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 119",
+   "item": {
+    "id": 1700000000119.708,
+    "name": " lead.png",
+    "size": 2048.5,
+    "previewUrl": "",
+    "base64": ""
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000119.708",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 120",
+   "item": {
+    "id": 1700000000120.099,
+    "name": "a.png",
+    "size": 1024,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "http://x/y.png"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000120.099",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 121",
+   "item": {
+    "id": 1700000000121.029,
+    "name": "",
+    "size": 1536,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000121.029",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000121.029"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 122",
+   "item": {
+    "id": 1700000000122.885,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 2048.5,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000122.885",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         2048.5
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000122.885"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(2.00048828125;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 123",
+   "item": {
+    "id": 1700000000123.716,
+    "name": "q\"'.gif",
+    "size": 100,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000123.716",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "q\"'.gif",
+         100
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000123.716"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(0.09765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 124",
+   "item": {
+    "id": 1700000000124.873,
+    "name": "名前.png",
+    "size": 1000000,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000124.873",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "名前.png",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000124.873"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 125",
+   "item": {
+    "id": 1700000000125.004,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 99999,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000125.004",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         99999
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000125.004"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(97.6552734375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 126",
+   "item": {
+    "id": 1700000000126.516,
+    "name": " lead.png",
+    "size": 0,
+    "previewUrl": "",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000126.516",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": " lead.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         " lead.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000126.516"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name= lead.png,size=n(0;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 127",
+   "item": {
+    "id": 1700000000127.087,
+    "name": "a\nb.png",
+    "size": 1,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000127.087",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 128",
+   "item": {
+    "id": 1700000000128.785,
+    "name": "photo (1).jpg",
+    "size": 10485760,
+    "previewUrl": "",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000128.785",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "photo (1).jpg",
+         10485760
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000128.785"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(10240;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 129",
+   "item": {
+    "id": 1700000000129.228,
+    "name": "<script>.png",
+    "size": 99999,
+    "previewUrl": "",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000129.228",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 130",
+   "item": {
+    "id": 1700000000130.879,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 2048.5,
+    "previewUrl": "",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000130.879",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         2048.5
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000130.879"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(2.00048828125;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 131",
+   "item": {
+    "id": 1700000000131.892,
+    "name": "a\nb.png",
+    "size": 10485760,
+    "previewUrl": "",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000131.892",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "a\nb.png",
+         10485760
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000131.892"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(10240;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 132",
+   "item": {
+    "id": 1700000000132.09,
+    "name": "a\nb.png",
+    "size": 1024,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000132.09",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "a\nb.png",
+         1024
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000132.09"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(1;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 133",
+   "item": {
+    "id": 1700000000133.665,
+    "name": "",
+    "size": 1536,
+    "previewUrl": "",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000133.665",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000133.665"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 134",
+   "item": {
+    "id": 1700000000134.058,
+    "name": "a.png",
+    "size": 123456789.123,
+    "previewUrl": "http://x/y.png",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000134.058",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "a.png",
+         123456789.123
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000134.058"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(120563.27062792968;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 135",
+   "item": {
+    "id": 1700000000135.247,
+    "name": "q\"'.gif",
+    "size": 1023,
+    "previewUrl": "http://x/y.png",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000135.247",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "q\"'.gif",
+         1023
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000135.247"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(0.9990234375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 136",
+   "item": {
+    "id": 1700000000136.678,
+    "name": "a\nb.png",
+    "size": 1536,
+    "previewUrl": "",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000136.678",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "a\nb.png",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000136.678"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 137",
+   "item": {
+    "id": 1700000000137.112,
+    "name": "",
+    "size": 1023,
+    "previewUrl": "",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000137.112",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 138",
+   "item": {
+    "id": 1700000000138.031,
+    "name": "q\"'.gif",
+    "size": 1,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000138.031",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "q\"'.gif",
+         1
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000138.031"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(0.0009765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 139",
+   "item": {
+    "id": 1700000000139.525,
+    "name": "名前.png",
+    "size": 100,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000139.525",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "名前.png",
+         100
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000139.525"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(0.09765625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 140",
+   "item": {
+    "id": 1700000000140.687,
+    "name": " lead.png",
+    "size": 123456789.123,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "http://x/y.png"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000140.687",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 141",
+   "item": {
+    "id": 1700000000141.359,
+    "name": "a\nb.png",
+    "size": 1536,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000141.359",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "a\nb.png",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000141.359"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 142",
+   "item": {
+    "id": 1700000000142.867,
+    "name": "photo (1).jpg",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000142.867",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "photo (1).jpg",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "photo (1).jpg",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000142.867"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=photo (1).jpg,size=n(NaN;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 143",
+   "item": {
+    "id": 1700000000143.22,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 1536,
+    "previewUrl": "http://x/y.png",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000143.22",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         1536
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000143.22"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(1.5;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 144",
+   "item": {
+    "id": 1700000000144.551,
+    "name": "a.png",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000144.551",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "a.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000144.551"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(NaN;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 145",
+   "item": {
+    "id": 1700000000145.197,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 0.4,
+    "previewUrl": "",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000145.197",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         0.4
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000145.197"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(0.000390625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 146",
+   "item": {
+    "id": 1700000000146.178,
+    "name": "名前.png",
+    "size": 10485760,
+    "previewUrl": "",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000146.178",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "名前.png",
+         10485760
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000146.178"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(10240;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 147",
+   "item": {
+    "id": 1700000000147.137,
+    "name": "q\"'.gif",
+    "size": 10485760,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": ""
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000147.137",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "q\"'.gif",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "q\"'.gif",
+         10485760
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000147.137"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=q\"'.gif,size=n(10240;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 148",
+   "item": {
+    "id": 1700000000148.025,
+    "name": "a.png",
+    "size": 1024,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000148.025",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "a.png",
+         1024
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000148.025"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(1;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 149",
+   "item": {
+    "id": 1700000000149.106,
+    "name": "a.png",
+    "size": 1000000,
+    "previewUrl": "http://x/y.png",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000149.106",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "a.png",
+         1000000
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000149.106"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(976.5625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 150",
+   "item": {
+    "id": 1700000000150.935,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": -5,
+    "previewUrl": "",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000150.935",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         -5
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000150.935"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(-0.0048828125;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 151",
+   "item": {
+    "id": 1700000000151.308,
+    "name": "a\nb.png",
+    "size": 123456789.123,
+    "previewUrl": "data:image/png;base64,QUJD",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000151.308",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "data:image/png;base64,QUJD",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "a\nb.png",
+         123456789.123
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000151.308"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(120563.27062792968;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 152",
+   "item": {
+    "id": 1700000000152.895,
+    "name": "名前.png",
+    "size": 0.4,
+    "previewUrl": "",
+    "base64": {
+     "$undefined": true
+    }
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000152.895",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "",
+         "名前.png",
+         0.4
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000152.895"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(0.000390625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 153",
+   "item": {
+    "id": 1700000000153.567,
+    "name": "a.png",
+    "size": -5,
+    "previewUrl": "",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000153.567",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "a.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "a.png",
+         -5
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000153.567"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a.png,size=n(-0.0048828125;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 154",
+   "item": {
+    "id": 1700000000154.266,
+    "name": "",
+    "size": 0.4,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": ""
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000154.266",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 155",
+   "item": {
+    "id": 1700000000155.949,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 1023,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000155.949",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "undefined",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         1023
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000155.949"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(0.9990234375;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 156",
+   "item": {
+    "id": 1700000000156.2,
+    "name": "a\nb.png",
+    "size": {
+     "$num": "NaN"
+    },
+    "previewUrl": "http://x/y.png",
+    "base64": "http://x/y.png"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000156.2",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "http://x/y.png",
+      "alt": "a\nb.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "http://x/y.png",
+         "a\nb.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000156.2"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=a\nb.png,size=n(NaN;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 157",
+   "item": {
+    "id": 1700000000157.552,
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "size": 0.4,
+    "previewUrl": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000157.552",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+      "alt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001",
+         "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+         0.4
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000157.552"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,size=n(0.000390625;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 158",
+   "item": {
+    "id": 1700000000158.705,
+    "name": "名前.png",
+    "size": 0,
+    "previewUrl": "",
+    "base64": "data:image/png;base64,QUJD"
+   },
+   "loading": false,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000158.705",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "img",
+      "class": "image-preview-thumbnail",
+      "src": "",
+      "alt": "名前.png",
+      "click": [
+       [
+        [
+         "openImageModal",
+         "data:image/png;base64,QUJD",
+         "名前.png",
+         0
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "button",
+      "class": "image-preview-remove",
+      "text": "×",
+      "attrs": {
+       "aria-label": "page.removeImage"
+      },
+      "click": [
+       [
+        [
+         "removeImage",
+         "1700000000158.705"
+        ]
+       ]
+      ]
+     },
+     {
+      "tag": "div",
+      "class": "image-preview-info",
+      "text": "status.sizeLabelKB{name=名前.png,size=n(0;1)}"
+     }
+    ]
+   }
+  },
+  {
+   "name": "random 159",
+   "item": {
+    "id": 1700000000159.81,
+    "name": "photo (1).jpg",
+    "size": 100,
+    "previewUrl": {
+     "$undefined": true
+    },
+    "base64": "blob:http://127.0.0.1:8080/00000000-0000-0000-0000-000000000001"
+   },
+   "loading": true,
+   "tile": {
+    "tag": "div",
+    "id": "preview-1700000000159.81",
+    "class": "image-preview-item",
+    "children": [
+     {
+      "tag": "div",
+      "class": "image-loading",
+      "children": [
+       {
+        "tag": "div",
+        "class": "loading-spinner"
+       },
+       {
+        "tag": "div",
+        "text": "status.processing"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

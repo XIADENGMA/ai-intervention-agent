@@ -1,0 +1,28 @@
+{
+  "name": "service_web_lease_startup_grace",
+  "about": "A Web UI that was started with --exit-when-unused and never gets a lease stops by itself after the start-up grace of 30 seconds.",
+  "server_args": [
+    "--exit-when-unused"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "up",
+      "path": "/api/health"
+    },
+    {
+      "op": "sleep",
+      "ms": 6000
+    },
+    {
+      "op": "request",
+      "id": "still_up_after_six_seconds",
+      "path": "/api/health"
+    },
+    {
+      "op": "expect_exit",
+      "id": "exit_after_the_startup_grace",
+      "timeout_ms": 60000
+    }
+  ]
+}
