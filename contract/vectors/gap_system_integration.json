@@ -1,0 +1,138 @@
+{
+ "answers": [
+  {
+   "suffix": {
+    "prompt_suffix": "\n请积极调用 interactive_feedback 工具",
+    "presets": []
+   },
+   "answer": {
+    "user_input": "用户输入",
+    "selected_options": [
+     "选项1"
+    ],
+    "images": []
+   },
+   "out": {
+    "ok": [
+     {
+      "type": "text",
+      "text": "选择的选项:\n- 选项1\n\n用户输入: 用户输入\n请积极调用 interactive_feedback 工具"
+     }
+    ]
+   }
+  },
+  {
+   "suffix": {
+    "prompt_suffix": "\n请积极调用 interactive_feedback 工具",
+    "presets": []
+   },
+   "answer": {
+    "user_input": "带图片",
+    "selected_options": [],
+    "images": [
+     {
+      "data": "base64data",
+      "mimeType": "image/png"
+     }
+    ]
+   },
+   "out": {
+    "ok": [
+     {
+      "type": "image",
+      "data": "base64data",
+      "mimeType": "image/png"
+     },
+     {
+      "type": "text",
+      "text": "用户输入: 带图片\n\n=== 图片 1 ===\n文件名: image_1\n类型: image/png\n大小: 7 B\n请积极调用 interactive_feedback 工具"
+     }
+    ]
+   }
+  }
+ ],
+ "inputs": [
+  {
+   "prompt": "正常输入",
+   "options": [],
+   "out": {
+    "ok": [
+     "正常输入",
+     []
+    ]
+   }
+  },
+  {
+   "prompt": "",
+   "options": [],
+   "out": {
+    "ok": [
+     "",
+     []
+    ]
+   }
+  }
+ ],
+ "files": [
+  {
+   "note": "zeroed header, no type given",
+   "data": "iVBORw0KGgoAAAANSUhEUgAAAAAAAAAAAAAAAAAAAAAAAAAAAElFTkSuQmCC",
+   "filename": "real.png",
+   "mime": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 45,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "note": "png of the upload test",
+   "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+   "filename": "test.png",
+   "mime": "image/png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 70,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "note": "jpeg of the upload test",
+   "data": "/9j/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "filename": "test.jpg",
+   "mime": "image/jpeg",
+   "out": {
+    "valid": true,
+    "file_type": "JPEG图片",
+    "mime_type": "image/jpeg",
+    "extension": ".jpg",
+    "size": 132,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "note": "webp of the upload test",
+   "data": "UklGRgAAAABXRUJQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+   "filename": "test.webp",
+   "mime": "image/webp",
+   "out": {
+    "valid": true,
+    "file_type": "WebP图片",
+    "mime_type": "image/webp",
+    "extension": ".webp",
+    "size": 44,
+    "warnings": [],
+    "errors": []
+   }
+  }
+ ]
+}
