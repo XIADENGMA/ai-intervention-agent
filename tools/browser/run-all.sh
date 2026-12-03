@@ -5,7 +5,8 @@
 #                                 [--skip s1b_server] [--work DIR]
 #
 # For each engine, in the order given (Chromium first, then WebKit), it runs each script
-# `tools/browser/s*.mjs` in the order of its slice number. A script gets its own work folder
+# `tools/browser/s*.mjs` in the order of its slice number, then each `tools/browser/g_*.mjs` in the
+# order of its name. A script gets its own work folder
 # (`AIIA_BROWSER_WORK=<work>/<engine>/<script>`), so no two runs share a state directory.
 # The scripts never run at the same time: the oracle answers 429 to a client that asks too fast.
 #
@@ -54,9 +55,13 @@ while IFS= read -r file; do
   scripts+=("$name")
 done < <(
   # The slice number first (s2 before s10), then the name (s1_foundation before s1b_server).
-  ls "$repo"/tools/browser/s*.mjs |
-    awk -F/ '{ match($NF, /^s[0-9]+/); printf "%05d %s\n", substr($NF, 2, RLENGTH - 1), $0 }' |
-    LC_ALL=C sort | cut -d' ' -f2-
+  # The scripts of the gap jobs (`g_*.mjs`) follow the slices, in the order of their names.
+  {
+    ls "$repo"/tools/browser/s*.mjs |
+      awk -F/ '{ match($NF, /^s[0-9]+/); printf "%05d %s\n", substr($NF, 2, RLENGTH - 1), $0 }' |
+      LC_ALL=C sort | cut -d' ' -f2-
+    ls "$repo"/tools/browser/g_*.mjs 2>/dev/null | LC_ALL=C sort
+  }
 )
 
 if [ "${#scripts[@]}" -eq 0 ]; then
