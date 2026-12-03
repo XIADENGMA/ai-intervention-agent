@@ -304,17 +304,18 @@ async function dockSection(E, browser) {
       check(E, "D-04", "the reload brings back what was stored", afterReload.new.heightVar === beforeReload.new.heightVar && afterReload.new.unpinned === true && afterReload.new.pressed === "false", JSON.stringify({ before: beforeReload.new.heightVar, after: afterReload.new.heightVar, unpinned: afterReload.new.unpinned }));
       await pages.new.keyboard.press("Tab");
 
-      // D-05: the cap follows the height of the window.
-      for (const height of [500, 700, 1100]) {
+      // D-05: the cap follows the height of the window. The last two sizes are those of a phone.
+      for (const [width, height] of [[1280, 500], [1280, 700], [1280, 1100], [390, 700], [390, 500]]) {
         const states = {};
         for (const kind of kinds) {
-          await pages[kind].setViewportSize({ width: 1280, height });
+          await pages[kind].setViewportSize({ width, height });
           await settle(300);
           states[kind] = await dockState(pages[kind]);
         }
         const cap = Math.floor((height * 70) / 100);
-        check(E, "D-05", `a window ${height} px high: both pages give the same range and variables`, same(states.new, states.old), firstDiff(JSON.stringify(states.new), JSON.stringify(states.old)));
-        check(E, "D-05", `a window ${height} px high: the top of the range is at most ${cap} px and at least 96`, Number(states.new.valuemax) <= Math.max(96, cap) && Number(states.new.valuemax) >= 96, `valuemax ${states.new.valuemax}`);
+        const size = `${width} by ${height}`;
+        check(E, "D-05", `a window ${size}: both pages give the same range and variables`, same(states.new, states.old), firstDiff(JSON.stringify(states.new), JSON.stringify(states.old)));
+        check(E, "D-05", `a window ${size}: the top of the range is at most ${cap} px and at least 96`, Number(states.new.valuemax) <= Math.max(96, cap) && Number(states.new.valuemax) >= 96, `valuemax ${states.new.valuemax}`);
       }
       const noisy = noise(reopened.new.logs);
       check(E, "D-04", "the Rust page logs no error or warning", noisy.length === 0 && reopened.new.logs.errors.length === 0, JSON.stringify(noisy));
