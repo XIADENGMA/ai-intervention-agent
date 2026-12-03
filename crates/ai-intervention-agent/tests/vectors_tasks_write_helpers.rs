@@ -6,7 +6,7 @@
 
 use ai_intervention_agent::web::answers::{sanitize_selected_options, selected_options_from_form};
 use ai_intervention_agent::web::countdown::int_from_value;
-use ai_intervention_agent::web::single_task::{PageState, SingleTask};
+use ai_intervention_agent::web::single_task::{SingleTask, SingleTaskState};
 use aiia_contract::vectors::{self, Replay};
 use serde_json::{Value, json};
 
@@ -75,13 +75,13 @@ fn strings(value: &Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn render_page(page: &PageState) -> Value {
+fn render_page(page: &SingleTaskState) -> Value {
     json!({
-        "prompt": page.current_prompt,
-        "options": page.current_options,
-        "defaults": page.current_options_defaults,
-        "task_id": page.current_task_id,
-        "timeout": page.current_auto_resubmit_timeout,
+        "prompt": page.prompt,
+        "options": page.options,
+        "defaults": page.options_defaults,
+        "task_id": page.task_id,
+        "timeout": page.auto_resubmit_timeout,
         "explicit": page.timeout_explicit,
         "has_content": page.has_content,
         "initial_empty": page.initial_empty,
@@ -94,15 +94,15 @@ fn update_content_changes_the_page_like_python() {
     let mut replay = Replay::new();
     for case in cases("update") {
         let start = &case["start"];
-        let mut page = PageState::new(
+        let mut page = SingleTaskState::new(
             start["prompt"].as_str().expect("prompt"),
-            strings(&start["options"]),
-            start["task_id"].as_str().map(str::to_owned),
+            &strings(&start["options"]),
+            start["task_id"].as_str(),
             start["timeout"].as_i64().expect("timeout"),
         );
         page.feedback_result = start["feedback"].as_object().cloned();
         page.timeout_explicit = start["explicit"].as_bool().unwrap_or(false);
-        page.current_options_defaults = start["defaults"]
+        page.options_defaults = start["defaults"]
             .as_array()
             .map(|items| {
                 items

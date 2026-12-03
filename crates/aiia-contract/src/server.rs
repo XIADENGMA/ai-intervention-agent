@@ -1,8 +1,8 @@
 //! Start a Web UI server in its own process, with its own state directory.
 //!
 //! The oracle and the candidate start the same way: fresh temp state, an isolated `HOME`, a config
-//! file written from `config.toml.default` plus the scenario's overlay, and a free local port.
-//! Neither one can reach the user's real config or tasks.
+//! file written from `config.toml.default` plus the scenario's overlay, a free local port, and the
+//! repository root as the working directory. Neither one can reach the user's real config or tasks.
 
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
@@ -149,6 +149,12 @@ impl Server {
         }
         for (k, v) in &scenario.env {
             cmd.env(k, v);
+        }
+        // The server starts in the repository root, which holds the config template. `cargo xtask`
+        // runs there and `cargo test` runs in the crate directory. Without this line a scenario
+        // that names a fixture by a relative path passes under one and fails under the other.
+        if let Some(root) = config_template.parent() {
+            cmd.current_dir(root);
         }
 
         let log = std::fs::File::create(state_path.join("server.log"))?;

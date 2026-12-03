@@ -1,0 +1,8 @@
+{
+  "name": "misc_skills_forms",
+  "about": "The setting is cleaned before it is used: blanks, repeats, a trailing slash, a path with .., a file, and a home path in an empty home count once or not at all.",
+  "config": {"feedback": {"skill_dirs": ["  ./contract/fixtures/misc_skills/second/  ", "./contract/fixtures/misc_skills/second", "", "./contract/fixtures/misc_skills/../misc_skills/second/", "./contract/fixtures/misc_skills/main/alpha/SKILL.md", "~/.cursor/skills"]}},
+  "steps": [
+    {"op": "request", "id": "list", "path": "/api/skills"}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "misc_close_zh_tw",
+  "about": "The stop message follows the language header, in Traditional Chinese.",
+  "steps": [
+    {"op": "request", "id": "close", "method": "POST", "path": "/api/close", "headers": {"Accept-Language": "zh-TW"}}
+  ]
+}

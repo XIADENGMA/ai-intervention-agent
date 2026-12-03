@@ -1,0 +1,15 @@
+{
+  "name": "misc_config_task_countdown",
+  "about": "The countdown of a task in GET /api/config: the seconds it was given, the seconds left, and the default for a task that was given none.",
+  "fuzzy": {
+    "$.deadline": "any",
+    "$.remaining_time": "any"
+  },
+  "steps": [
+    {"op": "request", "id": "create_with_timeout", "method": "POST", "path": "/api/tasks", "json": {"task_id": "cd-1", "prompt": "with a countdown", "auto_resubmit_timeout": 300}},
+    {"op": "request", "id": "counting", "path": "/api/config"},
+    {"op": "request", "id": "create_default", "method": "POST", "path": "/api/tasks", "json": {"task_id": "cd-2", "prompt": "default countdown"}},
+    {"op": "request", "id": "answer_first", "method": "POST", "path": "/api/tasks/cd-1/submit", "multipart": [{"name": "feedback_text", "value": "done"}, {"name": "selected_options", "value": "[]"}]},
+    {"op": "request", "id": "default_countdown", "path": "/api/config"}
+  ]
+}
