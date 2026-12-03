@@ -44,3 +44,13 @@ async fn the_routes_read_the_ticked_options_like_the_flask_app() {
 async fn the_routes_store_line_breaks_as_lf_like_the_flask_app() {
     replay("submit_lines").await;
 }
+
+/// The route cases of
+/// `tests/test_the_answer_counter_counts_bytes_against_the_servers_limit_r1037.py`: a text field
+/// of exactly 500,000 bytes is taken and one byte more is a 413 that leaves the task open, the
+/// limit counts bytes and not characters, and a text with every kind of line break, sized to
+/// `limit - 1`, `limit` and `limit + 1` bytes on the wire, is taken twice and refused once.
+#[tokio::test]
+async fn the_task_route_refuses_the_text_one_byte_over_the_limit_like_the_flask_app() {
+    replay("submit_limit").await;
+}
