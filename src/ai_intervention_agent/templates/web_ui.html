@@ -86,27 +86,7 @@
       href="/static/css/prism.css?v={{ prism_css_version }}"
       as="style"
     />
-{% if not wasm_ui %}    <link
-      rel="preload"
-      href="/static/js/app.js?v={{ app_version }}"
-      as="script"
-    />
     <link
-      rel="preload"
-      href="/static/js/multi_task.js?v={{ multi_task_version }}"
-      as="script"
-    />
-    <link
-      rel="preload"
-      href="/static/js/i18n.js?v={{ i18n_js_version }}"
-      as="script"
-    />
-    <link
-      rel="preload"
-      href="/static/js/state.js?v={{ state_js_version }}"
-      as="script"
-    />
-{% endif %}    <link
       rel="preload"
       href="/static/js/marked.js?v={{ marked_js_version }}"
       as="script"
@@ -2351,55 +2331,7 @@
       </div>
     </div>
 
-{% if not wasm_ui %}    <script
-      defer
-      src="/static/js/validation-utils.js?v={{ validation_utils_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/theme.js?v={{ theme_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/keyboard-shortcuts.js?v={{ keyboard_shortcuts_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/dom-security.js?v={{ dom_security_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/code-highlight.js?v={{ code_highlight_version }}"
-      data-version="{{ prism_min_js_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/state.js?v={{ state_js_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/multi_task.js?v={{ multi_task_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/i18n.js?v={{ i18n_js_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-{% endif %}    {% if inline_locale_json %}
+    {% if inline_locale_json %}
     <script defer nonce="{{ csp_nonce }}">
       window._AIIA_INLINE_LOCALE_LANG = {{ html_lang|tojson }};
       window._AIIA_INLINE_LOCALE = {{ inline_locale_json.replace('<', '\\u003c')|safe }};
@@ -2431,99 +2363,6 @@
       });
     </script>
 
-{% if wasm_ui %}    <script type="module" src="/static/js/wasm/boot.js?v={{ wasm_version }}" nonce="{{ csp_nonce }}"></script>
-{% else %}    <script
-      defer
-      src="/static/js/notification-manager.js?v={{ notification_manager_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-    <script
-      defer
-      src="/static/js/settings-manager.js?v={{ settings_manager_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-    <script
-      defer
-      src="/static/js/image-upload.js?v={{ image_upload_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/lottie.min.js?v={{ lottie_min_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/app.js?v={{ app_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/feedback_textarea_height.js?v={{ feedback_textarea_height_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/feedback_options_dock.js?v={{ feedback_options_dock_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/feedback_char_counter.js?v={{ feedback_char_counter_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/feedback_drafts.js?v={{ feedback_drafts_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/ios_a2hs_hint.js?v={{ ios_a2hs_hint_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/feedback_submit_mode.js?v={{ feedback_submit_mode_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/keyboard_shortcut_help.js?v={{ keyboard_shortcut_help_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script
-      defer
-      src="/static/js/slash-commands.js?v={{ slash_commands_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-
-    <script type="importmap" nonce="{{ csp_nonce }}">
-      {
-        "imports": {
-          "@aiia/tri-state-panel": "/static/js/tri-state-panel.js?v={{ tri_state_panel_version }}"
-        }
-      }
-    </script>
-    <script
-      type="module"
-      nonce="{{ csp_nonce }}"
-      src="/static/js/tri-state-panel-loader.js?v={{ tri_state_panel_loader_version }}"
-    ></script>
-    <script
-      defer
-      src="/static/js/tri-state-panel-bootstrap.js?v={{ tri_state_panel_bootstrap_version }}"
-      nonce="{{ csp_nonce }}"
-    ></script>
-{% endif %}  </body>
+    <script type="module" src="/static/js/wasm/boot.js?v={{ wasm_version }}" nonce="{{ csp_nonce }}"></script>
+  </body>
 </html>

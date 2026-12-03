@@ -28,7 +28,7 @@ const PERMISSIONS_POLICY: &str =
     "geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=()";
 
 const CSP_PREFIX: &str = "default-src 'self'; script-src 'self' 'nonce-";
-/// The prefix of a server that serves the WebAssembly page. The token lets the browser compile the
+/// The prefix of the answer that is the WebAssembly page. The token lets the browser compile the
 /// module. It does not let any script call `eval`.
 const CSP_PREFIX_WASM: &str = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-";
 const CSP_SUFFIX: &str = "'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; \
@@ -41,10 +41,14 @@ pub fn csp(nonce: &str) -> String {
     csp_for(nonce, false)
 }
 
-/// [`csp`], and with `wasm_ui` on the same header with `'wasm-unsafe-eval'` after `'self'` in
-/// `script-src`. Nothing else in the header changes.
-pub fn csp_for(nonce: &str, wasm_ui: bool) -> String {
-    let prefix = if wasm_ui { CSP_PREFIX_WASM } else { CSP_PREFIX };
+/// [`csp`], and for the WebAssembly page the same header with `'wasm-unsafe-eval'` after `'self'`
+/// in `script-src`. Nothing else in the header changes.
+pub fn csp_for(nonce: &str, wasm_page: bool) -> String {
+    let prefix = if wasm_page {
+        CSP_PREFIX_WASM
+    } else {
+        CSP_PREFIX
+    };
     format!("{prefix}{nonce}{CSP_SUFFIX}")
 }
 
@@ -68,18 +72,18 @@ pub fn add_security_headers(response: &mut Response, nonce: &str, view: &Request
     add_security_headers_for(response, nonce, view, false);
 }
 
-/// [`add_security_headers`] for a server that may serve the WebAssembly page. With `wasm_ui` off
-/// it is the same function.
+/// [`add_security_headers`] for an answer that may be the WebAssembly page. Only that answer needs
+/// the token. For every other answer it is the same function.
 pub fn add_security_headers_for(
     response: &mut Response,
     nonce: &str,
     view: &RequestView,
-    wasm_ui: bool,
+    wasm_page: bool,
 ) {
     set(
         response,
         header::CONTENT_SECURITY_POLICY,
-        &csp_for(nonce, wasm_ui),
+        &csp_for(nonce, wasm_page),
     );
     set(response, header::X_FRAME_OPTIONS, "DENY");
     set(response, header::X_CONTENT_TYPE_OPTIONS, "nosniff");
@@ -237,13 +241,13 @@ mod tests {
                            base-uri 'self'; object-src 'none'";
 
     #[test]
-    fn with_the_page_off_the_header_is_the_old_header_byte_for_byte() {
+    fn an_answer_that_is_not_the_page_has_the_old_header_byte_for_byte() {
         assert_eq!(csp("abc"), OLD_CSP);
         assert_eq!(csp_for("abc", false), OLD_CSP);
     }
 
     #[test]
-    fn with_the_page_on_the_module_token_is_the_only_change() {
+    fn the_wasm_page_gets_the_module_token_and_nothing_else() {
         let on = csp_for("abc", true);
         assert!(
             on.starts_with(
@@ -259,7 +263,7 @@ mod tests {
     }
 
     #[test]
-    fn every_answer_gets_the_header_of_the_flag_and_the_old_signature_means_off() {
+    fn the_mark_picks_the_header_for_every_status_and_the_old_signature_means_no_mark() {
         for status in [
             StatusCode::OK,
             StatusCode::NOT_MODIFIED,
@@ -287,7 +291,7 @@ mod tests {
     }
 
     #[test]
-    fn the_flag_changes_nothing_but_that_header() {
+    fn the_mark_changes_nothing_but_that_header() {
         let mut on = response(StatusCode::OK);
         add_security_headers_for(&mut on, "abc", &view("/static/js/wasm/app.js?v=1"), true);
         let mut off = response(StatusCode::OK);

@@ -242,6 +242,7 @@ mod tests {
             head: false,
             streamed,
             endpoint_static: false,
+            wasm_page: false,
         }
     }
 

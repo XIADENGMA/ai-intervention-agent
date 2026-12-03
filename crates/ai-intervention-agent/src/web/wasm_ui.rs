@@ -1,199 +1,153 @@
-//! The switch that makes the server serve the WebAssembly page.
+//! The WebAssembly page that the server serves.
 //!
-//! `AIIA_WASM_UI` turns it on. The server reads the variable once, when it starts, and the answer
-//! stays in the state until the process ends. A server that is asked for the page needs the build
-//! that `cargo xtask build-ui` makes, so a missing or half-made build stops the start.
+//! `GET /` answers with the page that loads the build of `cargo xtask build-ui`, and the three
+//! files of the build come from `/static/js/wasm/`. The server reads the build once, when it
+//! starts, and keeps it in the state until the process ends.
 //!
-//! The Python server has no such switch. The flag is not a key of `config.toml` either, because it
-//! only lives until the old scripts go, and a key would become part of the file format.
+//! A binary that holds no build, or a half-made one, still starts. `GET /` then answers a plain
+//! page that says what to run, and the three files answer 404 like any other unknown name. The
+//! API does not need the page, so a server in that state is still a working Web UI for the MCP
+//! process and for the extension.
+//!
+//! The Python server had no such page. Until the cutover a switch (`AIIA_WASM_UI`) chose between
+//! the old page and this one. The old page is gone, so there is no switch.
 
 use std::sync::Arc;
 
+use crate::assets::routing::escape_html;
 use crate::assets::wasm::{Build, BuildError};
-use crate::config::env::{Env, ProcessEnv};
-use crate::pycompat;
 
-/// The variable that turns the page on.
-pub const ENV_WASM_UI: &str = "AIIA_WASM_UI";
+/// What a [`WasmUi`] says when nothing has loaded a build into it.
+const NOT_LOADED: &str = "no build was loaded: run cargo xtask build-ui and build the server again";
 
-/// `1`, `true`, `yes` or `on` in any case, with the blanks around the word cut off, as
-/// `_is_swagger_enabled_via_env` reads its switch. Any other value, and no value, is off.
-pub fn flag_is_on(env: &dyn Env) -> bool {
-    env.var(ENV_WASM_UI).is_some_and(|raw| {
-        matches!(
-            pycompat::strip(&raw).to_lowercase().as_str(),
-            "1" | "true" | "yes" | "on"
-        )
-    })
-}
-
-/// The flag is on and the build cannot be served. The text of the error is what the server
-/// prints when it stops.
-#[derive(Debug, thiserror::Error)]
-#[error("AIIA_WASM_UI asks for the WebAssembly page, but {0}")]
-pub struct StartError(BuildError);
-
-impl From<BuildError> for StartError {
-    fn from(error: BuildError) -> Self {
-        Self(error)
-    }
-}
-
-/// Whether the server serves the WebAssembly page, and the build that it serves. It is a field
-/// of [`WebSettings`](super::state::WebSettings), so every handler reaches it through the state.
-#[derive(Debug, Clone, Default)]
+/// The build that the server serves, or the reason that it has none. It is a field of
+/// [`WebSettings`](super::state::WebSettings), so every handler reaches it through the state.
+#[derive(Debug, Clone)]
 pub struct WasmUi {
-    build: Option<Arc<Build>>,
+    build: Result<Arc<Build>, Arc<str>>,
+}
+
+impl Default for WasmUi {
+    /// A state that has loaded no build. [`WasmUi::embedded`] loads the one in the binary.
+    fn default() -> Self {
+        Self::missing(NOT_LOADED)
+    }
 }
 
 impl WasmUi {
-    /// The page of the Python server, with its project scripts.
-    pub fn off() -> Self {
-        Self::default()
-    }
-
-    /// The WebAssembly page, from this build.
+    /// A server that serves this build.
     pub fn with_build(build: Build) -> Self {
         Self {
-            build: Some(Arc::new(build)),
+            build: Ok(Arc::new(build)),
         }
     }
 
-    /// The setting of the environment of this process. The caller reads it once, at start.
-    pub fn from_process_env() -> Result<Self, StartError> {
-        Self::from_env(&ProcessEnv)
-    }
-
-    /// The setting of `env`, with the build that the binary embeds.
-    pub fn from_env(env: &dyn Env) -> Result<Self, StartError> {
-        Self::from_env_with(env, Build::embedded)
-    }
-
-    /// Like [`from_env`](Self::from_env), with the build chosen by the caller. A flag that is off
-    /// never calls `load`.
-    pub fn from_env_with(
-        env: &dyn Env,
-        load: impl FnOnce() -> Result<Build, BuildError>,
-    ) -> Result<Self, StartError> {
-        if !flag_is_on(env) {
-            return Ok(Self::off());
+    /// A server that has no build. `problem` says why, and the plain page shows it.
+    pub fn missing(problem: impl AsRef<str>) -> Self {
+        Self {
+            build: Err(Arc::from(problem.as_ref())),
         }
-        Ok(Self::with_build(load()?))
     }
 
-    pub fn is_on(&self) -> bool {
-        self.build.is_some()
+    /// The build that the binary embeds, or the reason that it cannot be served.
+    pub fn embedded() -> Self {
+        Self::from_load(Build::embedded)
     }
 
-    /// The build to serve, or `None` when the flag is off.
+    /// Like [`embedded`](Self::embedded), with the build chosen by the caller.
+    pub fn from_load(load: impl FnOnce() -> Result<Build, BuildError>) -> Self {
+        match load() {
+            Ok(build) => Self::with_build(build),
+            Err(error) => Self::missing(error.to_string()),
+        }
+    }
+
+    /// The build to serve, or `None` when there is none.
     pub fn build(&self) -> Option<&Build> {
-        self.build.as_deref()
+        self.build.as_deref().ok()
     }
 
-    /// The value that the page puts in `?v=`, or `None` when the flag is off.
+    /// The value that the page puts in `?v=`, or `None` when there is no build.
     pub fn version(&self) -> Option<&str> {
         self.build().map(Build::version)
     }
+
+    /// Why there is no build, or `None` when there is one.
+    pub fn problem(&self) -> Option<&str> {
+        self.build.as_ref().err().map(|problem| &**problem)
+    }
+}
+
+/// The page that `GET /` answers when there is no build: what is wrong and what to run. It holds
+/// no script, so the page needs nothing from the CSP.
+pub fn missing_page(problem: &str) -> String {
+    format!(
+        "<!doctype html>\n\
+         <html lang=\"en\">\n\
+         <head>\n\
+         <meta charset=\"utf-8\">\n\
+         <title>AI Intervention Agent: the page is not built</title>\n\
+         </head>\n\
+         <body>\n\
+         <h1>The page is not built</h1>\n\
+         <p>This server holds no build of the page. The API works.</p>\n\
+         <p>Run <code>cargo xtask build-ui</code>, then build the server again with \
+         <code>cargo build -p ai-intervention-agent</code>.</p>\n\
+         <pre>{}</pre>\n\
+         </body>\n\
+         </html>\n",
+        escape_html(problem)
+    )
 }
 
 #[cfg(test)]
 mod tests {
-    use std::cell::Cell;
-
     use super::*;
     use crate::assets::wasm::sample;
-    use crate::config::env::MapEnv;
-
-    fn env(value: &str) -> MapEnv {
-        MapEnv::new([(ENV_WASM_UI, value)])
-    }
 
     #[test]
-    fn four_words_turn_the_page_on_in_any_case() {
-        for word in [
-            "1",
-            "true",
-            "True",
-            "TRUE",
-            "yes",
-            "Yes",
-            "YES",
-            "on",
-            "On",
-            "ON",
-            " on ",
-            "\ttrue\n",
-            "\u{a0}1\u{3000}",
-        ] {
-            assert!(flag_is_on(&env(word)), "{word:?}");
-        }
-    }
-
-    #[test]
-    fn every_other_value_and_no_value_leave_it_off() {
-        for word in [
-            "",
-            " ",
-            "0",
-            "false",
-            "no",
-            "off",
-            "2",
-            "10",
-            "enabled",
-            "onn",
-            "yes please",
-            "y",
-            "t",
-            "-1",
-            "on off",
-        ] {
-            assert!(!flag_is_on(&env(word)), "{word:?}");
-        }
-        assert!(!flag_is_on(&MapEnv::default()));
-        assert!(!flag_is_on(&MapEnv::new([("AIIA_WASM_UI_", "1")])));
-    }
-
-    #[test]
-    fn a_flag_that_is_off_does_not_look_for_a_build() {
-        let asked = Cell::new(false);
-        let ui = WasmUi::from_env_with(&env("0"), || {
-            asked.set(true);
-            Ok(sample::build())
-        })
-        .expect("off never fails");
-        assert!(!ui.is_on());
+    fn a_state_that_loaded_nothing_has_no_build_and_says_what_to_run() {
+        let ui = WasmUi::default();
         assert!(ui.build().is_none());
         assert!(ui.version().is_none());
-        assert!(!asked.get());
+        let problem = ui.problem().expect("a reason");
+        assert!(problem.contains("run cargo xtask build-ui"), "{problem}");
     }
 
     #[test]
-    fn a_flag_that_is_on_keeps_the_build_and_its_version() {
-        let ui = WasmUi::from_env_with(&env("on"), || Ok(sample::build())).expect("a build");
-        assert!(ui.is_on());
+    fn a_build_keeps_its_version_and_has_no_problem() {
+        let ui = WasmUi::from_load(|| Ok(sample::build()));
         assert_eq!(ui.version(), Some(sample::VERSION));
         assert!(ui.build().is_some());
+        assert!(ui.problem().is_none());
         let copy = ui.clone();
         assert_eq!(copy.version(), Some(sample::VERSION));
     }
 
     #[test]
-    fn a_flag_that_is_on_without_a_build_stops_the_start_and_says_what_to_run() {
-        let error = WasmUi::from_env_with(&env("1"), || Build::load(&|_| None))
-            .expect_err("no manifest, no start");
-        let text = error.to_string();
-        assert!(text.contains("run cargo xtask build-ui"), "{text}");
-        assert!(text.contains("AIIA_WASM_UI"), "{text}");
-        assert!(text.contains("manifest.json"), "{text}");
+    fn a_build_that_cannot_be_loaded_becomes_a_reason_and_not_a_stop() {
+        let ui = WasmUi::from_load(|| Build::load(&|_| None));
+        assert!(ui.build().is_none());
+        let problem = ui.problem().expect("a reason");
+        assert!(problem.contains("run cargo xtask build-ui"), "{problem}");
+        assert!(problem.contains("manifest.json"), "{problem}");
     }
 
     #[test]
-    fn the_embedded_build_decides_a_start_with_the_flag_on() {
-        match WasmUi::from_env(&env("yes")) {
-            Ok(ui) => assert!(ui.is_on()),
-            Err(error) => assert!(error.to_string().contains("run cargo xtask build-ui")),
-        }
-        assert!(!WasmUi::from_env(&env("no")).expect("off").is_on());
+    fn the_embedded_build_decides_what_the_binary_serves() {
+        let ui = WasmUi::embedded();
+        assert_eq!(ui.build().is_some(), Build::embedded().is_ok());
+        assert_eq!(ui.problem().is_some(), Build::embedded().is_err());
+    }
+
+    #[test]
+    fn the_plain_page_says_what_to_run_and_holds_no_script() {
+        let page = missing_page("the folder assets/wasm has no <manifest.json> & more");
+        assert!(page.starts_with("<!doctype html>\n"));
+        assert!(page.contains("<code>cargo xtask build-ui</code>"));
+        assert!(page.contains("<code>cargo build -p ai-intervention-agent</code>"));
+        assert!(page.contains("&lt;manifest.json&gt; &amp; more"));
+        assert!(!page.contains("<script"));
+        assert!(!page.contains("/static/js/wasm/"));
     }
 }

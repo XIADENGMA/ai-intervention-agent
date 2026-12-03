@@ -2,9 +2,9 @@
 //!
 //! Python has no route for them. `/static/js/<filename>` does not match a slash, so the path
 //! falls to the `static` endpoint of Flask, which finds no such folder and answers 404. This
-//! module keeps that answer for everything it does not serve. With the flag off, and for every
-//! name that is not one of the three, it hands the request to the static routes, so the 404 is
-//! theirs byte for byte.
+//! module keeps that answer for everything it does not serve. With no build, and for every name
+//! that is not one of the three, it hands the request to the static routes, so the 404 is theirs
+//! byte for byte.
 //!
 //! The pattern takes everything below the folder, and the module decides on the decoded path of
 //! the request, as Flask routes on it. The router tries this pattern before the generic
@@ -39,7 +39,7 @@ async fn serve(
     answer(&state, &facts, &parts)
 }
 
-/// The file when the flag is on and the name is one of the three, else what the static routes
+/// The file when there is a build and the name is one of the three, else what the static routes
 /// answer. The compression hook of the Python server runs on a file like on any other.
 fn answer(state: &AppState, facts: &RequestFacts, parts: &Parts) -> Response {
     let ask = Ask::from_request(&parts.method, &parts.headers);

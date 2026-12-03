@@ -13,6 +13,7 @@ use std::fs;
 use std::os::unix::process::ExitStatusExt;
 use std::sync::{Mutex, PoisonError};
 
+use ai_intervention_agent::assets::wasm::Build;
 use e2e_support::events::EventStream;
 use e2e_support::{
     ANSWER, Answer, INFO, LONG, Mcp, Room, STOP_LIMIT, WebProc, port_open, send_signal, until,
@@ -22,6 +23,12 @@ use serde_json::{Value, json};
 
 /// What each process writes when it sees that the config file changed.
 const RELOADED: &str = "config file change detected, reloading";
+
+/// Whether the binary holds a build of the page, as it does after `cargo xtask build-ui`. Without
+/// one, `GET /` answers a plain page that says what to run, and a test checks that page instead.
+fn has_a_build() -> bool {
+    Build::embedded().is_ok()
+}
 
 fn ids_of(tasks: &[Value]) -> Vec<String> {
     let mut ids: Vec<String> = tasks
@@ -206,11 +213,17 @@ fn an_edit_of_the_config_reaches_the_page_the_tasks_and_the_mcp_process() {
         "the countdown of the template: {task}"
     );
     let mut events = EventStream::open(room.port);
-    let (_, page) = room.get_text("/").expect("the page");
-    assert!(
-        page.contains("window.AIIA_CONFIG_LANG = \"auto\";"),
-        "{page}"
-    );
+    let (status, page) = room.get_text("/").expect("the page");
+    if has_a_build() {
+        assert_eq!(status, 200, "{page}");
+        assert!(
+            page.contains("window.AIIA_CONFIG_LANG = \"auto\";"),
+            "{page}"
+        );
+    } else {
+        assert_eq!(status, 503, "{page}");
+        assert!(page.contains("cargo xtask build-ui"), "{page}");
+    }
     // The page asks for the config when it loads. As in Python, the Web UI ties the countdown of
     // the tasks to the config at the first such request, and not before.
     let (status, config) = room
@@ -238,12 +251,14 @@ fn an_edit_of_the_config_reaches_the_page_the_tasks_and_the_mcp_process() {
 
     events.wait_for("config_changed", LONG, || room.logs());
     let (_, page) = room.get_text("/").expect("the next page");
-    assert!(
-        page.starts_with("<!doctype html>\n<html lang=\"zh-TW\" dir=\"ltr\">"),
-        "{}",
-        &page[..page.len().min(300)]
-    );
-    assert!(page.contains("window.AIIA_CONFIG_LANG = \"zh-TW\";"));
+    if has_a_build() {
+        assert!(
+            page.starts_with("<!doctype html>\n<html lang=\"zh-TW\" dir=\"ltr\">"),
+            "{}",
+            &page[..page.len().min(300)]
+        );
+        assert!(page.contains("window.AIIA_CONFIG_LANG = \"zh-TW\";"));
+    }
     until(
         LONG,
         || format!("the open task kept its countdown\n{}", room.logs()),
