@@ -1,5 +1,7 @@
 # Release checklist
 
+> **Publishing is deferred.** This checklist describes the release of the Python package. No workflow publishes the Rust binary, and `.github/workflows/release.yml` still describes the Python release. The checklist stays as the record of that flow, and some commands in it need the Python product, which the cutover removes. The steps that still hold for a version bump are under [Release](workflow.md#release) in `workflow.md`.
+
 Run these steps in order before you push tag `vX.Y.Z`. Each step lists one command and what you should see when it succeeds.
 
 Run `export UV_FROZEN=1` first and keep it set for the whole checklist. With it, every `uv` command below reads `uv.lock` and never writes it. Without it, a uv config that makes a PyPI mirror the default index rewrites the whole lock into mirror URLs, and `git add -A` puts that rewrite into the release commit. The `check-uv-lock-is-public` pre-commit hook stops such a commit.

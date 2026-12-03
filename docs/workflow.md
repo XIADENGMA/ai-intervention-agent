@@ -4,49 +4,53 @@ Development and release steps for this repo. Reusable notes live here because `T
 
 ## Web UI smoke test
 
-- `uv run python scripts/manual_test.py --port 8080 --verbose --thread-timeout 0`
+- `cargo run -p ai-intervention-agent -- web --port 8080 --prompt "Smoke test" --predefined-options "Yes|||No"`
+  - A built binary takes the same flags: `ai-intervention-agent web --port 8080 --prompt "Smoke test"`. `ai-intervention-agent web --help` lists all of them.
 - Open (local): `http://127.0.0.1:8080` (LAN, once `network_security.bind_interface` is `"0.0.0.0"`: `http://ai.local:8080` or `http://<LAN-IP>:8080`, and you sign in with `network_security.api_token`)
+- The page is WebAssembly. After a change under `crates/aiia-ui*`, run `cargo xtask build-ui`, then build the server again: the binary embeds the files that `build-ui` writes. `build-ui` needs `wasm-bindgen` (the CLI of the version that `Cargo.lock` locks) and `wasm-opt` on `PATH`, and it says which one is missing.
 - VS Code extension (optional): set `ai-intervention-agent.serverUrl` to an address of this computer (e.g. `http://localhost:8080`)
 
-## Pre-commit (local CI gate)
+## Before you commit (local CI)
 
-- One command: `uv run python scripts/ci_gate.py`
-  - Default local mode runs `uv sync` (it may update `uv.lock`; the shortcuts below never do), `ruff format`, ruff, ty, the i18n and locale checks, the brand-color check, the API docs checks (`docs/api/` and `docs/api.zh-CN/`), the version check, minify, precompress, pytest, and the i18n red-team smoke test. `scripts/ci_gate.py` has the exact order.
-  - CI mode (check only): `uv run python scripts/ci_gate.py --ci` (add `--with-coverage` to measure coverage; the CI workflow does that on one Python version only)
-  - Include VS Code: `uv run python scripts/ci_gate.py --with-vscode`
-  - Shortcuts (they never rewrite `uv.lock`; after a dependency change, run `make lock` first):
-    - `make ci` ≡ `uv run --frozen python scripts/ci_gate.py`
-    - `make coverage` ≡ `uv run --frozen python scripts/ci_gate.py --with-coverage`
-    - `make vscode-check` ≡ `uv run --frozen python scripts/ci_gate.py --with-vscode`
-    - `make help` lists every shortcut
-- Single tools when you fix one thing:
+- One command: `make ci` runs the jobs of the CI workflow. `make help` lists every shortcut.
+- Rust, one check at a time:
+  - `cargo fmt --all` (`--check` to verify)
+  - `cargo clippy --workspace --all-targets -- -D warnings`
+  - `cargo test --workspace`
+- Contract replay (the recorded HTTP and MCP behavior; see [`contributor-guide-invariant-tests.md`](contributor-guide-invariant-tests.md)):
+  - `cargo xtask contract verify` builds the binary, replays every scenario in `contract/scenarios/` and compares the answers with `contract/golden/`
+  - `cargo xtask contract mcp-verify` does the same for the MCP scenarios in `contract/mcp/` (`--slow` adds the scenarios that take many seconds)
+  - `contract record` and `contract mcp-record` need the Python oracle to write new golden files. They cannot run after the Python product is removed. The recorded files stay as the contract.
+- Page, after a change under `crates/aiia-ui*`:
+  - `cargo xtask build-ui` writes the page files, and `cargo xtask size-gate` fails when their Brotli size is above 430,000 bytes
+  - `cargo xtask lottie-scan` fails on a Lottie file that the page player does not draw
+  - `cargo xtask e2e` builds the binary and runs the end-to-end tests (`e2e_session`, `e2e_state`, `e2e_stories`)
+- Python tools that stay (checks, generators and the tests of kept files). The `make` shortcuts never rewrite `uv.lock`, because the Makefile sets `UV_FROZEN`. Plain `uv sync` and `uv run` may update it. After a dependency change, run `make lock` first.
+  - `make install` ≡ `uv sync --frozen --all-groups`
   - `uv run ruff check .` (`--fix` to apply)
   - `uv run ruff format .` (`--check` to verify)
   - `uv run ty check .`
   - `uv run pytest -q`
-  - `uv run python scripts/minify_assets.py`
-  - `uv run python scripts/precompress_static.py`
-  - `uv run python scripts/check_i18n_locale_parity.py`; `uv run python scripts/check_locales.py` covers VS Code manifest strings (`package.nls*.json`) and shared `aiia.*` keys (`ci_gate.py` runs both)
-  - `uv run python scripts/bump_version.py --check --from-pyproject`
-- VS Code: `npm run vscode:check` (headless Linux: `xvfb-run -a npm run vscode:check`; fnm: `fnm exec --using v24.14.0 -- npm run vscode:check`)
-  - Creates a `.vsix` under `packages/vscode/` (gitignored). `ci_gate.py --with-vscode` removes it before and after. After a manual run: `rm -f packages/vscode/*.vsix`
+  - `uv run python scripts/minify_assets.py` and `uv run python scripts/precompress_static.py` write the `.min.*`, `.br` and `.gz` copies beside the files under `src/ai_intervention_agent/static/`. Run both after you edit a CSS or JS file there. The pre-commit hooks check that the copies are fresh.
+  - `uv run python scripts/check_i18n_locale_parity.py`; `uv run python scripts/check_locales.py` covers VS Code manifest strings (`package.nls*.json`) and shared `aiia.*` keys
+  - `uv run python scripts/bump_version.py --check`
+  - `make dependency-audit` ≡ `uv run --frozen python scripts/dependency_audit.py --gate local` audits the npm lockfile only (see [`security/dependency-audit.md`](security/dependency-audit.md))
+- VS Code: `npm run vscode:check` (headless Linux: `xvfb-run -a npm run vscode:check`; fnm: `fnm exec --using 24 -- npm run vscode:check`)
+  - Creates a `.vsix` under `packages/vscode/` (gitignored). After a manual run: `rm -f packages/vscode/*.vsix`
+- Hooks:
+  - `make install-hooks` ≡ `uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push`
+  - `make pre-commit` ≡ `uv run --frozen pre-commit run --all-files`
 
-## Release (tag triggers `.github/workflows/release.yml`)
+## Release
 
-- Run `export UV_FROZEN=1` first and keep it set for the whole release: with it, `uv` never rewrites `uv.lock` (a uv config that makes a PyPI mirror the default index does that otherwise). [`release-checklist.md`](release-checklist.md) has the steps in order.
+Publishing is deferred. No workflow publishes the Rust binary, and `.github/workflows/release.yml` and the release pages still describe the Python release (see the notice at the top of [`release-checklist.md`](release-checklist.md)). These steps stay valid for a version bump:
+
+- Run `export UV_FROZEN=1` first and keep it set for the whole bump. With it set, `uv` never rewrites `uv.lock`. Without it, a uv config that makes a package mirror the default index rewrites the lock.
 - Sync versions (no `v` prefix on the argument): `uv run python scripts/bump_version.py X.Y.Z`
-  - Touches `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json`, `packages/vscode/package.json`, `.github/ISSUE_TEMPLATE/bug_report.yml`, `CITATION.cff`
+  - Touches every file that holds the version. `uv run python scripts/bump_version.py --check` fails when one of them disagrees.
   - Sets `CITATION.cff` `version` and `date-released` from `## [X.Y.Z] - YYYY-MM-DD` in `CHANGELOG.md` (promote `[Unreleased]` first; without that heading the script leaves the date and warns)
-  - Optional: `--ci-gate --with-vscode`
 - `git commit -m "<type>: <message>"`
 - `git tag -a vX.Y.Z -m "vX.Y.Z"`
-- `make release-check` before push (counts local tags vs `origin`; fails at four or more unpushed `v*.*.*` tags)
+- `make release-check` ≡ `uv run --frozen python scripts/check_tag_push_safety.py` before push (it counts local tags against `origin` and fails at four or more unpushed `v*.*.*` tags)
 - `git push --follow-tags origin main` (or push tags one by one if the check failed)
-- If the release pipeline fails: fix, bump patch, tag again. Do not retag a version already on PyPI or Open VSX. See [`release-recovery.md`](release-recovery.md).
-
-## Post-release checks
-
-- GitHub Actions: `Tests`, `VSCode Extension (Lint/Test)`, and `Release` are green ([actions](https://github.com/XIADENGMA/ai-intervention-agent/actions); `gh run list --limit 20`, `gh run watch <run-id> --exit-status`)
-- PyPI: latest `ai-intervention-agent` is `X.Y.Z` ([pypi](https://pypi.org/project/ai-intervention-agent/))
-- Open VSX: `xiadengma.ai-intervention-agent` is `X.Y.Z` ([open-vsx](https://open-vsx.org/extension/xiadengma/ai-intervention-agent))
-- GitHub Releases: assets include `.whl`, `.tar.gz`, `.vsix` (`gh release view vX.Y.Z`)
+- If a release step fails, see [`release-recovery.md`](release-recovery.md).

@@ -4,49 +4,53 @@
 
 ## Web UI 冒烟测试
 
-- `uv run python scripts/manual_test.py --port 8080 --verbose --thread-timeout 0`
+- `cargo run -p ai-intervention-agent -- web --port 8080 --prompt "Smoke test" --predefined-options "Yes|||No"`
+  - 已构建的二进制用同样的参数：`ai-intervention-agent web --port 8080 --prompt "Smoke test"`。`ai-intervention-agent web --help` 列出全部参数。
 - 打开（本机）：`http://127.0.0.1:8080`（局域网访问前先把 `network_security.bind_interface` 设成 `"0.0.0.0"`：`http://ai.local:8080` 或 `http://<局域网IP>:8080`，并用 `network_security.api_token` 登录）
+- 页面是 WebAssembly。改了 `crates/aiia-ui*` 下的代码后，先跑 `cargo xtask build-ui`，再重新构建服务端：二进制内嵌 `build-ui` 写出的文件。`build-ui` 需要 `PATH` 上有 `wasm-bindgen`（版本与 `Cargo.lock` 锁定的一致的 CLI）和 `wasm-opt`，缺哪个会直接提示。
 - VS Code 扩展（可选）：在设置里把 `ai-intervention-agent.serverUrl` 配成本机的地址（例如 `http://localhost:8080`）
 
-## 提交前（本地 CI gate）
+## 提交前（本地 CI）
 
-- 一键：`uv run python scripts/ci_gate.py`
-  - 默认本地模式依次跑 `uv sync`（可能更新 `uv.lock`；下面的快捷命令不会）、`ruff format`、ruff、ty、i18n 与 locale 检查、品牌色检查、API 文档检查（`docs/api/` 和 `docs/api.zh-CN/`）、版本检查、minify、precompress、pytest，以及 i18n red-team 冒烟测试；确切顺序见 `scripts/ci_gate.py`
-  - CI 模式（只检查）：`uv run python scripts/ci_gate.py --ci`（要统计覆盖率就加 `--with-coverage`；CI 工作流只在一个 Python 版本上这样跑）
-  - 含 VS Code：`uv run python scripts/ci_gate.py --with-vscode`
-  - 快捷命令（不会改写 `uv.lock`；改了依赖先跑 `make lock`）：
-    - `make ci` ≡ `uv run --frozen python scripts/ci_gate.py`
-    - `make coverage` ≡ `uv run --frozen python scripts/ci_gate.py --with-coverage`
-    - `make vscode-check` ≡ `uv run --frozen python scripts/ci_gate.py --with-vscode`
-    - `make help` 列出全部快捷命令
-- 单项修复时用：
+- 一键：`make ci` 跑 CI 工作流里的各个任务。`make help` 列出全部快捷命令。
+- Rust，逐项检查：
+  - `cargo fmt --all`（`--check` 只查）
+  - `cargo clippy --workspace --all-targets -- -D warnings`
+  - `cargo test --workspace`
+- 契约回放（录制下来的 HTTP 与 MCP 行为；见 [`contributor-guide-invariant-tests.zh-CN.md`](contributor-guide-invariant-tests.zh-CN.md)）：
+  - `cargo xtask contract verify` 会构建二进制，回放 `contract/scenarios/` 里的每个场景，并把应答与 `contract/golden/` 对比
+  - `cargo xtask contract mcp-verify` 对 `contract/mcp/` 里的 MCP 场景做同样的事（`--slow` 加上要跑很多秒的场景）
+  - `contract record` 与 `contract mcp-record` 需要 Python oracle 才能写新的 golden 文件，Python 产品移除后无法运行。已录制的文件保留，作为契约。
+- 页面，改了 `crates/aiia-ui*` 下的代码后：
+  - `cargo xtask build-ui` 写出页面文件，`cargo xtask size-gate` 在 Brotli 体积超过 430,000 字节时失败
+  - `cargo xtask lottie-scan` 在遇到页面播放器画不出来的 Lottie 文件时失败
+  - `cargo xtask e2e` 构建二进制并跑端到端测试（`e2e_session`、`e2e_state`、`e2e_stories`）
+- 保留下来的 Python 工具（检查、生成器和保留文件的测试）。`make` 快捷命令不会改写 `uv.lock`，因为 Makefile 设了 `UV_FROZEN`。直接跑 `uv sync` 和 `uv run` 可能更新它。改了依赖先跑 `make lock`。
+  - `make install` ≡ `uv sync --frozen --all-groups`
   - `uv run ruff check .`（`--fix` 自动修）
   - `uv run ruff format .`（`--check` 只查）
   - `uv run ty check .`
   - `uv run pytest -q`
-  - `uv run python scripts/minify_assets.py`
-  - `uv run python scripts/precompress_static.py`
-  - `uv run python scripts/check_i18n_locale_parity.py`；`uv run python scripts/check_locales.py` 检查 VS Code 清单文案（`package.nls*.json`）与 Web UI / 扩展共用的 `aiia.*` key（`ci_gate.py` 两个都跑）
-  - `uv run python scripts/bump_version.py --check --from-pyproject`
-- VS Code：`npm run vscode:check`（无头 Linux：`xvfb-run -a npm run vscode:check`；fnm：`fnm exec --using v24.14.0 -- npm run vscode:check`）
-  - 会在 `packages/vscode/` 生成 `.vsix`（已 gitignore）。`ci_gate.py --with-vscode` 前后会自动删。手动跑完后：`rm -f packages/vscode/*.vsix`
+  - `uv run python scripts/minify_assets.py` 与 `uv run python scripts/precompress_static.py` 会在 `src/ai_intervention_agent/static/` 下的文件旁写出 `.min.*`、`.br`、`.gz` 副本。改了那里的 CSS 或 JS 后两个都要跑。pre-commit 钩子会检查副本是否最新。
+  - `uv run python scripts/check_i18n_locale_parity.py`；`uv run python scripts/check_locales.py` 检查 VS Code 清单文案（`package.nls*.json`）与 Web UI / 扩展共用的 `aiia.*` key
+  - `uv run python scripts/bump_version.py --check`
+  - `make dependency-audit` ≡ `uv run --frozen python scripts/dependency_audit.py --gate local` 只审计 npm 锁文件（见 [`security/dependency-audit.md`](security/dependency-audit.md)）
+- VS Code：`npm run vscode:check`（无头 Linux：`xvfb-run -a npm run vscode:check`；fnm：`fnm exec --using 24 -- npm run vscode:check`）
+  - 会在 `packages/vscode/` 生成 `.vsix`（已 gitignore）。手动跑完后：`rm -f packages/vscode/*.vsix`
+- 钩子：
+  - `make install-hooks` ≡ `uv run --frozen pre-commit install --hook-type pre-commit --hook-type pre-push`
+  - `make pre-commit` ≡ `uv run --frozen pre-commit run --all-files`
 
-## 发布（tag 触发 `.github/workflows/release.yml`）
+## 发布
 
-- 整个发布流程先执行 `export UV_FROZEN=1` 并一直保留：设了它，`uv` 不会改写 `uv.lock`（不设的话，本机的 uv 配置若把 PyPI 镜像设成默认索引，就会改写）。按顺序的步骤见 [`release-checklist.md`](release-checklist.md)。
+发布已推迟。没有工作流会发布 Rust 二进制，`.github/workflows/release.yml` 和发布页面仍在描述 Python 版发布（见 [`release-checklist.md`](release-checklist.md) 顶部的说明）。下面这些步骤对升版本号仍然有效：
+
+- 先执行 `export UV_FROZEN=1`，整个升版本过程一直保留。设了它，`uv` 不会改写 `uv.lock`。不设的话，本机的 uv 配置若把某个包镜像设成默认索引，就会改写锁文件。
 - 同步版本（参数不带 `v`）：`uv run python scripts/bump_version.py X.Y.Z`
-  - 会改 `pyproject.toml`、`uv.lock`、`package.json`、`package-lock.json`、`packages/vscode/package.json`、`.github/ISSUE_TEMPLATE/bug_report.yml`、`CITATION.cff`
+  - 会改所有记录版本号的文件。`uv run python scripts/bump_version.py --check` 在其中某个文件不一致时失败。
   - `CITATION.cff` 的 `version` 和 `date-released` 来自 `CHANGELOG.md` 里 `## [X.Y.Z] - YYYY-MM-DD`（先把 `[Unreleased]` 改成这个版本标题；没有该标题则不动日期并在 stderr 提示）
-  - 可选：`--ci-gate --with-vscode`
 - `git commit -m "<type>: <message>"`
 - `git tag -a vX.Y.Z -m "vX.Y.Z"`
-- push 前跑 `make release-check`（对比本地与 `origin` 的 tag；未推送的 `v*.*.*` 达到 4 个则失败）
+- push 前跑 `make release-check` ≡ `uv run --frozen python scripts/check_tag_push_safety.py`（对比本地与 `origin` 的 tag；未推送的 `v*.*.*` 达到 4 个则失败）
 - `git push --follow-tags origin main`（检查失败则改为逐个 `git push origin vX.Y.Z`）
-- 流水线失败：修复后 bump patch 再打 tag。不要对已出现在 PyPI / Open VSX 的版本 force-retag。见 [`release-recovery.md`](release-recovery.md)。
-
-## 发布后验收
-
-- GitHub Actions：`Tests`、`VSCode Extension (Lint/Test)`、`Release` 均为 Success（[Actions](https://github.com/XIADENGMA/ai-intervention-agent/actions)；`gh run list --limit 20`、`gh run watch <run-id> --exit-status`）
-- PyPI：`ai-intervention-agent` 最新版为 `X.Y.Z`（[PyPI](https://pypi.org/project/ai-intervention-agent/)）
-- Open VSX：`xiadengma.ai-intervention-agent` 为 `X.Y.Z`（[Open VSX](https://open-vsx.org/extension/xiadengma/ai-intervention-agent)）
-- GitHub Releases：对应 tag 含 `.whl`、`.tar.gz`、`.vsix`（`gh release view vX.Y.Z`）
+- 发布步骤失败时见 [`release-recovery.zh-CN.md`](release-recovery.zh-CN.md)。

@@ -18,9 +18,9 @@ This page lists where to send a question so it gets a useful answer. Skim it bef
 ## Before you open an issue
 
 1. Search existing issues and discussions.
-2. Confirm you are on the latest release (`pip install -U ai-intervention-agent`; VS Code from Open VSX or [Releases](https://github.com/xiadengma/ai-intervention-agent/releases/latest)).
+2. Confirm you are on the latest build (rebuild from the latest `main`; VS Code from Open VSX or [Releases](https://github.com/xiadengma/ai-intervention-agent/releases/latest)).
 3. Read [`README.md`](../README.md), [`docs/troubleshooting.md`](../docs/troubleshooting.md), [`docs/configuration.md`](../docs/configuration.md), [`docs/mcp_tools.md`](../docs/mcp_tools.md).
-4. Reproduce on published code: `uv run python scripts/manual_test.py --port 8080 --verbose`.
+4. Reproduce with a plain server: `ai-intervention-agent web --port 8080 --prompt "test"`.
 5. Collect logs: `ai-intervention-agent.logLevel = "debug"` in VS Code, or `AI_INTERVENTION_AGENT_LOG_LEVEL=DEBUG` for the server.
 
 ## Response expectations
