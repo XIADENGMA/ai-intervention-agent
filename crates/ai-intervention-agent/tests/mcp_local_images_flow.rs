@@ -20,7 +20,7 @@ use std::time::{Duration, Instant};
 
 use ai_intervention_agent::config::{Config, ConfigHandle};
 use ai_intervention_agent::mcp::feedback::{
-    CallContext, CallPeer, Cancel, FeedbackParts, FeedbackService, Timings, ToolFailure,
+    CallContext, CallPeer, Cancel, FeedbackParts, FeedbackService, NoPeer, Timings, ToolFailure,
 };
 use ai_intervention_agent::mcp::local_images::{
     ImageFailure, LocalImages, PreparedPrompt, Reason, SkippedImage,
@@ -151,6 +151,8 @@ impl LocalImages for Images {
 enum Roots {
     Answer(Vec<PathBuf>),
     Never,
+    /// The call has no connection to ask. Python calls the tool with `ctx=None` for this.
+    NoConnection,
 }
 
 struct Peer {
@@ -172,6 +174,7 @@ impl CallPeer for Peer {
                 Box::pin(async move { list })
             }
             Roots::Never => Box::pin(std::future::pending()),
+            Roots::NoConnection => Box::pin(async { Vec::new() }),
         }
     }
 }
@@ -280,13 +283,14 @@ impl Rig {
         cancel: Cancel,
     ) -> tokio::task::JoinHandle<Result<Vec<ContentBlock>, ToolFailure>> {
         let service = Arc::clone(&self.service);
-        let ctx = CallContext {
-            peer: Arc::new(Peer {
+        let peer: Arc<dyn CallPeer> = match roots {
+            Roots::NoConnection => Arc::new(NoPeer),
+            roots => Arc::new(Peer {
                 roots,
                 asked: Arc::clone(&self.roots_asked),
             }),
-            cancel,
         };
+        let ctx = CallContext { peer, cancel };
         let arguments = json!({ "message": message })
             .as_object()
             .cloned()
@@ -383,6 +387,26 @@ async fn a_client_that_never_answers_roots_list_does_not_hold_the_call() {
     );
     // The job ran, and it ran with no roots from the client.
     assert_eq!(*lock(&rig.images.roots_seen), [Vec::<PathBuf>::new()]);
+    rig.leave().await;
+}
+
+#[tokio::test]
+async fn a_call_with_no_connection_has_no_roots_and_still_reads_the_images_of_the_setting() {
+    assert!(NoPeer.client_roots().await.is_empty());
+
+    let rig = Rig::start(Job::ReadOne, fast()).await;
+    let call = rig.start_call(Roots::NoConnection, Cancel::never());
+    rig.answer(call).await;
+
+    assert_eq!(*lock(&rig.images.roots_seen), [Vec::<PathBuf>::new()]);
+    assert_eq!(rig.roots_asked.load(Ordering::SeqCst), 0);
+    let posted = rig.web.posted();
+    let task_id = posted[0]["task_id"].as_str().expect("task_id");
+    assert_eq!(
+        posted[0]["prompt"],
+        format!("look at ![shot](/api/tasks/{task_id}/images/0) please")
+    );
+    assert_eq!(posted[0]["prompt_images"].as_array().map(Vec::len), Some(1));
     rig.leave().await;
 }
 
