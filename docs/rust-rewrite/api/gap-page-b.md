@@ -20,7 +20,7 @@ A lock is a vector (`contract/vectors/ui_*`, recorded on the old script and repl
 ## Findings
 
 - Old page and Rust page agree in every case that the Python tests state. No product code changed.
-- WebKit hands out live ranges. After the copy through a selection, neither page puts the page selection back (`getRangeAt` ranges follow the helper). The Python tests state the restore, and they run in a fake DOM where it works. `g_page_b.mjs` holds the Rust page to the old page in WebKit. A one-line change in `aiia-ui-web/src/clipboard.rs` (`clone_range` when saving) would fix both, and it would differ from the oracle.
+- WebKit hands out live ranges. After the copy through a selection, neither page puts the page selection back (`getRangeAt` ranges follow the helper). The Python tests state the restore, and they run in a fake DOM where it works. `g_page_b.mjs` holds the Rust page to the old page in WebKit. A one-line change in `aiia-ui-web/src/clipboard.rs` (`clone_range` when saving) would likely fix both, and it would differ from the oracle.
 - The accepted differences of S8 apply to some cases: raw templates, the title of a notification is always the product name, no JS globals, a send that cannot fail.
 
 ## `test_the_test_notification_says_what_happened_r1070.py` (147)
@@ -66,7 +66,7 @@ Covered. `r822/*` scenarios (13), `rules.summarize`, `gap_page_b_words.rs` (the 
 
 ## `test_feat_custom_sound.py` (18)
 
-Covered. Error codes, duration limit and dispatch: `r1022/*`, `r963/*`. Constants, MIME list, controls of the template, style sheet classes, reduced motion, locale keys: `gap_page_b_words.rs`. Wiring of the three events and the reset: in-source tests of `settings/tests.rs`. n/a: the five public methods and the default parameter (source form).
+Covered. Error codes, duration limit and dispatch: `r1022/*`, `r963/*`. Constants, MIME list, controls of the template, style sheet classes, reduced motion, locale keys: `gap_page_b_words.rs`. Wiring of the three events and the reset: tests of `settings/tests.rs` that were there before (`the_custom_sound_shows_what_the_browser_keeps`, `an_emptied_file_box_only_resets_itself`, `a_reset_keeps_the_bark_url_and_key_clears_the_sound_and_saves_and_sends`). n/a: the five public methods and the default parameter (source form).
 
 ## `test_bark_test_page_says_it_opened_r1030.py` (17)
 
