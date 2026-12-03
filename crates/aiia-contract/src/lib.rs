@@ -2,7 +2,9 @@
 //!
 //! The Python Web UI is the oracle. A scenario is a script of requests. `record` runs it against
 //! the oracle, twice, and stores the transcript as a golden file when both runs agree. `verify`
-//! runs the same scenario against the Rust server and diffs the normalized transcripts.
+//! runs the same scenario against the Rust server and diffs the normalized transcripts. Only
+//! `record` needs the oracle. It reads the folder of the oracle from `AIIA_ORACLE_ROOT`, see
+//! the `oracle` module.
 //!
 //! Layout, relative to the repository root:
 //!
@@ -21,6 +23,7 @@ pub mod exec;
 pub mod fake_bark;
 pub mod generate;
 pub mod mcp;
+pub mod oracle;
 pub mod raw;
 pub mod scenario;
 pub mod server;
@@ -80,34 +83,15 @@ impl Layout {
         self.root.join("config.toml.default")
     }
 
-    pub fn serve_script(&self) -> PathBuf {
-        self.root.join("tools/golden/serve.py")
-    }
-
-    /// The Python oracle. `AIIA_ORACLE_PYTHON` and `AIIA_ORACLE_SRC` override the defaults.
+    /// The Python oracle, from the folder that `AIIA_ORACLE_ROOT` names. Without the variable it
+    /// is this checkout, when this checkout still holds the Python product.
     pub fn oracle(&self) -> Result<Target> {
-        let python = std::env::var_os("AIIA_ORACLE_PYTHON")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| self.root.join(".venv/bin/python"));
-        if !python.exists() {
-            bail!(
-                "oracle python not found at {}. Set AIIA_ORACLE_PYTHON, or run `uv sync --frozen` in the repository.",
-                python.display()
-            );
-        }
-        let src = std::env::var_os("AIIA_ORACLE_SRC")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| self.root.join("src"));
-        if !src.join("ai_intervention_agent").is_dir() {
-            bail!(
-                "oracle source not found at {}. Set AIIA_ORACLE_SRC to a checkout of the baseline.",
-                src.display()
-            );
-        }
+        let found = oracle::locate(&self.root, &|name| std::env::var_os(name))?;
         Ok(Target::Oracle {
-            python,
-            src,
-            serve_script: self.serve_script(),
+            src: found.src(),
+            serve_script: found.serve_script(),
+            python: found.python,
+            root: found.root,
         })
     }
 

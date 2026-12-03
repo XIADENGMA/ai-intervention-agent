@@ -71,7 +71,8 @@ enum Task {
 
 #[derive(Debug, Subcommand)]
 enum Contract {
-    /// Run scenarios against the Python oracle and write the golden files.
+    /// Run scenarios against the Python oracle and write the golden files. The oracle is the
+    /// folder that `AIIA_ORACLE_ROOT` names, a worktree of the tag `python-oracle-final`.
     Record {
         /// Only scenarios whose name contains one of these words.
         filter: Vec<String>,
@@ -87,7 +88,8 @@ enum Contract {
         #[arg(long, env = "AIIA_CANDIDATE_BIN")]
         binary: Option<PathBuf>,
     },
-    /// Run the MCP scenarios against the Python server and write the golden files.
+    /// Run the MCP scenarios against the Python server and write the golden files. It needs the
+    /// oracle, like `record`.
     McpRecord {
         /// Only scenarios whose name contains one of these words.
         filter: Vec<String>,
@@ -111,7 +113,7 @@ enum Contract {
     },
     /// Show which routes of the oracle the golden files exercise.
     Coverage,
-    /// Dump the oracle's route table to contract/routes.json.
+    /// Dump the oracle's route table to contract/routes.json. It needs the oracle, like `record`.
     Routes,
 }
 
@@ -280,13 +282,19 @@ fn show_coverage() -> Result<()> {
 
 fn dump_routes() -> Result<()> {
     let layout = Layout::discover()?;
-    let aiia_contract::Target::Oracle { python, src, .. } = layout.oracle()? else {
+    let aiia_contract::Target::Oracle {
+        python, root, src, ..
+    } = layout.oracle()?
+    else {
         bail!("oracle target expected");
     };
+    // The script of the oracle folder imports the package next to it. The table goes to this
+    // checkout, which keeps `contract/routes.json`.
     let status = Command::new(python)
-        .current_dir(&layout.root)
+        .current_dir(&root)
         .env("PYTHONPATH", src)
-        .arg(layout.root.join("tools/golden/dump_routes.py"))
+        .arg(root.join("tools/golden/dump_routes.py"))
+        .arg(layout.routes_file())
         .status()
         .context("run dump_routes.py")?;
     if !status.success() {
