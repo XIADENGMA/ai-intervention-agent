@@ -471,7 +471,7 @@ fn process() -> Value {
         None => {
             info.insert(
                 "resource_error".into(),
-                json!("OSError: process usage is read from /proc on Linux only"),
+                json!("OSError: process usage is not available on this system"),
             );
         }
     }
@@ -495,29 +495,35 @@ fn thread_count() -> usize {
         .unwrap_or(1)
 }
 
-/// Peak resident bytes, user and system CPU seconds of this process.
+/// Peak resident bytes, user and system CPU seconds of this process, from `getrusage`, as
+/// Python's `resource` module reads them. `ru_maxrss` is in bytes on macOS and in KiB elsewhere.
+#[cfg(unix)]
 fn usage() -> Option<(u64, f64, f64)> {
-    let status = std::fs::read_to_string("/proc/self/status").ok()?;
-    let peak_kib: u64 = status
-        .lines()
-        .find_map(|line| line.strip_prefix("VmHWM:"))?
-        .trim()
-        .trim_end_matches("kB")
-        .trim()
-        .parse()
-        .ok()?;
-    let stat = std::fs::read_to_string("/proc/self/stat").ok()?;
-    let after_name = stat.rsplit_once(')')?.1;
-    let fields: Vec<&str> = after_name.split_whitespace().collect();
-    // Fields 14 and 15 of the line are utime and stime; the split starts at field 3.
-    let ticks_per_second = 100.0;
-    let user: f64 = fields.get(11)?.parse().ok()?;
-    let system: f64 = fields.get(12)?.parse().ok()?;
+    use nix::sys::resource::{UsageWho, getrusage};
+    use nix::sys::time::TimeValLike;
+
+    let usage = getrusage(UsageWho::RUSAGE_SELF).ok()?;
+    let seconds = |time: nix::sys::time::TimeVal| {
+        std::time::Duration::from_micros(u64::try_from(time.num_microseconds()).unwrap_or(0))
+            .as_secs_f64()
+    };
+    let peak = u64::try_from(usage.max_rss()).ok()?;
+    let peak = if cfg!(target_vendor = "apple") {
+        peak
+    } else {
+        peak.saturating_mul(1024)
+    };
     Some((
-        peak_kib * 1024,
-        user / ticks_per_second,
-        system / ticks_per_second,
+        peak,
+        seconds(usage.user_time()),
+        seconds(usage.system_time()),
     ))
+}
+
+/// A system without `getrusage`: the section carries `resource_error`.
+#[cfg(not(unix))]
+fn usage() -> Option<(u64, f64, f64)> {
+    None
 }
 
 #[cfg(test)]
@@ -564,6 +570,26 @@ mod tests {
         assert_eq!(entry_time(&with(json!("5"))), 0.0);
         assert_eq!(entry_time(&with(json!(true))), 0.0);
         assert_eq!(entry_time(&Map::new()), 0.0);
+    }
+
+    /// The numbers come from `getrusage`, so macOS answers as well as Linux (the first Rust port
+    /// read `/proc` and left every other system with `resource_error`).
+    #[cfg(unix)]
+    #[test]
+    fn the_usage_comes_from_the_system_call_and_not_from_proc() {
+        let (peak, user, system) = usage().expect("getrusage answers");
+        assert!(
+            peak > 1_000_000,
+            "a running test holds more than a megabyte, got {peak}"
+        );
+        assert!((0.0..86_400.0).contains(&user), "user seconds: {user}");
+        assert!(
+            (0.0..86_400.0).contains(&system),
+            "system seconds: {system}"
+        );
+        let section = process();
+        assert!(section["peak_rss_bytes"].as_u64().expect("bytes") > 1_000_000);
+        assert!(section.get("resource_error").is_none());
     }
 
     #[test]

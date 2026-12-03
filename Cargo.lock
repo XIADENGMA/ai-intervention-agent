@@ -40,6 +40,7 @@ dependencies = [
  "libc",
  "mdns-sd",
  "minijinja",
+ "nix",
  "notify-rust",
  "percent-encoding",
  "regex",

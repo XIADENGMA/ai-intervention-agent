@@ -1,9 +1,10 @@
-//! `GET /apidocs` and `GET /apidocs/`: the page that says the API docs are off.
+//! `GET /apidocs` and `GET /apidocs/`: the page that says the API docs are not available.
 //!
-//! Python mounts the interactive Swagger UI (`flasgger`) only when `AI_AGENT_ENABLE_SWAGGER` is
-//! on, because the import costs about 75 ms of start time. Otherwise it answers both paths with one
-//! fixed page that tells how to turn the viewer on. This server has no live documentation. With
-//! the switch on, it answers with the same page (decision `swagger-live-open`).
+//! The Python release mounted the interactive Swagger UI (`flasgger`) only when
+//! `AI_AGENT_ENABLE_SWAGGER` was on, and otherwise answered both paths with one fixed page. This
+//! server has no live documentation. With the switch on or off it answers with one fixed page
+//! (decision `swagger-live-open`). The text of the page changed at the cutover: it no longer tells
+//! the reader to set a variable that does nothing (decision `cutover-apidocs-text`).
 
 use axum::Router;
 use axum::http::StatusCode;
@@ -84,12 +85,17 @@ mod tests {
     }
 
     #[test]
-    fn the_page_is_the_one_python_renders() {
+    fn the_page_says_the_docs_are_not_available_and_names_no_switch() {
         assert!(PAGE.starts_with("<!DOCTYPE html>\n<html lang=\"en\">"));
         assert!(PAGE.ends_with("</body></html>\n"));
-        assert!(PAGE.contains(
-            "https://github.com/XIADENGMA/ai-intervention-agent/blob/main/docs/api/index.md"
-        ));
+        assert!(PAGE.contains("<h1>API docs are not available</h1>"));
+        assert!(
+            PAGE.contains("https://github.com/XIADENGMA/ai-intervention-agent/tree/main/contract")
+        );
         assert!(!PAGE.contains("{github_url}"));
+        // The Python page told the reader to set a variable and named a Python import. Neither
+        // does anything in this server.
+        assert!(!PAGE.contains(SWITCH_ENV));
+        assert!(!PAGE.contains("flasgger"));
     }
 }

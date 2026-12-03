@@ -61,10 +61,11 @@ tracing-log.workspace = true
 tracing-subscriber.workspace = true
 
 # rustix: process and file calls of the Web UI lease. libc: O_NOFOLLOW and O_NONBLOCK for the files
-# that a prompt names.
+# that a prompt names. nix: `getrusage` for the server info resource.
 [target.'cfg(unix)'.dependencies]
 rustix.workspace = true
 libc.workspace = true
+nix.workspace = true
 
 [dev-dependencies]
 aiia-contract.workspace = true

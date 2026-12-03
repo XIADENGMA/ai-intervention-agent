@@ -76,6 +76,8 @@ rmcp = { version = "3", features = ["server", "macros", "transport-io", "schemar
 # `access(2)` for the executable check of `shutil.which`, and process calls of the service
 # manager, without `unsafe`.
 rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
+# nix: the safe `getrusage` for the peak memory and the CPU time of `aiia://server/info`.
+nix = { version = "0.31", default-features = false, features = ["resource", "time"] }
 subtle = "2"
 schemars = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

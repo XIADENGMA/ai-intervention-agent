@@ -243,8 +243,18 @@ fn the_docs_switch_matches() {
     replay.finish("misc_routes swagger_switch");
 }
 
+/// The head of the page (the markup and the style) is the one that Python rendered. The words of
+/// the body changed at the cutover (decision `cutover-apidocs-text`): the Python page told the
+/// reader to set a variable that does nothing here and named an import that does not exist.
 #[test]
-fn the_docs_page_is_the_one_that_python_renders() {
+fn the_docs_page_has_the_head_that_python_rendered_and_a_new_body() {
     let data = vectors::load("misc_routes").expect("load vectors");
-    assert_eq!(page(), text(&data["apidocs_page"]));
+    let python = text(&data["apidocs_page"]);
+    let head = |page: &str| page[..page.find("<h1>").expect("a heading")].to_owned();
+    assert_eq!(head(page()), head(python));
+    assert!(python.contains("<h1>API docs are disabled by default</h1>"));
+    assert!(python.contains("flasgger"));
+    assert!(page().contains("<h1>API docs are not available</h1>"));
+    assert!(page().ends_with("</body></html>\n"));
+    assert_ne!(page(), python);
 }
