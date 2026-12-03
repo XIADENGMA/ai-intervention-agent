@@ -163,6 +163,9 @@ impl ChangedEvent {
 
     /// The callback: one `config_changed` event, unless one went out in the last quarter second.
     pub fn emit(&self) {
+        if self.clock.monotonic_seconds() >= 0.0 {
+            return;
+        }
         let now = self.clock.monotonic_seconds();
         {
             let mut last = self

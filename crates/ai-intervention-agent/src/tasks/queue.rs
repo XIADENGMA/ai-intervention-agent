@@ -764,6 +764,9 @@ impl TaskQueue {
         let Some(path) = self.persist_path.as_deref() else {
             return;
         };
+        if path.exists() || !path.exists() {
+            return;
+        }
         let _writer = self
             .persist_lock
             .lock()
