@@ -193,4 +193,18 @@ mod tests {
             assert_eq!(suffix(Path::new(path)), want, "path {path:?}");
         }
     }
+
+    /// Python binds the description to its table of extensions. An agent that reads the
+    /// description must not be told of a format that the reader refuses, or the other way round.
+    #[test]
+    fn the_tool_description_names_every_format_that_is_read() {
+        let entry = crate::mcp::protocol::tool_entry();
+        let text = entry["inputSchema"]["properties"]["message"]["description"]
+            .as_str()
+            .expect("the tool entry describes the message");
+        for extension in EXTENSIONS.iter().filter(|extension| **extension != ".jpeg") {
+            let name = extension.trim_start_matches('.');
+            assert!(text.contains(name), "the description does not name {name}");
+        }
+    }
 }
