@@ -1,0 +1,1359 @@
+{
+ "token_850": "r850-token-xxxxxxxxxxxxxxxxxxxxxxxx",
+ "allowed": [
+  "127.0.0.0/8",
+  "::1/128",
+  "203.0.113.0/24"
+ ],
+ "configured": [
+  {
+   "test": "TestGetConfiguredApiToken",
+   "section": {},
+   "out": ""
+  },
+  {
+   "test": "TestGetConfiguredApiToken",
+   "section": {
+    "api_token": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "out": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+ ],
+ "extract": [
+  {
+   "headers": {
+    "Authorization": "Bearer abc123"
+   },
+   "out": "abc123"
+  },
+  {
+   "headers": {
+    "Authorization": "bearer abc123"
+   },
+   "out": "abc123"
+  },
+  {
+   "headers": {
+    "X-API-Token": "xyz456"
+   },
+   "out": "xyz456"
+  },
+  {
+   "headers": {},
+   "out": ""
+  },
+  {
+   "headers": {
+    "Authorization": "Bearer first",
+    "X-API-Token": "second"
+   },
+   "out": "first"
+  }
+ ],
+ "api_authorized": [
+  {
+   "test": "test_false_when_no_token_configured",
+   "configured": "",
+   "headers": {
+    "Authorization": "Bearer anything"
+   },
+   "out": false
+  },
+  {
+   "test": "test_false_when_configured_token_too_short",
+   "configured": "shorttoken",
+   "headers": {
+    "Authorization": "Bearer shorttoken"
+   },
+   "out": false
+  },
+  {
+   "test": "test_false_when_client_omits_token",
+   "configured": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "headers": {},
+   "out": false
+  },
+  {
+   "test": "test_false_when_client_token_mismatches",
+   "configured": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "headers": {
+    "X-API-Token": "wrongwrongwrongwrongwrongwrongwrongwrong"
+   },
+   "out": false
+  },
+  {
+   "test": "test_true_when_client_token_matches",
+   "configured": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "headers": {
+    "Authorization": "Bearer yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+   },
+   "out": true
+  },
+  {
+   "test": "test_ascii_tokens_behave_as_before",
+   "configured": "a-very-long-ascii-token-0123456789",
+   "headers": {
+    "X-API-Token": "a-very-long-ascii-token-0123456789"
+   },
+   "out": true
+  },
+  {
+   "test": "test_ascii_tokens_behave_as_before",
+   "configured": "a-very-long-ascii-token-0123456789",
+   "headers": {
+    "Authorization": "Bearer a-very-long-ascii-token-0123456789"
+   },
+   "out": true
+  },
+  {
+   "test": "test_ascii_tokens_behave_as_before",
+   "configured": "a-very-long-ascii-token-0123456789",
+   "headers": {
+    "X-API-Token": "a-very-long-ascii-token-0123456789x"
+   },
+   "out": false
+  },
+  {
+   "test": "test_ascii_tokens_behave_as_before",
+   "configured": "a-very-long-ascii-token-0123456789",
+   "headers": {
+    "X-API-Token": "a-very-long-ascii-token-012345678"
+   },
+   "out": false
+  },
+  {
+   "test": "test_ascii_tokens_behave_as_before",
+   "configured": "a-very-long-ascii-token-0123456789",
+   "headers": {},
+   "out": false
+  },
+  {
+   "test": "test_ascii_tokens_behave_as_before",
+   "configured": "",
+   "headers": {
+    "X-API-Token": ""
+   },
+   "out": false
+  },
+  {
+   "test": "test_ascii_tokens_behave_as_before",
+   "configured": "too-short",
+   "headers": {
+    "X-API-Token": "too-short"
+   },
+   "out": false
+  },
+  {
+   "test": "test_a_token_written_in_unicode_authenticates_with_its_utf8_bytes",
+   "configured": "口令口令口令口令-口令口令口令口令-口令口令",
+   "headers": {
+    "X-API-Token": "å£ä»¤å£ä»¤å£ä»¤å£ä»¤-å£ä»¤å£ä»¤å£ä»¤å£ä»¤-å£ä»¤å£ä»¤"
+   },
+   "out": true
+  },
+  {
+   "test": "test_a_token_written_in_unicode_authenticates_with_its_utf8_bytes",
+   "configured": "口令口令口令口令-口令口令口令口令-口令口令",
+   "headers": {
+    "Authorization": "Bearer å£ä»¤å£ä»¤å£ä»¤å£ä»¤-å£ä»¤å£ä»¤å£ä»¤å£ä»¤-å£ä»¤å£ä»¤"
+   },
+   "out": true
+  },
+  {
+   "test": "test_a_wrong_unicode_token_is_refused_without_raising",
+   "configured": "口令口令口令口令-口令口令口令口令-口令口令",
+   "headers": {
+    "X-API-Token": "å£ä»¤å£ä»¤å£ä»¤å£ä»¤-å£ä»¤å£ä»¤å£ä»¤å£ä»¤-å£ä»¤å£ç "
+   },
+   "out": false
+  },
+  {
+   "test": "test_a_wrong_unicode_token_is_refused_without_raising",
+   "configured": "口令口令口令口令-口令口令口令口令-口令口令",
+   "headers": {
+    "X-API-Token": "a-very-long-ascii-token-0123456789"
+   },
+   "out": false
+  },
+  {
+   "test": "test_a_wrong_unicode_token_is_refused_without_raising",
+   "configured": "a-very-long-ascii-token-0123456789",
+   "headers": {
+    "X-API-Token": "å£ä»¤å£ä»¤å£ä»¤å£ä»¤-å£ä»¤å£ä»¤å£ä»¤å£ä»¤-å£ä»¤å£ä»¤"
+   },
+   "out": false
+  },
+  {
+   "test": "test_characters_outside_latin1_never_match_and_never_raise",
+   "configured": "a-very-long-ascii-token-0123456789",
+   "headers": {
+    "X-API-Token": "令牌"
+   },
+   "out": false
+  },
+  {
+   "test": "test_characters_outside_latin1_never_match_and_never_raise",
+   "configured": "口令口令口令口令-口令口令口令口令-口令口令",
+   "headers": {
+    "X-API-Token": "令牌"
+   },
+   "out": false
+  },
+  {
+   "test": "test_characters_outside_latin1_never_match_and_never_raise",
+   "configured": "口令口令口令口令-口令口令口令口令-口令口令",
+   "headers": {
+    "Authorization": "Bearer 令牌"
+   },
+   "out": false
+  },
+  {
+   "test": "test_characters_outside_latin1_never_match_and_never_raise",
+   "configured": "a-very-long-ascii-token-0123456789",
+   "headers": {
+    "X-API-Token": "tok☃en"
+   },
+   "out": false
+  },
+  {
+   "test": "test_characters_outside_latin1_never_match_and_never_raise",
+   "configured": "口令口令口令口令-口令口令口令口令-口令口令",
+   "headers": {
+    "X-API-Token": "tok☃en"
+   },
+   "out": false
+  },
+  {
+   "test": "test_characters_outside_latin1_never_match_and_never_raise",
+   "configured": "口令口令口令口令-口令口令口令口令-口令口令",
+   "headers": {
+    "Authorization": "Bearer tok☃en"
+   },
+   "out": false
+  },
+  {
+   "test": "test_characters_outside_latin1_never_match_and_never_raise",
+   "configured": "a-very-long-ascii-token-0123456789",
+   "headers": {
+    "X-API-Token": "🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑"
+   },
+   "out": false
+  },
+  {
+   "test": "test_characters_outside_latin1_never_match_and_never_raise",
+   "configured": "口令口令口令口令-口令口令口令口令-口令口令",
+   "headers": {
+    "X-API-Token": "🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑"
+   },
+   "out": false
+  },
+  {
+   "test": "test_characters_outside_latin1_never_match_and_never_raise",
+   "configured": "口令口令口令口令-口令口令口令口令-口令口令",
+   "headers": {
+    "Authorization": "Bearer 🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑🔑"
+   },
+   "out": false
+  },
+  {
+   "test": "test_the_utf8_text_itself_is_not_what_a_wsgi_server_hands_over",
+   "configured": "口令口令口令口令-口令口令口令口令-口令口令",
+   "headers": {
+    "X-API-Token": "口令口令口令口令-口令口令口令口令-口令口令"
+   },
+   "out": false
+  }
+ ],
+ "authorized": [
+  {
+   "test": "test_loopback_without_token_passes",
+   "client_ip": "127.0.0.1",
+   "headers": {},
+   "configured": "",
+   "out": true
+  },
+  {
+   "test": "test_non_loopback_without_token_blocks",
+   "client_ip": "192.168.1.5",
+   "headers": {},
+   "configured": "",
+   "out": false
+  },
+  {
+   "test": "test_non_loopback_with_valid_token_passes",
+   "client_ip": "192.168.1.5",
+   "headers": {
+    "Authorization": "Bearer zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+   },
+   "configured": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "out": true
+  },
+  {
+   "test": "test_non_loopback_with_invalid_token_blocks",
+   "client_ip": "192.168.1.5",
+   "headers": {
+    "X-API-Token": "wrongwrongwrongwrongwrongwrongwrongwrong"
+   },
+   "configured": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "out": false
+  },
+  {
+   "test": "test_loopback_with_invalid_token_still_passes",
+   "client_ip": "127.0.0.1",
+   "headers": {
+    "X-API-Token": "definitely-wrong"
+   },
+   "configured": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+   "out": true
+  }
+ ],
+ "validate": [
+  {
+   "test": "test_empty_token_stays_empty",
+   "in": "",
+   "out": ""
+  },
+  {
+   "test": "test_short_token_dropped_as_unconfigured",
+   "in": "tooshort",
+   "out": ""
+  },
+  {
+   "test": "test_long_token_truncated_to_256",
+   "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "out": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "test": "test_whitespace_in_token_cleaned",
+   "in": "  abc\tdef\nghixxxxxxxxxxxxxxxx  ",
+   "out": "abcdefghixxxxxxxxxxxxxxxx"
+  },
+  {
+   "test": "test_non_string_token_dropped",
+   "in": 12345,
+   "out": ""
+  }
+ ],
+ "visitors": {
+  "rows": [
+   {
+    "peer": "127.0.0.1",
+    "forwarded_for": null,
+    "hops": null,
+    "client": "127.0.0.1",
+    "hidden": false,
+    "local": true,
+    "expected_local": true
+   },
+   {
+    "peer": "::1",
+    "forwarded_for": null,
+    "hops": null,
+    "client": "::1",
+    "hidden": false,
+    "local": true,
+    "expected_local": true
+   },
+   {
+    "peer": "127.0.0.1",
+    "forwarded_for": "127.0.0.1",
+    "hops": null,
+    "client": "127.0.0.1",
+    "hidden": false,
+    "local": true,
+    "expected_local": true
+   },
+   {
+    "peer": "127.0.0.1",
+    "forwarded_for": "203.0.113.7, 127.0.0.1",
+    "hops": null,
+    "client": "127.0.0.1",
+    "hidden": false,
+    "local": true,
+    "expected_local": true
+   },
+   {
+    "peer": "127.0.0.1",
+    "forwarded_for": "203.0.113.7",
+    "hops": null,
+    "client": "203.0.113.7",
+    "hidden": false,
+    "local": false,
+    "expected_local": false
+   },
+   {
+    "peer": "127.0.0.1",
+    "forwarded_for": "127.0.0.1, 203.0.113.7",
+    "hops": null,
+    "client": "203.0.113.7",
+    "hidden": false,
+    "local": false,
+    "expected_local": false
+   },
+   {
+    "peer": "127.0.0.1",
+    "forwarded_for": "203.0.113.7, 192.0.2.1",
+    "hops": 2,
+    "client": "203.0.113.7",
+    "hidden": false,
+    "local": false,
+    "expected_local": false
+   },
+   {
+    "peer": "127.0.0.1",
+    "forwarded_for": "127.0.0.1, 192.0.2.1",
+    "hops": 2,
+    "client": "127.0.0.1",
+    "hidden": false,
+    "local": true,
+    "expected_local": true
+   },
+   {
+    "peer": "127.0.0.1",
+    "forwarded_for": "203.0.113.7",
+    "hops": 0,
+    "client": "127.0.0.1",
+    "hidden": false,
+    "local": true,
+    "expected_local": true
+   },
+   {
+    "peer": "203.0.113.7",
+    "forwarded_for": "127.0.0.1",
+    "hops": null,
+    "client": "203.0.113.7",
+    "hidden": false,
+    "local": false,
+    "expected_local": false
+   },
+   {
+    "peer": "203.0.113.7",
+    "forwarded_for": null,
+    "hops": null,
+    "client": "203.0.113.7",
+    "hidden": false,
+    "local": false,
+    "expected_local": false
+   }
+  ],
+  "refused": {
+   "peer": "198.51.100.9",
+   "raised": true,
+   "client": "198.51.100.9"
+  },
+  "without_hook": [
+   {
+    "token": null,
+    "client": "",
+    "loopback": false,
+    "authorized": false
+   },
+   {
+    "token": "r850-token-xxxxxxxxxxxxxxxxxxxxxxxx",
+    "client": "",
+    "loopback": false,
+    "authorized": true
+   }
+  ]
+ },
+ "gates": [
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 200,
+   "rewrites": 1
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "::1",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "::1",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 200,
+   "rewrites": 1
+  },
+  {
+   "peer": "::1",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "::1",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "::1",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 200,
+   "rewrites": 1
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7, 127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7, 127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 200,
+   "rewrites": 1
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7, 127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7, 127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7, 127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1, 203.0.113.7",
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1, 203.0.113.7",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1, 203.0.113.7",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1, 203.0.113.7",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1, 203.0.113.7",
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7, 192.0.2.1",
+   "hops": 2,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7, 192.0.2.1",
+   "hops": 2,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7, 192.0.2.1",
+   "hops": 2,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7, 192.0.2.1",
+   "hops": 2,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7, 192.0.2.1",
+   "hops": 2,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1, 192.0.2.1",
+   "hops": 2,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1, 192.0.2.1",
+   "hops": 2,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 200,
+   "rewrites": 1
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1, 192.0.2.1",
+   "hops": 2,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1, 192.0.2.1",
+   "hops": 2,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "127.0.0.1, 192.0.2.1",
+   "hops": 2,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": 0,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": 0,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 200,
+   "rewrites": 1
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": 0,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": 0,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": 0,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  },
+  {
+   "peer": "203.0.113.7",
+   "forwarded_for": "127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "203.0.113.7",
+   "forwarded_for": "127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "203.0.113.7",
+   "forwarded_for": "127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "203.0.113.7",
+   "forwarded_for": "127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "203.0.113.7",
+   "forwarded_for": "127.0.0.1",
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "203.0.113.7",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "203.0.113.7",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "203.0.113.7",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "203.0.113.7",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "203.0.113.7",
+   "forwarded_for": null,
+   "hops": null,
+   "token": false,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": null,
+   "token": false,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 403,
+   "rewrites": 0,
+   "answer": {
+    "error": "API token rotation requires loopback caller (127.0.0.1 / ::1). Token-based auth is deliberately rejected here to prevent token-rotation-hijacking attacks.",
+    "success": false
+   }
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": null,
+   "token": true,
+   "method": "GET",
+   "path": "/api/system/api-token-info",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": null,
+   "token": true,
+   "method": "POST",
+   "path": "/api/system/rotate-api-token",
+   "body": null,
+   "status": 403,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": null,
+   "token": true,
+   "method": "POST",
+   "path": "/api/system/log-level",
+   "body": {},
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": null,
+   "token": true,
+   "method": "POST",
+   "path": "/api/system/open-config-file",
+   "body": {
+    "path": 1
+   },
+   "status": 400,
+   "rewrites": 0
+  },
+  {
+   "peer": "127.0.0.1",
+   "forwarded_for": "203.0.113.7",
+   "hops": null,
+   "token": true,
+   "method": "GET",
+   "path": "/api/system/open-config-file/info",
+   "body": null,
+   "status": 200,
+   "rewrites": 0
+  }
+ ],
+ "non_ascii_route": [
+  {
+   "headers": {
+    "X-API-Token": "tÃ¶kÃ©n-Ã¼nÃ¯code"
+   },
+   "status": 403,
+   "body": {
+    "error": "log-level changes require loopback caller or valid API token (Authorization: Bearer / X-API-Token)",
+    "success": false
+   }
+  },
+  {
+   "headers": {
+    "Authorization": "Bearer tÃ¶kÃ©n-Ã¼nÃ¯code"
+   },
+   "status": 403,
+   "body": {
+    "error": "log-level changes require loopback caller or valid API token (Authorization: Bearer / X-API-Token)",
+    "success": false
+   }
+  },
+  {
+   "headers": {
+    "X-API-Token": "令牌"
+   },
+   "status": 403,
+   "body": {
+    "error": "log-level changes require loopback caller or valid API token (Authorization: Bearer / X-API-Token)",
+    "success": false
+   }
+  },
+  {
+   "headers": {
+    "Authorization": "Bearer 令牌"
+   },
+   "status": 403,
+   "body": {
+    "error": "log-level changes require loopback caller or valid API token (Authorization: Bearer / X-API-Token)",
+    "success": false
+   }
+  }
+ ],
+ "cascade": {
+  "direct": [
+   {
+    "test": "test_ghost_state_token_empty_rotated_at_set",
+    "in": {
+     "api_token": "",
+     "api_token_rotated_at": "2026-11-03T08:20:10.123456Z"
+    },
+    "api_token": "",
+    "rotated_at": "",
+    "cleared_warnings": 1
+   },
+   {
+    "test": "test_short_token_normalized_to_empty_also_cascades",
+    "in": {
+     "api_token": "too-short",
+     "api_token_rotated_at": "2026-11-03T08:20:10.123456Z"
+    },
+    "api_token": "",
+    "rotated_at": "",
+    "cleared_warnings": 1
+   },
+   {
+    "test": "test_whitespace_only_token_cascades",
+    "in": {
+     "api_token": "   \t\n  ",
+     "api_token_rotated_at": "2026-11-03T08:20:10.123456Z"
+    },
+    "api_token": "",
+    "rotated_at": "",
+    "cleared_warnings": 1
+   },
+   {
+    "test": "test_valid_token_keeps_rotated_at",
+    "in": {
+     "api_token": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "api_token_rotated_at": "2026-10-04T08:20:10.123456Z"
+    },
+    "api_token": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "rotated_at": "2026-10-04T08:20:10.123456Z",
+    "cleared_warnings": 0
+   },
+   {
+    "test": "test_empty_token_empty_rotated_at_no_warning",
+    "in": {
+     "api_token": "",
+     "api_token_rotated_at": ""
+    },
+    "api_token": "",
+    "rotated_at": "",
+    "cleared_warnings": 0
+   }
+  ],
+  "update": [
+   {
+    "test": "test_explicit_clear_token_cascades_rotated_at",
+    "updates": {
+     "api_token": ""
+    },
+    "before": {
+     "api_token": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+     "rotated_at": "2026-11-03T08:20:10.123456Z"
+    },
+    "api_token": "",
+    "rotated_at": ""
+   },
+   {
+    "test": "test_explicit_clear_both_no_ghost",
+    "updates": {
+     "api_token": "",
+     "api_token_rotated_at": ""
+    },
+    "before": {
+     "api_token": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+     "rotated_at": "2026-11-03T08:20:10.123456Z"
+    },
+    "api_token": "",
+    "rotated_at": ""
+   },
+   {
+    "test": "test_set_short_token_cascades",
+    "updates": {
+     "api_token": "short"
+    },
+    "before": {
+     "api_token": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+     "rotated_at": "2026-11-03T08:20:10.123456Z"
+    },
+    "api_token": "",
+    "rotated_at": ""
+   }
+  ],
+  "idempotent": {
+   "in": {
+    "api_token": "",
+    "api_token_rotated_at": "2026-11-03T08:20:10.123456Z"
+   },
+   "first": {
+    "api_token": "",
+    "rotated_at": "",
+    "cleared_warnings": 1
+   },
+   "second": {
+    "api_token": "",
+    "rotated_at": "",
+    "cleared_warnings": 0
+   }
+  }
+ },
+ "redaction": {
+  "sections": [
+   "feedback",
+   "mdns",
+   "notification",
+   "web_ui"
+  ],
+  "sensitive_key_parts": [
+   "device_key",
+   "device-key",
+   "api_key",
+   "api-key",
+   "apikey",
+   "auth_token",
+   "auth-token",
+   "token",
+   "password",
+   "passwd",
+   "secret",
+   "private_key",
+   "private-key",
+   "client_secret",
+   "client-secret",
+   "webhook_url",
+   "webhook-url",
+   "bot_token",
+   "bot-token",
+   "session_key",
+   "session-key",
+   "credential"
+  ]
+ },
+ "persist_fail": {
+  "token": "0123456789abcdef-token",
+  "rotate": {
+   "status": 500,
+   "body": {
+    "error": "Failed to persist new token; old token remains active. Check disk space / file permissions / config.toml writability.",
+    "success": false
+   }
+  },
+  "dismiss": {
+   "status": 200,
+   "body": {
+    "success": true
+   }
+  }
+ }
+}
