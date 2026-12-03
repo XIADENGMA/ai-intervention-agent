@@ -736,10 +736,22 @@ fn play(scenario: &Value, defaults: &Map<String, Value>) -> Vec<Vec<Value>> {
 
 #[test]
 fn every_line_after_every_step_matches_the_script() {
-    let vectors = load("ui_notify").unwrap();
+    replay_scenarios("ui_notify", 100);
+}
+
+/// The exact inputs of the Python page tests of notifications and sound, recorded by
+/// `tools/golden/js/ui_gap_page_b.mjs` on the same fake browser. `crates/aiia-ui/tests/` holds no
+/// other replay of it, so the names of the Python files are in that recorder.
+#[test]
+fn the_inputs_of_the_python_page_tests_match_the_script() {
+    replay_scenarios("ui_gap_page_b", 100);
+}
+
+fn replay_scenarios(stem: &str, at_least: usize) {
+    let vectors = load(stem).unwrap();
     let defaults = vectors["defaults"].as_object().unwrap();
     let scenarios = vectors["scenarios"].as_array().unwrap();
-    assert!(scenarios.len() >= 100, "the recording is not a stub");
+    assert!(scenarios.len() >= at_least, "the recording is not a stub");
     let mut replay = Replay::new();
     for scenario in scenarios {
         let name = scenario["name"].as_str().unwrap();
@@ -803,7 +815,7 @@ fn every_line_after_every_step_matches_the_script() {
             replay.check("notify", &input, &Value::Array(got), &Value::Array(want));
         }
     }
-    replay.finish("ui_notify scenarios");
+    replay.finish(&format!("{stem} scenarios"));
 }
 
 /// Kinds of lines that the recording must reach: the code that makes them is then compared.

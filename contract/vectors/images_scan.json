@@ -1,0 +1,4141 @@
+{
+ "recorded_by": "tools/golden/vectors/images_scan.py",
+ "from_tests": "tests/test_upload_scan_does_not_drop_clean_images_r869.py",
+ "body_bytes": 307200,
+ "offsets": {
+  "head": 1000,
+  "middle": 153600,
+  "tail": 306200
+ },
+ "images": [
+  {
+   "note": "the image without a marker",
+   "seed": 869,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, head",
+   "seed": 869,
+   "marker": "PD89",
+   "where": "head",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, middle",
+   "seed": 869,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, tail",
+   "seed": 869,
+   "marker": "PD89",
+   "where": "tail",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "start of a new form b'<?=1'",
+   "seed": 869,
+   "marker": "PD89MQAA",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "start of a new form b\"<?='a'\"",
+   "seed": 869,
+   "marker": "PD89J2EnAAA=",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "start of a new form b'<?=('",
+   "seed": 869,
+   "marker": "PD89KAAA",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "start of a new form b'<?= '",
+   "seed": 869,
+   "marker": "PD89IAAA",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "start of a new form b'<?=\\n\\n'",
+   "seed": 869,
+   "marker": "PD89CgoAAA==",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "start of a new form b'<?=`'",
+   "seed": 869,
+   "marker": "PD89YAAA",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "start of a new form b'<?=$'",
+   "seed": 869,
+   "marker": "PD89JAAA",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "start of a new form b'<?=$1'",
+   "seed": 869,
+   "marker": "PD89JDEAAA==",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "payload b'<?=$x', head",
+   "seed": 869,
+   "marker": "PD89JHg=",
+   "where": "head",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?=$x', middle",
+   "seed": 869,
+   "marker": "PD89JHg=",
+   "where": "middle",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?=$x', tail",
+   "seed": 869,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?= $cmd ?>', head",
+   "seed": 869,
+   "marker": "PD89ICRjbWQgPz4=",
+   "where": "head",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?= $cmd ?>', middle",
+   "seed": 869,
+   "marker": "PD89ICRjbWQgPz4=",
+   "where": "middle",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?= $cmd ?>', tail",
+   "seed": 869,
+   "marker": "PD89ICRjbWQgPz4=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?=\\n$_GET[0]', head",
+   "seed": 869,
+   "marker": "PD89CiRfR0VUWzBd",
+   "where": "head",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?=\\n$_GET[0]', middle",
+   "seed": 869,
+   "marker": "PD89CiRfR0VUWzBd",
+   "where": "middle",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?=\\n$_GET[0]', tail",
+   "seed": 869,
+   "marker": "PD89CiRfR0VUWzBd",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?=`id`?>', head",
+   "seed": 869,
+   "marker": "PD89YGlkYD8+",
+   "where": "head",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?=`id`?>', middle",
+   "seed": 869,
+   "marker": "PD89YGlkYD8+",
+   "where": "middle",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?=`id`?>', tail",
+   "seed": 869,
+   "marker": "PD89YGlkYD8+",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?= `ls -la` ?>', head",
+   "seed": 869,
+   "marker": "PD89IGBscyAtbGFgID8+",
+   "where": "head",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?= `ls -la` ?>', middle",
+   "seed": 869,
+   "marker": "PD89IGBscyAtbGFgID8+",
+   "where": "middle",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?= `ls -la` ?>', tail",
+   "seed": 869,
+   "marker": "PD89IGBscyAtbGFgID8+",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?php echo 1;', head",
+   "seed": 869,
+   "marker": "PD9waHAgZWNobyAxOw==",
+   "where": "head",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?php"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?php echo 1;', middle",
+   "seed": 869,
+   "marker": "PD9waHAgZWNobyAxOw==",
+   "where": "middle",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?php"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<?php echo 1;', tail",
+   "seed": 869,
+   "marker": "PD9waHAgZWNobyAxOw==",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?php"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<script>alert(1)</script>', head",
+   "seed": 869,
+   "marker": "PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
+   "where": "head",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <script[^>]*>"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<script>alert(1)</script>', middle",
+   "seed": 869,
+   "marker": "PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
+   "where": "middle",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <script[^>]*>"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'<script>alert(1)</script>', tail",
+   "seed": 869,
+   "marker": "PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <script[^>]*>"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'javascript:alert(1)', head",
+   "seed": 869,
+   "marker": "amF2YXNjcmlwdDphbGVydCgxKQ==",
+   "where": "head",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: javascript:"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'javascript:alert(1)', middle",
+   "seed": 869,
+   "marker": "amF2YXNjcmlwdDphbGVydCgxKQ==",
+   "where": "middle",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: javascript:"
+    ]
+   ]
+  },
+  {
+   "note": "payload b'javascript:alert(1)', tail",
+   "seed": 869,
+   "marker": "amF2YXNjcmlwdDphbGVydCgxKQ==",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: javascript:"
+    ]
+   ]
+  },
+  {
+   "note": "payload b\"system('id')\", head",
+   "seed": 869,
+   "marker": "c3lzdGVtKCdpZCcp",
+   "where": "head",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: system\\s*\\("
+    ]
+   ]
+  },
+  {
+   "note": "payload b\"system('id')\", middle",
+   "seed": 869,
+   "marker": "c3lzdGVtKCdpZCcp",
+   "where": "middle",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: system\\s*\\("
+    ]
+   ]
+  },
+  {
+   "note": "payload b\"system('id')\", tail",
+   "seed": 869,
+   "marker": "c3lzdGVtKCdpZCcp",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: system\\s*\\("
+    ]
+   ]
+  },
+  {
+   "note": "<?= alone, seed 1",
+   "seed": 1,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 1",
+   "seed": 1,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 1",
+   "seed": 1,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 2",
+   "seed": 2,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 2",
+   "seed": 2,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 2",
+   "seed": 2,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 3",
+   "seed": 3,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 3",
+   "seed": 3,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 3",
+   "seed": 3,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 4",
+   "seed": 4,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 4",
+   "seed": 4,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 4",
+   "seed": 4,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 5",
+   "seed": 5,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 5",
+   "seed": 5,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 5",
+   "seed": 5,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 6",
+   "seed": 6,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 6",
+   "seed": 6,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 6",
+   "seed": 6,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 7",
+   "seed": 7,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 7",
+   "seed": 7,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 7",
+   "seed": 7,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 8",
+   "seed": 8,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 8",
+   "seed": 8,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 8",
+   "seed": 8,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 9",
+   "seed": 9,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 9",
+   "seed": 9,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 9",
+   "seed": 9,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 10",
+   "seed": 10,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 10",
+   "seed": 10,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 10",
+   "seed": 10,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 11",
+   "seed": 11,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 11",
+   "seed": 11,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 11",
+   "seed": 11,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 12",
+   "seed": 12,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 12",
+   "seed": 12,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 12",
+   "seed": 12,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 13",
+   "seed": 13,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 13",
+   "seed": 13,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 13",
+   "seed": 13,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 14",
+   "seed": 14,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 14",
+   "seed": 14,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 14",
+   "seed": 14,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 15",
+   "seed": 15,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 15",
+   "seed": 15,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 15",
+   "seed": 15,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 16",
+   "seed": 16,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 16",
+   "seed": 16,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 16",
+   "seed": 16,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 17",
+   "seed": 17,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 17",
+   "seed": 17,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 17",
+   "seed": 17,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 18",
+   "seed": 18,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 18",
+   "seed": 18,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 18",
+   "seed": 18,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 19",
+   "seed": 19,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 19",
+   "seed": 19,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 19",
+   "seed": 19,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 20",
+   "seed": 20,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 20",
+   "seed": 20,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 20",
+   "seed": 20,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 21",
+   "seed": 21,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 21",
+   "seed": 21,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 21",
+   "seed": 21,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 22",
+   "seed": 22,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 22",
+   "seed": 22,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 22",
+   "seed": 22,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 23",
+   "seed": 23,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 23",
+   "seed": 23,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 23",
+   "seed": 23,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?= alone, seed 24",
+   "seed": 24,
+   "marker": "PD89",
+   "where": "middle",
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=$x, seed 24",
+   "seed": 24,
+   "marker": "PD89JHg=",
+   "where": "tail",
+   "claim": "refused",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "no marker, seed 24",
+   "seed": 24,
+   "marker": null,
+   "where": null,
+   "claim": "kept",
+   "out": [
+    true,
+    []
+   ]
+  }
+ ],
+ "tags": [
+  {
+   "note": "<?=b''b'$x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSR4IGp1bms=",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b''b'$_'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSRfIGp1bms=",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b''b'$1'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSQxIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b''b'$'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSQganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b''b'$\\x00'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSQAIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b''b'$ x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSQgeCBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b''b'x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PXgganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b''b'`a`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PWBhYCBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b''b'`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PWAganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b''b'echo'",
+   "data": "iVBORw0KGgpqdW5rIDw/PWVjaG8ganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b' 'b'$x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAkeCBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b' 'b'$_'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAkXyBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b' 'b'$1'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAkMSBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b' 'b'$'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAkIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b' 'b'$\\x00'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAkACBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b' 'b'$ x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAkIHgganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b' 'b'x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSB4IGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b' 'b'`a`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSBgYWAganVuaw==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b' 'b'`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSBgIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b' 'b'echo'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSBlY2hvIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\t'b'$x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQkkeCBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\t'b'$_'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQkkXyBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\t'b'$1'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQkkMSBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\t'b'$'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQkkIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\t'b'$\\x00'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQkkACBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\t'b'$ x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQkkIHgganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\t'b'x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQl4IGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\t'b'`a`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQlgYWAganVuaw==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\t'b'`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQlgIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\t'b'echo'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQllY2hvIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\n'b'$x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQokeCBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\n'b'$_'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQokXyBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\n'b'$1'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQokMSBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\n'b'$'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQokIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\n'b'$\\x00'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQokACBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\n'b'$ x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQokIHgganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\n'b'x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQp4IGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\n'b'`a`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQpgYWAganVuaw==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\n'b'`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQpgIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\n'b'echo'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQplY2hvIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\r'b'$x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQ0keCBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\r'b'$_'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQ0kXyBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\r'b'$1'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQ0kMSBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\r'b'$'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQ0kIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\r'b'$\\x00'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQ0kACBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\r'b'$ x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQ0kIHgganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\r'b'x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQ14IGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\r'b'`a`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQ1gYWAganVuaw==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\r'b'`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQ1gIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\r'b'echo'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQ1lY2hvIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0b'b'$x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQskeCBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\x0b'b'$_'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQskXyBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\x0b'b'$1'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQskMSBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0b'b'$'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQskIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0b'b'$\\x00'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQskACBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0b'b'$ x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQskIHgganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0b'b'x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQt4IGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0b'b'`a`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQtgYWAganVuaw==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\x0b'b'`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQtgIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0b'b'echo'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQtlY2hvIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0c'b'$x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQwkeCBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\x0c'b'$_'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQwkXyBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\x0c'b'$1'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQwkMSBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0c'b'$'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQwkIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0c'b'$\\x00'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQwkACBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0c'b'$ x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQwkIHgganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0c'b'x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQx4IGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0c'b'`a`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQxgYWAganVuaw==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'\\x0c'b'`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQxgIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x0c'b'echo'",
+   "data": "iVBORw0KGgpqdW5rIDw/PQxlY2hvIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'  \\n\\t'b'$x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAgCgkkeCBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'  \\n\\t'b'$_'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAgCgkkXyBqdW5r",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'  \\n\\t'b'$1'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAgCgkkMSBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'  \\n\\t'b'$'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAgCgkkIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'  \\n\\t'b'$\\x00'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAgCgkkACBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'  \\n\\t'b'$ x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAgCgkkIHgganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'  \\n\\t'b'x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAgCgl4IGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'  \\n\\t'b'`a`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAgCglgYWAganVuaw==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "<?=b'  \\n\\t'b'`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAgCglgIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'  \\n\\t'b'echo'",
+   "data": "iVBORw0KGgpqdW5rIDw/PSAgCgllY2hvIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x1c'b'$x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PRwkeCBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x1c'b'$_'",
+   "data": "iVBORw0KGgpqdW5rIDw/PRwkXyBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x1c'b'$1'",
+   "data": "iVBORw0KGgpqdW5rIDw/PRwkMSBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x1c'b'$'",
+   "data": "iVBORw0KGgpqdW5rIDw/PRwkIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x1c'b'$\\x00'",
+   "data": "iVBORw0KGgpqdW5rIDw/PRwkACBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x1c'b'$ x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PRwkIHgganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x1c'b'x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PRx4IGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x1c'b'`a`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PRxgYWAganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x1c'b'`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PRxgIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x1c'b'echo'",
+   "data": "iVBORw0KGgpqdW5rIDw/PRxlY2hvIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x85'b'$x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PYUkeCBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x85'b'$_'",
+   "data": "iVBORw0KGgpqdW5rIDw/PYUkXyBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x85'b'$1'",
+   "data": "iVBORw0KGgpqdW5rIDw/PYUkMSBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x85'b'$'",
+   "data": "iVBORw0KGgpqdW5rIDw/PYUkIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x85'b'$\\x00'",
+   "data": "iVBORw0KGgpqdW5rIDw/PYUkACBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x85'b'$ x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PYUkIHgganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x85'b'x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PYV4IGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x85'b'`a`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PYVgYWAganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x85'b'`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PYVgIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\x85'b'echo'",
+   "data": "iVBORw0KGgpqdW5rIDw/PYVlY2hvIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\xa0'b'$x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PaAkeCBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\xa0'b'$_'",
+   "data": "iVBORw0KGgpqdW5rIDw/PaAkXyBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\xa0'b'$1'",
+   "data": "iVBORw0KGgpqdW5rIDw/PaAkMSBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\xa0'b'$'",
+   "data": "iVBORw0KGgpqdW5rIDw/PaAkIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\xa0'b'$\\x00'",
+   "data": "iVBORw0KGgpqdW5rIDw/PaAkACBqdW5r",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\xa0'b'$ x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PaAkIHgganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\xa0'b'x'",
+   "data": "iVBORw0KGgpqdW5rIDw/PaB4IGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\xa0'b'`a`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PaBgYWAganVuaw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\xa0'b'`'",
+   "data": "iVBORw0KGgpqdW5rIDw/PaBgIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "<?=b'\\xa0'b'echo'",
+   "data": "iVBORw0KGgpqdW5rIDw/PaBlY2hvIGp1bms=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "back-quote command of 0",
+   "data": "iVBORw0KGgo8Pz1gYA==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "back-quote command of 0 after a space",
+   "data": "iVBORw0KGgo8Pz0gYGA=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "back-quote command of 1",
+   "data": "iVBORw0KGgo8Pz1gYWA=",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 1 after a space",
+   "data": "iVBORw0KGgo8Pz0gYGFg",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 2",
+   "data": "iVBORw0KGgo8Pz1gYWFg",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 2 after a space",
+   "data": "iVBORw0KGgo8Pz0gYGFhYA==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 3",
+   "data": "iVBORw0KGgo8Pz1gYWFhYA==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 3 after a space",
+   "data": "iVBORw0KGgo8Pz0gYGFhYWA=",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 50",
+   "data": "iVBORw0KGgo8Pz1gYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFg",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 50 after a space",
+   "data": "iVBORw0KGgo8Pz0gYGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYA==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 99",
+   "data": "iVBORw0KGgo8Pz1gYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYA==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 99 after a space",
+   "data": "iVBORw0KGgo8Pz0gYGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWA=",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 100",
+   "data": "iVBORw0KGgo8Pz1gYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWA=",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 100 after a space",
+   "data": "iVBORw0KGgo8Pz0gYGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFg",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command of 101",
+   "data": "iVBORw0KGgo8Pz1gYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFg",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "back-quote command of 101 after a space",
+   "data": "iVBORw0KGgo8Pz0gYGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYA==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "back-quote command of 102",
+   "data": "iVBORw0KGgo8Pz1gYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYA==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "back-quote command of 102 after a space",
+   "data": "iVBORw0KGgo8Pz0gYGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWA=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "back-quote command of 150",
+   "data": "iVBORw0KGgo8Pz1gYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYA==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "back-quote command of 150 after a space",
+   "data": "iVBORw0KGgo8Pz0gYGFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWA=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "back-quote command with b'\\n'",
+   "data": "iVBORw0KGgo8Pz1gYWIKY2Rg",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "back-quote command with b'\\r'",
+   "data": "iVBORw0KGgo8Pz1gYWINY2Rg",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "back-quote command with b'\\x00'",
+   "data": "iVBORw0KGgo8Pz1gYWIAY2Rg",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command with b'`'",
+   "data": "iVBORw0KGgo8Pz1gYWJgY2Rg",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "back-quote command with b'\\xff'",
+   "data": "iVBORw0KGgo8Pz1gYWL/Y2Rg",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*`[^`\\r\\n]{1,100}`"
+    ]
+   ]
+  },
+  {
+   "note": "variable name starts with b'a'",
+   "data": "iVBORw0KGgo8Pz0kYQ==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "variable name starts with b'Z'",
+   "data": "iVBORw0KGgo8Pz0kWg==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "variable name starts with b'_'",
+   "data": "iVBORw0KGgo8Pz0kXw==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "variable name starts with b'0'",
+   "data": "iVBORw0KGgo8Pz0kMA==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "variable name starts with b'-'",
+   "data": "iVBORw0KGgo8Pz0kLQ==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "variable name starts with b'\\xc3\\xa9'",
+   "data": "iVBORw0KGgo8Pz0kw6k=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "variable name starts with b'{'",
+   "data": "iVBORw0KGgo8Pz0kew==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "variable name starts with b'['",
+   "data": "iVBORw0KGgo8Pz0kWw==",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "variant b'<?=$X'",
+   "data": "iVBORw0KGgo8Pz0kWA==",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "variant b'<?=\\t$x'",
+   "data": "iVBORw0KGgo8Pz0JJHg=",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "variant b'<?=\\x0c$x'",
+   "data": "iVBORw0KGgo8Pz0MJHg=",
+   "out": [
+    false,
+    [
+     "检测到可疑内容模式: <\\?=\\s*\\$[A-Za-z_]"
+    ]
+   ]
+  },
+  {
+   "note": "the old three bytes at the very end",
+   "data": "iVBORw0KGgphYmM8Pz0=",
+   "out": [
+    true,
+    []
+   ]
+  },
+  {
+   "note": "the old three bytes at the very start",
+   "data": "iVBORw0KGgo8Pz1hYmM=",
+   "out": [
+    true,
+    []
+   ]
+  }
+ ],
+ "scan_sizes": [
+  {
+   "size": 40960,
+   "windows": [
+    40960
+   ]
+  },
+  {
+   "size": 2097152,
+   "windows": [
+    65536,
+    65536,
+    65536
+   ]
+  }
+ ],
+ "patterns": [
+  "<script[^>]*>",
+  "javascript:",
+  "eval\\s*\\(",
+  "document\\.write",
+  "window\\.location",
+  "<\\?php",
+  "<\\?=\\s*\\$[A-Za-z_]",
+  "<\\?=\\s*`[^`\\r\\n]{1,100}`",
+  "system\\s*\\(",
+  "exec\\s*\\(",
+  "#!/bin/",
+  "rm\\s+-rf",
+  "wget\\s+",
+  "curl\\s+",
+  "union\\s+select",
+  "drop\\s+table",
+  "insert\\s+into",
+  "delete\\s+from"
+ ],
+ "model": {
+  "pieces": [
+   {
+    "source": "ab",
+    "want": [
+     [
+      "a",
+      1,
+      1
+     ],
+     [
+      "b",
+      1,
+      1
+     ]
+    ],
+    "out": [
+     [
+      "a",
+      1,
+      1
+     ],
+     [
+      "b",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "a*b+c?",
+    "want": [
+     [
+      "a",
+      0,
+      null
+     ],
+     [
+      "b",
+      1,
+      null
+     ],
+     [
+      "c",
+      0,
+      1
+     ]
+    ],
+    "out": [
+     [
+      "a",
+      0,
+      null
+     ],
+     [
+      "b",
+      1,
+      null
+     ],
+     [
+      "c",
+      0,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "a{3}b{2,5}c{1,}",
+    "want": [
+     [
+      "a",
+      3,
+      3
+     ],
+     [
+      "b",
+      2,
+      5
+     ],
+     [
+      "c",
+      1,
+      null
+     ]
+    ],
+    "out": [
+     [
+      "a",
+      3,
+      3
+     ],
+     [
+      "b",
+      2,
+      5
+     ],
+     [
+      "c",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "source": "\\s+\\(\\.",
+    "want": [
+     [
+      "\\s",
+      1,
+      null
+     ],
+     [
+      "\\(",
+      1,
+      1
+     ],
+     [
+      "\\.",
+      1,
+      1
+     ]
+    ],
+    "out": [
+     [
+      "\\s",
+      1,
+      null
+     ],
+     [
+      "\\(",
+      1,
+      1
+     ],
+     [
+      "\\.",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "\\x41z",
+    "want": [
+     [
+      "\\x41",
+      1,
+      1
+     ],
+     [
+      "z",
+      1,
+      1
+     ]
+    ],
+    "out": [
+     [
+      "\\x41",
+      1,
+      1
+     ],
+     [
+      "z",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "[^>]*>",
+    "want": [
+     [
+      "[^>]",
+      0,
+      null
+     ],
+     [
+      ">",
+      1,
+      1
+     ]
+    ],
+    "out": [
+     [
+      "[^>]",
+      0,
+      null
+     ],
+     [
+      ">",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "[A-Za-z_]x",
+    "want": [
+     [
+      "[A-Za-z_]",
+      1,
+      1
+     ],
+     [
+      "x",
+      1,
+      1
+     ]
+    ],
+    "out": [
+     [
+      "[A-Za-z_]",
+      1,
+      1
+     ],
+     [
+      "x",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "[^`\\r\\n]{1,100}`",
+    "want": [
+     [
+      "[^`\\r\\n]",
+      1,
+      100
+     ],
+     [
+      "`",
+      1,
+      1
+     ]
+    ],
+    "out": [
+     [
+      "[^`\\r\\n]",
+      1,
+      100
+     ],
+     [
+      "`",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "[]a]b",
+    "want": [
+     [
+      "[]a]",
+      1,
+      1
+     ],
+     [
+      "b",
+      1,
+      1
+     ]
+    ],
+    "out": [
+     [
+      "[]a]",
+      1,
+      1
+     ],
+     [
+      "b",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "[^]a]b",
+    "want": [
+     [
+      "[^]a]",
+      1,
+      1
+     ],
+     [
+      "b",
+      1,
+      1
+     ]
+    ],
+    "out": [
+     [
+      "[^]a]",
+      1,
+      1
+     ],
+     [
+      "b",
+      1,
+      1
+     ]
+    ]
+   }
+  ],
+  "unreadable": [
+   {
+    "source": "(a)",
+    "reason": "'('",
+    "out": {
+     "error": "'(' in '(a)'"
+    }
+   },
+   {
+    "source": "a|b",
+    "reason": "'|'",
+    "out": {
+     "error": "'|' in 'a|b'"
+    }
+   },
+   {
+    "source": "^a",
+    "reason": "'^'",
+    "out": {
+     "error": "'^' in '^a'"
+    }
+   },
+   {
+    "source": "a$",
+    "reason": "'$'",
+    "out": {
+     "error": "'$' in 'a$'"
+    }
+   },
+   {
+    "source": "*a",
+    "reason": "nothing to repeat",
+    "out": {
+     "error": "a repeat with nothing to repeat in '*a'"
+    }
+   },
+   {
+    "source": "[ab",
+    "reason": "unterminated class",
+    "out": {
+     "error": "unterminated class in '[ab'"
+    }
+   },
+   {
+    "source": "a*?",
+    "reason": "lazy or possessive",
+    "out": {
+     "error": "a lazy or possessive repeat in 'a*?'"
+    }
+   },
+   {
+    "source": "a++",
+    "reason": "lazy or possessive",
+    "out": {
+     "error": "a lazy or possessive repeat in 'a++'"
+    }
+   },
+   {
+    "source": "a{2}?",
+    "reason": "lazy or possessive",
+    "out": {
+     "error": "a lazy or possessive repeat in 'a{2}?'"
+    }
+   }
+  ],
+  "chance": [
+   {
+    "pattern": "<",
+    "want": 0.00390625,
+    "out": 0.00390625
+   },
+   {
+    "pattern": "12",
+    "want": 1.52587890625e-05,
+    "out": 1.52587890625e-05
+   },
+   {
+    "pattern": "ab",
+    "want": 6.103515625e-05,
+    "out": 6.103515625e-05
+   },
+   {
+    "pattern": "a",
+    "want": 0.0078125,
+    "out": 0.0078125
+   },
+   {
+    "pattern": "a?b",
+    "want": 0.00787353515625,
+    "out": 0.00787353515625
+   },
+   {
+    "pattern": "x\\s+",
+    "want": 0.00018310546875,
+    "out": 0.00018310546875
+   },
+   {
+    "pattern": "\\s*a",
+    "want": 0.008,
+    "out": 0.00799999999996892
+   },
+   {
+    "pattern": "[^>]*>",
+    "want": 1.0,
+    "out": 0.9999999990008318
+   },
+   {
+    "pattern": "[^>]{3}",
+    "want": 0.9883269667625427,
+    "out": 0.9883269667625427
+   },
+   {
+    "pattern": "a{2,3}b",
+    "want": 4.805624485015869e-07,
+    "out": 4.805624485015869e-07
+   },
+   {
+    "pattern": "\\(",
+    "want": 0.00390625,
+    "out": 0.00390625
+   },
+   {
+    "pattern": "<\\?=",
+    "want": 5.960464477539063e-08,
+    "out": 5.960464477539063e-08
+   },
+   {
+    "pattern": "<\\?=\\s*\\$[A-Za-z_]",
+    "want": 4.936009645462036e-11,
+    "out": 4.93600964544286e-11
+   },
+   {
+    "pattern": "<\\?=\\s*`[^`\\r\\n]{1,100}`",
+    "want": 5.43783073960592e-11,
+    "out": 5.4378307396010446e-11
+   },
+   {
+    "pattern": "<script[^>]*>",
+    "want": null,
+    "out": 8.881784188126843e-16
+   },
+   {
+    "pattern": "javascript:",
+    "want": null,
+    "out": 3.308722450212111e-24
+   },
+   {
+    "pattern": "eval\\s*\\(",
+    "want": null,
+    "out": 1.4901161193789767e-11
+   },
+   {
+    "pattern": "document\\.write",
+    "want": null,
+    "out": 1.5777218104420236e-30
+   },
+   {
+    "pattern": "window\\.location",
+    "want": null,
+    "out": 1.232595164407831e-32
+   },
+   {
+    "pattern": "<\\?php",
+    "want": null,
+    "out": 7.275957614183426e-12
+   },
+   {
+    "pattern": "<\\?=\\s*\\$[A-Za-z_]",
+    "want": null,
+    "out": 4.93600964544286e-11
+   },
+   {
+    "pattern": "<\\?=\\s*`[^`\\r\\n]{1,100}`",
+    "want": null,
+    "out": 5.4378307396010446e-11
+   },
+   {
+    "pattern": "system\\s*\\(",
+    "want": null,
+    "out": 9.09494701769395e-16
+   },
+   {
+    "pattern": "exec\\s*\\(",
+    "want": null,
+    "out": 1.4901161193789767e-11
+   },
+   {
+    "pattern": "#!/bin/",
+    "want": null,
+    "out": 1.1102230246251565e-16
+   },
+   {
+    "pattern": "rm\\s+-rf",
+    "want": null,
+    "out": 3.4924596548077264e-13
+   },
+   {
+    "pattern": "wget\\s+",
+    "want": null,
+    "out": 8.731149137020111e-11
+   },
+   {
+    "pattern": "curl\\s+",
+    "want": null,
+    "out": 8.731149137020111e-11
+   },
+   {
+    "pattern": "union\\s+select",
+    "want": null,
+    "out": 1.5881867761018097e-25
+   },
+   {
+    "pattern": "drop\\s+table",
+    "want": null,
+    "out": 2.602085213965205e-21
+   },
+   {
+    "pattern": "insert\\s+into",
+    "want": null,
+    "out": 2.0328790734101357e-23
+   },
+   {
+    "pattern": "delete\\s+from",
+    "want": null,
+    "out": 2.0328790734101357e-23
+   },
+   {
+    "pattern": "<\\?=",
+    "want": null,
+    "out": 5.960464477539063e-08
+   },
+   {
+    "pattern": "a*",
+    "want": null,
+    "out": 1.0
+   },
+   {
+    "pattern": "\\x00[^\\x01]{1,3}\\x01",
+    "want": null,
+    "out": 4.541966973192757e-05
+   },
+   {
+    "pattern": "\\x00[^\\x01]*\\x01",
+    "want": null,
+    "out": 0.0039062499960970023
+   }
+  ],
+  "patterns_read": [
+   {
+    "source": "<script[^>]*>",
+    "out": [
+     [
+      "<",
+      1,
+      1
+     ],
+     [
+      "s",
+      1,
+      1
+     ],
+     [
+      "c",
+      1,
+      1
+     ],
+     [
+      "r",
+      1,
+      1
+     ],
+     [
+      "i",
+      1,
+      1
+     ],
+     [
+      "p",
+      1,
+      1
+     ],
+     [
+      "t",
+      1,
+      1
+     ],
+     [
+      "[^>]",
+      0,
+      null
+     ],
+     [
+      ">",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "javascript:",
+    "out": [
+     [
+      "j",
+      1,
+      1
+     ],
+     [
+      "a",
+      1,
+      1
+     ],
+     [
+      "v",
+      1,
+      1
+     ],
+     [
+      "a",
+      1,
+      1
+     ],
+     [
+      "s",
+      1,
+      1
+     ],
+     [
+      "c",
+      1,
+      1
+     ],
+     [
+      "r",
+      1,
+      1
+     ],
+     [
+      "i",
+      1,
+      1
+     ],
+     [
+      "p",
+      1,
+      1
+     ],
+     [
+      "t",
+      1,
+      1
+     ],
+     [
+      ":",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "eval\\s*\\(",
+    "out": [
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "v",
+      1,
+      1
+     ],
+     [
+      "a",
+      1,
+      1
+     ],
+     [
+      "l",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      0,
+      null
+     ],
+     [
+      "\\(",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "document\\.write",
+    "out": [
+     [
+      "d",
+      1,
+      1
+     ],
+     [
+      "o",
+      1,
+      1
+     ],
+     [
+      "c",
+      1,
+      1
+     ],
+     [
+      "u",
+      1,
+      1
+     ],
+     [
+      "m",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "n",
+      1,
+      1
+     ],
+     [
+      "t",
+      1,
+      1
+     ],
+     [
+      "\\.",
+      1,
+      1
+     ],
+     [
+      "w",
+      1,
+      1
+     ],
+     [
+      "r",
+      1,
+      1
+     ],
+     [
+      "i",
+      1,
+      1
+     ],
+     [
+      "t",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "window\\.location",
+    "out": [
+     [
+      "w",
+      1,
+      1
+     ],
+     [
+      "i",
+      1,
+      1
+     ],
+     [
+      "n",
+      1,
+      1
+     ],
+     [
+      "d",
+      1,
+      1
+     ],
+     [
+      "o",
+      1,
+      1
+     ],
+     [
+      "w",
+      1,
+      1
+     ],
+     [
+      "\\.",
+      1,
+      1
+     ],
+     [
+      "l",
+      1,
+      1
+     ],
+     [
+      "o",
+      1,
+      1
+     ],
+     [
+      "c",
+      1,
+      1
+     ],
+     [
+      "a",
+      1,
+      1
+     ],
+     [
+      "t",
+      1,
+      1
+     ],
+     [
+      "i",
+      1,
+      1
+     ],
+     [
+      "o",
+      1,
+      1
+     ],
+     [
+      "n",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "<\\?php",
+    "out": [
+     [
+      "<",
+      1,
+      1
+     ],
+     [
+      "\\?",
+      1,
+      1
+     ],
+     [
+      "p",
+      1,
+      1
+     ],
+     [
+      "h",
+      1,
+      1
+     ],
+     [
+      "p",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "<\\?=\\s*\\$[A-Za-z_]",
+    "out": [
+     [
+      "<",
+      1,
+      1
+     ],
+     [
+      "\\?",
+      1,
+      1
+     ],
+     [
+      "=",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      0,
+      null
+     ],
+     [
+      "\\$",
+      1,
+      1
+     ],
+     [
+      "[A-Za-z_]",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "<\\?=\\s*`[^`\\r\\n]{1,100}`",
+    "out": [
+     [
+      "<",
+      1,
+      1
+     ],
+     [
+      "\\?",
+      1,
+      1
+     ],
+     [
+      "=",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      0,
+      null
+     ],
+     [
+      "`",
+      1,
+      1
+     ],
+     [
+      "[^`\\r\\n]",
+      1,
+      100
+     ],
+     [
+      "`",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "system\\s*\\(",
+    "out": [
+     [
+      "s",
+      1,
+      1
+     ],
+     [
+      "y",
+      1,
+      1
+     ],
+     [
+      "s",
+      1,
+      1
+     ],
+     [
+      "t",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "m",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      0,
+      null
+     ],
+     [
+      "\\(",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "exec\\s*\\(",
+    "out": [
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "x",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "c",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      0,
+      null
+     ],
+     [
+      "\\(",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "#!/bin/",
+    "out": [
+     [
+      "#",
+      1,
+      1
+     ],
+     [
+      "!",
+      1,
+      1
+     ],
+     [
+      "/",
+      1,
+      1
+     ],
+     [
+      "b",
+      1,
+      1
+     ],
+     [
+      "i",
+      1,
+      1
+     ],
+     [
+      "n",
+      1,
+      1
+     ],
+     [
+      "/",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "rm\\s+-rf",
+    "out": [
+     [
+      "r",
+      1,
+      1
+     ],
+     [
+      "m",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      1,
+      null
+     ],
+     [
+      "-",
+      1,
+      1
+     ],
+     [
+      "r",
+      1,
+      1
+     ],
+     [
+      "f",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "wget\\s+",
+    "out": [
+     [
+      "w",
+      1,
+      1
+     ],
+     [
+      "g",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "t",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "source": "curl\\s+",
+    "out": [
+     [
+      "c",
+      1,
+      1
+     ],
+     [
+      "u",
+      1,
+      1
+     ],
+     [
+      "r",
+      1,
+      1
+     ],
+     [
+      "l",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      1,
+      null
+     ]
+    ]
+   },
+   {
+    "source": "union\\s+select",
+    "out": [
+     [
+      "u",
+      1,
+      1
+     ],
+     [
+      "n",
+      1,
+      1
+     ],
+     [
+      "i",
+      1,
+      1
+     ],
+     [
+      "o",
+      1,
+      1
+     ],
+     [
+      "n",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      1,
+      null
+     ],
+     [
+      "s",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "l",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "c",
+      1,
+      1
+     ],
+     [
+      "t",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "drop\\s+table",
+    "out": [
+     [
+      "d",
+      1,
+      1
+     ],
+     [
+      "r",
+      1,
+      1
+     ],
+     [
+      "o",
+      1,
+      1
+     ],
+     [
+      "p",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      1,
+      null
+     ],
+     [
+      "t",
+      1,
+      1
+     ],
+     [
+      "a",
+      1,
+      1
+     ],
+     [
+      "b",
+      1,
+      1
+     ],
+     [
+      "l",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "insert\\s+into",
+    "out": [
+     [
+      "i",
+      1,
+      1
+     ],
+     [
+      "n",
+      1,
+      1
+     ],
+     [
+      "s",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "r",
+      1,
+      1
+     ],
+     [
+      "t",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      1,
+      null
+     ],
+     [
+      "i",
+      1,
+      1
+     ],
+     [
+      "n",
+      1,
+      1
+     ],
+     [
+      "t",
+      1,
+      1
+     ],
+     [
+      "o",
+      1,
+      1
+     ]
+    ]
+   },
+   {
+    "source": "delete\\s+from",
+    "out": [
+     [
+      "d",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "l",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "t",
+      1,
+      1
+     ],
+     [
+      "e",
+      1,
+      1
+     ],
+     [
+      "\\s",
+      1,
+      null
+     ],
+     [
+      "f",
+      1,
+      1
+     ],
+     [
+      "r",
+      1,
+      1
+     ],
+     [
+      "o",
+      1,
+      1
+     ],
+     [
+      "m",
+      1,
+      1
+     ]
+    ]
+   }
+  ]
+ },
+ "budget": {
+  "limit": 0.0001,
+  "positions": 196608,
+  "total": 6.208700178552998e-05,
+  "shares": [
+   [
+    1.71661376953125e-05,
+    "wget\\s+"
+   ],
+   [
+    1.71661376953125e-05,
+    "curl\\s+"
+   ],
+   [
+    1.0691210260514821e-05,
+    "<\\?=\\s*`[^`\\r\\n]{1,100}`"
+   ],
+   [
+    9.704589843712299e-06,
+    "<\\?=\\s*\\$[A-Za-z_]"
+   ],
+   [
+    2.9296874999886185e-06,
+    "exec\\s*\\("
+   ],
+   [
+    2.9296874999886185e-06,
+    "eval\\s*\\("
+   ],
+   [
+    1.430511474609375e-06,
+    "<\\?php"
+   ],
+   [
+    6.866455078124375e-08,
+    "rm\\s+-rf"
+   ],
+   [
+    1.788139343254772e-10,
+    "system\\s*\\("
+   ],
+   [
+    1.7462298256592424e-10,
+    "<script[^>]*>"
+   ],
+   [
+    2.1827872842550278e-11,
+    "#!/bin/"
+   ],
+   [
+    5.11590769747271e-16,
+    "drop\\s+table"
+   ],
+   [
+    3.9968028886502e-18,
+    "insert\\s+into"
+   ],
+   [
+    3.9968028886502e-18,
+    "delete\\s+from"
+   ],
+   [
+    6.505213034913027e-19,
+    "javascript:"
+   ],
+   [
+    3.122502256758246e-20,
+    "union\\s+select"
+   ],
+   [
+    3.101927297073854e-25,
+    "document\\.write"
+   ],
+   [
+    2.4233807008389483e-27,
+    "window\\.location"
+   ]
+  ],
+  "old_pattern": "<\\?=",
+  "old_expected": 0.01171875
+ }
+}

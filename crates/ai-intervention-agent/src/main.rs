@@ -2,21 +2,20 @@ use std::future::Future;
 use std::process::ExitCode;
 use std::time::Duration;
 
-use ai_intervention_agent::cli::{Cli, Command, WebArgs};
+use ai_intervention_agent::cli::{self, Command, WebArgs};
 use ai_intervention_agent::mcp::live_config::LiveConfig;
 use ai_intervention_agent::mcp::logring::LogRing;
 use ai_intervention_agent::mcp::webui::process_env;
 use ai_intervention_agent::mcp::{print_config, server};
 use ai_intervention_agent::process_meta;
 use ai_intervention_agent::web;
-use clap::Parser;
 
 /// How long the runtime may take to stop. A blocked read of stdin never ends by itself.
 const RUNTIME_STOP_BUDGET: Duration = Duration::from_millis(200);
 
 fn main() -> ExitCode {
     process_meta::mark_process_start();
-    let cli = Cli::parse();
+    let cli = cli::parse();
     match cli.command {
         Some(Command::Web(args)) => exit_code(run_web(&args)),
         None if cli.print_config => exit_code(run_print_config()),
