@@ -10,6 +10,10 @@
 # (`AIIA_BROWSER_WORK=<work>/<engine>/<script>`), so no two runs share a state directory.
 # The scripts never run at the same time: the oracle answers 429 to a client that asks too fast.
 #
+# The matrix of the old page and the new page (`k_matrix.mjs`) is a group of its own. It takes a
+# long time, so it runs only when `--only` names it, for example `--only k_matrix`, and a run
+# without that name is the same as before. Its cells count as checks, and so does K-03.
+#
 # It prints one line per script, `name engine passed/total`, and under it each failing check.
 # The full output of a script is in `<work>/<engine>/<script>.log`. The exit status is 1 when a
 # check failed or a script stopped without its summary line, and 0 when every check passed.
@@ -62,6 +66,11 @@ done < <(
   # The scripts of the gap slices follow, by name.
   ls "$repo"/tools/browser/g_*.mjs 2>/dev/null | LC_ALL=C sort
 )
+
+# The optional group. `--skip k_matrix` still wins.
+if [ -n "$only" ] && in_list k_matrix "$only" && ! in_list k_matrix "$skip"; then
+  scripts+=(k_matrix)
+fi
 
 if [ "${#scripts[@]}" -eq 0 ]; then
   echo "no script to run" >&2
