@@ -334,7 +334,7 @@ impl Submit {
     }
 
     /// `clearSubmittedTaskLocalState`: the saved text, ticks and images of a task that was
-    /// answered. What the page keeps for its countdown stays.
+    /// answered. The countdown of the board is not touched.
     fn forget_submitted(&self, id: &TaskId) {
         self.ctx.per_task.update_value(|records| {
             if let Some(record) = records.get_mut(id) {
@@ -416,7 +416,7 @@ impl Submit {
     fn task_accepted(&self, task_id: &TaskId, on_screen: bool) {
         let seams = self.ctx.seams();
         if on_screen {
-            seams.task_switcher.request_input_focus();
+            seams.composer.request_focus();
         }
         seams.live.clear_countdown(task_id);
         self.forget_submitted(task_id);
@@ -458,7 +458,7 @@ impl Submit {
                         answered.as_str(),
                     );
                     if let Some(next) = next {
-                        seams.task_switcher.switch_to(&TaskId::from(next));
+                        seams.tabs.switch(&TaskId::from(next));
                     }
                 }));
             });
@@ -671,8 +671,8 @@ pub mod doubles {
     use super::{AnswerView, Drawn, Submit};
     use crate::app_ctx::{AppCtx, Handles};
     use crate::seams::doubles::{
-        EchoTranslate, FakeImages, RecordingAnimations, RecordingCounter, RecordingLive,
-        RecordingStatus, RecordingTaskSwitcher,
+        EchoTranslate, FakeComposer, FakeImages, RecordingAnimations, RecordingCounter,
+        RecordingLive, RecordingStatus, RecordingTabs,
     };
 
     /// A page whose seams are records that a test can read. Make it inside [`in_owner`].
@@ -684,7 +684,8 @@ pub mod doubles {
         pub images: Rc<FakeImages>,
         pub counter: Rc<RecordingCounter>,
         pub live: Rc<RecordingLive>,
-        pub switcher: Rc<RecordingTaskSwitcher>,
+        pub tabs: Rc<RecordingTabs>,
+        pub composer: Rc<FakeComposer>,
         pub animations: Rc<RecordingAnimations>,
         pub answer: Rc<FakeAnswerView>,
     }
@@ -700,7 +701,8 @@ pub mod doubles {
                 images: Rc::default(),
                 counter: Rc::default(),
                 live: Rc::default(),
-                switcher: Rc::default(),
+                tabs: Rc::default(),
+                composer: Rc::default(),
                 animations: Rc::default(),
                 answer: Rc::new(FakeAnswerView::with_text("")),
             };
@@ -710,7 +712,8 @@ pub mod doubles {
                 seams.images = page.images.clone();
                 seams.counter = page.counter.clone();
                 seams.live = page.live.clone();
-                seams.task_switcher = page.switcher.clone();
+                seams.tabs = page.tabs.clone();
+                seams.composer = page.composer.clone();
                 seams.animations = page.animations.clone();
             });
             page
@@ -1076,7 +1079,7 @@ mod tests {
     }
 
     #[test]
-    fn the_saved_state_of_the_answered_task_goes_but_its_countdown_stays() {
+    fn the_saved_text_ticks_and_images_of_the_answered_task_go() {
         in_owner(|| {
             let page = Page::new();
             typed(&page, "hello");
@@ -1087,9 +1090,6 @@ mod tests {
                     text: Some("saved".to_owned()),
                     options_state: Some(vec![true]),
                     images: vec![ImageItem::default()],
-                    deadline: Some(5.0),
-                    auto_submit_attempted: true,
-                    extend_blocked: true,
                     ..TaskLocal::default()
                 };
             });
@@ -1102,9 +1102,6 @@ mod tests {
                 assert_eq!(record.text, None);
                 assert_eq!(record.options_state, None);
                 assert!(record.images.is_empty());
-                assert_eq!(record.deadline, Some(5.0));
-                assert!(record.auto_submit_attempted);
-                assert!(record.extend_blocked);
             });
         });
     }

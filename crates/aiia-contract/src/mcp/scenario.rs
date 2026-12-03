@@ -264,6 +264,9 @@ pub struct BurstStep {
     pub count: u32,
     #[serde(default = "default_burst_method")]
     pub method: String,
+    /// The `params` of every message. A request of the 2026-07-28 era needs its envelope here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub params: Option<Value>,
     /// The JSON-RPC id of the first message. The others count up from it.
     #[serde(default = "default_burst_first")]
     pub first_id: i64,
@@ -612,6 +615,33 @@ mod tests {
         let path = dir.path().join("mcp_x.json");
         std::fs::write(&path, base.to_string())?;
         McpScenario::load(&path)
+    }
+
+    #[test]
+    fn a_burst_carries_the_params_it_is_given_and_none_otherwise() {
+        let loaded = scenario(json!({"steps": [
+            {"op": "burst", "id": "plain", "count": 3},
+            {
+                "op": "burst", "id": "enveloped", "count": 2,
+                "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}},
+            },
+        ]}))
+        .expect("a valid scenario");
+        let params: Vec<Option<Value>> = loaded
+            .steps
+            .iter()
+            .filter_map(|step| match step {
+                Step::Burst(burst) => Some(burst.params.clone()),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            params,
+            [
+                None,
+                Some(json!({"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}})),
+            ]
+        );
     }
 
     #[test]

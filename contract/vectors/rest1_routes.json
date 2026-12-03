@@ -1,0 +1,3275 @@
+{
+ "python": "3.13.15",
+ "scenarios": [
+  {
+   "name": "r851_the_second_answer_is_a_409_and_the_first_stays_task_route",
+   "input": {
+    "name": "r851_the_second_answer_is_a_409_and_the_first_stays_task_route",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "first",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=first&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "second",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=second&selected_options=%5B%5D"
+      ],
+      "watch": [
+       "t1"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "first",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "t1",
+       {
+        "task_id": "t1",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "first",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "t1",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "second",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"This question was already answered. Your reply was not sent.\",\"status\":\"error\",\"success\":false}\n",
+     "tasks": [
+      {
+       "task_id": "t1",
+       "status": "completed",
+       "prompt": "p",
+       "created_at": "2023-11-14T22:13:20.250000+00:00",
+       "created_at_monotonic": 0.0,
+       "auto_resubmit_timeout": 0,
+       "explicit": false,
+       "remaining_time": 0,
+       "expired": false,
+       "deadline_monotonic": null,
+       "extends_used": 0,
+       "typing_extends_used": 0,
+       "predefined_options": null,
+       "predefined_options_defaults": null,
+       "feedback_placeholder": null,
+       "header_label": null,
+       "loop_id": null,
+       "loop_objective": null,
+       "loop_phase": null,
+       "success_criteria": null,
+       "iteration_label": null,
+       "completed_at": "2023-11-14T22:13:20.250000+00:00",
+       "result": {
+        "user_input": "first",
+        "selected_options": []
+       },
+       "images": []
+      }
+     ],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r851_the_second_answer_is_a_409_and_the_first_stays_legacy_route",
+   "input": {
+    "name": "r851_the_second_answer_is_a_409_and_the_first_stays_legacy_route",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "first",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=first&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "second",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=second&selected_options=%5B%5D"
+      ],
+      "watch": [
+       "t1"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "first",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "t1",
+       {
+        "task_id": "t1",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "first",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "t1",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "first",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    },
+    {
+     "id": "second",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"This question was already answered. Your reply was not sent.\",\"status\":\"error\",\"success\":false}\n",
+     "tasks": [
+      {
+       "task_id": "t1",
+       "status": "completed",
+       "prompt": "p",
+       "created_at": "2023-11-14T22:13:20.250000+00:00",
+       "created_at_monotonic": 0.0,
+       "auto_resubmit_timeout": 0,
+       "explicit": false,
+       "remaining_time": 0,
+       "expired": false,
+       "deadline_monotonic": null,
+       "extends_used": 0,
+       "typing_extends_used": 0,
+       "predefined_options": null,
+       "predefined_options_defaults": null,
+       "feedback_placeholder": null,
+       "header_label": null,
+       "loop_id": null,
+       "loop_objective": null,
+       "loop_phase": null,
+       "success_criteria": null,
+       "iteration_label": null,
+       "completed_at": "2023-11-14T22:13:20.250000+00:00",
+       "result": {
+        "user_input": "first",
+        "selected_options": [],
+        "images": []
+       },
+       "images": []
+      }
+     ],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "first",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r851_the_other_route_cannot_answer_a_second_time_either",
+   "input": {
+    "name": "r851_the_other_route_cannot_answer_a_second_time_either",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "add",
+      "task_id": "t2",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "task route first",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=first&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "legacy route second",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=second&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "legacy route first",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t2&feedback_text=first&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "task route second",
+      "method": "POST",
+      "path": "/api/tasks/t2/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=second&selected_options=%5B%5D"
+      ],
+      "watch": [
+       "t1",
+       "t2"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "task route first",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "t1",
+       {
+        "task_id": "t1",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "first",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ],
+      [
+       "t2",
+       {
+        "task_id": "t2",
+        "status": "active",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "t1",
+       "active",
+       "completed"
+      ],
+      [
+       "t2",
+       "pending",
+       "active"
+      ]
+     ],
+     "active": "t2",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "legacy route second",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"This question was already answered. Your reply was not sent.\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": "t2",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "legacy route first",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "t2",
+       {
+        "task_id": "t2",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "first",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "t2",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "first",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    },
+    {
+     "id": "task route second",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"This question was already answered. Your reply was not sent.\",\"status\":\"error\",\"success\":false}\n",
+     "tasks": [
+      {
+       "task_id": "t1",
+       "status": "completed",
+       "prompt": "p",
+       "created_at": "2023-11-14T22:13:20.250000+00:00",
+       "created_at_monotonic": 0.0,
+       "auto_resubmit_timeout": 0,
+       "explicit": false,
+       "remaining_time": 0,
+       "expired": false,
+       "deadline_monotonic": null,
+       "extends_used": 0,
+       "typing_extends_used": 0,
+       "predefined_options": null,
+       "predefined_options_defaults": null,
+       "feedback_placeholder": null,
+       "header_label": null,
+       "loop_id": null,
+       "loop_objective": null,
+       "loop_phase": null,
+       "success_criteria": null,
+       "iteration_label": null,
+       "completed_at": "2023-11-14T22:13:20.250000+00:00",
+       "result": {
+        "user_input": "first",
+        "selected_options": []
+       },
+       "images": []
+      },
+      {
+       "task_id": "t2",
+       "status": "completed",
+       "prompt": "p",
+       "created_at": "2023-11-14T22:13:20.250000+00:00",
+       "created_at_monotonic": 0.0,
+       "auto_resubmit_timeout": 0,
+       "explicit": false,
+       "remaining_time": 0,
+       "expired": false,
+       "deadline_monotonic": null,
+       "extends_used": 0,
+       "typing_extends_used": 0,
+       "predefined_options": null,
+       "predefined_options_defaults": null,
+       "feedback_placeholder": null,
+       "header_label": null,
+       "loop_id": null,
+       "loop_objective": null,
+       "loop_phase": null,
+       "success_criteria": null,
+       "iteration_label": null,
+       "completed_at": "2023-11-14T22:13:20.250000+00:00",
+       "result": {
+        "user_input": "first",
+        "selected_options": [],
+        "images": []
+       },
+       "images": []
+      }
+     ],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "first",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r851_the_refusal_speaks_the_visitors_language",
+   "input": {
+    "name": "r851_the_refusal_speaks_the_visitors_language",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "first",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=first&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "task route, en",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=second&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "legacy route, en",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=second&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "task route, zh-CN",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Accept-Language": "zh-CN",
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=second&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "legacy route, zh-CN",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "zh-CN",
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=second&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "task route, zh-TW",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Accept-Language": "zh-TW",
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=second&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "legacy route, zh-TW",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "zh-TW",
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=second&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "task route, no header",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=second&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "legacy route, no header",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=second&selected_options=%5B%5D"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "first",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "t1",
+       {
+        "task_id": "t1",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "first",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "t1",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "task route, en",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"This question was already answered. Your reply was not sent.\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "legacy route, en",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"This question was already answered. Your reply was not sent.\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "task route, zh-CN",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"\\u8fd9\\u6761\\u63d0\\u95ee\\u5df2\\u7ecf\\u56de\\u590d\\u8fc7\\u4e86\\uff0c\\u8fd9\\u6b21\\u7684\\u56de\\u590d\\u6ca1\\u6709\\u53d1\\u9001\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "legacy route, zh-CN",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"\\u8fd9\\u6761\\u63d0\\u95ee\\u5df2\\u7ecf\\u56de\\u590d\\u8fc7\\u4e86\\uff0c\\u8fd9\\u6b21\\u7684\\u56de\\u590d\\u6ca1\\u6709\\u53d1\\u9001\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "task route, zh-TW",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"\\u9019\\u5247\\u63d0\\u554f\\u5df2\\u7d93\\u56de\\u8986\\u904e\\u4e86\\uff0c\\u9019\\u6b21\\u7684\\u56de\\u8986\\u6c92\\u6709\\u50b3\\u9001\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "legacy route, zh-TW",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"\\u9019\\u5247\\u63d0\\u554f\\u5df2\\u7d93\\u56de\\u8986\\u904e\\u4e86\\uff0c\\u9019\\u6b21\\u7684\\u56de\\u8986\\u6c92\\u6709\\u50b3\\u9001\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "task route, no header",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"This question was already answered. Your reply was not sent.\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "legacy route, no header",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"This question was already answered. Your reply was not sent.\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r851_a_refused_answer_is_not_left_for_the_legacy_getter",
+   "input": {
+    "name": "r851_a_refused_answer_is_not_left_for_the_legacy_getter",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "first",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=first&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "second",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=second&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "getter",
+      "method": "GET",
+      "path": "/api/feedback"
+     },
+     {
+      "op": "request",
+      "id": "getter again",
+      "method": "GET",
+      "path": "/api/feedback"
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "first",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "t1",
+       {
+        "task_id": "t1",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "first",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "t1",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "first",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    },
+    {
+     "id": "second",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"task_already_answered\",\"message\":\"This question was already answered. Your reply was not sent.\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "first",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    },
+    {
+     "id": "getter",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"feedback\":{\"images\":[],\"selected_options\":[],\"user_input\":\"first\"},\"status\":\"success\"}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "getter again",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"feedback\":null,\"status\":\"waiting\"}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r851_answering_a_task_nobody_answered_is_unchanged",
+   "input": {
+    "name": "r851_answering_a_task_nobody_answered_is_unchanged",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "only",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=only&selected_options=%5B%5D"
+      ],
+      "watch": [
+       "t1"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "only",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "tasks": [
+      {
+       "task_id": "t1",
+       "status": "completed",
+       "prompt": "p",
+       "created_at": "2023-11-14T22:13:20.250000+00:00",
+       "created_at_monotonic": 0.0,
+       "auto_resubmit_timeout": 0,
+       "explicit": false,
+       "remaining_time": 0,
+       "expired": false,
+       "deadline_monotonic": null,
+       "extends_used": 0,
+       "typing_extends_used": 0,
+       "predefined_options": null,
+       "predefined_options_defaults": null,
+       "feedback_placeholder": null,
+       "header_label": null,
+       "loop_id": null,
+       "loop_objective": null,
+       "loop_phase": null,
+       "success_criteria": null,
+       "iteration_label": null,
+       "completed_at": "2023-11-14T22:13:20.250000+00:00",
+       "result": {
+        "user_input": "only",
+        "selected_options": []
+       },
+       "images": []
+      }
+     ],
+     "events": [
+      [
+       "t1",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r846_a_task_removed_while_the_form_is_read_is_a_404",
+   "input": {
+    "name": "r846_a_task_removed_while_the_form_is_read_is_a_404",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0,
+      "options": [
+       "x"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "removed while read",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=hello&selected_options=%5B%22x%22%5D"
+      ],
+      "watch": [
+       "t1"
+      ],
+      "remove_when_read": "t1"
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "removed while read",
+     "status": 404,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+     "tasks": [
+      null
+     ],
+     "events": [
+      [
+       "t1",
+       "active",
+       "removed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r846_the_task_is_gone_beforehand",
+   "input": {
+    "name": "r846_the_task_is_gone_beforehand",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0,
+      "options": [
+       "x"
+      ]
+     },
+     {
+      "op": "remove",
+      "task_id": "t1"
+     },
+     {
+      "op": "request",
+      "id": "gone",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=hello&selected_options=%5B%5D"
+      ],
+      "watch": [
+       "t1"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "gone",
+     "status": 404,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+     "tasks": [
+      null
+     ],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r846_multipart_with_an_image_is_answered_the_same_way",
+   "input": {
+    "name": "r846_multipart_with_an_image_is_answered_the_same_way",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0,
+      "options": [
+       "x"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "removed while read",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "aGVsbG8="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"image_0\"; filename=\"a.png\"\r\nContent-Type: image/png\r\n\r\n",
+       {
+        "b64": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ],
+      "watch": [
+       "t1"
+      ],
+      "remove_when_read": "t1"
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "removed while read",
+     "status": 404,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+     "tasks": [
+      null
+     ],
+     "events": [
+      [
+       "t1",
+       "active",
+       "removed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r846_a_task_that_is_still_there_is_answered_and_completed",
+   "input": {
+    "name": "r846_a_task_that_is_still_there_is_answered_and_completed",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0,
+      "options": [
+       "x"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "answered",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=hello&selected_options=%5B%22x%22%5D"
+      ],
+      "watch": [
+       "t1"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "answered",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "tasks": [
+      {
+       "task_id": "t1",
+       "status": "completed",
+       "prompt": "p",
+       "created_at": "2023-11-14T22:13:20.250000+00:00",
+       "created_at_monotonic": 0.0,
+       "auto_resubmit_timeout": 0,
+       "explicit": false,
+       "remaining_time": 0,
+       "expired": false,
+       "deadline_monotonic": null,
+       "extends_used": 0,
+       "typing_extends_used": 0,
+       "predefined_options": [
+        "x"
+       ],
+       "predefined_options_defaults": null,
+       "feedback_placeholder": null,
+       "header_label": null,
+       "loop_id": null,
+       "loop_objective": null,
+       "loop_phase": null,
+       "success_criteria": null,
+       "iteration_label": null,
+       "completed_at": "2023-11-14T22:13:20.250000+00:00",
+       "result": {
+        "user_input": "hello",
+        "selected_options": [
+         "x"
+        ]
+       },
+       "images": []
+      }
+     ],
+     "events": [
+      [
+       "t1",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r846_a_task_removed_while_the_form_is_read_leaves_the_next_one_waiting",
+   "input": {
+    "name": "r846_a_task_removed_while_the_form_is_read_leaves_the_next_one_waiting",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0,
+      "options": [
+       "x"
+      ]
+     },
+     {
+      "op": "add",
+      "task_id": "t2",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "removed while read",
+      "method": "POST",
+      "path": "/api/tasks/t1/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=hello&selected_options=%5B%22x%22%5D"
+      ],
+      "remove_when_read": "t1"
+     },
+     {
+      "op": "request",
+      "id": "the next one",
+      "method": "POST",
+      "path": "/api/tasks/t2/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=hello&selected_options=%5B%5D"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "removed while read",
+     "status": 404,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+     "changed": [
+      [
+       "t2",
+       {
+        "task_id": "t2",
+        "status": "active",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "t1",
+       "active",
+       "removed"
+      ],
+      [
+       "t2",
+       "pending",
+       "active"
+      ]
+     ],
+     "active": "t2",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "the next one",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "t2",
+       {
+        "task_id": "t2",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "hello",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "t2",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r846_legacy_a_task_removed_while_the_form_is_read_is_a_404",
+   "input": {
+    "name": "r846_legacy_a_task_removed_while_the_form_is_read_is_a_404",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0,
+      "options": [
+       "x"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "removed while read",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=hello&selected_options=%5B%5D"
+      ],
+      "watch": [
+       "t1"
+      ],
+      "remove_when_read": "t1"
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "removed while read",
+     "status": 404,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+     "tasks": [
+      null
+     ],
+     "events": [
+      [
+       "t1",
+       "active",
+       "removed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r846_legacy_the_task_is_gone_beforehand",
+   "input": {
+    "name": "r846_legacy_the_task_is_gone_beforehand",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0,
+      "options": [
+       "x"
+      ]
+     },
+     {
+      "op": "remove",
+      "task_id": "t1"
+     },
+     {
+      "op": "request",
+      "id": "gone",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=hello&selected_options=%5B%5D"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "gone",
+     "status": 404,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r846_legacy_a_task_that_is_there_is_answered_and_completed",
+   "input": {
+    "name": "r846_legacy_a_task_that_is_there_is_answered_and_completed",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0,
+      "options": [
+       "x"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "answered",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=t1&feedback_text=hello&selected_options=%5B%5D"
+      ],
+      "watch": [
+       "t1"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "answered",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "tasks": [
+      {
+       "task_id": "t1",
+       "status": "completed",
+       "prompt": "p",
+       "created_at": "2023-11-14T22:13:20.250000+00:00",
+       "created_at_monotonic": 0.0,
+       "auto_resubmit_timeout": 0,
+       "explicit": false,
+       "remaining_time": 0,
+       "expired": false,
+       "deadline_monotonic": null,
+       "extends_used": 0,
+       "typing_extends_used": 0,
+       "predefined_options": [
+        "x"
+       ],
+       "predefined_options_defaults": null,
+       "feedback_placeholder": null,
+       "header_label": null,
+       "loop_id": null,
+       "loop_objective": null,
+       "loop_phase": null,
+       "success_criteria": null,
+       "iteration_label": null,
+       "completed_at": "2023-11-14T22:13:20.250000+00:00",
+       "result": {
+        "user_input": "hello",
+        "selected_options": [],
+        "images": []
+       },
+       "images": []
+      }
+     ],
+     "events": [
+      [
+       "t1",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "hello",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r846_legacy_the_active_task_is_answered_when_no_task_is_named",
+   "input": {
+    "name": "r846_legacy_the_active_task_is_answered_when_no_task_is_named",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0,
+      "options": [
+       "x"
+      ]
+     },
+     {
+      "op": "activate",
+      "task_id": "t1"
+     },
+     {
+      "op": "request",
+      "id": "answered",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=hello&selected_options=%5B%5D"
+      ],
+      "watch": [
+       "t1"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "answered",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "tasks": [
+      {
+       "task_id": "t1",
+       "status": "completed",
+       "prompt": "p",
+       "created_at": "2023-11-14T22:13:20.250000+00:00",
+       "created_at_monotonic": 0.0,
+       "auto_resubmit_timeout": 0,
+       "explicit": false,
+       "remaining_time": 0,
+       "expired": false,
+       "deadline_monotonic": null,
+       "extends_used": 0,
+       "typing_extends_used": 0,
+       "predefined_options": [
+        "x"
+       ],
+       "predefined_options_defaults": null,
+       "feedback_placeholder": null,
+       "header_label": null,
+       "loop_id": null,
+       "loop_objective": null,
+       "loop_phase": null,
+       "success_criteria": null,
+       "iteration_label": null,
+       "completed_at": "2023-11-14T22:13:20.250000+00:00",
+       "result": {
+        "user_input": "hello",
+        "selected_options": [],
+        "images": []
+       },
+       "images": []
+      }
+     ],
+     "events": [
+      [
+       "t1",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "hello",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r846_legacy_the_only_task_goes_away_while_the_form_is_read",
+   "input": {
+    "name": "r846_legacy_the_only_task_goes_away_while_the_form_is_read",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0,
+      "options": [
+       "x"
+      ]
+     },
+     {
+      "op": "activate",
+      "task_id": "t1"
+     },
+     {
+      "op": "request",
+      "id": "removed while read",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=hello&selected_options=%5B%5D"
+      ],
+      "remove_when_read": "t1"
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "removed while read",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [],
+     "removed": [],
+     "events": [
+      [
+       "t1",
+       "active",
+       "removed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "hello",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r846_legacy_the_active_task_is_replaced_while_the_form_is_read",
+   "input": {
+    "name": "r846_legacy_the_active_task_is_replaced_while_the_form_is_read",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "t1",
+      "prompt": "p",
+      "timeout": 0,
+      "options": [
+       "x"
+      ]
+     },
+     {
+      "op": "add",
+      "task_id": "t2",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "activate",
+      "task_id": "t1"
+     },
+     {
+      "op": "request",
+      "id": "removed while read",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=hello&selected_options=%5B%5D"
+      ],
+      "watch": [
+       "t1",
+       "t2"
+      ],
+      "remove_when_read": "t1"
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "removed while read",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "tasks": [
+      null,
+      {
+       "task_id": "t2",
+       "status": "completed",
+       "prompt": "p",
+       "created_at": "2023-11-14T22:13:20.250000+00:00",
+       "created_at_monotonic": 0.0,
+       "auto_resubmit_timeout": 0,
+       "explicit": false,
+       "remaining_time": 0,
+       "expired": false,
+       "deadline_monotonic": null,
+       "extends_used": 0,
+       "typing_extends_used": 0,
+       "predefined_options": null,
+       "predefined_options_defaults": null,
+       "feedback_placeholder": null,
+       "header_label": null,
+       "loop_id": null,
+       "loop_objective": null,
+       "loop_phase": null,
+       "success_criteria": null,
+       "iteration_label": null,
+       "completed_at": "2023-11-14T22:13:20.250000+00:00",
+       "result": {
+        "user_input": "hello",
+        "selected_options": [],
+        "images": []
+       },
+       "images": []
+      }
+     ],
+     "events": [
+      [
+       "t1",
+       "active",
+       "removed"
+      ],
+      [
+       "t2",
+       "pending",
+       "active"
+      ],
+      [
+       "t2",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "hello",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1009_a_question_after_an_answer_is_taken",
+   "input": {
+    "name": "r1009_a_question_after_an_answer_is_taken",
+    "start": 1700000000.25,
+    "max_tasks": 3,
+    "steps": [
+     {
+      "op": "request",
+      "id": "create a",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"a\",\"prompt\":\"p\",\"auto_resubmit_timeout\":600}"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "create b",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"b\",\"prompt\":\"p\",\"auto_resubmit_timeout\":600}"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "create c",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"c\",\"prompt\":\"p\",\"auto_resubmit_timeout\":600}"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "create d",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"d\",\"prompt\":\"p\",\"auto_resubmit_timeout\":600}"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "answer a",
+      "method": "POST",
+      "path": "/api/tasks/a/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=yes&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "create d again",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"d\",\"prompt\":\"p\",\"auto_resubmit_timeout\":600}"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "create e",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"e\",\"prompt\":\"p\",\"auto_resubmit_timeout\":600}"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "create a",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\":true,\"task_id\":\"a\"}\n",
+     "changed": [
+      [
+       "a",
+       {
+        "task_id": "a",
+        "status": "active",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 600,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "a",
+       null,
+       "active"
+      ]
+     ],
+     "active": "a",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "create b",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\":true,\"task_id\":\"b\"}\n",
+     "changed": [
+      [
+       "b",
+       {
+        "task_id": "b",
+        "status": "pending",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 600,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "b",
+       null,
+       "pending"
+      ]
+     ],
+     "active": "a",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "create c",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\":true,\"task_id\":\"c\"}\n",
+     "changed": [
+      [
+       "c",
+       {
+        "task_id": "c",
+        "status": "pending",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 600,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "c",
+       null,
+       "pending"
+      ]
+     ],
+     "active": "a",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "create d",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"\\u4efb\\u52a1\\u961f\\u5217\\u5df2\\u6ee1\\u6216\\u4efb\\u52a1ID\\u91cd\\u590d\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": "a",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "answer a",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "a",
+       {
+        "task_id": "a",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "yes",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ],
+      [
+       "b",
+       {
+        "task_id": "b",
+        "status": "active",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 600,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "a",
+       "active",
+       "completed"
+      ],
+      [
+       "b",
+       "pending",
+       "active"
+      ]
+     ],
+     "active": "b",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "create d again",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\":true,\"task_id\":\"d\"}\n",
+     "changed": [
+      [
+       "d",
+       {
+        "task_id": "d",
+        "status": "pending",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 600,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "d",
+       null,
+       "pending"
+      ]
+     ],
+     "active": "b",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "create e",
+     "status": 409,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"\\u4efb\\u52a1\\u961f\\u5217\\u5df2\\u6ee1\\u6216\\u4efb\\u52a1ID\\u91cd\\u590d\",\"success\":false}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": "b",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1009_the_mcp_side_can_still_read_the_answer",
+   "input": {
+    "name": "r1009_the_mcp_side_can_still_read_the_answer",
+    "start": 1700000000.25,
+    "max_tasks": 3,
+    "steps": [
+     {
+      "op": "request",
+      "id": "create a",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"a\",\"prompt\":\"p\",\"auto_resubmit_timeout\":600}"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "create b",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"b\",\"prompt\":\"p\",\"auto_resubmit_timeout\":600}"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "create c",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"c\",\"prompt\":\"p\",\"auto_resubmit_timeout\":600}"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "answer a",
+      "method": "POST",
+      "path": "/api/tasks/a/submit",
+      "headers": {
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=yes&selected_options=%5B%5D"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "create d",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"d\",\"prompt\":\"p\",\"auto_resubmit_timeout\":600}"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "details",
+      "method": "GET",
+      "path": "/api/tasks/a"
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "create a",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\":true,\"task_id\":\"a\"}\n",
+     "changed": [
+      [
+       "a",
+       {
+        "task_id": "a",
+        "status": "active",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 600,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "a",
+       null,
+       "active"
+      ]
+     ],
+     "active": "a",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "create b",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\":true,\"task_id\":\"b\"}\n",
+     "changed": [
+      [
+       "b",
+       {
+        "task_id": "b",
+        "status": "pending",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 600,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "b",
+       null,
+       "pending"
+      ]
+     ],
+     "active": "a",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "create c",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\":true,\"task_id\":\"c\"}\n",
+     "changed": [
+      [
+       "c",
+       {
+        "task_id": "c",
+        "status": "pending",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 600,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "c",
+       null,
+       "pending"
+      ]
+     ],
+     "active": "a",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "answer a",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "a",
+       {
+        "task_id": "a",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "yes",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ],
+      [
+       "b",
+       {
+        "task_id": "b",
+        "status": "active",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 600,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "a",
+       "active",
+       "completed"
+      ],
+      [
+       "b",
+       "pending",
+       "active"
+      ]
+     ],
+     "active": "b",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "create d",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"success\":true,\"task_id\":\"d\"}\n",
+     "changed": [
+      [
+       "d",
+       {
+        "task_id": "d",
+        "status": "pending",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 600,
+        "explicit": true,
+        "remaining_time": 600,
+        "expired": false,
+        "deadline_monotonic": 600.0,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "d",
+       null,
+       "pending"
+      ]
+     ],
+     "active": "b",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "details",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"server_time\":1700000000.25,\"success\":true,\"task\":{\"auto_resubmit_timeout\":600,\"created_at\":\"2023-11-14T22:13:20.250000+00:00\",\"deadline\":1700000000.25,\"feedback_placeholder\":null,\"header_label\":null,\"iteration_label\":null,\"loop_id\":null,\"loop_objective\":null,\"loop_phase\":null,\"predefined_options\":null,\"predefined_options_defaults\":null,\"prompt\":\"p\",\"remaining_time\":0,\"result\":{\"selected_options\":[],\"user_input\":\"yes\"},\"status\":\"completed\",\"success_criteria\":null,\"task_id\":\"a\"}}\n",
+     "changed": [],
+     "removed": [],
+     "events": [],
+     "active": "b",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  }
+ ],
+ "constants": {
+  "alreadyAnswered": {
+   "en": "This question was already answered. Your reply was not sent.",
+   "zh-CN": "这条提问已经回复过了，这次的回复没有发送",
+   "zh-TW": "這則提問已經回覆過了，這次的回覆沒有傳送"
+  }
+ }
+}
