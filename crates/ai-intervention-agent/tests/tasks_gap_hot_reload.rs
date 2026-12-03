@@ -15,8 +15,8 @@ use ai_intervention_agent::notify::manager::NotificationManager;
 use ai_intervention_agent::notify::settings::SettingsHandle;
 use ai_intervention_agent::tasks::{DEFAULT_MAX_TASKS, NewTask, TaskQueue};
 use ai_intervention_agent::web::AppState;
+use ai_intervention_agent::web::config_sync::ensure_task_queue_runtime_hooks;
 use ai_intervention_agent::web::hosts::FixedCards;
-use ai_intervention_agent::web::single_task::ensure_task_queue_runtime_hooks;
 use ai_intervention_agent::web::state::WebSettings;
 use serde_json::json;
 
