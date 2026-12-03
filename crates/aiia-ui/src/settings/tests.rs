@@ -34,6 +34,7 @@ use crate::seams::doubles::{
 use crate::seams::{CustomSoundMeta, PickedFile, SoundSave, TestOutcome};
 
 mod gap_page_c;
+mod gap_page_c_language;
 
 /// The old script, which the fallback sentences must match.
 const OLD_SCRIPT: &str =
