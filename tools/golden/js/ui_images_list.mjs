@@ -22,36 +22,13 @@
 // the cases that matter, and ones that a seeded generator makes from the state that the world
 // is in, so that the sequences that nobody thought of are recorded too.
 
-import fs from "node:fs";
-import path from "node:path";
-import vm from "node:vm";
-import { enc, PAGE_JS, rng, writeVectors } from "./_ui.mjs";
-
-const UPLOAD = path.join(PAGE_JS, "image-upload.js");
-const VALIDATION = path.join(PAGE_JS, "validation-utils.js");
-const uploadSource = fs.readFileSync(UPLOAD, "utf8");
-const validationSource = fs.readFileSync(VALIDATION, "utf8");
-
-// The `t` of the recorder: `key{name=value,...}` with the names in order, so that a replay builds
-// the same text from its own key and arguments.
-const say = (key, params) =>
-  key +
-  (params !== null && typeof params === "object"
-    ? `{${Object.keys(params)
-        .sort()
-        .map((name) => `${name}=${String(params[name])}`)
-        .join(",")}}`
-    : "");
-
-// Lets every promise reaction that is ready run, and the ones they start.
-const settle = async () => {
-  for (let i = 0; i < 40; i += 1) await Promise.resolve();
-};
+import { enc, rng, writeVectors } from "./_ui.mjs";
+import { loadScripts, say, settle, stamp, UPLOAD, VALIDATION } from "./_images.mjs";
 
 // Ids are `Date.now() + Math.random()`. The clock moves by one millisecond for each step and the
 // random numbers come from a fixed list, so that every id is the same on every run.
 const RANDOMS = [0.5, 0.25, 0.75, 0.125, 0.625, 0.375, 0.875, 0.0625, 0.5625, 0.3125, 0.8125, 0.1875];
-const CLOCK_START = 1_700_000_000_000;
+const CLOCK_START = stamp;
 const WAIT_MS = 10000;
 
 function makeWorld() {
@@ -100,12 +77,7 @@ function makeWorld() {
     DOMSecurity: { clearContent: () => log.push(["clearPreviews"]) },
     addEventListener: () => {},
   };
-  sandbox.window = sandbox;
-  sandbox.globalThis = sandbox;
-  const context = vm.createContext(sandbox);
-  vm.runInContext(validationSource, context, { filename: VALIDATION });
-  vm.runInContext(uploadSource, context, { filename: UPLOAD });
-  const run = (code) => vm.runInContext(code, context);
+  const { run } = loadScripts(sandbox, [VALIDATION, UPLOAD]);
   // The page functions that draw, or that touch the registry of object URLs, are replaced by ones
   // that write down the call. Their own code is recorded by `ui_image_rules.mjs`.
   sandbox.renderImagePreview = (item, loading = false) => log.push(["render", String(item.id), loading === true]);
@@ -322,7 +294,6 @@ async function step(world, specs, raw) {
   return { op: enc(done.op), effects: enc([...world.log]), ...enc(done.extra), after: enc(snapshot(world)) };
 }
 
-const stamp = 1_700_000_000_000;
 const pic = (name, size, extra = {}) => ({ name, type: "image/png", size, lastModified: stamp, ...extra });
 const half = (size) => Math.max(1, Math.floor(size / 2));
 const ADD = (file) => ({ op: "add", file });
