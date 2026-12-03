@@ -1,0 +1,69 @@
+{
+  "name": "mcp_call_local_images_temp",
+  "about": "Images in the temporary directory are read without client roots. A Markdown image and an img tag become links to the image route of the task, and the Web UI serves the bytes. A path outside the allowed folders becomes a placeholder.",
+  "blobs": {
+    "tmp/chart.png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC",
+    "tmp/tag.gif": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+  },
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Chart: ![chart]({{state_dir}}/tmp/chart.png \"The chart\") and <img src=\"{{state_dir}}/tmp/tag.gif\" alt=\"tag\" width=\"10\"> but not ![hidden](/usr/share/aiia-contract-outside.png)."
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback",
+      "capture": {
+        "task_id": "$.params.data.extra.task_id"
+      }
+    },
+    {
+      "op": "http",
+      "id": "task",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "image_0",
+      "path": "/api/tasks/{{task_id}}/images/0"
+    },
+    {
+      "op": "http",
+      "id": "image_1",
+      "path": "/api/tasks/{{task_id}}/images/1"
+    },
+    {
+      "op": "http",
+      "id": "image_2",
+      "path": "/api/tasks/{{task_id}}/images/2"
+    },
+    {
+      "op": "http",
+      "id": "answer",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "seen"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result",
+      "response_to": 10,
+      "timeout_ms": 20000
+    }
+  ]
+}

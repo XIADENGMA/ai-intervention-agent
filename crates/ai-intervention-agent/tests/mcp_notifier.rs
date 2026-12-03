@@ -50,6 +50,7 @@ fn fast() -> Timings {
         backend_min: 1,
         backend_buffer: 0,
         shutdown_close_budget: ms(1500),
+        ..Timings::default()
     }
 }
 
