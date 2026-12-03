@@ -123,7 +123,7 @@ fn as_the_page_does(calls: &[Value], id: &str) -> Vec<Value> {
 fn task(id: &str, status: &str) -> Task {
     Task {
         task_id: id.into(),
-        status: status.into(),
+        status: serde_json::from_value(json!(status)).expect("a status word"),
         ..Task::default()
     }
 }

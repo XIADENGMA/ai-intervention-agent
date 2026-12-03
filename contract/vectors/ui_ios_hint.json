@@ -1,0 +1,2208 @@
+{
+ "source": "static/js/ios_a2hs_hint.js",
+ "agents": [
+  {
+   "agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+   "platform": "iPhone",
+   "max_touch_points": 5,
+   "want": true
+  },
+  {
+   "agent": "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+   "platform": "iPhone",
+   "max_touch_points": 5,
+   "want": true
+  },
+  {
+   "agent": "Mozilla/5.0 (iPod touch; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.0 Mobile/15E148 Safari/604.1",
+   "platform": "MacIntel",
+   "max_touch_points": 0,
+   "want": true
+  },
+  {
+   "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+   "platform": "MacIntel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0 Mobile/15E148 Safari/604.1",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/120.0 Mobile/15E148 Safari/605.1.15",
+   "platform": "MacIntel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) EdgiOS/120.0 Version/17.0 Mobile/15E148 Safari/604.1",
+   "platform": "MacIntel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) OPiOS/16.0 Version/17.0 Mobile/15E148 Safari/9537.53",
+   "platform": "MacIntel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+   "platform": "iPhone",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
+   "platform": "MacIntel",
+   "max_touch_points": 5,
+   "want": true
+  },
+  {
+   "agent": "",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "ipod;İphone;FxiOS;Safari",
+   "platform": "MacIntel",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "iPhone;CriOS;ipod;Android;safari",
+   "platform": "Win32",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "IPAD;Android;SAFARI;EdgiOS",
+   "platform": "iPhone",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "CriOS/iPhone/SAFARI",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X FxiOS",
+   "platform": "",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "IPAD;OPR/100;crios;SAFARI;Android",
+   "platform": "Win32",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "OPiOS;ipod;safari;İphone",
+   "platform": "",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "FxiOS/iPhone/ſafari",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "OPiOSſafariIPADOPiOS",
+   "platform": "MacPPC",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "OPiOS;SAFARI;Mac OS X;iPad;EdgiOS",
+   "platform": "iPhone",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "IPAD/OPiOS/OPiOS/safari",
+   "platform": "iPad",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "ſafariCriOSMobile/15E148ipod",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "ſafari Mac OS X",
+   "platform": "Win32",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "ipod SAFARI",
+   "platform": "MacPPC",
+   "max_touch_points": 10,
+   "want": true
+  },
+  {
+   "agent": "Mac OS X;IPAD;crios;SAFARI",
+   "platform": "MacPPC",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "ipod;Safari;OPiOS",
+   "platform": "Win32",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "ſafari",
+   "platform": "",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "Edg/120 SAFARI iPhone",
+   "platform": "iPad",
+   "max_touch_points": 1.5,
+   "want": true
+  },
+  {
+   "agent": "İphoneCriOSWindowsſafari",
+   "platform": "macintel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "CriOS IPAD Edg/120 OPiOS SAFARI",
+   "platform": "macintel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "SAFARI crios ipod crios",
+   "platform": "iPad",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "Edg/120 FxiOS İphone",
+   "platform": "MacIntel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Linux Chrome/120 Mac OS X Safari crios",
+   "platform": "Win32",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "crios Mobile/15E148 safari Mac OS X",
+   "platform": "MacPPC",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "SAFARI;ipod;safari;EdgiOS;FxiOS",
+   "platform": "",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X/SAFARI/OPiOS/Firefox/120",
+   "platform": "macintel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "FxiOS/Safari/IPAD",
+   "platform": "iPad",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "SAFARIChrome/120IPAD",
+   "platform": "iPad",
+   "max_touch_points": 5,
+   "want": true
+  },
+  {
+   "agent": "ſafari/İphone",
+   "platform": "MacPPC",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "ſafariSafari",
+   "platform": "MacPPC",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "İphone/safari/CriOS/EdgiOS",
+   "platform": "iPhone",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "safariiPhone",
+   "platform": "macintel",
+   "max_touch_points": -1,
+   "want": true
+  },
+  {
+   "agent": "Mac OS X ſafari Android EdgiOS",
+   "platform": "macintel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "EdgiOSiPhone",
+   "platform": "MacIntel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "OPiOS safari ſafari ipod",
+   "platform": "iPad",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "iphone os 17SAFARICriOSİphone",
+   "platform": "macintel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "EdgiOSſafariOPiOSſafari",
+   "platform": "MacIntel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "OPiOS/Safari/ipod/Android",
+   "platform": "macintel",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "İphone;SAFARI;Android",
+   "platform": "",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X;ſafari;Version/17.0",
+   "platform": "iPad",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "ipod İphone",
+   "platform": "iPhone",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "safari",
+   "platform": "iPhone",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "ſafari/CriOS/FxiOS/iPad",
+   "platform": "iPhone",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "SAFARI;Linux;EdgiOS;SAFARI",
+   "platform": "",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "criosSAFARIiPhoneCriOS",
+   "platform": "",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "Safari/OPiOS/iPad",
+   "platform": "Win32",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "Safari;EdgiOS;OPR/100;iPhone;EdgiOS",
+   "platform": "MacPPC",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "SAFARI/Safari/Mac OS X",
+   "platform": "",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "OPiOS İphone OPiOS safari",
+   "platform": "MacPPC",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "crios/ipod",
+   "platform": "MacIntel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "crios;IPAD",
+   "platform": "iPhone",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "EdgiOS;Mac OS X;Safari;OPR/100",
+   "platform": "macintel",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X safari FxiOS",
+   "platform": "MacPPC",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "IPAD/Safari",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": true
+  },
+  {
+   "agent": "İphone/safari/FxiOS/Safari",
+   "platform": "Win32",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Mobile/15E148;crios;Safari;Mac OS X;ſafari",
+   "platform": "MacIntel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "FxiOS;ſafari;Mac OS X",
+   "platform": "macintel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "SafariFxiOSsafariIPAD",
+   "platform": "iPad",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "OPiOS/safari",
+   "platform": "Win32",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Linux Firefox/120 FxiOS İphone ſafari",
+   "platform": "MacIntel",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "crios;IPAD;Safari;safari",
+   "platform": "iPhone",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "SAFARI;Linux;CriOS",
+   "platform": "",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "IPAD;ipod;ſafari",
+   "platform": "MacPPC",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "İphone/ſafari",
+   "platform": "iPad",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "iphone os 17/EdgiOS/Mac OS X/safari/FxiOS",
+   "platform": "iPhone",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "SAFARI CriOS İphone",
+   "platform": "MacIntel",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "iPad/EdgiOS/Safari/iPhone",
+   "platform": "",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "Windows/SAFARI/Mac OS X",
+   "platform": "MacIntel",
+   "max_touch_points": 1.5,
+   "want": true
+  },
+  {
+   "agent": "İphone/SAFARI/Firefox/120",
+   "platform": "MacIntel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "ſafariFxiOS",
+   "platform": "",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "crios ſafari iPhone SAFARI OPiOS",
+   "platform": "iPad",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "Safari",
+   "platform": "iPad",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "ipod/crios/iphone os 17",
+   "platform": "",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "FxiOS İphone",
+   "platform": "Win32",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "safari;Mac OS X",
+   "platform": "iPhone",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Chrome/120criosSAFARI",
+   "platform": "",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "ipod Macintosh FxiOS Safari Chrome/120",
+   "platform": "",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "safari/Macintosh/crios/IPAD",
+   "platform": "MacPPC",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "safariİphone",
+   "platform": "macintel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "ipodOPiOSSAFARI",
+   "platform": "MacIntel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "crios;FxiOS;iPhone;ſafari;OPiOS",
+   "platform": "iPad",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "crios;safari;Android",
+   "platform": "MacIntel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X Safari crios",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "IPAD;safari",
+   "platform": "iPhone",
+   "max_touch_points": 1.5,
+   "want": true
+  },
+  {
+   "agent": "criosİphoneİphone",
+   "platform": "iPad",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "iPhone/OPiOS/safari",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "ipodCriOS",
+   "platform": "MacIntel",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "SAFARIWindowsiPhone",
+   "platform": "iPad",
+   "max_touch_points": 5,
+   "want": true
+  },
+  {
+   "agent": "Safari;EdgiOS;IPAD",
+   "platform": "Win32",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "iphone os 17/OPiOS/safari/crios",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "SAFARI;CriOS",
+   "platform": "iPhone",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "EdgiOSMacintoshSafariWindowsİphone",
+   "platform": "MacIntel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "OPR/100/İphone/SAFARI",
+   "platform": "",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "iPhone",
+   "platform": "",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "FxiOS SAFARI crios İphone",
+   "platform": "iPhone",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "iPhonesafari",
+   "platform": "iPhone",
+   "max_touch_points": 5,
+   "want": true
+  },
+  {
+   "agent": "FxiOS/ipod/SAFARI/Safari",
+   "platform": "iPad",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "ipodLinuxFirefox/120criosſafari",
+   "platform": "Win32",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "iPhone EdgiOS",
+   "platform": "macintel",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "IPADSAFARIEdgiOS",
+   "platform": "macintel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "ipodCriOSSafariſafari",
+   "platform": "",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "ipod;CriOS",
+   "platform": "macintel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "EdgiOS/ſafari/EdgiOS",
+   "platform": "MacPPC",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "crios ipod Safari",
+   "platform": "",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "SAFARI/FxiOS",
+   "platform": "MacPPC",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "SAFARICriOS",
+   "platform": "iPhone",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "criosİphoneSafari",
+   "platform": "iPhone",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "ipod SAFARI",
+   "platform": "MacIntel",
+   "max_touch_points": 1.5,
+   "want": true
+  },
+  {
+   "agent": "SAFARI EdgiOS IPAD IPAD",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "OPiOS;Mac OS X;safari;FxiOS",
+   "platform": "",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "OPiOS ipod ſafari",
+   "platform": "MacPPC",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "safari crios iPhone",
+   "platform": "iPhone",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "EdgiOS;İphone;crios;OPiOS;ſafari",
+   "platform": "MacPPC",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "ſafari/İphone/FxiOS",
+   "platform": "iPad",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "crios Safari OPiOS IPAD",
+   "platform": "macintel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "İphone/SAFARI/Edg/120",
+   "platform": "macintel",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "İphone/CriOS/Firefox/120/Macintosh/SAFARI",
+   "platform": "MacPPC",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "SAFARI Linux OPiOS",
+   "platform": "Win32",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "SAFARI/iphone os 17/IPAD",
+   "platform": "iPad",
+   "max_touch_points": 5,
+   "want": true
+  },
+  {
+   "agent": "FxiOSSAFARIIPAD",
+   "platform": "macintel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "İphone SAFARI SAFARI",
+   "platform": "MacPPC",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "OPiOSſafariiPhone",
+   "platform": "MacPPC",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "IPADSAFARI",
+   "platform": "",
+   "max_touch_points": 0,
+   "want": true
+  },
+  {
+   "agent": "MacintoshSAFARIipod",
+   "platform": "iPad",
+   "max_touch_points": 0,
+   "want": true
+  },
+  {
+   "agent": "CriOSipodsafariSafari",
+   "platform": "Win32",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "CriOS CriOS iPhone",
+   "platform": "iPad",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "OPiOSIPADSAFARIipod",
+   "platform": "iPad",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "Windows;ſafari;Windows;iPhone",
+   "platform": "iPhone",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "EdgiOS SAFARI ipod CriOS",
+   "platform": "MacPPC",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "EdgiOS/CriOS/Mac OS X",
+   "platform": "iPad",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "ipod;EdgiOS;ſafari",
+   "platform": "",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Safari;ipod;Mac OS X;CriOS",
+   "platform": "MacIntel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "iPhone;OPiOS;Safari",
+   "platform": "macintel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "IPAD/Safari",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": true
+  },
+  {
+   "agent": "safari;Android;Mac OS X;iPhone",
+   "platform": "",
+   "max_touch_points": -1,
+   "want": true
+  },
+  {
+   "agent": "FxiOS",
+   "platform": "MacPPC",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "OPiOS/CriOS/Mac OS X",
+   "platform": "MacIntel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "Edg/120 safari CriOS crios Mac OS X",
+   "platform": "iPad",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "OPR/100EdgiOSſafari",
+   "platform": "iPad",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "İphone CriOS CriOS Safari",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X/Android/safari/Edg/120/FxiOS",
+   "platform": "macintel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "SAFARI/IPAD/EdgiOS",
+   "platform": "Win32",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "safari ipod Windows CriOS Chrome/120",
+   "platform": "MacPPC",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "OPiOSEdgiOSOPiOSSAFARI",
+   "platform": "MacIntel",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "ſafari Mac OS X",
+   "platform": "iPad",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "CriOSCriOSSAFARIipodſafari",
+   "platform": "MacIntel",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "ipod ſafari EdgiOS",
+   "platform": "MacIntel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "CriOSMac OS XSAFARIOPR/100iphone os 17",
+   "platform": "",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Linux/İphone/Mac OS X/safari",
+   "platform": "macintel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "SAFARI IPAD Safari iPad EdgiOS",
+   "platform": "iPhone",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "iPhoneSAFARI",
+   "platform": "",
+   "max_touch_points": 2,
+   "want": true
+  },
+  {
+   "agent": "iPhone/Mobile/15E148/OPR/100/SAFARI",
+   "platform": "iPad",
+   "max_touch_points": 1,
+   "want": true
+  },
+  {
+   "agent": "IPADSafariIPADIPADcrios",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "iPhone;Safari",
+   "platform": "MacPPC",
+   "max_touch_points": 5,
+   "want": true
+  },
+  {
+   "agent": "crios SAFARI ipod Chrome/120",
+   "platform": "Win32",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "Firefox/120;İphone;İphone",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "SAFARI;ipod;ipod;Windows;CriOS",
+   "platform": "",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "EdgiOS/Safari/IPAD",
+   "platform": "macintel",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "ipod;ſafari;EdgiOS",
+   "platform": "macintel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "İphoneSAFARICriOSEdgiOSSafari",
+   "platform": "Win32",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "OPiOS SAFARI ipod safari",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "iPhone/CriOS",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "OPiOS;ſafari;Chrome/120;crios;Mac OS X",
+   "platform": "Win32",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "criossafariİphoneSafari",
+   "platform": "MacIntel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Mobile/15E148",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "EdgiOS safari iPhone",
+   "platform": "Win32",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "ipodEdgiOSOPiOSipodſafari",
+   "platform": "Win32",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "EdgiOS IPAD Safari Mac OS X ſafari",
+   "platform": "macintel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "OPiOS/safari",
+   "platform": "MacPPC",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "crios/ipod/safari/Version/17.0/EdgiOS",
+   "platform": "",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X SAFARI FxiOS",
+   "platform": "macintel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Android/Safari/Mac OS X/iPhone",
+   "platform": "MacIntel",
+   "max_touch_points": 0,
+   "want": true
+  },
+  {
+   "agent": "IPAD;ſafari;Chrome/120",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "iPhone ipod Safari Edg/120",
+   "platform": "macintel",
+   "max_touch_points": 1,
+   "want": true
+  },
+  {
+   "agent": "iPhoneCriOSSAFARI",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "IPAD/SAFARI/Linux/CriOS",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "ſafaricriosIPADipod",
+   "platform": "macintel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "Safari CriOS Macintosh IPAD",
+   "platform": "",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X;FxiOS;SAFARI",
+   "platform": "macintel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "crios İphone Safari",
+   "platform": "",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "iPhone",
+   "platform": "",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X;SAFARI",
+   "platform": "iPhone",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "IPADOPiOS",
+   "platform": "MacIntel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "SAFARI",
+   "platform": "MacPPC",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "ſafari/CriOS",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X;crios",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "iPhonecrios",
+   "platform": "",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "ipod/crios/Safari/IPAD",
+   "platform": "macintel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "SAFARI EdgiOS Chrome/120",
+   "platform": "iPad",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "crios/IPAD/iPhone/OPiOS/Safari",
+   "platform": "",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "crios;Safari",
+   "platform": "MacIntel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "iPhone SAFARI SAFARI EdgiOS",
+   "platform": "MacPPC",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "ipod/Safari",
+   "platform": "macintel",
+   "max_touch_points": 2,
+   "want": true
+  },
+  {
+   "agent": "OPR/100",
+   "platform": "iPhone",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Safari ipod crios Firefox/120",
+   "platform": "iPhone",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Edg/120İphoneiPad",
+   "platform": "Win32",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "İphone safari Firefox/120 iPad",
+   "platform": "MacIntel",
+   "max_touch_points": -1,
+   "want": true
+  },
+  {
+   "agent": "ipodChrome/120",
+   "platform": "iPhone",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "EdgiOS",
+   "platform": "MacIntel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "ipod;iPhone",
+   "platform": "macintel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X;EdgiOS",
+   "platform": "MacPPC",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "SAFARI/IPAD/CriOS",
+   "platform": "MacIntel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "ipodSafari",
+   "platform": "iPhone",
+   "max_touch_points": 2,
+   "want": true
+  },
+  {
+   "agent": "Safari/iPhone/EdgiOS/EdgiOS",
+   "platform": "",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Safari;CriOS;FxiOS;Mac OS X;iPhone",
+   "platform": "macintel",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "OPiOS IPAD CriOS Chrome/120 Safari",
+   "platform": "iPad",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Safari;iPhone;OPiOS",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "FxiOS IPAD safari",
+   "platform": "MacIntel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "CriOS;Firefox/120;iPhone",
+   "platform": "MacPPC",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "safari Windows iphone os 17 IPAD",
+   "platform": "",
+   "max_touch_points": 1.5,
+   "want": true
+  },
+  {
+   "agent": "CriOS IPAD SAFARI",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Edg/120;SAFARI;Safari;İphone;CriOS",
+   "platform": "MacIntel",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "safari FxiOS iPhone",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "iPhone/SAFARI/Firefox/120",
+   "platform": "macintel",
+   "max_touch_points": 10,
+   "want": true
+  },
+  {
+   "agent": "FxiOSOPR/100IPAD",
+   "platform": "Win32",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "crios/ſafari/Version/17.0/IPAD/Mac OS X",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "iPhone/İphone/Safari/CriOS/crios",
+   "platform": "macintel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Safari/ipod",
+   "platform": "iPad",
+   "max_touch_points": 0,
+   "want": true
+  },
+  {
+   "agent": "EdgiOSEdgiOSİphone",
+   "platform": "MacIntel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "safari CriOS ipod",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "Version/17.0/Safari/Mac OS X/crios",
+   "platform": "macintel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "CriOSiPhoneiPhoneſafari",
+   "platform": "MacIntel",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "İphone safari Android",
+   "platform": "iPhone",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "safari;crios",
+   "platform": "",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "iPhone",
+   "platform": "macintel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Mobile/15E148/FxiOS/Safari/safari",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "OPiOS safari Mobile/15E148",
+   "platform": "iPhone",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Safari;iPhone;FxiOS",
+   "platform": "MacIntel",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "safari İphone",
+   "platform": "MacIntel",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "EdgiOS Mac OS X iPhone IPAD",
+   "platform": "MacIntel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "OPiOS SAFARI",
+   "platform": "iPhone",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "SAFARI/SAFARI/ipod",
+   "platform": "MacIntel",
+   "max_touch_points": 0,
+   "want": true
+  },
+  {
+   "agent": "Android CriOS İphone Safari",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Macintosh;Safari;FxiOS;ipod",
+   "platform": "MacPPC",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "ipodcriosOPiOSSAFARI",
+   "platform": "MacIntel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "ſafari;Android;iphone os 17;EdgiOS",
+   "platform": "Win32",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "OPiOS Safari İphone",
+   "platform": "macintel",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "ipod/CriOS/safari",
+   "platform": "iPhone",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "ſafari;ipod;EdgiOS;Edg/120;IPAD",
+   "platform": "Win32",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "SafariiPadİphoneiPad",
+   "platform": "iPad",
+   "max_touch_points": 10,
+   "want": true
+  },
+  {
+   "agent": "ſafari;crios;Mac OS X;IPAD;SAFARI",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "İphone/safari/EdgiOS/Version/17.0",
+   "platform": "macintel",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "CriOSİphonesafariOPiOS",
+   "platform": "iPhone",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "iPhone/CriOS",
+   "platform": "",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X;safari",
+   "platform": "MacPPC",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Android/iPhone/safari/FxiOS",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "SAFARI/crios/iPhone",
+   "platform": "iPad",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "safari iPhone OPiOS",
+   "platform": "MacPPC",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "IPAD/EdgiOS/EdgiOS/ſafari/Linux",
+   "platform": "MacIntel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "iphone os 17;OPR/100;OPiOS;Safari",
+   "platform": "iPad",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "ſafari/Mobile/15E148",
+   "platform": "MacIntel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "IPAD",
+   "platform": "",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "iPhone/crios/Mobile/15E148/SAFARI",
+   "platform": "Win32",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "Safari/EdgiOS",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Mac OS XSAFARIcrios",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "SafariiPhone",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": true
+  },
+  {
+   "agent": "İphoneSafariCriOS",
+   "platform": "Win32",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "Safari",
+   "platform": "Win32",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "FxiOS Safari İphone",
+   "platform": "MacPPC",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "OPiOS;Safari",
+   "platform": "MacIntel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "CriOS;ſafari;İphone;CriOS",
+   "platform": "MacIntel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "Chrome/120;Mac OS X;ſafari;Version/17.0;FxiOS",
+   "platform": "",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "iPhoneAndroidsafaricriosiphone os 17",
+   "platform": "macintel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "OPiOS/iPhone/Safari",
+   "platform": "iPad",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "EdgiOSsafari",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "CriOS;Safari;ſafari;iPhone;IPAD",
+   "platform": "macintel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "crios",
+   "platform": "",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "ipod safari CriOS",
+   "platform": "iPad",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "iPhone/ſafari",
+   "platform": "MacPPC",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "ipod/SAFARI/Mobile/15E148/OPiOS",
+   "platform": "MacPPC",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "SAFARIMac OS XFxiOS",
+   "platform": "Win32",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "İphone SAFARI IPAD",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": true
+  },
+  {
+   "agent": "Edg/120iPhoneEdgiOSsafari",
+   "platform": "MacIntel",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "Safari/ipod/CriOS",
+   "platform": "MacIntel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "safari/Windows/Firefox/120/crios/iPhone",
+   "platform": "iPhone",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "FxiOS/İphone/SAFARI",
+   "platform": "macintel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "İphone;Safari;ipod;OPiOS",
+   "platform": "macintel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "İphoneLinuxVersion/17.0FxiOS",
+   "platform": "macintel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "ſafari FxiOS",
+   "platform": "",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Firefox/120criosMac OS XSafariMac OS X",
+   "platform": "iPhone",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "crios CriOS ipod",
+   "platform": "iPhone",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "safari;Mac OS X;Safari",
+   "platform": "MacPPC",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "iPhone/ſafari/EdgiOS",
+   "platform": "iPhone",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "SAFARI/OPiOS/İphone",
+   "platform": "MacPPC",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "SAFARI;FxiOS;Edg/120;OPR/100",
+   "platform": "iPhone",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "iphone os 17/CriOS/Mac OS X/Safari",
+   "platform": "MacPPC",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "EdgiOS/Macintosh/İphone/FxiOS",
+   "platform": "MacPPC",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "OPR/100 SAFARI OPiOS iPhone",
+   "platform": "",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "iPhoneMac OS X",
+   "platform": "iPad",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "ſafari/Edg/120/iPhone",
+   "platform": "MacIntel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "OPiOS;crios;Safari;Macintosh;IPAD",
+   "platform": "",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "FxiOS/Mac OS X/ſafari",
+   "platform": "iPad",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X;EdgiOS;Mobile/15E148;Safari",
+   "platform": "iPad",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "iPad ſafari ipod ſafari crios",
+   "platform": "macintel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "criosİphoneſafari",
+   "platform": "MacIntel",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "FxiOS/Linux/SAFARI",
+   "platform": "Win32",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "safari;IPAD;safari;Android",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": true
+  },
+  {
+   "agent": "Safari/iPhone/SAFARI/FxiOS",
+   "platform": "MacPPC",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "İphone;Safari;safari;crios",
+   "platform": "MacPPC",
+   "max_touch_points": 2,
+   "want": false
+  },
+  {
+   "agent": "iPhone Safari SAFARI İphone",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": true
+  },
+  {
+   "agent": "",
+   "platform": "Win32",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "IPAD iphone os 17 Safari",
+   "platform": "Win32",
+   "max_touch_points": 10,
+   "want": true
+  },
+  {
+   "agent": "Edg/120/OPiOS/ipod",
+   "platform": "iPhone",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "safari/iPhone",
+   "platform": "Win32",
+   "max_touch_points": 1,
+   "want": true
+  },
+  {
+   "agent": "CriOS EdgiOS İphone iPhone",
+   "platform": "MacPPC",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "İphone Version/17.0 Android",
+   "platform": "macintel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "iPhone",
+   "platform": "MacIntel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "iPhoneEdgiOSsafari",
+   "platform": "MacPPC",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "SAFARISAFARISafariiPhone",
+   "platform": "macintel",
+   "max_touch_points": 0,
+   "want": true
+  },
+  {
+   "agent": "İphone/OPR/100/ſafari/safari",
+   "platform": "",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "ipod;safari;CriOS",
+   "platform": "iPad",
+   "max_touch_points": -1,
+   "want": false
+  },
+  {
+   "agent": "İphone iphone os 17 İphone OPiOS ſafari",
+   "platform": "MacPPC",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "Mac OS X;Mac OS X;Safari",
+   "platform": "iPhone",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "safariİphoneEdg/120",
+   "platform": "iPad",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "ſafari iPhone",
+   "platform": "iPad",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "Safari İphone Android OPiOS",
+   "platform": "MacPPC",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "safariOPR/100EdgiOSipod",
+   "platform": "macintel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "Safari crios İphone",
+   "platform": "iPad",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "ſafariVersion/17.0SAFARIİphonecrios",
+   "platform": "MacIntel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "SAFARI;iPhone",
+   "platform": "macintel",
+   "max_touch_points": -1,
+   "want": true
+  },
+  {
+   "agent": "日本Σ<Y&?\"\\ß\n中﻿",
+   "platform": "",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": " \f  ='Z",
+   "platform": "iPhone",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": ". ß bXc\r/'اZ",
+   "platform": "MacIntel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": " 한-:\fc :",
+   "platform": "MacIntel",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "",
+   "platform": "MacPPC",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "中 / cß\n' .'👨‍👩‍👧",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "-_Z..‍日本\u000b ",
+   "platform": "macintel",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": "ا\u001f",
+   "platform": "Win32",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": " ‍\u001c&1'",
+   "platform": "",
+   "max_touch_points": 1.5,
+   "want": false
+  },
+  {
+   "agent": "=👨‍👩‍👧>\u001f👨‍👩‍👧İZZ ::́ا",
+   "platform": "",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "_ 1﻿\\-\u000b　: ",
+   "platform": "MacPPC",
+   "max_touch_points": 10,
+   "want": false
+  },
+  {
+   "agent": ":=_",
+   "platform": "MacPPC",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+   "platform": "MacIntel",
+   "max_touch_points": 0,
+   "want": false
+  },
+  {
+   "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+   "platform": "MacIntel",
+   "max_touch_points": 1,
+   "want": false
+  },
+  {
+   "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+   "platform": "MacIntel",
+   "max_touch_points": 2,
+   "want": true
+  },
+  {
+   "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+   "platform": "MacIntel",
+   "max_touch_points": 5,
+   "want": true
+  },
+  {
+   "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+   "platform": "macintel",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+   "platform": "",
+   "max_touch_points": 5,
+   "want": false
+  },
+  {
+   "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+   "platform": "MacIntel",
+   "max_touch_points": 1.5,
+   "want": true
+  }
+ ],
+ "storage": [
+  {
+   "raw": null,
+   "want": false
+  },
+  {
+   "raw": "",
+   "want": false
+  },
+  {
+   "raw": "x",
+   "want": false
+  },
+  {
+   "raw": "null",
+   "want": null
+  },
+  {
+   "raw": "0",
+   "want": false
+  },
+  {
+   "raw": "true",
+   "want": false
+  },
+  {
+   "raw": "[]",
+   "want": false
+  },
+  {
+   "raw": "[true]",
+   "want": false
+  },
+  {
+   "raw": "{}",
+   "want": false
+  },
+  {
+   "raw": "{\"dismissed\":true}",
+   "want": true
+  },
+  {
+   "raw": "{\"dismissed\":false}",
+   "want": false
+  },
+  {
+   "raw": "{\"dismissed\":\"true\"}",
+   "want": false
+  },
+  {
+   "raw": "{\"dismissed\":1}",
+   "want": false
+  },
+  {
+   "raw": "{\"dismissed\":null}",
+   "want": false
+  },
+  {
+   "raw": "{\"Dismissed\":true}",
+   "want": false
+  },
+  {
+   "raw": "{\"dismissed\":true,\"dismissed_at\":1700000000000,\"schema_version\":1}",
+   "want": true
+  },
+  {
+   "raw": "{\"dismissed\":false,\"dismissed\":true}",
+   "want": true
+  },
+  {
+   "raw": "{\"dismissed\":true,\"dismissed\":false}",
+   "want": false
+  },
+  {
+   "raw": "\"dismissed\"",
+   "want": false
+  },
+  {
+   "raw": "{\"dismissed\":true",
+   "want": false
+  },
+  {
+   "raw": "  {\"dismissed\":true}  ",
+   "want": true
+  },
+  {
+   "raw": "{\"nested\":{\"dismissed\":true}}",
+   "want": false
+  }
+ ],
+ "record": {
+  "now": 1700000000000,
+  "writes": [
+   [
+    "__aiia_ios_a2hs_probe__",
+    "1"
+   ],
+   [
+    "aiia.iosA2hsDismissed.v1",
+    "{\"dismissed\":true,\"dismissed_at\":1700000000000,\"schema_version\":1}"
+   ]
+  ]
+ }
+}
