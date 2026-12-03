@@ -107,7 +107,7 @@ The size gate is 430,000 bytes of brotli. `cargo xtask size-gate` passes on the 
 
 ## Differences from the old page
 
-None of them fails a row by itself. These are the known ones.
+The first one fails rows (B-01, B-14 and B-16), and the others fail none. These are the known ones.
 
 - Plural messages. `FlatCatalog::render` of the foundation returns the raw template, so the hint and the ring titles show `{count, plural, ...}` and `{seconds, plural, ...}` in the Rust page until a catalog runs the plural pass of `aiia-ui-core::i18n`. That needs an `Intl` backed `PluralRules` and `NumberFormat` in `aiia-ui-web`, and it is a change of S1. The scratch tree before the join had that catalog, and B-14 and the ring titles passed with it.
 - `Tabs::apply_deep_link` shows the Bark toast in `tabs::init`. S2 does not call it. The task of a link is read by one rule, `aiia_ui_core::deep_link`, for the board of S2 (`from_params`) and for the Bark flag (`read`).
@@ -119,7 +119,8 @@ None of them fails a row by itself. These are the known ones.
 
 ## Unit and mutation evidence
 
-- `cargo test -p aiia-ui -p aiia-ui-core`: 701 tests pass. `cargo test -p aiia-ui --lib` runs 292 of them. 48 are in `tabs` (9 of them in `with_live`), 11 in `composer_port`, 6 in `unsent_bar` and 4 in `one_shots`.
+- `cargo test --workspace --no-fail-fast`: 2,330 tests pass in 214 test binaries, with none failed or ignored. `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings` are clean. `cargo xtask contract verify` gives 242 scenarios, 233 pass, 9 pending and none fail. `cargo xtask contract mcp-verify` gives 68 scenarios, 67 pass, 1 pending and none fail. The pending ones belong to the server slices.
+- `cargo test -p aiia-ui -p aiia-ui-core` runs 701 of those tests. `cargo test -p aiia-ui --lib` runs 292 of them. 48 are in `tabs` (9 of them in `with_live`), 11 in `composer_port`, 6 in `unsent_bar` and 4 in `one_shots`.
 - `aiia-ui-core` replays vectors recorded from the old scripts for `drafts`, `unsent`, `deep_link`, `switch_lock`, `focus_request`, `tab_overflow` and `task_diff` (`tests/vectors_ui_*.rs`). The deep link recording has 376 cases, and the same rule answers the 539 cases of S2's recording.
 - `tabs/with_live.rs` runs the real driver of S2 with the real tabs, composer and hooks: the first list, the ring time, the park and the load of a switch, the cached prompt before the details, a read held back by the lock, a refused activation, the unsent text before the record is dropped, a pending focus and a link.
 - Mutation checks are in `decisions/ui-s3-tabs.tsv`. Before the join, 53 rules of the tabs, the switch, the copy, the hint and the one-shot timers were broken once each and a test failed every time. After the join, 16 rules of the new calls were broken once each: 15 were caught, and the survivor drops the future of `Live::load_details`, which S2's driver runs when the method is called, so it changes nothing. The composer, the focus request and the tab overflow have their own rows.
