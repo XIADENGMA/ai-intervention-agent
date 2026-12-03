@@ -1,8 +1,8 @@
-//! A Python Web UI and a clean state directory, for tests that run the MCP binary the way a
-//! client does.
+//! A Web UI and a clean state directory, for tests that run the MCP binary the way a client does.
 //!
-//! The Web UI is the oracle, started through the contract harness. The MCP server gets its own
-//! home directory, temp directory and configuration, which point at that Web UI.
+//! The Web UI is the binary of this crate with its `web` command, started through the contract
+//! harness. The MCP server gets its own home directory, temp directory and configuration, which
+//! point at that Web UI.
 
 // Every test crate compiles this file on its own and uses a part of it.
 #![allow(dead_code)]
@@ -21,7 +21,6 @@ pub const TOOL_TEXT: &str = "用户输入: Yes, go.\n请积极调用 interactive
 
 pub struct Fixture {
     pub layout: Layout,
-    oracle: Target,
     /// Kept alive for the whole test. Dropping it stops the Web UI.
     pub web: Server,
     /// Home directory, temp directory and configuration of the MCP server under test.
@@ -33,17 +32,19 @@ impl Fixture {
     /// Start the Web UI before any async runtime exists. The starter uses blocking HTTP.
     pub fn start() -> Self {
         let layout = Layout::discover().expect("workspace layout");
-        let oracle = layout.oracle().expect("the Python oracle");
+        let program = Target::Candidate {
+            binary: Self::binary(),
+        };
         let scenario: Scenario = serde_json::from_value(json!({
-            "name": "mcp_oracle_peer",
+            "name": "mcp_web_peer",
             "steps": [],
         }))
         .expect("scenario");
-        let web = Server::start(&oracle, &scenario, &layout.config_template())
-            .expect("start the Web UI of the oracle");
+        let web = Server::start(&program, &scenario, &layout.config_template())
+            .expect("start the Web UI");
 
         let state = tempfile::Builder::new()
-            .prefix("aiia-oracle-peer-")
+            .prefix("aiia-web-peer-")
             .tempdir()
             .expect("state dir");
         for sub in ["home", "tmp"] {
@@ -58,7 +59,6 @@ impl Fixture {
         write_config(&config, &layout.config_template(), &overlay).expect("write config");
         Self {
             layout,
-            oracle,
             web,
             state,
             config,
@@ -100,20 +100,6 @@ impl Fixture {
         let text = std::fs::read_to_string(self.server_log()).unwrap_or_default();
         let lines: Vec<&str> = text.lines().collect();
         lines[lines.len().saturating_sub(30)..].join("\n")
-    }
-
-    pub fn python(&self) -> &Path {
-        match &self.oracle {
-            Target::Oracle { python, .. } => python,
-            Target::Candidate { .. } => unreachable!("the layout builds an oracle target"),
-        }
-    }
-
-    pub fn oracle_src(&self) -> &Path {
-        match &self.oracle {
-            Target::Oracle { src, .. } => src,
-            Target::Candidate { .. } => unreachable!("the layout builds an oracle target"),
-        }
     }
 }
 
