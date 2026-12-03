@@ -1,0 +1,35 @@
+{
+ "name": "routes_markdown_text_update",
+ "about": "POST /api/update carries the Markdown text back unchanged with an empty prompt_html, and the config route sends the same text from the single-task page, with or without a task id.",
+ "steps": [
+  {
+   "op": "request",
+   "id": "update_with_task_id",
+   "method": "POST",
+   "path": "/api/update",
+   "json": {
+    "prompt": "# Title\n\n- [x] done\n\n```python\nprint(1)\n```\n\n<b>raw</b>",
+    "task_id": "u1"
+   }
+  },
+  {
+   "op": "request",
+   "id": "config_after_update_with_task_id",
+   "path": "/api/config"
+  },
+  {
+   "op": "request",
+   "id": "update_without_task_id",
+   "method": "POST",
+   "path": "/api/update",
+   "json": {
+    "prompt": "# Title\n\n- [x] done\n\n```python\nprint(1)\n```\n\n<b>raw</b>"
+   }
+  },
+  {
+   "op": "request",
+   "id": "config_after_update_without_task_id",
+   "path": "/api/config"
+  }
+ ]
+}
