@@ -446,11 +446,21 @@ fn a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task() {
     let task_id = task["task_id"].as_str().expect("an id").to_owned();
     let first = mcp.started_web_ui_pids();
     assert_eq!(first.len(), 1, "{}", room.logs());
-    let snapshot = room.snapshot(room.port);
-    assert!(
-        snapshot.is_some_and(|saved| saved["tasks"].to_string().contains(&task_id)),
-        "the Web UI keeps the task in its snapshot\n{}",
-        room.logs()
+    // The queue lists a task a moment before it writes the snapshot, in the Python queue as well.
+    // The kill must come after the file, so the story waits for it.
+    until(
+        LONG,
+        || {
+            format!(
+                "the Web UI never kept the task in its snapshot\n{}",
+                room.logs()
+            )
+        },
+        || {
+            room.snapshot(room.port)
+                .is_some_and(|saved| saved["tasks"].to_string().contains(&task_id))
+                .then_some(())
+        },
     );
 
     send_signal(first[0], Signal::KILL);
