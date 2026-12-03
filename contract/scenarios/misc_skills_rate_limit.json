@@ -1,0 +1,14 @@
+{
+  "name": "misc_skills_rate_limit",
+  "about": "The route allows 60 requests per minute per client. The 61st gets 429.",
+  "config": {"feedback": {"skill_dirs": ["/nonexistent/aiia-misc-skills"]}},
+  "fuzzy": {
+    "header:retry-after": "any"
+  },
+  "steps": [
+    {"op": "align"},
+    {"op": "request", "id": "within_limit", "path": "/api/skills", "repeat": 60},
+    {"op": "request", "id": "over_limit", "path": "/api/skills", "repeat": 3},
+    {"op": "request", "id": "config_is_free", "path": "/api/config"}
+  ]
+}
