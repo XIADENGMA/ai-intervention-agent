@@ -146,7 +146,8 @@ impl StatusLine {
         }
     }
 
-    fn toast(&self, message: &str, duration_ms: u32) {
+    /// `_showToast(message, durationMs)`: the pill, for `duration_ms`, whatever page is on screen.
+    pub fn toast(&self, message: &str, duration_ms: u32) {
         let inner = &self.inner;
         inner.view.toast_text(message);
 
@@ -179,6 +180,10 @@ impl StatusLine {
 impl Status for StatusLine {
     fn status(&self, message: &str, kind: StatusKind) {
         self.show(message, kind);
+    }
+
+    fn toast(&self, message: &str, duration_ms: u32) {
+        StatusLine::toast(self, message, duration_ms);
     }
 }
 
@@ -425,6 +430,25 @@ mod tests {
         scheduler.advance(1);
         assert_eq!(toast_of(&view)["opacity"], "0");
         assert_eq!(toast_of(&view)["transform"], TOAST_HIDDEN_TRANSFORM);
+    }
+
+    #[test]
+    fn a_direct_toast_shows_the_pill_on_the_waiting_page_for_the_time_asked() {
+        let (line, view, scheduler) = line();
+        view.set_page("flex", false, false);
+        Status::toast(&line, "Config changed", 4000);
+        assert_eq!(toast_of(&view)["text"], "Config changed");
+        scheduler.advance(16);
+        assert_eq!(toast_of(&view)["opacity"], "1");
+        scheduler.advance(3983);
+        assert_eq!(toast_of(&view)["opacity"], "1", "3999 ms: still there");
+        scheduler.advance(1);
+        assert_eq!(toast_of(&view)["opacity"], "0");
+        assert_eq!(
+            view.snapshot()["no_content"]["display"],
+            "",
+            "no inline message: the rule of `show` is not asked"
+        );
     }
 
     #[test]
