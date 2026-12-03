@@ -3,7 +3,7 @@
 // WebKit.
 //
 // What it does:
-//   Starts the Rust server with `AIIA_WASM_UI=1` and no task, opens the page, and plays one
+//   Starts the Rust server with no task, opens the page, and plays one
 //   session. Every step reads the DOM and the requests that the page sent and the server
 //   answered, and asks the server what it holds. The oracle is not used.
 //     1. The page waits. It shows the waiting text, has no tab bar, and has read the list.

@@ -8,8 +8,9 @@
 //!   turns `<`, `>`, `&` and `'` into `\u003c`, `\u003e`, `\u0026` and `\u0027`. The result is safe.
 //! * `str.replace` works on a string, as the page uses it on the inline locale text.
 //!
-//! The context is what `WebFeedbackUI._get_template_context` builds. Every static file in the
-//! page URL carries `?v=` and the last eight digits of its modification time.
+//! The context is what `WebFeedbackUI._get_template_context` builds, plus the version of the
+//! WebAssembly build. Every static file in the page URL carries `?v=` and the last eight digits of
+//! its modification time. The loader of the WebAssembly page carries the version of its build.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -34,12 +35,9 @@ const RTL_LANG_PREFIXES: [&str; 12] = [
 /// The languages whose catalog the page carries inline.
 const INLINE_LANGUAGES: [&str; 3] = ["en", "zh-CN", "zh-TW"];
 
-/// The template variable of every static file and the file it names.
-const FILE_VERSIONS: [(&str, Root, &str); 31] = [
+/// The template variable of every static file that the page names and the file it names.
+const FILE_VERSIONS: [(&str, Root, &str); 8] = [
     ("css_version", Root::Static, "css/main.css"),
-    ("multi_task_version", Root::Static, "js/multi_task.js"),
-    ("theme_version", Root::Static, "js/theme.js"),
-    ("app_version", Root::Static, "js/app.js"),
     ("prism_css_version", Root::Static, "css/prism.css"),
     (
         "tri_state_panel_css_version",
@@ -51,89 +49,9 @@ const FILE_VERSIONS: [(&str, Root, &str); 31] = [
         Root::Static,
         "js/mathjax-loader.js",
     ),
-    (
-        "validation_utils_version",
-        Root::Static,
-        "js/validation-utils.js",
-    ),
-    (
-        "keyboard_shortcuts_version",
-        Root::Static,
-        "js/keyboard-shortcuts.js",
-    ),
-    ("dom_security_version", Root::Static, "js/dom-security.js"),
-    (
-        "notification_manager_version",
-        Root::Static,
-        "js/notification-manager.js",
-    ),
-    (
-        "settings_manager_version",
-        Root::Static,
-        "js/settings-manager.js",
-    ),
-    ("image_upload_version", Root::Static, "js/image-upload.js"),
-    (
-        "tri_state_panel_version",
-        Root::Static,
-        "js/tri-state-panel.js",
-    ),
-    (
-        "tri_state_panel_loader_version",
-        Root::Static,
-        "js/tri-state-panel-loader.js",
-    ),
-    (
-        "tri_state_panel_bootstrap_version",
-        Root::Static,
-        "js/tri-state-panel-bootstrap.js",
-    ),
     ("lottie_min_version", Root::Static, "js/lottie.min.js"),
-    ("i18n_js_version", Root::Static, "js/i18n.js"),
-    ("state_js_version", Root::Static, "js/state.js"),
     ("marked_js_version", Root::Static, "js/marked.js"),
     ("prism_min_js_version", Root::Static, "js/prism.min.js"),
-    (
-        "code_highlight_version",
-        Root::Static,
-        "js/code-highlight.js",
-    ),
-    (
-        "feedback_textarea_height_version",
-        Root::Static,
-        "js/feedback_textarea_height.js",
-    ),
-    (
-        "feedback_options_dock_version",
-        Root::Static,
-        "js/feedback_options_dock.js",
-    ),
-    (
-        "feedback_char_counter_version",
-        Root::Static,
-        "js/feedback_char_counter.js",
-    ),
-    (
-        "feedback_drafts_version",
-        Root::Static,
-        "js/feedback_drafts.js",
-    ),
-    ("ios_a2hs_hint_version", Root::Static, "js/ios_a2hs_hint.js"),
-    (
-        "feedback_submit_mode_version",
-        Root::Static,
-        "js/feedback_submit_mode.js",
-    ),
-    (
-        "keyboard_shortcut_help_version",
-        Root::Static,
-        "js/keyboard_shortcut_help.js",
-    ),
-    (
-        "slash_commands_version",
-        Root::Static,
-        "js/slash-commands.js",
-    ),
     // `/icons/*` is cached for a week, so a regenerated icon needs its own URL.
     (
         "apple_touch_icon_version",
@@ -159,10 +77,8 @@ pub struct Index<'a> {
     pub language: &'a str,
     /// `web_ui.ios_a2hs_hint_dismissed`.
     pub ios_a2hs_dismissed: bool,
-    /// The version of the page build when the server serves the WebAssembly page: it makes
-    /// `wasm_ui` true in the template and is the `?v=` of the loader. `None` is the page of the
-    /// Python server, with its project scripts.
-    pub wasm_version: Option<&'a str>,
+    /// The version of the page build, which is the `?v=` of the loader.
+    pub wasm_version: &'a str,
 }
 
 /// `_compute_file_version`: the last eight digits of the whole seconds of the modification time,
@@ -228,11 +144,7 @@ fn index_context(index: &Index<'_>, versions: Versions<'_>) -> Value {
         ("html_lang", Value::from(html_lang)),
         ("html_dir", Value::from(html_dir)),
         ("ios_a2hs_dismissed", Value::from(index.ios_a2hs_dismissed)),
-        ("wasm_ui", Value::from(index.wasm_version.is_some())),
-        (
-            "wasm_version",
-            Value::from(index.wasm_version.unwrap_or_default()),
-        ),
+        ("wasm_version", Value::from(index.wasm_version)),
         (
             "feedback_text_max_bytes",
             Value::from(MAX_TEXT_FIELD_BYTES.to_string()),
@@ -454,12 +366,15 @@ pub fn render_offline(nonce: &str) -> Result<String, Error> {
 mod tests {
     use super::*;
 
+    /// The version of the build that the pages of these tests carry.
+    const VERSION: &str = "0123456789ab";
+
     fn index(language: &str, dismissed: bool) -> String {
         render_index(&Index {
             nonce: "NONCE",
             language,
             ios_a2hs_dismissed: dismissed,
-            wasm_version: None,
+            wasm_version: VERSION,
         })
         .expect("render")
     }
@@ -512,7 +427,7 @@ mod tests {
                 nonce: "N",
                 language: "en",
                 ios_a2hs_dismissed: false,
-                wasm_version: None,
+                wasm_version: VERSION,
             },
             &file_version,
         );
@@ -601,52 +516,7 @@ mod tests {
         assert!(odd.contains("window.AIIA_CONFIG_LANG = \"zh-cn\";"));
     }
 
-    /// The page for a context in which the two names of the switch are what the test says. `None`
-    /// leaves a name out, which is what the template sees when a server that knows nothing of the
-    /// switch renders it.
-    fn page_with(wasm_ui: Option<bool>, wasm_version: Option<&str>) -> String {
-        let context = index_context(
-            &Index {
-                nonce: "NONCE",
-                language: "en",
-                ios_a2hs_dismissed: false,
-                wasm_version: None,
-            },
-            &file_version,
-        );
-        let mut pairs: Vec<(String, Value)> = context
-            .try_iter()
-            .expect("the context is a map")
-            .filter(|key| !matches!(key.as_str(), Some("wasm_ui" | "wasm_version")))
-            .map(|key| {
-                let value = context.get_item(&key).expect("a value");
-                (key.as_str().expect("a name").to_owned(), value)
-            })
-            .collect();
-        if let Some(on) = wasm_ui {
-            pairs.push(("wasm_ui".to_owned(), Value::from(on)));
-        }
-        if let Some(version) = wasm_version {
-            pairs.push(("wasm_version".to_owned(), Value::from(version)));
-        }
-        environment()
-            .get_template("web_ui.html")
-            .expect("template")
-            .render(Value::from_pairs(pairs))
-            .expect("render")
-    }
-
-    fn page_on(version: &str) -> String {
-        render_index(&Index {
-            nonce: "NONCE",
-            language: "en",
-            ios_a2hs_dismissed: false,
-            wasm_version: Some(version),
-        })
-        .expect("render")
-    }
-
-    /// What the page of the project scripts loads and the WebAssembly page does not.
+    /// What the page of the project scripts loaded and the WebAssembly page does not.
     const REMOVED: [&str; 9] = [
         "/static/js/app.js",
         "/static/js/i18n.js",
@@ -659,7 +529,7 @@ mod tests {
         "@aiia/tri-state-panel",
     ];
 
-    /// What both pages keep: the libraries and the inline globals that the page reads.
+    /// What the page keeps: the libraries and the inline globals that the page reads.
     const KEPT: [&str; 5] = [
         "/static/js/marked.js",
         "/static/js/prism.min.js",
@@ -669,48 +539,37 @@ mod tests {
     ];
 
     #[test]
-    fn a_switch_that_is_unset_or_false_leaves_the_page_of_the_project_scripts() {
-        let unset = page_with(None, None);
-        let off = page_with(Some(false), Some(""));
-        assert_eq!(unset, off, "an undefined name is as false as a false one");
-        assert_eq!(
-            unset,
-            index("en", false),
-            "the context of the server has it off"
+    fn the_page_has_one_loader_with_the_nonce_and_the_version() {
+        let page = index("en", false);
+        let loader = format!(
+            "<script type=\"module\" src=\"/static/js/wasm/boot.js?v={VERSION}\" \
+             nonce=\"NONCE\"></script>"
         );
-        assert!(!unset.contains("/static/js/wasm/"));
+        assert_eq!(page.matches(&loader).count(), 1);
+        assert_eq!(page.matches("/static/js/wasm/").count(), 1);
         for script in REMOVED {
-            assert!(unset.contains(script), "{script}");
-        }
-    }
-
-    #[test]
-    fn a_switch_that_is_on_has_one_loader_with_the_nonce_and_the_version() {
-        let on = page_with(Some(true), Some("0123456789ab"));
-        assert_eq!(on, page_on("0123456789ab"));
-        let loader = "<script type=\"module\" src=\"/static/js/wasm/boot.js?v=0123456789ab\" \
-                      nonce=\"NONCE\"></script>";
-        assert_eq!(on.matches(loader).count(), 1);
-        assert_eq!(on.matches("/static/js/wasm/").count(), 1);
-        for script in REMOVED {
-            assert!(!on.contains(script), "{script}");
+            assert!(!page.contains(script), "{script}");
         }
         for kept in KEPT {
-            assert!(on.contains(kept), "{kept}");
+            assert!(page.contains(kept), "{kept}");
         }
+        let source = Root::Templates.get("web_ui.html").expect("template");
+        assert!(
+            !source.text().expect("utf-8").contains("wasm_ui"),
+            "the template has no switch left"
+        );
     }
 
     #[test]
     fn the_loader_takes_the_version_of_the_build_and_the_nonce_of_the_request() {
-        assert!(page_on("ffffffffffff").contains("/static/js/wasm/boot.js?v=ffffffffffff\""));
         let page = render_index(&Index {
             nonce: "other-nonce",
             language: "zh-CN",
             ios_a2hs_dismissed: true,
-            wasm_version: Some("0123456789ab"),
+            wasm_version: "ffffffffffff",
         })
         .expect("render");
-        assert!(page.contains("boot.js?v=0123456789ab\" nonce=\"other-nonce\"></script>"));
+        assert!(page.contains("boot.js?v=ffffffffffff\" nonce=\"other-nonce\"></script>"));
         assert!(page.contains("window._AIIA_INLINE_LOCALE_LANG = \"zh-CN\";"));
         assert!(page.contains("window.AIIA_IOS_A2HS_DISMISSED = true;"));
     }

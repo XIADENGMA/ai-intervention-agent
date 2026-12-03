@@ -24,7 +24,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import { loadPlaywright, openPage, sleep, startOracle, startRust } from "../ui-dev/lib.mjs";
+import { loadPlaywright, openPage, skipWithoutOracle, sleep, startOracle, startRust } from "../ui-dev/lib.mjs";
+
+// The Python oracle is the backend of this script or its reference. Without it the script says so
+// and exits with status 0.
+skipWithoutOracle();
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {

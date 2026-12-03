@@ -97,36 +97,6 @@
       }
     },
     {
-      "step": "multi_task_js",
-      "request": {
-        "method": "HEAD",
-        "path": "/static/js/multi_task.js"
-      },
-      "response": {
-        "status": 200,
-        "headers": [
-          "accept-ranges: bytes",
-          "access-control-allow-origin: http://127.0.0.1:<port>",
-          "cache-control: max-age=86400, public",
-          "content-disposition: ",
-          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
-          "content-type: application/javascript; charset=utf-8",
-          "cross-origin-opener-policy: same-origin",
-          "etag: ",
-          "last-modified: ",
-          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
-          "referrer-policy: strict-origin-when-cross-origin",
-          "vary: accept-encoding, origin",
-          "x-content-type-options: nosniff",
-          "x-frame-options: DENY",
-          "x-xss-protection: 0"
-        ],
-        "body": {
-          "kind": "empty"
-        }
-      }
-    },
-    {
       "step": "mathjax_loader_burst#0",
       "request": {
         "method": "HEAD",

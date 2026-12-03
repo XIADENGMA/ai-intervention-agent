@@ -2,7 +2,8 @@
 //!
 //! The oracle and the candidate start the same way: fresh temp state, an isolated `HOME`, a config
 //! file written from `config.toml.default` plus the scenario's overlay, a free local port, and the
-//! repository root as the working directory. Neither one can reach the user's real config or tasks.
+//! repository root as the working directory (the oracle folder, for the oracle). Neither one can
+//! reach the user's real config or tasks.
 
 use std::io::Write as _;
 use std::net::TcpListener;
@@ -21,9 +22,12 @@ use crate::scenario::Scenario;
 /// Which program serves the scenario.
 #[derive(Debug, Clone)]
 pub enum Target {
-    /// The Python Web UI, through `tools/golden/serve.py`.
+    /// The Python Web UI, through `tools/golden/serve.py` of the oracle folder.
     Oracle {
         python: PathBuf,
+        /// The oracle folder. The process starts in it, so a path that a scenario names relative
+        /// to the root is the path in the oracle's own tree.
+        root: PathBuf,
         /// Directory that holds the `ai_intervention_agent` package.
         src: PathBuf,
         serve_script: PathBuf,
@@ -158,8 +162,16 @@ impl Server {
         // The server starts in the repository root, which holds the config template. `cargo xtask`
         // runs there and `cargo test` runs in the crate directory. Without this line a scenario
         // that names a fixture by a relative path passes under one and fails under the other.
-        if let Some(root) = config_template.parent() {
-            cmd.current_dir(root);
+        // The oracle starts in its own folder, which may be another checkout.
+        match target {
+            Target::Oracle { root, .. } => {
+                cmd.current_dir(root);
+            }
+            Target::Candidate { .. } => {
+                if let Some(root) = config_template.parent() {
+                    cmd.current_dir(root);
+                }
+            }
         }
 
         let log = std::fs::File::create(state_path.join("server.log"))?;

@@ -347,10 +347,12 @@ fn cases() -> Vec<Case> {
             )],
         ),
         case(
+            // The Python test asks for `app.js?v=...`. That script is gone, so the claim reads the
+            // same request on `code-highlight.js`, which the oracle answered in this golden.
             "TestStaticCacheHeaders::test_js_with_version_param",
             vec![step(
-                STATIC,
-                "script_with_version",
+                "static_query_versions",
+                "js-00",
                 vec![HeaderWhen200("cache-control", "immutable")],
             )],
         ),

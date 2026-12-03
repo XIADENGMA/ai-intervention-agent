@@ -32,7 +32,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { loadPlaywright, rustBinary, sleep, startOracle, startRust } from "../ui-dev/lib.mjs";
+import { loadPlaywright, rustBinary, skipWithoutOracle, sleep, startOracle, startRust } from "../ui-dev/lib.mjs";
+
+// The Python oracle is the backend of this script or its reference. Without it the script says so
+// and exits with status 0.
+skipWithoutOracle();
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-s12-browser";
 

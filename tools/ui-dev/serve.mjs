@@ -11,7 +11,10 @@
 
 import path from "node:path";
 
-import { startSite } from "./lib.mjs";
+import { skipWithoutOracle, startSite } from "./lib.mjs";
+
+// The old page and the API come from the Python oracle. Without it the script says so and exits with status 0.
+skipWithoutOracle();
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {

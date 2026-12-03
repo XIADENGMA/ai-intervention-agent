@@ -5,7 +5,7 @@
 //   1. Starts the Python oracle and a proxy in front of it (`tools/ui-dev/lib.mjs`). The proxy
 //      serves the Rust page at `site.base`. The oracle serves the old page at `oracle.base`.
 //   2. The shell of the Rust page is the copy that `makeShell` makes, with the three scripts that
-//      the template keeps when `wasm_ui` is on: `mathjax-loader.js`, `marked.js` and
+//      the template keeps: `mathjax-loader.js`, `marked.js` and
 //      `prism.min.js` (`docs/rust-rewrite/frontend/s1-integration.md`). The copy of
 //      `mathjax-loader.js` is cut to its first 68 lines, which is what the Rust page needs.
 //   3. Runs the same text through `renderMarkdownContent` of the old page and through the Rust
@@ -22,7 +22,9 @@
 // Prerequisites:
 //   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
 //   - `npm i playwright@1.64.0` in `PLAYWRIGHT_DIR` (default `/private/tmp/aiia-pw`).
-//   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline.
+//   - `AIIA_ORACLE_ROOT` names a worktree of the tag `python-oracle-final`, and
+//     `AIIA_ORACLE_PYTHON` names the Python that can import the baseline. Without the
+//     worktree the script prints `skipped` and exits with status 0.
 //
 // Usage:
 //   [AIIA_S7_CORPUS=FILE] node tools/browser/s7_render.mjs [--engine chromium|webkit] [--only NAME] [--out FILE]
@@ -31,7 +33,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { FIXED_NONCE, REPO, loadPlaywright, makeShell, openPage, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { FIXED_NONCE, REPO, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+
+// The Python oracle is the backend of this script or its reference. Without it the script says so
+// and exits with status 0.
+skipWithoutOracle();
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s7-browser";
 
@@ -232,8 +238,8 @@ const hasMathMarks = (text) => /[$\\]/.test(text);
 
 const KEEP = ["mathjax-loader.js", "marked.js", "prism.min.js"];
 
-// The shell of the template with `wasm_ui` on: `makeShell` strips every script, and the three
-// that the real template keeps are put back where they were.
+// The shell of the Rust page, made from the page of the oracle: `makeShell` strips every script,
+// and the three that the template of the Rust page keeps are put back where they were.
 function renderShell(html, csp, version) {
   const kept = [];
   const marked = html.replace(/<script\b[^>]*\bsrc="[^"]*"[^>]*>\s*<\/script>/g, (tag) => {

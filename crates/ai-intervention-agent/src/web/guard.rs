@@ -531,7 +531,10 @@ mod tests {
         );
         assert_eq!(answer(&wide, "OPTIONS", "/api/tasks", &[]), None);
         assert_eq!(answer(&wide, "GET", "/api/health", &[]), None);
-        assert_eq!(answer(&wide, "GET", "/static/js/app.js", &[]), None);
+        assert_eq!(
+            answer(&wide, "GET", "/static/js/code-highlight.js", &[]),
+            None
+        );
     }
 
     #[test]

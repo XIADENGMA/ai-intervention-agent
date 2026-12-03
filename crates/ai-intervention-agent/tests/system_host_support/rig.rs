@@ -28,6 +28,11 @@ use axum::body::{Body, to_bytes};
 use axum::extract::ConnectInfo;
 use axum::http::{HeaderMap, Request};
 use serde_json::{Value, json};
+
+// The page needs a build, and a server that holds none answers a plain page. The tests that read
+// the page have the small build of the tests.
+#[path = "../page_build/mod.rs"]
+mod page_build;
 use tower::ServiceExt;
 
 use crate::system_host_support::Tree;
@@ -138,6 +143,7 @@ impl Setup<'_> {
         };
         let settings = WebSettings {
             external_base_url: self.external_base_url.clone(),
+            wasm_ui: page_build::ui(),
             ..WebSettings::default()
         };
         let state = AppState::with_parts(

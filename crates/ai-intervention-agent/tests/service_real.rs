@@ -9,8 +9,8 @@
 //! sends. The two tests with a fake Web UI do not answer. The fake takes no task, so their tool
 //! call ends with an error at once.
 
-mod oracle_peer;
 mod service_support;
+mod web_peer;
 
 use std::fs::File;
 use std::io::{BufRead, BufReader, Write};
@@ -22,11 +22,11 @@ use std::time::{Duration, Instant};
 use ai_intervention_agent::service::version::own_version;
 use aiia_contract::Layout;
 use aiia_contract::server::write_config;
-use oracle_peer::{http_client, runtime};
 use serde_json::{Map, Value, json};
 use service_support::world::{Web, free_port};
 use tempfile::TempDir;
 use tokio::runtime::Runtime;
+use web_peer::{http_client, runtime};
 
 const START_LINE: &str = "启动 Web 服务进程:";
 const INFO: &str = "info";

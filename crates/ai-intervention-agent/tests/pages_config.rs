@@ -1,13 +1,15 @@
-//! The main page for each setting that changes it, replayed from the Python goldens.
+//! The main page for each setting that changes it, replayed from the goldens.
 //!
 //! The contract suite runs the scenarios that put a page setting into the config file against the
 //! real server. These tests give the same setting to the page as a `Config` value and replay the
 //! same scenario steps in process, so a page that ignores a setting fails in a second and without
-//! a server. The answers must match the golden file that the Python oracle recorded.
+//! a server. The answers must match the golden file. The goldens of the pages were recorded from
+//! the Rust server when the page became the WebAssembly page, and the rest from the Python oracle.
 
 use std::collections::BTreeMap;
 
 use ai_intervention_agent::config::Config;
+use ai_intervention_agent::web::state::WebSettings;
 use ai_intervention_agent::web::{self, AppState};
 use aiia_contract::exec::{classify, decode_body};
 use aiia_contract::scenario::{Decode, RequestStep, Scenario, Step};
@@ -18,6 +20,8 @@ use axum::body::{Body as HttpBody, to_bytes};
 use axum::http::Request;
 use serde_json::Value;
 use tower::ServiceExt;
+
+mod page_build;
 
 /// The scenarios that put a page setting into the config file.
 const CONFIG_SCENARIOS: [&str; 6] = [
@@ -46,7 +50,17 @@ fn config_of(scenario: &Scenario) -> Config {
 }
 
 fn app(config: Config) -> Router {
-    web::app(AppState::for_tests_on("127.0.0.1", PORT, config))
+    // The page needs a build of the WebAssembly page. The goldens hide the version in its URL.
+    let settings = WebSettings {
+        wasm_ui: page_build::ui(),
+        ..WebSettings::default()
+    };
+    web::app(AppState::for_tests_with_settings(
+        "127.0.0.1",
+        PORT,
+        config,
+        settings,
+    ))
 }
 
 /// The text of a step, with the `{{port}}` style placeholders of the harness filled in.

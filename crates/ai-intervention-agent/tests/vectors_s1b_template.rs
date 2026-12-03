@@ -1,16 +1,15 @@
 //! Replays `contract/vectors/s1b_template.json.gz`: the main page as Jinja2 renders it with the
-//! switch of `web_ui.html`.
+//! switch of `web_ui.html` on.
 //!
-//! With the switch on, the recorder stores a base page and the lines that differ, and the test
-//! rebuilds each page and compares it with the Rust engine. With the switch off, the recorder
-//! stores a hash and a length, because that page is the old page and `pages_templates` already
-//! holds it in full.
+//! The recorder stored a base page and the lines that differ, and the test rebuilds each page and
+//! compares it with the Rust engine. The recording also holds the page with the switch off, which
+//! is the page of the Python scripts. The switch is gone, so that half has no peer in the Rust
+//! server and nothing replays it. It stays in the file as the record of what Python rendered.
 
 use ai_intervention_agent::assets::embedded::Root;
 use ai_intervention_agent::assets::template::{self, Index};
 use aiia_contract::vectors;
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 
 fn lines(value: &Value) -> Vec<&str> {
     value
@@ -64,12 +63,8 @@ fn pinned(pin: &str) -> impl Fn(Root, &str) -> String + '_ {
     move |root, path| pin.replace("{dir}", root.dir()).replace("{path}", path)
 }
 
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
-}
-
 #[test]
-fn the_page_with_the_switch_on_matches_jinja2() {
+fn the_page_matches_what_jinja2_renders_with_the_switch_on() {
     let data = vectors::load("s1b_template").expect("load vectors");
     let pin = data["pin"].as_str().expect("pin");
     let version = data["version"].as_str().expect("version");
@@ -87,7 +82,7 @@ fn the_page_with_the_switch_on_matches_jinja2() {
                 nonce,
                 language,
                 ios_a2hs_dismissed: dismissed,
-                wasm_version: Some(version),
+                wasm_version: version,
             },
             &versions,
         )
@@ -98,89 +93,6 @@ fn the_page_with_the_switch_on_matches_jinja2() {
             first_difference(&got, &want)
         );
     }
-}
-
-#[test]
-fn the_page_with_the_switch_off_is_the_page_jinja2_renders_without_it() {
-    let data = vectors::load("s1b_template").expect("load vectors");
-    let pin = data["pin"].as_str().expect("pin");
-    let versions = pinned(pin);
-    let cases = data["off"].as_array().expect("cases");
-    assert!(cases.len() >= 20, "the vectors hold {} pages", cases.len());
-    for case in cases {
-        let language = case["language"].as_str().expect("language");
-        let nonce = case["nonce"].as_str().expect("nonce");
-        let dismissed = case["dismissed"].as_bool().expect("dismissed");
-        let got = template::render_index_with(
-            &Index {
-                nonce,
-                language,
-                ios_a2hs_dismissed: dismissed,
-                wasm_version: None,
-            },
-            &versions,
-        )
-        .expect("render");
-        let label = format!("language {language:?}, dismissed {dismissed}, nonce {nonce:?}");
-        assert_eq!(
-            got.len() as u64,
-            case["bytes"].as_u64().expect("bytes"),
-            "{label}"
-        );
-        assert_eq!(
-            hex(&Sha256::digest(got.as_bytes())),
-            case["sha256"].as_str().expect("sha256"),
-            "{label}"
-        );
-    }
-}
-
-#[test]
-fn the_page_with_the_switch_off_is_the_old_page_of_pages_templates() {
-    let old = vectors::load("pages_templates").expect("load vectors");
-    let new = vectors::load("s1b_template").expect("load vectors");
-    assert_eq!(
-        old["pin"], new["pin"],
-        "both recorders pin the file versions alike"
-    );
-    let versions = pinned(old["pin"].as_str().expect("pin"));
-    let base = lines(&old["index_base"]);
-    let mut compared = 0;
-    for case in old["index"].as_array().expect("cases") {
-        let language = case["language"].as_str().expect("language");
-        let nonce = case["nonce"].as_str().expect("nonce");
-        let dismissed = case["dismissed"].as_bool().expect("dismissed");
-        let want = rebuild(&base, &case["ops"]);
-        let got = template::render_index_with(
-            &Index {
-                nonce,
-                language,
-                ios_a2hs_dismissed: dismissed,
-                wasm_version: None,
-            },
-            &versions,
-        )
-        .expect("render");
-        assert!(
-            got == want,
-            "language {language:?}, dismissed {dismissed}, nonce {nonce:?}: {}",
-            first_difference(&got, &want)
-        );
-        let recorded = new["off"].as_array().expect("cases").iter().find(|other| {
-            other["language"] == case["language"]
-                && other["dismissed"] == case["dismissed"]
-                && other["nonce"] == case["nonce"]
-        });
-        if let Some(recorded) = recorded {
-            assert_eq!(
-                hex(&Sha256::digest(want.as_bytes())),
-                recorded["sha256"].as_str().expect("sha256"),
-                "the old page and the page with the switch off are one page for {language:?}"
-            );
-            compared += 1;
-        }
-    }
-    assert!(compared >= 10, "only {compared} pages are in both vectors");
 }
 
 #[test]

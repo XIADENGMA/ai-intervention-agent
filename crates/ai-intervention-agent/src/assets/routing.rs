@@ -392,7 +392,10 @@ mod tests {
             found("/static/css/main.css"),
             (Endpoint::Css, "main.css".into())
         );
-        assert_eq!(found("/static/js/app.js"), (Endpoint::Js, "app.js".into()));
+        assert_eq!(
+            found("/static/js/code-highlight.js"),
+            (Endpoint::Js, "code-highlight.js".into())
+        );
         assert_eq!(
             found("/static/locales/en.json"),
             (Endpoint::Locales, "en.json".into())

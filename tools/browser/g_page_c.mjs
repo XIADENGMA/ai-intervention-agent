@@ -24,7 +24,9 @@
 // Prerequisites:
 //   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
 //   - `npm i playwright@1.64.0` in `PLAYWRIGHT_DIR` (default `/private/tmp/aiia-pw`).
-//   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline.
+//   - `AIIA_ORACLE_ROOT` names a worktree of the tag `python-oracle-final`, and
+//     `AIIA_ORACLE_PYTHON` names the Python that can import the baseline. Without the
+//     worktree the script prints `skipped` and exits with status 0.
 //
 //   - For the section `language`: `cargo build -p ai-intervention-agent` after the build of the
 //     page, so that the binary holds the build. The Rust server renders the page in the saved
@@ -39,7 +41,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { loadPlaywright, openPage, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+
+// The Python oracle is the backend of this script or its reference. Without it the script says so
+// and exits with status 0.
+skipWithoutOracle();
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-gap-page-c-browser";
 

@@ -42,7 +42,7 @@ pub struct WebSettings {
     pub mdns_hostname: String,
     /// More `Host` values to answer to.
     pub trusted_hosts: Vec<String>,
-    /// Whether the server serves the WebAssembly page, and the build it serves.
+    /// The build of the WebAssembly page that the server serves, or why it has none.
     pub wasm_ui: super::wasm_ui::WasmUi,
     /// `--exit-when-unused`: the server stops itself when no MCP process holds a lease. An MCP
     /// process that starts a Web UI sets it. A Web UI that a person started keeps running.
@@ -57,7 +57,7 @@ impl Default for WebSettings {
             external_base_url: String::new(),
             mdns_hostname: super::hosts::MDNS_DEFAULT_HOSTNAME.to_owned(),
             trusted_hosts: Vec::new(),
-            wasm_ui: super::wasm_ui::WasmUi::off(),
+            wasm_ui: super::wasm_ui::WasmUi::default(),
             exit_when_unused: false,
             seed: Seed::default(),
         }
@@ -178,21 +178,45 @@ impl AppState {
 
     /// [`for_tests`](Self::for_tests) on a clock that the test keeps, to move time.
     pub fn for_tests_with_clock(clock: Arc<ManualClock>) -> Self {
-        Self::build_for_tests(TEST_HOST, TEST_PORT, Config::default(), clock)
+        Self::build_for_tests(
+            TEST_HOST,
+            TEST_PORT,
+            Config::default(),
+            WebSettings::default(),
+            clock,
+        )
     }
 
     /// [`for_tests`](Self::for_tests) on the address and with the settings that a recorded
     /// scenario names.
     pub fn for_tests_on(host: &str, port: u16, config: Config) -> Self {
+        Self::for_tests_with_settings(host, port, config, WebSettings::default())
+    }
+
+    /// [`for_tests_on`](Self::for_tests_on) with the settings of the command line that a test
+    /// names. A test that reads the main page needs this to give the server a build of the page.
+    pub fn for_tests_with_settings(
+        host: &str,
+        port: u16,
+        config: Config,
+        settings: WebSettings,
+    ) -> Self {
         Self::build_for_tests(
             host,
             port,
             config,
+            settings,
             Arc::new(ManualClock::new(TEST_START_UNIX_SECONDS)),
         )
     }
 
-    fn build_for_tests(host: &str, port: u16, config: Config, clock: Arc<ManualClock>) -> Self {
+    fn build_for_tests(
+        host: &str,
+        port: u16,
+        config: Config,
+        settings: WebSettings,
+        clock: Arc<ManualClock>,
+    ) -> Self {
         let dir = tempfile::tempdir().expect("the operating system gives a temporary directory");
         let clock: Arc<dyn Clock> = clock;
         let tasks = Arc::new(TaskQueue::in_data_dir(
@@ -210,7 +234,7 @@ impl AppState {
             host.to_owned(),
             port,
             Arc::new(ConfigHandle::new(config)),
-            WebSettings::default(),
+            settings,
             clock,
             Arc::new(FixedCards::default()),
             tasks,
