@@ -8,12 +8,15 @@
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 
-use ai_intervention_agent::clock::ManualClock;
+use ai_intervention_agent::clock::{ManualClock, SystemClock};
 use ai_intervention_agent::config::model::NotificationConfig;
 use ai_intervention_agent::config::{Config, ConfigHandle, ConfigManager};
-use ai_intervention_agent::notify::manager::NotificationManager;
+use ai_intervention_agent::notify::manager::{NotificationManager, NotificationRequest};
+use ai_intervention_agent::notify::models::{NotificationEvent, NotificationType};
+use ai_intervention_agent::notify::providers::{Delivery, NotificationProvider, ProviderError};
 use ai_intervention_agent::notify::settings::SettingsHandle;
 use ai_intervention_agent::tasks::TaskQueue;
 use ai_intervention_agent::web::hosts::FixedCards;
@@ -24,9 +27,15 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::ConnectInfo;
 use axum::http::Request;
+use futures_util::future::BoxFuture;
 use serde_json::{Map, Value};
 use tempfile::TempDir;
 use tower::ServiceExt;
+use tracing::field::{Field, Visit};
+use tracing::subscriber::DefaultGuard;
+use tracing::{Event, Level, Subscriber};
+use tracing_subscriber::Layer;
+use tracing_subscriber::layer::{Context, SubscriberExt};
 
 pub const PORT: u16 = 8081;
 
@@ -264,4 +273,184 @@ pub fn providers_of(notifier: &NotificationManager) -> Vec<String> {
         .collect();
     names.sort();
     names
+}
+
+// ---------------------------------------------------------------------------------- the log
+
+/// One line of the log: how severe it is, the module that wrote it, and the text of its message
+/// and fields.
+#[derive(Clone, Debug)]
+pub struct Line {
+    pub level: Level,
+    pub target: String,
+    pub text: String,
+}
+
+/// The lines that the thread of a test logs while the guard of [`Logs::capture`] lives. Work that
+/// runs on another thread is not seen, so a test that awaits uses a current-thread runtime. That
+/// is what `#[tokio::test]` builds.
+#[derive(Clone, Default)]
+pub struct Logs(Arc<Mutex<Vec<Line>>>);
+
+/// The message of an event, then its fields as `name=value`.
+struct Text(String);
+
+impl Visit for Text {
+    fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+        if !self.0.is_empty() {
+            self.0.push(' ');
+        }
+        if field.name() == "message" {
+            self.0.push_str(&format!("{value:?}"));
+        } else {
+            self.0.push_str(&format!("{}={value:?}", field.name()));
+        }
+    }
+}
+
+impl<S: Subscriber> Layer<S> for Logs {
+    fn on_event(&self, event: &Event<'_>, _context: Context<'_, S>) {
+        let mut text = Text(String::new());
+        event.record(&mut text);
+        let meta = event.metadata();
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(Line {
+                level: *meta.level(),
+                target: meta.target().to_owned(),
+                text: text.0,
+            });
+    }
+}
+
+impl Logs {
+    /// Start to collect the events of this thread. Keep the guard for as long as the test logs.
+    pub fn capture() -> (Self, DefaultGuard) {
+        let logs = Self::default();
+        let guard =
+            tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+        (logs, guard)
+    }
+
+    pub fn lines(&self) -> Vec<Line> {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    /// The lines of `level` and the levels that are more severe.
+    pub fn at_least(&self, level: Level) -> Vec<Line> {
+        // `tracing` orders the levels by how much they say: `ERROR` is the smallest.
+        self.lines()
+            .into_iter()
+            .filter(|line| line.level <= level)
+            .collect()
+    }
+}
+
+// ----------------------------------------------------------------------- scripted channels
+
+/// What a scripted channel does with an event.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Outcome {
+    /// The push goes out.
+    Sent,
+    /// The channel answers that it did not send.
+    Refused,
+    /// The channel fails with an error, as a Python provider does when it raises.
+    Raises,
+}
+
+/// A channel that answers as the test says, and counts its calls.
+pub struct Script {
+    kind: NotificationType,
+    outcome: Mutex<Outcome>,
+    /// The text of the error that [`Outcome::Raises`] gives.
+    error_text: Mutex<String>,
+    calls: AtomicUsize,
+}
+
+impl Script {
+    pub fn new(kind: NotificationType, outcome: Outcome) -> Arc<Self> {
+        Arc::new(Self {
+            kind,
+            outcome: Mutex::new(outcome),
+            error_text: Mutex::new("boom".to_owned()),
+            calls: AtomicUsize::new(0),
+        })
+    }
+
+    /// Say what the error of a channel that raises is.
+    pub fn error_text(&self, text: &str) {
+        *self
+            .error_text
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = text.to_owned();
+    }
+
+    /// Change what the next calls do, as `provider.send.return_value = ...` does in Python.
+    pub fn set(&self, outcome: Outcome) {
+        *self.outcome.lock().unwrap_or_else(PoisonError::into_inner) = outcome;
+    }
+
+    pub fn calls(&self) -> usize {
+        self.calls.load(Ordering::SeqCst)
+    }
+}
+
+impl NotificationProvider for Script {
+    fn notification_type(&self) -> NotificationType {
+        self.kind
+    }
+
+    fn send<'a>(
+        &'a self,
+        _event: &'a NotificationEvent,
+    ) -> BoxFuture<'a, Result<Delivery, ProviderError>> {
+        self.calls.fetch_add(1, Ordering::SeqCst);
+        let outcome = *self.outcome.lock().unwrap_or_else(PoisonError::into_inner);
+        let message = self
+            .error_text
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        Box::pin(async move {
+            match outcome {
+                Outcome::Sent => Ok(Delivery::sent()),
+                Outcome::Refused => Ok(Delivery::failed()),
+                Outcome::Raises => Err(ProviderError {
+                    type_name: "RuntimeError".to_owned(),
+                    message,
+                }),
+            }
+        })
+    }
+}
+
+/// A manager with no file, the real clock and no retries, so that a failed send is counted once.
+pub fn quiet_manager() -> NotificationManager {
+    let config = NotificationConfig {
+        retry_count: 0,
+        ..NotificationConfig::default()
+    };
+    NotificationManager::new(
+        SettingsHandle::new(config),
+        Arc::new(SystemClock::new()),
+        None,
+    )
+}
+
+/// Send one immediate event on one channel and wait until the round is over. The channels that
+/// have no provider count as failed.
+pub async fn send_on(manager: &NotificationManager, kind: NotificationType) -> String {
+    let mut request = NotificationRequest::new("title", "message");
+    request.types = Some(vec![kind]);
+    manager.send_notification(request).await
+}
+
+/// The record of one channel, as `get_status` shows it. `Null` before the channel was used.
+pub fn stats_of(manager: &NotificationManager, name: &str) -> Value {
+    manager.get_status()["stats"]["providers"][name].clone()
 }
