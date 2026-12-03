@@ -162,8 +162,6 @@ fn answers_for(calls: &[Recorded]) -> Vec<(String, Answer)> {
         .collect()
 }
 
-// ------------------------------------------------------------------------------------ rmcp
-
 async fn rmcp_session(
     room: &Room,
     label: &str,
@@ -273,8 +271,6 @@ fn rmcp_client_in_auto_mode_runs_the_same_session() {
     );
 }
 
-// --------------------------------------------------------------------------------- Python
-
 fn oracle_python(layout: &Layout) -> PathBuf {
     std::env::var_os("AIIA_ORACLE_PYTHON")
         .map(PathBuf::from)
@@ -383,8 +379,6 @@ fn python_client_in_auto_mode_runs_the_same_session() {
         "auto",
     );
 }
-
-// -------------------------------------------------------------------------------- the rig
 
 /// Run a script in a shell that has the environment of a process of the room. `sh` is named by
 /// its path, so it does not need `PATH`. A fake that is run a moment after it was written can meet
