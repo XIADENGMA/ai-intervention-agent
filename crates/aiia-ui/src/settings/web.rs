@@ -781,7 +781,7 @@ impl SettingsPage for WebPage {
 
     fn response_json_error(&self, text: &str) -> LocalFuture<Option<String>> {
         // A `Response` over the text reads it the way the answer of `fetch` does, so the engine
-        // words the failure in its own way and the text is no stand-in.
+        // words the failure in its own way, as it did for the old script.
         let promise = web_sys::Response::new_with_opt_str(Some(text))
             .ok()
             .and_then(|response| response.json().ok());

@@ -13,6 +13,7 @@ use wasm_bindgen::prelude::wasm_bindgen;
 use wasm_bindgen_futures::future_to_promise;
 
 use super::active;
+use crate::seams::ImageViewer;
 use crate::state::TaskId;
 
 /// The files of the pictures in the composer, in order. A picture without a file is left out.
@@ -154,16 +155,18 @@ pub fn image_parked(task: String) -> String {
     serde_json::Value::Array(items).to_string()
 }
 
-/// Open a picture of the message of the agent in the large view, as slice S7 will.
+/// Open a picture of the message of the agent in the large view, through the `viewer` seam that
+/// the description (S7) calls.
 #[wasm_bindgen]
 pub fn image_modal_open_from_prompt(src: String, alt: String) -> bool {
     active().is_some_and(|page| page.open_from_prompt(&src, &alt))
 }
 
-/// Close the large view when it shows a picture of the message.
+/// Close the large view when it shows a picture of the message, through the `viewer` seam that the
+/// Escape shortcut (S4) calls.
 #[wasm_bindgen]
 pub fn image_modal_close_from_prompt() -> bool {
-    active().is_some_and(|page| page.close_modal_from_prompt())
+    active().is_some_and(|page| page.close_from_prompt())
 }
 
 /// Whether the large view is open.
@@ -172,7 +175,7 @@ pub fn image_modal_is_open() -> bool {
     active().is_some_and(|page| page.modal_is_open())
 }
 
-/// Close the large view, as the Escape shortcut of slice S4 will.
+/// Close the large view whatever it shows: `closeImageModal`.
 #[wasm_bindgen]
 pub fn image_modal_close() -> bool {
     active().is_some_and(|page| page.close_modal())

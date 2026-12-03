@@ -10,7 +10,7 @@ This page maps the small routes of `web_ui.py`, the skills route and the skill c
 
 `web/routes/mod.rs` merges `misc::misc_router()`. That function merges the `routes()` of `apidocs`, `capabilities`, `close`, `config_api`, `language`, `skills` and `time`. `health::routes()` is merged next to it, as before.
 
-`AppState` has two new fields. `state.single_task` is an `Arc<SingleTask>`: the question that the process was started for. `state.skills` is a `SkillCache`: the catalog that the last scan made. Both are created empty by `AppState::with_parts`.
+`AppState` has two new fields. `state.single_task` is an `Arc<SingleTask>`: the question that the process was started for. `AppState::with_parts` starts it from `WebSettings::seed`. `state.skills` is a `SkillCache`: the catalog that the last scan made. It starts empty.
 
 Each route wraps its handler in `routes::get(handler, Policy::...)` or `limited(post(handler), Policy::...)`. The pipeline of the web core runs around them: the access list, the origin checks, the token wall, the rate limits, the 404 and 405 pages, `HEAD`, `OPTIONS` and the security headers. A handler builds only its own answer.
 
@@ -46,7 +46,7 @@ The two 500 answers of config and skills cannot be reached by input. Python reac
 
 ## `GET /api/config`
 
-The handler first calls `ensure_task_queue_runtime_hooks`. Then it builds the answer on the blocking pool, because making a task active writes the snapshot file of the queue. `body_for(queue, single, config, clock)` is the pure part. It takes the queue as a `TaskSource`, so that a test can stand in a state that the real queue never reaches.
+The handler first calls `config_sync::ensure_task_queue_runtime_hooks`. Then it builds the answer on the blocking pool, because making a task active writes the snapshot file of the queue. `body_for(queue, single, config, clock)` is the pure part. It takes the queue as a `TaskSource`, so that a test can stand in a state that the real queue never reaches.
 
 The answer has one of four shapes. They are tried in this order.
 
@@ -72,19 +72,21 @@ Details that Python hides in its code:
 | Python | Rust |
 | --- | --- |
 | `current_prompt`, `current_options`, `current_options_defaults`, `current_task_id`, `current_auto_resubmit_timeout`, `_single_task_timeout_explicit`, `has_content`, `initial_empty`, `_state_lock` | `SingleTaskState.{prompt, options, options_defaults, task_id, auto_resubmit_timeout, timeout_explicit, has_content, initial_empty}` behind `SingleTask::lock()`. |
-| The part of `WebFeedbackUI.__init__` that sets them | `SingleTaskState::new(prompt, options, task_id, timeout)` and `SingleTask::reset(state)`. |
-| `_get_default_auto_resubmit_timeout_from_config` | `single_task::default_auto_resubmit_timeout(&Config)` |
-| `_ensure_task_queue_runtime_hooks_registered`, `_task_queue_runtime_hooks_registered` and its lock | `single_task::ensure_task_queue_runtime_hooks(&AppState)`, with an atomic flag in `SingleTask`. |
+| The part of `WebFeedbackUI.__init__` that sets them | `SingleTaskState::new(prompt, options, task_id, timeout)`, `SingleTaskState::from(&Seed)` and `SingleTask::reset(state)`. |
+| `_get_default_auto_resubmit_timeout_from_config` | `config_sync::default_auto_resubmit_timeout(&ConfigHandle)`. For a typed snapshot, `countdown::default_auto_resubmit_timeout(&Config)`. |
+| `_ensure_task_queue_runtime_hooks_registered`, `_task_queue_runtime_hooks_registered` and its lock | `config_sync::ensure_task_queue_runtime_hooks(&AppState)`, with a `Once` in `AppState::hooks`. |
 | `_ensure_feedback_timeout_hot_reload_callback_registered`, `_FEEDBACK_TIMEOUT_CALLBACK_REGISTERED` and its lock | The same function. |
-| `_sync_existing_tasks_timeout_from_config` | The private `sync_existing_tasks_timeout`. It is the body of the callback. |
-| `_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT` | `SingleTask.last_applied`. |
+| `_sync_existing_tasks_timeout_from_config` | `config_sync::TimeoutSync::apply`. It is the body of the callback. |
+| `_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT` | `TimeoutSync::last_applied`. |
 | `_CURRENT_WEB_UI_INSTANCE` | Dropped. The callback holds the `Arc<SingleTask>` itself. |
+
+The service-web slice owns `config_sync.rs`. This page keeps the rows because the route calls it.
 
 What other slices must do:
 
-- **service-web** calls `state.single_task.reset(SingleTaskState::new(prompt, &options, task_id, timeout))` with the arguments of the command line, before it serves. `run_web` does not do it yet. The CLI must also let a later `--prompt` replace an earlier one, as `argparse` does. The scenario `misc_config_single_question` shows both.
+- **service-web** starts the state from the command line: `AppState::with_parts` builds `single_task` from `WebSettings::seed`, which `run::Plan::from_args` fills. `cli::WebArgs` lets a later flag replace an earlier one, as `argparse` does. The scenario `misc_config_single_question` shows both.
 - **tasks-write** writes the fields through `state.single_task.lock()` where Python writes `self.current_*`. `POST /api/update` sets the prompt, the options, the task id, the countdown, `timeout_explicit` (true when the body names a countdown) and `has_content`, and it empties `options_defaults`. `POST /api/submit` empties the prompt and the options and clears `has_content`. `update_content` does what `/api/update` does without the countdown. None of them touches `initial_empty`.
-- **notify-settings** changes `feedback.frontend_countdown` through the config handle. The hook sees the change. With `ConfigHandle::open` it runs inside the change, as Python's callback does. With a handle that has no manager it follows the change feed and runs a moment later.
+- **notify-settings** changes `feedback.frontend_countdown` through the config handle. The hook sees the change and runs inside it, as Python's callback does. With a manager the callback hangs on the manager. With a handle that has none it hangs on the handle (`register_local_change_callback`).
 
 The hook starts with the first handled `GET /api/config`. It records the default of that moment as its baseline and changes no task. A later change goes to every task that has no countdown of its own, to the single question while `timeout_explicit` is false, and nowhere else. A change that gives the same number as the last one does nothing. The scenarios `misc_config_hot_reload` and `misc_config_hot_reload_late` record this.
 
@@ -177,13 +179,7 @@ Scenarios, recorded on the oracle and verified on the Rust binary with `cargo xt
 | `/api/skills` | `misc_skills_catalog`, `misc_skills_order`, `misc_skills_none`, `misc_skills_forms`, `misc_skills_rate_limit` |
 | `/api/config` | `misc_config_default`, `misc_config_language_{en,zh_cn,zh_tw,unlisted}`, `misc_config_countdown_{off,negative,low,mid,high}` |
 
-Five scenarios are in `contract/pending.txt`. They are recorded and wait for other slices:
-
-| Scenario | Waits for |
-| --- | --- |
-| `misc_config_single_question` | service-web: the flags of the command line fill `state.single_task`. |
-| `misc_config_tasks`, `misc_config_task_countdown` | tasks-write: `POST /api/tasks` and the submit route. |
-| `misc_config_hot_reload`, `misc_config_hot_reload_late` | tasks-write and notify-settings: `POST /api/update-feedback-config`. |
+No scenario of this slice is in `contract/pending.txt`. `misc_config_single_question` passes since service-web starts the single task from the flags of the command line. `misc_config_tasks`, `misc_config_task_countdown`, `misc_config_hot_reload` and `misc_config_hot_reload_late` pass since tasks-write and notify-settings are merged.
 
 The skills scenarios read the trees under `contract/fixtures/misc_skills/`. The harness runs each server in the root of the repository, so the setting names the trees with relative paths. The default setting `auto` is not recorded. It reads `.cursor/skills` and its siblings under the root, which a developer machine may have. The vectors cover `auto` on generated trees.
 

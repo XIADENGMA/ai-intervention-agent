@@ -1,12 +1,9 @@
 //! Rules of the wrapper that the core does not hold: they read the page, so the core takes their
 //! answers as arguments.
 
-use aiia_ui_core::js;
+use aiia_ui_core::{deep_link, js};
 
 use crate::state::{PerTask, TaskId};
-
-/// The longest task id that a link may name, in UTF-16 units (`multi_task.js:749`).
-pub const DEEP_LINK_MAX_UNITS: usize = 200;
 
 /// `_hasTypedInput` (`multi_task.js:1607-1632`): whether a reload of the page would lose
 /// something that the reader made.
@@ -46,25 +43,10 @@ pub fn has_typed_input(
 /// `tid`, the first that is not empty, with white space cut off. An id of more than 200 UTF-16
 /// units names no task either.
 ///
-/// S3 owns this rule in the end (`aiia-ui::deep_link`). The page needs it at start, before
-/// the first list, so the driver reads it itself.
+/// The rule is the one of S3, `aiia_ui_core::deep_link`. The page needs it at start, before the
+/// first list, so the driver reads it itself, and the tabs read the Bark flag of the same address.
 pub fn deep_link_id(param: impl Fn(&str) -> Option<String>) -> String {
-    let test = param("aiia_test").unwrap_or_default();
-    let test = js::trim(&test).to_lowercase();
-    if matches!(test.as_str(), "1" | "true" | "yes") {
-        return String::new();
-    }
-    let raw = ["task_id", "taskId", "tid"]
-        .iter()
-        .filter_map(|name| param(name))
-        .find(|value| !value.is_empty())
-        .unwrap_or_default();
-    let id = js::trim(&raw);
-    if js::utf16_len(id) <= DEEP_LINK_MAX_UNITS {
-        id.to_owned()
-    } else {
-        String::new()
-    }
+    deep_link::from_params(&param).task_id
 }
 
 /// `window.serverTimeOffset` in milliseconds, for `AppCtx::offset_ms`.
