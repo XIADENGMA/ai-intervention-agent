@@ -297,6 +297,20 @@ impl ManagedWebUi {
         self.inner.replace_older_web_ui(target, theirs).await
     }
 
+    /// `start_web_service`: start the Web UI that `settings` name and wait until it answers, one
+    /// start at a time in this process and among the MCP processes of the user.
+    ///
+    /// `ensure_running` calls it when no Web UI of ours answers, and shows the message of its error
+    /// alone. This entry keeps the error as it is, with the kind and the code that Python's
+    /// exception has (`process_exited`, `start_timeout`, `port_in_use`).
+    pub async fn start_web_service(
+        &self,
+        settings: &WebUiSettings,
+        target: &Target,
+    ) -> Result<(), ServiceError> {
+        self.inner.start_web_service(settings, target).await
+    }
+
     /// `health_check_service`: is the Web UI at `target` this service and healthy? The notes that
     /// it writes share their memory with `ensure_running`, so a program that is not a Web UI, or
     /// a Web UI of another release, is noted once however it is looked at.

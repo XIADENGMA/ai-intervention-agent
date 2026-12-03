@@ -14,6 +14,7 @@ pub mod program;
 pub mod real_server;
 pub mod real_web_ui;
 pub mod sleepers;
+pub mod stepped;
 pub mod watched;
 
 use std::ffi::OsString;
@@ -32,7 +33,7 @@ use serde_json::Value;
 use tempfile::TempDir;
 use tracing::subscriber::DefaultGuard;
 
-use crate::service_support::world::FakeSpawner;
+use crate::service_support::world::{FakeSpawner, Script};
 use crate::service_support::{Lines, MANAGER, capture_lines, locked, taken};
 
 /// The line that `ensure_web_ui_running` writes just before it calls `start_web_service`. The
@@ -80,6 +81,32 @@ pub fn eager_keeper() -> LeaseKeeper {
     LeaseKeeper::with_options(token, Duration::from_millis(50), None).expect("keeper")
 }
 
+/// The command that the fake spawner is given. Nothing runs it.
+fn fake_command() -> WebUiCommand {
+    WebUiCommand {
+        program: PathBuf::from("/fake/ai-intervention-agent"),
+        leading: vec![OsString::from("web")],
+    }
+}
+
+/// What a constructor of the rig sets besides the configuration and the spawner.
+struct Setup {
+    keeper: LeaseKeeper,
+    /// Does the configuration have a file name, so that a start lock can sit beside it?
+    named_config_file: bool,
+    command: WebUiCommand,
+}
+
+impl Setup {
+    fn standard() -> Self {
+        Self {
+            keeper: quiet_keeper(),
+            named_config_file: true,
+            command: fake_command(),
+        }
+    }
+}
+
 /// One provider, the lines that it logs, and the processes that it starts.
 pub struct Rig {
     pub dir: TempDir,
@@ -106,8 +133,7 @@ impl Rig {
             own,
             spawner,
             Arc::clone(spawner) as Arc<_>,
-            quiet_keeper(),
-            true,
+            Setup::standard(),
             tweak,
         )
     }
@@ -125,8 +151,10 @@ impl Rig {
             own,
             spawner,
             Arc::clone(spawner) as Arc<_>,
-            quiet_keeper(),
-            false,
+            Setup {
+                named_config_file: false,
+                ..Setup::standard()
+            },
             tweak,
         )
     }
@@ -140,7 +168,30 @@ impl Rig {
         spawner: Arc<dyn Spawner>,
         tweak: impl FnOnce(&mut Timing),
     ) -> Self {
-        Self::assemble(config, own, fake, spawner, quiet_keeper(), true, tweak)
+        Self::assemble(config, own, fake, spawner, Setup::standard(), tweak)
+    }
+
+    /// [`Rig::new`] for a real program: `spawner` runs `command`. The fake spawner of the rig
+    /// launches nothing, and its list of launches stays empty.
+    pub fn with_command(
+        config: Config,
+        own: &str,
+        command: WebUiCommand,
+        spawner: Arc<dyn Spawner>,
+        tweak: impl FnOnce(&mut Timing),
+    ) -> Self {
+        let unused = FakeSpawner::new(Script::Exit(0));
+        Self::assemble(
+            config,
+            own,
+            &unused,
+            spawner,
+            Setup {
+                command,
+                ..Setup::standard()
+            },
+            tweak,
+        )
     }
 
     /// [`Rig::new`] with a keeper of the test, such as one that renews every few milliseconds.
@@ -156,8 +207,10 @@ impl Rig {
             own,
             spawner,
             Arc::clone(spawner) as Arc<_>,
-            keeper,
-            true,
+            Setup {
+                keeper,
+                ..Setup::standard()
+            },
             tweak,
         )
     }
@@ -167,10 +220,14 @@ impl Rig {
         own: &str,
         fake: &Arc<FakeSpawner>,
         spawner: Arc<dyn Spawner>,
-        keeper: LeaseKeeper,
-        named_config_file: bool,
+        setup: Setup,
         tweak: impl FnOnce(&mut Timing),
     ) -> Self {
+        let Setup {
+            keeper,
+            named_config_file,
+            command,
+        } = setup;
         let dir = tempfile::tempdir().expect("temp dir");
         let config = Arc::new(ConfigHandle::new(config));
         let env: EnvLookup = Arc::new(|_| None);
@@ -184,10 +241,7 @@ impl Rig {
                 env,
                 http: WebClient::new().expect("client"),
                 lease: keeper,
-                command: WebUiCommand {
-                    program: PathBuf::from("/fake/ai-intervention-agent"),
-                    leading: vec![OsString::from("web")],
-                },
+                command,
                 spawner,
                 clock: Arc::new(SystemClock::new()),
                 timing,
