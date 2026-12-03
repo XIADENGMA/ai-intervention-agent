@@ -1,0 +1,260 @@
+{
+  "name": "gap_system_cross_origin_submit",
+  "about": "POST /api/submit refuses every header set that says a browser is not us, takes the pages of the Web UI itself and the clients that send neither header, and a form from a foreign page does not answer a waiting task. The own page and a script do.",
+  "fuzzy": {
+    "$.task.deadline": "any",
+    "$.task.remaining_time": "any",
+    "$.task.created_at": "any",
+    "$.task.completed_at": "any"
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "refused_evil_origin",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "refused_null_origin",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "null",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "refused_null_origin_cross_site",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "null",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "refused_cross_site_only",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "refused_same_site_only",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Sec-Fetch-Site": "same-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "refused_localhost_3000_same_site",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "http://localhost:3000",
+        "Sec-Fetch-Site": "same-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "through_no_headers",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Host": "localhost",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "through_origin_localhost",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "http://localhost",
+        "Host": "localhost",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "through_origin_localhost_same_origin",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "http://localhost",
+        "Sec-Fetch-Site": "same-origin",
+        "Host": "localhost",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "through_same_origin_only",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Sec-Fetch-Site": "same-origin",
+        "Host": "localhost",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "through_vscode_webview",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "vscode-webview://0123abcd",
+        "Sec-Fetch-Site": "cross-site",
+        "Host": "localhost",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "through_localhost_with_port",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "http://localhost:{{port}}",
+        "Sec-Fetch-Site": "cross-site",
+        "Host": "localhost",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "through_loopback_with_port",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "http://127.0.0.1:{{port}}",
+        "Sec-Fetch-Site": "cross-site",
+        "Host": "localhost",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "read_stray_answer",
+      "method": "GET",
+      "path": "/api/feedback"
+    },
+    {
+      "op": "request",
+      "id": "ask",
+      "method": "POST",
+      "path": "/api/tasks",
+      "json": {
+        "task_id": "r787-e2e",
+        "prompt": "r787 e2e",
+        "predefined_options": [],
+        "auto_resubmit_timeout": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "foreign_form",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "http://localhost:9999",
+        "Sec-Fetch-Site": "cross-site"
+      },
+      "form": {
+        "task_id": "r787-e2e",
+        "feedback_text": "INJECTED-BY-EVIL-SITE"
+      }
+    },
+    {
+      "op": "request",
+      "id": "task_after_foreign_form",
+      "method": "GET",
+      "path": "/api/tasks/r787-e2e"
+    },
+    {
+      "op": "request",
+      "id": "nothing_stored_by_foreign_form",
+      "method": "GET",
+      "path": "/api/feedback"
+    },
+    {
+      "op": "request",
+      "id": "own_page_form",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "http://localhost",
+        "Sec-Fetch-Site": "same-origin",
+        "Host": "localhost"
+      },
+      "form": {
+        "task_id": "r787-e2e",
+        "feedback_text": "the user's own answer"
+      }
+    },
+    {
+      "op": "request",
+      "id": "task_after_own_form",
+      "method": "GET",
+      "path": "/api/tasks/r787-e2e"
+    },
+    {
+      "op": "request",
+      "id": "ask_for_script",
+      "method": "POST",
+      "path": "/api/tasks",
+      "json": {
+        "task_id": "r787-script",
+        "prompt": "r787 script",
+        "predefined_options": [],
+        "auto_resubmit_timeout": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "script_form",
+      "method": "POST",
+      "path": "/api/submit",
+      "form": {
+        "task_id": "r787-script",
+        "feedback_text": "answer from a script"
+      }
+    },
+    {
+      "op": "request",
+      "id": "task_after_script_form",
+      "method": "GET",
+      "path": "/api/tasks/r787-script"
+    }
+  ]
+}

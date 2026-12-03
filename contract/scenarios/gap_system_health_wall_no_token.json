@@ -1,0 +1,34 @@
+{
+  "name": "gap_system_health_wall_no_token",
+  "about": "The open health route of a Web UI on 0.0.0.0 that has no API token. This computer still sees the three facts about itself. A stranger gets the checks and null facts, with status 200, while every other route answers 401 because no token is set.",
+  "config": {
+    "mdns": { "enabled": false }
+  },
+  "server_args": ["--host", "0.0.0.0"],
+  "env": { "GIT_DIR": "/nonexistent-git-dir" },
+  "fuzzy": { "$.ts_unix": "any", "$.uptime_seconds": "any" },
+  "steps": [
+    { "op": "request", "id": "local", "path": "/api/system/health" },
+    {
+      "op": "request",
+      "id": "stranger",
+      "path": "/api/system/health",
+      "headers": { "X-Forwarded-For": "192.168.10.6" }
+    },
+    {
+      "op": "request",
+      "id": "stranger_with_a_token_nobody_set",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-For": "192.168.10.6",
+        "Authorization": "Bearer wall-token-0123456789-abcdefgh"
+      }
+    },
+    {
+      "op": "request",
+      "id": "stranger_other_route",
+      "path": "/api/system/api-token-info",
+      "headers": { "X-Forwarded-For": "192.168.10.6" }
+    }
+  ]
+}
