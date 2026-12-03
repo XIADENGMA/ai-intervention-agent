@@ -995,6 +995,21 @@ async function parkSection(E, browser, running) {
     );
     const original = fs.statSync(fixture("noise-6mb.jpg")).size;
     check(E, "S6-park", "an answer for the parked task waits for the shrink and sends the shrunk file", asParked.length === 1 && sent.length === 1 && sent[0].size < original, show({ asParked: asParked.map((item) => item.processing), sent, original }));
+    // An answer that is asked for while the picture of the composer is still shrinking waits for the
+    // shrink and sends the shrunk file (`waitForImageProcessing`, tests/test_answer_waits_for_image_compression_r947.py).
+    // The call comes as soon as the picture is in the list, so that the shrink is still running.
+    await d.clear();
+    await d.pick(["noise-6mb.jpg"]);
+    for (let tries = 0; tries < 200 && (await d.list()).length === 0; tries += 1) await sleep(5);
+    const atOnce = await d.page.evaluate(
+      async ({ appUrl }) => {
+        const glue = await import(appUrl);
+        const files = await glue.image_answer_files();
+        return [...files].map((file) => (file ? { name: file.name, type: file.type, size: file.size } : null));
+      },
+      { appUrl: APP_URL },
+    );
+    check(E, "S6-park", "an answer asked for at once waits for the shrink and sends the shrunk file", atOnce.length === 1 && atOnce[0] !== null && atOnce[0].size < original, show(atOnce));
     const noisy = noise(d.logs);
     check(E, "S6-park", "the Rust page logs no error or warning on park and restore", noisy.length === 0 && d.logs.errors.length === 0, show(noisy));
   } finally {

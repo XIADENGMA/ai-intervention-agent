@@ -33,6 +33,8 @@ use crate::seams::doubles::{
 };
 use crate::seams::{CustomSoundMeta, PickedFile, SoundSave, TestOutcome};
 
+mod gap_page_c;
+
 /// The old script, which the fallback sentences must match.
 const OLD_SCRIPT: &str =
     include_str!("../../../../src/ai_intervention_agent/static/js/settings-manager.js");

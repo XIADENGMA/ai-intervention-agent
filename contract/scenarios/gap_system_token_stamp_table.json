@@ -1,0 +1,21 @@
+{
+  "name": "gap_system_token_stamp_table",
+  "about": "A rotation time that is a table in the config file has no age, in the token route and in the metrics. The test of Python hands the age helper a dict that holds a stamp.",
+  "config": {
+    "network_security": {
+      "api_token": "gap-system-token-0123456789",
+      "api_token_rotated_at": { "rotated_at": "2026-01-15T00:00:00Z" }
+    }
+  },
+  "env": { "GIT_DIR": "/nonexistent-git-dir" },
+  "normalize_text": [
+    {
+      "pattern": "(?m)^aiia_uptime_seconds .*$",
+      "replace": "aiia_uptime_seconds <number>"
+    }
+  ],
+  "steps": [
+    { "op": "request", "id": "info", "path": "/api/system/api-token-info" },
+    { "op": "request", "id": "metrics", "path": "/api/system/metrics" }
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "scenario": "gap_system_health_wall_no_token",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "step": "local",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/health"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 120",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "build": {
+              "git_branch": "unknown",
+              "git_commit": "unknown",
+              "git_dirty": "unknown"
+            },
+            "checks": {
+              "notification": {
+                "delivery_success_rate": null,
+                "enabled": true,
+                "events_finalized": 0,
+                "events_in_flight": 0,
+                "ok": true,
+                "per_provider": {
+                  "bark": null,
+                  "sound": null,
+                  "system": null,
+                  "web": null
+                },
+                "providers_count": 0,
+                "queue_size": 0
+              },
+              "recent_errors": {
+                "buffer_total": 1,
+                "count_last_5min": 0,
+                "ok": true
+              },
+              "sse_bus": {
+                "backpressure_discards": 0,
+                "gap_warnings_emitted": 0,
+                "ok": true,
+                "subscriber_count": 0
+              },
+              "task_queue": {
+                "max_tasks": 10,
+                "ok": true,
+                "total": 0
+              }
+            },
+            "config_file_path": "<state>/config.toml",
+            "status": "healthy",
+            "ts_unix": 0,
+            "uptime_seconds": 0,
+            "version": "1.9.2",
+            "web_ui_env_overrides": {}
+          }
+        }
+      }
+    },
+    {
+      "step": "stranger",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/health",
+        "headers": {
+          "X-Forwarded-For": "192.168.10.6"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 120",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "build": null,
+            "checks": {
+              "notification": {
+                "delivery_success_rate": null,
+                "enabled": true,
+                "events_finalized": 0,
+                "events_in_flight": 0,
+                "ok": true,
+                "per_provider": {
+                  "bark": null,
+                  "sound": null,
+                  "system": null,
+                  "web": null
+                },
+                "providers_count": 0,
+                "queue_size": 0
+              },
+              "recent_errors": {
+                "buffer_total": 1,
+                "count_last_5min": 0,
+                "ok": true
+              },
+              "sse_bus": {
+                "backpressure_discards": 0,
+                "gap_warnings_emitted": 0,
+                "ok": true,
+                "subscriber_count": 0
+              },
+              "task_queue": {
+                "max_tasks": 10,
+                "ok": true,
+                "total": 0
+              }
+            },
+            "config_file_path": null,
+            "status": "healthy",
+            "ts_unix": 0,
+            "uptime_seconds": 0,
+            "version": "1.9.2",
+            "web_ui_env_overrides": null
+          }
+        }
+      }
+    },
+    {
+      "step": "stranger_with_a_token_nobody_set",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/health",
+        "headers": {
+          "Authorization": "Bearer wall-token-0123456789-abcdefgh",
+          "X-Forwarded-For": "192.168.10.6"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 120",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "build": null,
+            "checks": {
+              "notification": {
+                "delivery_success_rate": null,
+                "enabled": true,
+                "events_finalized": 0,
+                "events_in_flight": 0,
+                "ok": true,
+                "per_provider": {
+                  "bark": null,
+                  "sound": null,
+                  "system": null,
+                  "web": null
+                },
+                "providers_count": 0,
+                "queue_size": 0
+              },
+              "recent_errors": {
+                "buffer_total": 1,
+                "count_last_5min": 0,
+                "ok": true
+              },
+              "sse_bus": {
+                "backpressure_discards": 0,
+                "gap_warnings_emitted": 0,
+                "ok": true,
+                "subscriber_count": 0
+              },
+              "task_queue": {
+                "max_tasks": 10,
+                "ok": true,
+                "total": 0
+              }
+            },
+            "config_file_path": null,
+            "status": "healthy",
+            "ts_unix": 0,
+            "uptime_seconds": 0,
+            "version": "1.9.2",
+            "web_ui_env_overrides": null
+          }
+        }
+      }
+    },
+    {
+      "step": "stranger_other_route",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/api-token-info",
+        "headers": {
+          "X-Forwarded-For": "192.168.10.6"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_not_configured",
+            "message": "This Web UI listens beyond this computer, but network_security.api_token is not set, so it refuses every client except this computer. On this computer, run: curl -X POST http://127.0.0.1:<port>/api/system/rotate-api-token",
+            "success": false
+          }
+        }
+      }
+    }
+  ]
+}
