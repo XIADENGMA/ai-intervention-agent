@@ -1,11 +1,11 @@
 use std::fs;
-use std::io::{self, Write};
+use std::io;
 use std::num::NonZeroU16;
 use std::path::{Path, PathBuf};
-use std::thread;
-use std::time::Duration;
 
 use serde_json::{Map, Value, json};
+
+use crate::config::files::{self, AtomicWrite};
 
 use super::pydatetime::PyDateTime;
 use super::pyvalue::dumps;
@@ -87,65 +87,24 @@ fn task_json(task: &Task) -> Value {
 }
 
 /// Writes the snapshot, or removes the file when there is none. A missing file is fine.
+///
+/// The write goes through the one writer of the program, which makes a temporary file in the same
+/// directory, flushes it to the disk and renames it over the target. The temporary file has the
+/// hidden prefix `.tasks_`, and the file ends up private to its owner (0600) whatever it was
+/// before, because it holds what the user typed (`test_atomic_write_single_home_r844`).
 pub(super) fn store(path: &Path, text: Option<&str>) -> io::Result<()> {
     match text {
-        Some(text) => atomic_write_text(path, text, ".tasks_"),
+        Some(text) => files::atomic_write_text(
+            path,
+            text,
+            AtomicWrite {
+                temp_prefix: ".tasks_",
+                ..AtomicWrite::default()
+            },
+        ),
         None => match fs::remove_file(path) {
             Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
             _ => Ok(()),
         },
     }
-}
-
-const REPLACE_RETRY_DELAYS: [Duration; 5] = [
-    Duration::from_millis(10),
-    Duration::from_millis(20),
-    Duration::from_millis(50),
-    Duration::from_millis(100),
-    Duration::from_millis(200),
-];
-
-/// Replaces the whole file with `text`: a temporary file in the same directory is written,
-/// flushed to disk and then renamed over the target. A reader sees the old content or the new
-/// one, and a crash leaves no half-written file. The temporary file is private to the owner
-/// (mode 0600), as the file may hold what the user typed. Port of `atomic_write_text`.
-///
-/// On Windows the rename fails while another process holds the target open, which antivirus
-/// and indexers do for a few milliseconds after a write. It is retried up to five times,
-/// 0.38 seconds in all.
-pub(super) fn atomic_write_text(path: &Path, text: &str, temp_prefix: &str) -> io::Result<()> {
-    let dir = match path.parent() {
-        Some(parent) if !parent.as_os_str().is_empty() => parent,
-        _ => Path::new("."),
-    };
-    let mut temp = tempfile::Builder::new()
-        .prefix(temp_prefix)
-        .suffix(".tmp")
-        .tempfile_in(dir)?;
-    temp.write_all(text.as_bytes())?;
-    temp.flush()?;
-    temp.as_file().sync_all()?;
-
-    let mut delays = REPLACE_RETRY_DELAYS.iter();
-    loop {
-        match temp.persist(path) {
-            Ok(_) => return Ok(()),
-            Err(failure) => {
-                let delay = delays.next();
-                match delay {
-                    Some(delay) if windows_file_busy(&failure.error) => {
-                        thread::sleep(*delay);
-                        temp = failure.file;
-                    }
-                    // Dropping the temporary file removes it.
-                    _ => return Err(failure.error),
-                }
-            }
-        }
-    }
-}
-
-/// Windows error codes 5, 32 and 33: another process has the file open.
-fn windows_file_busy(error: &io::Error) -> bool {
-    cfg!(windows) && matches!(error.raw_os_error(), Some(5 | 32 | 33))
 }

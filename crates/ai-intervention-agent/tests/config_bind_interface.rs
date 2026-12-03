@@ -59,10 +59,7 @@ const NOT_SET: [(&str, Option<&str>); 7] = [
         "no [network_security] at all",
         Some("[web_ui]\nport = 18918\n"),
     ),
-    (
-        "an empty [network_security]",
-        Some("[network_security]\n"),
-    ),
+    ("an empty [network_security]", Some("[network_security]\n")),
     (
         "the section without the key",
         Some("[network_security]\nblocked_ips = [\"203.0.113.7\"]\n"),
@@ -167,7 +164,9 @@ fn the_manager_falls_back_to_it() {
 
 #[test]
 fn the_template_ships_it() {
-    let shipped: DocumentMut = DEFAULT_CONFIG_TEMPLATE.parse().expect("the template is TOML");
+    let shipped: DocumentMut = DEFAULT_CONFIG_TEMPLATE
+        .parse()
+        .expect("the template is TOML");
     assert_eq!(
         shipped["network_security"]["bind_interface"].as_str(),
         Some(LOOPBACK)
@@ -206,7 +205,11 @@ fn not_set_means_this_computer_only() {
     for (name, text) in NOT_SET {
         let dir = new_dir();
         let (config, section) = read_bind(&manager_of(&dir, text));
-        assert_eq!(config, json!(LOOPBACK), "{name}: get_network_security_config");
+        assert_eq!(
+            config,
+            json!(LOOPBACK),
+            "{name}: get_network_security_config"
+        );
         assert_eq!(section, json!(LOOPBACK), "{name}: get_section");
     }
 }
@@ -279,7 +282,11 @@ fn a_file_from_an_earlier_version_keeps_what_it_says() {
 fn started_on(text: Option<&str>, host: Option<&str>) -> String {
     let dir = new_dir();
     let handle = ConfigHandle::open(&config_file(&dir, text).to_string_lossy());
-    let env = |name: &str| (name == ENV_HOST).then(|| host.map(str::to_owned)).flatten();
+    let env = |name: &str| {
+        (name == ENV_HOST)
+            .then(|| host.map(str::to_owned))
+            .flatten()
+    };
     let (settings, _) = WebUiSettings::from_config(&handle.snapshot(), &env).expect("settings");
     settings.host
 }
@@ -484,7 +491,12 @@ fn the_command_line_without_host_listens_on_this_computer_only() {
     let mut web = WebUi::start(
         dir.path(),
         &config,
-        &["--prompt".into(), "x".into(), "--port".into(), port.to_string()],
+        &[
+            "--prompt".into(),
+            "x".into(),
+            "--port".into(),
+            port.to_string(),
+        ],
     );
     web.wait_for_loopback(port);
     assert!(!accepts(lan, port), "reachable on {lan}");

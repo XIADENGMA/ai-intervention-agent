@@ -54,7 +54,25 @@ fn parse_document(content: &str) -> Result<DocumentMut, ConfigError> {
     }
     content
         .parse::<DocumentMut>()
-        .map_err(|error| content_error(error.to_string()))
+        .map_err(|error| content_error(one_line_toml_error(&error, content)))
+}
+
+/// What is wrong and where, on one line, as `tomlkit` words it: `<what> at line 2 col 9`. The
+/// `Display` of the error of `toml_edit` quotes the source and is five lines long, and the log
+/// of a broken file is to be one line (`test_unparseable_config_logs_one_line`).
+fn one_line_toml_error(error: &toml_edit::TomlError, content: &str) -> String {
+    let what = error.message().lines().next().unwrap_or("invalid TOML");
+    let Some(span) = error.span() else {
+        return what.to_owned();
+    };
+    let before = content.get(..span.start).unwrap_or(content);
+    let line = before.matches('\n').count() + 1;
+    let col = before
+        .rsplit('\n')
+        .next()
+        .map_or(0, |row| row.chars().count())
+        + 1;
+    format!("{what} at line {line} col {col}")
 }
 
 fn table_to_map(table: &Table) -> Map<String, Value> {
