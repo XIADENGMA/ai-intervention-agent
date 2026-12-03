@@ -13,6 +13,10 @@ repos:
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix]
       - id: ruff-format
+        # 这个 hook 把 markdown 类型也交给 ruff format，但 ruff 只认 .md。
+        # 遇到 .markdown 会按 Python 解析并报错。
+        # 仓库里只有一份：packages/vscode/vendor/terminal-notifier/README.markdown（第三方）。
+        exclude: \.markdown$
 
   # 通用文件检查
   - repo: https://github.com/pre-commit/pre-commit-hooks
