@@ -1,0 +1,12 @@
+{
+  "name": "misc_time",
+  "about": "GET /api/time answers with the wall clock and the monotonic clock in whole milliseconds. Only GET is allowed.",
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/time"},
+    {"op": "request", "id": "get_again", "path": "/api/time"},
+    {"op": "request", "id": "query_ignored", "path": "/api/time?since=0"},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/api/time"},
+    {"op": "request", "id": "options", "method": "OPTIONS", "path": "/api/time"},
+    {"op": "request", "id": "post", "method": "POST", "path": "/api/time", "json": {}}
+  ]
+}
