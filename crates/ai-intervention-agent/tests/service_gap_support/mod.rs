@@ -220,6 +220,18 @@ impl Rig {
         self.config.replace(config);
     }
 
+    /// End the Web UIs that the spawner started, and wait until `port` is free and their
+    /// processes are over, so that the next `ensure` has to start one.
+    pub async fn end_the_web_ui(&self, port: u16) {
+        for web in self.spawner.webs() {
+            web.stop(0);
+        }
+        wait_until("the Web UI is over", || {
+            !listens(port) && self.spawner.webs().iter().all(|web| web.exited().is_some())
+        })
+        .await;
+    }
+
     /// Everything that the provider logged since the last call, as `[level, text]` pairs.
     pub fn take_lines(&self) -> Vec<(String, String)> {
         taken(&self.lines)
