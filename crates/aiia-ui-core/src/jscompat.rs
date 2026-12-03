@@ -149,7 +149,7 @@ fn even_neighbour_of_tie(x: f64, digits: &str, exponent: i32) -> Option<String> 
         return None;
     }
     let text = format!("{}.{}e{exponent}", &lower[..1], &lower[1..]);
-    (text.parse::<f64>().ok() == Some(x)).then_some(lower)
+    (decimal_to_f64(&text) == x).then_some(lower)
 }
 
 /// `x.toFixed(digits)` for `digits` from 0 to 20.
@@ -347,11 +347,40 @@ pub fn string_to_number(text: &str) -> f64 {
     let magnitude = if unsigned == "Infinity" {
         f64::INFINITY
     } else if is_decimal_literal(unsigned) {
-        unsigned.parse::<f64>().unwrap_or(f64::NAN)
+        decimal_to_f64(unsigned)
     } else {
         return f64::NAN;
     };
     if negative { -magnitude } else { magnitude }
+}
+
+/// The double nearest to a decimal literal that [`is_decimal_literal`] accepted, and infinity
+/// for one past the range of a double. The nearest double is what `Number(text)` gives.
+///
+/// Rust's `str::parse::<f64>` would do the same, but it brings a table of 651 powers of five.
+/// That table is 10 kB of the page after Brotli. `serde_json` is in the page already, and with
+/// `float_roundtrip` it rounds each number to the nearest double, so the literal is written in the
+/// grammar of JSON and handed to it. The grammar of JSON has no leading zeros, no `.5`, no `5.`
+/// and no capital `E`. The tests compare the answers with the ones of `str::parse`.
+fn decimal_to_f64(literal: &str) -> f64 {
+    let (mantissa, exponent) = match literal.find(['e', 'E']) {
+        Some(at) => (&literal[..at], &literal[at + 1..]),
+        None => (literal, ""),
+    };
+    let (integer, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let integer = integer.trim_start_matches('0');
+    let mut json = String::with_capacity(literal.len() + 2);
+    json.push_str(if integer.is_empty() { "0" } else { integer });
+    if !fraction.is_empty() {
+        json.push('.');
+        json.push_str(fraction);
+    }
+    if !exponent.is_empty() {
+        json.push('e');
+        json.push_str(exponent);
+    }
+    // The text is valid JSON, so the only error is a number past the range of a double.
+    serde_json::from_str(&json).unwrap_or(f64::INFINITY)
 }
 
 /// StrUnsignedDecimalLiteral without `Infinity`: `1`, `1.`, `1.5`, `.5`, each with an optional
@@ -753,6 +782,88 @@ mod tests {
         assert_eq!(string_to_number("1."), 1.0);
         assert_eq!(string_to_number(".5e1"), 5.0);
         assert!(string_to_number(".").is_nan());
+    }
+
+    /// `decimal_to_f64` replaced `str::parse::<f64>`, so every answer must be the one of
+    /// `str::parse`: the literals that sit on the edges of the range, the ties between two doubles
+    /// and the long digit runs, and then forty thousand literals made from random bits.
+    #[test]
+    fn decimal_literals_round_to_the_double_that_rust_parses() {
+        fn same(literal: &str) {
+            let expected: f64 = literal.parse().expect("Rust reads the literal");
+            let got = decimal_to_f64(literal);
+            assert_eq!(
+                got.to_bits(),
+                expected.to_bits(),
+                "{literal}: {got:?} != {expected:?}"
+            );
+        }
+        let edges = [
+            "0",
+            "0.0",
+            ".0",
+            "0.",
+            "000",
+            "007",
+            "1.",
+            ".5",
+            "5e-1",
+            "1E5",
+            "1e+5",
+            "1e005",
+            "0e99999999999999999999",
+            "1e99999999999999999999",
+            "1e-99999999999999999999",
+            "9007199254740993",
+            "9007199254740992.5",
+            "18446744073709551615",
+            "18446744073709551616",
+            "123456789012345678901234567890",
+            "0.1",
+            "4.35",
+            "582310839090496.25",
+            "2.2250738585072011e-308",
+            "2.2250738585072014e-308",
+            "4.9406564584124654e-324",
+            "2.4703282292062327e-324",
+            "2.4703282292062328e-324",
+            "1.7976931348623157e308",
+            "1.7976931348623158e308",
+            "1.7976931348623159e308",
+            "1e309",
+            "1e-400",
+        ];
+        for literal in edges {
+            same(literal);
+        }
+        assert_eq!(string_to_number("1e309"), f64::INFINITY);
+        assert_eq!(string_to_number("-1e309"), f64::NEG_INFINITY);
+        assert_eq!(string_to_number("1e-400").to_bits(), 0.0f64.to_bits());
+
+        // A xorshift generator, so that a failure repeats.
+        let mut state = 0x9e37_79b9_7f4a_7c15u64;
+        let mut next = move || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        for _ in 0..20_000 {
+            let value = f64::from_bits(next());
+            if !value.is_finite() {
+                continue;
+            }
+            let value = value.abs();
+            same(&format!("{value:e}"));
+            same(&format!("{value:.25e}"));
+        }
+        for _ in 0..20_000 {
+            let bits = next();
+            let integer = bits % 10u64.pow((bits >> 60) as u32 % 19 + 1);
+            let fraction = next() % 10u64.pow((next() >> 60) as u32 % 19 + 1);
+            let exponent = (next() % 700) as i32 - 350;
+            same(&format!("{integer}.{fraction}e{exponent}"));
+        }
     }
 
     #[test]

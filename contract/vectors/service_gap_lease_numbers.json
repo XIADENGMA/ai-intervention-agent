@@ -1,0 +1,27 @@
+{
+ "numbers": {
+  "renew_seconds": 10.0,
+  "ttl_seconds": 30.0,
+  "exit_grace_seconds": 10.0,
+  "startup_grace_seconds": 30.0,
+  "exit_delay_seconds": 0.5,
+  "limit_per_minute": 600,
+  "limit_text": "600 per minute"
+ },
+ "fit": {
+  "three_renewals_in_one_lease": true,
+  "the_exit_grace_is_positive": true,
+  "a_new_web_ui_waits_a_lease_time": true,
+  "room_for_a_hundred_processes": true
+ },
+ "book_defaults": {
+  "ttl_seconds": 30.0,
+  "exit_grace_seconds": 10.0,
+  "startup_grace_seconds": 30.0
+ },
+ "client": {
+  "trust_env": false,
+  "connect_seconds": 0.5,
+  "read_seconds": 2.0
+ }
+}
