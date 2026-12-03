@@ -28,20 +28,17 @@ permissions:
   actions: read
   contents: read
 
-jobs:
-  test:
-    name: Python ${{ matrix.python-version }}
-    runs-on: ubuntu-latest
-    # 3.11 这一格带 coverage，是最慢的一格。v1.9.1 时它用了 14 分钟（15,814 个用例）。
-    # 现在有约 23,700 个用例，在 GitHub 上实测 27 分钟（2026-11-28）。
-    # 45 分钟给 1.7 倍余量，CI 慢 50% 也跑得完。
-    # 2026-10-23 还发生过一次：旧的 10 分钟上限在测试结束后 1 秒掐掉了任务，后面的步骤没跑。
-    timeout-minutes: 45
+env:
+  CARGO_TERM_COLOR: always
 
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+# 六个 job 各管一类检查，互不依赖，并行跑。
+# 本地同一套命令按同样顺序放在 `make ci`；改这里时要同步改 Makefile。
+jobs:
+  fmt:
+    name: cargo fmt
+    runs-on: ubuntu-latest
+    # 本机实测 3 秒（2026-12-03）。
+    timeout-minutes: 10
 
     steps:
       # 审计模式下 harden-runner 仅记录 egress，不 block；样本够了再切 block
@@ -55,10 +52,199 @@ jobs:
         with:
           persist-credentials: false
 
+      # 无参数的 rustup toolchain install 按 rust-toolchain.toml 装
+      # 通道、组件（clippy、rustfmt）和 wasm32 目标。
+      - name: 安装 Rust 工具链（读 rust-toolchain.toml）
+        run: rustup toolchain install --no-self-update
+
+      - name: 检查格式（cargo fmt --all --check）
+        run: cargo fmt --all --check
+
+  clippy:
+    name: cargo clippy
+    runs-on: ubuntu-latest
+    # 本机冷编译 5 分 1 秒（2026-12-03，4 个并行编译任务）。
+    # 30 分钟给 6 倍余量；缓存命中后只剩增量检查。
+    timeout-minutes: 30
+
+    steps:
+      - name: Harden runner（audit）
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: 检出代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 安装 Rust 工具链（读 rust-toolchain.toml）
+        run: rustup toolchain install --no-self-update
+
+      - name: 缓存 cargo 产物
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: 静态检查（cargo clippy，警告即失败）
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+  test:
+    name: cargo test
+    runs-on: ubuntu-latest
+    # 只跑 ubuntu：macOS 与 Windows 没有任何一次本地或 CI 运行证明测试能过，不凭猜测加。
+    timeout-minutes: 45
+
+    steps:
+      - name: Harden runner（audit）
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: 检出代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 安装 Rust 工具链（读 rust-toolchain.toml）
+        run: rustup toolchain install --no-self-update
+
+      - name: 缓存 cargo 产物
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # --no-fail-fast：一个 crate 失败后其余 crate 照跑，一次运行就能看到全部失败。
+      - name: 运行测试（cargo test --workspace）
+        run: cargo test --workspace --no-fail-fast
+
+  contract:
+    name: contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Harden runner（audit）
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: 检出代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 安装 Rust 工具链（读 rust-toolchain.toml）
+        run: rustup toolchain install --no-self-update
+
+      - name: 缓存 cargo 产物
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # 两条命令都先 cargo build 出 debug 二进制，再拿录好的金样回放。
+      # 回放不需要 Python 与 Node。
+      - name: 回放 HTTP 金样（cargo xtask contract verify）
+        run: cargo xtask contract verify
+
+      - name: 回放 MCP 金样（cargo xtask contract mcp-verify）
+        run: cargo xtask contract mcp-verify
+
+      # --slow 加的场景要跑很多秒，只在 main 上跑。
+      - name: 回放 MCP 慢场景（仅 main）
+        if: github.ref == 'refs/heads/main'
+        run: cargo xtask contract mcp-verify --slow
+
+  ui:
+    name: ui
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Harden runner（audit）
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: 检出代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 安装 Rust 工具链（读 rust-toolchain.toml）
+        run: rustup toolchain install --no-self-update
+
+      - name: 缓存 cargo 产物
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # xtask build-ui 要求 wasm-bindgen CLI 与 Cargo.lock 里的 wasm-bindgen
+      # 库版本完全一致。版本号从锁文件读，升级依赖时这里不用改。
+      - name: 读取锁定的 wasm-bindgen 版本
+        id: wasm-bindgen
+        run: |
+          version=$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/"/, "", $3); print $3; exit }' Cargo.lock)
+          if [ -z "$version" ]; then
+            echo "Cargo.lock 里找不到 wasm-bindgen" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: 安装 wasm-bindgen CLI（预编译二进制）
+        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+
+      # wasm-opt 来自 binaryen 官方发布包。版本和 sha256 都写死：
+      # sha256 取自该发布包的 .sha256 文件，与 GitHub API 返回的 digest 一致。
+      # 换版本时两处一起改，并核对 xtask 的 WASM_OPT_ARGS 仍被新版本接受。
+      - name: 安装 wasm-opt（binaryen version_133）
+        env:
+          BINARYEN_TAG: version_133
+          BINARYEN_SHA256: 2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489
+        run: |
+          archive="binaryen-${BINARYEN_TAG}-x86_64-linux.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "${RUNNER_TEMP}/${archive}" \
+            "https://github.com/WebAssembly/binaryen/releases/download/${BINARYEN_TAG}/${archive}"
+          echo "${BINARYEN_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum --check -
+          mkdir -p "${RUNNER_TEMP}/binaryen"
+          tar --extract --gzip --file "${RUNNER_TEMP}/${archive}" \
+            --strip-components=1 --directory "${RUNNER_TEMP}/binaryen" \
+            "binaryen-${BINARYEN_TAG}/bin/wasm-opt"
+          echo "${RUNNER_TEMP}/binaryen/bin" >> "$GITHUB_PATH"
+
+      - name: 构建页面 wasm（cargo xtask build-ui）
+        run: cargo xtask build-ui
+
+      # 体积门：brotli 压缩后超过 430 KB 就失败。
+      - name: 体积门（cargo xtask size-gate）
+        run: cargo xtask size-gate
+
+      - name: Lottie 扫描（cargo xtask lottie-scan）
+        run: cargo xtask lottie-scan
+
+  tools:
+    name: tools
+    runs-on: ubuntu-latest
+    # 这个 job 带着整个 pytest 套件。旧矩阵里带 coverage 的 3.11 一格在 GitHub 上
+    # 实测 27 分钟（2026-11-28，约 23,700 个用例），45 分钟的上限沿用。
+    # 2026-10-23 还发生过一次：旧的 10 分钟上限在测试结束后 1 秒掐掉了任务，后面的步骤没跑。
+    timeout-minutes: 45
+    env:
+      # 所有 uv run 都按 uv.lock 原样用，不重新锁。
+      UV_FROZEN: "1"
+
+    steps:
+      - name: Harden runner（audit）
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: 检出代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Python 现在只是工具链，一个版本就够。pyproject 的下限是 3.11，
+      # ruff 的 target-version 与 ty 的 python-version 都按 3.11 检查。
       - name: 设置 Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.13"
 
       - name: 安装 uv（带缓存）
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
@@ -69,40 +255,59 @@ jobs:
             uv.lock
             pyproject.toml
 
-      - name: 版本一致性检查（bump_version.py --check）
-        if: matrix.python-version == '3.11'
-        run: uv run python scripts/bump_version.py --check
-
-      - name: 设置 Node.js（dependency audit）
-        if: matrix.python-version == '3.11'
+      # Node 有两个用途：i18n red-team 脚本，以及 npm audit。
+      - name: 设置 Node.js（red-team 与 dependency audit）
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
           cache: "npm"
           cache-dependency-path: "package-lock.json"
 
-      - name: 依赖安全审计（pip-audit + npm audit）
-        if: matrix.python-version == '3.11'
+      # generate_pwa_icons.py 用 rsvg-convert 渲染 SVG。
+      - name: 安装 rsvg-convert（PWA 图标检查）
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends librsvg2-bin
+
+      - name: 安装 Python 依赖（uv sync --frozen）
+        run: uv sync --frozen --all-groups
+
+      - name: Python 格式、lint 与类型检查（ruff / ty）
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run ty check .
+
+      - name: i18n 与文案检查
+        run: |
+          uv run python scripts/check_i18n_locale_parity.py
+          uv run python scripts/check_locales.py
+          uv run python scripts/check_i18n_html_coverage.py
+          uv run python scripts/check_i18n_js_no_cjk.py --scope all
+          uv run python scripts/check_i18n_ts_no_cjk.py
+          uv run python scripts/check_i18n_rs_no_cjk.py
+          uv run python scripts/check_i18n_duplicate_values.py
+          uv run python scripts/check_i18n_locale_shape.py
+          uv run python scripts/check_i18n_orphan_keys.py
+          uv run python scripts/check_i18n_param_signatures.py --strict
+          uv run python scripts/check_brand_color_consistency.py --quiet
+
+      - name: 生成物新鲜度（只检查，不写文件）
+        run: |
+          uv run python scripts/gen_pseudo_locale.py --check
+          uv run python scripts/gen_i18n_types.py --check
+          uv run python scripts/minify_assets.py --check
+          uv run python scripts/precompress_static.py --check
+          uv run python scripts/generate_pwa_icons.py --check
+
+      - name: 版本一致性检查（bump_version.py --check）
+        run: uv run python scripts/bump_version.py --check
+
+      - name: 依赖安全审计（npm audit）
         run: uv run python scripts/dependency_audit.py --gate pr
 
-      - name: Python CI Gate（ruff/ty/i18n/API 文档/pytest/coverage/minify 等）
-        if: matrix.python-version == '3.11'
-        run: uv run python scripts/ci_gate.py --ci --with-coverage --skip-version-check
+      - name: i18n red-team（Node 虚拟机里跑扩展的 i18n.js）
+        run: node scripts/red_team_i18n_runtime.mjs --quiet
 
-      - name: Python CI Gate（ruff/ty/i18n/API 文档/pytest/minify 等）
-        if: matrix.python-version != '3.11'
-        run: uv run python scripts/ci_gate.py --ci --skip-version-check
-
-      - name: 上传覆盖率报告（coverage.xml）
-        # 不用 always()：上游门禁（audit/gate）失败时 coverage.xml 必然
-        # 不存在，跑上传只会在同一 job 里叠加第二个 failure 噪音，直接
-        # skip。成功路径下文件缺失仍由 if-no-files-found: error fail-closed
-        # 拦截（test_coverage_artifact_missing_file_fails_closed 守卫锁定），
-        # coverage 静默停摆必被发现。
-        if: matrix.python-version == '3.11'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: coverage-report
-          path: coverage.xml
-          if-no-files-found: error
-          retention-days: 14
+      - name: 运行 pytest
+        run: uv run pytest -q -o log_cli=false -n 4 --dist=loadfile

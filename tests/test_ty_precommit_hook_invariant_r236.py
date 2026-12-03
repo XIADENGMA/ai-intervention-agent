@@ -1,4 +1,4 @@
-"""``ty check`` stays in ``.pre-commit-config.yaml`` and ``ci_gate.py``.
+"""``ty check`` stays in ``.pre-commit-config.yaml`` and in the ``tools`` job of ``test.yml``.
 
 A release once failed in CI because ``ty`` ran only there, not locally.
 Guards: hook id ``ty-check`` runs ``ty check`` on ``.py`` at pre-commit
@@ -14,7 +14,8 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PRECOMMIT_PATH = REPO_ROOT / ".pre-commit-config.yaml"
-CI_GATE_PATH = REPO_ROOT / "scripts" / "ci_gate.py"
+TEST_WORKFLOW_PATH = REPO_ROOT / ".github" / "workflows" / "test.yml"
+MAKEFILE_PATH = REPO_ROOT / "Makefile"
 
 
 def _load_precommit() -> dict:
@@ -95,21 +96,30 @@ class TestTyCheckHookRunsAtPreCommitStage(unittest.TestCase):
             )
 
 
-class TestCiGateStillRunsTy(unittest.TestCase):
+class TestCiStillRunsTy(unittest.TestCase):
     """pre-commit 是 fast shadow, CI 仍是 source of truth。两个都要在。"""
 
-    def test_ci_gate_still_invokes_ty(self) -> None:
-        contents = CI_GATE_PATH.read_text(encoding="utf-8")
+    def test_the_tools_job_still_invokes_ty(self) -> None:
+        doc = yaml.safe_load(TEST_WORKFLOW_PATH.read_text(encoding="utf-8"))
+        commands = [
+            line.strip()
+            for step in doc["jobs"]["tools"]["steps"]
+            for line in str(step.get("run", "")).splitlines()
+        ]
         self.assertIn(
-            '"ty"',
-            contents,
+            "uv run ty check .",
+            commands,
             msg=(
-                "scripts/ci_gate.py 仍必须包含 ty check 调用。"
+                ".github/workflows/test.yml 的 tools 作业仍必须包含 ty check 调用。"
                 "把 ty 从 CI 移除 (即使加了 pre-commit) 会让漏装 hook 的开发者"
                 "或 ``--no-verify`` push 路径直接绕过类型检查。"
                 "pre-commit 是开发者速度优化，CI 是契约。两者并行。"
             ),
         )
+
+    def test_make_ci_runs_the_same_command(self) -> None:
+        contents = MAKEFILE_PATH.read_text(encoding="utf-8")
+        self.assertIn("\tuv run --frozen ty check .\n", contents)
 
 
 if __name__ == "__main__":
