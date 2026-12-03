@@ -280,12 +280,13 @@ fn writer_of(source: &str) -> &str {
 /// `test_persist_calls_flush_before_fsync` of the fsync file, and the part of
 /// `test_fsync_failure_does_not_replace` that no disk fault is needed for: each step is a
 /// statement that ends in `?`, so a failure returns before the rename.
+///
+/// The queue writes through the writer of `config/files.rs`, as `test_atomic_write_single_home_r844`
+/// asks, so that one function is read. `config_atomic_write.rs` holds the order of the calls that a
+/// probe sees and the check that the queue keeps no copy.
 #[test]
 fn the_data_is_flushed_and_synced_before_the_rename() {
-    let sources = [
-        ("tasks/persist.rs", include_str!("../src/tasks/persist.rs")),
-        ("config/files.rs", include_str!("../src/config/files.rs")),
-    ];
+    let sources = [("config/files.rs", include_str!("../src/config/files.rs"))];
     for (name, source) in sources {
         let body = writer_of(source);
         let position = |token: &str| {
