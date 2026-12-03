@@ -1,0 +1,476 @@
+{
+ "recorded_by": "tools/golden/vectors/images_render.py",
+ "from_tests": "tests/test_html_image_becomes_a_markdown_image_r1062.py",
+ "url": "/api/tasks/task-r1062/images/0",
+ "renderers": [
+  "app.js",
+  "multi_task.js",
+  "app.min.js",
+  "multi_task.min.js",
+  "panel"
+ ],
+ "messages": [
+  {
+   "name": "plain",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"chart\" width=\"400\">",
+   "prompt": "![chart](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "chart",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "chart"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "brackets",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"Q3 [draft] chart\" width=\"400\">",
+   "prompt": "![Q3 \\[draft\\] chart](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "Q3 [draft] chart",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "Q3 [draft] chart"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "code_marks",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"a `code` b\" width=\"400\">",
+   "prompt": "![a \\`code\\` b](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "a `code` b",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "a `code` b"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "backslash",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"back\\slash\" width=\"400\">",
+   "prompt": "![back\\\\slash](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "back\\slash",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "back\\slash"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "trailing_backslash",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"end with a backslash\\\" width=\"400\">",
+   "prompt": "![end with a backslash\\\\](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "end with a backslash\\",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "end with a backslash\\"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "emphasis_marks",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"*star* _under_\" width=\"400\">",
+   "prompt": "![\\*star\\* \\_under\\_](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "*star* _under_",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "*star* _under_"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "cjk",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"中文 图表 *强调*\" width=\"400\">",
+   "prompt": "![中文 图表 \\*强调\\*](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "中文 图表 *强调*",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "中文 图表 *强调*"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "bracket_and_paren",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"](https://evil.example/x) [x\" width=\"400\">",
+   "prompt": "![\\](https://evil.example/x) \\[x](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "](https://evil.example/x) [x",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "](https://evil.example/x) [x"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "folded_spaces",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"a  b\tc\" width=\"400\">",
+   "prompt": "![a b c](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "a b c",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "a b c"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "punctuation",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"#hash + plus - minus . dot ! bang\" width=\"400\">",
+   "prompt": "![#hash + plus - minus . dot ! bang](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "#hash + plus - minus . dot ! bang",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "#hash + plus - minus . dot ! bang"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "parens",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"(paren) {brace}\" width=\"400\">",
+   "prompt": "![(paren) {brace}](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "(paren) {brace}",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "(paren) {brace}"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "snake_case_url",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"https://example.test/x_y_z\" width=\"400\">",
+   "prompt": "![https://example.test/x\\_y\\_z](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "https://example.test/x_y_z",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "https://example.test/x_y_z"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "quotes",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"say &quot;hi&quot; it&#x27;s\" width=\"400\">",
+   "prompt": "![say \"hi\" it's](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "say \"hi\" it's",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "say \"hi\" it's"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "angle_brackets",
+   "kind": "ordinary",
+   "tag": "<img src=\"a.png\" alt=\"a &lt;b&gt;x&lt;/b&gt; c\" width=\"400\">",
+   "prompt": "![a <b>x</b> c](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": "a <b>x</b> c",
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "a <b>x</b> c"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "strikethrough",
+   "kind": "flattened",
+   "tag": "<img src=\"a.png\" alt=\"~~x~~\" width=\"400\">",
+   "prompt": "![~~x~~](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": null,
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "x"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "nested_image",
+   "kind": "flattened",
+   "tag": "<img src=\"a.png\" alt=\"![n](a.png)\" width=\"400\">",
+   "prompt": "![!\\[n\\](a.png)](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": null,
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "n"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "nested_link",
+   "kind": "flattened",
+   "tag": "<img src=\"a.png\" alt=\"[x](https://evil.example/)\" width=\"400\">",
+   "prompt": "![\\[x\\](https://evil.example/)](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": null,
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "x"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "autolink",
+   "kind": "flattened",
+   "tag": "<img src=\"a.png\" alt=\"&lt;user@example.test&gt;\" width=\"400\">",
+   "prompt": "![<user@example.test>](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": null,
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "user@example.test"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "entity_text",
+   "kind": "flattened",
+   "tag": "<img src=\"a.png\" alt=\"AT&amp;amp;T\" width=\"400\">",
+   "prompt": "![AT&amp;T](/api/tasks/task-r1062/images/0)",
+   "expect": {
+    "alt": null,
+    "links": 0,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "AT&T"
+     }
+    ],
+    "links": 0,
+    "text": ""
+   }
+  },
+  {
+   "name": "a_paragraph_of_its_own",
+   "kind": "document",
+   "tag": "Here is the chart:\n\n<img src=\"a.png\" alt=\"Q3 [draft] chart\" width=\"400\">\n\nDone.",
+   "prompt": "Here is the chart:\n\n![Q3 \\[draft\\] chart](/api/tasks/task-r1062/images/0)\n\nDone.",
+   "expect": {
+    "alt": "Q3 [draft] chart",
+    "links": 0,
+    "text": "Here is the chart: Done."
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "Q3 [draft] chart"
+     }
+    ],
+    "links": 0,
+    "text": "Here is the chart: Done."
+   }
+  },
+  {
+   "name": "in_a_sentence",
+   "kind": "document",
+   "tag": "before <img src=\"a.png\" alt=\"x\"> after",
+   "prompt": "before ![x](/api/tasks/task-r1062/images/0) after",
+   "expect": {
+    "alt": "x",
+    "links": 0,
+    "text": "before after"
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "x"
+     }
+    ],
+    "links": 0,
+    "text": "before after"
+   }
+  },
+  {
+   "name": "inside_a_link",
+   "kind": "document",
+   "tag": "[<img src=\"a.png\" alt=\"go\">](https://example.test/)",
+   "prompt": "[![go](/api/tasks/task-r1062/images/0)](https://example.test/)",
+   "expect": {
+    "alt": "go",
+    "links": 1,
+    "text": ""
+   },
+   "drawn": {
+    "images": [
+     {
+      "src": "/api/tasks/task-r1062/images/0",
+      "alt": "go"
+     }
+    ],
+    "links": 1,
+    "text": ""
+   }
+  }
+ ]
+}
