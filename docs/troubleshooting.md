@@ -10,8 +10,10 @@ For support channels and escalation, see [`SUPPORT.md`](../.github/SUPPORT.md).
 > server. In VS Code, set `ai-intervention-agent.logLevel` to `debug`.
 > Reproduce the problem once and copy the last 20–30 lines of stderr or of the Output panel.
 >
-> Most log lines of the program are in Chinese. This page quotes them as they appear and adds
-> an English gloss in quotation marks.
+> Most log lines of the MCP server are in Chinese. The log of the Web UI mixes English and Chinese
+> lines. This page quotes each line as it appears and adds an English gloss in quotation marks to
+> the Chinese ones. The Web UI that the MCP server starts writes its log to `logs/web_ui.log`
+> next to `config.toml`.
 
 **By area:** Web UI → §1, 3, 5, 7, 8, 19, 21, 22, 24 · VS Code extension → §2, 11, 14, 15, 22 ·
 Notifications → §4, 8 · MCP client → §16, 20 · Configuration → §6, 17, 18, 19, 23, 24
@@ -24,7 +26,7 @@ Monitoring payloads → §13 ([`observability/README.md`](observability/README.m
 **Symptom**: No question appears, and the tool returns within seconds. The MCP log shows
 `端口 127.0.0.1:8080 已被占用（health-check 未识别为本服务）。` ("port 127.0.0.1:8080 is in use; the
 health check did not recognize it as this service", `port_in_use`),
-or the Web UI log shows `Address already in use` or `Errno 48`. The browser cannot open
+or the Web UI log shows `Address already in use` and `Port 8080 is in use by another program`. The browser cannot open
 `http://127.0.0.1:8080`.
 
 **Cause**: Port `8080` (`web_ui.port`) is taken, or another program answers
@@ -70,7 +72,6 @@ export AI_INTERVENTION_AGENT_WEB_UI_PORT=8181
 
 # B: permanent:
 ai-intervention-agent --print-config      # config_file_path in JSON
-uvx ai-intervention-agent --print-config  # same via uvx
 # Then edit config.toml:
 #   [web_ui]
 #   port = 8181
@@ -123,7 +124,7 @@ Update `ai-intervention-agent.serverUrl` when you change the port (for example
 | ------------------ | --------------------------------------------------------------------- | --- |
 | **Web**            | Tab in background or permission blocked                                 | With **Ask for browser permission automatically** on (default), allow it on the first click. Or open Settings → Notifications and press **Test notification**. Open **Notification check**: if **Notification permission** reads `Blocked. Allow this site in the browser settings`, allow the site in the browser. Safari: System Settings → Notifications → Safari. |
 | **Sound**          | `notification.sound_mute = true` or volume 0                        | Settings → Notifications → **Sound and vibration**: turn **Mute** off and raise **Volume**. A browser keeps the sound locked until you click, press a key or tap on the page. On iOS, tap again after another app has used the audio. |
-| **System (plyer)** | `system_enabled = false` (default)                                  | Set `system_enabled = true`. On macOS this channel also needs `pyobjus` (not installed with the package); without it the channel is skipped and the log says so. The VS Code extension shows its own macOS banners through `macos_native_enabled = true`. Linux: `libnotify`; Windows: Toast. |
+| **System**         | `system_enabled = false` (default)                                  | Set `system_enabled = true`. The channel uses the notification service of the operating system (on Linux a service on the D-Bus session bus, on Windows Toast). When the system refuses a notification, the log has the `ERROR` line `system notification failed; the channel is off`, and the channel stays off until the next start. The VS Code extension shows its own macOS banners through `macos_native_enabled = true`. |
 | **Bark**           | Bad key, unreachable server, loopback (`localhost` / `127.x.x.x` / `::1`, or `0.0.0.0` / `::`) | `curl -v "$BARK_URL/$DEVICE_KEY/test"`. Set `bark_action = "url"` and `bark_url_template = "{base_url}/?task_id={task_id}"`. Copy the LAN suggestion into `web_ui.external_base_url`. See [`configuration.md`](configuration.md). |
 
 Bark goes straight to `bark_url`. It does not read `HTTP_PROXY`, `HTTPS_PROXY`, or `ALL_PROXY`. If `curl -v "$BARK_URL/$DEVICE_KEY/test"` works in a shell that has proxy variables set but the push never arrives, the push is not using the proxy. On a proxy-only network, route below the app (VPN / TUN) or point `bark_url` at a reachable server.
@@ -192,15 +193,15 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 
 `0.0.0.0` is not a valid `external_base_url` (bind wildcard, not reachable from a phone).
 
-## 9. CI Gate fails locally but passes in GitHub Actions (or vice versa)
+## 9. A check fails locally but passes in GitHub Actions (or vice versa)
 
-**Symptom**: `uv run python scripts/ci_gate.py` gives a different result from CI.
+**Symptom**: `cargo test --workspace`, `cargo clippy` or another check gives a different result from CI.
 
 **Cause and fix**:
 
-- Your environment differs from the lock file. Run `make install` (`uv sync --frozen --all-groups`). CI also uses `--frozen`.
+- Your Rust toolchain differs from CI. The repository asks for the `stable` channel (`rust-toolchain.toml`) and for Rust 1.90 or newer (`rust-version` in `Cargo.toml`). A new stable release can add lints. Run `rustup update stable`.
+- Your dependencies differ from the lock file. Add `--locked` to the `cargo` command, so that it uses `Cargo.lock` as it is. For the Python tools, run `make install` (`uv sync --frozen --all-groups`). CI also uses `--frozen`.
 - Your Node version differs from CI. CI uses v24. Run `fnm exec --using v24.14.0 -- npm run vscode:check`.
-- Your time zone differs from CI. Run `TZ=UTC uv run pytest tests/test_i18n_relative_time_thresholds.py`.
 
 If none of these is the cause, open a [bug report][bug] and add `[ci]` to the title.
 
@@ -220,7 +221,7 @@ If none of these is the cause, open a [bug report][bug] and add `[ci]` to the ti
 
 **Cause**: This is a [known Cursor issue][cursor-ext-host] and often has nothing to do with this extension. If the MCP panel stays green, another extension is the likely cause. `interactive_feedback` ignores a `timeout` or `timeout_seconds` argument from the caller.
 
-**Fix**: Run **Developer: Restart Extension Host**, and update Cursor. If the MCP log shows `处理通知事件失败` ("failed to handle the notification event") on an `ERROR` line, open an [issue][bug]. If the banner appears only while a question waits, keep the Web UI or the panel in the foreground and reply before `frontend_countdown` ends. For `extensionHost crashed with code 9`, see §14.
+**Fix**: Run **Developer: Restart Extension Host**, and update Cursor. If the MCP log shows `a callback panicked` on an `ERROR` line, open an [issue][bug]. If the banner appears only while a question waits, keep the Web UI or the panel in the foreground and reply before `frontend_countdown` ends. For `extensionHost crashed with code 9`, see §14.
 
 [cursor-ext-host]: https://forum.cursor.com/t/how-to-recover-from-extension-host-terminated-unexpectedly-3-times/148772
 
@@ -311,9 +312,9 @@ Then retry with `cursor --disable-extensions`. Open the Output panel and choose 
 
 **Symptom**: The server shows **Needs Authentication**, or the tool list has an extra `mcp_auth` tool.
 
-**Cause**: This server uses stdio (`uvx ai-intervention-agent`). Cursor adds `mcp_auth` and marks the server as needing authentication when any error text contains `unauthorized` or `401`. For example, another program on the Web UI port can return such an error.
+**Cause**: This server uses stdio (`ai-intervention-agent`). Cursor adds `mcp_auth` and marks the server as needing authentication when any error text contains `unauthorized` or `401`. For example, another program on the Web UI port can return such an error.
 
-**Fix**: Search the MCP log (or `~/Library/Application Support/Cursor/logs/.../mcp-server-user-*.log`) for `401` and `unauthorized`. If you find one, see §1. Then run **Developer: Reload Window**. A plain `403 Forbidden` page from the Web UI itself (the log says `拒绝访问`, "access denied") is a different problem. For that one, check `network_security.allowed_networks` and `blocked_ips`.
+**Fix**: Search the MCP log (or `~/Library/Application Support/Cursor/logs/.../mcp-server-user-*.log`) for `401` and `unauthorized`. If you find one, see §1. Then run **Developer: Reload Window**. A plain `403 Forbidden` page from the Web UI itself (the Web UI log says `refused access from <address>`) is a different problem. For that one, check `network_security.allowed_networks` and `blocked_ips`.
 
 ## 17. A local image in the prompt is replaced by an "image not shown" note, or shows as broken
 
@@ -346,7 +347,7 @@ A broken icon without a note has another cause:
 
 ## 19. A button in the Web UI does nothing, and the browser shows `403 cross_origin_write_blocked`
 
-**Symptom**: Writes fail with `cross_origin_write_blocked`. Behind a reverse proxy or on a custom host, the log has `拒绝跨源写请求` ("refused a cross-origin write request") with the values of `Origin`, `Host` and `Sec-Fetch-Site`.
+**Symptom**: Writes fail with `cross_origin_write_blocked`. Behind a reverse proxy or on a custom host, the Web UI log has `refused a cross-origin write: <method> <path> (Origin=…, Host=…, Sec-Fetch-Site=…)`.
 
 **Cause**: A request that changes state must come from the origin of the Web UI itself, or from an allowed origin. A plain HTTP nginx that rewrites `Host` breaks this match. The full rules are in [`configuration.md`](configuration.md).
 
@@ -372,7 +373,7 @@ See also [`deployment.md`](deployment.md).
 ("the Web UI did not respond (3 refused connections in a row); task <task_id> is still waiting;
 restarting, attempt 1 of 3").
 
-**Cause**: The Web UI exited while a task waited. Windows that share one `web_ui.port`, a `kill`, or a crash can do this. The server restarts the Web UI up to three times and restores the tasks from `data/tasks-<port>.json` in the package directory. If a restart fails, the log has `重新启动 Web UI 失败` ("failed to restart the Web UI"). §1 covers the usual causes.
+**Cause**: The Web UI exited while a task waited. Windows that share one `web_ui.port`, a `kill`, or a crash can do this. The server restarts the Web UI up to three times and restores the tasks from `tasks-<port>.json` next to `config.toml`. If a restart fails, the log has `重新启动 Web UI 失败` ("failed to restart the Web UI"). §1 covers the usual causes.
 
 **Fix**: Usually, wait and reload the page. If the page does not recover, run `lsof -nP -iTCP:8080 -sTCP:LISTEN` (use your `web_ui.port`) to see which process listens on the port.
 
@@ -380,9 +381,9 @@ restarting, attempt 1 of 3").
 
 **Symptom**: The question shows as raw text in a monospace block, with the Markdown marks still in it. This happens on the Web UI page and in the VS Code panel.
 
-**Cause**: Both draw the Markdown in the browser with `marked`, and `marked` is very slow on some long inputs. A message with more than 200,000 characters is shown as plain text, in one block. The server sends the text as it is and takes no part in this.
+**Cause**: Both draw the Markdown in the browser, and drawing is very slow on some long inputs. A message with more than 200,000 characters is shown as plain text, in one block. The server sends the text as it is and takes no part in this.
 
-The panel shows plain text in two more cases. `marked` may not be loaded yet: the panel loads it at start, waits 5 seconds at most, and draws the message again as Markdown when `marked` is ready. Or `marked` may have raised an error.
+The panel draws the Markdown with `marked`, and it shows plain text in two more cases. `marked` may not be loaded yet: the panel loads it at start, waits 5 seconds at most, and draws the message again as Markdown when `marked` is ready. Or `marked` may have raised an error.
 
 **Fix**: Send a shorter message, or split it into two. The plain text is complete, so you can read all of it. In VS Code, set `ai-intervention-agent.logLevel` to `debug`. The Output panel then has the line `message has N characters, rendering as plain text` each time this happens (N is the length, never the text).
 
@@ -396,7 +397,7 @@ The panel shows plain text in two more cases. `marked` may not be loaded yet: th
 
 ## 24. The Web UI shows a sign-in page or answers `401`
 
-**Symptom**: A phone or another computer gets a page that asks for a token. A script gets `401` with the error `token_required`, `invalid_token` or `token_not_configured`, or `429` with `Retry-After` after ten wrong tokens. The browser on the computer that runs the Web UI still works, also at `http://ai.local:8080` and at the LAN address of that computer (when the Web UI listens on `0.0.0.0`). The VS Code panel stays empty when `serverUrl` is a LAN address. `interactive_feedback` stops after three failures in a row, and its reason starts with `Web UI 拒绝了新任务（HTTP 401` ("the Web UI refused the new task"). The log has `拒绝来自 <address> 的请求：API token 不对` ("refused a request from <address>: the API token is not right") for each wrong token. When no token is set, the start also logs `Web UI 监听 0.0.0.0，不只本机能连上，但 network_security.api_token 没有设置` ("the Web UI listens on 0.0.0.0, so more than this computer can connect, but `network_security.api_token` is not set").
+**Symptom**: A phone or another computer gets a page that asks for a token. A script gets `401` with the error `token_required`, `invalid_token` or `token_not_configured`, or `429` with `Retry-After` after ten wrong tokens. The browser on the computer that runs the Web UI still works, also at `http://ai.local:8080` and at the LAN address of that computer (when the Web UI listens on `0.0.0.0`). The VS Code panel stays empty when `serverUrl` is a LAN address. `interactive_feedback` stops after three failures in a row, and its reason starts with `Web UI 拒绝了新任务（HTTP 401` ("the Web UI refused the new task"). The Web UI log has `refused <address>: the API token is not right (<method> <path>)` for each wrong token (`refused the sign-in of <address>: the API token is not right` for the sign-in page). When no token is set, the start also logs `the Web UI listens on 0.0.0.0, which is more than this computer, but network_security.api_token is not set`.
 
 **Cause**: The Web UI listens beyond this computer (`network_security.bind_interface` is `0.0.0.0` or a LAN address). A client that is not on this computer must show `network_security.api_token`. This is the [token wall](configuration.md#token-wall).
 
@@ -408,7 +409,7 @@ The panel shows plain text in two more cases. `marked` may not be loaded yet: th
 4. A browser that asks you to sign in again and again: check that it keeps cookies for the address. A new `api_token` signs every browser out, also a page that stays open. That page reloads itself to the sign-in page within about 30 seconds. When it holds text or an image of yours, it says that the sign-in has ended and keeps them: copy what you need, reload the page and sign in again.
 5. The VS Code panel: it cannot send a token. Set `ai-intervention-agent.serverUrl` to an address of this computer, such as `http://localhost:8080`. For a Web UI on another computer, use an SSH tunnel (`ssh -L 8080:127.0.0.1:8080 <host>`).
 6. The Shortcuts web view on an iPhone: it may not keep the cookie. Put the token in the address of the shortcut: `http://ai.local:8080/#token=<token>`.
-7. A plain `403 Forbidden` page instead of the sign-in page: the check of `network_security.allowed_networks` and `blocked_ips` comes before the wall, and the address of the client failed it. The default list holds this computer and `192.168.0.0/16`, `10.0.0.0/8` and `172.16.0.0/12`. A phone that connects over a VPN with other addresses (Tailscale uses `100.64.0.0/10`), or over IPv6, needs its range in the list. The log has `IP <address> 不在允许的网络范围内，拒绝访问` ("the address is not in the allowed networks, refused"), or `IP <address> 在黑名单中，拒绝访问` ("the address is on the blocked list, refused") for `blocked_ips`.
+7. A plain `403 Forbidden` page instead of the sign-in page: the check of `network_security.allowed_networks` and `blocked_ips` comes before the wall, and the address of the client failed it. The default list holds this computer and `192.168.0.0/16`, `10.0.0.0/8` and `172.16.0.0/12`. A phone that connects over a VPN with other addresses (Tailscale uses `100.64.0.0/10`), or over IPv6, needs its range in the list. The Web UI log has `refused access from <address>`, for both lists.
 
 ## 25. A code block has no colors
 
