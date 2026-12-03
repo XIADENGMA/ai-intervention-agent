@@ -1,0 +1,369 @@
+{
+  "name": "gap_system_pages_integration",
+  "about": "The cases of the integration test file that need a running server: the routes that the test accepted with two answers, static files that the default limit does not count, five tasks and what answering the first one does, the notification settings with partial updates, and the smallest PNG, JPEG and WEBP bodies that a browser can send. The large script is asked with HEAD so that the recording stays small.",
+  "fuzzy": {
+    "$.tasks[0].deadline": "any",
+    "$.tasks[0].remaining_time": "any",
+    "$.tasks[0].created_at": "any",
+    "$.tasks[0].completed_at": "any",
+    "$.tasks[1].deadline": "any",
+    "$.tasks[1].remaining_time": "any",
+    "$.tasks[1].created_at": "any",
+    "$.tasks[1].completed_at": "any",
+    "$.tasks[2].deadline": "any",
+    "$.tasks[2].remaining_time": "any",
+    "$.tasks[2].created_at": "any",
+    "$.tasks[2].completed_at": "any",
+    "$.tasks[3].deadline": "any",
+    "$.tasks[3].remaining_time": "any",
+    "$.tasks[3].created_at": "any",
+    "$.tasks[3].completed_at": "any",
+    "$.tasks[4].deadline": "any",
+    "$.tasks[4].remaining_time": "any",
+    "$.tasks[4].created_at": "any",
+    "$.tasks[4].completed_at": "any",
+    "$.tasks[5].deadline": "any",
+    "$.tasks[5].remaining_time": "any",
+    "$.tasks[5].created_at": "any",
+    "$.tasks[5].completed_at": "any",
+    "$.tasks[6].deadline": "any",
+    "$.tasks[6].remaining_time": "any",
+    "$.tasks[6].created_at": "any",
+    "$.tasks[6].completed_at": "any",
+    "$.tasks[7].deadline": "any",
+    "$.tasks[7].remaining_time": "any",
+    "$.tasks[7].created_at": "any",
+    "$.tasks[7].completed_at": "any",
+    "$.task.deadline": "any",
+    "$.task.remaining_time": "any",
+    "$.task.created_at": "any",
+    "$.task.completed_at": "any",
+    "header:content-disposition": "any"
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "notify_new_tasks",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "count": 1,
+        "taskIds": [
+          "task-1"
+        ]
+      }
+    },
+    {
+      "op": "request",
+      "id": "status_route",
+      "method": "GET",
+      "path": "/api/status"
+    },
+    {
+      "op": "request",
+      "id": "style_css",
+      "method": "GET",
+      "path": "/static/css/style.css"
+    },
+    {
+      "op": "request",
+      "id": "multi_task_js",
+      "method": "HEAD",
+      "path": "/static/js/multi_task.js"
+    },
+    {
+      "op": "request",
+      "id": "mathjax_loader_burst",
+      "method": "HEAD",
+      "path": "/static/js/mathjax-loader.js",
+      "repeat": 25
+    },
+    {
+      "op": "request",
+      "id": "missing_js_burst",
+      "method": "GET",
+      "path": "/static/js/__definitely_missing__.js",
+      "repeat": 12
+    },
+    {
+      "op": "request",
+      "id": "add_task_0",
+      "method": "POST",
+      "path": "/api/tasks",
+      "json": {
+        "task_id": "task-0",
+        "prompt": "提示0",
+        "auto_resubmit_timeout": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "add_task_1",
+      "method": "POST",
+      "path": "/api/tasks",
+      "json": {
+        "task_id": "task-1",
+        "prompt": "提示1",
+        "auto_resubmit_timeout": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "add_task_2",
+      "method": "POST",
+      "path": "/api/tasks",
+      "json": {
+        "task_id": "task-2",
+        "prompt": "提示2",
+        "auto_resubmit_timeout": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "add_task_3",
+      "method": "POST",
+      "path": "/api/tasks",
+      "json": {
+        "task_id": "task-3",
+        "prompt": "提示3",
+        "auto_resubmit_timeout": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "add_task_4",
+      "method": "POST",
+      "path": "/api/tasks",
+      "json": {
+        "task_id": "task-4",
+        "prompt": "提示4",
+        "auto_resubmit_timeout": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "list_five",
+      "method": "GET",
+      "path": "/api/tasks"
+    },
+    {
+      "op": "request",
+      "id": "answer_task_0",
+      "method": "POST",
+      "path": "/api/tasks/task-0/submit",
+      "form": {
+        "feedback_text": "完成"
+      }
+    },
+    {
+      "op": "request",
+      "id": "list_after_answer",
+      "method": "GET",
+      "path": "/api/tasks"
+    },
+    {
+      "op": "request",
+      "id": "add_timed_task",
+      "method": "POST",
+      "path": "/api/tasks",
+      "json": {
+        "task_id": "test-task-001",
+        "prompt": "测试任务",
+        "predefined_options": [],
+        "auto_resubmit_timeout": 60
+      }
+    },
+    {
+      "op": "request",
+      "id": "list_with_timed_task",
+      "method": "GET",
+      "path": "/api/tasks"
+    },
+    {
+      "op": "request",
+      "id": "config_enabled",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": {
+        "enabled": true,
+        "bark_enabled": false,
+        "sound_enabled": true
+      }
+    },
+    {
+      "op": "request",
+      "id": "config_bark_snake_case",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": {
+        "bark_enabled": true,
+        "bark_url": "https://api.day.app/push",
+        "bark_device_key": "test_key"
+      }
+    },
+    {
+      "op": "request",
+      "id": "config_bark_camel_case",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": {
+        "barkEnabled": true,
+        "barkUrl": "https://api.day.app/push",
+        "barkDeviceKey": "test_key"
+      }
+    },
+    {
+      "op": "request",
+      "id": "config_partial_web_off",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": {
+        "webEnabled": false
+      }
+    },
+    {
+      "op": "request",
+      "id": "read_after_partial",
+      "method": "GET",
+      "path": "/api/get-notification-config"
+    },
+    {
+      "op": "request",
+      "id": "config_macos_native_off",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": {
+        "macosNativeEnabled": false
+      }
+    },
+    {
+      "op": "request",
+      "id": "read_after_macos_off",
+      "method": "GET",
+      "path": "/api/get-notification-config"
+    },
+    {
+      "op": "request",
+      "id": "config_macos_native",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": {
+        "macosNativeEnabled": true
+      }
+    },
+    {
+      "op": "request",
+      "id": "read_after_macos",
+      "method": "GET",
+      "path": "/api/get-notification-config"
+    },
+    {
+      "op": "request",
+      "id": "config_unknown_field",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": {
+        "theme_preference": "light"
+      }
+    },
+    {
+      "op": "request",
+      "id": "read_after_unknown",
+      "method": "GET",
+      "path": "/api/get-notification-config"
+    },
+    {
+      "op": "request",
+      "id": "submit_png",
+      "method": "POST",
+      "path": "/api/submit",
+      "multipart": [
+        {
+          "name": "feedback_text",
+          "value": "图片上传测试"
+        },
+        {
+          "name": "selected_options",
+          "value": "[]"
+        },
+        {
+          "name": "image_0",
+          "filename": "test.png",
+          "content_type": "image/png",
+          "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+        }
+      ]
+    },
+    {
+      "op": "request",
+      "id": "read_png",
+      "method": "GET",
+      "path": "/api/feedback",
+      "capture": {
+        "png_name": "$.feedback.images[0].safe_filename"
+      }
+    },
+    {
+      "op": "request",
+      "id": "submit_jpeg",
+      "method": "POST",
+      "path": "/api/submit",
+      "multipart": [
+        {
+          "name": "feedback_text",
+          "value": "图片上传测试"
+        },
+        {
+          "name": "selected_options",
+          "value": "[]"
+        },
+        {
+          "name": "image_0",
+          "filename": "test.jpg",
+          "content_type": "image/jpeg",
+          "base64": "/9j/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ]
+    },
+    {
+      "op": "request",
+      "id": "read_jpeg",
+      "method": "GET",
+      "path": "/api/feedback",
+      "capture": {
+        "jpeg_name": "$.feedback.images[0].safe_filename"
+      }
+    },
+    {
+      "op": "request",
+      "id": "submit_webp",
+      "method": "POST",
+      "path": "/api/submit",
+      "multipart": [
+        {
+          "name": "feedback_text",
+          "value": "图片上传测试"
+        },
+        {
+          "name": "selected_options",
+          "value": "[]"
+        },
+        {
+          "name": "image_0",
+          "filename": "test.webp",
+          "content_type": "image/webp",
+          "base64": "UklGRgAAAABXRUJQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        }
+      ]
+    },
+    {
+      "op": "request",
+      "id": "read_webp",
+      "method": "GET",
+      "path": "/api/feedback",
+      "capture": {
+        "webp_name": "$.feedback.images[0].safe_filename"
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "name": "gap_system_health_wall",
+  "about": "The open health route of a Web UI on 0.0.0.0 that has an API token. The route stays open and every visitor gets the same status and checks. Only this computer, or a visitor with the token, sees the three facts about this computer. A route behind the wall still answers 401 to a stranger.",
+  "config": {
+    "network_security": { "api_token": "wall-token-0123456789-abcdefgh" },
+    "mdns": { "enabled": false }
+  },
+  "server_args": ["--host", "0.0.0.0"],
+  "env": { "GIT_DIR": "/nonexistent-git-dir" },
+  "fuzzy": { "$.ts_unix": "any", "$.uptime_seconds": "any" },
+  "steps": [
+    { "op": "request", "id": "local", "path": "/api/system/health" },
+    {
+      "op": "request",
+      "id": "stranger",
+      "path": "/api/system/health",
+      "headers": { "X-Forwarded-For": "192.168.10.6" }
+    },
+    {
+      "op": "request",
+      "id": "stranger_bearer",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-For": "192.168.10.6",
+        "Authorization": "Bearer wall-token-0123456789-abcdefgh"
+      }
+    },
+    {
+      "op": "request",
+      "id": "stranger_token_header",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-For": "192.168.10.6",
+        "X-API-Token": "wall-token-0123456789-abcdefgh"
+      }
+    },
+    {
+      "op": "request",
+      "id": "stranger_wrong_token",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-For": "192.168.10.6",
+        "X-API-Token": "xxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "op": "request",
+      "id": "proxy_does_not_name_the_visitor",
+      "path": "/api/system/health",
+      "headers": { "X-Forwarded-Proto": "https" }
+    },
+    {
+      "op": "request",
+      "id": "proxy_does_not_name_the_visitor_with_token",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-Proto": "https",
+        "X-API-Token": "wall-token-0123456789-abcdefgh"
+      }
+    },
+    {
+      "op": "request",
+      "id": "stranger_other_route",
+      "path": "/api/system/api-token-info",
+      "headers": { "X-Forwarded-For": "192.168.10.6" }
+    }
+  ]
+}

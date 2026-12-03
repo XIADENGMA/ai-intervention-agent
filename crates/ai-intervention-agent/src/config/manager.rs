@@ -431,14 +431,17 @@ impl Shared {
             return;
         };
 
+        // The texts are those of Python and of the troubleshooting guide, which quotes them for
+        // the person who searches the log. `exc_info` is the field that stands for the trace
+        // that Python's logging writes below a line.
         let content_error = is_config_content_error(&error);
         if content_error {
-            tracing::error!(
-                "cannot load the config file {}: {error}",
-                st.config_file.display()
-            );
+            // A mistake in the file is fixed in one line of the file. The error line names the
+            // file and the place, and the trace stays for DEBUG.
+            tracing::error!("加载配置文件失败: {}: {error}", st.config_file.display());
+            tracing::debug!(exc_info = ?error, "加载配置文件失败的调用栈");
         } else {
-            tracing::error!("cannot load the config file: {error}");
+            tracing::error!(exc_info = ?error, "加载配置文件失败: {error}");
         }
         if content_error && Self::config_file_has_content(st) {
             st.on_disk_invalid = true;
@@ -446,14 +449,13 @@ impl Shared {
         if had_previous {
             st.config = previous_config;
             st.original_content = previous_original;
-            tracing::warn!("loading failed, the config loaded last stays instead of the defaults");
+            tracing::warn!("加载配置失败，已保留上一次成功加载的内存配置（避免回退到默认值）");
         } else {
             st.config = without_network_security(default_config());
             st.original_content = None;
             if st.on_disk_invalid {
                 tracing::warn!(
-                    "running on the defaults for now, the file is not rewritten; it is loaded \
-                     again once it is fixed and saved"
+                    "先用默认配置运行，不会改写这个配置文件；修好并保存后会自动重新加载"
                 );
             }
         }
