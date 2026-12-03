@@ -115,8 +115,7 @@ Mutation checks. Each change was made in the Rust code, the tests and scenarios 
 | Only the withdrawal of `cancel_cleanup` is removed | `mcp_notify_cancel_while_pushing` and no other scenario |
 | The cut of the message counts something other than characters | `mcp_notify_multibyte_cut` and no other scenario |
 | Only the withdrawal at the end of the wait is removed | `a_task_the_web_ui_lost_still_takes_the_push_back`, `a_call_pushes_at_the_start_and_takes_the_push_back_when_it_is_answered` and `a_cancelled_call_takes_the_push_back` |
-
-`mcp_notify_answer_not_held_by_bark` was added after these runs and was not mutation checked.
+| The end of the wait also waits up to 10 s for the retraction | `mcp_notify_answer_not_held_by_bark`. The answer comes after the 4 s of the held delete and the receive step times out at 2.5 s. Only this scenario ran with this change. |
 
 ## Python tests found
 
