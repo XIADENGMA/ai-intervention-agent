@@ -18,6 +18,12 @@ export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-
 
 A recording writes the label `python oracle @ <commit>` into each golden. The commit is the last one that changed `src` in the oracle folder. A new recording of an unchanged scenario differs from the golden only in that label.
 
+## The goldens of the page
+
+Fourteen goldens hold the page that `GET /` answers: `pages_index_*` (eleven), `config_web_ui_static`, `system_host_ios_dismiss_page` and `webcore_method_not_allowed_page`. The oracle serves the old page, and the page changed on purpose, so the cutover recorded these from the Rust server with `cargo xtask contract record --rust NAME`. Each says `rust server` in `recorded_with`. Do not record them from the oracle.
+
+They match only when the server holds a build of the page. Run `cargo xtask build-ui` before `cargo xtask contract verify`. Without a build `GET /` answers 503 and a plain page, the fourteen scenarios fail, and `verify` prints a note before the run. The versions in the page are normalized, so a new build does not change the goldens.
+
 ## Vectors
 
 `tools/golden/vectors/*.py` write `contract/vectors/<name>.json.gz`. Run one from the worktree of the tag:

@@ -164,6 +164,9 @@ fn record(filter: &[String], rust: bool, binary: Option<PathBuf>) -> Result<()> 
     let layout = Layout::discover()?;
     let scenarios = layout.load_scenarios(filter)?;
     let source = if rust {
+        if let Some(note) = ui::page_build_note(&layout.root) {
+            eprintln!("{note}");
+        }
         let binary = match binary {
             Some(binary) => binary,
             None => build_binary(&layout)?,
@@ -194,6 +197,9 @@ fn record(filter: &[String], rust: bool, binary: Option<PathBuf>) -> Result<()> 
 
 fn verify(filter: &[String], verbose: bool, binary: Option<PathBuf>) -> Result<()> {
     let layout = Layout::discover()?;
+    if let Some(note) = ui::page_build_note(&layout.root) {
+        eprintln!("{note}");
+    }
     let binary = match binary {
         Some(b) => b,
         None => build_binary(&layout)?,
