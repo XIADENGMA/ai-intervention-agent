@@ -357,6 +357,10 @@ export function allowNoise(pattern, reason) {
   ALLOWED_NOISE.push({ pattern, reason });
 }
 
+// The harness opens its contexts with `serviceWorkers: "block"`, and the page says so once for each
+// load. The line comes from the harness, so no check has to name it.
+allowNoise(/Service Worker registration blocked by Playwright/, "the contexts of the harness block service workers");
+
 process.on("exit", () => {
   const rustPages = OPENED.filter((logs) => logs.console.some((entry) => entry.text.startsWith("[aiia]")));
   if (rustPages.length === 0) return;
@@ -364,7 +368,11 @@ process.on("exit", () => {
   let warnings = 0;
   let allowed = 0;
   let pageErrors = 0;
-  const lines = [];
+  const groups = new Map();
+  const note = (line) => {
+    const key = line.replace(/\d+/g, "#").slice(0, 240);
+    groups.set(key, (groups.get(key) || 0) + 1);
+  };
   for (const logs of rustPages) {
     for (const entry of logs.console) {
       if (entry.type !== "error" && entry.type !== "warning") continue;
@@ -372,14 +380,15 @@ process.on("exit", () => {
       else {
         if (entry.type === "error") errors += 1;
         else warnings += 1;
-        lines.push(`${entry.type}: ${entry.text}`);
+        note(`${entry.type}: ${entry.text}`);
       }
     }
     pageErrors += logs.errors.length;
-    for (const error of logs.errors) lines.push(`page error: ${String(error).split("\n")[0]}`);
+    for (const error of logs.errors) note(`page error: ${String(error).split("\n")[0]}`);
   }
-  // The lines come first, so that the summary stays the last `K-02` line of the log.
-  for (const line of lines.slice(0, 10)) console.log(`K-02 not allowed: ${line.slice(0, 300)}`);
+  // The lines come first, most frequent first with digits folded, so that the summary stays the
+  // last `K-02` line of the log.
+  for (const [line, count] of [...groups].sort((a, b) => b[1] - a[1]).slice(0, 15)) console.log(`K-02 not allowed x${count}: ${line}`);
   console.log(`K-02 Rust-page console: ${errors} errors, ${warnings} warnings and ${pageErrors} page errors that no check allowed; ${allowed} lines allowed; ${rustPages.length} Rust pages`);
 });
 
