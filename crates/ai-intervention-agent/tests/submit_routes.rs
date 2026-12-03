@@ -35,3 +35,12 @@ async fn the_legacy_route_reads_json_bodies_and_lone_surrogates_like_the_flask_a
 async fn the_routes_read_the_ticked_options_like_the_flask_app() {
     replay("submit_options").await;
 }
+
+/// The route cases of `tests/test_user_text_newlines_are_normalized_r1020.py`: the text of an
+/// answer reaches the queue with LF line breaks only, on the task route and on the legacy route
+/// (a form, a form with a file, a JSON object), and the trimming, the other Unicode separators,
+/// the ticks and the picture stay as they were.
+#[tokio::test]
+async fn the_routes_store_line_breaks_as_lf_like_the_flask_app() {
+    replay("submit_lines").await;
+}
