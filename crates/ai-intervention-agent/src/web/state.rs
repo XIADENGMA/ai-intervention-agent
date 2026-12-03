@@ -42,7 +42,7 @@ pub struct WebSettings {
     pub mdns_hostname: String,
     /// More `Host` values to answer to.
     pub trusted_hosts: Vec<String>,
-    /// Whether the server serves the WebAssembly page, and the build it serves.
+    /// The build of the WebAssembly page that the server serves, or why it has none.
     pub wasm_ui: super::wasm_ui::WasmUi,
     /// `--exit-when-unused`: the server stops itself when no MCP process holds a lease. An MCP
     /// process that starts a Web UI sets it. A Web UI that a person started keeps running.
@@ -57,7 +57,7 @@ impl Default for WebSettings {
             external_base_url: String::new(),
             mdns_hostname: super::hosts::MDNS_DEFAULT_HOSTNAME.to_owned(),
             trusted_hosts: Vec::new(),
-            wasm_ui: super::wasm_ui::WasmUi::off(),
+            wasm_ui: super::wasm_ui::WasmUi::default(),
             exit_when_unused: false,
             seed: Seed::default(),
         }

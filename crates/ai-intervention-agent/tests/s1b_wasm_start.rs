@@ -1,9 +1,10 @@
-//! Starting the real binary with `AIIA_WASM_UI`.
+//! Starting the real binary with the build that it holds inside.
 //!
 //! The binary has the folder `assets/wasm/` inside, as it was when the binary was built. A
-//! checkout that has not run `cargo xtask build-ui` has an empty folder, and a server that is
-//! asked for the WebAssembly page must then refuse to start. The tests follow `Build::embedded`,
-//! which reads the same folder, so that they hold with a build and without one.
+//! checkout that has not run `cargo xtask build-ui` has an empty folder. Such a binary still
+//! starts, and `GET /` answers a plain page that says what to run. The tests follow
+//! `Build::embedded`, which reads the same folder, so that they hold with a build and without
+//! one.
 
 use std::net::TcpListener;
 use std::process::{Child, Command, Stdio};
@@ -39,8 +40,8 @@ fn free_port() -> u16 {
         .port()
 }
 
-/// The binary on a free port, with a home of its own, and the variable of the switch if given.
-fn start(switch: Option<&str>) -> Started {
+/// The binary on a free port, with a home of its own, and a variable of the environment if given.
+fn start(variable: Option<(&str, &str)>) -> Started {
     let home = tempfile::tempdir().expect("a home");
     let port = free_port();
     let mut command = Command::new(env!("CARGO_BIN_EXE_ai-intervention-agent"));
@@ -59,20 +60,15 @@ fn start(switch: Option<&str>) -> Started {
         .stderr(Stdio::from(
             std::fs::File::create(home.path().join("err.log")).expect("a log"),
         ));
-    if let Some(value) = switch {
-        command.env("AIIA_WASM_UI", value);
+    if let Some((name, value)) = variable {
+        command.env(name, value);
     }
     let child = command.spawn().expect("the binary starts");
     Started { child, port, home }
 }
 
-/// What a run of the binary came to within the time that a start may take.
-enum Outcome {
-    Exited(i32),
-    Serving,
-}
-
-async fn wait(started: &mut Started) -> Outcome {
+/// Wait until the server answers, and fail when the process stops first.
+async fn wait(started: &mut Started) {
     let client = reqwest::Client::builder()
         .no_proxy()
         .timeout(Duration::from_secs(2))
@@ -82,10 +78,14 @@ async fn wait(started: &mut Started) -> Outcome {
     let deadline = Instant::now() + Duration::from_secs(40);
     loop {
         if let Some(status) = started.child.try_wait().expect("the child can be asked") {
-            return Outcome::Exited(status.code().unwrap_or(-1));
+            panic!(
+                "the server stopped with {:?}: {}",
+                status.code(),
+                started.log("err.log")
+            );
         }
         if client.get(&url).send().await.is_ok() {
-            return Outcome::Serving;
+            return;
         }
         assert!(
             Instant::now() < deadline,
@@ -112,82 +112,55 @@ fn has_a_build() -> bool {
     Build::embedded().is_ok()
 }
 
-#[tokio::test]
-async fn the_switch_on_follows_the_folder_that_the_binary_has_inside() {
-    for word in ["1", "true", "YES", " On "] {
-        let mut started = start(Some(word));
-        match wait(&mut started).await {
-            Outcome::Exited(code) => {
-                assert!(
-                    !has_a_build(),
-                    "{word:?}: a build is inside and the start stopped"
-                );
-                let said = started.log("err.log");
-                assert_eq!(code, 1, "{word:?}: {said}");
-                assert!(
-                    said.contains("run cargo xtask build-ui"),
-                    "{word:?}: {said}"
-                );
-                assert!(said.contains("AIIA_WASM_UI"), "{word:?}: {said}");
-                assert!(
-                    !started.log("out.log").contains("Web UI listening"),
-                    "{word:?}: a server that stops does not say that it listens"
-                );
-            }
-            Outcome::Serving => {
-                assert!(
-                    has_a_build(),
-                    "{word:?}: no build is inside and the server started"
-                );
-                let reply = get(started.port, "/static/js/wasm/boot.js", &[]).await;
-                assert_eq!(reply.status(), 200, "{word:?}");
-                assert_eq!(
-                    reply.headers()["content-type"],
-                    "application/javascript; charset=utf-8"
-                );
-                let module = get(started.port, "/static/js/wasm/app_bg.wasm", &[]).await;
-                assert_eq!(module.headers()["content-type"], "application/wasm");
-                let page = get(started.port, "/", &[]).await;
-                assert!(
-                    page.headers()["content-security-policy"]
-                        .to_str()
-                        .expect("text")
-                        .contains("'wasm-unsafe-eval'")
-                );
-            }
-        }
+/// What a started binary answers, which depends only on whether it holds a build.
+async fn check_the_page(started: &Started, label: &str) {
+    let boot = get(started.port, "/static/js/wasm/boot.js", &[]).await;
+    let page = get(started.port, "/", &[]).await;
+    let csp = page.headers()["content-security-policy"]
+        .to_str()
+        .expect("text")
+        .to_owned();
+    if has_a_build() {
+        assert_eq!(boot.status(), 200, "{label}");
+        assert_eq!(
+            boot.headers()["content-type"],
+            "application/javascript; charset=utf-8",
+            "{label}"
+        );
+        let module = get(started.port, "/static/js/wasm/app_bg.wasm", &[]).await;
+        assert_eq!(module.headers()["content-type"], "application/wasm");
+        assert_eq!(page.status(), 200, "{label}");
+        assert!(csp.contains("'wasm-unsafe-eval'"), "{label}: {csp}");
+        let html = page.text().await.expect("a page");
+        assert!(html.contains("/static/js/wasm/boot.js?v="), "{label}");
+    } else {
+        assert_eq!(boot.status(), 404, "{label}");
+        assert_eq!(page.status(), 503, "{label}");
+        assert!(
+            csp.starts_with("default-src 'self'; script-src 'self' 'nonce-"),
+            "{label}: {csp}"
+        );
+        assert!(!csp.contains("wasm-unsafe-eval"), "{label}: {csp}");
+        let html = page.text().await.expect("a page");
+        assert!(html.contains("cargo xtask build-ui"), "{label}: {html}");
+        assert!(!html.contains("/static/js/wasm/"), "{label}");
     }
+    let health = get(started.port, "/api/health", &[]).await;
+    assert_eq!(health.status(), 200, "{label}: the API works either way");
 }
 
 #[tokio::test]
-async fn any_other_value_and_no_value_start_without_a_build_and_without_the_route() {
-    for switch in [
-        None,
-        Some(""),
-        Some("0"),
-        Some("false"),
-        Some("off"),
-        Some("2"),
-    ] {
-        let mut started = start(switch);
-        match wait(&mut started).await {
-            Outcome::Exited(code) => panic!(
-                "{switch:?}: the server stopped with {code}: {}",
-                started.log("err.log")
-            ),
-            Outcome::Serving => {
-                let reply = get(started.port, "/static/js/wasm/boot.js", &[]).await;
-                assert_eq!(reply.status(), 404, "{switch:?}");
-                let page = get(started.port, "/", &[]).await;
-                let csp = page.headers()["content-security-policy"]
-                    .to_str()
-                    .expect("text")
-                    .to_owned();
-                assert!(csp.starts_with("default-src 'self'; script-src 'self' 'nonce-"));
-                assert!(!csp.contains("wasm-unsafe-eval"), "{switch:?}");
-                let html = page.text().await.expect("a page");
-                assert!(!html.contains("/static/js/wasm/"), "{switch:?}");
-            }
-        }
+async fn the_binary_starts_with_or_without_a_build_and_the_page_follows_the_folder_inside() {
+    let mut started = start(None);
+    wait(&mut started).await;
+    check_the_page(&started, "no variable").await;
+}
+
+#[tokio::test]
+async fn the_variable_of_the_old_switch_changes_nothing() {
+    for value in ["0", "1", "off", "on"] {
+        let mut started = start(Some(("AIIA_WASM_UI", value)));
+        wait(&mut started).await;
+        check_the_page(&started, &format!("AIIA_WASM_UI={value}")).await;
     }
 }

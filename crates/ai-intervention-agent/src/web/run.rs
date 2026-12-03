@@ -347,13 +347,8 @@ pub async fn run(args: &WebArgs) -> i32 {
     live.watch();
 
     let mut plan = Plan::from_args(args);
-    match WasmUi::from_process_env() {
-        Ok(wasm) => plan.settings.wasm_ui = wasm,
-        Err(error) => {
-            complain(&format!("error: {error}"));
-            return 1;
-        }
-    }
+    // A binary with no build of the page still starts: `GET /` then says what to run.
+    plan.settings.wasm_ui = WasmUi::embedded();
 
     let listener = match listen(&plan.host, plan.port).await {
         Ok(listener) => listener,

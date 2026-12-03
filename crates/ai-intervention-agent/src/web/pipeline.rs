@@ -25,6 +25,7 @@ use percent_encoding::{AsciiSet, CONTROLS, utf8_percent_encode};
 use tower::ServiceExt;
 
 use crate::assets::routing::{merge_slashes, redirect_location};
+use crate::assets::serve::WasmPage;
 use crate::pycompat;
 
 use super::access::{carries_forwarding_headers, proxy_hides_the_visitor, request_client_ip};
@@ -157,7 +158,8 @@ impl Pipeline {
         if decision.is_none() {
             decision = response.extensions().get::<Decision>().copied();
         }
-        add_security_headers_for(&mut response, &nonce, &view, state.settings.wasm_ui.is_on());
+        let wasm_page = response.extensions().get::<WasmPage>().is_some();
+        add_security_headers_for(&mut response, &nonce, &view, wasm_page);
         add_rate_limit_headers(&mut response, decision);
         add_vary_accept_encoding(&mut response);
         let cors = self.state.cors.headers(&CorsRequest {
