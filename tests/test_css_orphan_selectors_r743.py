@@ -4,9 +4,13 @@ Dead selectors pile up when markup drops a button, hint, or tab but CSS rules
 stay behind.
 
 The check is textual. A class counts when its name appears as a whole token in a
-template, script, Python module, locale file, or the Prism theme of the panel, or
+template, script, Rust source of a crate, locale file, or the Prism theme of the panel, or
 when a string ends in the name up to its last hyphen and is followed by a quote,
-backtick, or ``$``. It is a floor, not a proof.
+backtick, ``$`` or ``{`` (the placeholder of a Rust ``format!``). It is a floor, not a proof.
+
+Since the cutover the page is Rust (``crates/*/src``), so those sources replace the Python
+modules and the page scripts in the scan of the Web UI stylesheet. Their test directories are
+left out: a test that spells a class would vouch for itself.
 """
 
 from __future__ import annotations
@@ -40,7 +44,7 @@ def is_produced(name: str, haystack: str) -> bool:
     if "-" not in name:
         return False
     prefix = name.rsplit("-", 1)[0] + "-"
-    return re.search(re.escape(prefix) + r"[\"'`$]", haystack) is not None
+    return re.search(re.escape(prefix) + r"[\"'`${]", haystack) is not None
 
 
 def orphan_classes(css: str, haystack: str) -> list[str]:
@@ -59,7 +63,7 @@ def web_haystack() -> str:
         [
             *sorted((STATIC / "js").rglob("*.js")),
             PACKAGE / "templates" / "web_ui.html",
-            *sorted(PACKAGE.rglob("*.py")),
+            *sorted((REPO_ROOT / "crates").glob("*/src/**/*.rs")),
             *sorted((STATIC / "locales").glob("*.json")),
         ]
     )
@@ -103,7 +107,7 @@ class TestStylesheetsHaveNoOrphanClassSelectors(unittest.TestCase):
     def test_the_scan_reads_the_files_that_produce_classes(self) -> None:
         self.assertIn("task-tab-text", web_haystack())
         self.assertIn("code-block-container", web_haystack())
-        self.assertIn("class WebFeedbackUI", web_haystack())
+        self.assertIn("struct I18n", web_haystack())
         self.assertIn("submit-btn-embedded", vscode_haystack())
         self.assertIn("aiia-slash-popup", vscode_haystack())
         self.assertIn(".token.deleted", vscode_haystack())
@@ -134,6 +138,10 @@ class TestOrphanScan(unittest.TestCase):
         )
         self.assertEqual(
             orphan_classes(css, "el.className = 'status-' + type"), ["toast-warn"]
+        )
+        self.assertEqual(
+            orphan_classes(css, 'format!("item status-{}", kind.as_str())'),
+            ["toast-warn"],
         )
 
     def test_compound_and_list_selectors_are_each_checked(self) -> None:

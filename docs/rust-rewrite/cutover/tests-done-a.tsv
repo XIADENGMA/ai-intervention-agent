@@ -69,7 +69,6 @@ tests/test_bug_report_form_names_a_working_version_command_r1080.py	rewritten	re
 tests/test_build_artifact_freshness_matrix_invariant_r246.py	kept		7
 tests/test_build_info_belongs_to_this_checkout_r1081.py	removed	covered: vector:process_meta, rust:crates/ai-intervention-agent/tests/process_meta_checkout.rs	0
 tests/test_build_info_cache_copy_r668.py	removed	n/a: dict copy form in Python	0
-tests/test_bump_version_cargo_workspace.py	kept	not in tests.tsv, so tests_done.py reports it unknown: tests scripts/bump_version.py, which stays; passes unchanged	30
 tests/test_bump_version_citation.py	kept		14
 tests/test_bump_version_dry_run_previews_the_real_bump_r881.py	kept		69
 tests/test_bump_version_helpers.py	kept		27
@@ -417,7 +416,6 @@ tests/test_i18n_pseudo_runtime_switch.py	split	kept 2 of 4 top-level tests or cl
 tests/test_i18n_relative_time_thresholds.py	split	kept 2 of 6 top-level tests or classes that read files that stay (TestRelativeTimeThresholdsVSCode, TestRelativeTimeEdgeVSCode); removed the rest: they read the removed Python product or page scripts	26
 tests/test_i18n_resolve_security.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestResolveSecurityVSCode); removed the rest: they read the removed Python product or page scripts	9
 tests/test_i18n_retranslate_vscode_parity.py	kept		5
-tests/test_i18n_rs_no_cjk.py	kept	not in tests.tsv, so tests_done.py reports it unknown: gates the Rust i18n sources of the page crates (commit 8746fcfb); passes unchanged	38
 tests/test_i18n_runtime_redteam.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestRedTeamVSCode); removed the rest: they read the removed Python product or page scripts	3
 tests/test_i18n_selectordinal.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestOrdinalVSCode); removed the rest: they read the removed Python product or page scripts	5
 tests/test_i18n_stable_key_cycle.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestCycleVSCode); removed the rest: they read the removed Python product or page scripts	4

@@ -2,23 +2,194 @@
 
 两标签页同时到期作答时，后到方会拿 ``409 task_already_answered`` 并误报提交失败；纯 resubmit、无用户输入时不应如此。
 现在此类 ``409`` 只记调试日志并刷新任务列表。带用户内容的倒计时被拒仍照常提示；其它 ``409``、其它失败、手动提交不变。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
 
 import json
+import re
+import shutil
+import subprocess
+import textwrap
+from pathlib import Path
+from typing import Any
+
+import pytest
 
 from tests.test_auto_submit_recommended_options_r715 import _vscode_source
 from tests.test_multi_task_poll_controller_lifecycle_r452 import (
     _run_node as _run_node_text,
 )
-from tests.test_submit_failure_reason_shown_r854 import (
-    ALREADY,
-    _run_panel,
-    _run_web,
-    needs_node,
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+WEBVIEW_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
+
+needs_node = pytest.mark.skipif(
+    shutil.which("node") is None, reason="node runtime unavailable"
 )
-from tests.test_vscode_task_local_cache_prune_r452 import _extract_function
+
+
+ALREADY = "This question was already answered. Your reply was not sent."
+
+
+def _extract_function(source: str, name: str, *, async_function: bool = False) -> str:
+    marker = f"function {name}("
+    start = source.index(marker)
+    if source[max(0, start - 6) : start] == "async ":
+        start -= 6
+    brace = source.index("{", start)
+    depth = 0
+    for index in range(brace, len(source)):
+        char = source[index]
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start : index + 1]
+    raise AssertionError(f"Could not extract {name}()")
+
+
+def _run_node_json(script: str) -> dict[str, Any]:
+    proc = subprocess.run(
+        ["node", "-e", script],
+        capture_output=True,
+        check=False,
+        text=True,
+        timeout=30,
+    )
+    if proc.returncode != 0:
+        raise AssertionError(
+            f"node exited {proc.returncode}\nstdout={proc.stdout!r}\nstderr={proc.stderr!r}"
+        )
+    return json.loads(proc.stdout)
+
+
+def _const_lines(source: str, *names: str) -> str:
+    lines = []
+    for name in names:
+        found = re.search(rf"^\s*const {name} = [^\n]+$", source, re.MULTILINE)
+        assert found, f"{name} is not declared in webview-ui.js"
+        lines.append(found.group(0).strip())
+    return "\n".join(lines)
+
+
+PANEL_PRELUDE = """
+const SERVER_URL = '';
+const SUBMIT_TIMEOUT_MS = 20000;
+const SUBMIT_BTN_SPINNER_HTML = '<span>Submitting</span>';
+const SUBMIT_BTN_FALLBACK_HTML = '<span>Submit</span>';
+
+const timers = [];
+function setTimeout(fn, ms) {
+  const timer = { fn, ms, cleared: false };
+  timers.push(timer);
+  return timer;
+}
+function clearTimeout(timer) {
+  if (timer) timer.cleared = true;
+}
+class AbortController {
+  constructor() { this.signal = { aborted: false }; }
+  abort() { this.signal.aborted = true; }
+}
+class FormData {
+  constructor() { this.entries = []; }
+  append(key, value) { this.entries.push([key, String(value)]); }
+}
+
+const logs = [];
+const toasts = [];
+const calls = [];
+const submitButton = { disabled: false, innerHTML: 'Submit', title: '' };
+const textarea = { value: 'draft' };
+const document = {
+  getElementById(id) {
+    if (id === 'submitBtn') return submitButton;
+    if (id === 'feedbackText') return textarea;
+    return null;
+  },
+  querySelectorAll() { return []; },
+};
+const vscode = { postMessage() {} };
+
+let submitInFlight = false;
+let submitBackoffUntilMs = 0;
+let submitBackoffTimer = null;
+let submitBtnDefaultHtml = 'Submit';
+let currentConfig = null;
+let activeTaskId = 'task-a';
+let uploadedImages = [];
+let taskTextareaContents = { 'task-a': 'draft' };
+let taskOptionsStates = { 'task-a': ['A'] };
+let taskImages = { 'task-a': ['image'] };
+
+function stopCountdown() {}
+function appendUploadedImagesToFormData() { return { appended: 0, dropped: 0 }; }
+function renderUploadedImages() {}
+function syncImagesToTaskCache() {}
+function schedulePersistUiState() {}
+function autoResizeFeedbackTextarea() {}
+function showToast(message, options) { toasts.push({ message, options }); }
+function t(key, params) { return params ? key + JSON.stringify(params) : key; }
+function requestImmediateRefresh() {}
+function log() {}
+function logError(message) { logs.push(message); }
+function applySubmitBackoffUi() {}
+
+let queue = [];
+function fetch(url) {
+  calls.push(url);
+  return Promise.resolve(queue.shift());
+}
+function makeResponse(status, body, extra) {
+  return Object.assign(
+    {
+      ok: status >= 200 && status < 300,
+      status,
+      headers: { get() { return ''; } },
+      json: async () => JSON.parse(body),
+    },
+    extra || {},
+  );
+}
+"""
+
+
+def _panel_source() -> str:
+    source = WEBVIEW_UI_JS.read_text(encoding="utf-8")
+    return "\n".join(
+        (
+            _const_lines(
+                source,
+                "SUBMIT_FAILURE_BODY_WAIT_MS",
+                "SUBMIT_FAILURE_REASON_MAX_CHARS",
+            ),
+            _extract_function(source, "isSubmitTargetStillCurrent"),
+            _extract_function(source, "finishSuccessfulSubmit"),
+            _extract_function(source, "readSubmitFailure", async_function=True),
+            _extract_function(source, "submitWithData", async_function=True),
+        )
+    )
+
+
+def _run_panel(case_js: str) -> Any:
+    script = "\n".join(
+        (
+            PANEL_PRELUDE,
+            _panel_source(),
+            "(async () => {",
+            textwrap.dedent(case_js),
+            "})().catch((error) => {",
+            "  console.error(error && error.stack ? error.stack : String(error));",
+            "  process.exit(1);",
+            "});",
+        )
+    )
+    return _run_node_json(script)
+
 
 ANSWERED_ELSEWHERE = json.dumps(
     {
@@ -29,49 +200,6 @@ ANSWERED_ELSEWHERE = json.dumps(
     }
 )
 OTHER_409 = json.dumps({"success": False, "message": "conflict"})
-
-
-# --------------------------------------------------------------------------------------
-# The page: autoSubmitTask -> submitTaskFeedback
-
-
-def _page(typed: str, status: int, body: str) -> dict:
-    return _run_web(
-        f"""
-        activeTaskId = 't1';
-        window.currentTasks = [{{ task_id: 't1' }}];
-        const typed = {{ value: {json.dumps(typed)} }};
-        document.getElementById = (id) => (id === 'feedback-text' ? typed : null);
-        const errors = [];
-        console.error = (...args) => {{ errors.push(args.map(String).join(' ')); }};
-        next = {{ status: {status}, body: {json.dumps(body)} }};
-        await autoSubmitTask('t1');
-        process.stdout.write(JSON.stringify({{ statuses, errors }}));
-        """
-    )
-
-
-@needs_node
-class TestThePage:
-    def test_the_prompt_refused_because_the_task_was_answered_elsewhere_is_quiet(
-        self,
-    ) -> None:
-        assert _page("", 409, ANSWERED_ELSEWHERE) == {"statuses": [], "errors": []}
-
-    def test_control_an_answer_of_the_reviewers_refused_so_is_still_reported(
-        self,
-    ) -> None:
-        result = _page("my answer", 409, ANSWERED_ELSEWHERE)
-        assert result["statuses"] == [{"message": ALREADY, "type": "error"}]
-        assert any("Submit task failed" in line for line in result["errors"])
-
-    def test_control_another_conflict_is_still_reported(self) -> None:
-        result = _page("", 409, OTHER_409)
-        assert result["statuses"] == [{"message": "conflict", "type": "error"}]
-
-    def test_control_another_failure_is_still_reported(self) -> None:
-        result = _page("", 500, json.dumps({"success": False}))
-        assert result["statuses"] != []
 
 
 # --------------------------------------------------------------------------------------

@@ -8,13 +8,13 @@ page accepts a message of 200,000 characters, so one code block could freeze the
 the copy button still copies it. Ordinary code, which Prism colors at about 0.2 ms per kilobyte, is not affected.
 
 The tests run the real ``prism.min.js`` and the real ``code-highlight.js`` in Node.
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay.
 """
 
 from __future__ import annotations
 
 import json
-import re
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -27,10 +27,6 @@ CODE_HIGHLIGHT = STATIC_JS / "code-highlight.js"
 COMPONENTS = STATIC_JS / "prism-components"
 
 MAX_CODE_CHARS = 12000
-
-pytestmark = pytest.mark.skipif(
-    shutil.which("node") is None, reason="node runtime unavailable"
-)
 
 PRELUDE = r"""
 const fs = require('fs');
@@ -298,23 +294,3 @@ def test_the_docs_state_the_limit_of_the_code() -> None:
         text = (REPO_ROOT / "docs" / name).read_text(encoding="utf-8")
         entry = text.split("## 25.", 1)[1].split("\n## ", 1)[0]
         assert "12,000" in entry, name
-
-
-def test_the_page_loads_the_script_after_prism_and_before_the_app() -> None:
-    from ai_intervention_agent.web_ui import WebFeedbackUI
-
-    ui = WebFeedbackUI(prompt="highlight limits", port=18934)
-    ui.app.config["TESTING"] = True
-    client = ui.app.test_client()
-    page = client.get("/").get_data(as_text=True)
-    sources = re.findall(r'<script\b[^>]*\bsrc="(?P<src>[^"]+)"', page)
-    names = [re.match(r"/static/js/([\w.-]+)\?v=", src) for src in sources]
-    order = [m.group(1) for m in names if m]
-    assert order.index("prism.min.js") < order.index("code-highlight.js")
-    assert order.index("code-highlight.js") < order.index("app.js")
-    source = next(src for src in sources if "/code-highlight.js?v=" in src)
-    assert re.search(r"\?v=[0-9a-f]+$", source), source
-    served = client.get(source)
-    assert served.status_code == 200
-    assert b"MAX_CODE_CHARS" in served.get_data()
-    served.close()

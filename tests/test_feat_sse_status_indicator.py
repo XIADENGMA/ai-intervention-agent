@@ -2,6 +2,8 @@
 
 JS sets ``data-sse-state``; CSS shows the pill only for abnormal states. HTML, CSS, JS hooks,
 and ``page.sseStatus`` i18n keys must stay aligned.
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the page template, the stylesheets, the locales, the guides and the VS Code panel.
 """
 
 from __future__ import annotations
@@ -14,19 +16,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 WEB_UI_HTML = REPO_ROOT / "src" / "ai_intervention_agent" / "templates" / "web_ui.html"
 MAIN_CSS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "css" / "main.css"
-MULTI_TASK_JS = (
-    REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "multi_task.js"
-)
 EN_JSON = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales" / "en.json"
 ZH_JSON = (
     REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales" / "zh-CN.json"
 )
-
-
-def _strip_js_comments(src: str) -> str:
-    src = re.sub(r"/\*.*?\*/", "", src, flags=re.DOTALL)
-    src = re.sub(r"//[^\n]*", "", src)
-    return src
 
 
 # ============================================================
@@ -201,122 +194,6 @@ class TestCssRules(unittest.TestCase):
 
 
 # ============================================================
-# C. JS state machine
-# ============================================================
-class TestJsStateMachine(unittest.TestCase):
-    def setUp(self) -> None:
-        self.full = MULTI_TASK_JS.read_text(encoding="utf-8")
-        self.code = _strip_js_comments(self.full)
-
-    def test_setter_function_defined(self) -> None:
-        self.assertRegex(
-            self.code,
-            r"function\s+_setSseStatus\s*\(",
-            "必须定义 _setSseStatus(state) 函数把状态写到 DOM 属性",
-        )
-
-    def test_setter_writes_data_attribute(self) -> None:
-        m = re.search(
-            r"function\s+_setSseStatus\s*\([^)]*\)\s*\{(.*?)\n\}",
-            self.code,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(m, "未找到 _setSseStatus 函数体")
-        assert m is not None
-        body = m.group(1)
-        self.assertIn("getElementById", body, "_setSseStatus 必须查 DOM")
-        self.assertIn(
-            'setAttribute("data-sse-state"',
-            body,
-            "_setSseStatus 必须写 data-sse-state 属性",
-        )
-
-    def test_constants_defined(self) -> None:
-        for const, val in (
-            ("SSE_STATUS_CONNECTED", "connected"),
-            ("SSE_STATUS_RECONNECTING", "reconnecting"),
-            ("SSE_STATUS_DISCONNECTED", "disconnected"),
-        ):
-            self.assertRegex(
-                self.code,
-                rf'var\s+{const}\s*=\s*"{val}"',
-                f"必须定义常量 {const} = '{val}'",
-            )
-
-    def test_onopen_sets_connected(self) -> None:
-        """onopen 必须调用 _setSseStatus(SSE_STATUS_CONNECTED)。"""
-        m = re.search(
-            r"source\.onopen\s*=\s*function\s*\(\)\s*\{(.*?)\n\s*\};",
-            self.code,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(m, "未找到 source.onopen handler")
-        assert m is not None
-        body = m.group(1)
-        self.assertIn(
-            "_setSseStatus(SSE_STATUS_CONNECTED)",
-            body,
-            "onopen 必须切换到 connected 状态（隐藏 UI）",
-        )
-
-    def test_onerror_picks_state_by_reconnect_delay(self) -> None:
-        """onerror 必须根据 _sseReconnectDelay 选 reconnecting / disconnected。"""
-        m = re.search(
-            r"source\.onerror\s*=\s*function\s*\(\)\s*\{(.*?)\n\s*\};",
-            self.code,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(m, "未找到 source.onerror handler")
-        assert m is not None
-        body = m.group(1)
-        self.assertIn(
-            "SSE_STATUS_RECONNECTING",
-            body,
-            "onerror 路径必须可能切换到 reconnecting",
-        )
-        self.assertIn(
-            "SSE_STATUS_DISCONNECTED",
-            body,
-            "onerror 路径必须可能切换到 disconnected",
-        )
-
-    def test_disconnect_resets_to_connected(self) -> None:
-        """主动 disconnect（页面 hidden / unload）不应留下黄色/红色焦虑 UI。"""
-        m = re.search(
-            r"function\s+_disconnectSSE\s*\(\)\s*\{(.*?)\n\}",
-            self.code,
-            flags=re.DOTALL,
-        )
-        self.assertIsNotNone(m)
-        assert m is not None
-        body = m.group(1)
-        self.assertIn(
-            "_setSseStatus(SSE_STATUS_CONNECTED)",
-            body,
-            "_disconnectSSE 必须重置到 connected（即隐藏 UI），避免主动关闭"
-            "时残留焦虑指示器",
-        )
-
-    def test_disconnect_threshold_constant_matches_backoff_cap(self) -> None:
-        """``SSE_STATUS_DISCONNECTED_DELAY_MS`` must track the onerror backoff cap."""
-        self.assertRegex(
-            self.code,
-            r"SSE_STATUS_DISCONNECTED_DELAY_MS\s*=\s*SSE_RECONNECT_MAX_MS",
-            "阈值必须与 backoff cap 一致",
-        )
-        self.assertRegex(
-            self.code,
-            r"SSE_RECONNECT_MAX_MS\s*=\s*5000",
-            "连不上服务时的 backoff cap 为 5000",
-        )
-        self.assertRegex(
-            self.code,
-            r"streamOpened\s*\?\s*SSE_RECONNECT_MAX_AFTER_DROP_MS\s*:\s*SSE_RECONNECT_MAX_MS",
-            "onerror 按这次连接是否打开过选 cap（连上又断开的仍是 30000）",
-        )
-
-
-# ============================================================
 # D. i18n
 # ============================================================
 class TestI18nKeys(unittest.TestCase):
@@ -387,14 +264,6 @@ class TestDesignAnchors(unittest.TestCase):
             ".sse-status-indicator",
             MAIN_CSS.read_text(encoding="utf-8"),
             "CSS 必须定义 .sse-status-indicator 规则",
-        )
-
-    def test_js_has_feat_anchor_comment(self) -> None:
-        # 锁定指示器的主更新函数名
-        self.assertIn(
-            "sse-status-indicator",
-            MULTI_TASK_JS.read_text(encoding="utf-8"),
-            "multi_task.js 必须引用 sse-status-indicator 元素",
         )
 
 

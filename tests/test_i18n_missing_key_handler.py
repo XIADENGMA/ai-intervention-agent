@@ -2,6 +2,8 @@
 
 ``setMissingKeyHandler``、``setStrict``、``getMissingKeyStats`` / ``resetMissingKeyStats``。
 用 node 跑真实 IIFE，与 ``test_i18n_icu_plural.py`` 同 harness。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -14,7 +16,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 
@@ -229,12 +230,6 @@ class _MissingKeyMixin(unittest.TestCase):
             ).strip(),
         )
         self.assertEqual(json.loads(out), {})
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestMissingKeyWebUI(_MissingKeyMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")

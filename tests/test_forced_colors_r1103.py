@@ -29,6 +29,8 @@ decorative with a reason; the rules of the block are read back by selector; and 
 finder finds what it must find.
 
 Pattern: C (the style is read as the browser would) + a self-check of the finder.
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -231,16 +233,6 @@ class TestTheActiveTab:
     def test_the_title_is_underlined_without_a_colour(self):
         rule = _forced(MAIN_CSS, ".task-tab.active .task-tab-text")
         assert rule.get("text-decoration") == "underline"
-
-    def test_the_markup_uses_the_two_classes(self):
-        script = (MAIN_CSS.parent.parent / "js" / "multi_task.js").read_text(
-            encoding="utf-8"
-        )
-        # createTaskTab() builds the tab, gives it the class active when the task is the one on show, and puts
-        # the title in a span of the class task-tab-text.
-        assert 'tab.className = "task-tab";' in script
-        assert 'tab.classList.add("active");' in script
-        assert 'textSpan.className = "task-tab-text";' in script
 
 
 class TestNothingElseIsInTheBlock:

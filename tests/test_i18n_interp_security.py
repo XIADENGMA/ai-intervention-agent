@@ -8,6 +8,8 @@
   3. 未命中保留字面 ``{{x}}``。
 
 ``static/js/i18n.js`` 与 VS Code 副本均须通过。
+
+After the cutover the Web UI copy of ``i18n.js`` is gone. This file tests the VS Code copy, which stays.
 """
 
 from __future__ import annotations
@@ -20,7 +22,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 
@@ -131,12 +132,6 @@ for _label, _template, _params_json in POLLUTION_CASES:
         f"test_{_label}",
         _make_case(_label, _template, _params_json),
     )
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestInterpSecurityWebUI(_InterpolationSecurityMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")

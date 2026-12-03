@@ -3,16 +3,15 @@
 ``header_label``、``feedback_placeholder``、``predefined_options`` 各有小节
 与综合示例；长度上限与 schema 一致。不对 ``co_varnames`` 做空转检查，
 以 ``tools/list`` schema 为准（见 ``test_docs_match_tool_surface_r804``）。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the page template, the stylesheets, the locales, the guides and the VS Code panel.
 """
 
 from __future__ import annotations
 
-import asyncio
 import re
 import unittest
 from pathlib import Path
-
-from ai_intervention_agent.server import mcp
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DOCS_EN = REPO_ROOT / "docs" / "mcp_tools.md"
@@ -223,29 +222,6 @@ class TestBilingualDocsParity(unittest.TestCase):
         self.assertEqual(en_p[0], zh_p[0])
         self.assertEqual(
             int(en_p[0]), 200, "feedback_placeholder max length must be 200"
-        )
-
-
-class TestSourceTruthConsistency(unittest.TestCase):
-    """文档列出的参数须在 ``tools/list`` schema 中为 ``interactive_feedback`` 的实参。"""
-
-    def test_all_documented_params_exist_in_the_tool_schema(self) -> None:
-        tool = asyncio.run(mcp.get_tool("interactive_feedback"))
-        assert tool is not None, "interactive_feedback is not registered on the server"
-        properties = tool.parameters["properties"]
-        for param in EXAMPLE_PARAMS:
-            self.assertIn(
-                param,
-                properties,
-                f"docs claim `{param}` is an interactive_feedback parameter "
-                f"but the tool schema does not list it "
-                f"({sorted(properties)}). Either the parameter was renamed "
-                f"or the docs are stale.",
-            )
-        self.assertIs(
-            tool.parameters.get("additionalProperties"),
-            False,
-            "a name outside the schema must be an error, not silently ignored",
         )
 
 

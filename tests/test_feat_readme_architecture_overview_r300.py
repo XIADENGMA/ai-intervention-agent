@@ -1,8 +1,11 @@
 """``docs/architecture{,.zh-CN}.md`` 组件图 Mermaid 与双语内容契约。
 
 检查：H2（Architecture overview / 架构总览）；``graph LR`` 与 Clients/Backend/External
-三个 subgraph；Client/Backend/External 节点命名中英一致；文中引用
-``test_feat_sse_cross_language_schema_r297`` 与 ``test_feat_perf_baseline_const_r296``。
+三个 subgraph；Client/Backend/External 节点命名中英一致。
+
+切换到 Rust 之后：Web 服务节点叫 ``Web UI server``（原来是 ``Flask web server``），
+文中不再引用 ``test_feat_sse_cross_language_schema_r297`` 与
+``test_feat_perf_baseline_const_r296``（这两个测试已不在仓库里），对应的两条用例也一并移除。
 """
 
 from __future__ import annotations
@@ -157,7 +160,7 @@ class TestNodeNamingParity(unittest.TestCase):
     CLIENT_LABELS_COMMON = ["LLM Agent", "VS Code", "CLI"]
     BACKEND_LABELS_COMMON = [
         "MCP server",
-        "Flask web server",
+        "Web UI server",
         "Task queue",
         "Notification manager",
         "Config manager",
@@ -220,35 +223,6 @@ class TestNodeNamingParity(unittest.TestCase):
                 label,
                 content,
                 f"README.zh-CN.md 架构总览必须列出 External 节点 {label!r}",
-            )
-
-
-# Invariant test file references in architecture docs
-class TestKeyInvariantsReferencesTests(unittest.TestCase):
-    def test_en_names_the_two_linked_tests(self) -> None:
-        content = _read(README_EN)
-        for test_fname in [
-            "test_feat_sse_cross_language_schema_r297",
-            "test_feat_perf_baseline_const_r296",
-        ]:
-            self.assertIn(
-                test_fname,
-                content,
-                f"README.md Architecture overview 必须 reference test {test_fname!r} "
-                f"以让 reader 知道有 invariant 保护",
-            )
-
-    def test_zh_names_the_two_linked_tests(self) -> None:
-        content = _read(README_ZH)
-        for test_fname in [
-            "test_feat_sse_cross_language_schema_r297",
-            "test_feat_perf_baseline_const_r296",
-        ]:
-            self.assertIn(
-                test_fname,
-                content,
-                f"README.zh-CN.md 架构总览必须 reference test {test_fname!r} "
-                f"以让 reader 知道有 invariant 保护",
             )
 
 

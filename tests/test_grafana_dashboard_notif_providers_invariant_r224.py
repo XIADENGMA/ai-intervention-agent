@@ -5,12 +5,13 @@ metrics by ``provider``. Same decay checks as the overview test: JSON shape,
 ``schemaVersion``, stable UID, panel titles, ``${DS_PROMETHEUS}`` datasources,
 every ``aiia_*`` metric in targets must appear in ``system.py``, and README
 links in EN and zh-CN.
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay.
 """
 
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
 
@@ -23,42 +24,10 @@ DASHBOARD_PATH = (
 )
 README_EN_PATH = REPO_ROOT / "docs" / "observability" / "README.md"
 README_ZH_PATH = REPO_ROOT / "docs" / "observability" / "README.zh-CN.md"
-SYSTEM_PY_PATH = (
-    REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "system.py"
-)
 
 
 def _load_dashboard() -> dict:
     return json.loads(DASHBOARD_PATH.read_text(encoding="utf-8"))
-
-
-_AIIA_METRIC_RE = re.compile(r"\baiia_[a-zA-Z0-9_]+\b")
-
-
-def _extract_aiia_metric_names(text: str) -> set[str]:
-    """Strip the histogram `_bucket` / `_sum` / `_count` suffixes so the
-    parity check against `system.py` finds the family name actually
-    emitted by `_format_prom_histogram_family`."""
-    raw = set(_AIIA_METRIC_RE.findall(text))
-    out: set[str] = set()
-    for m in raw:
-        for suffix in ("_bucket", "_sum", "_count"):
-            if m.endswith(suffix):
-                m = m[: -len(suffix)]
-                break
-        out.add(m)
-    return out
-
-
-def _collect_panel_target_exprs(panels: list[dict]) -> list[tuple[str, str]]:
-    out: list[tuple[str, str]] = []
-    for panel in panels:
-        title = str(panel.get("title", ""))
-        for target in panel.get("targets") or []:
-            expr = target.get("expr")
-            if isinstance(expr, str) and expr.strip():
-                out.append((title, expr))
-    return out
 
 
 class TestDashboardFileExistsAndParses(unittest.TestCase):
@@ -165,59 +134,6 @@ class TestDashboardDatasourceBinding(unittest.TestCase):
                     ds = target.get("datasource") or {}
                     self.assertEqual(ds.get("type"), "prometheus")
                     self.assertEqual(ds.get("uid"), "${DS_PROMETHEUS}")
-
-
-class TestMetricNameParityWithSystemPy(unittest.TestCase):
-    """Every ``aiia_*`` metric in panel targets must be produced by system.py.
-
-    Direct match, or ``aiia_notification_`` prefix plus suffix quoted in
-    ``_per_provider_field_specs`` dynamic assembly.
-    """
-
-    def _metric_is_produced_by_system_py(self, metric: str, system_source: str) -> bool:
-        if metric in system_source:
-            return True
-        if metric.startswith("aiia_notification_"):
-            suffix = metric[len("aiia_notification_") :]
-            quoted_suffix = '"' + suffix + '"'
-            if quoted_suffix in system_source and "aiia_notification_" in system_source:
-                return True
-        return False
-
-    def test_every_referenced_metric_exists_in_system_py(self) -> None:
-        data = _load_dashboard()
-        panels = data.get("panels") or []
-        exprs = _collect_panel_target_exprs(panels)
-        self.assertTrue(exprs)
-
-        per_expr_metrics: dict[str, set[str]] = {}
-        for panel_title, expr in exprs:
-            metrics = _extract_aiia_metric_names(expr)
-            self.assertTrue(
-                metrics,
-                f"Panel {panel_title!r} expr yielded no aiia_* metric: {expr!r}",
-            )
-            per_expr_metrics[f"{panel_title} | {expr}"] = metrics
-
-        system_source = SYSTEM_PY_PATH.read_text(encoding="utf-8")
-        missing: dict[str, list[str]] = {}
-        for label, metrics in per_expr_metrics.items():
-            absent = sorted(
-                m
-                for m in metrics
-                if not self._metric_is_produced_by_system_py(m, system_source)
-            )
-            if absent:
-                missing[label] = absent
-        if missing:
-            details = "\n".join(
-                f"  - {lab}: {names}" for lab, names in sorted(missing.items())
-            )
-            self.fail(
-                "dashboard references metric names not produced by "
-                "src/ai_intervention_agent/web_ui_routes/system.py — "
-                "rename drift or typo. Mismatches:\n" + details
-            )
 
 
 class TestPerProviderBreakdown(unittest.TestCase):

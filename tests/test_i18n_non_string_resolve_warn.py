@@ -2,6 +2,8 @@
 
 避免把「key 缺」和「key 指到对象」混成一条 missing-key 警告。Web 与 VS Code 的 ``i18n.js`` 同契约：
 按 (lang,key) 去重、strict 模式可抛、提供测试用 ``dbg`` 钩子。
+
+After the cutover the Web UI copy of ``i18n.js`` is gone. This file tests the VS Code copy, which stays.
 """
 
 from __future__ import annotations
@@ -14,7 +16,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 
@@ -184,12 +185,6 @@ class _NonStringResolveMixin(unittest.TestCase):
         code, out, err = _run_node(self.I18N_PATH, body)
         self.assertEqual(code, 0, err)
         self.assertEqual(int(out.strip()), 2)
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestNonStringResolveWebUI(_NonStringResolveMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")

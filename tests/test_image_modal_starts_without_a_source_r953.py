@@ -2,20 +2,18 @@
 
 空 ``src`` 会触发 ``error``；``image-upload.js`` 用 ``removeAttribute("src")`` 表示无图。
 模板不得写空的 ``src``、``href`` 或 ``srcset``。
+
+After the cutover the page script of this feature is gone. This file keeps the tests of the files that stay.
 """
 
 from __future__ import annotations
 
-import re
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = REPO_ROOT / "src" / "ai_intervention_agent" / "templates"
-IMAGE_UPLOAD_JS = (
-    REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "image-upload.js"
-)
 
 URL_ATTRIBUTES = ("src", "href", "srcset")
 
@@ -57,10 +55,6 @@ class TestTheImageModalStartsWithoutASource(unittest.TestCase):
         assert modal_image is not None
         self.assertNotIn("src", modal_image)
         self.assertEqual(modal_image.get("alt"), "")
-
-    def test_closing_the_modal_returns_to_that_state(self) -> None:
-        source = IMAGE_UPLOAD_JS.read_text(encoding="utf-8")
-        self.assertRegex(source, re.compile(r'modalImage\.removeAttribute\("src"\)'))
 
 
 if __name__ == "__main__":

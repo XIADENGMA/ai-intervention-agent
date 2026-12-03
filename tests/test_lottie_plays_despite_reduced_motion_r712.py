@@ -2,6 +2,8 @@
 
 检查 ``autoplay: true`` 无偏好门控、无旧 rest-frame 机制、error 分支先 destroy
 再 fallback，以及 ``.no-content-progress-dot`` 在全局 reduce 块内保持 infinite。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -11,73 +13,7 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-APP_JS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "app.js"
 MAIN_CSS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "css" / "main.css"
-
-
-def _function_body(source: str, name: str) -> str:
-    match = re.search(rf"function\s+{name}\s*\([^)]*\)\s*\{{", source)
-    assert match is not None, f"missing function {name}"
-    depth = 0
-    for idx in range(match.end() - 1, len(source)):
-        char = source[idx]
-        if char == "{":
-            depth += 1
-        elif char == "}":
-            depth -= 1
-            if depth == 0:
-                return source[match.end() : idx]
-    raise AssertionError(f"could not parse body for {name}")
-
-
-class TestLottieAlwaysAutoplays(unittest.TestCase):
-    """_createLottieAnimation：autoplay 恒真，不受系统偏好牵制。"""
-
-    def setUp(self) -> None:
-        self.app = APP_JS.read_text(encoding="utf-8")
-        self.body = _function_body(self.app, "_createLottieAnimation")
-
-    def test_autoplay_is_unconditionally_true(self) -> None:
-        self.assertIn(
-            "autoplay: true",
-            self.body,
-            "空态 Lottie 必须无条件 autoplay（豁免 reduced-motion）",
-        )
-
-    def test_no_preference_gate_in_autoplay(self) -> None:
-        self.assertNotIn(
-            "_prefersReducedMotion",
-            self.body,
-            "autoplay 不得再挂 prefers-reduced-motion 条件",
-        )
-
-    def test_error_destroys_before_fallback(self) -> None:
-        # destroy 必须发生在 renderSproutFallback 之前：残留实例会让
-        # 下一次 initHourglassAnimation 直接 return；且 lottie destroy
-        # 会清空容器，顺序颠倒会把刚渲染的 fallback 抹掉。
-        # （从 error 监听器开始截取，跳过函数开头重建前的常规 destroy）
-        error_idx = self.body.find('addEventListener("error"')
-        self.assertGreater(error_idx, 0)
-        error_block = self.body[error_idx:]
-        destroy_idx = error_block.find("destroyHourglassAnimation()")
-        fallback_idx = error_block.find("renderSproutFallback(container)")
-        self.assertGreater(destroy_idx, 0, "error 分支缺少 destroy")
-        self.assertGreater(fallback_idx, 0, "error 分支缺少 fallback")
-        self.assertLess(destroy_idx, fallback_idx)
-
-
-class TestMachineryRemoved(unittest.TestCase):
-    """旧的 reduced-motion rest-frame 机制必须从 app.js 移除。"""
-
-    def setUp(self) -> None:
-        self.app = APP_JS.read_text(encoding="utf-8")
-
-    def test_no_reduced_motion_watcher(self) -> None:
-        self.assertNotIn("_installReducedMotionWatcher", self.app)
-
-    def test_no_rest_frame_helper(self) -> None:
-        self.assertNotIn("_applySproutRestFrame", self.app)
-        self.assertNotIn("SPROUT_REST_FRAME", self.app)
 
 
 class TestProgressBarCssExemption(unittest.TestCase):
