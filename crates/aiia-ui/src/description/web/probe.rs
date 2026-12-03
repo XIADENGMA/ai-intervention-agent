@@ -1,13 +1,13 @@
 //! Recorders for the seams of other slices, for the browser test of this slice.
 //!
-//! The viewer, the option boxes, the focus request and the countdown belong to other slices. The
-//! browser test swaps them for these, which write a line into `window.__aiiaProbe` for each call,
-//! so a test can read what the description asked of them.
+//! The viewer and the option boxes belong to other slices. The browser test swaps them for these,
+//! which write a line into `window.__aiiaProbe` for each call, so a test can read what the
+//! description asked of them.
 
 use js_sys::{Array, Object, Reflect};
 use wasm_bindgen::{JsCast, JsValue};
 
-use crate::seams::{Countdown, FocusRequests, ImageViewer, OptionsView};
+use crate::seams::{ImageViewer, OptionsView};
 use crate::state::TaskId;
 
 /// `window.__aiiaProbe.push({ kind, ...fields })`. The array is made on the first call.
@@ -82,36 +82,5 @@ impl OptionsView for ProbeOptions {
             "placeholder",
             &[("text", placeholder.map_or(JsValue::NULL, JsValue::from_str))],
         );
-    }
-}
-
-pub struct ProbeFocus;
-
-impl FocusRequests for ProbeFocus {
-    fn apply_pending(&self) {
-        log("focus", &[]);
-    }
-}
-
-pub struct ProbeCountdown;
-
-impl Countdown for ProbeCountdown {
-    fn start(&self, id: &TaskId, remaining_s: f64, total_s: Option<f64>) {
-        log(
-            "countdown-start",
-            &[
-                ("id", id.as_str().into()),
-                ("remaining", remaining_s.into()),
-                ("total", total_s.map_or(JsValue::NULL, JsValue::from_f64)),
-            ],
-        );
-    }
-
-    fn stop(&self, id: &TaskId) {
-        log("countdown-stop", &[("id", id.as_str().into())]);
-    }
-
-    fn extend_blocked(&self, _id: &TaskId) -> bool {
-        false
     }
 }

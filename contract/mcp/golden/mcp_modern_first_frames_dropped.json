@@ -1,0 +1,505 @@
+{
+  "scenario": "mcp_modern_first_frames_dropped",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "junk_0",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "junk_1",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "junk_2",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "junk_3",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "junk_4",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "junk_5",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "junk_6",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "junk_7",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "initialized",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "tools_list",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/list"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32602,
+            "message": "Invalid request parameters",
+            "data": ""
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "initialize",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {
+              "logging": {},
+              "prompts": {
+                "listChanged": true
+              },
+              "resources": {
+                "subscribe": false,
+                "listChanged": true
+              },
+              "tools": {
+                "listChanged": true
+              }
+            },
+            "serverInfo": {
+              "name": "AI Intervention Agent MCP",
+              "version": "1.9.2",
+              "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+              "icons": [
+                {
+                  "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "32x32"
+                  ]
+                },
+                {
+                  "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "192x192"
+                  ]
+                },
+                {
+                  "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                  "mimeType": "image/png",
+                  "sizes": [
+                    "512x512"
+                  ]
+                },
+                {
+                  "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                  "mimeType": "image/svg+xml",
+                  "sizes": [
+                    "any"
+                  ]
+                }
+              ]
+            },
+            "instructions": "本 MCP 服务只提供一个工具 `interactive_feedback`。它通过 Web UI 向人类用户请求澄清、决策或签收。\n\n**适合调用的场景**：\n1. 需求不明确，需要在继续前向用户确认。\n2. 存在多种方案，需要用户挑选。\n3. 方案 / 策略发生变更，需要用户显式批准。\n4. 即将宣布任务完成，需要最终确认。\n\n**不适合调用的场景**：\n- 你能基于现有上下文自行回答的问题。\n- 不需要人类决策的常规进度更新。\n\n**行为约定**：\n- 开放世界工具（与真人交互，可能推送通知）。\n- 非破坏性（不会修改源代码 / git / 数据库）。\n- 非幂等（每次调用都会创建一个新的反馈任务）。\n- 阻塞直到用户提交、自动回复倒计时结束或后端超时。\n\n用户可以附上文字、选项和图片。返回值是 MCP 内容块（text 和 image）的列表。"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "tools_list_after",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/list"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "result": {
+            "tools": [
+              {
+                "_meta": {
+                  "fastmcp": {
+                    "versions": [
+                      "1.9.2"
+                    ],
+                    "tags": [
+                      "approval",
+                      "feedback",
+                      "human-in-the-loop"
+                    ],
+                    "version": "1.9.2"
+                  }
+                },
+                "annotations": {
+                  "destructiveHint": false,
+                  "idempotentHint": false,
+                  "openWorldHint": true,
+                  "readOnlyHint": false,
+                  "title": "Interactive Feedback (人机协作反馈)"
+                },
+                "description": "Ask the human user for interactive feedback through the Web UI.\n\nUse this tool whenever you need a human decision, clarification, confirmation,\nplan approval, design review, or final sign-off before continuing, especially\nwhen the next step has multiple valid approaches, irreversible side effects,\nor significant trade-offs.\n\nBehavior:\n- Renders the resolved message (Markdown) and an optional list of options in\n  a Web UI; the user submits text + selected options + optional images.\n- The call blocks until the user submits, the auto-resubmit countdown\n  expires, or the configured backend timeout is reached.\n- When the countdown expires, what the user left is their answer: the typed\n  text, the attached images, and the ticked options when they differ from\n  the ones you marked `default: true`. A recommendation the user did not\n  change is not their choice. With nothing of theirs you get the configured\n  resubmit prompt, which means: call this tool again.\n- On success, returns a list of MCP content blocks (text + image) that\n  include the user reply, selected options, and an optional prompt suffix.\n- On parameter validation failure, raises `ToolError` so the agent can\n  retry with corrected arguments. On service / task failure, returns a\n  configurable resubmit prompt instructing the agent to call this tool\n  again, instead of silently dropping the request. After 3 failures in\n  a row it returns the cause instead: stop calling and tell the user.\n\nCross-tool compatibility:\n- `summary` / `prompt` are accepted as aliases for `message` so the same\n  `mcp.json` config can target other feedback MCP variants without\n  retraining the agent.\n- `options` is an alias for `predefined_options`.\n- `project_directory`, `submit_button_text`, `timeout`, `timeout_seconds`,\n  `feedback_type`, `priority`, `language`, `tags`, `user_id`, `task_id`\n  are accepted but ignored. They prevent the first-call validation\n  failures observed when an agent reuses arguments shaped for a\n  different feedback MCP server.",
+                "inputSchema": {
+                  "properties": {
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Question, summary, or proposal to display to the human user. MUST be a non-empty string. Supports CommonMark / GitHub-Flavored Markdown (headings, lists, tables, fenced code blocks, links, inline code). Raw HTML is not rendered: every tag is shown as text, except that `<br>` is a line break, so write formatting in Markdown. To show a screenshot or chart that lives on this machine, embed it as a Markdown image whose destination is the file path, e.g. `![chart](/abs/path/chart.png)`, or a path relative to the workspace. The server displays png/jpg/gif/webp/bmp/avif files inside the workspace or the temp directory (max 8 per message, 8 MB each, 16 MB in all). It replaces any other local path with a short note and never reads it. Recommended length: 1-2000 characters. Maximum: 1,000,000 characters (~1 MB UTF-8). The server cuts a longer message there and adds `...` at the end. Best practices: (1) state the question clearly in the first line; (2) include the recommended/default answer when proposing options; (3) escape special characters properly in JSON (use \\\" for quotes, \\n for newlines). If omitted or blank, the server falls back to `summary` or `prompt` for cross-tool compatibility."
+                    },
+                    "predefined_options": {
+                      "anyOf": [
+                        {
+                          "items": {},
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Optional list of predefined choices the user can pick from (rendered as multi-select checkboxes alongside a free-text reply). Use one of two shapes. (a) **RECOMMENDED**: list[dict] of shape {\"label\": str, \"default\": bool}. Mark the recommended option with `default: true` so the UI shows a pre-checked checkbox; when the countdown expires, a recommendation the user left unchanged is not returned as their choice. The server also reads `text` or `value` as \"label\", and `selected` or `checked` as \"default\". (b) list[str]: simple labels, all initially unchecked (use this when no recommendation is needed). The older parameter `predefined_options_defaults` is removed, and a call that sends it fails. Items that are not a string, an object, or a `[label, default]` pair are silently dropped. A label has at most 10000 characters. The server cuts a longer label and adds `...` at the end. Tips: (1) keep options short, action-oriented and different from each other. (2) PREFER the dict form for ANY recommended option, for example `{\"label\": \"Apply\", \"default\": true}`. The UI renders real pre-checked checkboxes, so do NOT mark a recommendation with a marker word in the label. (3) The user may also ignore the options and reply with free text. If omitted, the server falls back to `options` for cross-tool compatibility."
+                    },
+                    "summary": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Compatibility alias for `message` (used by noopstudios/Minidoracat interactive-feedback-mcp variants). Used only when `message` is missing or blank."
+                    },
+                    "prompt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Compatibility alias for `message`. Used only when `message` is missing or blank."
+                    },
+                    "options": {
+                      "anyOf": [
+                        {
+                          "items": {},
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Compatibility alias for `predefined_options`. Ignored when `predefined_options` is provided."
+                    },
+                    "project_directory": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Accepted for compatibility with other feedback MCP variants; this server ignores it."
+                    },
+                    "submit_button_text": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Accepted for compatibility; this server uses its own UI labels."
+                    },
+                    "timeout": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Accepted for compatibility; this server uses its own configured backend timeout and auto-resubmit countdown."
+                    },
+                    "feedback_placeholder": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Optional textarea placeholder hint shown to the user when waiting for free-text feedback. It overrides the global `page.feedbackPlaceholder` i18n string for this task. Examples: 'Paste the error stack trace', 'Describe the visual glitch', 'Reply ok to approve, or no and a reason to reject'. Use one line. Maximum 200 characters. The server cuts a longer text without a warning, and the tool result does not report it. If omitted or empty, the UI uses its default i18n placeholder."
+                    },
+                    "header_label": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Optional short name for the task's tab (e.g. 'Auth', 'DB', 'Layout', 'CSS', 'i18n'). The web page and the VS Code panel show it instead of the task ID. The full ID stays in the tab's tooltip. Maximum 16 characters; the server cuts a longer value. Use one word, with no spaces if you can. It helps most when the user has 3 or more feedback requests open at once. The tab names tell the tasks apart at a glance. If omitted or empty, the tab shows the task ID."
+                    },
+                    "loop_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Loop engineering: optional stable identifier shared by every feedback round that belongs to the same goal / outer loop (agent-chosen, e.g. 'auth-refactor-2026-07'). Rounds with the same loop_id are grouped in the server's loop ledger (GET /api/loops). The ledger records which rounds an objective went through and what was decided each time. It is not displayed on the page. Maximum 64 characters; the server cuts a longer value. Omit it for a standalone one-shot question (the default)."
+                    },
+                    "loop_objective": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Loop engineering: optional one-sentence description of the loop's goal (e.g. 'Migrate auth/session.py to PyJWT 2.x with green integration tests'). Pass it on the first round of a loop_id; later rounds may omit it. The server stores it with the task and the loop ledger. It is not displayed on the page. Maximum 500 characters; the server cuts a longer value."
+                    },
+                    "loop_phase": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Loop engineering: optional free-form phase tag for this round, e.g. 'investigate' / 'implement' / 'verify' / 'review'. The server stores it with the task and the loop ledger. It is not displayed on the page. Maximum 32 characters; the server cuts a longer value."
+                    },
+                    "success_criteria": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Loop engineering: optional verifiable completion criteria the human should judge the evidence against (e.g. 'pytest all green + no new ruff warnings + docs regenerated'). The server stores it with the task and the loop ledger. It is not displayed on the page, so put anything the human must read in `message`. Maximum 500 characters; the server cuts a longer value."
+                    },
+                    "iteration_label": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Loop engineering: optional round label such as 'iter-3' or 'attempt-2'. The task's tab shows it as a small badge, so the user can tell the rounds of one loop apart at a glance. Maximum 32 characters; the server cuts a longer value."
+                    },
+                    "feedback_type": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Accepted for compatibility; ignored by this server."
+                    },
+                    "priority": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Accepted for compatibility; ignored by this server."
+                    },
+                    "language": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Accepted for compatibility; ignored by this server. The UI language follows the user's saved settings."
+                    },
+                    "tags": {
+                      "anyOf": [
+                        {
+                          "items": {},
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Accepted for compatibility; ignored by this server."
+                    },
+                    "user_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Accepted for compatibility; ignored by this server."
+                    },
+                    "timeout_seconds": {
+                      "anyOf": [
+                        {
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Compatibility alias for `timeout`, for MCP clients that put the unit in the name. This server ignores both fields and uses its own configured backend timeout and auto-resubmit countdown. It logs one debug line when you pass either of them."
+                    },
+                    "task_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "default": null,
+                      "description": "Accepted for compatibility. Some agents pre-generate a trace ID and pass it through. This server always generates its own internal task ID and ignores the value that you send. Useful when the same `mcp.json` config also points at MCP variants that *do* honor an externally supplied task ID."
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "name": "interactive_feedback",
+                "title": "Interactive Feedback (人机协作反馈)"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

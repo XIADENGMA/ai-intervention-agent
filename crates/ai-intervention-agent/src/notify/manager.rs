@@ -785,6 +785,19 @@ impl Inner {
         let mut pending: FuturesUnordered<BoxFuture<'static, (usize, Option<bool>)>> =
             FuturesUnordered::new();
         for (index, kind) in targets.iter().copied().enumerate() {
+            // `executor.submit` raises once Python has shut the pool down, and the event is
+            // skipped without a word. A send spawned into a closed pool gets no answer, so
+            // without this check the round would wait for its deadline. `shutdown` sets the flag
+            // before it closes the pool, so a closed pool is always a shutdown.
+            if pool.slots.is_closed() {
+                tracing::debug!(
+                    event_id,
+                    submitted = index,
+                    targets = targets.len(),
+                    "a send cannot be queued after the shutdown, the event is skipped"
+                );
+                return;
+            }
             let (state, answer) = self.submit(&pool, kind, &event);
             jobs.push(state);
             pending.push(Box::pin(async move { (index, answer.await.ok()) }));
@@ -954,6 +967,7 @@ impl Inner {
             drop(permit);
             let _ = sender.send(answer);
         });
+        tracing::debug!(provider = kind.as_str(), "a send is queued");
         (state, receiver)
     }
 

@@ -1,0 +1,60 @@
+{
+  "name": "mcp_modern_call_quiet",
+  "about": "A tool call in the 2026-07-28 era without a log level gets no log notifications, with a progress token and no progress while the answer is quick. The reply is the answer text with resultType and the server info stamp.",
+  "handshake": false,
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Quiet call?"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": "q1"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_task",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "http",
+      "id": "answer",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "Fine."
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result",
+      "response_to": 10,
+      "timeout_ms": 20000
+    }
+  ]
+}

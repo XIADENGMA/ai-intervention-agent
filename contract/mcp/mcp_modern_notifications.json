@@ -1,0 +1,136 @@
+{
+  "name": "mcp_modern_notifications",
+  "about": "Notifications in the 2026-07-28 era get no answer: initialized, progress, roots changes, unknown ones and a cancel for a request that does not exist. The server keeps working.",
+  "handshake": false,
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "discover",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "server/discover",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialized",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialized_envelope",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "cancel_unknown",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {
+          "requestId": 99
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "cancel_no_params",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled"
+      }
+    },
+    {
+      "op": "send",
+      "id": "cancel_bad_id",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {
+          "requestId": {
+            "a": 1
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "progress",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/progress",
+        "params": {
+          "progressToken": "x",
+          "progress": 1
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "roots_changed",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/roots/list_changed"
+      }
+    },
+    {
+      "op": "send",
+      "id": "unknown",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "nope/nope",
+        "params": {
+          "a": 1
+        }
+      }
+    },
+    {
+      "op": "settle",
+      "id": "quiet",
+      "ms": 300
+    },
+    {
+      "op": "send",
+      "id": "tools_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    }
+  ]
+}
