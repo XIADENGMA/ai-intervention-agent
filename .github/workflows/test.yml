@@ -31,7 +31,8 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
 
-# 六个 job 各管一类检查，互不依赖，并行跑。
+# 六个 job 各管一类检查。contract 要等 ui：二进制编译时把页面嵌进去，
+# 没有页面构建，`GET /` 回 503，页面金样全红。其余四个互不依赖，并行跑。
 # 本地同一套命令按同样顺序放在 `make ci`；改这里时要同步改 Makefile。
 jobs:
   fmt:
@@ -116,6 +117,7 @@ jobs:
 
   contract:
     name: contract
+    needs: ui
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -135,6 +137,14 @@ jobs:
 
       - name: 缓存 cargo 产物
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # assets/wasm 是构建产物，不进 git。ui 任务做好后存成制品，这里取回来，
+      # 再编译二进制，页面才会被嵌进去。
+      - name: 取页面构建（ui 任务的制品）
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: page-build
+          path: crates/ai-intervention-agent/assets/wasm
 
       # 两条命令都先 cargo build 出 debug 二进制，再拿录好的金样回放。
       # 回放不需要 Python 与 Node。
@@ -216,6 +226,15 @@ jobs:
 
       - name: Lottie 扫描（cargo xtask lottie-scan）
         run: cargo xtask lottie-scan
+
+      # contract 任务要这些文件。字节与 manifest.json 一一对应，制品原样存取。
+      - name: 存页面构建（给 contract 任务）
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: page-build
+          path: crates/ai-intervention-agent/assets/wasm
+          if-no-files-found: error
+          retention-days: 1
 
   tools:
     name: tools

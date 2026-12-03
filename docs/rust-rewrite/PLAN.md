@@ -48,7 +48,7 @@
 | 领域 | Python 现状 | Rust 选择 | 状态 |
 | --- | --- | --- | --- |
 | 异步运行时 | 线程 | `tokio` | 定 |
-| HTTP 与 SSE | Flask、flask-cors、flask-compress | `axum` 0.8、`tower`。压缩协商（`flate2`、`brotli`、`ruzstd`）、CORS、响应头自写，对齐基线的字节 | 定 |
+| HTTP 与 SSE | Flask、flask-cors、flask-compress | `axum` 0.8、`tower`。CORS 与响应头自写，对齐基线的字节。静态文件按 `Accept-Encoding` 选预压缩的 `.br`、`.gz` 副本。动态响应不压缩（基线用 flask-compress，已知差异，见 `decisions/vscode-connect.tsv` 的 `compress-not-ported`） | 定 |
 | MCP 服务 | FastMCP、`mcp` | 自写 stdio JSON-RPC（`mcp/rpc.rs`）。`rmcp` 3 只在测试里当真实客户端。原因：基线对畸形或乱序输入的回答，`rmcp` 的服务循环复刻不了 | 定 |
 | HTTP 客户端 | httpx | `reqwest` 0.13（rustls） | 定 |
 | 序列化 | pydantic | `serde`、`serde_json`。pydantic 的报错文字在 `mcp/pyerror.rs` 复刻 | 定 |

@@ -634,12 +634,13 @@ async fn a_markdown_export_names_the_charset_once() {
     let (reply, body) = rig
         .ask("GET", "/api/tasks/export?format=markdown", "")
         .await;
-    let disposition = reply.header("content-disposition");
-    assert!(
-        disposition.starts_with("attachment; filename=\""),
-        "{disposition}"
+    // The contract harness only checks that the header is there, because the stamp is the clock.
+    // This clock is manual: it started at 1,700,000,000 (2023-11-14 22:13:20 UTC) and moved one
+    // second for each of the four requests, so the whole name is known.
+    assert_eq!(
+        reply.header("content-disposition"),
+        "attachment; filename=\"ai-intervention-agent-tasks-20231114T221324Z.md\""
     );
-    assert!(disposition.ends_with(".md\""), "{disposition}");
     let text = String::from_utf8(body).expect("UTF-8");
     assert!(text.contains(&format!("`{TASK_ID}`")), "{text}");
     assert!(text.ends_with('\n'));
@@ -652,7 +653,12 @@ async fn the_json_export_and_the_health_check_answer_plain_json() {
     let (export, _) = rig.ask("GET", "/api/tasks/export", "").await;
     assert_eq!(export.status, 200);
     assert_eq!(export.header("content-type"), "application/json");
-    assert!(export.header("content-disposition").ends_with(".json\""));
+    // One second after the start of the manual clock, 2023-11-14 22:13:21 UTC. The contract
+    // harness checks only that the header is there.
+    assert_eq!(
+        export.header("content-disposition"),
+        "attachment; filename=\"ai-intervention-agent-tasks-20231114T221321Z.json\""
+    );
 
     let (health, _) = rig.ask("GET", "/api/system/health", "").await;
     assert_eq!(health.header("content-type"), "application/json");

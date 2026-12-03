@@ -313,7 +313,33 @@ fn show_coverage() -> Result<()> {
         );
     }
     println!("{} of {} routes have no scenario", uncovered, rows.len());
+    let no_error = coverage::without_error_status(&rows);
+    println!(
+        "{} of {} routes show no error status{}",
+        no_error.len(),
+        rows.len(),
+        route_names(&no_error)
+    );
+    let no_success = coverage::without_success_status(&rows);
+    println!(
+        "{} of {} routes show no success status{}",
+        no_success.len(),
+        rows.len(),
+        route_names(&no_success)
+    );
     Ok(())
+}
+
+/// `: GET /a, POST /b` for a list of routes, and nothing for an empty list.
+fn route_names(rows: &[&coverage::RouteCoverage]) -> String {
+    if rows.is_empty() {
+        return String::new();
+    }
+    let names: Vec<String> = rows
+        .iter()
+        .map(|row| format!("{} {}", row.method, row.template))
+        .collect();
+    format!(": {}", names.join(", "))
 }
 
 fn dump_routes() -> Result<()> {
