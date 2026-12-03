@@ -449,6 +449,12 @@ impl Board {
         self.switching
     }
 
+    /// The server's clock minus the page's, in seconds (`window.serverTimeOffset`). It is zero
+    /// until a list has said what time the server reads.
+    pub fn server_offset_s(&self) -> f64 {
+        self.countdowns.offset_s()
+    }
+
     /// Apply one input at `now_ms` (milliseconds since 1970, from the wall clock, as the page reads
     /// it) and return what to do.
     pub fn handle(&mut self, now_ms: i64, input: Input) -> Vec<Effect> {
@@ -1355,5 +1361,44 @@ mod tests {
         assert!(!within_gap(100.0, 130.0, 30.0));
         assert!(!within_gap(100.0, 90.0, 30.0));
         assert!(!within_gap(0.0, 10.0, 30.0));
+    }
+
+    #[test]
+    fn the_offset_to_the_server_clock_comes_from_the_list_and_a_zero_says_nothing() {
+        fn read_with(board: &mut Board, now: i64, server_time: Option<f64>) {
+            let ticket = fetch_ticket(&board.handle(
+                now,
+                Input::ReadTasks {
+                    reason: ReadReason::Manual,
+                },
+            ));
+            board.handle(
+                now,
+                Input::ReadAnswered {
+                    ticket,
+                    result: ReadResult::Body {
+                        body: TasksResponse {
+                            success: true,
+                            tasks: Some(Vec::new()),
+                            stats: None,
+                            server_time,
+                            error: None,
+                        },
+                        page: PageFacts::default(),
+                        storage: StorageFacts::default(),
+                    },
+                },
+            );
+        }
+        let mut board = board();
+        assert_eq!(board.server_offset_s(), 0.0);
+        read_with(&mut board, 10_000, Some(15.0));
+        assert_eq!(board.server_offset_s(), 5.0);
+        read_with(&mut board, 20_000, Some(0.0));
+        assert_eq!(board.server_offset_s(), 5.0);
+        read_with(&mut board, 30_000, None);
+        assert_eq!(board.server_offset_s(), 5.0);
+        read_with(&mut board, 40_000, Some(38.5));
+        assert_eq!(board.server_offset_s(), -1.5);
     }
 }
