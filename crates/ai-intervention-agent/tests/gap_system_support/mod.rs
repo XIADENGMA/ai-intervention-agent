@@ -13,6 +13,7 @@
 use std::sync::{Arc, Mutex};
 
 use ai_intervention_agent::logging;
+use serde_json::Value;
 use tokio::sync::{Mutex as AsyncMutex, MutexGuard};
 use tracing::field::{Field, Visit};
 use tracing::subscriber::DefaultGuard;
@@ -41,6 +42,30 @@ pub async fn turn() -> Turn {
     Turn {
         level: logging::current_level().root_level,
         _guard: guard,
+    }
+}
+
+/// The keys of an object in order.
+pub fn sorted_keys(map: &serde_json::Map<String, Value>) -> Vec<&String> {
+    let mut keys: Vec<&String> = map.keys().collect();
+    keys.sort();
+    keys
+}
+
+/// The same value with the keys of every object in order. Flask sorts the keys of an answer and
+/// the Rust app writes them as its code lists them, and the order carries no meaning. A compare
+/// with the vector of a recorder goes through this, because the compare of `Replay` is a compare
+/// of text.
+pub fn in_order(value: &Value) -> Value {
+    match value {
+        Value::Object(map) => Value::Object(
+            sorted_keys(map)
+                .into_iter()
+                .map(|key| (key.clone(), in_order(&map[key])))
+                .collect(),
+        ),
+        Value::Array(items) => Value::Array(items.iter().map(in_order).collect()),
+        other => other.clone(),
     }
 }
 
