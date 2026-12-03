@@ -1,0 +1,19 @@
+{
+  "name": "misc_apidocs",
+  "about": "Without the switch the API docs paths answer with the fixed page. Both spellings allow GET, and the files of the live docs are not served.",
+  "steps": [
+    {"op": "request", "id": "slash", "path": "/apidocs/"},
+    {"op": "request", "id": "no_slash", "path": "/apidocs"},
+    {"op": "request", "id": "slash_query", "path": "/apidocs/?theme=dark"},
+    {"op": "request", "id": "language_header", "path": "/apidocs", "headers": {"Accept-Language": "zh-CN"}},
+    {"op": "sleep", "ms": 1200},
+    {"op": "request", "id": "head_slash", "method": "HEAD", "path": "/apidocs/"},
+    {"op": "request", "id": "head_no_slash", "method": "HEAD", "path": "/apidocs"},
+    {"op": "request", "id": "options_slash", "method": "OPTIONS", "path": "/apidocs/"},
+    {"op": "request", "id": "options_no_slash", "method": "OPTIONS", "path": "/apidocs"},
+    {"op": "request", "id": "post_slash", "method": "POST", "path": "/apidocs/", "json": {}},
+    {"op": "request", "id": "post_no_slash", "method": "POST", "path": "/apidocs", "json": {}},
+    {"op": "request", "id": "index_file", "path": "/apidocs/index.html"},
+    {"op": "request", "id": "spec_file", "path": "/apispec_1.json"}
+  ]
+}

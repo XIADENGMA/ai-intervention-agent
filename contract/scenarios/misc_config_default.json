@@ -1,0 +1,16 @@
+{
+  "name": "misc_config_default",
+  "about": "GET /api/config with no task answers with the page settings of the first question: the defaults of a server that starts without a prompt.",
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/config"},
+    {"op": "request", "id": "get_again", "path": "/api/config"},
+    {"op": "request", "id": "query_ignored", "path": "/api/config?x=1"},
+    {"op": "request", "id": "language_header", "path": "/api/config", "headers": {"Accept-Language": "zh-CN"}},
+    {"op": "request", "id": "accept_html", "path": "/api/config", "headers": {"Accept": "text/html"}},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/api/config"},
+    {"op": "request", "id": "options", "method": "OPTIONS", "path": "/api/config"},
+    {"op": "request", "id": "post", "method": "POST", "path": "/api/config", "json": {}},
+    {"op": "request", "id": "put", "method": "PUT", "path": "/api/config", "json": {}},
+    {"op": "request", "id": "delete", "method": "DELETE", "path": "/api/config"}
+  ]
+}
