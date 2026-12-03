@@ -1,0 +1,150 @@
+{
+ "escape": [
+  {
+   "in": "path\\to\\file",
+   "out": "path\\\\to\\\\file"
+  },
+  {
+   "in": "say \"hi\"",
+   "out": "say \\\"hi\\\""
+  },
+  {
+   "in": "line1\nline2",
+   "out": "line1\\nline2"
+  },
+  {
+   "in": "path\\with\"quote\nand newline",
+   "out": "path\\\\with\\\"quote\\nand newline"
+  },
+  {
+   "in": "",
+   "out": ""
+  }
+ ],
+ "labels": [
+  {
+   "in": [],
+   "out": ""
+  },
+  {
+   "in": [],
+   "out": ""
+  },
+  {
+   "in": [
+    [
+     "version",
+     "1.7.0"
+    ]
+   ],
+   "out": "{version=\"1.7.0\"}"
+  },
+  {
+   "in": [
+    [
+     "version",
+     "1.7.0"
+    ],
+    [
+     "git_commit",
+     "abc123"
+    ]
+   ],
+   "out": "{version=\"1.7.0\",git_commit=\"abc123\"}"
+  },
+  {
+   "in": [
+    [
+     "path",
+     "C:\\foo \"bar\""
+    ]
+   ],
+   "out": "{path=\"C:\\\\foo \\\"bar\\\"\"}"
+  }
+ ],
+ "metric": [
+  {
+   "name": "aiia_test_total",
+   "value": [
+    "int",
+    "42"
+   ],
+   "help": "A test counter.",
+   "type": "counter",
+   "labels": [],
+   "out": "# HELP aiia_test_total A test counter.\n# TYPE aiia_test_total counter\naiia_test_total 42\n"
+  },
+  {
+   "name": "aiia_test_gauge",
+   "value": [
+    "float",
+    "3.14"
+   ],
+   "help": "A test gauge.",
+   "type": "gauge",
+   "labels": [
+    [
+     "env",
+     "prod"
+    ]
+   ],
+   "out": "# HELP aiia_test_gauge A test gauge.\n# TYPE aiia_test_gauge gauge\naiia_test_gauge{env=\"prod\"} 3.14\n"
+  },
+  {
+   "name": "aiia_x",
+   "value": [
+    "int",
+    "100"
+   ],
+   "help": "x",
+   "type": "counter",
+   "labels": [],
+   "out": "# HELP aiia_x x\n# TYPE aiia_x counter\naiia_x 100\n"
+  },
+  {
+   "name": "aiia_x",
+   "value": [
+    "float",
+    "inf"
+   ],
+   "help": "x",
+   "type": "gauge",
+   "labels": [],
+   "out": "# HELP aiia_x x\n# TYPE aiia_x gauge\naiia_x +Inf\n"
+  },
+  {
+   "name": "aiia_x",
+   "value": [
+    "float",
+    "-inf"
+   ],
+   "help": "x",
+   "type": "gauge",
+   "labels": [],
+   "out": "# HELP aiia_x x\n# TYPE aiia_x gauge\naiia_x -Inf\n"
+  },
+  {
+   "name": "aiia_x",
+   "value": [
+    "float",
+    "nan"
+   ],
+   "help": "x",
+   "type": "gauge",
+   "labels": [],
+   "out": "# HELP aiia_x x\n# TYPE aiia_x gauge\naiia_x NaN\n"
+  }
+ ],
+ "event_types": [
+  "task_changed",
+  "config_changed",
+  "log_level_changed",
+  "oversize_drop"
+ ],
+ "known_event_types": [
+  "config_changed",
+  "log_level_changed",
+  "oversize_drop",
+  "task_changed"
+ ]
+}
