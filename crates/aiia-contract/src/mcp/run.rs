@@ -1,8 +1,9 @@
 //! Run a scenario against one MCP server process and write down what happened.
 //!
-//! The Web UI is always the Python oracle, so the Python server and the Rust binary face the same
-//! one. Only the process under test changes. It gets its own state directory, an isolated `HOME`
-//! and a config file that points at the Web UI port.
+//! The Web UI is the program that the target names: the Python Web UI for the oracle and the same
+//! Rust binary for the candidate. The golden files were recorded with the Python Web UI, and the
+//! HTTP contract proves that the Rust one answers as it does. The process under test gets its own
+//! state directory, an isolated `HOME` and a config file that points at the Web UI port.
 //!
 //! This module needs a Unix system: it sends signals and reads exit signals.
 
@@ -114,13 +115,12 @@ impl Run {
             }
             None => scenario,
         };
-        let oracle = layout.oracle()?;
         let template = layout.config_template();
 
         let (web, foreign, port) = match scenario.web_ui {
             WebUi::Running => {
                 let web_scenario = web_scenario(scenario)?;
-                let server = Server::start(&oracle, &web_scenario, &template)?;
+                let server = Server::start(target, &web_scenario, &template)?;
                 let port = server.port;
                 (Some(server), None, port)
             }
@@ -966,16 +966,16 @@ impl Session {
         config_file: &Path,
         roots_reply: Option<Value>,
     ) -> Result<Self> {
-        let mut cmd = match target {
-            Target::Oracle { python, .. } => {
+        let (mut cmd, start_dir) = match target {
+            Target::Oracle { python, root, .. } => {
                 let mut c = Command::new(python);
                 c.args(["-m", "ai_intervention_agent.server"]);
-                c
+                (c, root.as_path())
             }
-            Target::Candidate { binary } => Command::new(binary),
+            Target::Candidate { binary } => (Command::new(binary), layout.root.as_path()),
         };
         cmd.args(&scenario.args)
-            .current_dir(&layout.root)
+            .current_dir(start_dir)
             .env_clear()
             .env("PATH", std::env::var_os("PATH").unwrap_or_default())
             .env("HOME", state.join("home"))
