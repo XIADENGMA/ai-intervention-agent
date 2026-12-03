@@ -56,7 +56,7 @@ impl Env {
             session: Rc::new(WebStore::session()),
             clock: Rc::new(SystemClock),
             scheduler: Rc::new(WebScheduler),
-            spawner: Rc::new(WebSpawner),
+            spawner: Rc::new(WebSpawner::default()),
         }
     }
 
@@ -263,6 +263,12 @@ impl AppCtx {
             .seams
             .try_update_value(|seams| std::mem::replace(seams, Seams::doubles()));
         drop(registered);
+        // A read that is still in flight answers after this, and the task that waits for it must
+        // not run on a context that is gone. Last, so that a task that a dropped guard started is
+        // ended too.
+        if let Some(env) = self.env.try_get_value() {
+            env.spawner.stop();
+        }
         count
     }
 
