@@ -462,7 +462,7 @@ const panelState = (page) =>
     const host = (text) =>
       String(text)
         .replace(/\d{1,3}(?:\.\d{1,3}){3}:\d+/g, "HOST")
-        .replace(/\/[^ "'<>]*aiia-ui-s9-browser[a-z0-9-]*\/[a-z-]+-(?:old|new)\/(?:oracle|rust)-state\//g, "/WORK/")
+        .replace(/\/[^ "'<>]*\/[a-z0-9-]+-(?:old|new)\/(?:oracle|rust)-state\//g, "/WORK/")
         .replace(/\bCmd\+/g, "Ctrl+")
         .replace(/\bOption\+/g, "Alt+");
     const norm = (text) => host(String(text || "").replace(/\s+/g, " ").trim());
@@ -1558,10 +1558,12 @@ const openState = (page) =>
     const button = document.getElementById("open-config-file-btn");
     const status = document.getElementById("open-config-file-status");
     const box = document.getElementById("config-file-path");
+    // The state folder is `<work>/<tag>-<engine>-old` for one page and `...-new` for the other. The
+    // folder above it depends on where the run started, so the pattern takes any parent.
     const host = (text) =>
       String(text)
         .replace(/\d{1,3}(?:\.\d{1,3}){3}:\d+/g, "HOST")
-        .replace(/\/[^ "'<>]*aiia-ui-s9-browser[a-z0-9-]*\/[a-z-]+-(?:old|new)\/(?:oracle|rust)-state\//g, "/WORK/");
+        .replace(/\/[^ "'<>]*\/[a-z0-9-]+-(?:old|new)\/(?:oracle|rust)-state\//g, "/WORK/");
     return {
       disabled: button.disabled,
       ariaDisabled: button.getAttribute("aria-disabled"),
