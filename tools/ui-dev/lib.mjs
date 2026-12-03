@@ -75,8 +75,11 @@ export function wasmManifest(wasmDir = WASM_DIR) {
 // Start the Python Web UI on a free port with a fresh state directory under `work`.
 //   prompt, options: the first task that the server creates from its command line.
 //   env: more variables for the process.
+//   host: `--host` of the server. The default is the loopback address.
+//   edit: a function from the text of `config.toml.default` to the text of the config file, which
+//     is written before the start. Without it the server makes its own file.
 // Returns { port, base, state, configPath, render(lang), setLanguage(lang), stop() }.
-export async function startOracle({ work, prompt = "# Hello", options = "A|||B", env = {} } = {}) {
+export async function startOracle({ work, prompt = "# Hello", options = "A|||B", env = {}, host, edit } = {}) {
   const python = process.env.AIIA_ORACLE_PYTHON;
   if (!python) throw new Error("AIIA_ORACLE_PYTHON is not set");
   if (!work) throw new Error("startOracle needs a work directory");
@@ -85,9 +88,12 @@ export async function startOracle({ work, prompt = "# Hello", options = "A|||B",
   const home = path.join(work, "oracle-home");
   fs.mkdirSync(home, { recursive: true });
   fs.mkdirSync(state, { recursive: true });
+  if (edit) {
+    fs.writeFileSync(path.join(state, "config.toml"), edit(fs.readFileSync(path.join(REPO, "config.toml.default"), "utf8")));
+  }
   const child = spawn(
     python,
-    ["tools/golden/serve.py", state, "--prompt", prompt, "--predefined-options", options, "--port", String(port)],
+    ["tools/golden/serve.py", state, "--prompt", prompt, "--predefined-options", options, "--port", String(port), ...(host ? ["--host", host] : [])],
     { cwd: REPO, env: { ...process.env, HOME: home, PYTHONPATH: "src", ...env }, stdio: "ignore" },
   );
   const base = `http://127.0.0.1:${port}`;
@@ -141,13 +147,14 @@ export function rustBinary() {
 //   binary: the executable. The default is `rustBinary()`.
 //   prompt, options: the first task that the server creates from its command line.
 //   language: `web_ui.language` of the config file, written before the start.
+//   host: `--host` of the server. edit: a function from the text of the config file to its new text.
 //   env: more variables for the process. A value here wins over `AIIA_WASM_UI`.
 // The process gets a clean environment, an isolated `HOME` and a config file written from
 // `config.toml.default`, so it never reads your own. The server reads the file once, when it
 // starts, so a test that needs another language starts another server.
 // Returns { port, base, state, configPath, log(), stop() }: the shape of `startOracle`, without
 // `render` and `setLanguage`, because the oracle's config watcher has no counterpart here.
-export async function startRust({ work, binary = rustBinary(), prompt = "# Hello", options = "A|||B", language, env = {} } = {}) {
+export async function startRust({ work, binary = rustBinary(), prompt = "# Hello", options = "A|||B", language, env = {}, host = "127.0.0.1", edit } = {}) {
   if (!work) throw new Error("startRust needs a work directory");
   if (!fs.existsSync(binary)) throw new Error(`no binary at ${binary}: run \`cargo build -p ai-intervention-agent\``);
   const port = await freePort();
@@ -157,6 +164,7 @@ export async function startRust({ work, binary = rustBinary(), prompt = "# Hello
   fs.mkdirSync(home, { recursive: true });
   const configPath = path.join(state, "config.toml");
   fs.copyFileSync(path.join(REPO, "config.toml.default"), configPath);
+  if (edit) fs.writeFileSync(configPath, edit(fs.readFileSync(configPath, "utf8")));
   const setLanguage = (lang) => {
     const text = fs.readFileSync(configPath, "utf8");
     if (!/^language = ".*"$/m.test(text)) throw new Error("no language key in the Rust config");
@@ -167,7 +175,7 @@ export async function startRust({ work, binary = rustBinary(), prompt = "# Hello
   const log = fs.openSync(logPath, "w");
   const child = spawn(
     binary,
-    ["web", "--host", "127.0.0.1", "--port", String(port), "--prompt", prompt, "--predefined-options", options],
+    ["web", "--host", host, "--port", String(port), "--prompt", prompt, "--predefined-options", options],
     {
       cwd: REPO,
       env: {
@@ -336,12 +344,61 @@ export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true } = {
 
 // ---- the page ------------------------------------------------------------------------------
 
+// K-02: what the Rust pages of this process printed. `openPage` keeps the logs of each page it
+// opens. A page that printed a line that starts with `[aiia]` is a Rust page, since the old page
+// prints none. When the process ends, one line says how many console errors, console warnings and
+// page errors of the Rust pages no check allowed, and `tools/browser/run-all.sh` shows it under
+// the result of the script. A check that allows a line (a failure that the test injects, a line
+// that the old page prints too) calls `allowNoise`, which takes the line out of that count.
+const OPENED = [];
+const ALLOWED_NOISE = [];
+
+export function allowNoise(pattern, reason) {
+  ALLOWED_NOISE.push({ pattern, reason });
+}
+
+// The harness opens its contexts with `serviceWorkers: "block"`, and the page says so once for each
+// load. The line comes from the harness, so no check has to name it.
+allowNoise(/Service Worker registration blocked by Playwright/, "the contexts of the harness block service workers");
+
+process.on("exit", () => {
+  const rustPages = OPENED.filter((logs) => logs.console.some((entry) => entry.text.startsWith("[aiia]")));
+  if (rustPages.length === 0) return;
+  let errors = 0;
+  let warnings = 0;
+  let allowed = 0;
+  let pageErrors = 0;
+  const groups = new Map();
+  const note = (line) => {
+    const key = line.replace(/\d+/g, "#").slice(0, 240);
+    groups.set(key, (groups.get(key) || 0) + 1);
+  };
+  for (const logs of rustPages) {
+    for (const entry of logs.console) {
+      if (entry.type !== "error" && entry.type !== "warning") continue;
+      if (ALLOWED_NOISE.some((item) => item.pattern.test(entry.text))) allowed += 1;
+      else {
+        if (entry.type === "error") errors += 1;
+        else warnings += 1;
+        note(`${entry.type}: ${entry.text}`);
+      }
+    }
+    pageErrors += logs.errors.length;
+    for (const error of logs.errors) note(`page error: ${String(error).split("\n")[0]}`);
+  }
+  // The lines come first, most frequent first with digits folded, so that the summary stays the
+  // last `K-02` line of the log.
+  for (const [line, count] of [...groups].sort((a, b) => b[1] - a[1]).slice(0, 15)) console.log(`K-02 not allowed x${count}: ${line}`);
+  console.log(`K-02 Rust-page console: ${errors} errors, ${warnings} warnings and ${pageErrors} page errors that no check allowed; ${allowed} lines allowed; ${rustPages.length} Rust pages`);
+});
+
 // Open `url` in a new page of `context`. Returns { page, logs } where `logs` collects the console
 // messages, the page errors and the failed requests. Unless `waitStarted` is false, the call
 // waits up to `timeoutMs` for the console line `[aiia] started` and fails without it.
 export async function openPage(context, url, { waitStarted = true, timeoutMs = 20000 } = {}) {
   const page = await context.newPage();
   const logs = { console: [], errors: [], failed: [] };
+  OPENED.push(logs);
   let markStarted;
   const started = new Promise((resolve) => {
     markStarted = resolve;

@@ -6,7 +6,7 @@
 //   1. Starts the Python oracle and a proxy in front of it (`tools/ui-dev/lib.mjs`). The proxy
 //      serves the Rust page at `site.base`. The oracle serves the old page at `oracle.base`.
 //   2. Runs the same steps on both pages and checks the rows of `parity-checklist.md` that belong
-//      to S10: G-07, G-08, I-01 to I-07 and D-24.
+//      to S10: A-06, G-07, G-08, I-01 to I-07 and D-24.
 //   3. Writes every check to a report, with the engine, the row and the difference for a failure.
 //
 // The keys `T` and `Ctrl+/` and the states of the no-task page belong to slices that have not
@@ -20,12 +20,12 @@
 //
 // Usage:
 //   node tools/browser/s10_theme.mjs [--engine chromium|webkit] [--only NAME] [--out FILE]
-// Sections: theme, tri-state, sprout, help, teardown.
+// Sections: first-paint, theme, tri-state, sprout, help, teardown.
 
 import fs from "node:fs";
 import path from "node:path";
 
-import { loadPlaywright, openPage, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, loadPlaywright, openPage, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s10-browser";
 
@@ -41,6 +41,18 @@ const OUT = option("out", path.join(WORK, "report.json"));
 const playwright = loadPlaywright();
 const VERSION = wasmManifest().version;
 const APP_URL = `/static/js/wasm/app.js?v=${VERSION}`;
+
+// A context that remembers which routes answered 429 to each of its pages, for `noise`.
+async function newContext(browser, options) {
+  const context = await browser.newContext(options);
+  context.on("response", (response) => {
+    if (response.status() !== 429) return;
+    const frame = response.frame();
+    const page = frame && frame.page();
+    if (page) (page.limitedPaths ||= []).push(new URL(response.url()).pathname);
+  });
+  return context;
+}
 
 const results = [];
 function check(engine, row, name, pass, detail = "") {
@@ -118,7 +130,7 @@ const NO_TASKS = JSON.stringify({ server_time: 1796184577.97, stats: { active: 0
 
 async function openOld(context, url, { noTasks = false } = {}) {
   const page = await context.newPage();
-  const logs = { console: [], errors: [] };
+  const logs = { console: [], errors: [], page };
   page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   if (noTasks) {
@@ -135,6 +147,7 @@ async function openOld(context, url, { noTasks = false } = {}) {
 
 async function openNew(context, url, options = {}) {
   const opened = await openPage(context, url, options);
+  opened.logs.page = opened.page;
   await settle();
   return opened;
 }
@@ -155,7 +168,25 @@ const call = (page, name, ...rest) =>
     { appUrl: APP_URL, name, rest },
   );
 
-const noise = (logs) => logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
+// The oracle limits a route that has no limit of its own to 60 answers a minute. A page asks for
+// the feedback prompts three times when it starts (the first-load sequence of `api-usage.md`), the
+// old page as often as the Rust page, and this script loads a page of each kind for every row, so
+// the rows late in a minute get a 429 on that route. Both pages see it (the baseline run printed
+// the same console line for the old page in WebKit). The status is allowed for that route only: a
+// 429 line counts as allowed while this page has a 429 answer of the route that is not used up yet.
+const LIMITED_ROUTE = "/api/get-feedback-prompts";
+allowNoise(/status of 429/i, `the oracle limits ${LIMITED_ROUTE} and both pages ask for it three times at the start`);
+const noise = (logs) => {
+  let spare = ((logs.page && logs.page.limitedPaths) || []).filter((path) => path === LIMITED_ROUTE).length;
+  return logs.console.filter((entry) => {
+    if (!["error", "warning"].includes(entry.type)) return false;
+    if (spare > 0 && /status of 429/i.test(entry.text)) {
+      spare -= 1;
+      return false;
+    }
+    return true;
+  });
+};
 
 const themeState = (page) =>
   page.evaluate(() => ({
@@ -181,7 +212,7 @@ async function themeSection(E, browser, running) {
   const row = "G-07";
   // Two tabs of one origin: the first flips, the second follows through the storage event.
   for (const kind of ["new", "old"]) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+    const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US" });
     await context.addInitScript(installHelpers);
     try {
       const url = kind === "new" ? running.site.base : running.oracle.base;
@@ -212,7 +243,7 @@ async function themeSection(E, browser, running) {
   }
 
   // The same actions on both pages must leave the same markup behind.
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US" });
   await context.addInitScript(installHelpers);
   try {
     const { fresh, old } = await openBoth(context, running);
@@ -238,7 +269,7 @@ async function themeSection(E, browser, running) {
 
   // G-08: mode auto follows the system.
   for (const kind of ["new", "old"]) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", colorScheme: "dark" });
+    const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US", colorScheme: "dark" });
     await context.addInitScript(installHelpers);
     try {
       const url = kind === "new" ? running.site.base : running.oracle.base;
@@ -341,7 +372,7 @@ const TRI_CASES = [
 ];
 
 async function triStateSection(E, browser, running) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US" });
   await context.addInitScript(installHelpers);
   const blank = await context.newPage();
   try {
@@ -454,7 +485,7 @@ async function sproutSection(E, browser, running) {
   const frames = {};
   for (const theme of ["light", "dark"]) {
     for (const kind of ["new", "old"]) {
-      const context = await browser.newContext({ viewport, locale: "en-US" });
+      const context = await newContext(browser, { viewport, locale: "en-US" });
       await context.addInitScript(installHelpers);
       try {
         const { page, logs } = await openWaiting(context, running, kind === "new" ? "new" : "old", { theme });
@@ -482,7 +513,7 @@ async function sproutSection(E, browser, running) {
 
   // I-05: a hidden page and a blurred window pause the loop and keep its frame.
   for (const kind of ["new", "old"]) {
-    const context = await browser.newContext({ viewport, locale: "en-US" });
+    const context = await newContext(browser, { viewport, locale: "en-US" });
     await context.addInitScript(installHelpers);
     try {
       const { page } = await openWaiting(context, running, kind);
@@ -531,7 +562,7 @@ async function sproutSection(E, browser, running) {
   const fallback = {};
   for (const [label, options] of [["a blocked", { blockSprout: true }], ["a not-JSON", { badSprout: true }]]) {
     for (const kind of ["new", "old"]) {
-      const context = await browser.newContext({ viewport, locale: "en-US" });
+      const context = await newContext(browser, { viewport, locale: "en-US" });
       await context.addInitScript(installHelpers);
       try {
         const { page, logs } = await openWaiting(context, running, kind, options);
@@ -550,7 +581,7 @@ async function sproutSection(E, browser, running) {
 
   // I-07: a theme change repaints with the other palette and keeps the frame.
   for (const kind of ["new", "old"]) {
-    const context = await browser.newContext({ viewport, locale: "en-US" });
+    const context = await newContext(browser, { viewport, locale: "en-US" });
     await context.addInitScript(installHelpers);
     try {
       const { page } = await openWaiting(context, running, kind, { theme: "dark" });
@@ -602,7 +633,7 @@ const helpState = (page) =>
   }, OVERLAY);
 
 async function helpSection(E, browser, running) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US" });
   await context.addInitScript(installHelpers);
   try {
     const { fresh, old } = await openBoth(context, running);
@@ -683,7 +714,7 @@ async function helpSection(E, browser, running) {
 }
 
 async function teardownSection(E, browser, running) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US" });
   await context.addInitScript(installHelpers);
   try {
     const { page, logs } = await openWaiting(context, running, "new");
@@ -718,7 +749,90 @@ async function teardownSection(E, browser, running) {
   }
 }
 
+// A-06: the first paint with the dark theme stored. A script cannot take a picture of the first
+// frame: a screenshot waits for a frame after the load. What it can read is what that frame is
+// made from. A script that runs before the page keeps `data-theme` and the colors of `<html>` and
+// `<body>` at DOMContentLoaded, at the first animation frame and when the engine reports a paint,
+// and every value that `data-theme` takes before then. A light value anywhere is a flash.
+function paintWatch() {
+  const log = { history: [], dcl: null, frame: null, paints: [] };
+  window.__paint = log;
+  const read = () => {
+    const root = document.documentElement;
+    const body = document.body;
+    return {
+      theme: root ? root.getAttribute("data-theme") : null,
+      rootBackground: root ? getComputedStyle(root).backgroundColor : null,
+      bodyBackground: body ? getComputedStyle(body).backgroundColor : null,
+      colorScheme: root ? getComputedStyle(root).colorScheme : null,
+      meta: (document.querySelector('meta[name="theme-color"]') || {}).content || null,
+    };
+  };
+  new MutationObserver(() => log.history.push(document.documentElement.getAttribute("data-theme"))).observe(document, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ["data-theme"],
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    log.dcl = read();
+    requestAnimationFrame(() => {
+      log.frame = read();
+    });
+  });
+  try {
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) log.paints.push({ name: entry.name, ...read() });
+    }).observe({ type: "paint", buffered: true });
+  } catch {
+    // an engine without paint timing keeps the list empty, and the check says so
+  }
+}
+
+const luminance = (color) => {
+  const [red, green, blue] = (/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(color || "") || []).slice(1).map(Number);
+  return red === undefined ? null : (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+};
+
+async function firstPaintSection(E, browser, running) {
+  const row = "A-06";
+  const seen = {};
+  for (const kind of ["new", "old"]) {
+    const context = await newContext(browser, { viewport: { width: 1280, height: 900 }, locale: "en-US", colorScheme: "light" });
+    await context.addInitScript(() => window.localStorage.setItem("theme-preference", "dark"));
+    await context.addInitScript(paintWatch);
+    try {
+      const opened = kind === "new" ? await openNew(context, `${running.site.base}/`) : await openOld(context, `${running.oracle.base}/`);
+      await settle(600);
+      seen[kind] = await opened.page.evaluate(() => ({
+        ...window.__paint,
+        stored: window.localStorage.getItem("theme-preference"),
+        settledMeta: (document.querySelector('meta[name="theme-color"]') || {}).content || null,
+      }));
+    } finally {
+      await context.close();
+    }
+  }
+  const show = (value) => JSON.stringify(value);
+  for (const kind of ["new", "old"]) {
+    const capture = seen[kind];
+    const label = kind === "new" ? "the Rust page" : "the old page";
+    check(E, row, `${label}: the stored dark theme is on <html> at DOMContentLoaded`, capture.dcl && capture.dcl.theme === "dark" && capture.stored === "dark", show(capture.dcl));
+    check(E, row, `${label}: data-theme was never light up to the first frame`, !capture.history.includes("light") && capture.frame && capture.frame.theme === "dark", show({ history: capture.history, frame: capture.frame }));
+    check(E, row, `${label}: the page behind the first frame is dark (body luminance below 0.25)`, luminance(capture.dcl && capture.dcl.bodyBackground) !== null && luminance(capture.dcl.bodyBackground) < 0.25 && luminance(capture.frame.bodyBackground) < 0.25, show({ dcl: capture.dcl && capture.dcl.bodyBackground, frame: capture.frame && capture.frame.bodyBackground }));
+    check(E, row, `${label}: every paint that the engine reports (${capture.paints.length}) was made with the dark theme`, capture.paints.every((entry) => entry.theme === "dark" && luminance(entry.bodyBackground) < 0.25), show(capture.paints));
+  }
+  // The color of the browser toolbar (`theme-color`) is not part of the page. The old page sets it
+  // in a DOMContentLoaded handler of `theme.js`, so it is set before the first frame. The Rust
+  // page sets it when the WebAssembly page starts, which can be after the first frame. Its value
+  // when the page has settled is compared, and the value at the first frame goes into the detail.
+  const pageOnly = (reading) => reading && { theme: reading.theme, rootBackground: reading.rootBackground, bodyBackground: reading.bodyBackground, colorScheme: reading.colorScheme };
+  check(E, row, "both pages read the same page colors at DOMContentLoaded and at the first frame", JSON.stringify([pageOnly(seen.new.dcl), pageOnly(seen.new.frame)]) === JSON.stringify([pageOnly(seen.old.dcl), pageOnly(seen.old.frame)]), show({ new: [pageOnly(seen.new.dcl), pageOnly(seen.new.frame)], old: [pageOnly(seen.old.dcl), pageOnly(seen.old.frame)] }));
+  check(E, row, "the theme-color meta is the same at DOMContentLoaded and once the page has started", seen.new.dcl.meta === seen.old.dcl.meta && seen.new.settledMeta === seen.old.settledMeta && seen.new.settledMeta === "#1a1a1f", `at DOMContentLoaded new ${seen.new.dcl.meta}, old ${seen.old.dcl.meta}; at the first frame new ${seen.new.frame.meta}, old ${seen.old.frame.meta}; settled new ${seen.new.settledMeta}, old ${seen.old.settledMeta}`);
+  check(E, row, "both pages report the same paints", JSON.stringify(seen.new.paints.map((entry) => entry.name)) === JSON.stringify(seen.old.paints.map((entry) => entry.name)), show({ new: seen.new.paints.map((entry) => entry.name), old: seen.old.paints.map((entry) => entry.name) }));
+}
+
 const SECTIONS = {
+  "first-paint": firstPaintSection,
   theme: themeSection,
   "tri-state": triStateSection,
   sprout: sproutSection,

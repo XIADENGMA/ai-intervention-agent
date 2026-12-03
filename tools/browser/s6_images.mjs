@@ -31,7 +31,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { loadPlaywright, openPage, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, loadPlaywright, openPage, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s6-browser";
 
@@ -308,7 +308,19 @@ const bytesOf = (name) => [...fs.readFileSync(fixture(name))];
 
 // ---- the pages -----------------------------------------------------------------------------
 
-const noise = (logs) => logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
+// WebKit prints one error when a click that the test sends reaches the permission request that a
+// page makes on its first interaction (`autoRequestPermission`). The old page makes the same
+// request and WebKit prints the same line for it (seen in the modal, strip and urls sections), so
+// the Rust page may print it when the old page printed it too. A session without an old page
+// allows nothing.
+const SAME_IN_BOTH = [/^Notification prompting can only be done from a user gesture\.$/];
+for (const pattern of SAME_IN_BOTH) allowNoise(pattern, "the old page prints the same line; each section compares the two pages");
+const noise = (logs, reference = null) =>
+  logs.console.filter(
+    (entry) =>
+      ["error", "warning"].includes(entry.type) &&
+      !(reference && SAME_IN_BOTH.some((pattern) => pattern.test(entry.text)) && reference.console.some((other) => other.text === entry.text)),
+  );
 
 const call = (page, name, ...rest) =>
   page.evaluate(
@@ -547,7 +559,7 @@ async function wiringSection(E, browser, running, getPair) {
   // The input is emptied so that the same file can be chosen again.
   const emptied = await onBoth(pages, (d) => d.page.evaluate(() => document.getElementById("file-upload-input").value));
   check(E, "D-09", "the input is empty after a choice", emptied.old === "" && emptied.fresh === "", show(emptied));
-  const noisy = noise(pages.fresh.logs);
+  const noisy = noise(pages.fresh.logs, pages.old.logs);
   check(E, "D-09", "the Rust page logs no error or warning", noisy.length === 0 && pages.fresh.logs.errors.length === 0, show(noisy));
 }
 
@@ -589,12 +601,28 @@ async function intakeSection(E, browser, running, getPair) {
     const b = seen.fresh;
     check(E, row, `${id}: same status lines`, same(a.status, b.status), show({ old: a.status, new: b.status }));
     check(E, row, `${id}: same list (name, type, original size)`, same(trim(a.list), trim(b.list)), show({ old: trim(a.list), new: trim(b.list) }));
-    check(E, "D-09", `${id}: same strip, counter and container`, same(a.tiles, b.tiles) && same(a.chrome, b.chrome), same(a.tiles, b.tiles) ? show({ old: a.chrome, new: b.chrome }) : `old ${a.tiles.slice(0, 160)} new ${b.tiles.slice(0, 160)}`);
-    if (a.files.length === 0 && b.files.length === 0) continue;
     const fa = a.files[0];
     const fb = b.files[0];
     const identical = Boolean(fa && fb && fa.hash === fb.hash);
     const ratio = fa && fb ? Math.abs(fa.size - fb.size) / Math.max(fa.size, fb.size) : 1;
+    // The tile of a shrunk picture says the size of its new file. Both pages make the same calls on
+    // the canvas, but the JPEG encoder of WebKit gives a few bytes more to the page that encodes
+    // first after an earlier encode, whichever page that is: with the Rust page first, the two
+    // sizes swap (45730 and 45720 bytes for wide.jpg, probed with the order of the pages reversed).
+    // So two good shrinks can differ in the last digit of the tile. Then the strips are compared
+    // with that size masked, and each tile must say the size of its own file. Files with identical
+    // bytes keep the strict comparison.
+    const reencoded = Boolean(fa && fb && !identical && fa.name === fb.name && fa.type === fb.type && same(fa.dims, fb.dims) && ratio <= 0.05);
+    if (reencoded) {
+      const masked = (html) => html.replace(/\([\d.,]+ KB\)/g, "(SIZE)");
+      const shown = (html) => (/\(([\d.,]+) KB\)/.exec(html) || [])[1];
+      const written = (size) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(size / 1024);
+      check(E, "D-09", `${id}: same strip, counter and container (the size of a re-encoded file aside)`, same(masked(a.tiles), masked(b.tiles)) && same(a.chrome, b.chrome), same(masked(a.tiles), masked(b.tiles)) ? show({ old: a.chrome, new: b.chrome }) : `old ${a.tiles.slice(0, 200)} new ${b.tiles.slice(0, 200)}`);
+      check(E, "D-09", `${id}: each tile says the size of the file that goes up`, shown(a.tiles) === written(fa.size) && shown(b.tiles) === written(fb.size), show({ old: [shown(a.tiles), written(fa.size)], new: [shown(b.tiles), written(fb.size)] }));
+    } else {
+      check(E, "D-09", `${id}: same strip, counter and container`, same(a.tiles, b.tiles) && same(a.chrome, b.chrome), same(a.tiles, b.tiles) ? show({ old: a.chrome, new: b.chrome }) : `old ${a.tiles.slice(0, 160)} new ${b.tiles.slice(0, 160)}`);
+    }
+    if (a.files.length === 0 && b.files.length === 0) continue;
     sizes.push({ engine: E, id, old: fa && fa.size, new: fb && fb.size, type: fa && fa.type, identical });
     check(E, row, `${id}: the file that goes up has the same name, type and pixels`, fa && fb && fa.name === fb.name && fa.type === fb.type && same(fa.dims, fb.dims), show({ old: fa, new: fb }));
     check(E, row, `${id}: the size is in the same class (${fa && fa.size} against ${fb && fb.size} bytes)`, ratio <= 0.05, `${(ratio * 100).toFixed(2)}% apart${identical ? ", identical bytes" : ""}`);
@@ -620,7 +648,7 @@ async function intakeSection(E, browser, running, getPair) {
       check(E, "D-11", "the GIF goes up as it was picked", fb.hash === crypto.createHash("sha256").update(fs.readFileSync(fixture(file))).digest("hex"), fb.hash);
     }
   }
-  const noisy = noise(pages.fresh.logs);
+  const noisy = noise(pages.fresh.logs, pages.old.logs);
   check(E, "D-09", "the Rust page logs no error or warning while it takes in pictures", noisy.length === 0 && pages.fresh.logs.errors.length === 0, show(noisy));
   console.log(`[${E}] sizes: ${JSON.stringify(sizes)}`);
   results.push({ engine: E, row: "sizes", name: "sizes of the files that go up", pass: true, detail: JSON.stringify(sizes) });
@@ -653,7 +681,7 @@ async function limitsSection(E, browser, running, getPair) {
     check(E, row, `${name}: same list, strip and counter`, same(seen.old.list, seen.fresh.list) && same(seen.old.tiles, seen.fresh.tiles) && same(seen.old.chrome, seen.fresh.chrome), show({ old: seen.old.list.length, new: seen.fresh.list.length }));
     if (name.startsWith("eleven")) check(E, "D-11", "ten pictures are in the list and the eleventh was refused", seen.fresh.list.length === 10, String(seen.fresh.list.length));
   }
-  const noisy = noise(pages.fresh.logs);
+  const noisy = noise(pages.fresh.logs, pages.old.logs);
   check(E, "D-11", "the Rust page logs no error or warning at the limits", noisy.length === 0 && pages.fresh.logs.errors.length === 0, show(noisy));
 }
 
@@ -689,7 +717,7 @@ async function pasteSection(E, browser, running, getPair) {
     if (name.startsWith("an image with the box not focused")) check(E, "D-10", "nothing is added when the box has no focus", seen.fresh.list.length === 0 && seen.fresh.prevented === false, show(seen.fresh));
     if (name.includes("becomes an image")) check(E, "D-13", `${name}: the Rust page holds one picture`, seen.fresh.list.length === 1 && seen.fresh.prevented === true, show(seen.fresh.list));
   }
-  const noisy = noise(pages.fresh.logs);
+  const noisy = noise(pages.fresh.logs, pages.old.logs);
   check(E, "D-13", "the Rust page logs no error or warning on paste", noisy.length === 0 && pages.fresh.logs.errors.length === 0, show(noisy));
 }
 
@@ -762,7 +790,7 @@ async function dropSection(E, browser, running, getPair) {
     return { drop, status: await d.status(), count: (await d.list()).length };
   });
   check(E, "D-11", "a drop on a full strip is refused with the same words", same(full.old, full.fresh) && full.fresh.count === 10, show(full));
-  const noisy = noise(pages.fresh.logs);
+  const noisy = noise(pages.fresh.logs, pages.old.logs);
   check(E, "D-09", "the Rust page logs no error or warning on drag and drop", noisy.length === 0 && pages.fresh.logs.errors.length === 0, show(noisy));
 }
 
@@ -849,7 +877,7 @@ async function modalSection(E, browser, running, getPair) {
   check(E, "D-14", "a click on a thumbnail opens the view with a picture and a caption", o.shown && o.cls.includes("show") && o.imageIsBlob && o.caption.length > 0, show(o));
   check(E, "D-14", "Tab and Shift+Tab keep the focus in the view", seen.fresh.tabs.every((focus) => focus && focus.includes("image-modal-close")), show(seen.fresh.tabs));
   check(E, "D-14", "Escape closes the view, a background click and the close button too", !seen.fresh.afterEscape.shown && !seen.fresh.afterBackground.shown && !seen.fresh.afterClose.shown, show([seen.fresh.afterEscape.shown, seen.fresh.afterBackground.shown, seen.fresh.afterClose.shown]));
-  const noisy = noise(pages.fresh.logs);
+  const noisy = noise(pages.fresh.logs, pages.old.logs);
   check(E, "D-14", "the Rust page logs no error or warning in the large view", noisy.length === 0 && pages.fresh.logs.errors.length === 0, show(noisy));
 }
 
@@ -881,7 +909,7 @@ async function stripSection(E, browser, running, getPair) {
   }
   check(E, "D-09", "while a big picture shrinks its tile shows the spinner, then the thumbnail", seen.fresh.spinner.includes("loading-spinner") === seen.old.spinner.includes("loading-spinner") && seen.fresh.thumbnail.includes("image-preview-thumbnail"), `old spinner ${seen.old.spinner.includes("loading-spinner")}, new ${seen.fresh.spinner.includes("loading-spinner")}`);
   check(E, "D-15", "one tile is removed and then all are cleared", seen.fresh.removed.names.length === 2 && seen.fresh.cleared.count === 0 && seen.fresh.cleared.chrome.containerShown === false, show(seen.fresh.removed.names));
-  const noisy = noise(pages.fresh.logs);
+  const noisy = noise(pages.fresh.logs, pages.old.logs);
   check(E, "D-15", "the Rust page logs no error or warning on remove and clear", noisy.length === 0 && pages.fresh.logs.errors.length === 0, show(noisy));
 }
 
@@ -955,7 +983,7 @@ async function urlsSection(E, browser, running, getPair) {
   check(E, "F-019", "a removed picture's URL is revoked and the other one still loads", seen.fresh.liveBefore.every(Boolean) && seen.fresh.liveAfterRemove[0] === false && seen.fresh.liveAfterRemove[1] === true, show(seen.fresh.liveAfterRemove));
   check(E, "F-019", "a page that is gone has no URL, no interval and no picture", seen.fresh.gone.count === 0 && seen.fresh.gone.pictures === 0 && seen.fresh.gone.remainingAlive === false, show(seen.fresh.gone));
   // The probe above loads a URL that was revoked, and each engine logs that in its own words.
-  const noisy = noise(pages.fresh.logs).filter((entry) => !/ERR_FILE_NOT_FOUND|WebKitBlobResource/.test(entry.text));
+  const noisy = noise(pages.fresh.logs, pages.old.logs).filter((entry) => !/ERR_FILE_NOT_FOUND|WebKitBlobResource/.test(entry.text));
   check(E, "F-019", "the Rust page logs no error or warning around the URLs", noisy.length === 0 && pages.fresh.logs.errors.length === 0, show(noisy));
 }
 

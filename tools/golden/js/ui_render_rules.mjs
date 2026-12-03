@@ -25,7 +25,7 @@ import {
 } from "./_render_rule_cases.mjs";
 import { trickyStrings, writeVectors } from "./_util.mjs";
 
-const page = createOldPage();
+const page = createOldPage({ prism: true });
 const { win, document } = page;
 
 const meta = {
@@ -42,7 +42,8 @@ function cleanUrl(href) {
   }
 }
 
-// The language label of a code block, or null when the toolbar has none.
+// The language label of a code block, or null when the toolbar has none. The label comes from the
+// class after Prism has rewritten it, as on the page.
 function codeLabel(className) {
   document.body.innerHTML = '<div id="description"></div>';
   const element = document.getElementById("description");
@@ -52,6 +53,8 @@ function codeLabel(className) {
   code.textContent = "x";
   pre.appendChild(code);
   element.appendChild(pre);
+  // The page runs Prism first. It rewrites the class that `processCodeBlocks` reads.
+  win.Prism.highlightAllUnder(element);
   win.processCodeBlocks(element);
   const label = element.querySelector(".language-label");
   return label ? label.textContent : null;

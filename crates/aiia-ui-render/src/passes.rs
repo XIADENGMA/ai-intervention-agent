@@ -18,7 +18,7 @@ use crate::escape::{
 };
 use crate::html::{self, Attr, StartTag, Token};
 use crate::links::{
-    ImageKind, LinkKind, classify_prompt_image, classify_prompt_link, code_language,
+    ImageKind, LinkKind, classify_prompt_image, classify_prompt_link, code_language, is_class_space,
 };
 use crate::strike::{self, Piece};
 use crate::url_check::ImageUrlCheck;
@@ -162,7 +162,7 @@ impl Walk<'_> {
                     && pre.language.is_none()
                 {
                     let class = tag.attr("class").unwrap_or("");
-                    pre.language = Some(code_language(class).to_owned());
+                    pre.language = Some(code_language(class));
                 }
                 self.open(tag, Kind::Plain, &[]);
             }
@@ -281,10 +281,6 @@ fn parser_newlines(raw: &str) -> Cow<'_, str> {
     } else {
         Cow::Borrowed(raw)
     }
-}
-
-fn is_class_space(ch: char) -> bool {
-    matches!(ch, '\t' | '\n' | '\u{c}' | '\r' | ' ')
 }
 
 /// Whether the element and its attributes may appear in the output.

@@ -156,6 +156,13 @@ export function codeClasses() {
     "language-+", "language--", "language-_", "language-text", "language-TEXT", "language-Text", "xlanguage-js", "language-js-x",
     "language-js.x", "language-12", "hljs language-bash", "language-language-js", "language-", "language-  js", "LANGUAGE-js",
     "language-\u00df", "language-i\u0307", "language-ǆ", "language-a\tb", "language-a\nb", "  language-js", "language-js  ",
+    // Names that marked writes after the first word of an info string, and that Prism's pattern
+    // takes or rejects: a plus sign, a tag, a reference, a hash sign, an upper-case text, a name
+    // that is `none`, a prefix in another case, and a no-break space or a vertical tab, which
+    // are white space for the pattern and not for the class list.
+    "language-+x", "language-<script>alert(1)</script>", "language-&quot;x", "language-Text+", "language-C#",
+    "language-c-sharp", "language-none", "language-NONE", "Language-JS", "lang-JS", "language-TEXT-x",
+    "language-js\u00a0x", "language-js\u000bx", "language-\u4e2d\u6587x", "language-x language-y",
   ]);
 }
 
