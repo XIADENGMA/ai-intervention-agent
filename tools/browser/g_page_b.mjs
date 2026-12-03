@@ -10,9 +10,11 @@
 // of that test.
 //
 // What it does:
-//   1. Starts the Python oracle and a proxy in front of it. The proxy serves the Rust page at
-//      `site.base`. The oracle serves the old page at `oracle.base`. Both pages talk to the same
-//      oracle, so a task that the script makes shows on both.
+//   1. Starts the Python oracle and a proxy in front of it, one pair for each engine. The proxy
+//      serves the Rust page at `site.base`. The oracle serves the old page at `oracle.base`. Both
+//      pages talk to the same oracle, so a task that the script makes shows on both. The engines
+//      do not share a site, because the tasks keep their ids and the old page keeps the language
+//      that a section gave it.
 //   2. Sections `code` and `tabs` put a clipboard double into the page (a Clipboard API that
 //      works, refuses, throws, has no `writeText` or is not there at all, and an `execCommand`
 //      that works, refuses or throws), do the gesture, and read what the page wrote, which
@@ -845,9 +847,12 @@ async function heldSection(E, browser, work) {
 async function main() {
   fs.mkdirSync(WORK, { recursive: true });
   const wanted = (name) => !ONLY || ONLY.split(",").includes(name);
-  const running = await startSite(path.join(WORK, "site"));
-  try {
-    for (const E of ENGINES) {
+  for (const E of ENGINES) {
+    // Each engine gets a site of its own. The tabs and submit sections make tasks with fixed ids, and
+    // the old page keeps the language that a section switched it to, so a site shared by two
+    // engines refuses the second engine with a 409 and starts its old page in the wrong language.
+    const running = await startSite(path.join(WORK, `site-${E}`));
+    try {
       const browser = await playwright[E].launch();
       try {
         const run = async (name, body) => {
@@ -869,9 +874,9 @@ async function main() {
       } finally {
         await browser.close();
       }
+    } finally {
+      running.stop();
     }
-  } finally {
-    running.stop();
   }
   const failed = results.filter((item) => !item.pass);
   fs.writeFileSync(OUT, JSON.stringify({ version: VERSION, results }, null, 2));
