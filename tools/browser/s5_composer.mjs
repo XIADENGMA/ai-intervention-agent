@@ -148,8 +148,8 @@ async function reopen(kind, context, running, task, previousPage) {
 }
 
 // One site per section and engine, so that the tasks of one section never show in another.
-async function withSite(engine, name, run) {
-  const running = await startSite({ work: path.join(WORK, `${engine}-${name}`), lang: "en" });
+async function withSite(engine, name, run, lang = "en") {
+  const running = await startSite({ work: path.join(WORK, `${engine}-${name}`), lang });
   try {
     await run(running);
   } finally {
@@ -514,20 +514,16 @@ async function heightSection(E, browser) {
 
 // ---- the byte counter ----------------------------------------------------------------------
 
-// The counter of a page. The translator of the Rust page does not fill in `{{size}}` yet (the
-// lookup of `aiia-ui-core::i18n` is not connected to it), so its label is `{{size}} bytes`. The
-// export `byte_counter_view` gives the label that the same rules make with the plain English
-// text, which is the English translation. `label` is the text that the two pages are compared on.
-async function counterState(kind, page) {
+// What a person sees of the counter of a page: whether it is hidden, the label and the classes.
+// The two pages are compared on the text that they show, with no help from the Rust side. The
+// first version of this test read the label through an export, because the translator of the Rust
+// page left `{{size}}` in the text, and so it let the braces reach the page.
+async function counterState(_kind, page) {
   const shown = await page.evaluate(() => {
     const counter = document.getElementById("feedback-char-counter");
     return { hidden: counter.hidden, text: counter.textContent, className: counter.className };
   });
-  if (kind === "old") return { ...shown, label: shown.text, stopgap: false };
-  const probe = JSON.parse(await call(page, "byte_counter_view"));
-  const stopgap = shown.text.includes("{{size}}");
-  const consistent = probe.hidden === shown.hidden && (probe.class === null || shown.className.split(/\s+/).includes(probe.class));
-  return { ...shown, label: stopgap ? probe.text : shown.text, stopgap, consistent };
+  return { ...shown, label: shown.text };
 }
 const comparable = (state) => ({ hidden: state.hidden, label: state.label, className: state.className });
 
@@ -586,7 +582,7 @@ async function counterSection(E, browser) {
             await type(pages[kind], item.text);
             seen[kind] = await counterState(kind, pages[kind]);
           }
-          check(E, "D-08", `limit ${limit}: ${item.name}: both pages show the same counter`, same(comparable(seen.new), comparable(seen.old)) && seen.new.consistent !== false, JSON.stringify(seen));
+          check(E, "D-08", `limit ${limit}: ${item.name}: both pages show the same counter`, same(comparable(seen.new), comparable(seen.old)), JSON.stringify(seen));
           const empty = item.bytes === 0;
           check(E, "D-08", `limit ${limit}: ${item.name}: the counter says ${item.bytes} bytes`, empty ? seen.new.hidden && seen.new.label === "" : !seen.new.hidden && seen.new.label.replace(/,/g, "").includes(String(item.bytes)), JSON.stringify(seen.new));
         }
@@ -616,7 +612,7 @@ async function counterSection(E, browser) {
           await type(pages[kind], "z".repeat(90));
           seen[kind] = await counterState(kind, pages[kind]);
         }
-        check(E, "D-08", `a limit of ${JSON.stringify(bad)}: both pages show the same counter`, same(comparable(seen.new), comparable(seen.old)) && seen.new.consistent !== false, JSON.stringify(seen));
+        check(E, "D-08", `a limit of ${JSON.stringify(bad)}: both pages show the same counter`, same(comparable(seen.new), comparable(seen.old)), JSON.stringify(seen));
       }
       const noisy = noise(fresh.logs);
       check(E, "D-08", "the Rust page logs no error or warning", noisy.length === 0 && fresh.logs.errors.length === 0, JSON.stringify(noisy));
@@ -624,6 +620,48 @@ async function counterSection(E, browser) {
       await context.close();
     }
   });
+
+  // The label is a translated text with the size in it. Both pages must say the same in each
+  // language, and the braces of the template must not reach the page.
+  const labelCases = [
+    { name: "an empty box", text: "" },
+    { name: "5 bytes, no warning", text: "hello" },
+    { name: "85 of 100 bytes, a warning with the limit", text: "x".repeat(85) },
+    { name: "101 of 100 bytes, over the limit", text: "x".repeat(101) },
+    { name: "two lines of Chinese text", text: "你好\n世界" },
+  ];
+  for (const lang of ["zh-CN", "zh-TW"]) {
+    await withSite(E, `counter-${lang}`, async (running) => {
+      await createTask(running.oracle.base, TEXT_TASK);
+      const served = await servedTask(running.oracle.base, TEXT_TASK.task_id);
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: lang });
+      try {
+        const old = await openOld(context, running.oracle.base, { options: 2 });
+        const fresh = await openNew(context, running.site.base, served);
+        const pages = { new: fresh.page, old: old.page };
+        for (const kind of ["new", "old"]) {
+          await pages[kind].evaluate(() => document.getElementById("feedback-char-counter").setAttribute("data-max-bytes", "100"));
+        }
+        for (const item of labelCases) {
+          const seen = {};
+          for (const kind of ["new", "old"]) {
+            await pages[kind].evaluate((value) => {
+              const box = document.getElementById("feedback-text");
+              box.value = value;
+              box.dispatchEvent(new Event("input", { bubbles: true }));
+            }, item.text);
+            seen[kind] = await counterState(kind, pages[kind]);
+          }
+          const braces = seen.new.text.includes("{{") || seen.new.text.includes("}}");
+          check(E, "D-08", `${lang}: ${item.name}: both pages show the same counter and no braces`, same(comparable(seen.new), comparable(seen.old)) && !braces, JSON.stringify(seen));
+        }
+        const noisy = noise(fresh.logs);
+        check(E, "D-08", `${lang}: the Rust page logs no error or warning`, noisy.length === 0 && fresh.logs.errors.length === 0, JSON.stringify(noisy));
+      } finally {
+        await context.close();
+      }
+    }, lang);
+  }
 }
 
 // ---- the insert-code dialog ----------------------------------------------------------------
@@ -676,8 +714,7 @@ const settleRead = (page, index, how, value) =>
     else waiting.reject(Object.assign(new Error("late"), { name: "NotAllowedError" }));
   }, { index, how, value });
 
-// What a person could see of the dialog and the answer box. The text of the hint is a boolean:
-// the translator of the Rust page does not carry the English text yet (the key is compared).
+// What a person could see of the dialog and the answer box, with the text of the hint as it is.
 const codeSnapshot = (page) =>
   page.evaluate(() => {
     const label = (el) => {
@@ -694,7 +731,7 @@ const codeSnapshot = (page) =>
       show: panel.classList.contains("show"),
       hidden: panel.classList.contains("hidden"),
       hintKey: hint.getAttribute("data-i18n"),
-      hintText: hint.textContent.length > 0,
+      hintText: hint.textContent,
       dialogText: document.getElementById("code-paste-textarea").value,
       inert: [...document.querySelectorAll("[inert]")].map(label),
       active: label(active),
@@ -1259,21 +1296,27 @@ async function slashSection(E, browser) {
   const contexts = [desktop];
   try {
     // The Rust page does not draw the text of the task yet (S3 does), so its answer box sits higher
-    // than in the old page. A spacer of the missing height puts the box at the same place, and the
-    // list then gets the same rectangle in both pages.
+    // than in the old page. A spacer in each page puts both boxes at the same place, and the list
+    // then gets the same rectangle in both pages. The place is a whole number of pixels: the list
+    // is placed with `Math.round(innerHeight - top + gap)`, and a box that sits on a half pixel
+    // (541.5 was seen) is on the tie of that rounding, where a wobble of 1/64 px in the height of a
+    // spacer turns 365 into 364. An earlier version of this test failed once in two runs for that
+    // reason, and not because of the Rust code.
     const alignBoxes = async (pair) => {
-      const top = (page) => page.evaluate(() => document.getElementById("feedback-text").getBoundingClientRect().top);
-      const missing = (await top(pair.pages.old)) - (await top(pair.pages.new));
-      await pair.pages.new.evaluate((missing) => {
-        let spacer = document.getElementById("s5-test-spacer");
-        if (!spacer) {
-          spacer = document.createElement("div");
-          spacer.id = "s5-test-spacer";
-          const container = document.getElementById("content-container");
-          container.insertBefore(spacer, container.firstChild);
-        }
-        spacer.style.height = `${Math.max(0, (parseFloat(spacer.style.height) || 0) + missing)}px`;
-      }, missing);
+      const tops = await pair.both((kind, page) => page.evaluate(() => document.getElementById("feedback-text").getBoundingClientRect().top));
+      const target = Math.ceil(Math.max(tops.old, tops.new));
+      for (const kind of KINDS) {
+        await pair.pages[kind].evaluate((delta) => {
+          let spacer = document.getElementById("s5-test-spacer");
+          if (!spacer) {
+            spacer = document.createElement("div");
+            spacer.id = "s5-test-spacer";
+            const container = document.getElementById("content-container");
+            container.insertBefore(spacer, container.firstChild);
+          }
+          spacer.style.height = `${(parseFloat(spacer.style.height) || 0) + delta}px`;
+        }, target - tops[kind]);
+      }
     };
     const openPair = async (context) => {
       await freshSite();
@@ -1612,6 +1655,7 @@ async function slashSection(E, browser) {
       page.evaluate(() => {
         const box = document.getElementById("feedback-text");
         box.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true, data: "" }));
+        box.dispatchEvent(new CompositionEvent("compositionupdate", { bubbles: true, data: "/de" }));
         box.value = "/de";
         box.setSelectionRange(3, 3);
         box.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertCompositionText", data: "/de", isComposing: true }));
@@ -1635,6 +1679,7 @@ async function slashSection(E, browser) {
     await pair.both((kind, page) =>
       page.evaluate(() => {
         const box = document.getElementById("feedback-text");
+        box.dispatchEvent(new CompositionEvent("compositionupdate", { bubbles: true, data: "/dep" }));
         box.value = "/dep";
         box.setSelectionRange(4, 4);
         box.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertCompositionText", data: "/dep", isComposing: true }));
@@ -1729,7 +1774,10 @@ async function slashSection(E, browser) {
     compare("D-28", "the place of the list on a desktop view", seen, seen.new.hidden === false && seen.new.style.left !== "");
     for (const [width, height] of [[800, 600], [1100, 760], [500, 420], [1280, 300], [1280, 900]]) {
       await pair.both((kind, page) => page.setViewportSize({ width, height }));
-      await settle(150);
+      await pair.both((kind, page) => page.evaluate(() => window.dispatchEvent(new Event("resize"))));
+      // The handlers of both pages write the variables of the dock, and the layout moves. The boxes
+      // are put in line after that, and the list is told once more.
+      await settle(300);
       await alignBoxes(pair);
       await pair.both((kind, page) => page.evaluate(() => window.dispatchEvent(new Event("resize"))));
       seen = await pair.snap(300);
