@@ -1,0 +1,411 @@
+{
+  "name": "routes_web_ui_notify",
+  "about": "The notification, feedback-config and Bark test requests of tests/test_web_ui_routes.py, with the literal bodies of the Python tests, against a fake Bark server. Each read after a write shows what the write left in the config.",
+  "bark": [
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"code\":200,\"message\":\"success\"}"
+    },
+    {
+      "status": 401,
+      "content_type": "application/json",
+      "body": "{\"code\":401,\"message\":\"Invalid device key\"}"
+    },
+    {
+      "abort": true
+    }
+  ],
+  "config": {
+    "mdns": {
+      "enabled": false
+    },
+    "web_ui": {
+      "external_base_url": "http://ui.example.test:8080"
+    },
+    "notification": {
+      "enabled": true,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "valid-key",
+      "retry_count": 0
+    }
+  },
+  "steps": [
+    {
+      "op": "align",
+      "period_ms": 1000
+    },
+    {
+      "op": "request",
+      "id": "bark_test_missing_device_key_returns_400",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {
+        "bark_url": "https://example.com/push",
+        "bark_device_key": ""
+      }
+    },
+    {
+      "op": "request",
+      "id": "bark_test_send_success",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {
+        "bark_device_key": "real-key",
+        "bark_url": "{{bark_url}}",
+        "bark_action": "url",
+        "bark_url_template": "{base_url}/?task_id={task_id}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bark_test_send_fail_with_error_detail",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {
+        "bark_device_key": "bad-key",
+        "bark_url": "{{bark_url}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bark_test_send_fail_no_error_detail",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {
+        "bark_device_key": "key2",
+        "bark_url": "{{bark_url}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bark_test_address_is_not_http_is_a_failed_send",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {
+        "bark_device_key": "key3",
+        "bark_url": "ftp://bark.test/push"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bark_test_no_json_body",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "text": "not json"
+    },
+    {
+      "op": "align",
+      "period_ms": 1000
+    },
+    {
+      "op": "request",
+      "id": "new_tasks_count_zero_skipped",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "count": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "new_tasks_task_ids_non_list_ignored",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "taskIds": "not-a-list",
+        "count": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "new_tasks_task_ids_none_does_not_fallback_to_legacy_key",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "taskIds": null,
+        "task_ids": [
+          "legacy-task"
+        ],
+        "count": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "new_tasks_legacy_task_ids_key_still_supported",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "count": 1,
+        "task_ids": [
+          "legacy-task"
+        ]
+      },
+      "capture": {
+        "event_legacy": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "new_tasks_empty_body_skipped",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "new_tasks_send_success_single_task",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "count": 1,
+        "taskIds": [
+          "task-abc"
+        ]
+      },
+      "capture": {
+        "event_single": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "new_tasks_send_success_multiple_tasks",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "count": 3,
+        "taskIds": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "capture": {
+        "event_multiple": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "new_tasks_task_ids_with_none_and_empty",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "taskIds": [
+          null,
+          "",
+          "valid-id"
+        ]
+      },
+      "capture": {
+        "event_filtered": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "new_tasks_count_from_float",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "count": 2.7,
+        "taskIds": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "capture": {
+        "event_float": "$.event_id"
+      }
+    },
+    {
+      "op": "bark_log",
+      "id": "pushes",
+      "requests": 8
+    },
+    {
+      "op": "align",
+      "period_ms": 1000
+    },
+    {
+      "op": "request",
+      "id": "get_notification_config_success_before",
+      "method": "GET",
+      "path": "/api/get-notification-config"
+    },
+    {
+      "op": "request",
+      "id": "update_notification_config_no_recognizable_fields",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": {
+        "unknown_field": "value"
+      }
+    },
+    {
+      "op": "request",
+      "id": "update_notification_config_update_multiple_fields",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": {
+        "enabled": true,
+        "soundVolume": 60,
+        "webTimeout": 3000,
+        "barkEnabled": true,
+        "barkDeviceKey": "my-key",
+        "soundEnabled": true,
+        "soundMute": false,
+        "macosNativeEnabled": true,
+        "barkUrl": "https://bark.test",
+        "barkIcon": "icon.png",
+        "barkAction": "open",
+        "webEnabled": true,
+        "webIcon": "alert.png",
+        "autoRequestPermission": true,
+        "soundFile": "chime.mp3",
+        "mobileOptimized": true,
+        "mobileVibrate": true
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_notification_config_after_multiple_fields",
+      "method": "GET",
+      "path": "/api/get-notification-config"
+    },
+    {
+      "op": "request",
+      "id": "update_notification_config_sound_volume_invalid_falls_back",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": {
+        "soundVolume": "not_a_number"
+      }
+    },
+    {
+      "op": "request",
+      "id": "update_notification_config_web_timeout_invalid_falls_back",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": {
+        "webTimeout": "bad"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_notification_config_after_invalid_numbers",
+      "method": "GET",
+      "path": "/api/get-notification-config"
+    },
+    {
+      "op": "request",
+      "id": "update_notification_config_non_dict_body_is_refused",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "json": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "op": "request",
+      "id": "get_notification_config_after_refused_body",
+      "method": "GET",
+      "path": "/api/get-notification-config"
+    },
+    {
+      "op": "align",
+      "period_ms": 1000
+    },
+    {
+      "op": "request",
+      "id": "get_feedback_prompts_success_before",
+      "method": "GET",
+      "path": "/api/get-feedback-prompts"
+    },
+    {
+      "op": "request",
+      "id": "update_feedback_non_int_frontend_countdown_returns_400",
+      "method": "POST",
+      "path": "/api/update-feedback-config",
+      "json": {
+        "frontend_countdown": "not-an-int"
+      }
+    },
+    {
+      "op": "request",
+      "id": "update_feedback_zero_frontend_countdown_disables_timer",
+      "method": "POST",
+      "path": "/api/update-feedback-config",
+      "json": {
+        "frontend_countdown": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_feedback_prompts_after_zero_countdown",
+      "method": "GET",
+      "path": "/api/get-feedback-prompts"
+    },
+    {
+      "op": "request",
+      "id": "update_feedback_only_resubmit_prompt_is_updated",
+      "method": "POST",
+      "path": "/api/update-feedback-config",
+      "json": {
+        "resubmit_prompt": "请马上回复"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_feedback_prompts_after_resubmit_prompt",
+      "method": "GET",
+      "path": "/api/get-feedback-prompts"
+    },
+    {
+      "op": "request",
+      "id": "update_feedback_only_prompt_suffix_is_updated",
+      "method": "POST",
+      "path": "/api/update-feedback-config",
+      "json": {
+        "prompt_suffix": "\n（自动追加）"
+      }
+    },
+    {
+      "op": "request",
+      "id": "get_feedback_prompts_after_prompt_suffix",
+      "method": "GET",
+      "path": "/api/get-feedback-prompts"
+    },
+    {
+      "op": "request",
+      "id": "update_feedback_no_recognised_fields_returns_success_with_message",
+      "method": "POST",
+      "path": "/api/update-feedback-config",
+      "json": {
+        "unknown_field": 123
+      }
+    },
+    {
+      "op": "request",
+      "id": "update_feedback_non_dict_payload_is_refused",
+      "method": "POST",
+      "path": "/api/update-feedback-config",
+      "json": [
+        "not",
+        "a",
+        "dict"
+      ]
+    },
+    {
+      "op": "request",
+      "id": "get_feedback_prompts_after_refused_payload",
+      "method": "GET",
+      "path": "/api/get-feedback-prompts"
+    }
+  ]
+}
