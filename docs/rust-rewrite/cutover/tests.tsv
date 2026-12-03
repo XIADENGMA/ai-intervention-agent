@@ -73,6 +73,7 @@ tests/test_bug_report_form_names_a_working_version_command_r1080.py	7	packaging-
 tests/test_build_artifact_freshness_matrix_invariant_r246.py	7	scripts	generate_docs.py;generate_pwa_icons.py	rewrite	none	n/a	each pre-commit hook runs a generator with --check; the list of generators shrinks
 tests/test_build_info_belongs_to_this_checkout_r1081.py	28	backend-logic	process_meta.py	drop-with-python	vector:process_meta;rust:crates/ai-intervention-agent/tests/process_meta_checkout.rs	covered	build info reads this checkout only
 tests/test_build_info_cache_copy_r668.py	3	backend-logic	process_meta	drop-with-python	none	n/a	dict copy form in Python
+tests/test_bump_version_cargo_workspace.py	30	scripts	bump_version.py	keep	none	n/a	the bump over the Cargo workspace; the file was added by cutover-src after the first inventory
 tests/test_bump_version_citation.py	14	scripts	bump_version.py	rewrite	none	n/a	CITATION.cff bump rules; the version source moves to Cargo.toml
 tests/test_bump_version_dry_run_previews_the_real_bump_r881.py	64	scripts	bump_version.py	rewrite	none	n/a	dry run lists the files a bump writes; the file list changes
 tests/test_bump_version_helpers.py	27	scripts	bump_version.py	rewrite	none	n/a	version file helpers; pyproject.toml and uv.lock leave the list
@@ -420,6 +421,7 @@ tests/test_i18n_pseudo_runtime_switch.py	7	frontend-js-logic	i18n.js	rewrite	vec
 tests/test_i18n_relative_time_thresholds.py	54	frontend-js-logic	i18n.js	drop-with-js	vector:ui_i18n	covered	relative time buckets are recorded
 tests/test_i18n_resolve_security.py	18	frontend-js-logic	i18n.js	drop-with-js	vector:ui_i18n;vector:ui_i18n_runtime	covered	resolve does not walk the prototype; recorded
 tests/test_i18n_retranslate_vscode_parity.py	5	vscode	webview-ui.js	rewrite	none	n/a	panel delegates to translateDOM like the page copy; the page copy goes
+tests/test_i18n_rs_no_cjk.py	38	scripts	check_i18n_rs_no_cjk.py	keep	none	n/a	the CJK gate over the Rust i18n sources of the page crates; the file was added by cutover-src after the first inventory
 tests/test_i18n_runtime_redteam.py	7	frontend-js-logic	i18n.js	drop-with-js	vector:ui_i18n	covered	apostrophes, nested plural hash and caps are recorded; the VS Code copy parity stays
 tests/test_i18n_selectordinal.py	11	frontend-js-logic	i18n.js	drop-with-js	vector:ui_i18n	covered	ordinal plural rules are recorded
 tests/test_i18n_stable_key_cycle.py	9	frontend-js-logic	i18n.js	drop-with-js	none	n/a	cache key of the JS Intl cache; Rust has no such cache
@@ -795,6 +797,7 @@ tests/test_restore_config_copy_r678.py	3	backend-logic	config_modules.io_operati
 tests/test_retired_countdown_buttons_are_gone_r978.py	7	vscode	webview-ui.js;webview.css	rewrite	none	n/a	absence check of removed buttons in page and panel files
 tests/test_root_logger_intercept_r72a.py	14	backend-logic	enhanced_logging	drop-with-python	vector:logging_stderr;vector:logging_pipeline	covered	the stdlib bridge is Python only; guess
 tests/test_rotate_api_token_r195.py	13	backend-http	/api/system/rotate-api-token	port-to-rust	none	gap	POST /api/system/rotate-api-token for the local machine; needs system-host
+tests/test_rs_source_scan.py	43	scripts	rs_source_scan.py	keep	none	n/a	the Rust source scan that the i18n gates share; the file was added by cutover-src after the first inventory
 tests/test_runtime_behavior.py	47	frontend-js-text	/api/config;/api/get-feedback-prompts	rewrite	none	n/a	cross-file invariants of design tokens, i18n keys and config propagation; split on rewrite; guess
 tests/test_runtime_counters_r47.py	30	backend-logic	server_feedback;server	drop-with-python	vector:sse_bus;mcp:mcp_resources_read_info;scenario:sse_stats_idle	covered	guess
 tests/test_runtime_texts_say_what_the_code_does.py	116	other	notification_providers;enhanced_logging	drop-with-python	none	n/a	docstrings, comments and Swagger texts of Python code

@@ -202,7 +202,7 @@ tests/test_restore_config_copy_r678.py	removed	n/a: dict copy inside Python rest
 tests/test_retired_countdown_buttons_are_gone_r978.py	rewritten	The page script and the route source are gone, so their checks went with them. The template, the stylesheet, the locales and the panel stay.	4
 tests/test_root_logger_intercept_r72a.py	removed	vector:logging_stderr;vector:logging_pipeline	0
 tests/test_rotate_api_token_r195.py	removed	vector:gap_system_token;rust:crates/ai-intervention-agent/tests/gap_system_token_routes.rs	0
-tests/test_rs_source_scan.py	kept	The plan has no row for this file. It came in with commit 8746fcfb and tests scripts/rs_source_scan.py, which stays.	43
+tests/test_rs_source_scan.py	kept		43
 tests/test_runtime_behavior.py	split	The tests that called the removed Flask app and the Python modules are gone. The checks of design tokens, locales and config files stay.	32
 tests/test_runtime_counters_r47.py	removed	vector:sse_bus;mcp:mcp_resources_read_info;scenario:sse_stats_idle	0
 tests/test_runtime_texts_say_what_the_code_does.py	split	Only the checks of scripts, locales, docs and the VS Code bundles stay.	33
