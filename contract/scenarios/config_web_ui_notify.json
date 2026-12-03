@@ -1,0 +1,15 @@
+{
+  "name": "config_web_ui_notify",
+  "about": "The notification, prompt, health and config requests of test_web_ui_config.py: four updates of the notification config with the bodies of the tests, each read back, the prompts, the health check and the config of the page.",
+  "steps": [
+    {"op": "request", "id": "read_before", "method": "GET", "path": "/api/get-notification-config"},
+    {"op": "request", "id": "update_sound", "method": "POST", "path": "/api/update-notification-config", "json": {"sound_enabled": true, "sound_volume": 75, "sound_mute": false}},
+    {"op": "request", "id": "update_web", "method": "POST", "path": "/api/update-notification-config", "json": {"web_enabled": true, "web_timeout": 5000}},
+    {"op": "request", "id": "update_all", "method": "POST", "path": "/api/update-notification-config", "json": {"enabled": true, "web_enabled": true, "sound_enabled": true, "bark_enabled": false, "sound_volume": 50, "sound_mute": false}},
+    {"op": "request", "id": "update_bark", "method": "POST", "path": "/api/update-notification-config", "json": {"bark_enabled": true, "bark_url": "https://api.day.app/push", "bark_device_key": "test_key", "bark_icon": "https://icon.url"}},
+    {"op": "request", "id": "read_after", "method": "GET", "path": "/api/get-notification-config"},
+    {"op": "request", "id": "prompts", "method": "GET", "path": "/api/get-feedback-prompts"},
+    {"op": "request", "id": "health", "method": "GET", "path": "/api/health"},
+    {"op": "request", "id": "page_config", "method": "GET", "path": "/api/config"}
+  ]
+}
