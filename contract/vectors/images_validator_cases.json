@@ -1,0 +1,2618 @@
+{
+ "recorded_by": "tools/golden/vectors/images_validator_cases.py",
+ "from_tests": "tests/test_file_validator.py",
+ "cases": [
+  {
+   "test": "TestMagicNumberValidation.test_png_detection",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "test.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestMagicNumberValidation.test_jpeg_detection",
+   "data": [
+    "/9j/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   ],
+   "filename": "test.jpg",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "JPEG图片",
+    "mime_type": "image/jpeg",
+    "extension": ".jpg",
+    "size": 104,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestMagicNumberValidation.test_gif_detection",
+   "data": [
+    "R0lGODlhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+   ],
+   "filename": "test.gif",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "GIF图片 (89a)",
+    "mime_type": "image/gif",
+    "extension": ".gif",
+    "size": 106,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestMagicNumberValidation.test_unknown_format",
+   "data": [
+    "AAECAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   ],
+   "filename": "test.bin",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": null,
+    "mime_type": null,
+    "extension": null,
+    "size": 104,
+    "warnings": [],
+    "errors": [
+     "无法识别的文件格式或不支持的文件类型"
+    ]
+   }
+  },
+  {
+   "test": "TestMaliciousContentScan.test_javascript_detection",
+   "data": [
+    "iVBORw0KGgo8c2NyaXB0PmFsZXJ0KCd4c3MnKTwvc2NyaXB0Pg=="
+   ],
+   "filename": "test.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 37,
+    "warnings": [],
+    "errors": [
+     "检测到可疑内容模式: <script[^>]*>"
+    ]
+   }
+  },
+  {
+   "test": "TestMaliciousContentScan.test_malicious_payload_after_64kb_detected",
+   "data": [
+    "iVBORw0KGgo=",
+    [
+     "fill",
+     65,
+     71680
+    ],
+    "PHNjcmlwdD5hbGVydCgneHNzJyk8L3NjcmlwdD4="
+   ],
+   "filename": "test.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 71717,
+    "warnings": [],
+    "errors": [
+     "检测到可疑内容模式: <script[^>]*>"
+    ]
+   }
+  },
+  {
+   "test": "TestMaliciousContentScan.test_php_detection",
+   "data": [
+    "iVBORw0KGgo8P3BocCBzeXN0ZW0oJ2xzJyk7ID8+"
+   ],
+   "filename": "test.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 30,
+    "warnings": [],
+    "errors": [
+     "检测到可疑内容模式: <\\?php",
+     "检测到可疑内容模式: system\\s*\\("
+    ]
+   }
+  },
+  {
+   "test": "TestMaliciousContentScan.test_clean_file",
+   "data": [
+    "iVBORw0KGgpub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJlbm9ybWFsIGltYWdlIGRhdGEgaGVyZW5vcm1hbCBpbWFnZSBkYXRhIGhlcmVub3JtYWwgaW1hZ2UgZGF0YSBoZXJl"
+   ],
+   "filename": "test.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 2208,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestFilenameValidation.test_path_traversal",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "../../../etc/passwd",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "隐藏文件"
+    ],
+    "errors": [
+     "文件名包含非法字符"
+    ]
+   }
+  },
+  {
+   "test": "TestFilenameValidation.test_backslash_path",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "..\\..\\etc\\passwd",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "隐藏文件"
+    ],
+    "errors": [
+     "文件名包含非法字符"
+    ]
+   }
+  },
+  {
+   "test": "TestFilenameValidation.test_dangerous_extension",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "test.exe",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "危险的文件扩展名: .exe"
+    ]
+   }
+  },
+  {
+   "test": "TestFilenameValidation.test_hidden_file",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": ".hidden.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "隐藏文件"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestFilenameValidation.test_special_characters",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "test<script>.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "文件名包含特殊字符"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestFilenameValidation.test_empty_filename",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": null,
+    "mime_type": null,
+    "extension": null,
+    "size": 0,
+    "warnings": [],
+    "errors": [
+     "文件名为空"
+    ]
+   }
+  },
+  {
+   "test": "TestFilenameValidation.test_long_filename",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名过长"
+    ]
+   }
+  },
+  {
+   "test": "TestFilenameValidation.test_nul_byte_in_filename_is_error",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "image.png\u0000.exe",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "危险的文件扩展名: .exe",
+     "文件名包含 NUL 字节（path-truncation 攻击向量）"
+    ]
+   }
+  },
+  {
+   "test": "TestFilenameValidation.test_nul_byte_at_start",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "\u0000image.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名包含 NUL 字节（path-truncation 攻击向量）"
+    ]
+   }
+  },
+  {
+   "test": "TestFilenameValidation.test_nul_byte_not_in_dangerous_chars_set",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "a\u0000b.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名包含 NUL 字节（path-truncation 攻击向量）"
+    ]
+   }
+  },
+  {
+   "test": "TestFileSizeValidation.test_empty_file",
+   "data": [],
+   "filename": "test.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": null,
+    "mime_type": null,
+    "extension": null,
+    "size": 0,
+    "warnings": [],
+    "errors": [
+     "文件为空",
+     "无法识别的文件格式或不支持的文件类型"
+    ]
+   }
+  },
+  {
+   "test": "TestFileSizeValidation.test_oversized_file",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+   ],
+   "filename": "test.png",
+   "mime": null,
+   "max_file_size": 1000,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 2008,
+    "warnings": [],
+    "errors": [
+     "文件大小超过限制: 2008 > 1000"
+    ]
+   }
+  },
+  {
+   "test": "TestMimeConsistency.test_consistent_mime",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "test.png",
+   "mime": "image/png",
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestMimeConsistency.test_inconsistent_mime",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "test.png",
+   "mime": "image/jpeg",
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "MIME类型不一致: 声明=image/jpeg, 检测=image/png"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestConvenienceFunctions.test_validate_uploaded_file",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "test.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestEdgeCases.test_none_file_data",
+   "data": null,
+   "filename": "test.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": null,
+    "mime_type": null,
+    "extension": null,
+    "size": 0,
+    "warnings": [],
+    "errors": [
+     "文件数据为空（None）"
+    ]
+   }
+  },
+  {
+   "test": "TestEdgeCases.test_whitespace_only_filename",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "   ",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": null,
+    "mime_type": null,
+    "extension": null,
+    "size": 0,
+    "warnings": [],
+    "errors": [
+     "文件名为空"
+    ]
+   }
+  },
+  {
+   "test": "TestFileValidatorBoundary.test_unicode_filename",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "测试文件_日本語_🎉.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestFileValidatorBoundary.test_very_small_file",
+   "data": [
+    "iVBORw0KGgo="
+   ],
+   "filename": "tiny.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 8,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestFileValidatorBoundary.test_filename_with_multiple_dots",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "file.name.with.many.dots.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestFileValidatorBoundary.test_bmp_format",
+   "data": [
+    "Qk0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "test.bmp",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "BMP图片",
+    "mime_type": "image/bmp",
+    "extension": ".bmp",
+    "size": 102,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestAdditionalCheckReturnsFalse.test_additional_check_false_skips_format",
+   "data": [
+    "UklGRgAAAABOT1RXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+   ],
+   "filename": "test.webp",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": null,
+    "mime_type": null,
+    "extension": null,
+    "size": 112,
+    "warnings": [],
+    "errors": [
+     "无法识别的文件格式或不支持的文件类型"
+    ]
+   }
+  },
+  {
+   "test": "TestFilenameDotAndDoubleDot.test_filename_dot",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": ".",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "隐藏文件"
+    ],
+    "errors": [
+     "文件名无效（空或只包含点）"
+    ]
+   }
+  },
+  {
+   "test": "TestFilenameDotAndDoubleDot.test_filename_double_dot",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "..",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "隐藏文件"
+    ],
+    "errors": [
+     "文件名无效（空或只包含点）"
+    ]
+   }
+  },
+  {
+   "test": "TestMimeConsistencyNoDetectedType.test_mime_check_skipped_when_no_detection",
+   "data": [
+    "AAECAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   ],
+   "filename": "test.bin",
+   "mime": "image/png",
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": null,
+    "mime_type": null,
+    "extension": null,
+    "size": 104,
+    "warnings": [],
+    "errors": [
+     "无法识别的文件格式或不支持的文件类型"
+    ]
+   }
+  },
+  {
+   "test": "TestLargeFileMiddleSampling.test_malicious_payload_in_middle",
+   "data": [
+    "iVBORw0KGgo=",
+    [
+     "fill",
+     65,
+     65536
+    ],
+    "PHNjcmlwdD5hbGVydCgneHNzJyk8L3NjcmlwdD4=",
+    [
+     "fill",
+     65,
+     65536
+    ]
+   ],
+   "filename": "big.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 131109,
+    "warnings": [],
+    "errors": [
+     "检测到可疑内容模式: <script[^>]*>"
+    ]
+   }
+  },
+  {
+   "test": "TestLargeFileMiddleSampling.test_clean_large_file_passes",
+   "data": [
+    "iVBORw0KGgo=",
+    [
+     "fill",
+     0,
+     153600
+    ]
+   ],
+   "filename": "clean_large.png",
+   "mime": null,
+   "max_file_size": null,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 153608,
+    "warnings": [],
+    "errors": []
+   }
+  }
+ ],
+ "construct": [
+  {
+   "test": "TestEdgeCases.test_invalid_max_file_size",
+   "size": 0,
+   "error": "max_file_size 必须为正数，当前值: 0"
+  },
+  {
+   "test": "neighbour: a negative size",
+   "size": -1,
+   "error": "max_file_size 必须为正数，当前值: -1"
+  },
+  {
+   "test": "neighbour: the smallest size",
+   "size": 1,
+   "error": null
+  }
+ ],
+ "convenience": [
+  {
+   "test": "TestConvenienceFunctions.test_is_safe_image_file",
+   "data": [
+    "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+   ],
+   "filename": "test.png",
+   "safe": true,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "test": "TestConvenienceFunctions.test_is_safe_image_file_unsafe",
+   "data": [
+    "iVBORw0KGgo8c2NyaXB0PmFsZXJ0KCd4c3MnKTwvc2NyaXB0Pg=="
+   ],
+   "filename": "test.png",
+   "safe": false,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 37,
+    "warnings": [],
+    "errors": [
+     "检测到可疑内容模式: <script[^>]*>"
+    ]
+   }
+  }
+ ],
+ "characters": [
+  {
+   "name": "a\u0000b.png",
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名包含 NUL 字节（path-truncation 攻击向量）"
+    ]
+   }
+  },
+  {
+   "name": "a\u0001b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0002b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0003b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0004b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0005b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0006b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0007b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\bb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\tb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\nb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u000bb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\fb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\rb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u000eb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u000fb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0010b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0011b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0012b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0013b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0014b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0015b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0016b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0017b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0018b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u0019b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u001ab.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u001bb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u001cb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u001db.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u001eb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\u001fb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a!b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\"b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "文件名包含特殊字符"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "name": "a#b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a$b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a%b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a&b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a'b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a(b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a)b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a*b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "文件名包含特殊字符"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "name": "a+b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a,b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a-b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a.b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a/b.png",
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名包含非法字符"
+    ]
+   }
+  },
+  {
+   "name": "a0b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a1b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a2b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a3b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a4b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a5b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a6b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a7b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a8b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a9b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a:b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "文件名包含特殊字符"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "name": "a;b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a<b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "文件名包含特殊字符"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "name": "a=b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a>b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "文件名包含特殊字符"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "name": "a?b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "文件名包含特殊字符"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "name": "a@b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aAb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aBb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aCb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aDb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aEb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aFb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aGb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aHb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aIb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aJb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aKb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aLb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aMb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aNb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aOb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aPb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aQb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aRb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aSb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aTb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aUb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aVb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aWb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aXb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aYb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aZb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a[b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a\\b.png",
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名包含非法字符"
+    ]
+   }
+  },
+  {
+   "name": "a]b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a^b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a_b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a`b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aab.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "abb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "acb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "adb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aeb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "afb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "agb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "ahb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aib.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "ajb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "akb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "alb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "amb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "anb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aob.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "apb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aqb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "arb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "asb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "atb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aub.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "avb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "awb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "axb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "ayb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "azb.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a{b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a|b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [
+     "文件名包含特殊字符"
+    ],
+    "errors": []
+   }
+  },
+  {
+   "name": "a}b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a~b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "ab.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "ab.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a　b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a＜b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "a🎉b.png",
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  }
+ ],
+ "lengths": [
+  {
+   "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+   "chars": 253,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+   "chars": 254,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+   "chars": 255,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+   "chars": 256,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名过长"
+    ]
+   }
+  },
+  {
+   "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+   "chars": 257,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名过长"
+    ]
+   }
+  },
+  {
+   "name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé.png",
+   "chars": 253,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé.png",
+   "chars": 254,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé.png",
+   "chars": 255,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé.png",
+   "chars": 256,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名过长"
+    ]
+   }
+  },
+  {
+   "name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé.png",
+   "chars": 257,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名过长"
+    ]
+   }
+  },
+  {
+   "name": "あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ.png",
+   "chars": 253,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ.png",
+   "chars": 254,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ.png",
+   "chars": 255,
+   "out": {
+    "valid": true,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": []
+   }
+  },
+  {
+   "name": "ああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ.png",
+   "chars": 256,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名过长"
+    ]
+   }
+  },
+  {
+   "name": "あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ.png",
+   "chars": 257,
+   "out": {
+    "valid": false,
+    "file_type": "PNG图片",
+    "mime_type": "image/png",
+    "extension": ".png",
+    "size": 108,
+    "warnings": [],
+    "errors": [
+     "文件名过长"
+    ]
+   }
+  }
+ ],
+ "tables": {
+  "dangerous_chars": [
+   "\"",
+   "*",
+   ":",
+   "<",
+   ">",
+   "?",
+   "|"
+  ]
+ }
+}
