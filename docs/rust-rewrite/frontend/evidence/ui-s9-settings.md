@@ -117,7 +117,7 @@ only. The flows are the same, so the requests, the toasts, the console and the l
 
 | Row | Difference | Cause | State |
 | --- | --- | --- | --- |
-| G-04, G-09, F-12 | The Rust page showed `Auto-reply {{number}}`, `{{count}}` and `{{origin}}` unfilled. | The catalog of S1 (`FlatCatalog::render`) gives back the stored text. The old script filled the names. | Fixed in `dabf3f50`. `Manager::say_args` fills them. It can go when S1 wires `aiia-ui-core::i18n`. |
+| G-04, G-09, F-12 | The Rust page showed `Auto-reply {{number}}`, `{{count}}` and `{{origin}}` unfilled. | The catalog of S1 (`FlatCatalog::render`) gives back the stored text. The old script filled the names. | Fixed in `dabf3f50`. The job ui-join-1 deleted `Manager::say_args`, because the catalog of S1 fills the names now, and the S9 tests run on a double that does the same. |
 | every row with a console check | The Rust page logged some failures at `warn` where the old script used `error`. | One level for all calls. | Fixed in `f1c801d2`. |
 | G-02, G-03, G-09 | `#config-file-path` held `Loading…` in the Rust page and the path in the old page. | `fetchFeedbackPromptsFresh` (`multi_task.js:818-826`) fills the box, and it is not ported. | Fixed in `6ab0d7b4`. S9 fills the box where it reads `/api/get-feedback-prompts`. |
 | G-09 | The hints in `#shortcuts-fold` said `Cmd+Enter` and `Option+C` in the old page and `Ctrl+Enter` and `Alt+C` in the Rust page. | `app.js` rewrites the hints for macOS. That is S4's. | Not S9's. The test compares the hints after `Cmd+` became `Ctrl+` and `Option+` became `Alt+`. |

@@ -1,0 +1,77 @@
+{
+  "name": "mcp_modern_dotted_keys",
+  "about": "Pydantic puts a key that holds a dot between backticks in the location of an error. The handshake era has such errors too: a prompt argument, a capability and an argument of the tool.",
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "prompt_argument",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "arguments": {
+            "a.b": 1
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "tool_argument",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "hi",
+            "a.b": 1,
+            "c": 2
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "capability",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-06-18",
+          "capabilities": {
+            "experimental": {
+              "a.b": 5
+            }
+          },
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "space_and_slash",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "arguments": {
+            "a b": 1,
+            "a/b": 2,
+            "": 3
+          }
+        }
+      }
+    }
+  ]
+}

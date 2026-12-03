@@ -5,6 +5,11 @@
 //! like to count, which requests the handshake lets through, how many requests per second pass,
 //! and which error each kind of failure becomes. A client that sees these answers cannot tell
 //! this server from the Python one.
+//!
+//! The first request of a connection decides which of two protocol eras it speaks. This file
+//! serves the handshake era. The 2026-07-28 era has its own request path in `era.rs`, and the
+//! two share the gate of the rate limit, the table of calls in flight, the statistics of errors
+//! and the tool call.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
@@ -20,6 +25,8 @@ use tokio::task::JoinSet;
 use super::backchannel::{Answer, BackChannel};
 use super::feedback::{CallContext, CallPeer, Cancel, CancelHandle, FeedbackService, ToolFailure};
 use super::metrics::{self, Status};
+use super::modern::envelope;
+use super::modern::era::{Era, Opening};
 use super::protocol::{self, INFO_RESOURCE_URI};
 use super::pyerror::{check_lax_int, validation_error_text};
 use super::requests::{self, CallTool, Invalid, LogLevel};
@@ -27,6 +34,8 @@ use super::roots;
 use super::server_info::{ErrorStats, InfoSource};
 use super::tool::{self, CALL_TITLE, TOOL_NAME};
 use crate::config::pyrepr::repr_text;
+
+mod era;
 
 /// Requests that pass per second, and the burst that a quiet client may send at once.
 const RATE_PER_SECOND: f64 = 10.0;
@@ -391,6 +400,24 @@ fn error_response(id: &Value, error: &RpcError) -> Value {
     json!({"jsonrpc": "2.0", "id": id, "error": error.to_value()})
 }
 
+/// The log frame of a call: an `info` message with its text and the facts that go with it.
+fn log_frame(message: &str, extra: Map<String, Value>) -> Value {
+    json!({
+        "jsonrpc": "2.0",
+        "method": "notifications/message",
+        "params": {"level": "info", "data": {"msg": message, "extra": extra}},
+    })
+}
+
+/// The frame that tells the client that a call is alive.
+fn progress_frame(token: &Value, progress: f64, message: &str) -> Value {
+    json!({
+        "jsonrpc": "2.0",
+        "method": "notifications/progress",
+        "params": {"progressToken": token, "progress": progress, "message": message},
+    })
+}
+
 /// What a tool call can say to the client while it runs.
 struct RpcPeer {
     out: Outbox,
@@ -404,27 +431,61 @@ impl CallPeer for RpcPeer {
         if self.level.load(Ordering::Relaxed) > LogLevel::Info as u8 {
             return;
         }
-        let _ = self.out.send(json!({
-            "jsonrpc": "2.0",
-            "method": "notifications/message",
-            "params": {"level": "info", "data": {"msg": message, "extra": extra}},
-        }));
+        let _ = self.out.send(log_frame(message, extra));
     }
 
     fn progress(&self, progress: f64, message: &str) {
         let Some(token) = &self.token else {
             return;
         };
-        let _ = self.out.send(json!({
-            "jsonrpc": "2.0",
-            "method": "notifications/progress",
-            "params": {"progressToken": token, "progress": progress, "message": message},
-        }));
+        let _ = self.out.send(progress_frame(token, progress, message));
     }
 
     fn client_roots(&self) -> BoxFuture<'_, Vec<PathBuf>> {
         Box::pin(roots::list(&self.back, &self.out))
     }
+}
+
+/// How a result of the handshake era is built from the content of a call or a read.
+fn call_result(content: Value) -> Value {
+    json!({"content": content, "isError": false})
+}
+
+fn read_result(contents: Value) -> Value {
+    json!({"contents": contents})
+}
+
+/// `int(text)` of Python for the plain spellings: digits with a sign, white space around them
+/// and single underscores between them. Digits of other scripts are not read.
+fn python_int(text: &str) -> Option<Value> {
+    let text = text.trim();
+    let (sign, digits) = match text.strip_prefix('-') {
+        Some(rest) => ("-", rest),
+        None => ("", text.strip_prefix('+').unwrap_or(text)),
+    };
+    let parts: Vec<&str> = digits.split('_').collect();
+    if parts
+        .iter()
+        .any(|part| part.is_empty() || !part.bytes().all(|byte| byte.is_ascii_digit()))
+    {
+        return None;
+    }
+    let number = format!("{sign}{}", parts.concat());
+    number
+        .parse::<i64>()
+        .map(Value::from)
+        .or_else(|_| number.parse::<u64>().map(Value::from))
+        .ok()
+}
+
+/// Whether two ids name the same request. The SDK correlates a string that spells an integer
+/// with that integer, so a client may cancel the request `7` as `"7"`.
+fn same_request(left: &Value, right: &Value) -> bool {
+    let key = |id: &Value| match id {
+        Value::String(text) => python_int(text).unwrap_or_else(|| id.clone()),
+        other => other.clone(),
+    };
+    key(left) == key(right)
 }
 
 /// What the server is made of.
@@ -444,7 +505,11 @@ pub struct Server {
     /// `notifications/initialized`, and it never waits for the notification.
     accepted: AtomicBool,
     level: Arc<AtomicU8>,
+    /// The requests that wait for something: calls, and the streams of `subscriptions/listen`.
+    /// A cancel finds them here, and so does the end of the input.
     inflight: Mutex<Vec<(Value, CancelHandle)>>,
+    /// The streams of `subscriptions/listen` that are open.
+    streams: era::Streams,
     /// The requests that the server sent to the client, and whether the client has roots.
     back: Arc<BackChannel>,
 }
@@ -463,6 +528,7 @@ impl Server {
             accepted: AtomicBool::new(false),
             level: Arc::new(AtomicU8::new(LogLevel::Debug as u8)),
             inflight: Mutex::new(Vec::new()),
+            streams: era::Streams::default(),
             back: Arc::new(BackChannel::default()),
         })
     }
@@ -493,26 +559,44 @@ impl Server {
         let mut input = BufReader::new(input);
         let mut tasks: JoinSet<()> = JoinSet::new();
         let mut buffer = Vec::new();
+        let mut opening = Opening::default();
         loop {
             buffer.clear();
             match input.read_until(b'\n', &mut buffer).await {
                 Ok(0) | Err(_) => break,
                 Ok(_) => {}
             }
-            self.accept(&String::from_utf8_lossy(&buffer), &out, &mut tasks);
+            let frame = parse_line(&String::from_utf8_lossy(&buffer));
+            if let Some((era, frames)) = opening.take(frame) {
+                for frame in frames {
+                    self.dispatch(era, frame, &out, &mut tasks);
+                }
+            }
             while tasks.try_join_next().is_some() {}
         }
 
+        for frame in opening.end() {
+            self.dispatch(Era::Handshake, frame, &out, &mut tasks);
+        }
         self.close(&out, tasks).await;
         drop(out);
         let _ = writer.await;
     }
 
-    fn accept(self: &Arc<Self>, line: &str, out: &Outbox, tasks: &mut JoinSet<()>) {
-        match parse_line(line) {
+    fn dispatch(
+        self: &Arc<Self>,
+        era: Era,
+        frame: Incoming,
+        out: &Outbox,
+        tasks: &mut JoinSet<()>,
+    ) {
+        match frame {
             Incoming::Ignored => {}
-            Incoming::Notification(notification) => self.notification(&notification),
-            Incoming::Request(request) => self.request(request, out, tasks),
+            Incoming::Notification(notification) => self.notification(era, &notification),
+            Incoming::Request(request) => match era {
+                Era::Handshake => self.request(request, out, tasks),
+                Era::Modern => self.modern_request(request, out, tasks),
+            },
             Incoming::Response(response) => {
                 let answer = response.result.map_or(Answer::Error, Answer::Result);
                 self.back.resolve(&response.id, answer);
@@ -524,6 +608,15 @@ impl Server {
     /// that a request sees the gate and the rate limit as the lines before it left them. Only the
     /// handlers that wait on something else run as tasks.
     fn request(self: &Arc<Self>, request: Request, out: &Outbox, tasks: &mut JoinSet<()>) {
+        // The loop of this era refuses the new envelope before the middleware. The request costs
+        // no token of the rate limit and leaves no trace in the statistics.
+        if request.method != "initialize" && envelope::has_envelope(request.params.as_ref()) {
+            let _ = out.send(error_response(
+                &request.id,
+                &RpcError::enveloped_on_handshake(),
+            ));
+            return;
+        }
         if !self.admit() {
             self.fail(&request, &RpcError::rate_limited(), out);
             return;
@@ -535,10 +628,29 @@ impl Server {
         match self.plan(&request) {
             Ok(Work::Reply(reply)) => self.finish(&request, reply, out),
             Ok(Work::Call(call)) => {
+                // The call is in the table before the next line is read, so that a cancel that
+                // follows at once finds it.
+                let (handle, cancel) = Cancel::new();
+                self.track(&request.id, handle);
+                let peer = Arc::new(RpcPeer {
+                    out: out.clone(),
+                    token: call.progress_token.clone(),
+                    level: Arc::clone(&self.level),
+                    back: Arc::clone(&self.back),
+                });
                 let server = Arc::clone(self);
                 let out = out.clone();
                 tasks.spawn(async move {
-                    let reply = server.call_tool(&request, call, &out).await;
+                    let reply = server
+                        .call_tool(
+                            &request.id,
+                            &call.name,
+                            &call.arguments,
+                            peer,
+                            cancel,
+                            call_result,
+                        )
+                        .await;
                     server.finish(&request, reply, &out);
                 });
             }
@@ -546,7 +658,7 @@ impl Server {
                 let server = Arc::clone(self);
                 let out = out.clone();
                 tasks.spawn(async move {
-                    let reply = server.read_resource(&uri).await;
+                    let reply = server.read_resource(&uri, read_result).await;
                     server.finish(&request, reply, &out);
                 });
             }
@@ -584,9 +696,11 @@ impl Server {
         }
     }
 
-    fn notification(&self, notification: &Notification) {
+    /// Notifications get no answer. The SDK takes a cancel in both eras and drops the rest of
+    /// what the new era does not define, such as the notification that ends the handshake.
+    fn notification(&self, era: Era, notification: &Notification) {
         match notification.method.as_str() {
-            "notifications/initialized" => {
+            "notifications/initialized" if era == Era::Handshake => {
                 if requests::initialized_is_valid(notification.params.as_ref()) {
                     self.accepted.store(true, Ordering::Release);
                 }
@@ -604,13 +718,33 @@ impl Server {
         }
     }
 
+    /// Cancel the requests that the id names, and take them out of the table at once: a request
+    /// that the client cancelled is never answered, not even by the failure that the end of the
+    /// input brings for the others.
     fn cancel(&self, id: &Value) {
-        let inflight = self.inflight.lock().unwrap_or_else(PoisonError::into_inner);
-        for (call_id, handle) in inflight.iter() {
-            if call_id == id {
+        let mut inflight = self.inflight.lock().unwrap_or_else(PoisonError::into_inner);
+        inflight.retain(|(call_id, handle)| {
+            let named = same_request(call_id, id);
+            if named {
                 handle.cancel();
             }
-        }
+            !named
+        });
+    }
+
+    /// Put a request that waits into the table of those in flight.
+    fn track(&self, id: &Value, handle: CancelHandle) {
+        self.inflight
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push((id.clone(), handle));
+    }
+
+    fn untrack(&self, id: &Value) {
+        self.inflight
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .retain(|(entry, _)| entry != id);
     }
 
     fn admit(&self) -> bool {
@@ -648,7 +782,9 @@ impl Server {
         }
     }
 
-    async fn read_resource(&self, uri: &str) -> Reply {
+    /// Read a resource. `shape` builds the result from the contents, as the era of the
+    /// connection writes it.
+    async fn read_resource(&self, uri: &str, shape: fn(Value) -> Value) -> Reply {
         if uri != INFO_RESOURCE_URI {
             return Reply::Error(RpcError::not_found(
                 true,
@@ -656,21 +792,44 @@ impl Server {
             ));
         }
         let text = self.info.read_text().await;
-        Reply::Result(json!({
-            "contents": [{"mimeType": "application/json", "text": text, "uri": INFO_RESOURCE_URI}],
-        }))
+        Reply::Result(shape(json!([
+            {"mimeType": "application/json", "text": text, "uri": INFO_RESOURCE_URI}
+        ])))
     }
 
-    async fn call_tool(self: &Arc<Self>, request: &Request, call: CallTool, out: &Outbox) -> Reply {
+    /// Run a tool call that is in the table of those in flight, and take it out when it is over.
+    /// `shape` builds the result from the content blocks, as the era of the connection writes it.
+    async fn call_tool(
+        &self,
+        id: &Value,
+        name: &str,
+        arguments: &Map<String, Value>,
+        peer: Arc<dyn CallPeer>,
+        cancel: Cancel,
+        shape: fn(Value) -> Value,
+    ) -> Reply {
+        let reply = self.run_call(name, arguments, peer, cancel, shape).await;
+        self.untrack(id);
+        reply
+    }
+
+    async fn run_call(
+        &self,
+        name: &str,
+        arguments: &Map<String, Value>,
+        peer: Arc<dyn CallPeer>,
+        cancel: Cancel,
+        shape: fn(Value) -> Value,
+    ) -> Reply {
         let started = Instant::now();
-        if call.name != TOOL_NAME {
-            metrics::record_call(&call.name, Status::Failure, started.elapsed());
+        if name != TOOL_NAME {
+            metrics::record_call(name, Status::Failure, started.elapsed());
             return Reply::Error(RpcError::not_found(
                 false,
-                &format!("Unknown tool: {}", repr_text(&call.name)),
+                &format!("Unknown tool: {}", repr_text(name)),
             ));
         }
-        if let Err(errors) = tool::check_arguments(&call.arguments) {
+        if let Err(errors) = tool::check_arguments(arguments) {
             metrics::record_call(TOOL_NAME, Status::Failure, started.elapsed());
             return Reply::Error(RpcError::invalid_params(
                 "ValidationError",
@@ -678,33 +837,18 @@ impl Server {
             ));
         }
 
-        let (handle, cancel) = Cancel::new();
-        self.inflight
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .push((request.id.clone(), handle));
-        let peer = Arc::new(RpcPeer {
-            out: out.clone(),
-            token: call.progress_token,
-            level: Arc::clone(&self.level),
-            back: Arc::clone(&self.back),
-        });
         let outcome = self
             .feedback
-            .interactive_feedback(&call.arguments, &CallContext { peer, cancel })
+            .interactive_feedback(arguments, &CallContext { peer, cancel })
             .await;
-        self.inflight
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .retain(|(id, _)| *id != request.id);
-
         match outcome {
             Ok(blocks) => {
                 metrics::record_call(TOOL_NAME, Status::Success, started.elapsed());
-                Reply::Result(json!({
-                    "content": blocks.iter().map(super::response::ContentBlock::to_wire_value).collect::<Vec<_>>(),
-                    "isError": false,
-                }))
+                let content = blocks
+                    .iter()
+                    .map(super::response::ContentBlock::to_wire_value)
+                    .collect::<Vec<_>>();
+                Reply::Result(shape(Value::Array(content)))
             }
             Err(ToolFailure::Invalid(text)) => {
                 metrics::record_call(TOOL_NAME, Status::Failure, started.elapsed());
@@ -909,5 +1053,35 @@ mod tests {
             text,
             r#"{"code":-32000,"message":"Rate limit exceeded for client: global"}"#
         );
+    }
+
+    #[test]
+    fn an_id_names_the_request_as_the_sdk_correlates_it() {
+        for (left, right, same) in [
+            (json!(7), json!(7), true),
+            (json!(7), json!("7"), true),
+            (json!("7"), json!(7), true),
+            (json!("007"), json!("7"), true),
+            (json!(" 7 "), json!(7), true),
+            (json!("+7"), json!(7), true),
+            (json!("-3"), json!(-3), true),
+            (json!("1_0"), json!(10), true),
+            (json!("a"), json!("a"), true),
+            (json!(7), json!(8), false),
+            (json!("7"), json!(8), false),
+            (json!("7x"), json!(7), false),
+            (json!("1__0"), json!(10), false),
+            (json!("_10"), json!(10), false),
+            (json!("10_"), json!(10), false),
+            (json!(""), json!(0), false),
+            (json!("a"), json!("b"), false),
+            // The SDK reads a boolean as no id and a float is no id either.
+            (json!(1), json!(true), false),
+            (json!(1), json!(1.0), false),
+            (json!("1"), json!(1.0), false),
+            (json!(1), json!(null), false),
+        ] {
+            assert_eq!(same_request(&left, &right), same, "{left} and {right}");
+        }
     }
 }

@@ -1,0 +1,81 @@
+{
+  "name": "mcp_modern_first_frames_kept",
+  "about": "The SDK keeps eight frames that come before the first request and gives them to the era that the request picks. Here notifications/initialized is the eighth, so the handshake gate is open when the plain tools/list arrives.",
+  "handshake": false,
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "junk_0",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_1",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_2",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_3",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_4",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_5",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_6",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialized",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "op": "send",
+      "id": "tools_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/list"
+      }
+    }
+  ]
+}

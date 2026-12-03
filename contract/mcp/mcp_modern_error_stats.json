@@ -1,0 +1,520 @@
+{
+  "name": "mcp_modern_error_stats",
+  "about": "Which failures of the 2026-07-28 era the error statistics count, and under which name. The envelope check and the refusal of initialize come before the statistics. The first request is a ping that decides the era. The info resource shows the statistics at the end.",
+  "handshake": false,
+  "steps": [
+    {
+      "op": "send",
+      "id": "decides_the_era",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "ping",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "no_envelope",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/list",
+        "params": {}
+      }
+    },
+    {
+      "op": "send",
+      "id": "bad_version",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "resources/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "1999-01-01",
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialize_refused",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "state_call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "requestState": "x",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "state_read",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://server/info",
+          "requestState": "x",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "state_prompt",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "prompts/get",
+        "params": {
+          "name": "x",
+          "requestState": "x",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "surface_tools_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "tools/list",
+        "params": {
+          "cursor": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "surface_resources_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "resources/list",
+        "params": {
+          "cursor": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "surface_call_name",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "monolith_prompts_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "method": "prompts/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": null
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "monolith_templates_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 20,
+        "method": "resources/templates/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": null
+          }
+        }
+      }
+    },
+    {
+      "op": "sleep",
+      "ms": 2000
+    },
+    {
+      "op": "send",
+      "id": "unknown_method",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 21,
+        "method": "nope/x",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "removed_ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 22,
+        "method": "ping",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "removed_set_level",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 23,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "debug",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "removed_subscribe",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 24,
+        "method": "resources/subscribe",
+        "params": {
+          "uri": "x",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "removed_complete",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 25,
+        "method": "completion/complete",
+        "params": {
+          "ref": {
+            "type": "ref/prompt",
+            "name": "x"
+          },
+          "argument": {
+            "name": "a",
+            "value": "b"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "tool_unknown",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 26,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "arguments": {},
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "tool_bad_arguments",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 27,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "timeout": "x"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "resource_unknown",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 28,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://nope",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "prompt_unknown",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 29,
+        "method": "prompts/get",
+        "params": {
+          "name": "nope",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "listen_invalid",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 30,
+        "method": "subscriptions/listen",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "sleep",
+      "ms": 2000
+    },
+    {
+      "op": "send",
+      "id": "discover_bad_token",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 31,
+        "method": "server/discover",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": null
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "discover_ok",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 32,
+        "method": "server/discover",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "tool_bad_arguments_again",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 33,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "timeout": "y"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "info",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 34,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://server/info",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    }
+  ]
+}
