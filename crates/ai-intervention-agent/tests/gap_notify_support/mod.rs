@@ -324,12 +324,54 @@ impl<S: Subscriber> Layer<S> for Logs {
     }
 }
 
+/// Runs an action when the `nth` line that has `needle` in it is logged. The action runs inside
+/// the call that logs, on the thread of the test, so a test can put an event at an exact point
+/// of the code under test, as the Python tests do with their gated executor. What the action
+/// logs itself is not seen: `tracing` drops the events that a subscriber causes.
+struct Hook {
+    needle: &'static str,
+    nth: usize,
+    seen: AtomicUsize,
+    action: Box<dyn Fn() + Send + Sync>,
+}
+
+impl<S: Subscriber> Layer<S> for Hook {
+    fn on_event(&self, event: &Event<'_>, _context: Context<'_, S>) {
+        let mut text = Text(String::new());
+        event.record(&mut text);
+        if text.0.contains(self.needle) && self.seen.fetch_add(1, Ordering::SeqCst) + 1 == self.nth
+        {
+            (self.action)();
+        }
+    }
+}
+
 impl Logs {
     /// Start to collect the events of this thread. Keep the guard for as long as the test logs.
     pub fn capture() -> (Self, DefaultGuard) {
         let logs = Self::default();
         let guard =
             tracing::subscriber::set_default(tracing_subscriber::registry().with(logs.clone()));
+        (logs, guard)
+    }
+
+    /// [`Logs::capture`], and `action` runs when the `nth` line with `needle` in its text is
+    /// logged. The line is in the log before the action runs.
+    pub fn capture_hooked(
+        needle: &'static str,
+        nth: usize,
+        action: impl Fn() + Send + Sync + 'static,
+    ) -> (Self, DefaultGuard) {
+        let logs = Self::default();
+        let hook = Hook {
+            needle,
+            nth,
+            seen: AtomicUsize::new(0),
+            action: Box::new(action),
+        };
+        let guard = tracing::subscriber::set_default(
+            tracing_subscriber::registry().with(logs.clone()).with(hook),
+        );
         (logs, guard)
     }
 
