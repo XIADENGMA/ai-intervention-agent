@@ -1,0 +1,383 @@
+{
+ "valid_levels": [
+  "DEBUG",
+  "INFO",
+  "WARNING",
+  "ERROR",
+  "CRITICAL"
+ ],
+ "helper": [
+  {
+   "tests": [
+    "TestGetLogLevelHelper.test_returns_three_required_fields",
+    "TestGetLogLevelHelper.test_level_fields_are_string_not_int",
+    "TestGetLogLevelHelper.test_valid_levels_contains_all_five_enums"
+   ],
+   "ops": [
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "tests": [
+    "TestApplyRuntimeLogLevel.test_accepts_uppercase_enum"
+   ],
+   "ops": [
+    {
+     "set": "INFO"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "INFO",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "INFO",
+     "aiia_level": "INFO",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "tests": [
+    "TestApplyRuntimeLogLevel.test_case_insensitive"
+   ],
+   "ops": [
+    {
+     "set": "debug"
+    },
+    {
+     "get": true
+    },
+    {
+     "set": "WaRnInG"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "DEBUG",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "DEBUG",
+     "aiia_level": "DEBUG",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    },
+    {
+     "ok": {
+      "old_level": "DEBUG",
+      "new_level": "WARNING",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "tests": [
+    "TestApplyRuntimeLogLevel.test_invalid_level_raises_value_error"
+   ],
+   "ops": [
+    {
+     "get": true
+    },
+    {
+     "set": "LOUD"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    },
+    {
+     "error": "log level 'LOUD' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')"
+    },
+    {
+     "root_level": "WARNING",
+     "aiia_level": "WARNING",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  },
+  {
+   "tests": [
+    "TestApplyRuntimeLogLevel.test_returns_old_and_new_level_names"
+   ],
+   "ops": [
+    {
+     "set": "WARNING"
+    },
+    {
+     "set": "ERROR"
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "WARNING",
+      "logger": "root"
+     }
+    },
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "ERROR",
+      "logger": "root"
+     }
+    }
+   ]
+  },
+  {
+   "tests": [
+    "TestApplyRuntimeLogLevel.test_root_logger_level_updates_immediately"
+   ],
+   "ops": [
+    {
+     "set": "CRITICAL"
+    },
+    {
+     "get": true
+    },
+    {
+     "set": "DEBUG"
+    },
+    {
+     "get": true
+    }
+   ],
+   "out": [
+    {
+     "ok": {
+      "old_level": "WARNING",
+      "new_level": "CRITICAL",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "CRITICAL",
+     "aiia_level": "CRITICAL",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    },
+    {
+     "ok": {
+      "old_level": "CRITICAL",
+      "new_level": "DEBUG",
+      "logger": "root"
+     }
+    },
+    {
+     "root_level": "DEBUG",
+     "aiia_level": "DEBUG",
+     "valid_levels": [
+      "DEBUG",
+      "INFO",
+      "WARNING",
+      "ERROR",
+      "CRITICAL"
+     ]
+    }
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "tests": [
+    "TestGetLogLevelEndpoint.test_get_returns_200_for_any_source"
+   ],
+   "method": "GET",
+   "peer": "192.168.1.5",
+   "body": null,
+   "status": 200,
+   "answer": {
+    "aiia_level": "WARNING",
+    "root_level": "WARNING",
+    "success": true,
+    "valid_levels": [
+     "DEBUG",
+     "INFO",
+     "WARNING",
+     "ERROR",
+     "CRITICAL"
+    ]
+   },
+   "root_after": "WARNING"
+  },
+  {
+   "tests": [
+    "TestGetLogLevelEndpoint.test_get_returns_expected_payload_shape",
+    "TestGetLogLevelEndpoint.test_get_does_not_require_payload"
+   ],
+   "method": "GET",
+   "peer": "127.0.0.1",
+   "body": null,
+   "status": 200,
+   "answer": {
+    "aiia_level": "WARNING",
+    "root_level": "WARNING",
+    "success": true,
+    "valid_levels": [
+     "DEBUG",
+     "INFO",
+     "WARNING",
+     "ERROR",
+     "CRITICAL"
+    ]
+   },
+   "root_after": "WARNING"
+  },
+  {
+   "tests": [
+    "TestPostLogLevelEndpoint.test_post_with_valid_level_from_loopback_returns_200"
+   ],
+   "method": "POST",
+   "peer": "127.0.0.1",
+   "body": {
+    "level": "ERROR"
+   },
+   "status": 200,
+   "answer": {
+    "logger": "root",
+    "new_level": "ERROR",
+    "old_level": "WARNING",
+    "success": true
+   },
+   "root_after": "ERROR"
+  },
+  {
+   "tests": [
+    "TestPostLogLevelEndpoint.test_post_from_non_loopback_returns_403",
+    "TestSourceLevelRegressions.test_post_endpoint_has_loopback_check"
+   ],
+   "method": "POST",
+   "peer": "192.168.1.5",
+   "body": {
+    "level": "DEBUG"
+   },
+   "status": 403,
+   "answer": {
+    "error": "log-level changes require loopback caller or valid API token (Authorization: Bearer / X-API-Token)",
+    "success": false
+   },
+   "root_after": "WARNING"
+  },
+  {
+   "tests": [
+    "TestPostLogLevelEndpoint.test_post_missing_level_returns_400"
+   ],
+   "method": "POST",
+   "peer": "127.0.0.1",
+   "body": {},
+   "status": 400,
+   "answer": {
+    "error": "missing or non-string `level` field",
+    "success": false
+   },
+   "root_after": "WARNING"
+  },
+  {
+   "tests": [
+    "TestPostLogLevelEndpoint.test_post_non_string_level_returns_400"
+   ],
+   "method": "POST",
+   "peer": "127.0.0.1",
+   "body": {
+    "level": 123
+   },
+   "status": 400,
+   "answer": {
+    "error": "missing or non-string `level` field",
+    "success": false
+   },
+   "root_after": "WARNING"
+  },
+  {
+   "tests": [
+    "TestPostLogLevelEndpoint.test_post_invalid_level_enum_returns_400_with_valid_hint"
+   ],
+   "method": "POST",
+   "peer": "127.0.0.1",
+   "body": {
+    "level": "VERBOSE"
+   },
+   "status": 400,
+   "answer": {
+    "error": "log level 'VERBOSE' is not valid; valid=('DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL')",
+    "success": false
+   },
+   "root_after": "WARNING"
+  }
+ ]
+}
