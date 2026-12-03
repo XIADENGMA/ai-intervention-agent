@@ -403,7 +403,7 @@ mod tests {
     fn task(id: &str, status: &str) -> Task {
         Task {
             task_id: id.to_owned(),
-            status: status.to_owned(),
+            status: serde_json::from_value(serde_json::json!(status)).expect("a status word"),
             ..Task::default()
         }
     }
