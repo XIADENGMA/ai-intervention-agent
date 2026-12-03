@@ -528,27 +528,31 @@ class TestSourceInvariants(unittest.TestCase):
         src = self.PRECOMP_PATH.read_text(encoding="utf-8")
         self.assertIn('".gz"', src, "SKIP_EXTENSIONS 必须包含 .gz 防嵌套")
 
-    def test_ci_gate_precompresses_after_minify_before_pytest(self) -> None:
-        """CI 在更新 .min 后须重生 .gz/.br 再跑 pytest；检测 ``pytest_cmd = [...]`` 用 regex 兼容多行 list。"""
-        import re as _re
+    def test_tools_job_checks_precompress_after_minify_before_pytest(self) -> None:
+        """tools 作业须先查 .min，再查 .gz/.br，最后才跑 pytest。
 
-        src = (REPO_ROOT / "scripts" / "ci_gate.py").read_text(encoding="utf-8")
-        minify_idx = src.find('"scripts/minify_assets.py"')
-        precompress_idx = src.find('"scripts/precompress_static.py"')
-        pytest_match = _re.search(r"pytest_cmd\s*=\s*\[", src)
-        pytest_idx = pytest_match.start() if pytest_match else -1
+        ``--check`` 不写文件：.min 或 .gz/.br 过期时作业在 pytest 之前失败，
+        不会让 pytest 读到 stale 的压缩产物。
+        """
+        import yaml
 
-        self.assertGreaterEqual(minify_idx, 0, "ci_gate 必须先运行 minify_assets.py")
-        self.assertGreaterEqual(
-            precompress_idx,
-            0,
-            "ci_gate 必须在 pytest 前运行 precompress_static.py，避免 stale .gz",
+        workflow = REPO_ROOT / ".github" / "workflows" / "test.yml"
+        doc = yaml.safe_load(workflow.read_text(encoding="utf-8"))
+        commands = [
+            line.strip()
+            for step in doc["jobs"]["tools"]["steps"]
+            for line in str(step.get("run", "")).splitlines()
+        ]
+
+        def position(command: str) -> int:
+            self.assertIn(command, commands, f"tools 作业必须运行 {command}")
+            return commands.index(command)
+
+        minify_idx = position("uv run python scripts/minify_assets.py --check")
+        precompress_idx = position(
+            "uv run python scripts/precompress_static.py --check"
         )
-        self.assertGreaterEqual(
-            pytest_idx,
-            0,
-            "ci_gate 必须声明 pytest_cmd (regex: pytest_cmd\\s*=\\s*\\[)",
-        )
+        pytest_idx = next(i for i, c in enumerate(commands) if " pytest " in f" {c} ")
         self.assertLess(minify_idx, precompress_idx)
         self.assertLess(precompress_idx, pytest_idx)
 

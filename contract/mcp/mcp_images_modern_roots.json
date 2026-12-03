@@ -1,0 +1,86 @@
+{
+  "name": "mcp_images_modern_roots",
+  "about": "The 2026-07-28 era has no request from the server to the client, so the roots that the client declares cannot be asked for. The relative reference becomes a placeholder, and the image in the temporary directory is still read.",
+  "handshake": false,
+  "blobs": {
+    "workspace/aiia-modern-pic.png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNg+M8AAAICAQB7CYF4AAAAAElFTkSuQmCC",
+    "tmp/chart.png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNg+M8AAAICAQB7CYF4AAAAAElFTkSuQmCC"
+  },
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Sessionless: ![pic](aiia-modern-pic.png) and ![tmp]({{state_dir}}/tmp/chart.png)."
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {
+              "roots": {}
+            },
+            "io.modelcontextprotocol/logLevel": "info"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_task",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "http",
+      "id": "task",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "image_0",
+      "path": "/api/tasks/{{task_id}}/images/0"
+    },
+    {
+      "op": "http",
+      "id": "image_1",
+      "path": "/api/tasks/{{task_id}}/images/1"
+    },
+    {
+      "op": "http",
+      "id": "answer",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "seen"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result",
+      "response_to": 10,
+      "timeout_ms": 20000
+    }
+  ]
+}

@@ -1,0 +1,913 @@
+{
+ "recorded_by": "tools/golden/vectors/images_caps.py",
+ "from_tests": "tests/test_upload_helpers_caps.py",
+ "constants": {
+  "MAX_IMAGES_PER_REQUEST": 10,
+  "MAX_TOTAL_UPLOAD_BYTES": 104857600,
+  "MAX_FILE_SIZE_BYTES": 10485760,
+  "validator_default": 10485760,
+  "client_max_image_count": 10,
+  "max_content_length": 105906176,
+  "tiny_png_len": 67
+ },
+ "cases": [
+  {
+   "test": "TestUploadHelperCountCap.test_at_cap_all_pass",
+   "caps": {
+    "max_images": 10,
+    "max_total_bytes": 104857600,
+    "max_file_bytes": 10485760
+   },
+   "files": [
+    {
+     "field": "image_0",
+     "filename": "a0.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_1",
+     "filename": "a1.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_2",
+     "filename": "a2.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_3",
+     "filename": "a3.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_4",
+     "filename": "a4.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_5",
+     "filename": "a5.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_6",
+     "filename": "a6.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_7",
+     "filename": "a7.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_8",
+     "filename": "a8.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_9",
+     "filename": "a9.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    }
+   ],
+   "out": {
+    "filenames": [
+     "a0.png",
+     "a1.png",
+     "a2.png",
+     "a3.png",
+     "a4.png",
+     "a5.png",
+     "a6.png",
+     "a7.png",
+     "a8.png",
+     "a9.png"
+    ],
+    "sizes": [
+     67,
+     67,
+     67,
+     67,
+     67,
+     67,
+     67,
+     67,
+     67,
+     67
+    ],
+    "validate_calls": [
+     "a0.png",
+     "a1.png",
+     "a2.png",
+     "a3.png",
+     "a4.png",
+     "a5.png",
+     "a6.png",
+     "a7.png",
+     "a8.png",
+     "a9.png"
+    ],
+    "logs": [
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ]
+    ]
+   }
+  },
+  {
+   "test": "TestUploadHelperCountCap.test_over_cap_truncates",
+   "caps": {
+    "max_images": 10,
+    "max_total_bytes": 104857600,
+    "max_file_bytes": 10485760
+   },
+   "files": [
+    {
+     "field": "image_0",
+     "filename": "a0.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_1",
+     "filename": "a1.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_2",
+     "filename": "a2.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_3",
+     "filename": "a3.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_4",
+     "filename": "a4.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_5",
+     "filename": "a5.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_6",
+     "filename": "a6.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_7",
+     "filename": "a7.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_8",
+     "filename": "a8.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_9",
+     "filename": "a9.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_10",
+     "filename": "a10.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_11",
+     "filename": "a11.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_12",
+     "filename": "a12.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_13",
+     "filename": "a13.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_14",
+     "filename": "a14.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    }
+   ],
+   "out": {
+    "filenames": [
+     "a0.png",
+     "a1.png",
+     "a2.png",
+     "a3.png",
+     "a4.png",
+     "a5.png",
+     "a6.png",
+     "a7.png",
+     "a8.png",
+     "a9.png"
+    ],
+    "sizes": [
+     67,
+     67,
+     67,
+     67,
+     67,
+     67,
+     67,
+     67,
+     67,
+     67
+    ],
+    "validate_calls": [
+     "a0.png",
+     "a1.png",
+     "a2.png",
+     "a3.png",
+     "a4.png",
+     "a5.png",
+     "a6.png",
+     "a7.png",
+     "a8.png",
+     "a9.png"
+    ],
+    "logs": [
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "warning",
+      "count_cap",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "test": "TestUploadHelperByteCap.test_byte_cap_truncates",
+   "caps": {
+    "max_images": 10,
+    "max_total_bytes": 134,
+    "max_file_bytes": 10485760
+   },
+   "files": [
+    {
+     "field": "image_a",
+     "filename": "a.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_b",
+     "filename": "b.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_c",
+     "filename": "c.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_d",
+     "filename": "d.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    }
+   ],
+   "out": {
+    "filenames": [
+     "a.png",
+     "b.png"
+    ],
+    "sizes": [
+     67,
+     67
+    ],
+    "validate_calls": [
+     "a.png",
+     "b.png"
+    ],
+    "logs": [
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "warning",
+      "bytes_cap_reached",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "test": "TestUploadHelperByteCap.test_byte_cap_rejects_file_that_would_cross_limit",
+   "caps": {
+    "max_images": 10,
+    "max_total_bytes": 133,
+    "max_file_bytes": 10485760
+   },
+   "files": [
+    {
+     "field": "image_a",
+     "filename": "a.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_b",
+     "filename": "b.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    }
+   ],
+   "out": {
+    "filenames": [
+     "a.png"
+    ],
+    "sizes": [
+     67
+    ],
+    "validate_calls": [
+     "a.png"
+    ],
+    "logs": [
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "warning",
+      "bytes_cap_exceeded",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "test": "TestPerFileSizeCap.test_oversized_part_rejected_before_validate",
+   "caps": {
+    "max_images": 10,
+    "max_total_bytes": 104857600,
+    "max_file_bytes": 10485760
+   },
+   "files": [
+    {
+     "field": "image_0",
+     "filename": "evil.png",
+     "content_type": "image/png",
+     "data": [
+      [
+       "fill",
+       0,
+       10485761
+      ]
+     ]
+    }
+   ],
+   "out": {
+    "filenames": [],
+    "sizes": [],
+    "validate_calls": [],
+    "logs": [
+     [
+      "warning",
+      "file_too_large",
+      10485761
+     ]
+    ]
+   }
+  },
+  {
+   "test": "TestPerFileSizeCap.test_at_max_file_size_passes_through",
+   "caps": {
+    "max_images": 10,
+    "max_total_bytes": 104857600,
+    "max_file_bytes": 10485760
+   },
+   "files": [
+    {
+     "field": "image_0",
+     "filename": "boundary.png",
+     "content_type": "image/png",
+     "data": [
+      [
+       "fill",
+       0,
+       10485760
+      ]
+     ]
+    }
+   ],
+   "out": {
+    "filenames": [],
+    "sizes": [],
+    "validate_calls": [
+     "boundary.png"
+    ],
+    "logs": [
+     [
+      "warning",
+      "invalid_file",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "test": "TestUploadHelperBoundaryNotes.test_caps_use_continue_not_break: continue after a refused file",
+   "caps": {
+    "max_images": 10,
+    "max_total_bytes": 77,
+    "max_file_bytes": 10485760
+   },
+   "files": [
+    {
+     "field": "image_0",
+     "filename": "a.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_1",
+     "filename": "b.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_2",
+     "filename": "c.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgo="
+     ]
+    }
+   ],
+   "out": {
+    "filenames": [
+     "a.png",
+     "c.png"
+    ],
+    "sizes": [
+     67,
+     8
+    ],
+    "validate_calls": [
+     "a.png",
+     "c.png"
+    ],
+    "logs": [
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "warning",
+      "bytes_cap_exceeded",
+      null
+     ],
+     [
+      "debug",
+      "processed",
+      8
+     ]
+    ]
+   }
+  },
+  {
+   "test": "TestUploadHelperBoundaryNotes.test_caps_use_continue_not_break: continue after the count cap",
+   "caps": {
+    "max_images": 2,
+    "max_total_bytes": 104857600,
+    "max_file_bytes": 10485760
+   },
+   "files": [
+    {
+     "field": "image_0",
+     "filename": "a.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_1",
+     "filename": "b.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_2",
+     "filename": "c.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    },
+    {
+     "field": "image_3",
+     "filename": "d.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    }
+   ],
+   "out": {
+    "filenames": [
+     "a.png",
+     "b.png"
+    ],
+    "sizes": [
+     67,
+     67
+    ],
+    "validate_calls": [
+     "a.png",
+     "b.png"
+    ],
+    "logs": [
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ],
+     [
+      "warning",
+      "count_cap",
+      null
+     ]
+    ]
+   }
+  },
+  {
+   "test": "TestUploadHelperBoundaryNotes.test_caps_use_continue_not_break: continue after a file that fails the validator",
+   "caps": {
+    "max_images": 10,
+    "max_total_bytes": 104857600,
+    "max_file_bytes": 10485760
+   },
+   "files": [
+    {
+     "field": "image_0",
+     "filename": "text.png",
+     "content_type": "image/png",
+     "data": [
+      "bm90IGFuIGltYWdl"
+     ]
+    },
+    {
+     "field": "image_1",
+     "filename": "b.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    }
+   ],
+   "out": {
+    "filenames": [
+     "b.png"
+    ],
+    "sizes": [
+     67
+    ],
+    "validate_calls": [
+     "text.png",
+     "b.png"
+    ],
+    "logs": [
+     [
+      "warning",
+      "invalid_file",
+      null
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ]
+    ]
+   }
+  },
+  {
+   "test": "TestUploadHelperBoundaryNotes.test_caps_use_continue_not_break: continue after a file over the limit of one file",
+   "caps": {
+    "max_images": 10,
+    "max_total_bytes": 104857600,
+    "max_file_bytes": 67
+   },
+   "files": [
+    {
+     "field": "image_0",
+     "filename": "big.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgo=",
+      [
+       "fill",
+       0,
+       60
+      ]
+     ]
+    },
+    {
+     "field": "image_1",
+     "filename": "b.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR42mNgAAAAAgAB5Sfe/AAAAABJRU5ErkJggg=="
+     ]
+    }
+   ],
+   "out": {
+    "filenames": [
+     "b.png"
+    ],
+    "sizes": [
+     67
+    ],
+    "validate_calls": [
+     "b.png"
+    ],
+    "logs": [
+     [
+      "warning",
+      "file_too_large",
+      68
+     ],
+     [
+      "debug",
+      "processed",
+      67
+     ]
+    ]
+   }
+  },
+  {
+   "test": "TestPerFileSizeCap.test_file_read_call_has_size_argument: a file of one byte past the limit is refused, one at the limit is not",
+   "caps": {
+    "max_images": 10,
+    "max_total_bytes": 104857600,
+    "max_file_bytes": 32
+   },
+   "files": [
+    {
+     "field": "image_0",
+     "filename": "over.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgo=",
+      [
+       "fill",
+       0,
+       25
+      ]
+     ]
+    },
+    {
+     "field": "image_1",
+     "filename": "at.png",
+     "content_type": "image/png",
+     "data": [
+      "iVBORw0KGgo=",
+      [
+       "fill",
+       0,
+       24
+      ]
+     ]
+    }
+   ],
+   "out": {
+    "filenames": [
+     "at.png"
+    ],
+    "sizes": [
+     32
+    ],
+    "validate_calls": [
+     "at.png"
+    ],
+    "logs": [
+     [
+      "warning",
+      "file_too_large",
+      33
+     ],
+     [
+      "debug",
+      "processed",
+      32
+     ]
+    ]
+   }
+  }
+ ]
+}

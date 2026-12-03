@@ -57,8 +57,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # 解释型语言 build-mode 统一 none，免去伪造构建脚本
-          - language: python
+          # build-mode 统一 none，免去伪造构建脚本。
+          # JS/TS 是解释型语言。Rust 由 CodeQL 直接解析源码，不需要 cargo build。
+          - language: rust
           - language: javascript-typescript
 
     steps:
@@ -73,8 +74,14 @@ jobs:
         with:
           persist-credentials: false
 
+      # rust-toolchain.toml 要求 clippy、rustfmt 和 wasm32 目标。
+      # 先装好，CodeQL 的 Rust 提取器读工作区时不会撞上缺失的组件。
+      - name: 安装 Rust 工具链（读 rust-toolchain.toml）
+        if: matrix.language == 'rust'
+        run: rustup toolchain install --no-self-update
+
       - name: 初始化 CodeQL
-        uses: github/codeql-action/init@65216971a11ded447a6b76263d5a144519e5eee1 # v3.30.11
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
           build-mode: none
@@ -84,6 +91,6 @@ jobs:
           queries: security-extended
 
       - name: 执行分析
-        uses: github/codeql-action/analyze@65216971a11ded447a6b76263d5a144519e5eee1 # v3.30.11
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:${{ matrix.language }}"

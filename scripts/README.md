@@ -1,46 +1,55 @@
 # `scripts/`: automation entry points
 
-One-liner index for every script in this directory. Most run from
-[`ci_gate.py`](ci_gate.py) or `.github/workflows/*.yml`.
+One-line index for every script in this directory. Most run from the `tools` job of
+[`.github/workflows/test.yml`](../.github/workflows/test.yml), which `make ci` repeats locally,
+or from another workflow in `.github/workflows/`.
 
 > 多数脚本的说明（docstring 和 `--help`）是中文，也有几个是英文；本 README 只用英文列出入口。
+
+The product is Rust. The Rust checks are `cargo` and `cargo xtask` (see the `fmt`, `clippy`,
+`test`, `contract` and `ui` jobs); nothing in this directory runs them. What stays here is the
+small Python and Node tool set around the product: locale and i18n gates, generated files,
+version bump, release notes, packaging of the VS Code extension.
 
 ## Makefile shortcuts
 
 | Target | Equivalent |
 | --- | --- |
+| `make install` | `uv sync --frozen --all-groups` |
 | `make lock` | `env -u UV_FROZEN uv lock --default-index https://pypi.org/simple` (the only recipe that locks) |
-| `make ci` | `uv run --frozen python scripts/ci_gate.py` |
-| `make coverage` | `uv run --frozen python scripts/ci_gate.py --with-coverage` |
-| `make vscode-check` | `uv run --frozen python scripts/ci_gate.py --with-vscode` |
-| `make docs` | `uv run --frozen python scripts/generate_docs.py --lang en` + `--lang zh-CN` |
-| `make docs-check` | `uv run --frozen python scripts/generate_docs.py --lang en --check` + `--lang zh-CN --check` |
-| `make lint` | `uv run --frozen ruff format .` + `uv run --frozen ruff check .` + `uv run --frozen ty check .` |
-| `make test` | `uv run --frozen pytest -q` (no i18n / minify gates) |
+| `make lint` | `cargo fmt --all` + `cargo clippy --workspace --all-targets -- -D warnings` + `uv run --frozen ruff format .` + `uv run --frozen ruff check .` + `uv run --frozen ty check .` |
+| `make test` | `cargo test --workspace --no-fail-fast` + `uv run --frozen pytest -q` (no i18n / minify gates) |
+| `make ci` | the six jobs of test.yml in order: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --no-fail-fast`, `cargo xtask contract verify` + `cargo xtask contract mcp-verify`, `cargo xtask build-ui` + `cargo xtask size-gate` + `cargo xtask lottie-scan`, then the Python and Node tools commands (see CI jobs) |
+| `make vscode-check` | `npm run vscode:check` |
 | `make dependency-audit` | `uv run --frozen python scripts/dependency_audit.py --gate local` |
 | `make pre-commit` | `uv run --frozen pre-commit run --all-files` |
-| `make clean` | remove `dist/`, coverage cache, `.vsix`, ruff cache, etc. |
+| `make clean` | `cargo clean` and remove `dist/`, coverage files, `.vsix`, ruff cache, etc. |
 | `make help` | print targets (default `make`) |
 
-CI calls [`ci_gate.py`](ci_gate.py) directly; the Makefile is for local use.
+CI runs the commands of each job itself; the Makefile is for local use and runs the same ones.
+`make ci` writes no file. It needs the `wasm32` target, a `wasm-bindgen` CLI of the version in
+`Cargo.lock` and `wasm-opt` for the `ui` job.
 No recipe but `make lock` writes `uv.lock`: each other `uv` command has `--frozen`, and the
 Makefile sets `UV_FROZEN=1` for the `uv` calls that the scripts make. After a dependency
 change, run `make lock` first, then `make install`. A plain `uv lock` under a PyPI mirror in
 the uv config rewrites every URL of the lock; `make lock` names the public index. The
 pre-commit hooks have `--frozen` too.
 
-## CI gate orchestrator
+## CI jobs
 
-- [`ci_gate.py`](ci_gate.py): `uv sync` → `ruff format` → `ruff check` → `ty` →
-  i18n gates (below) plus `gen_pseudo_locale.py --check` and
-  `gen_i18n_types.py --check` → `check_brand_color_consistency.py` →
-  `generate_docs.py --check` (en, zh-CN) → `bump_version.py --check` →
-  `minify_assets.py` → `precompress_static.py` → `pytest` (optional coverage) →
-  `red_team_i18n_runtime.mjs` → optional `--with-vscode` (`npm run vscode:check`).
-  Local mode formats and regenerates the minified and precompressed assets; `--ci` checks only.
-  `--skip-version-check` when a workflow already ran `bump_version.py --check`.
+The `tools` job of `test.yml` and the last part of `make ci` run these commands, in this order,
+after `uv sync`, `ruff` and `ty`: `check_i18n_locale_parity.py`, `check_locales.py`,
+`check_i18n_html_coverage.py`, `check_i18n_js_no_cjk.py`, `check_i18n_ts_no_cjk.py`,
+`check_i18n_rs_no_cjk.py`, `check_i18n_duplicate_values.py`, `check_i18n_locale_shape.py`,
+`check_i18n_orphan_keys.py`, `check_i18n_param_signatures.py`,
+`check_brand_color_consistency.py`, then the freshness checks `gen_pseudo_locale.py`,
+`gen_i18n_types.py`, `minify_assets.py`, `precompress_static.py` and `generate_pwa_icons.py`
+(each with `--check`), `bump_version.py --check`, `dependency_audit.py --gate pr`,
+`red_team_i18n_runtime.mjs`, and `pytest`.
+The other workflows call `release_notes.py`, `package_vscode_vsix.mjs`,
+`run_vscode_host_tests.mjs` and `bump_version.py`.
 
-## i18n static gates (consumed by `ci_gate.py`)
+## i18n static gates (run by the `tools` job)
 
 - [`check_i18n_locale_parity.py`](check_i18n_locale_parity.py): keys, value
   types, and `{{placeholder}}` placeholders must match across `en` / `zh-CN` /
@@ -57,12 +66,23 @@ pre-commit hooks have `--frozen` too.
 - [`check_i18n_ts_no_cjk.py`](check_i18n_ts_no_cjk.py): no CJK in string
   literals of the `.ts` files under `packages/vscode/` (subfolders included,
   build output and tests skipped).
-- [`js_source_scan.py`](js_source_scan.py): lexer for the CJK scanners (module,
+- [`check_i18n_rs_no_cjk.py`](check_i18n_rs_no_cjk.py): no CJK in string and char
+  literals of the Rust page crates `crates/aiia-ui*/src`. Comments, test code, char range
+  ends (`'\u{3400}'..='\u{9fff}'`), a line with `// aiia:i18n-allow-cjk` and the one literal of
+  the table `KNOWN_LITERALS` are allowed. Exit 2 if no page crate is found.
+- [`js_source_scan.py`](js_source_scan.py): lexer for the JS and TS CJK scanners (module,
   not a gate): decodes escapes so regex and comments do not confuse the scan.
+- [`rs_source_scan.py`](rs_source_scan.py): lexer for the three Rust i18n gates (module,
+  not a gate): string, char and raw literals, comments, lifetimes, and test code
+  (`#[cfg(test)]`, `#[test]`, test files).
 - [`check_i18n_param_signatures.py`](check_i18n_param_signatures.py): `t('key',
-  { params })` matches locale placeholders (`--strict` in CI).
+  { params })` in the static JS and the i18n calls of the Rust sources
+  (`translate.t("key", Some(&args))`, `status("key", level, &[...])`, `Issue::with`) match
+  the locale placeholders (`--strict` in CI). A call whose parameters the source does not
+  show is skipped.
 - [`check_i18n_orphan_keys.py`](check_i18n_orphan_keys.py) _(warn)_: locale
-  keys with no call site.
+  keys with no use: no `data-i18n` attribute, no `t()` call in the static JS and the
+  extension, and no Rust string literal that equals the key.
 - [`check_i18n_duplicate_values.py`](check_i18n_duplicate_values.py) _(warn)_:
   same value under multiple keys.
 - [`check_locales.py`](check_locales.py): `package.nls.json` / `zh-cn` / `zh-tw`
@@ -76,7 +96,7 @@ pre-commit hooks have `--frozen` too.
   `#007aff` / `#0a84ff` / `#0056cc` / `#0045a0` in the CSS under
   `src/ai_intervention_agent/static/css/` (the extension's CSS is not scanned; use brand
   palette `#a855f7` / `#d97757` or variables). The `rgba` baseline and the hex
-  baseline are both `0`. Pre-commit and `ci_gate.py` both run it.
+  baseline are both `0`. Pre-commit and the `tools` job both run it.
 - [`check_css_quote_consistency.py`](check_css_quote_consistency.py): no bare
   single-quoted strings in `main.css` or `tri-state-panel.css` (baseline `0`;
   `url(...)` and comments skipped). `prism.css` is vendored and excluded from
@@ -93,26 +113,25 @@ pre-commit hooks have `--frozen` too.
   from `en.json`. `--check` in CI.
 - [`gen_zhtw_from_zhcn.py`](gen_zhtw_from_zhcn.py): merge missing `zh-TW` from
   `zh-CN` (`--variant web|vscode|nls|l10n`, `--all`, `--check`, `--force`).
-- [`generate_docs.py`](generate_docs.py): `docs/api/` (English, signatures only) and
-  `docs/api.zh-CN/` (Chinese, with the docstrings) from the Python source; `--check`
-  fails on drift (exit 1).
 - [`generate_pwa_icons.py`](generate_pwa_icons.py): favicon / PWA / apple-touch
-  sizes from `src/ai_intervention_agent/icons/*.svg`; `--check` via pre-commit.
+  sizes from `src/ai_intervention_agent/icons/*.svg`; `--check` in CI and in pre-commit.
 
 ## Asset / packaging pipeline
 
 - [`minify_assets.py`](minify_assets.py): minify `static/js` and `static/css`;
   `--check` verifies `.min` siblings.
 - [`precompress_static.py`](precompress_static.py): `.gz` / `.br` siblings for
-  static assets so Flask can serve precompressed bundles.
+  static assets so the server can serve precompressed bundles.
 - [`package_vscode_vsix.mjs`](package_vscode_vsix.mjs): build `.vsix` via `vsce`.
 - [`run_vscode_host_tests.mjs`](run_vscode_host_tests.mjs): `vscode-test` with
   known VS Code noise filtered from the log (marketplace and chat lookups, a
   launch flag, the file watcher at shutdown, the D-Bus and GPU errors of a
   headless Linux machine); exit code unchanged.
-- [`bump_version.py`](bump_version.py): sync version in `pyproject.toml`,
+- [`bump_version.py`](bump_version.py): sync version in `Cargo.toml` (the workspace
+  version), `Cargo.lock` (the workspace crates only), `pyproject.toml`,
   `uv.lock`, `package.json`, `package-lock.json`, `packages/vscode/package.json`,
-  `.github/ISSUE_TEMPLATE/bug_report.yml`, `CITATION.cff`; `--check`, `--dry-run`.
+  `.github/ISSUE_TEMPLATE/bug_report.yml`, `CITATION.cff`; `--check`, `--dry-run`. It fails
+  if a workspace crate sets its own version instead of taking the workspace one.
 - [`check_changelog_diff_scope.py`](check_changelog_diff_scope.py): pre-commit:
   `CHANGELOG.md` edits outside `[Unreleased]` over `--threshold` (default 100);
   `--allow-massive-changelog-rewrite` logs a warning.
@@ -133,49 +152,28 @@ pre-commit hooks have `--frozen` too.
   `critical`/`high` alerts (default severities; tune with `--cve-severity`;
   bypass `--allow-cve` with stderr warning). Without `gh` or Dependabot, passes
   with a log line. `make release-check-cve` passes `--check-cve`.
-- [`dependency_audit.py`](dependency_audit.py): `uv export` + `pip-audit` for the
-  locked Python set and `uv pip compile --resolution lowest-direct` + `pip-audit`
-  for the declared floors; `npm audit --audit-level=moderate` for npm. Documented
+- [`dependency_audit.py`](dependency_audit.py): `npm audit --audit-level=moderate` for
+  npm only. It says in its output that the Rust dependencies are not audited here. Documented
   exceptions (e.g. triaged `brace-expansion` GHSA IDs) live in
   `docs/security/dependency-audit.md`; accepted npm findings trigger a pack
   dry-run to prove they are not shipped. `--gate local|pr|release` labels context;
   all modes fail on unaccepted findings.
 
-## Performance
+## Extension benchmark
 
-- [`perf_e2e_bench.py`](perf_e2e_bench.py): Web UI latency benchmark: import,
-  start-up until it listens, route setup, HTML render, and API round trips.
-- [`perf_gate.py`](perf_gate.py): compares a fresh bench snapshot to committed
-  baseline; fails when a benchmark is slower than its tolerance or is missing
-  from the fresh snapshot.
-- [`perf_report.py`](perf_report.py): JSON report with env metadata;
-  `--fail-on-regression` for comparable hardware.
 - [`bench_vscode_webview_retain.mjs`](bench_vscode_webview_retain.mjs): summarize
   webview hide/show NDJSON when `AIIA_WEBVIEW_BENCH_OUTPUT` is set.
 
 ## Tests / QA
 
-- [`manual_test.py`](manual_test.py): interactive Web UI smoke (config, health,
-  feedback workflow, parallel tasks).
-- [`test_mcp_client.py`](test_mcp_client.py): auto-reply (countdown resubmit) check
-  against a running Web UI over HTTP; `--check-image-return` checks the image
-  format of the tool result without a server.
-- [`smoke_test_r50.py`](smoke_test_r50.py): live server smoke: SSE stats JSON,
-  `config_changed` on `/api/events`, debounce under load.
-- [`red_team_i18n_runtime.mjs`](red_team_i18n_runtime.mjs): cross-feature i18n
-  red-team on both `i18n.js` copies with frozen time.
-- [`silent_failure_audit.py`](silent_failure_audit.py): `except Exception: pass`
-  sites via AST; `check` vs baseline, `update-baseline` after review.
+- [`red_team_i18n_runtime.mjs`](red_team_i18n_runtime.mjs): i18n red-team cases on
+  the extension's `packages/vscode/i18n.js` with frozen time. The page's runtime is Rust and
+  `cargo test` covers it.
 - [`audit_todo_status.py`](audit_todo_status.py): match local `TODO.md` items to
   `CHANGELOG.md` (`--md`, `--strict`).
-
-## Coverage
-
-- [`run_coverage.sh`](run_coverage.sh): pytest with `--cov`; optional HTML/XML
-  (`--html`, `--xml`, `--open`).
 
 ---
 
 Refresh this file when you add or rename a script.
 `tests/test_scripts_readme_is_the_index_r1087.py` fails if an entry is missing
-or if claims about `ci_gate.py` / the Makefile drift from the code.
+or if claims about the CI jobs or the Makefile drift from the code.
