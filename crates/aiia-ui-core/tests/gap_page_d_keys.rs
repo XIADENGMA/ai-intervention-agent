@@ -81,7 +81,7 @@ fn every_key_a_classifier_returns_resolves_in_every_locale() {
     for name in WITH_PSEUDO {
         let data = locale(name);
         for key in &found {
-            if !text_of(&data, key).is_some_and(|text| !text.trim().is_empty()) {
+            if text_of(&data, key).is_none_or(|text| text.trim().is_empty()) {
                 missing.push(format!("{name}: {key}"));
             }
         }
