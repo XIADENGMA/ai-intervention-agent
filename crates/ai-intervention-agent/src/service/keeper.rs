@@ -82,7 +82,10 @@ impl LeaseKeeper {
         holder: Option<String>,
     ) -> Result<Self, reqwest::Error> {
         Ok(Self {
-            holder: holder.unwrap_or_else(|| uuid4().replace('-', "")),
+            // `holder or uuid.uuid4().hex`: an empty name is no name.
+            holder: holder
+                .filter(|name| !name.is_empty())
+                .unwrap_or_else(|| uuid4().replace('-', "")),
             client: WebClient::with_connect_timeout(LEASE_CONNECT_TIMEOUT)?,
             token,
             renew_every,
