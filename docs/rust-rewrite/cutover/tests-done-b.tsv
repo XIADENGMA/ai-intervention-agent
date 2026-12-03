@@ -1,0 +1,32 @@
+file	action	reason	cases_after
+tests/test_notification_fallback_events_bounded_r552.py	removed	n/a: retention form of the JS notification manager	0
+tests/test_notification_manager_capability_log_level_r748.py	removed	n/a: console log level of the JS notification manager	0
+tests/test_notification_manager_console_noise_invariant_r216.py	removed	n/a: console log level of the JS notification manager	0
+tests/test_notification_manager_inpage_lifecycle_r452.py	removed	n/a: timer lifecycle of the JS notification manager	0
+tests/test_notification_manager_permission_lifecycle_r452.py	removed	n/a: listener lifecycle of the JS notification manager	0
+tests/test_notification_manager_title_flash_lifecycle_r452.py	removed	n/a: timer lifecycle of the JS notification manager	0
+tests/test_notification_new_tasks_lazy_ids_r551.py	removed	n/a: allocation form of the JS notification manager	0
+tests/test_notification_permission_listener_direct_r592.py	removed	n/a: listener form of the JS notification manager	0
+tests/test_one_file_failure_says_failed_once_r950.py	removed	vector:ui_image_rules	0
+tests/test_perf_bfcache_recovery.py	removed	vector:ui_live	0
+tests/test_perf_e2e_bench_invocability_r116.py	removed	n/a: benchmark script of the Python server starts; the script goes	0
+tests/test_perf_e2e_bench_r20_14a.py	removed	n/a: benchmark of the Python server; the script goes	0
+tests/test_perf_e2e_quick_api_throttle_r458.py	removed	n/a: benchmark throttle of the Python server; the script goes	0
+tests/test_perf_gate_r20_14a.py	removed	n/a: gate against a JSON baseline of the Python benchmark; the script goes	0
+tests/test_perf_report_r453.py	removed	n/a: report of the Python benchmark; the script goes	0
+tests/test_picture_preview_outlives_the_url_cleanup_r1029.py	removed	vector:ui_image_rules	0
+tests/test_prompt_markup_untrusted_r767.py	removed	vector:ui_render_corpus;rust:crates/aiia-ui-render/tests/hostile_input.rs	0
+tests/test_scripts_answer_help.py	removed	n/a: audit and smoke scripts answer --help; both scripts go	0
+tests/test_settings_countdown_shows_what_is_kept_r946.py	removed	vector:ui_settings_rules	0
+tests/test_settings_manager_dom_null_safe_r452.py	removed	n/a: DOM null guards of settings-manager.js	0
+tests/test_settings_manager_init_singleflight_r452.py	removed	n/a: single flight init of a JS class	0
+tests/test_silent_failure_regression_guard_r120.py	removed	n/a: baseline of except-pass sites in Python	0
+tests/test_smoke_test_r50_field_drift_invariant_r215.py	removed	n/a: smoke script fields follow the Python SSE stats type; the script goes	0
+tests/test_sse_broadcast_channel_leader_r452.py	removed	vector:ui_live	0
+tests/test_task_countdown_hidden_tab_r128.py	removed	vector:ui_board	0
+tests/test_tasks_health_check_lifecycle_r123.py	removed	n/a: timer cleanup form of the JS health check	0
+tests/test_theme_manager_lifecycle_r452.py	removed	n/a: listener ownership of theme.js	0
+tests/test_theme_toggle_buttons_index_loop_r593.py	removed	n/a: loop form of theme.js	0
+tests/test_undecodable_image_is_refused_r949.py	removed	vector:ui_image_rules	0
+tests/test_web_notification_sync_failure_reported_r760.py	removed	vector:ui_settings_rules	0
+tests/test_web_submit_clears_stale_status_r758.py	removed	vector:ui_status	0
