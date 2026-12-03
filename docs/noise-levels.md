@@ -9,8 +9,9 @@ Broadcast levels for the four output channels: aria-live, toast, log, and status
 > The VS Code panel (`webview-ui.js`) has no shared `notify(level, payload)` function, no rate
 > caps, and no escalation breaker. Today every toast of the panel uses `role="status"` and
 > `aria-live="polite"`, a toast stays 1.8 s by default (2.6 s for the error toast of
-> `logError`), and the status bar shows no color state. The Web UI (`app.js`) has its own
-> toast code: 1.8 s by default, 6 s for an error. Only the anchors in §5 are checked by tests.
+> `logError`), and the status bar shows no color state. The Web UI page has its own toast code
+> (`crates/aiia-ui-core/src/status.rs`): 1.8 s by default, 6 s for an error. Only the anchors
+> in §5 are checked by tests.
 
 ## 1. The 3-level × 4-channel matrix
 
@@ -55,8 +56,7 @@ refreshes.
   `aria-live`.
 - Status-bar tooltip throttle: 5 seconds.
 - Logs use `debug`; the VS Code `logLevel` setting controls visibility. Web UI debug
-  uses `console.debug`; `multi_task.js` helpers stay silent until `window.AIIA_DEBUG` is
-  set.
+  uses `console.debug`.
 
 ## 3. Default rule and escalation circuit-breaker
 
