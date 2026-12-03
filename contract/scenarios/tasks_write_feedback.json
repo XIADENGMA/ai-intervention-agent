@@ -1,0 +1,25 @@
+{
+  "name": "tasks_write_feedback",
+  "about": "GET /api/feedback gives the answer of the single-task page once. HEAD takes it, OPTIONS does not, an empty answer still counts as an answer, and an update drops it.",
+  "steps": [
+    {"op": "align"},
+    {"op": "request", "id": "waiting", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "answer", "method": "POST", "path": "/api/submit", "json": {"feedback_text": "one", "selected_options": ["a"]}},
+    {"op": "request", "id": "read", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "read_again", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "answer_for_head", "method": "POST", "path": "/api/submit", "json": {"feedback_text": "two"}},
+    {"op": "request", "id": "head_reads_it", "method": "HEAD", "path": "/api/feedback"},
+    {"op": "request", "id": "read_after_head", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "answer_for_options", "method": "POST", "path": "/api/submit", "json": {"feedback_text": "three"}},
+    {"op": "request", "id": "options_does_not_read", "method": "OPTIONS", "path": "/api/feedback"},
+    {"op": "request", "id": "read_after_options", "method": "GET", "path": "/api/feedback"},
+    {"op": "align"},
+    {"op": "request", "id": "empty_answer", "method": "POST", "path": "/api/submit", "json": {}},
+    {"op": "request", "id": "read_an_empty_answer", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "read_after_an_empty_answer", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "update_clears", "method": "POST", "path": "/api/update", "json": {"prompt": "p"}},
+    {"op": "request", "id": "read_after_update", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "query_is_ignored", "method": "GET", "path": "/api/feedback?x=1"},
+    {"op": "request", "id": "zh_has_no_text", "method": "GET", "path": "/api/feedback", "headers": {"Accept-Language": "zh-CN"}}
+  ]
+}

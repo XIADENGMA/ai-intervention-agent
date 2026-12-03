@@ -9,6 +9,7 @@ use std::time::Duration;
 use serde_json::Value;
 
 use super::urls::is_loopback_address_text;
+use crate::web::json::{decode_json_bytes, scrub_lone_surrogates_in_json_text};
 
 /// The header that carries the API token to a Web UI that is not on this computer.
 pub const TOKEN_HEADER: &str = "X-API-Token";
@@ -123,12 +124,19 @@ impl HttpError {
 pub struct Reply {
     pub status: u16,
     pub body: Vec<u8>,
+    /// The `Retry-After` header, when the answer has one. A rate limit names it.
+    pub retry_after: Option<String>,
 }
 
 impl Reply {
-    /// The body as JSON, when it is JSON.
+    /// The body as JSON, when it is JSON, read as `json.loads` reads bytes: the first bytes tell
+    /// the encoding (a UTF-8 byte order mark, UTF-16 and UTF-32 included), a lone surrogate
+    /// becomes U+FFFD and the integer `-0` is zero. `NaN`, `Infinity` and an integer that does not
+    /// fit 64 bits are not JSON here (decision D1).
     pub fn json(&self) -> Option<Value> {
-        serde_json::from_slice(&self.body).ok()
+        let text = decode_json_bytes(&self.body).ok()?;
+        let text = scrub_lone_surrogates_in_json_text(&text).ok()?;
+        serde_json::from_str(&text).ok()
     }
 
     /// The body as text, with bytes that are not UTF-8 replaced.
@@ -172,8 +180,12 @@ impl WebClient {
 
     /// A client that gives up connecting after `connect_timeout`.
     pub fn with_connect_timeout(connect_timeout: Duration) -> Result<Self, reqwest::Error> {
+        // httpx does not follow a redirect unless it is told to, and the checks of the service
+        // manager read the status of the first answer, so a program that redirects is not the
+        // Web UI.
         let http = reqwest::Client::builder()
             .no_proxy()
+            .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(connect_timeout)
             .user_agent(concat!(
                 "ai-intervention-agent-mcp/",
@@ -235,6 +247,10 @@ impl WebClient {
 
     async fn read(&self, response: reqwest::Response) -> Result<Reply, HttpError> {
         let status = response.status().as_u16();
+        let retry_after = response
+            .headers()
+            .get(reqwest::header::RETRY_AFTER)
+            .map(|value| String::from_utf8_lossy(value.as_bytes()).into_owned());
         let body = response
             .bytes()
             .await
@@ -242,6 +258,7 @@ impl WebClient {
         Ok(Reply {
             status,
             body: body.to_vec(),
+            retry_after,
         })
     }
 
@@ -581,6 +598,23 @@ mod tests {
             WebClient::describe(&refused),
             "ConnectError: [Errno 61] Connection refused"
         );
+    }
+
+    #[tokio::test]
+    async fn a_redirect_is_the_answer_and_is_not_followed() {
+        let router = Router::new()
+            .route(
+                "/api/health",
+                get(|| async { (StatusCode::FOUND, [("location", "/elsewhere")], "") }),
+            )
+            .route("/elsewhere", get(|| async { "found" }));
+        let address = serve(router).await;
+        let reply = WebClient::new()
+            .expect("client")
+            .health(&target(address, None))
+            .await
+            .expect("reply");
+        assert_eq!(reply.status, 302);
     }
 
     #[test]

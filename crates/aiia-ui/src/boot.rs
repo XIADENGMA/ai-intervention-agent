@@ -138,6 +138,12 @@ pub fn show_status(message: &str, kind: &str) -> bool {
     }
 }
 
+/// The context of the page that is running. The exports that the browser test calls use it, so
+/// that each slice can offer its own without a new line in this file.
+pub(crate) fn running_ctx() -> Option<AppCtx> {
+    RUNNING.with(|running| running.borrow().as_ref().map(|running| running.ctx))
+}
+
 /// The id of the error screen.
 pub const ERROR_SCREEN_ID: &str = "aiia-boot-error";
 

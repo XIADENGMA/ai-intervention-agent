@@ -19,6 +19,10 @@ pub const INITS: &[Init] = &[
         run: foundation::init,
     },
     // S2 live updates
+    Init {
+        name: "live",
+        run: crate::tasks_sync::init,
+    },
     // S3 tabs and composer parking
     Init {
         name: "tabs",
@@ -29,8 +33,28 @@ pub const INITS: &[Init] = &[
     // S6 images
     // S7 rendering and task details
     // S8 notifications and iOS hint
+    Init {
+        name: "notifications",
+        run: crate::notifications::init,
+    },
     // S9 settings dialog
     // S10 theme, Lottie, tri-state, help
+    Init {
+        name: "theme",
+        run: crate::theme::init,
+    },
+    Init {
+        name: "tri-state",
+        run: crate::tri_state::init,
+    },
+    Init {
+        name: "shortcut-help",
+        run: crate::shortcut_help::init,
+    },
+    Init {
+        name: "animations",
+        run: crate::animations::init,
+    },
 ];
 
 #[cfg(test)]

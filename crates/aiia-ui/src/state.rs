@@ -62,24 +62,20 @@ impl ConnState {
     }
 }
 
-/// The three theme choices of `theme.js`. Owner: slice S10.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Theme {
-    #[default]
-    Auto,
-    Light,
-    Dark,
-}
-
-impl Theme {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Auto => "auto",
-            Self::Light => "light",
-            Self::Dark => "dark",
+impl From<aiia_ui_core::backoff::SseStatus> for ConnState {
+    fn from(status: aiia_ui_core::backoff::SseStatus) -> Self {
+        use aiia_ui_core::backoff::SseStatus;
+        match status {
+            SseStatus::Connected => Self::Connected,
+            SseStatus::Reconnecting => Self::Reconnecting,
+            SseStatus::Disconnected => Self::Disconnected,
         }
     }
 }
+
+/// The theme setting of `theme.js`. Owner: slice S10, which made it a type of `aiia-ui-core`
+/// that also holds a stored text that is none of the three words.
+pub use aiia_ui_core::theme::Theme;
 
 /// What `settings-manager.js` keeps. The page holds the server's answers and its own local
 /// values apart, as raw JSON, until slice S9 types them.
@@ -226,6 +222,23 @@ mod tests {
         assert_eq!(Theme::default().as_str(), "auto");
         assert_eq!(Theme::Dark.as_str(), "dark");
         assert_eq!(Theme::Light.as_str(), "light");
+    }
+
+    #[test]
+    fn the_state_of_the_machine_maps_to_the_state_of_the_pill_word_for_word() {
+        use aiia_ui_core::backoff::SseStatus;
+        for (status, word) in [
+            (SseStatus::Connected, "connected"),
+            (SseStatus::Reconnecting, "reconnecting"),
+            (SseStatus::Disconnected, "disconnected"),
+        ] {
+            assert_eq!(ConnState::from(status).as_str(), word);
+            assert_eq!(
+                serde_json::to_value(status).ok(),
+                Some(serde_json::Value::from(word)),
+                "the machine writes the same word"
+            );
+        }
     }
 
     #[test]

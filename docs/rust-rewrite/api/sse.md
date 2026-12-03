@@ -138,10 +138,9 @@ The frames of a stream start with the comment `: connected`. A client that reads
 | Bus tests with a fake clock | `src/web/sse/tests.rs` |
 | The routes through the whole pipeline, and two real sockets | `tests/sse_events.rs` |
 | Scenarios that run on both servers | `contract/scenarios/sse_connect`, `sse_head`, `sse_heartbeat`, `sse_last_event_id_forms`, `sse_methods`, `sse_stats_idle`, `sse_stats_schema_{strict,warn,bogus}` |
-| Scenarios that wait for `tasks-write` | `sse_task_changed`, `sse_replay`, `sse_lazy_registration`, listed in `contract/pending.txt` |
-| Stand-ins for those three | `tests/sse_task_scenarios.rs` |
+| Scenarios that create tasks with `POST /api/tasks` of `tasks-write` | `sse_task_changed`, `sse_replay`, `sse_lazy_registration` |
 
-The stand-ins play the pending scenarios with `TaskQueue::add_task` in place of `POST /api/tasks` and compare every event and every stats body with the golden files of the oracle. When `tasks-write` lands, remove the three lines from `contract/pending.txt`, check that `cargo xtask contract verify sse_` passes, and delete `tests/sse_task_scenarios.rs`.
+These three scenarios were pending until `tasks-write` landed. They pass now, and the stand-in tests that played them with `TaskQueue::add_task` are gone.
 
 ## Quirks that were copied
 

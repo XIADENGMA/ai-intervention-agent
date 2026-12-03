@@ -1,0 +1,42 @@
+{
+  "name": "mcp_call_local_images_input_closed",
+  "about": "The client closes stdin while the server waits for the answer to roots/list. The call is answered with a closed-connection error and the process exits.",
+  "blobs": {
+    "workspace/aiia-roots-pic.png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNg+M8AAAICAQB7CYF4AAAAAElFTkSuQmCC"
+  },
+  "client": {
+    "roots": true
+  },
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Hang up: ![pic](aiia-roots-pic.png)"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "await_message",
+      "id": "asked",
+      "contains": "roots/list"
+    },
+    {
+      "op": "close_stdin",
+      "id": "close"
+    },
+    {
+      "op": "http",
+      "id": "tasks_after",
+      "path": "/api/tasks"
+    }
+  ]
+}

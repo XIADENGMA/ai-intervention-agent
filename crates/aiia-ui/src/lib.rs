@@ -9,6 +9,7 @@
 
 use wasm_bindgen::prelude::*;
 
+pub mod animations;
 pub mod app_ctx;
 pub mod boot;
 pub mod composer_port;
@@ -16,12 +17,18 @@ pub mod deep_link;
 pub mod foundation;
 pub mod host;
 pub mod i18n;
+pub mod ios_hint;
+pub mod notifications;
 pub mod one_shots;
 pub mod registry;
 pub mod seams;
+pub mod shortcut_help;
 pub mod state;
 pub mod status;
 pub mod tabs;
+pub mod tasks_sync;
+pub mod theme;
+pub mod tri_state;
 pub mod unsent_bar;
 
 pub use app_ctx::{AppCtx, Env, Handles};

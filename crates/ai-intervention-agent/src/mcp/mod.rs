@@ -3,6 +3,7 @@
 mod charclass_table;
 mod nfkc_table;
 
+pub mod backchannel;
 pub mod casefold;
 pub mod feedback;
 pub mod live_config;
@@ -16,6 +17,7 @@ pub mod protocol;
 pub mod pyerror;
 pub mod requests;
 pub mod response;
+pub mod roots;
 pub mod rpc;
 pub mod server;
 pub mod server_info;

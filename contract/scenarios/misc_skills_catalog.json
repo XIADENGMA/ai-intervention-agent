@@ -1,0 +1,14 @@
+{
+  "name": "misc_skills_catalog",
+  "about": "GET /api/skills lists the skills and the commands of the configured directories, sorted by token. It hides what the rules hide and shows only display data.",
+  "config": {"feedback": {"skill_dirs": ["./contract/fixtures/misc_skills/main", "./contract/fixtures/misc_skills/second", "./contract/fixtures/misc_skills/commands", "./contract/fixtures/misc_skills/prompts"]}},
+  "steps": [
+    {"op": "request", "id": "list", "path": "/api/skills"},
+    {"op": "request", "id": "list_again", "path": "/api/skills"},
+    {"op": "request", "id": "query_ignored", "path": "/api/skills?q=alpha&limit=1"},
+    {"op": "request", "id": "language_header", "path": "/api/skills", "headers": {"Accept-Language": "zh-CN"}},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/api/skills"},
+    {"op": "request", "id": "options", "method": "OPTIONS", "path": "/api/skills"},
+    {"op": "request", "id": "post", "method": "POST", "path": "/api/skills", "json": {}}
+  ]
+}

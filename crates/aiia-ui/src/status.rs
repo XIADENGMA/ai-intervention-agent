@@ -433,6 +433,25 @@ mod tests {
     }
 
     #[test]
+    fn a_direct_toast_shows_the_pill_on_the_waiting_page_for_the_time_asked() {
+        let (line, view, scheduler) = line();
+        view.set_page("flex", false, false);
+        Status::toast(&line, "Config changed", 4000);
+        assert_eq!(toast_of(&view)["text"], "Config changed");
+        scheduler.advance(16);
+        assert_eq!(toast_of(&view)["opacity"], "1");
+        scheduler.advance(3983);
+        assert_eq!(toast_of(&view)["opacity"], "1", "3999 ms: still there");
+        scheduler.advance(1);
+        assert_eq!(toast_of(&view)["opacity"], "0");
+        assert_eq!(
+            view.snapshot()["no_content"]["display"],
+            "",
+            "no inline message: the rule of `show` is not asked"
+        );
+    }
+
+    #[test]
     fn an_error_over_a_dialog_stays_6000_ms() {
         let (line, view, scheduler) = line();
         view.set_page("none", true, false);

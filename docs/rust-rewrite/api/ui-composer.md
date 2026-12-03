@@ -9,7 +9,7 @@ The two words that are not a path:
 - **web layer**: the name touches the DOM, `fetch`, a timer, `localStorage`, the clipboard or the console. It stays in the web crate. The Rust module gives the rules, and the Notes column says what the web layer must do.
 - **dropped**: the name has no Rust counterpart, and the Notes column says why.
 
-`cargo xtask build-ui` does not exist in this tree (`xtask/src/main.rs` has no such command), so no brotli size is given for the UI bundle.
+No page crate calls these modules yet, so they add nothing to the size of the UI bundle that `cargo xtask build-ui` reports. The page slices S3 to S6 and S9 wire them in.
 
 How to read the Rust side:
 

@@ -139,8 +139,7 @@ pub fn float_repr(value: f64) -> String {
         }
         .into();
     }
-    // `{:e}` gives the shortest digits that round-trip, as Python does.
-    let scientific = format!("{:e}", value.abs());
+    let scientific = shortest_scientific(value.abs());
     let (mantissa, exponent) = scientific
         .split_once('e')
         .expect("`{:e}` always has an exponent");
@@ -175,9 +174,44 @@ pub fn float_repr(value: f64) -> String {
     format!("{sign}{body}")
 }
 
+/// The shortest digits that read back as `value`, in the form of `{:e}`, with Python's choice
+/// when two candidates of that length are equally near.
+///
+/// Rust and Python both find the shortest digit string that reads back as the same double. When
+/// two such strings of the same length lie exactly as far from the double, Rust takes the higher
+/// digit and Python takes the even one. This happens for a double from 2^50 to 2^53 that ends in
+/// `.25` or `.75`: `1119282487916495.25` is `...2` in Python and `...3` in Rust. The digits that
+/// are correctly rounded to the same length break such a tie to the even digit, so they are used
+/// whenever they read back as `value`.
+fn shortest_scientific(value: f64) -> String {
+    let shortest = format!("{value:e}");
+    let digits = shortest.split_once('e').map_or(0, |(mantissa, _)| {
+        mantissa.chars().filter(char::is_ascii_digit).count()
+    });
+    if digits < 2 {
+        return shortest;
+    }
+    let rounded = format!("{:.*e}", digits - 1, value);
+    if rounded != shortest && rounded.parse::<f64>() == Ok(value) {
+        rounded
+    } else {
+        shortest
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tie_between_two_shortest_digits_goes_to_the_even_digit() {
+        // Python: repr(1119282487916495.25) == '1119282487916495.2' and
+        // repr(1119282487916495.75) == '1119282487916495.8'.
+        let whole = 1_119_282_487_916_495_f64;
+        assert_eq!(float_repr(whole + 0.25), "1119282487916495.2");
+        assert_eq!(float_repr(whole + 0.75), "1119282487916495.8");
+        assert_eq!(float_repr(-(whole + 0.25)), "-1119282487916495.2");
+    }
 
     #[test]
     fn white_space_is_wider_than_the_standard_library_set() {

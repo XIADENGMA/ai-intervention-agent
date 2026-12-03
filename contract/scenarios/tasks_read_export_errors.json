@@ -1,0 +1,25 @@
+{
+  "name": "tasks_read_export_errors",
+  "about": "The export answers 400 for a format it does not know and for a since that fromisoformat refuses. The format is checked first.",
+  "steps": [
+    {"op": "request", "id": "format_xml", "path": "/api/tasks/export?format=xml"},
+    {"op": "request", "id": "format_short_name", "path": "/api/tasks/export?format=md"},
+    {"op": "request", "id": "format_list", "path": "/api/tasks/export?format=json,markdown"},
+    {"op": "request", "id": "format_nul", "path": "/api/tasks/export?format=markdown%00"},
+    {"op": "request", "id": "format_blank", "path": "/api/tasks/export?format=%20"},
+    {"op": "request", "id": "format_dotted_capital_i", "path": "/api/tasks/export?format=mark%C4%B0down"},
+    {"op": "request", "id": "format_twice_bad_first", "path": "/api/tasks/export?format=xml&format=json"},
+    {"op": "request", "id": "format_wins_over_since", "path": "/api/tasks/export?format=xml&since=nonsense"},
+    {"op": "request", "id": "format_wins_over_flag", "path": "/api/tasks/export?format=xml&include_images=maybe"},
+    {"op": "request", "id": "since_word", "path": "/api/tasks/export?since=nonsense"},
+    {"op": "request", "id": "since_epoch_number", "path": "/api/tasks/export?since=1700000000"},
+    {"op": "request", "id": "since_month_13", "path": "/api/tasks/export?since=2023-13-01"},
+    {"op": "request", "id": "since_february_30", "path": "/api/tasks/export?since=2023-02-30"},
+    {"op": "request", "id": "since_hour_25", "path": "/api/tasks/export?since=2023-11-14T25:00:00Z"},
+    {"op": "request", "id": "since_double_z", "path": "/api/tasks/export?since=2023-11-14T22:13:40ZZ"},
+    {"op": "request", "id": "since_plus_became_space", "path": "/api/tasks/export?since=2024-01-15T00:00:00+00:00"},
+    {"op": "request", "id": "since_twice_bad_first", "path": "/api/tasks/export?since=nonsense&since=2024-01-15"},
+    {"op": "request", "id": "since_bad_with_markdown", "path": "/api/tasks/export?format=markdown&since=nonsense"},
+    {"op": "request", "id": "since_unicode_digits", "path": "/api/tasks/export?since=%D9%A2%D9%A0%D9%A2%D9%A4-01-15"}
+  ]
+}

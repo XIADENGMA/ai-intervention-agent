@@ -1,0 +1,190 @@
+{
+  "name": "notify_send_new_tasks",
+  "about": "The MCP process announces new tasks. What each body is read as, what Bark is sent, and which bodies are turned away.",
+  "bark": [],
+  "config": {
+    "mdns": {
+      "enabled": false
+    },
+    "web_ui": {
+      "external_base_url": "http://ui.example.test:8080"
+    },
+    "notification": {
+      "enabled": true,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "key-new-tasks",
+      "retry_count": 0
+    }
+  },
+  "steps": [
+    {
+      "op": "align",
+      "period_ms": 1000
+    },
+    {
+      "op": "request",
+      "id": "one_task",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "taskIds": [
+          "task-1"
+        ],
+        "count": 1
+      },
+      "capture": {
+        "event_one": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "three_tasks",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "taskIds": [
+          "a",
+          "b",
+          "c"
+        ],
+        "count": 3
+      },
+      "capture": {
+        "event_three": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "legacy_key",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "task_ids": [
+          "x",
+          "y"
+        ]
+      },
+      "capture": {
+        "event_legacy": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "count_is_a_float",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "count": 2.9,
+        "taskIds": [
+          "f"
+        ]
+      },
+      "capture": {
+        "event_float": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "count_is_true",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "count": true
+      },
+      "capture": {
+        "event_true": "$.event_id"
+      }
+    },
+    {
+      "op": "align",
+      "period_ms": 1000
+    },
+    {
+      "op": "request",
+      "id": "count_is_large",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "count": 1e+19
+      },
+      "capture": {
+        "event_large": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "id_is_cut",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "taskIds": [
+          "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+        ],
+        "count": 1
+      },
+      "capture": {
+        "event_cut": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "ids_are_odd",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "taskIds": [
+          null,
+          "",
+          5,
+          true
+        ],
+        "count": 1
+      },
+      "capture": {
+        "event_odd": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "count_is_zero",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {
+        "count": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "object_is_empty",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "body_is_not_json",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "text": "{not json"
+    },
+    {
+      "op": "request",
+      "id": "body_is_not_an_object",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "json": [
+        1,
+        2
+      ]
+    },
+    {
+      "op": "bark_log",
+      "id": "pushes",
+      "requests": 8
+    }
+  ]
+}

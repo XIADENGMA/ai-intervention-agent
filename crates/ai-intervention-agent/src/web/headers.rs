@@ -28,6 +28,9 @@ const PERMISSIONS_POLICY: &str =
     "geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=()";
 
 const CSP_PREFIX: &str = "default-src 'self'; script-src 'self' 'nonce-";
+/// The prefix of a server that serves the WebAssembly page. The token lets the browser compile the
+/// module. It does not let any script call `eval`.
+const CSP_PREFIX_WASM: &str = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-";
 const CSP_SUFFIX: &str = "'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; \
                           font-src 'self' data:; connect-src 'self'; worker-src 'self'; \
                           frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
@@ -35,7 +38,14 @@ const CSP_SUFFIX: &str = "'; style-src 'self' 'unsafe-inline'; img-src 'self' da
 /// `_build_csp_header`. An empty nonce is what a refused request gets, because the nonce is made
 /// after the access check passed.
 pub fn csp(nonce: &str) -> String {
-    format!("{CSP_PREFIX}{nonce}{CSP_SUFFIX}")
+    csp_for(nonce, false)
+}
+
+/// [`csp`], and with `wasm_ui` on the same header with `'wasm-unsafe-eval'` after `'self'` in
+/// `script-src`. Nothing else in the header changes.
+pub fn csp_for(nonce: &str, wasm_ui: bool) -> String {
+    let prefix = if wasm_ui { CSP_PREFIX_WASM } else { CSP_PREFIX };
+    format!("{prefix}{nonce}{CSP_SUFFIX}")
 }
 
 /// 16 random bytes in URL-safe base64 without padding: `secrets.token_urlsafe(16)`.
@@ -55,7 +65,22 @@ fn set(response: &mut Response, name: HeaderName, value: &str) {
 
 /// `add_security_headers`: the fixed set, and the cache policy of the static paths.
 pub fn add_security_headers(response: &mut Response, nonce: &str, view: &RequestView) {
-    set(response, header::CONTENT_SECURITY_POLICY, &csp(nonce));
+    add_security_headers_for(response, nonce, view, false);
+}
+
+/// [`add_security_headers`] for a server that may serve the WebAssembly page. With `wasm_ui` off
+/// it is the same function.
+pub fn add_security_headers_for(
+    response: &mut Response,
+    nonce: &str,
+    view: &RequestView,
+    wasm_ui: bool,
+) {
+    set(
+        response,
+        header::CONTENT_SECURITY_POLICY,
+        &csp_for(nonce, wasm_ui),
+    );
     set(response, header::X_FRAME_OPTIONS, "DENY");
     set(response, header::X_CONTENT_TYPE_OPTIONS, "nosniff");
     set(response, header::X_XSS_PROTECTION, "0");
@@ -202,6 +227,82 @@ mod tests {
         assert!(csp("abc").starts_with("default-src 'self'; script-src 'self' 'nonce-abc'; "));
         assert!(csp("").contains("'nonce-'; style-src"));
         assert!(csp("x").ends_with("base-uri 'self'; object-src 'none'"));
+    }
+
+    /// The header as the Python server sends it, written out in full so that a change of the
+    /// constants cannot change this expectation with it.
+    const OLD_CSP: &str = "default-src 'self'; script-src 'self' 'nonce-abc'; style-src 'self' \
+                           'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; \
+                           connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; \
+                           base-uri 'self'; object-src 'none'";
+
+    #[test]
+    fn with_the_page_off_the_header_is_the_old_header_byte_for_byte() {
+        assert_eq!(csp("abc"), OLD_CSP);
+        assert_eq!(csp_for("abc", false), OLD_CSP);
+    }
+
+    #[test]
+    fn with_the_page_on_the_module_token_is_the_only_change() {
+        let on = csp_for("abc", true);
+        assert!(
+            on.starts_with(
+                "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-abc'; style-src"
+            ),
+            "{on}"
+        );
+        assert_eq!(on.replace(" 'wasm-unsafe-eval'", ""), OLD_CSP);
+        assert!(
+            !on.contains("'unsafe-eval'"),
+            "a script may compile a module and may not call eval"
+        );
+    }
+
+    #[test]
+    fn every_answer_gets_the_header_of_the_flag_and_the_old_signature_means_off() {
+        for status in [
+            StatusCode::OK,
+            StatusCode::NOT_MODIFIED,
+            StatusCode::NOT_FOUND,
+            StatusCode::TOO_MANY_REQUESTS,
+        ] {
+            let mut on = response(status);
+            add_security_headers_for(&mut on, "abc", &view("/static/js/wasm/boot.js"), true);
+            assert_eq!(
+                text(&on, "content-security-policy"),
+                Some(csp_for("abc", true).as_str()),
+                "{status}"
+            );
+            let mut off = response(status);
+            add_security_headers_for(&mut off, "abc", &view("/static/js/wasm/boot.js"), false);
+            assert_eq!(
+                text(&off, "content-security-policy"),
+                Some(OLD_CSP),
+                "{status}"
+            );
+            let mut old = response(status);
+            add_security_headers(&mut old, "abc", &view("/static/js/wasm/boot.js"));
+            assert_eq!(text(&old, "content-security-policy"), Some(OLD_CSP));
+        }
+    }
+
+    #[test]
+    fn the_flag_changes_nothing_but_that_header() {
+        let mut on = response(StatusCode::OK);
+        add_security_headers_for(&mut on, "abc", &view("/static/js/wasm/app.js?v=1"), true);
+        let mut off = response(StatusCode::OK);
+        add_security_headers_for(&mut off, "abc", &view("/static/js/wasm/app.js?v=1"), false);
+        let mut names: Vec<_> = on.headers().keys().map(|name| name.as_str()).collect();
+        let mut others: Vec<_> = off.headers().keys().map(|name| name.as_str()).collect();
+        names.sort_unstable();
+        others.sort_unstable();
+        assert_eq!(names, others);
+        for name in names
+            .into_iter()
+            .filter(|n| *n != "content-security-policy")
+        {
+            assert_eq!(text(&on, name), text(&off, name), "{name}");
+        }
     }
 
     #[test]

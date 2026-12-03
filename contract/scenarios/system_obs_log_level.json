@@ -1,0 +1,128 @@
+{
+  "name": "system_obs_log_level",
+  "about": "Read the log level, change it from this computer, and the bodies that cannot change it. The level goes back to WARNING at the end.",
+  "steps": [
+    { "op": "request", "id": "read", "path": "/api/system/log-level" },
+    {
+      "op": "request",
+      "id": "set_debug",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": "debug" }
+    },
+    { "op": "request", "id": "read_after", "path": "/api/system/log-level" },
+    {
+      "op": "request",
+      "id": "set_padded_mixed_case",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": "  Error " }
+    },
+    {
+      "op": "request",
+      "id": "set_same",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": "ERROR" }
+    },
+    {
+      "op": "request",
+      "id": "unknown_name",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": "loud" }
+    },
+    {
+      "op": "request",
+      "id": "warn_is_not_a_name",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": "warn" }
+    },
+    {
+      "op": "request",
+      "id": "empty_name",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": "" }
+    },
+    {
+      "op": "request",
+      "id": "number",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": 10 }
+    },
+    {
+      "op": "request",
+      "id": "null_level",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": null }
+    },
+    {
+      "op": "request",
+      "id": "list_level",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": ["DEBUG"] }
+    },
+    {
+      "op": "request",
+      "id": "no_level_key",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "name": "DEBUG" }
+    },
+    {
+      "op": "request",
+      "id": "empty_object",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "body_is_a_list",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": ["DEBUG"]
+    },
+    {
+      "op": "request",
+      "id": "no_body",
+      "method": "POST",
+      "path": "/api/system/log-level"
+    },
+    {
+      "op": "request",
+      "id": "broken_json",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "headers": { "Content-Type": "application/json" },
+      "text": "{\"level\": "
+    },
+    {
+      "op": "request",
+      "id": "form_body",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "form": { "level": "DEBUG" }
+    },
+    {
+      "op": "request",
+      "id": "query_is_not_read",
+      "method": "POST",
+      "path": "/api/system/log-level?level=DEBUG"
+    },
+    { "op": "request", "id": "read_error", "path": "/api/system/log-level" },
+    {
+      "op": "request",
+      "id": "set_warning",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": "WARNING" }
+    },
+    { "op": "request", "id": "read_end", "path": "/api/system/log-level" }
+  ]
+}

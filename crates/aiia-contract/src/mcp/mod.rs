@@ -12,6 +12,7 @@
 //! contract/mcp/<name>.json          what to send
 //! contract/mcp/golden/<name>.json   what the Python server answered
 //! contract/mcp/pending.txt          scenarios the Rust server may still fail
+//! contract/mcp/pending.d/<slice>.txt  the same list, one file for each slice
 //! ```
 
 pub mod normalize;
@@ -78,20 +79,10 @@ impl Layout {
         Ok(path)
     }
 
-    /// Scenario names the Rust server may still fail.
+    /// Scenario names the Rust server may still fail: `pending.txt` and the files of
+    /// `pending.d` beside it.
     pub fn mcp_pending(&self) -> Result<BTreeSet<String>> {
-        let path = self.mcp_pending_file();
-        let text = match std::fs::read_to_string(&path) {
-            Ok(text) => text,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
-            Err(e) => return Err(e).with_context(|| format!("read {}", path.display())),
-        };
-        Ok(text
-            .lines()
-            .map(str::trim)
-            .filter(|l| !l.is_empty() && !l.starts_with('#'))
-            .map(str::to_owned)
-            .collect())
+        crate::read_pending(&self.mcp_pending_file())
     }
 }
 
