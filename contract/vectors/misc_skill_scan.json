@@ -1,0 +1,5769 @@
+{
+ "scenarios": [
+  {
+   "name": "walk_basic",
+   "tree": [
+    [
+     "file",
+     "skills/SKILL.md",
+     "---\nname: root-skill\ndescription: at the root\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/alpha/SKILL.md",
+     "---\nname: alpha\ndescription: first\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/alpha/nested/SKILL.md",
+     "no front matter here\n"
+    ],
+    [
+     "file",
+     "skills/alpha/nested/deep/SKILL.md",
+     "---\nname: deep\ndescription: below a skipped one\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/beta/SKILL.md",
+     "---\nname: Beta Skill\ndescription: trigger name: bee\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/beta/s1/s2/s3/SKILL.md",
+     "---\nname: level4\ndescription: depth four\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/beta/s1/s2/s3/s4/SKILL.md",
+     "---\nname: level5\ndescription: depth five\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.hidden/SKILL.md",
+     "---\nname: hidden-dir\ndescription: dot folders are walked\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/gamma/SKILL.md/SKILL.md",
+     "---\nname: inside\ndescription: never read\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/delta/skill.md",
+     "---\nname: lower\ndescription: wrong case of the file name\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/eps/SKILL.md",
+     "---\nname: off\ndescription: no\nuser-invocable: false\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/zeta/SKILL.md",
+     ""
+    ],
+    [
+     "bytes",
+     "skills/eta/SKILL.md",
+     "fffe00ff2d2d2d0a"
+    ],
+    [
+     "file",
+     "skills/theta/SKILL.md",
+     "﻿---\r\nname: crlf\r\ndescription: with a mark\r\n---\r\nbody"
+    ],
+    [
+     "file",
+     "skills/iota/SKILL.md",
+     "---\nwhen_to_use: use it later\n---\n"
+    ],
+    [
+     "file",
+     "skills/kappa folder/SKILL.md",
+     "---\ndescription: no name\n---\n"
+    ],
+    [
+     "file",
+     "skills/lambda/SKILL.md",
+     "---\nname: same\ndescription: first of two\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/mu/SKILL.md",
+     "---\nname: SAME\ndescription: second of two\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/nu/SKILL.md",
+     "---\nname: a/b\ndescription: name with a slash\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/xi/SKILL.md",
+     "---\nname: ßx\ndescription: sharp s sorts as ss\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/omicron/SKILL.md",
+     "---\nname: Zeta\ndescription: upper case sorts with lower\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.git/SKILL.md",
+     "---\nname: in-.git\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.hg/SKILL.md",
+     "---\nname: in-.hg\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.svn/SKILL.md",
+     "---\nname: in-.svn\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.idea/SKILL.md",
+     "---\nname: in-.idea\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.vscode/SKILL.md",
+     "---\nname: in-.vscode\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.venv/SKILL.md",
+     "---\nname: in-.venv\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/venv/SKILL.md",
+     "---\nname: in-venv\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/node_modules/SKILL.md",
+     "---\nname: in-node_modules\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/__pycache__/SKILL.md",
+     "---\nname: in-__pycache__\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/alpha/node_modules/x/SKILL.md",
+     "---\nname: deep-skipped\ndescription: skipped\n---\nbody\n"
+    ]
+   ],
+   "calls": [
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/skills",
+       "skill",
+       "walk"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "alpha",
+        "insert": "alpha",
+        "description": "first",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "Beta Skill",
+        "insert": "bee",
+        "description": "trigger name: bee",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "crlf",
+        "insert": "crlf",
+        "description": "with a mark",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "deep",
+        "insert": "deep",
+        "description": "below a skipped one",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "hidden-dir",
+        "insert": "hidden-dir",
+        "description": "dot folders are walked",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "iota",
+        "insert": "iota",
+        "description": "use it later",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "kappa folder",
+        "insert": "kappa-folder",
+        "description": "no name",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "level4",
+        "insert": "level4",
+        "description": "depth four",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "a/b",
+        "insert": "nu",
+        "description": "name with a slash",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "root-skill",
+        "insert": "root-skill",
+        "description": "at the root",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "same",
+        "insert": "same",
+        "description": "first of two",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "ßx",
+        "insert": "ßx",
+        "description": "sharp s sorts as ss",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "Zeta",
+        "insert": "Zeta",
+        "description": "upper case sorts with lower",
+        "kind": "skill",
+        "source": "walk"
+       }
+      ],
+      "truncated": false,
+      "reads": 24
+     }
+    }
+   ]
+  },
+  {
+   "name": "walk_limits",
+   "tree": [
+    [
+     "file",
+     "skills/SKILL.md",
+     "---\nname: root-skill\ndescription: at the root\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/alpha/SKILL.md",
+     "---\nname: alpha\ndescription: first\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/alpha/nested/SKILL.md",
+     "no front matter here\n"
+    ],
+    [
+     "file",
+     "skills/alpha/nested/deep/SKILL.md",
+     "---\nname: deep\ndescription: below a skipped one\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/beta/SKILL.md",
+     "---\nname: Beta Skill\ndescription: trigger name: bee\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/beta/s1/s2/s3/SKILL.md",
+     "---\nname: level4\ndescription: depth four\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/beta/s1/s2/s3/s4/SKILL.md",
+     "---\nname: level5\ndescription: depth five\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.hidden/SKILL.md",
+     "---\nname: hidden-dir\ndescription: dot folders are walked\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/gamma/SKILL.md/SKILL.md",
+     "---\nname: inside\ndescription: never read\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/delta/skill.md",
+     "---\nname: lower\ndescription: wrong case of the file name\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/eps/SKILL.md",
+     "---\nname: off\ndescription: no\nuser-invocable: false\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/zeta/SKILL.md",
+     ""
+    ],
+    [
+     "bytes",
+     "skills/eta/SKILL.md",
+     "fffe00ff2d2d2d0a"
+    ],
+    [
+     "file",
+     "skills/theta/SKILL.md",
+     "﻿---\r\nname: crlf\r\ndescription: with a mark\r\n---\r\nbody"
+    ],
+    [
+     "file",
+     "skills/iota/SKILL.md",
+     "---\nwhen_to_use: use it later\n---\n"
+    ],
+    [
+     "file",
+     "skills/kappa folder/SKILL.md",
+     "---\ndescription: no name\n---\n"
+    ],
+    [
+     "file",
+     "skills/lambda/SKILL.md",
+     "---\nname: same\ndescription: first of two\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/mu/SKILL.md",
+     "---\nname: SAME\ndescription: second of two\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/nu/SKILL.md",
+     "---\nname: a/b\ndescription: name with a slash\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/xi/SKILL.md",
+     "---\nname: ßx\ndescription: sharp s sorts as ss\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/omicron/SKILL.md",
+     "---\nname: Zeta\ndescription: upper case sorts with lower\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.git/SKILL.md",
+     "---\nname: in-.git\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.hg/SKILL.md",
+     "---\nname: in-.hg\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.svn/SKILL.md",
+     "---\nname: in-.svn\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.idea/SKILL.md",
+     "---\nname: in-.idea\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.vscode/SKILL.md",
+     "---\nname: in-.vscode\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/.venv/SKILL.md",
+     "---\nname: in-.venv\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/venv/SKILL.md",
+     "---\nname: in-venv\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/node_modules/SKILL.md",
+     "---\nname: in-node_modules\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/__pycache__/SKILL.md",
+     "---\nname: in-__pycache__\ndescription: skipped\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/alpha/node_modules/x/SKILL.md",
+     "---\nname: deep-skipped\ndescription: skipped\n---\nbody\n"
+    ]
+   ],
+   "calls": [
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/skills",
+       "skill",
+       "walk"
+      ]
+     ],
+     "limit": 0,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": true,
+      "reads": 2
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/skills",
+       "skill",
+       "walk"
+      ]
+     ],
+     "limit": 1,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "root-skill",
+        "insert": "root-skill",
+        "description": "at the root",
+        "kind": "skill",
+        "source": "walk"
+       }
+      ],
+      "truncated": true,
+      "reads": 3
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/skills",
+       "skill",
+       "walk"
+      ]
+     ],
+     "limit": 2,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "hidden-dir",
+        "insert": "hidden-dir",
+        "description": "dot folders are walked",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "root-skill",
+        "insert": "root-skill",
+        "description": "at the root",
+        "kind": "skill",
+        "source": "walk"
+       }
+      ],
+      "truncated": true,
+      "reads": 4
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/skills",
+       "skill",
+       "walk"
+      ]
+     ],
+     "limit": 5,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "alpha",
+        "insert": "alpha",
+        "description": "first",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "Beta Skill",
+        "insert": "bee",
+        "description": "trigger name: bee",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "deep",
+        "insert": "deep",
+        "description": "below a skipped one",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "hidden-dir",
+        "insert": "hidden-dir",
+        "description": "dot folders are walked",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "root-skill",
+        "insert": "root-skill",
+        "description": "at the root",
+        "kind": "skill",
+        "source": "walk"
+       }
+      ],
+      "truncated": true,
+      "reads": 10
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/skills",
+       "skill",
+       "walk"
+      ]
+     ],
+     "limit": 12,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "alpha",
+        "insert": "alpha",
+        "description": "first",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "Beta Skill",
+        "insert": "bee",
+        "description": "trigger name: bee",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "crlf",
+        "insert": "crlf",
+        "description": "with a mark",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "deep",
+        "insert": "deep",
+        "description": "below a skipped one",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "hidden-dir",
+        "insert": "hidden-dir",
+        "description": "dot folders are walked",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "iota",
+        "insert": "iota",
+        "description": "use it later",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "kappa folder",
+        "insert": "kappa-folder",
+        "description": "no name",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "level4",
+        "insert": "level4",
+        "description": "depth four",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "a/b",
+        "insert": "nu",
+        "description": "name with a slash",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "root-skill",
+        "insert": "root-skill",
+        "description": "at the root",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "same",
+        "insert": "same",
+        "description": "first of two",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "Zeta",
+        "insert": "Zeta",
+        "description": "upper case sorts with lower",
+        "kind": "skill",
+        "source": "walk"
+       }
+      ],
+      "truncated": true,
+      "reads": 22
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/skills",
+       "skill",
+       "walk"
+      ]
+     ],
+     "limit": 100,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "alpha",
+        "insert": "alpha",
+        "description": "first",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "Beta Skill",
+        "insert": "bee",
+        "description": "trigger name: bee",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "crlf",
+        "insert": "crlf",
+        "description": "with a mark",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "deep",
+        "insert": "deep",
+        "description": "below a skipped one",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "hidden-dir",
+        "insert": "hidden-dir",
+        "description": "dot folders are walked",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "iota",
+        "insert": "iota",
+        "description": "use it later",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "kappa folder",
+        "insert": "kappa-folder",
+        "description": "no name",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "level4",
+        "insert": "level4",
+        "description": "depth four",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "a/b",
+        "insert": "nu",
+        "description": "name with a slash",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "root-skill",
+        "insert": "root-skill",
+        "description": "at the root",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "same",
+        "insert": "same",
+        "description": "first of two",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "ßx",
+        "insert": "ßx",
+        "description": "sharp s sorts as ss",
+        "kind": "skill",
+        "source": "walk"
+       },
+       {
+        "name": "Zeta",
+        "insert": "Zeta",
+        "description": "upper case sorts with lower",
+        "kind": "skill",
+        "source": "walk"
+       }
+      ],
+      "truncated": false,
+      "reads": 24
+     }
+    }
+   ]
+  },
+  {
+   "name": "head_limit",
+   "tree": [
+    [
+     "file",
+     "skills/exact/SKILL.md",
+     [
+      "---\ndescription: ",
+      "x",
+      16355,
+      "\nname: late\n---\n"
+     ]
+    ],
+    [
+     "file",
+     "skills/short/SKILL.md",
+     [
+      "---\ndescription: ",
+      "x",
+      16354,
+      "\nname: late\n---\n"
+     ]
+    ],
+    [
+     "file",
+     "skills/over/SKILL.md",
+     [
+      "---\ndescription: ",
+      "x",
+      16356,
+      "\nname: late\n---\n"
+     ]
+    ],
+    [
+     "file",
+     "skills/straddle/SKILL.md",
+     [
+      "---\ndescription: ",
+      "x",
+      16357,
+      "\nname: late\n---\n"
+     ]
+    ],
+    [
+     "file",
+     "skills/multibyte/SKILL.md",
+     [
+      "---\ndescription: ",
+      "é",
+      8200,
+      "\nname: lost\n---\n"
+     ]
+    ],
+    [
+     "file",
+     "skills/unclosed/SKILL.md",
+     [
+      "---\nname: unclosed\ndescription: ",
+      "word ",
+      5000,
+      ""
+     ]
+    ]
+   ],
+   "calls": [
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/skills",
+       "skill",
+       "head"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "lat",
+        "insert": "lat",
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+        "kind": "skill",
+        "source": "head"
+       },
+       {
+        "name": "late",
+        "insert": "late",
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+        "kind": "skill",
+        "source": "head"
+       },
+       {
+        "name": "multibyte",
+        "insert": "multibyte",
+        "description": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé…",
+        "kind": "skill",
+        "source": "head"
+       },
+       {
+        "name": "unclosed",
+        "insert": "unclosed",
+        "description": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word…",
+        "kind": "skill",
+        "source": "head"
+       }
+      ],
+      "truncated": false,
+      "reads": 9
+     }
+    }
+   ]
+  },
+  {
+   "name": "walk_links",
+   "tree": [
+    [
+     "file",
+     "skills/z_real/SKILL.md",
+     "---\ndescription: no name, so the folder name\n---\n"
+    ],
+    [
+     "file",
+     "skills/z_real/inner/SKILL.md",
+     "---\ndescription: inner folder\n---\nbody\n"
+    ],
+    [
+     "link",
+     "skills/a_link",
+     "z_real"
+    ],
+    [
+     "link",
+     "skills/z_real/loop",
+     "../z_real"
+    ],
+    [
+     "link",
+     "skills/up",
+     ".."
+    ],
+    [
+     "link",
+     "skills/file_skill/SKILL.md",
+     "../z_real/SKILL.md"
+    ],
+    [
+     "link",
+     "skills/dangling/SKILL.md",
+     "nowhere"
+    ],
+    [
+     "link",
+     "skills/dangling_dir",
+     "nowhere"
+    ],
+    [
+     "file",
+     "other/SKILL.md",
+     "---\ndescription: outside the root\n---\nbody\n"
+    ],
+    [
+     "link",
+     "skills/to_outside",
+     "{tree}/other"
+    ]
+   ],
+   "calls": [
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/skills",
+       "skill",
+       "links"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "a_link",
+        "insert": "a_link",
+        "description": "no name, so the folder name",
+        "kind": "skill",
+        "source": "links"
+       },
+       {
+        "name": "file_skill",
+        "insert": "file_skill",
+        "description": "no name, so the folder name",
+        "kind": "skill",
+        "source": "links"
+       },
+       {
+        "name": "inner",
+        "insert": "inner",
+        "description": "inner folder",
+        "kind": "skill",
+        "source": "links"
+       },
+       {
+        "name": "to_outside",
+        "insert": "to_outside",
+        "description": "outside the root",
+        "kind": "skill",
+        "source": "links"
+       }
+      ],
+      "truncated": false,
+      "reads": 13
+     }
+    }
+   ]
+  },
+  {
+   "name": "commands_dir",
+   "tree": [
+    [
+     "file",
+     "commands/build.md",
+     "# Build the project\n\nsteps\n"
+    ],
+    [
+     "file",
+     "commands/Deploy.MD",
+     "---\ndescription: Deploy it\n---\n"
+    ],
+    [
+     "file",
+     "commands/.hidden.md",
+     "# hidden\n"
+    ],
+    [
+     "file",
+     "commands/notes.txt",
+     "# not markdown\n"
+    ],
+    [
+     "file",
+     "commands/sub/inner.md",
+     "# nested\n"
+    ],
+    [
+     "dir",
+     "commands/dir.md"
+    ],
+    [
+     "link",
+     "commands/link.md",
+     "build.md"
+    ],
+    [
+     "link",
+     "commands/dangling.md",
+     "nowhere.md"
+    ],
+    [
+     "fifo",
+     "commands/fifo.md"
+    ],
+    [
+     "file",
+     "commands/a.md.md",
+     "# double\n"
+    ],
+    [
+     "file",
+     "commands/.md",
+     "# only an extension\n"
+    ],
+    [
+     "file",
+     "commands/with space.md",
+     "---\ndescription: spaced\n---\n"
+    ],
+    [
+     "file",
+     "commands/UPPER.Md",
+     "## Second level\n"
+    ],
+    [
+     "file",
+     "commands/ünï.md",
+     "#　wide space heading\n"
+    ],
+    [
+     "file",
+     "commands/empty.md",
+     ""
+    ],
+    [
+     "file",
+     "commands/hidden-skill.md",
+     "---\nuser-invocable: no\n---\n"
+    ],
+    [
+     "file",
+     "commands/skill-in-cmd/SKILL.md",
+     "---\nname: ignored\ndescription: not a command\n---\nbody\n"
+    ],
+    [
+     "file",
+     "commands/trigger.md",
+     "---\ndescription: trigger name: do-it\n---\n"
+    ],
+    [
+     "file",
+     "commands/long.md",
+     [
+      "# ",
+      "L",
+      400,
+      "\n"
+     ]
+    ]
+   ],
+   "calls": [
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/commands",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "a.md",
+        "insert": "a.md",
+        "description": "double",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "build",
+        "insert": "build",
+        "description": "Build the project",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "Deploy",
+        "insert": "Deploy",
+        "description": "Deploy it",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "trigger",
+        "insert": "do-it",
+        "description": "trigger name: do-it",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "empty",
+        "insert": "empty",
+        "description": "",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "link",
+        "insert": "link",
+        "description": "Build the project",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "long",
+        "insert": "long",
+        "description": "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL…",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "UPPER",
+        "insert": "UPPER",
+        "description": "Second level",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "with space",
+        "insert": "with-space",
+        "description": "spaced",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "ünï",
+        "insert": "ünï",
+        "description": "wide space heading",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": false,
+      "reads": 21
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/commands",
+       "skill",
+       "as skills"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "ignored",
+        "insert": "ignored",
+        "description": "not a command",
+        "kind": "skill",
+        "source": "as skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "unreadable_files",
+   "needs_permissions": true,
+   "tree": [
+    [
+     "file",
+     "skills/open/SKILL.md",
+     "---\nname: open\ndescription: readable\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/closed/SKILL.md",
+     "---\nname: closed\ndescription: unreadable\n---\nbody\n"
+    ],
+    [
+     "chmod",
+     "skills/closed/SKILL.md",
+     0
+    ],
+    [
+     "file",
+     "skills/locked/SKILL.md",
+     "---\nname: locked\ndescription: in a locked folder\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/locked/inner/SKILL.md",
+     "---\nname: locked-inner\ndescription: below it\n---\nbody\n"
+    ],
+    [
+     "chmod",
+     "skills/locked",
+     0
+    ],
+    [
+     "file",
+     "skills/listonly/SKILL.md",
+     "---\nname: listonly\ndescription: read but not searched\n---\nbody\n"
+    ],
+    [
+     "file",
+     "skills/listonly/sub/SKILL.md",
+     "---\nname: listonly-sub\ndescription: below it\n---\nbody\n"
+    ],
+    [
+     "chmod",
+     "skills/listonly",
+     292
+    ],
+    [
+     "file",
+     "commands/ok.md",
+     "# fine\n"
+    ],
+    [
+     "file",
+     "commands/secret.md",
+     "# secret\n"
+    ],
+    [
+     "chmod",
+     "commands/secret.md",
+     0
+    ]
+   ],
+   "calls": [
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/skills",
+       "skill",
+       "perm"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "open",
+        "insert": "open",
+        "description": "readable",
+        "kind": "skill",
+        "source": "perm"
+       }
+      ],
+      "truncated": false,
+      "reads": 8
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/commands",
+       "command",
+       "perm cmds"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "ok",
+        "insert": "ok",
+        "description": "fine",
+        "kind": "command",
+        "source": "perm cmds"
+       }
+      ],
+      "truncated": false,
+      "reads": 4
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/skills/locked",
+       "skill",
+       "locked root"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": false,
+      "reads": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "deadline_sweep",
+   "tree": [
+    [
+     "file",
+     "one/a/SKILL.md",
+     "---\nname: one-a\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "one/a/inner/SKILL.md",
+     "---\nname: one-a-in\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "two/a/SKILL.md",
+     "---\nname: two-a\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "one/b/SKILL.md",
+     "---\nname: one-b\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "two/b/SKILL.md",
+     "---\nname: two-b\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "one/c/SKILL.md",
+     "---\nname: one-c\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "one/c/inner/SKILL.md",
+     "---\nname: one-c-in\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "two/c/SKILL.md",
+     "---\nname: two-c\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "one/d/SKILL.md",
+     "---\nname: one-d\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "two/d/SKILL.md",
+     "---\nname: two-d\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "one/e/SKILL.md",
+     "---\nname: one-e\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "one/e/inner/SKILL.md",
+     "---\nname: one-e-in\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "two/e/SKILL.md",
+     "---\nname: two-e\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "one/f/SKILL.md",
+     "---\nname: one-f\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "two/f/SKILL.md",
+     "---\nname: two-f\ndescription: d\n---\nbody\n"
+    ],
+    [
+     "file",
+     "cmds/p.md",
+     "# command p\n"
+    ],
+    [
+     "file",
+     "cmds/q.md",
+     "# command q\n"
+    ],
+    [
+     "file",
+     "cmds/r.md",
+     "# command r\n"
+    ],
+    [
+     "file",
+     "cmds/s.md",
+     "# command s\n"
+    ]
+   ],
+   "calls": [
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 0.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": true,
+      "reads": 3
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 0.5,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": true,
+      "reads": 3
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 1.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": true,
+      "reads": 4
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 2.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       }
+      ],
+      "truncated": true,
+      "reads": 5
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       }
+      ],
+      "truncated": true,
+      "reads": 6
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 4.5,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-b",
+        "insert": "one-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       }
+      ],
+      "truncated": true,
+      "reads": 7
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 6.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-b",
+        "insert": "one-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c",
+        "insert": "one-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c-in",
+        "insert": "one-c-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       }
+      ],
+      "truncated": true,
+      "reads": 9
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 8.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-b",
+        "insert": "one-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c",
+        "insert": "one-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c-in",
+        "insert": "one-c-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-d",
+        "insert": "one-d",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e",
+        "insert": "one-e",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       }
+      ],
+      "truncated": true,
+      "reads": 11
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 12.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-b",
+        "insert": "one-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c",
+        "insert": "one-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c-in",
+        "insert": "one-c-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-d",
+        "insert": "one-d",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e",
+        "insert": "one-e",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e-in",
+        "insert": "one-e-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-f",
+        "insert": "one-f",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "p",
+        "insert": "p",
+        "description": "command p",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": true,
+      "reads": 15
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 20.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-b",
+        "insert": "one-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c",
+        "insert": "one-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c-in",
+        "insert": "one-c-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-d",
+        "insert": "one-d",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e",
+        "insert": "one-e",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e-in",
+        "insert": "one-e-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-f",
+        "insert": "one-f",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "p",
+        "insert": "p",
+        "description": "command p",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "q",
+        "insert": "q",
+        "description": "command q",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "r",
+        "insert": "r",
+        "description": "command r",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "s",
+        "insert": "s",
+        "description": "command s",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "two-a",
+        "insert": "two-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-b",
+        "insert": "two-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-c",
+        "insert": "two-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       }
+      ],
+      "truncated": true,
+      "reads": 23
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 40.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-b",
+        "insert": "one-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c",
+        "insert": "one-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c-in",
+        "insert": "one-c-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-d",
+        "insert": "one-d",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e",
+        "insert": "one-e",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e-in",
+        "insert": "one-e-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-f",
+        "insert": "one-f",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "p",
+        "insert": "p",
+        "description": "command p",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "q",
+        "insert": "q",
+        "description": "command q",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "r",
+        "insert": "r",
+        "description": "command r",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "s",
+        "insert": "s",
+        "description": "command s",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "two-a",
+        "insert": "two-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-b",
+        "insert": "two-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-c",
+        "insert": "two-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-d",
+        "insert": "two-d",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-e",
+        "insert": "two-e",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-f",
+        "insert": "two-f",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       }
+      ],
+      "truncated": false,
+      "reads": 25
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 100.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-b",
+        "insert": "one-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c",
+        "insert": "one-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c-in",
+        "insert": "one-c-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-d",
+        "insert": "one-d",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e",
+        "insert": "one-e",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e-in",
+        "insert": "one-e-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-f",
+        "insert": "one-f",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "p",
+        "insert": "p",
+        "description": "command p",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "q",
+        "insert": "q",
+        "description": "command q",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "r",
+        "insert": "r",
+        "description": "command r",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "s",
+        "insert": "s",
+        "description": "command s",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "two-a",
+        "insert": "two-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-b",
+        "insert": "two-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-c",
+        "insert": "two-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-d",
+        "insert": "two-d",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-e",
+        "insert": "two-e",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-f",
+        "insert": "two-f",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       }
+      ],
+      "truncated": false,
+      "reads": 25
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 10.0,
+      "step": 0.25
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-b",
+        "insert": "one-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c",
+        "insert": "one-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c-in",
+        "insert": "one-c-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-d",
+        "insert": "one-d",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e",
+        "insert": "one-e",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e-in",
+        "insert": "one-e-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-f",
+        "insert": "one-f",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "p",
+        "insert": "p",
+        "description": "command p",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": true,
+      "reads": 15
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 10.0,
+      "step": 0.5
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-b",
+        "insert": "one-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c",
+        "insert": "one-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c-in",
+        "insert": "one-c-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       }
+      ],
+      "truncated": true,
+      "reads": 9
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 10.0,
+      "step": 2.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": true,
+      "reads": 4
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 1.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": true,
+      "reads": 4
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 2.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       }
+      ],
+      "truncated": true,
+      "reads": 5
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       }
+      ],
+      "truncated": true,
+      "reads": 6
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 5.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-b",
+        "insert": "one-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c",
+        "insert": "one-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       }
+      ],
+      "truncated": true,
+      "reads": 8
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 1.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "p",
+        "insert": "p",
+        "description": "command p",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": true,
+      "reads": 4
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 2.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "p",
+        "insert": "p",
+        "description": "command p",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "q",
+        "insert": "q",
+        "description": "command q",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": true,
+      "reads": 5
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "p",
+        "insert": "p",
+        "description": "command p",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "q",
+        "insert": "q",
+        "description": "command q",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "r",
+        "insert": "r",
+        "description": "command r",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": true,
+      "reads": 6
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 5.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "p",
+        "insert": "p",
+        "description": "command p",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "q",
+        "insert": "q",
+        "description": "command q",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "r",
+        "insert": "r",
+        "description": "command r",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "s",
+        "insert": "s",
+        "description": "command s",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": false,
+      "reads": 6
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 1.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": true,
+      "reads": 4
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 2.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "two-a",
+        "insert": "two-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       }
+      ],
+      "truncated": true,
+      "reads": 5
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "two-a",
+        "insert": "two-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-b",
+        "insert": "two-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       }
+      ],
+      "truncated": true,
+      "reads": 6
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 5.0,
+     "clock": {
+      "start": 0.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "two-a",
+        "insert": "two-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-b",
+        "insert": "two-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-c",
+        "insert": "two-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-d",
+        "insert": "two-d",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       }
+      ],
+      "truncated": true,
+      "reads": 8
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/one",
+       "skill",
+       "one"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/two",
+       "skill",
+       "two"
+      ]
+     ],
+     "limit": 1000,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": -1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one-a",
+        "insert": "one-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-a-in",
+        "insert": "one-a-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-b",
+        "insert": "one-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c",
+        "insert": "one-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-c-in",
+        "insert": "one-c-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-d",
+        "insert": "one-d",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e",
+        "insert": "one-e",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-e-in",
+        "insert": "one-e-in",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "one-f",
+        "insert": "one-f",
+        "description": "d",
+        "kind": "skill",
+        "source": "one"
+       },
+       {
+        "name": "p",
+        "insert": "p",
+        "description": "command p",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "q",
+        "insert": "q",
+        "description": "command q",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "r",
+        "insert": "r",
+        "description": "command r",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "s",
+        "insert": "s",
+        "description": "command s",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "two-a",
+        "insert": "two-a",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-b",
+        "insert": "two-b",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-c",
+        "insert": "two-c",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-d",
+        "insert": "two-d",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-e",
+        "insert": "two-e",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       },
+       {
+        "name": "two-f",
+        "insert": "two-f",
+        "description": "d",
+        "kind": "skill",
+        "source": "two"
+       }
+      ],
+      "truncated": false,
+      "reads": 25
+     }
+    }
+   ]
+  },
+  {
+   "name": "merge_and_limit",
+   "tree": [
+    [
+     "file",
+     "r1/a/SKILL.md",
+     "---\nname: Same\ndescription: from r1\n---\nbody\n"
+    ],
+    [
+     "file",
+     "r1/b/SKILL.md",
+     "---\nname: only-r1\ndescription: r1\n---\nbody\n"
+    ],
+    [
+     "file",
+     "r2/c/SKILL.md",
+     "---\nname: SAME\ndescription: from r2 (loses)\n---\nbody\n"
+    ],
+    [
+     "file",
+     "r2/d/SKILL.md",
+     "---\nname: only-r2\ndescription: r2\n---\nbody\n"
+    ],
+    [
+     "file",
+     "r2/e/SKILL.md",
+     "---\nname: Straße\ndescription: sharp s\n---\nbody\n"
+    ],
+    [
+     "file",
+     "r2/f/SKILL.md",
+     "---\nname: STRASSE\ndescription: loses to the one above\n---\nbody\n"
+    ],
+    [
+     "file",
+     "cmds/same.md",
+     "# command with the same token\n"
+    ],
+    [
+     "file",
+     "cmds/zzz.md",
+     "# last command\n"
+    ]
+   ],
+   "calls": [
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 0,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": true,
+      "reads": 3
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 1,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "Same",
+        "insert": "Same",
+        "description": "from r1",
+        "kind": "skill",
+        "source": "r1"
+       }
+      ],
+      "truncated": true,
+      "reads": 4
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 2,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "only-r1",
+        "insert": "only-r1",
+        "description": "r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "Same",
+        "insert": "Same",
+        "description": "from r1",
+        "kind": "skill",
+        "source": "r1"
+       }
+      ],
+      "truncated": true,
+      "reads": 8
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 3,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "only-r1",
+        "insert": "only-r1",
+        "description": "r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "only-r2",
+        "insert": "only-r2",
+        "description": "r2",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "Same",
+        "insert": "Same",
+        "description": "from r1",
+        "kind": "skill",
+        "source": "r1"
+       }
+      ],
+      "truncated": true,
+      "reads": 9
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 4,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "only-r1",
+        "insert": "only-r1",
+        "description": "r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "only-r2",
+        "insert": "only-r2",
+        "description": "r2",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "Same",
+        "insert": "Same",
+        "description": "from r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "Straße",
+        "insert": "Straße",
+        "description": "sharp s",
+        "kind": "skill",
+        "source": "r2"
+       }
+      ],
+      "truncated": true,
+      "reads": 13
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 5,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "only-r1",
+        "insert": "only-r1",
+        "description": "r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "only-r2",
+        "insert": "only-r2",
+        "description": "r2",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "Same",
+        "insert": "Same",
+        "description": "from r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "Straße",
+        "insert": "Straße",
+        "description": "sharp s",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "zzz",
+        "insert": "zzz",
+        "description": "last command",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": false,
+      "reads": 14
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 6,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "only-r1",
+        "insert": "only-r1",
+        "description": "r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "only-r2",
+        "insert": "only-r2",
+        "description": "r2",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "Same",
+        "insert": "Same",
+        "description": "from r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "Straße",
+        "insert": "Straße",
+        "description": "sharp s",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "zzz",
+        "insert": "zzz",
+        "description": "last command",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": false,
+      "reads": 14
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 7,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "only-r1",
+        "insert": "only-r1",
+        "description": "r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "only-r2",
+        "insert": "only-r2",
+        "description": "r2",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "Same",
+        "insert": "Same",
+        "description": "from r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "Straße",
+        "insert": "Straße",
+        "description": "sharp s",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "zzz",
+        "insert": "zzz",
+        "description": "last command",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": false,
+      "reads": 14
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 8,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "only-r1",
+        "insert": "only-r1",
+        "description": "r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "only-r2",
+        "insert": "only-r2",
+        "description": "r2",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "Same",
+        "insert": "Same",
+        "description": "from r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "Straße",
+        "insert": "Straße",
+        "description": "sharp s",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "zzz",
+        "insert": "zzz",
+        "description": "last command",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": false,
+      "reads": 14
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ],
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ]
+     ],
+     "limit": 100,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "only-r1",
+        "insert": "only-r1",
+        "description": "r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "only-r2",
+        "insert": "only-r2",
+        "description": "r2",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "Same",
+        "insert": "Same",
+        "description": "from r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "Straße",
+        "insert": "Straße",
+        "description": "sharp s",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "zzz",
+        "insert": "zzz",
+        "description": "last command",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": false,
+      "reads": 14
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ]
+     ],
+     "limit": 0,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": true,
+      "reads": 2
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ]
+     ],
+     "limit": 1,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "same",
+        "insert": "same",
+        "description": "command with the same token",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": true,
+      "reads": 3
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ]
+     ],
+     "limit": 3,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "only-r1",
+        "insert": "only-r1",
+        "description": "r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "same",
+        "insert": "same",
+        "description": "command with the same token",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "zzz",
+        "insert": "zzz",
+        "description": "last command",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": true,
+      "reads": 11
+     }
+    },
+    {
+     "op": "scan",
+     "roots": [
+      [
+       "{tree}/cmds",
+       "command",
+       "cmds"
+      ],
+      [
+       "{tree}/r1",
+       "skill",
+       "r1"
+      ],
+      [
+       "{tree}/r2",
+       "skill",
+       "r2"
+      ]
+     ],
+     "limit": 100,
+     "budget": 3.0,
+     "clock": {
+      "start": 0.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "only-r1",
+        "insert": "only-r1",
+        "description": "r1",
+        "kind": "skill",
+        "source": "r1"
+       },
+       {
+        "name": "only-r2",
+        "insert": "only-r2",
+        "description": "r2",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "same",
+        "insert": "same",
+        "description": "command with the same token",
+        "kind": "command",
+        "source": "cmds"
+       },
+       {
+        "name": "Straße",
+        "insert": "Straße",
+        "description": "sharp s",
+        "kind": "skill",
+        "source": "r2"
+       },
+       {
+        "name": "zzz",
+        "insert": "zzz",
+        "description": "last command",
+        "kind": "command",
+        "source": "cmds"
+       }
+      ],
+      "truncated": false,
+      "reads": 14
+     }
+    }
+   ]
+  },
+  {
+   "name": "resolve_roots",
+   "tree": [
+    [
+     "dir",
+     "home/.cursor/skills"
+    ],
+    [
+     "dir",
+     "home/.cursor/skills-cursor"
+    ],
+    [
+     "dir",
+     "home/.agents/skills"
+    ],
+    [
+     "dir",
+     "home/.codex/prompts"
+    ],
+    [
+     "dir",
+     "home/.claude/commands"
+    ],
+    [
+     "dir",
+     "home/work/.cursor/skills"
+    ],
+    [
+     "dir",
+     "home/work/.claude/commands"
+    ],
+    [
+     "dir",
+     "home/work/docs/Commands"
+    ],
+    [
+     "dir",
+     "home/work/docs/PROMPTS"
+    ],
+    [
+     "dir",
+     "home/work/plain"
+    ],
+    [
+     "dir",
+     "elsewhere/skills"
+    ],
+    [
+     "dir",
+     "work/.cursor/skills"
+    ],
+    [
+     "dir",
+     "work/.cursor/commands"
+    ],
+    [
+     "dir",
+     "work/.codex/skills"
+    ],
+    [
+     "dir",
+     "work/rel/skills"
+    ],
+    [
+     "dir",
+     "work/Commands"
+    ],
+    [
+     "file",
+     "work/file.txt",
+     "not a directory"
+    ],
+    [
+     "link",
+     "work/alias",
+     "rel/skills"
+    ],
+    [
+     "link",
+     "home/linked",
+     "{tree}/elsewhere/skills"
+    ]
+   ],
+   "calls": [
+    {
+     "op": "resolve",
+     "configured": [
+      "auto"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "AUTO",
+      "auto",
+      "Auto"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "rel/skills",
+      "./rel/skills",
+      "rel/../rel/skills",
+      "rel/skills/",
+      "alias"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/rel/skills",
+       "skill",
+       "./rel/skills"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "missing",
+      "file.txt",
+      "Commands",
+      "{tree}/elsewhere/skills",
+      "~/linked"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/Commands",
+       "command",
+       "./Commands"
+      ],
+      [
+       "{tree}/elsewhere/skills",
+       "skill",
+       "elsewhere/skills"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "~",
+      "~/.cursor/skills",
+      "~\\x",
+      "~nosuchuser_x/y"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/home",
+       "skill",
+       "~"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "~/work/docs/Commands",
+      "~/work/docs/PROMPTS",
+      "~/work/plain",
+      "~/work"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/home/work/docs/Commands",
+       "command",
+       "~/work/docs/Commands"
+      ],
+      [
+       "{tree}/home/work/docs/PROMPTS",
+       "command",
+       "~/work/docs/PROMPTS"
+      ],
+      [
+       "{tree}/home/work/plain",
+       "skill",
+       "~/work/plain"
+      ],
+      [
+       "{tree}/home/work",
+       "skill",
+       "~/work"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "auto",
+      "rel/skills",
+      "{tree}/elsewhere/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ],
+      [
+       "{tree}/work/rel/skills",
+       "skill",
+       "./rel/skills"
+      ],
+      [
+       "{tree}/elsewhere/skills",
+       "skill",
+       "elsewhere/skills"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "rel/skills",
+      "auto"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/rel/skills",
+       "skill",
+       "./rel/skills"
+      ],
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "AUTO",
+      "rel/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ],
+      [
+       "{tree}/work/rel/skills",
+       "skill",
+       "./rel/skills"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "rel/skills",
+      "Auto"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/rel/skills",
+       "skill",
+       "./rel/skills"
+      ],
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": []
+    },
+    {
+     "op": "resolve",
+     "configured": null,
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": "auto",
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      1,
+      2
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "",
+      "  "
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      ".",
+      "..",
+      "./."
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work",
+       "skill",
+       "."
+      ],
+      [
+       "{tree}/work/..",
+       "skill",
+       "./.."
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "auto",
+      "docs",
+      "~/work/docs/Commands",
+      "plain"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/home/work",
+     "out": [
+      [
+       "{tree}/home/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/home/work/.claude/commands",
+       "command",
+       "./.claude/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ],
+      [
+       "{tree}/home/work/docs",
+       "skill",
+       "./docs"
+      ],
+      [
+       "{tree}/home/work/docs/Commands",
+       "command",
+       "./docs/Commands"
+      ],
+      [
+       "{tree}/home/work/plain",
+       "skill",
+       "./plain"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "auto",
+      "docs",
+      "~/work/docs/Commands",
+      "plain"
+     ],
+     "home": "{tree}/home/work",
+     "cwd": "{tree}/home",
+     "out": [
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "./.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "./.claude/commands"
+      ],
+      [
+       "{tree}/home/work/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/work/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "auto",
+      "docs",
+      "~/work/docs/Commands",
+      "plain"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/home",
+     "out": [
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ],
+      [
+       "{tree}/home/work/docs/Commands",
+       "command",
+       "~/work/docs/Commands"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "auto",
+      "docs",
+      "~/work/docs/Commands",
+      "plain"
+     ],
+     "home": "{tree}/elsewhere",
+     "cwd": "{tree}/work",
+     "out": [
+      [
+       "{tree}/work/.cursor/skills",
+       "skill",
+       "./.cursor/skills"
+      ],
+      [
+       "{tree}/work/.codex/skills",
+       "skill",
+       "./.codex/skills"
+      ],
+      [
+       "{tree}/work/.cursor/commands",
+       "command",
+       "./.cursor/commands"
+      ]
+     ]
+    },
+    {
+     "op": "resolve",
+     "configured": [
+      "auto",
+      "docs",
+      "~/work/docs/Commands",
+      "plain"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/home/work/docs",
+     "out": [
+      [
+       "{tree}/home/.cursor/skills",
+       "skill",
+       "~/.cursor/skills"
+      ],
+      [
+       "{tree}/home/.cursor/skills-cursor",
+       "skill",
+       "~/.cursor/skills-cursor"
+      ],
+      [
+       "{tree}/home/.agents/skills",
+       "skill",
+       "~/.agents/skills"
+      ],
+      [
+       "{tree}/home/.claude/commands",
+       "command",
+       "~/.claude/commands"
+      ],
+      [
+       "{tree}/home/.codex/prompts",
+       "command",
+       "~/.codex/prompts"
+      ],
+      [
+       "{tree}/home/work/docs/Commands",
+       "command",
+       "./Commands"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cache_sequence",
+   "tree": [
+    [
+     "file",
+     "home/skills/one/SKILL.md",
+     "---\nname: one\ndescription: first\n---\nbody\n"
+    ],
+    [
+     "dir",
+     "home/other"
+    ]
+   ],
+   "calls": [
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 100.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 6
+     }
+    },
+    {
+     "op": "mutate",
+     "tree": [
+      [
+       "file",
+       "home/skills/two/SKILL.md",
+       "---\nname: two\ndescription: second\n---\nbody\n"
+      ]
+     ]
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 100.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 1
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 129.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 1
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 130.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 7
+     }
+    },
+    {
+     "op": "mutate",
+     "tree": [
+      [
+       "file",
+       "home/skills/three/SKILL.md",
+       "---\nname: three\ndescription: third\n---\nbody\n"
+      ]
+     ]
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 159.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 1
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 160.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "three",
+        "insert": "three",
+        "description": "third",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 8
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 10.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "three",
+        "insert": "three",
+        "description": "third",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 8
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 10.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "three",
+        "insert": "three",
+        "description": "third",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 1
+     }
+    },
+    {
+     "op": "mutate",
+     "tree": [
+      [
+       "remove",
+       "home/skills/three"
+      ]
+     ]
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 11.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "three",
+        "insert": "three",
+        "description": "third",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 1
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills",
+      "~/other"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 11.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 9
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 11.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 7
+     }
+    },
+    {
+     "op": "invalidate"
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 11.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 7
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 0.0,
+     "clock": {
+      "start": 11.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 7
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 0.5,
+     "clock": {
+      "start": 11.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 1
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 1000.0,
+     "clock": {
+      "start": 11.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 1
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 1000.0,
+     "clock": {
+      "start": 500.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 1
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 1000.0,
+     "clock": {
+      "start": 900.0,
+      "step": 1.0
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 1
+     }
+    },
+    {
+     "op": "mutate",
+     "tree": [
+      [
+       "dir",
+       "home/skills/four"
+      ],
+      [
+       "file",
+       "home/skills/four/SKILL.md",
+       "---\nname: four\ndescription: fourth\n---\nbody\n"
+      ]
+     ]
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 1000.0,
+     "clock": {
+      "start": 1500.0,
+      "step": 0.5
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "four",
+        "insert": "four",
+        "description": "fourth",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 8
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 1000.0,
+     "clock": {
+      "start": 1502.0,
+      "step": 0.5
+     },
+     "out": {
+      "skills": [
+       {
+        "name": "four",
+        "insert": "four",
+        "description": "fourth",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "one",
+        "insert": "one",
+        "description": "first",
+        "kind": "skill",
+        "source": "~/skills"
+       },
+       {
+        "name": "two",
+        "insert": "two",
+        "description": "second",
+        "kind": "skill",
+        "source": "~/skills"
+       }
+      ],
+      "truncated": false,
+      "reads": 8
+     }
+    },
+    {
+     "op": "mutate",
+     "tree": [
+      [
+       "remove",
+       "home/skills"
+      ]
+     ]
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 3000.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": false,
+      "reads": 3
+     }
+    },
+    {
+     "op": "catalog",
+     "configured": [
+      "~/skills",
+      "~/other"
+     ],
+     "home": "{tree}/home",
+     "cwd": "{tree}/work",
+     "ttl": 30.0,
+     "clock": {
+      "start": 3001.0,
+      "step": 0.0
+     },
+     "out": {
+      "skills": [],
+      "truncated": false,
+      "reads": 5
+     }
+    }
+   ]
+  }
+ ]
+}

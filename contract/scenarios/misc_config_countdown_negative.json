@@ -1,0 +1,8 @@
+{
+  "name": "misc_config_countdown_negative",
+  "about": "The countdown of the first question comes from the setting frontend_countdown = -5: a negative value counts as 0.",
+  "config": {"feedback": {"frontend_countdown": -5}},
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/config"}
+  ]
+}

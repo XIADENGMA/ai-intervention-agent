@@ -15,7 +15,7 @@ use crate::config::ConfigHandle;
 use super::channels::RegistersChannels;
 use super::feedback::{FeedbackParts, FeedbackService, Timings};
 use super::live_config::LiveConfig;
-use super::local_images::{LocalImages, PassThrough};
+use super::local_images::{DiskImages, LocalImages};
 use super::logring::LogRing;
 use super::notifier::{ManagerNotifier, NewTaskNotifier};
 use super::protocol::{MIDDLEWARE, SERVER_NAME, SERVER_VERSION};
@@ -228,7 +228,7 @@ where
         http,
         provider: Arc::clone(&provider),
         notifier: Arc::clone(&notifier) as Arc<dyn NewTaskNotifier>,
-        images: Arc::new(PassThrough),
+        images: Arc::new(DiskImages::new()),
         ring,
         timings: Timings::default(),
     });
