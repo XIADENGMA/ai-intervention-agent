@@ -11,7 +11,7 @@ use std::rc::Rc;
 use aiia_contract::vectors::{Replay, load};
 use aiia_ui::app_ctx::{AppCtx, Handles};
 use aiia_ui::seams::doubles::{
-    FakeImages, RecordingCounter, RecordingLive, RecordingStatus, RecordingTaskSwitcher,
+    FakeComposer, FakeImages, RecordingCounter, RecordingLive, RecordingStatus, RecordingTabs,
 };
 use aiia_ui::seams::{Args, Translate};
 use aiia_ui::state::{ConnState, ImageItem, Task, TaskId, TaskLocal};
@@ -47,7 +47,8 @@ struct World {
     images: Rc<FakeImages>,
     counter: Rc<RecordingCounter>,
     live: Rc<RecordingLive>,
-    switcher: Rc<RecordingTaskSwitcher>,
+    tabs: Rc<RecordingTabs>,
+    composer: Rc<FakeComposer>,
     submit: Rc<Submit>,
 }
 
@@ -70,7 +71,8 @@ fn world(mark: &str, text: &str, active: Option<&str>) -> World {
     let images = Rc::new(FakeImages::default());
     let counter = Rc::new(RecordingCounter::default());
     let live = Rc::new(RecordingLive::default());
-    let switcher = Rc::new(RecordingTaskSwitcher::default());
+    let tabs = Rc::new(RecordingTabs::default());
+    let composer = Rc::new(FakeComposer::default());
     let marked = Rc::new(Marked(mark.to_owned()));
 
     // The page holds one picture and a saved draft for the task that is answered.
@@ -100,7 +102,8 @@ fn world(mark: &str, text: &str, active: Option<&str>) -> World {
         seams.images = images.clone();
         seams.counter = counter.clone();
         seams.live = live.clone();
-        seams.task_switcher = switcher.clone();
+        seams.tabs = tabs.clone();
+        seams.composer = composer.clone();
     });
     let submit = Submit::new(ctx, view.clone());
     World {
@@ -111,7 +114,8 @@ fn world(mark: &str, text: &str, active: Option<&str>) -> World {
         images,
         counter,
         live,
-        switcher,
+        tabs,
+        composer,
         submit,
     }
 }
@@ -134,22 +138,25 @@ impl World {
         })
     }
 
+    /// The tasks that the page switched to: the calls `switch` of the `Tabs` seam.
     fn switched(&self) -> Vec<String> {
-        self.switcher
+        self.tabs
             .calls
             .all()
             .iter()
-            .filter_map(|call| call.strip_prefix("switch_to "))
+            .filter_map(|call| call.strip_prefix("switch "))
             .map(str::to_owned)
             .collect()
     }
 
+    /// How many times the page asked for the focus of the answer box: the calls `request_focus`
+    /// of the `ComposerPort` seam.
     fn focus(&self) -> usize {
-        self.switcher
+        self.composer
             .calls
             .all()
             .iter()
-            .filter(|call| *call == "request_input_focus")
+            .filter(|call| *call == "request_focus")
             .count()
     }
 

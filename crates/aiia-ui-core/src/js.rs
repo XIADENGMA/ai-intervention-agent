@@ -11,10 +11,13 @@ use std::cmp::Ordering;
 
 use serde_json::Value;
 
+use crate::jscompat::JsValue;
+
 // The rules that `jscompat` also had are kept there, once: `Math.round`, the white space set,
 // `Number(text)`, `String(number)`, `encodeURIComponent`, `trim` and `text.length`. `jscompat`
 // replays the recording `ui_jscompat` over them. The names stay here for the callers of this
-// module, and the tests of the old copies moved to `jscompat`.
+// module, and the tests of the old copies moved to `jscompat`. `truthy` and `to_js_string` below
+// read a `serde_json::Value` through `JsValue`, so that its rules are written once.
 pub use crate::jscompat::{
     encode_uri_component, is_js_space as is_space, math_round as round, number_to_string,
     string_to_number, trim, utf16_len,
@@ -53,34 +56,16 @@ pub fn fraction_base36_digits(fraction: f64, count: usize) -> String {
     out
 }
 
-/// Whether JavaScript counts a JSON value as true in `if (value)`.
+/// Whether JavaScript counts a JSON value as true in `if (value)`. The rule is the one of
+/// [`JsValue::is_truthy`]; this form is for the callers that hold a `serde_json::Value`.
 pub fn truthy(value: &Value) -> bool {
-    match value {
-        Value::Null => false,
-        Value::Bool(flag) => *flag,
-        Value::Number(number) => number.as_f64().is_some_and(|n| n != 0.0 && !n.is_nan()),
-        Value::String(text) => !text.is_empty(),
-        Value::Array(_) | Value::Object(_) => true,
-    }
+    JsValue::from(value).is_truthy()
 }
 
-/// `String(value)` for a value that came out of `JSON.parse`.
+/// `String(value)` for a value that came out of `JSON.parse`. The rule is the one of
+/// [`JsValue::to_js_string`].
 pub fn to_js_string(value: &Value) -> String {
-    match value {
-        Value::Null => "null".to_owned(),
-        Value::Bool(flag) => flag.to_string(),
-        Value::Number(number) => number_to_string(number.as_f64().unwrap_or(f64::NAN)),
-        Value::String(text) => text.clone(),
-        Value::Array(items) => items
-            .iter()
-            .map(|item| match item {
-                Value::Null => String::new(),
-                other => to_js_string(other),
-            })
-            .collect::<Vec<_>>()
-            .join(","),
-        Value::Object(_) => "[object Object]".to_owned(),
-    }
+    JsValue::from(value).to_js_string()
 }
 
 /// `a < b` and `a > b` on strings compare UTF-16 code units, not code points. The two differ for
