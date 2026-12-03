@@ -1733,8 +1733,8 @@ async function slashSection(E, browser) {
     await prepare(pair, "");
     await type(pair, "/re");
     await pair.snap(300);
-    // S4 stops the default action of the key in the old page. The Rust page has no S4 yet, so the
-    // test does the same for it, to keep the comparison to the list.
+    // S4 stops the default action of the key on both pages. The listener of the test does the same,
+    // so that the comparison stays with the list whatever S4 does.
     await pair.both((kind, page) =>
       page.evaluate(() => {
         document.addEventListener("keydown", (event) => {
@@ -1756,7 +1756,7 @@ async function slashSection(E, browser) {
     seen = await pair.snap(300);
     const reached = await pair.both((kind, page) => page.evaluate(() => window.__keys.filter((entry) => entry.key === "Enter").length));
     compare("D-27", `${platformKey}+Enter with the list open closes it and does not take the key`, seen, seen.new.hidden === true && reached.new === 1 && reached.old === 1 && seen.new.value === "/re");
-    check(E, "D-27", "the old page sends the answer with that key (the Rust page has no S4 yet, so it sends none)", submits.old === 1 && submits.new === 0, JSON.stringify(submits));
+    check(E, "D-27", "both pages send the answer with that key, once", submits.old === 1 && submits.new === 1, JSON.stringify(submits));
     await pair.close();
 
     // ---- D-05 and D-28: the place of the list, the window and the visual viewport ----

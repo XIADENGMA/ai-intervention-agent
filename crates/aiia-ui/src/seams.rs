@@ -229,22 +229,6 @@ pub trait NewTaskHint {
     fn visual(&self, count: usize) -> bool;
 }
 
-/// Load the details of a task into the page. Owner: S7. JS: `loadTaskDetails`
-/// (`multi_task.js:2891`).
-pub trait Details {
-    fn load(&self, id: &TaskId) -> LocalFuture<()>;
-}
-
-/// A request to focus the feedback box that arrived before the details of the task did. Owner:
-/// S3. JS: `maybeApplyPendingInputFocus` (`multi_task.js:4013`).
-///
-/// Slice S7 added this seam, for the end of `loadTaskDetails`. The old call reads
-/// `window.__aiiaFocusInputRequestAtMs` and clears it, so the owner decides whether the request
-/// is still fresh.
-pub trait FocusRequests {
-    fn apply_pending(&self);
-}
-
 /// The large view of a picture. Owner: S6. JS: `openImageModal(src, alt, undefined, { source:
 /// "prompt" })` and `closeImageModalFromPrompt` (`image-upload.js:1520`, `:1608`).
 ///
@@ -280,19 +264,6 @@ pub trait Images {
     /// empty list empties the area. Unlike `clear`, it revokes no object URL, because a parked
     /// copy of the list shares them. S3 added the method for the park of a composer.
     fn replace(&self, images: &[ImageItem]);
-}
-
-/// The countdown of a task. Owner: S4. JS: `startTaskCountdown` (`multi_task.js:3488`).
-///
-/// The board of S2 runs the countdowns, and it starts one itself when its own read of the details
-/// arrives. S4 draws the ring and sends the automatic answer through [`BoardHooks`], and ends a
-/// countdown through [`Live::clear_countdown`]. This seam is left for the one caller that goes
-/// round the board, the `DetailsLoader` of S7. When `Details::load` forwards to
-/// [`Live::load_details`], as the note of that method says, nothing calls it and it goes.
-pub trait Countdown {
-    fn start(&self, id: &TaskId, remaining_s: f64, total_s: Option<f64>);
-    fn stop(&self, id: &TaskId);
-    fn extend_blocked(&self, id: &TaskId) -> bool;
 }
 
 /// Global keys. Owner: S4. JS: `KeyboardShortcuts.register` (`keyboard-shortcuts.js`).
@@ -435,15 +406,6 @@ pub trait CounterControl {
     fn refresh(&self);
 }
 
-/// Show a task, and ask for the focus of the answer box. Owner: S3. JS: `switchTask`
-/// (`multi_task.js:2723`) and `requestFeedbackInputFocus` (`:4009`). Added by S4, which moves on
-/// to the next task after an answer, as a stand-in until S3 lands: S3 offers `Tabs::switch` and
-/// `ComposerPort::request_focus`.
-pub trait TaskSwitcher {
-    fn switch_to(&self, id: &TaskId);
-    fn request_input_focus(&self);
-}
-
 /// "Insert code": read the clipboard and put the text into the answer box as a fenced code block.
 /// Owner: S5. JS: `insertCodeFromClipboard` (`app.js:1341`). The button of the answer box starts it
 /// by itself. The key Alt+C is bound by S4, which starts it through this seam.
@@ -487,8 +449,9 @@ pub trait Live {
     /// `fetchAndApplyTasks(reason)`.
     fn read(&self, reason: ReadReason);
     /// `loadTaskDetails(id)`: read `/api/tasks/{id}`, remember its options, and show it if the
-    /// task is still the active one. The future ends when the request has ended. The `Details`
-    /// seam of S7 may forward to it.
+    /// task is still the active one. The future ends when the request has ended. This is the
+    /// only port of that function in the page: the board decides, and the hooks
+    /// `show_details`, `apply_pending_focus` and the draw of the ring carry out what it says.
     fn load_details(&self, id: &TaskId) -> LocalFuture<()>;
     /// A key was pressed in the answer box (`handleRealtimeTextareaAutosave` of S3 calls it).
     fn typed(&self);
@@ -624,9 +587,10 @@ impl HookHub {
     }
 }
 
-/// The implementations that slices have registered. A slot that no slice has filled holds a
-/// double that records its calls, so a call into a slice that has not landed is visible in a test
-/// and does nothing in the page.
+/// The implementations that slices have registered. A slot holds a double that records its calls
+/// until the `init` of its slice fills it, so a unit test can build a `Seams` of its own and read
+/// what a part asked of the others. In the page every `init` has run, and the audit
+/// `tools/ui-dev/seam-audit.py` checks that no slot still holds a double.
 #[derive(Clone)]
 pub struct Seams {
     pub status: Rc<dyn Status>,
@@ -637,8 +601,6 @@ pub struct Seams {
     pub notifier: Rc<dyn Notifier>,
     pub tabs: Rc<dyn Tabs>,
     pub new_task_hint: Rc<dyn NewTaskHint>,
-    pub details: Rc<dyn Details>,
-    pub focus: Rc<dyn FocusRequests>,
     pub viewer: Rc<dyn ImageViewer>,
     pub images: Rc<dyn Images>,
     pub shortcuts: Rc<dyn Shortcuts>,
@@ -650,13 +612,10 @@ pub struct Seams {
     pub options: Rc<dyn OptionsView>,
     pub counter: Rc<dyn CounterControl>,
     pub code_insert: Rc<dyn CodeInsert>,
-    pub countdown: Rc<dyn Countdown>,
     /// Owner: S2.
     pub live: Rc<dyn Live>,
     /// The hooks of the board. A slice adds its own with [`HookHub::add`].
     pub hooks: Rc<HookHub>,
-    /// Stand-in until S3 lands.
-    pub task_switcher: Rc<dyn TaskSwitcher>,
 }
 
 impl Seams {
@@ -671,8 +630,6 @@ impl Seams {
             notifier: Rc::new(doubles::RecordingNotifier::default()),
             tabs: Rc::new(doubles::RecordingTabs::default()),
             new_task_hint: Rc::new(doubles::RecordingNewTaskHint::default()),
-            details: Rc::new(doubles::RecordingDetails::default()),
-            focus: Rc::new(doubles::RecordingFocus::default()),
             viewer: Rc::new(doubles::FakeImageViewer::default()),
             images: Rc::new(doubles::FakeImages::default()),
             shortcuts: Rc::new(doubles::RecordingShortcuts::default()),
@@ -684,10 +641,8 @@ impl Seams {
             options: Rc::new(doubles::RecordingOptions::default()),
             counter: Rc::new(doubles::RecordingCounter::default()),
             code_insert: Rc::new(doubles::RecordingCodeInsert::default()),
-            countdown: Rc::new(doubles::FakeCountdown::default()),
             live: Rc::new(doubles::RecordingLive::default()),
             hooks: Rc::new(HookHub::default()),
-            task_switcher: Rc::new(doubles::RecordingTaskSwitcher::default()),
         }
     }
 }
@@ -1081,18 +1036,6 @@ pub mod doubles {
         }
     }
 
-    #[derive(Debug, Default)]
-    pub struct RecordingDetails {
-        pub loaded: RefCell<Vec<TaskId>>,
-    }
-
-    impl Details for RecordingDetails {
-        fn load(&self, id: &TaskId) -> LocalFuture<()> {
-            self.loaded.borrow_mut().push(id.clone());
-            Box::pin(std::future::ready(()))
-        }
-    }
-
     /// A task, with the options that were kept for it and the marks of the recommended ones.
     pub type RememberedSet = (TaskId, Vec<String>, Vec<bool>);
 
@@ -1135,18 +1078,6 @@ pub mod doubles {
             self.placeholders
                 .borrow_mut()
                 .push(placeholder.map(str::to_owned));
-        }
-    }
-
-    /// Counts the times that a pending focus request was applied.
-    #[derive(Debug, Default)]
-    pub struct RecordingFocus {
-        pub applied: Cell<u32>,
-    }
-
-    impl FocusRequests for RecordingFocus {
-        fn apply_pending(&self) {
-            self.applied.set(self.applied.get() + 1);
         }
     }
 
@@ -1246,29 +1177,6 @@ pub mod doubles {
         }
     }
 
-    /// The countdown seam, as a test sees it: what was started and stopped, and which tasks may
-    /// not ask for more time.
-    #[derive(Debug, Default)]
-    pub struct FakeCountdown {
-        pub calls: Calls,
-        pub blocked: RefCell<std::collections::HashSet<TaskId>>,
-    }
-
-    impl Countdown for FakeCountdown {
-        fn start(&self, id: &TaskId, remaining_s: f64, total_s: Option<f64>) {
-            self.calls
-                .push(format!("start {id} {remaining_s} {total_s:?}"));
-        }
-
-        fn stop(&self, id: &TaskId) {
-            self.calls.push(format!("stop {id}"));
-        }
-
-        fn extend_blocked(&self, id: &TaskId) -> bool {
-            self.blocked.borrow().contains(id)
-        }
-    }
-
     /// What a test runs when the window of the config echo is asked for, to see what else had
     /// happened by then.
     pub struct EchoProbe(pub Box<dyn Fn(Option<f64>)>);
@@ -1276,21 +1184,6 @@ pub mod doubles {
     impl std::fmt::Debug for EchoProbe {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             f.write_str("EchoProbe")
-        }
-    }
-
-    #[derive(Debug, Default)]
-    pub struct RecordingTaskSwitcher {
-        pub calls: Calls,
-    }
-
-    impl TaskSwitcher for RecordingTaskSwitcher {
-        fn switch_to(&self, id: &TaskId) {
-            self.calls.push(format!("switch_to {id}"));
-        }
-
-        fn request_input_focus(&self) {
-            self.calls.push("request_input_focus");
         }
     }
 
@@ -1720,9 +1613,6 @@ mod tests {
         seams.status.hide_inline();
         seams.counter.refresh();
         seams.code_insert.insert_from_clipboard();
-        seams.task_switcher.request_input_focus();
-        seams.countdown.stop(&TaskId::from("a"));
-        assert!(!seams.countdown.extend_blocked(&TaskId::from("a")));
     }
 
     #[test]
@@ -2005,11 +1895,10 @@ mod tests {
     }
 
     #[test]
-    fn the_options_focus_and_viewer_doubles_record_what_they_get() {
+    fn the_options_and_viewer_doubles_record_what_they_get() {
         let seams = Seams::doubles();
         seams.options.show(&["a".to_owned()], &[true]);
         seams.options.placeholder(None);
-        seams.focus.apply_pending();
         assert!(!seams.viewer.close_from_prompt(), "nothing is open");
         assert!(seams.viewer.open_from_prompt("/a.png", "alt"));
 
@@ -2025,11 +1914,6 @@ mod tests {
             *options.placeholders.borrow(),
             [Some("say it".to_owned()), None]
         );
-
-        let focus = RecordingFocus::default();
-        focus.apply_pending();
-        focus.apply_pending();
-        assert_eq!(focus.applied.get(), 2);
 
         let viewer = FakeImageViewer::default();
         assert!(viewer.open_from_prompt("/b.png", ""));
@@ -2113,12 +1997,7 @@ mod tests {
     }
 
     #[test]
-    fn the_stand_in_doubles_keep_what_reaches_them() {
-        let switcher = RecordingTaskSwitcher::default();
-        switcher.switch_to(&TaskId::from("b"));
-        switcher.request_input_focus();
-        assert_eq!(switcher.calls.all(), ["switch_to b", "request_input_focus"]);
-
+    fn the_status_double_counts_the_hides() {
         let status = RecordingStatus::default();
         status.hide_inline();
         assert_eq!(status.hides.get(), 1);

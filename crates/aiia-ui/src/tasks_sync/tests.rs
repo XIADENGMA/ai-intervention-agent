@@ -1552,20 +1552,15 @@ mod reads {
                     .hook_calls()
                     .contains(&"show_details t1 the whole prompt".to_owned())
             );
-            assert_eq!(
+            assert!(
                 world
-                    .ctx
-                    .details_task
-                    .get_untracked()
-                    .map(|id| id.to_string()),
-                Some("t1".to_owned())
+                    .options
+                    .calls
+                    .all()
+                    .contains(&"remember t1 [\"x\", \"y\"] [false, true]".to_owned()),
+                "the option boxes keep the set: {:?}",
+                world.options.calls.all()
             );
-            let options = world
-                .ctx
-                .with_task_local(&"t1".into(), |local| local.option_set.clone())
-                .expect("the options were remembered");
-            assert_eq!(options.options, ["x", "y"]);
-            assert_eq!(options.defaults, [false, true]);
         });
     }
 
@@ -1610,12 +1605,97 @@ mod reads {
                     .iter()
                     .any(|call| call.starts_with("show_details t2"))
             );
-            let options = world
-                .ctx
-                .with_task_local(&"t2".into(), |local| local.option_set.clone())
-                .expect("remembered");
-            assert_eq!(options.options, ["z"]);
+            assert!(
+                world
+                    .options
+                    .calls
+                    .all()
+                    .contains(&"remember t2 [\"z\"] [true]".to_owned()),
+                "the option boxes keep the set: {:?}",
+                world.options.calls.all()
+            );
         });
+    }
+
+    #[test]
+    fn a_details_load_that_failed_logs_the_error_line_of_the_old_page() {
+        let failed = "Load task details failed:";
+        let unreadable = format!("{failed} the request failed or its body was not JSON");
+        // The old function returned for a task that is not the active one before it looked at
+        // `success`, and logged a request or a body that failed whichever task it was.
+        let cases: [(&str, &str, Option<&str>, Vec<String>); 8] = [
+            (
+                "the active task, no with a reason",
+                "t1",
+                Some(r#"{"success": false, "error": "Task not found"}"#),
+                vec![format!("{failed} Task not found")],
+            ),
+            (
+                "the active task, no without a reason",
+                "t1",
+                Some(r#"{"success": false}"#),
+                vec![format!("{failed} undefined")],
+            ),
+            (
+                "the active task, yes without a task",
+                "t1",
+                Some(r#"{"success": true}"#),
+                vec![format!("{failed} the answer has no task")],
+            ),
+            (
+                "the active task, a body that is not JSON",
+                "t1",
+                Some("<html>not json</html>"),
+                vec![unreadable.clone()],
+            ),
+            (
+                "the active task, the network failed",
+                "t1",
+                None,
+                vec![unreadable.clone()],
+            ),
+            (
+                "another task, no with a reason",
+                "t2",
+                Some(r#"{"success": false, "error": "gone"}"#),
+                Vec::new(),
+            ),
+            (
+                "another task, a body that is not JSON",
+                "t2",
+                Some("<html>not json</html>"),
+                vec![unreadable],
+            ),
+            (
+                "the active task, shown",
+                "t1",
+                Some(
+                    r#"{"success": true, "task": {"task_id": "t1", "status": "active", "prompt": "p"}}"#,
+                ),
+                Vec::new(),
+            ),
+        ];
+        for (name, asked, answer, expected) in cases {
+            in_page(|| {
+                let world = with_tasks(&[
+                    task_json("t1", "active", 100),
+                    task_json("t2", "pending", 100),
+                ]);
+                // The active task asked for its details at the start, and no route answered.
+                let before = world.browser.errors().len();
+                let url = format!("/api/tasks/{asked}");
+                match answer {
+                    Some(body) => {
+                        world.http().answer(&url, 200, body);
+                    }
+                    None => world.go_offline(&url),
+                }
+                let load = world.ctx.seams().live.load_details(&asked.into());
+                drop(load);
+                world.settle();
+                assert_eq!(world.browser.errors()[before..], expected[..], "{name}");
+            });
+        }
     }
 
     #[test]
