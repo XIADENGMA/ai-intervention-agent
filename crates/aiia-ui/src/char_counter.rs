@@ -15,17 +15,17 @@ use std::rc::Rc;
 use aiia_ui_core::bytes::{
     CounterView, DANGER_CLASS, I18N_KEY, LIMIT_ATTRIBUTE, WARN_CLASS, counter_view,
 };
+use aiia_ui_core::i18n::{Params, interpolate_mustache};
 use aiia_ui_core::intl::NumberFormat;
+use aiia_ui_core::jscompat::JsValue;
 use aiia_ui_web::dom;
 use aiia_ui_web::number_format;
 use serde_json::Value;
-use wasm_bindgen::prelude::*;
 use web_sys::{Event, EventTarget, HtmlElement, HtmlTextAreaElement};
 
 use crate::app_ctx::AppCtx;
-use crate::boot;
 use crate::listen;
-use crate::seams::{Args, CounterControl};
+use crate::seams::{Args, CounterControl, Translate};
 
 /// `new Intl.NumberFormat().format(n)` of the browser.
 struct WebNumbers;
@@ -34,6 +34,19 @@ impl NumberFormat for WebNumbers {
     fn format(&self, lang: Option<&str>, n: f64) -> Option<String> {
         number_format::format(lang, n)
     }
+}
+
+/// What the translator gives for the label of `size`. The `t` of the old page always fills the
+/// arguments in. The translator of this page may hand the template back, because its lookup does
+/// not render messages yet, and the label must never show the braces. So the size is filled in
+/// here too. A text that is filled already has no `{{size}}` left and stays as it is.
+fn translated_label(translate: &dyn Translate, size: &str) -> String {
+    let mut args = Args::new();
+    args.insert("size".to_owned(), Value::String(size.to_owned()));
+    let text = translate.t(I18N_KEY, Some(&args));
+    let mut params = Params::new();
+    params.insert("size".to_owned(), JsValue::String(size.to_owned()));
+    interpolate_mustache(&text, Some(&params))
 }
 
 /// The answer box, the counter under it and the translator.
@@ -68,11 +81,7 @@ impl Counter {
     /// `updateCounter(textarea, counter)`: gives the bytes that it measured.
     pub fn update(&self) -> u64 {
         let seams = self.ctx.seams();
-        let view = self.view(&|size| {
-            let mut args = Args::new();
-            args.insert("size".to_owned(), Value::String(size.to_owned()));
-            Some(seams.translate.t(I18N_KEY, Some(&args)))
-        });
+        let view = self.view(&|size| Some(translated_label(&*seams.translate, size)));
         self.counter.set_hidden(view.hidden);
         dom::set_text(&self.counter, &view.text);
         dom::remove_class(&self.counter, WARN_CLASS);
@@ -108,22 +117,67 @@ pub fn init(ctx: &AppCtx) {
     ctx.update_seams(|seams| seams.counter = counter);
 }
 
-/// What the counter would show for the text in the box now, as JSON: `bytes`, `hidden`, `text` and
-/// `class`. The label is the plain English fallback of the old file, which is also the English
-/// translation, so a test can compare it with the old page at a time when the translator of the
-/// page does not fill in `{{size}}` yet. The browser test calls it. Gives `None` when the page is
-/// not running.
-#[wasm_bindgen]
-pub fn byte_counter_view() -> Option<String> {
-    let counter = Counter::new(boot::running_ctx()?);
-    let view = counter.view(&|_| None);
-    Some(
-        serde_json::json!({
-            "bytes": view.bytes,
-            "hidden": view.hidden,
-            "text": view.text,
-            "class": view.level.class(),
-        })
-        .to_string(),
-    )
+#[cfg(test)]
+mod tests {
+    use aiia_ui_core::intl::NoIntl;
+    use aiia_ui_core::lang::Lang;
+
+    use super::*;
+
+    /// A translator with one text for the label. `fills` says whether it fills the arguments in,
+    /// as the `t` of the old page does, or hands the template back, as the lookup of this page
+    /// does until it renders messages.
+    struct Label {
+        text: &'static str,
+        fills: bool,
+    }
+
+    impl Translate for Label {
+        fn lang(&self) -> Lang {
+            Lang::DEFAULT
+        }
+
+        fn t(&self, key: &str, args: Option<&Args>) -> String {
+            if key != I18N_KEY {
+                return key.to_owned();
+            }
+            let size = args
+                .and_then(|args| args.get("size"))
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            if self.fills {
+                self.text.replace("{{size}}", size)
+            } else {
+                self.text.to_owned()
+            }
+        }
+    }
+
+    #[test]
+    fn the_label_shows_the_size_and_never_the_braces() {
+        let long = "x".repeat(85);
+        let cases = [
+            ("{{size}} bytes", false, "hello", None, "5 bytes"),
+            ("{{size}} bytes", true, "hello", None, "5 bytes"),
+            ("{{size}} 字节", false, "hello", None, "5 字节"),
+            ("{{size}} 字节", true, "hello", None, "5 字节"),
+            ("{{size}} bytes", false, long.as_str(), Some("100"), "85 / 100 bytes"),
+            ("{{size}} 位元組", false, long.as_str(), Some("100"), "85 / 100 位元組"),
+            ("used {{size}} of {{size}}", false, "hello", None, "used 5 of 5"),
+            ("{{other}} bytes", false, "hello", None, "{{other}} bytes"),
+            (I18N_KEY, false, "hello", None, "5 bytes"),
+            ("", false, "hello", None, "5 bytes"),
+        ];
+        for (text, fills, value, limit, want) in cases {
+            let translator = Label { text, fills };
+            let view = counter_view(value, limit, &NoIntl, &|size| {
+                Some(translated_label(&translator, size))
+            });
+            assert_eq!(
+                view.text, want,
+                "template {text:?}, translator fills in {fills}, {} bytes",
+                view.bytes
+            );
+        }
+    }
 }
