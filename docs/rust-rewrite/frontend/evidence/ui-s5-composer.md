@@ -12,7 +12,9 @@ window to phone sizes. Each pair of pages gets a fresh oracle, because the oracl
 make 60 requests a minute.
 
 Result: 761 checks, 383 in Chromium and 378 in WebKit. None fails. This is one run of the build
-above, with every section. It takes about seven minutes on a loaded machine.
+above, with every section. It takes about seven minutes on a loaded machine. Two merges of
+`rust-rewrite` came in after the run (tasks-write and misc). The build after them has the same
+version `f3cbdeb77319`, so the run holds for the last commit.
 
 ## Rows
 
