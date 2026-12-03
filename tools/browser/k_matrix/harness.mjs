@@ -237,7 +237,11 @@ export function logLines(logs, { network = true } = {}) {
   }
   for (const error of logs.errors) lines.push(`pageerror: ${clean(error)}`);
   if (network) {
-    for (const failure of logs.failed) lines.push(`requestfailed: ${clean(failure)}`);
+    // A request that the page cancels itself is not a fault. Both pages cancel a read when a newer
+    // one starts, and a loaded machine makes them overlap. WebKit says "cancelled", Chromium
+    // says "net::ERR_ABORTED".
+    const cancelled = /(?:cancelled|net::ERR_ABORTED)$/;
+    for (const failure of logs.failed) if (!cancelled.test(failure)) lines.push(`requestfailed: ${clean(failure)}`);
     for (const answer of logs.http) lines.push(`http: ${clean(answer)}`);
   }
   // A set: a page that keeps retrying a dead server logs the same line again and again.
