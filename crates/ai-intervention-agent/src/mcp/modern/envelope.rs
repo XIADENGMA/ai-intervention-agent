@@ -135,11 +135,18 @@ mod tests {
             (meta(json!({})), false),
             (meta(json!(null)), false),
             (meta(json!([version])), false),
-            (meta(json!("io.modelcontextprotocol/protocolVersion")), false),
+            (
+                meta(json!("io.modelcontextprotocol/protocolVersion")),
+                false,
+            ),
             (json!({}), false),
             (json!({"other": {version: "x"}}), false),
         ] {
-            assert_eq!(has_envelope(Some(&params(value.clone()))), expected, "{value}");
+            assert_eq!(
+                has_envelope(Some(&params(value.clone()))),
+                expected,
+                "{value}"
+            );
         }
         assert!(!has_envelope(None));
     }
@@ -185,7 +192,10 @@ mod tests {
             ),
             (both(json!("2025-11-25")), unsupported(json!("2025-11-25"))),
             (both(json!("")), unsupported(json!(""))),
-            (both(json!(" 2026-07-28")), unsupported(json!(" 2026-07-28"))),
+            (
+                both(json!(" 2026-07-28")),
+                unsupported(json!(" 2026-07-28")),
+            ),
             (both(json!("2026-07-28")), Ok(())),
         ] {
             assert_eq!(ladder(Some(&params(input.clone()))), expected, "{input}");

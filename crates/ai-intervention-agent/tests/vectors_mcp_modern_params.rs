@@ -8,21 +8,21 @@ use serde_json::{Map, Value, json};
 
 /// What the recorder wrote as `read`: the same keys in the same order.
 fn read(method: &str, parsed: &Parsed) -> Value {
-    let level = parsed
-        .level
-        .map_or(Value::Null, |level| json!(format!("{level:?}").to_lowercase()));
+    let level = parsed.level.map_or(Value::Null, |level| {
+        json!(format!("{level:?}").to_lowercase())
+    });
     let mut read = Map::new();
-    read.insert("token".to_owned(), parsed.token.clone().unwrap_or(Value::Null));
+    read.insert(
+        "token".to_owned(),
+        parsed.token.clone().unwrap_or(Value::Null),
+    );
     read.insert("level".to_owned(), level);
     match method {
         "tools/call" | "prompts/get" => {
             read.insert("name".to_owned(), json!(parsed.name));
             read.insert(
                 "arguments".to_owned(),
-                parsed
-                    .arguments
-                    .clone()
-                    .map_or(Value::Null, Value::Object),
+                parsed.arguments.clone().map_or(Value::Null, Value::Object),
             );
         }
         "resources/read" => {
@@ -52,12 +52,7 @@ fn the_checks_of_the_params_match_python() {
         let input = json!({"method": method, "params": params});
         replay.check("outcome", &input, &got, &case["out"]);
         if let Some(want_read) = case.get("read") {
-            replay.check(
-                "read",
-                &input,
-                &got_read.unwrap_or(Value::Null),
-                want_read,
-            );
+            replay.check("read", &input, &got_read.unwrap_or(Value::Null), want_read);
         }
     }
     replay.finish("mcp_modern_params");

@@ -229,6 +229,10 @@
       }
     },
     {
+      "op": "sleep",
+      "ms": 2000
+    },
+    {
       "op": "send",
       "id": "token_float",
       "message": {
@@ -489,6 +493,10 @@
           }
         }
       }
+    },
+    {
+      "op": "sleep",
+      "ms": 2000
     },
     {
       "op": "send",

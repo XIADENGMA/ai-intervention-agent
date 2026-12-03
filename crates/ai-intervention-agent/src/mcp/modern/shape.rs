@@ -9,7 +9,8 @@ use std::sync::OnceLock;
 
 use serde_json::{Map, Value, json};
 
-use super::envelope::{SERVER_INFO_KEY, VERSION};
+use super::envelope::{SERVER_INFO_KEY, SUBSCRIPTION_ID_KEY, VERSION};
+use super::params::Filter;
 use crate::mcp::protocol;
 
 /// `_meta` of an answer: the server describes itself.
@@ -98,6 +99,19 @@ pub fn call(content: Value) -> Value {
         "isError": false,
         "resultType": "complete",
         "_meta": stamp(),
+    })
+}
+
+/// The first frame of a `subscriptions/listen` stream. The id of the request ties the frame to
+/// the stream, and the kinds that the server honors follow.
+pub fn acknowledgement(id: &Value, filter: &Filter) -> Value {
+    json!({
+        "jsonrpc": "2.0",
+        "method": "notifications/subscriptions/acknowledged",
+        "params": {
+            "_meta": {SUBSCRIPTION_ID_KEY: id},
+            "notifications": filter.honored(),
+        },
     })
 }
 
@@ -208,5 +222,30 @@ mod tests {
             protocol::initialize_result("2025-11-25")["instructions"]
         );
         assert_eq!(described["supportedVersions"], json!(["2026-07-28"]));
+    }
+
+    #[test]
+    fn the_acknowledgement_names_the_stream_and_echoes_what_is_honored() {
+        let filter = Filter {
+            tools_list_changed: true,
+            resource_subscriptions: vec!["aiia://server/info".to_owned()],
+            ..Filter::default()
+        };
+        for (id, expected) in [
+            (
+                json!(1),
+                r#"{"jsonrpc":"2.0","method":"notifications/subscriptions/acknowledged","params":{"_meta":{"io.modelcontextprotocol/subscriptionId":1},"notifications":{"toolsListChanged":true,"resourceSubscriptions":["aiia://server/info"]}}}"#,
+            ),
+            (
+                json!("s2"),
+                r#"{"jsonrpc":"2.0","method":"notifications/subscriptions/acknowledged","params":{"_meta":{"io.modelcontextprotocol/subscriptionId":"s2"},"notifications":{"toolsListChanged":true,"resourceSubscriptions":["aiia://server/info"]}}}"#,
+            ),
+        ] {
+            let text = serde_json::to_string(&acknowledgement(&id, &filter)).expect("json");
+            assert_eq!(text, expected);
+        }
+        let none =
+            serde_json::to_string(&acknowledgement(&json!(3), &Filter::default())).expect("json");
+        assert!(none.ends_with(r#""notifications":{}}}"#), "{none}");
     }
 }
