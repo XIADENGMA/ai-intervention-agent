@@ -13,9 +13,9 @@ use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -30,7 +30,7 @@ use tempfile::TempDir;
 
 use super::scenario::{
     AwaitStep, BurstStep, ExitStep, HttpStep, InspectStep, McpScenario, RawStep, RecvStep,
-    SendStep, SettleStep, SignalStep, Step, WebUi,
+    RootsAnswer, ScriptedClient, SendStep, SettleStep, SignalStep, Step, WebUi,
 };
 use super::transcript::{FileState, McpContext, McpExchange, McpTranscript};
 use crate::exec::{classify, json_path};
@@ -131,8 +131,17 @@ impl Run {
             &with_web_port(&scenario.config, port),
         )?;
         place_files(&scenario.files, &state_path, port)?;
+        place_blobs(&scenario.blobs, &state_path)?;
 
-        let session = Session::spawn(layout, target, scenario, &state_path, &config_file)?;
+        let roots_reply = roots_reply(&scenario.client, &state_path, port);
+        let session = Session::spawn(
+            layout,
+            target,
+            scenario,
+            &state_path,
+            &config_file,
+            roots_reply,
+        )?;
         let http = Client::builder()
             .no_proxy()
             .redirect(reqwest::redirect::Policy::none())
@@ -154,14 +163,14 @@ impl Run {
         })
     }
 
-    fn handshake(&mut self) -> Result<()> {
+    fn handshake(&mut self, client: &ScriptedClient) -> Result<()> {
         let hello = json!({
             "jsonrpc": "2.0",
             "id": "handshake",
             "method": "initialize",
             "params": {
                 "protocolVersion": "2025-06-18",
-                "capabilities": {},
+                "capabilities": capabilities(client),
                 "clientInfo": { "name": "contract", "version": "1" },
             },
         });
@@ -183,7 +192,7 @@ impl Run {
 
     fn play(&mut self, scenario: &McpScenario) -> Result<()> {
         if scenario.handshake {
-            self.handshake().context("handshake")?;
+            self.handshake(&scenario.client).context("handshake")?;
         }
         for step in &scenario.steps {
             self.step(step)
@@ -755,6 +764,25 @@ fn place_files(files: &BTreeMap<String, Option<String>>, state: &Path, port: u16
     Ok(())
 }
 
+/// Write the files that hold bytes. A path was checked to lie below the state directory, and the
+/// content to be base64.
+fn place_blobs(blobs: &BTreeMap<String, String>, state: &Path) -> Result<()> {
+    for (relative, content) in blobs {
+        let path = state.join(relative);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent)
+                .with_context(|| format!("create the directory of {relative}"))?;
+        }
+        let bytes = B64
+            .decode(content)
+            .with_context(|| format!("decode {relative}"))?;
+        std::fs::write(&path, bytes).with_context(|| format!("write {relative}"))?;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644))
+            .with_context(|| format!("set the mode of {relative}"))?;
+    }
+    Ok(())
+}
+
 /// What a path of the state directory is now.
 fn file_state(path: &Path) -> Result<FileState> {
     let meta = match std::fs::metadata(path) {
@@ -853,7 +881,8 @@ fn descendants(pid: u32) -> Vec<u32> {
 /// The MCP server process and the lines it writes.
 struct Session {
     child: Child,
-    stdin: Option<ChildStdin>,
+    /// Shared with the thread that reads the output, which answers `roots/list`.
+    stdin: Arc<Mutex<Option<ChildStdin>>>,
     lines: Receiver<String>,
 }
 
@@ -864,6 +893,7 @@ impl Session {
         scenario: &McpScenario,
         state: &Path,
         config_file: &Path,
+        roots_reply: Option<Value>,
     ) -> Result<Self> {
         let mut cmd = match target {
             Target::Oracle { python, .. } => {
@@ -897,30 +927,16 @@ impl Session {
             .stderr(Stdio::from(log))
             .spawn()
             .with_context(|| format!("start the MCP server: {cmd:?}"))?;
-        let stdin = child.stdin.take();
+        let stdin = Arc::new(Mutex::new(child.stdin.take()));
         let stdout = child
             .stdout
             .take()
             .ok_or_else(|| anyhow!("the MCP server has no stdout"))?;
         let (tx, lines) = mpsc::channel();
+        let answering = Arc::clone(&stdin);
         // Detached: a Web UI that the Python server started can keep the pipe open after the
         // server is gone, and the run must not wait for that.
-        std::thread::spawn(move || {
-            let mut reader = BufReader::new(stdout);
-            let mut buf = Vec::new();
-            loop {
-                buf.clear();
-                match reader.read_until(b'\n', &mut buf) {
-                    Ok(0) | Err(_) => return,
-                    Ok(_) => {}
-                }
-                let text = String::from_utf8_lossy(&buf);
-                let line = text.trim_end_matches(['\r', '\n']).to_owned();
-                if tx.send(line).is_err() {
-                    return;
-                }
-            }
-        });
+        std::thread::spawn(move || pump(stdout, &tx, roots_reply.as_ref(), &answering));
         Ok(Self {
             child,
             stdin,
@@ -933,8 +949,8 @@ impl Session {
     }
 
     fn write_all(&mut self, bytes: &[u8]) -> Result<()> {
-        let stdin = self
-            .stdin
+        let mut guard = self.stdin.lock().unwrap_or_else(PoisonError::into_inner);
+        let stdin = guard
             .as_mut()
             .ok_or_else(|| anyhow!("the input of the MCP server is closed"))?;
         stdin
@@ -944,7 +960,7 @@ impl Session {
     }
 
     fn close_stdin(&mut self) {
-        self.stdin = None;
+        *self.stdin.lock().unwrap_or_else(PoisonError::into_inner) = None;
     }
 
     /// The next line as a JSON value, or as a string when it is not JSON. `None` on timeout and
@@ -1027,6 +1043,102 @@ fn parse_line(line: String) -> Value {
     serde_json::from_str(&line).unwrap_or(Value::String(line))
 }
 
+/// What the client of a scenario says about itself in `initialize`.
+fn capabilities(client: &ScriptedClient) -> Value {
+    if client.roots {
+        json!({"roots": {"listChanged": true}})
+    } else {
+        json!({})
+    }
+}
+
+/// The part of the answer to `roots/list` that does not depend on the request: `result` or
+/// `error`. `None` for a client that never answers.
+fn roots_reply(client: &ScriptedClient, state: &Path, port: u16) -> Option<Value> {
+    match &client.roots_answer {
+        RootsAnswer::Silent => None,
+        RootsAnswer::List { roots } => {
+            let roots: Vec<Value> = roots
+                .iter()
+                .map(|root| fill_json(root, state, port))
+                .collect();
+            Some(json!({"result": {"roots": roots}}))
+        }
+        RootsAnswer::Error { code, message } => {
+            Some(json!({"error": {"code": code, "message": message}}))
+        }
+    }
+}
+
+/// `{{state_dir}}` and `{{port}}` inside the strings of a JSON value.
+fn fill_json(value: &Value, state: &Path, port: u16) -> Value {
+    match value {
+        Value::String(text) => Value::String(fill_state(text, state, port)),
+        Value::Array(items) => Value::Array(
+            items
+                .iter()
+                .map(|item| fill_json(item, state, port))
+                .collect(),
+        ),
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .map(|(key, item)| (key.clone(), fill_json(item, state, port)))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+/// The line that answers `message`, when `message` is the `roots/list` request of the server.
+fn roots_answer_line(message: &Value, reply: &Value) -> Option<String> {
+    let request = message.as_object()?;
+    if request.get("method").and_then(Value::as_str) != Some("roots/list") {
+        return None;
+    }
+    let mut answer = Map::new();
+    answer.insert("jsonrpc".to_owned(), json!("2.0"));
+    answer.insert("id".to_owned(), request.get("id")?.clone());
+    answer.extend(reply.as_object()?.clone());
+    Some(Value::Object(answer).to_string())
+}
+
+/// Read the lines of the server until its output ends, and pass each one on. A `roots/list`
+/// request is answered first, on this thread: the call that asked waits for the answer, and the
+/// script may be busy elsewhere, with the Web UI say, and read nothing for seconds.
+fn pump<R: Read, W: Write>(
+    source: R,
+    lines: &Sender<String>,
+    reply: Option<&Value>,
+    stdin: &Mutex<Option<W>>,
+) {
+    let mut reader = BufReader::new(source);
+    let mut buf = Vec::new();
+    loop {
+        buf.clear();
+        match reader.read_until(b'\n', &mut buf) {
+            Ok(0) | Err(_) => return,
+            Ok(_) => {}
+        }
+        let text = String::from_utf8_lossy(&buf);
+        let line = text.trim_end_matches(['\r', '\n']).to_owned();
+        if let Some(reply) = reply
+            && let Ok(message) = serde_json::from_str::<Value>(&line)
+            && let Some(answer) = roots_answer_line(&message, reply)
+        {
+            let mut guard = stdin.lock().unwrap_or_else(PoisonError::into_inner);
+            if let Some(input) = guard.as_mut() {
+                // A server that is gone cannot read the answer, and the run notices that itself.
+                let _ = input
+                    .write_all(format!("{answer}\n").as_bytes())
+                    .and_then(|()| input.flush());
+            }
+        }
+        if lines.send(line).is_err() {
+            return;
+        }
+    }
+}
+
 /// A listener that answers every request with something that is not the Web UI.
 struct Foreign {
     stop: Arc<AtomicBool>,
@@ -1101,6 +1213,140 @@ mod tests {
             written,
             format!("{{\"port\": 4242, \"at\": \"{}\"}}", dir.path().display())
         );
+    }
+
+    #[test]
+    fn blobs_are_written_from_base64_with_a_fixed_mode() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let blobs: BTreeMap<String, String> = [(
+            "tmp/deep/a.png".to_owned(),
+            "iVBORw0KGgo=".to_owned(), // the eight bytes that open a PNG file
+        )]
+        .into();
+        place_blobs(&blobs, dir.path()).expect("place the blobs");
+        let path = dir.path().join("tmp/deep/a.png");
+        assert_eq!(
+            std::fs::read(&path).expect("read"),
+            b"\x89PNG\r\n\x1a\n".to_vec()
+        );
+        let mode = std::fs::metadata(&path)
+            .expect("metadata")
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o644);
+    }
+
+    fn client(roots: bool, answer: RootsAnswer) -> ScriptedClient {
+        serde_json::from_value(json!({"roots": roots, "roots_answer": answer}))
+            .expect("a scripted client")
+    }
+
+    #[test]
+    fn a_client_declares_roots_only_when_the_scenario_says_so() {
+        assert_eq!(capabilities(&ScriptedClient::default()), json!({}));
+        assert_eq!(
+            capabilities(&client(true, RootsAnswer::Silent)),
+            json!({"roots": {"listChanged": true}})
+        );
+    }
+
+    #[test]
+    fn the_answer_to_roots_list_follows_the_scenario() {
+        let state = Path::new("/tmp/state");
+        assert_eq!(
+            roots_reply(&client(true, RootsAnswer::Silent), state, 80),
+            None
+        );
+        let listed = RootsAnswer::List {
+            roots: vec![
+                json!({"uri": "file://{{state_dir}}/work", "name": "w"}),
+                json!({"uri": "http://127.0.0.1:{{port}}/x"}),
+            ],
+        };
+        assert_eq!(
+            roots_reply(&client(true, listed), state, 8080),
+            Some(json!({"result": {"roots": [
+                {"uri": "file:///tmp/state/work", "name": "w"},
+                {"uri": "http://127.0.0.1:8080/x"},
+            ]}}))
+        );
+        let failing = RootsAnswer::Error {
+            code: -32601,
+            message: "no".to_owned(),
+        };
+        assert_eq!(
+            roots_reply(&client(true, failing), state, 80),
+            Some(json!({"error": {"code": -32601, "message": "no"}}))
+        );
+    }
+
+    #[test]
+    fn only_a_roots_list_request_gets_an_answer_with_its_own_id() {
+        let reply = json!({"result": {"roots": []}});
+        for id in [json!(1), json!("a"), json!(0)] {
+            let request = json!({"jsonrpc": "2.0", "id": id, "method": "roots/list"});
+            let line = roots_answer_line(&request, &reply).expect("an answer");
+            assert_eq!(
+                serde_json::from_str::<Value>(&line).expect("json"),
+                json!({"jsonrpc": "2.0", "id": id, "result": {"roots": []}})
+            );
+        }
+        for other in [
+            json!({"jsonrpc": "2.0", "id": 1, "method": "ping"}),
+            json!({"jsonrpc": "2.0", "method": "roots/list"}),
+            json!({"jsonrpc": "2.0", "method": "notifications/message", "params": {}}),
+            json!({"jsonrpc": "2.0", "id": 1, "result": {}}),
+            json!("roots/list"),
+        ] {
+            assert_eq!(roots_answer_line(&other, &reply), None, "{other}");
+        }
+    }
+
+    #[test]
+    fn the_reader_answers_roots_list_at_once_and_still_passes_every_line_on() {
+        let output = concat!(
+            "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/message\",\"params\":{}}\n",
+            "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"roots/list\"}\n",
+            "not json at all\n",
+            "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"roots/list\"}",
+        );
+        let (tx, rx) = mpsc::channel();
+        let sink: Mutex<Option<Vec<u8>>> = Mutex::new(Some(Vec::new()));
+        let reply = json!({"error": {"code": -1, "message": "x"}});
+        pump(output.as_bytes(), &tx, Some(&reply), &sink);
+        drop(tx);
+
+        let passed: Vec<String> = rx.iter().collect();
+        assert_eq!(passed.len(), 4);
+        assert_eq!(passed[2], "not json at all");
+        let written = sink.lock().expect("lock").take().expect("sink");
+        let answers: Vec<Value> = String::from_utf8(written)
+            .expect("utf-8")
+            .lines()
+            .map(|line| serde_json::from_str(line).expect("json"))
+            .collect();
+        assert_eq!(
+            answers,
+            [
+                json!({"jsonrpc": "2.0", "id": 1, "error": {"code": -1, "message": "x"}}),
+                json!({"jsonrpc": "2.0", "id": 2, "error": {"code": -1, "message": "x"}}),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_silent_client_writes_nothing_and_a_closed_input_is_not_an_error() {
+        let output = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"roots/list\"}\n";
+        let (tx, rx) = mpsc::channel();
+        let sink: Mutex<Option<Vec<u8>>> = Mutex::new(Some(Vec::new()));
+        pump(output.as_bytes(), &tx, None, &sink);
+        assert_eq!(rx.try_iter().count(), 1);
+        assert_eq!(sink.lock().expect("lock").as_deref(), Some(&[][..]));
+
+        let closed: Mutex<Option<Vec<u8>>> = Mutex::new(None);
+        let reply = json!({"result": {"roots": []}});
+        pump(output.as_bytes(), &tx, Some(&reply), &closed);
+        assert_eq!(rx.try_iter().count(), 1);
     }
 
     #[test]
