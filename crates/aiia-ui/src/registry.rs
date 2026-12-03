@@ -25,6 +25,10 @@ pub const INITS: &[Init] = &[
     // S3 tabs and composer parking
     // S4 countdown, submit and shortcuts
     // S5 composer widgets
+    Init {
+        name: "composer-widgets",
+        run: crate::composer_widgets::init,
+    },
     // S6 images
     Init {
         name: "images",

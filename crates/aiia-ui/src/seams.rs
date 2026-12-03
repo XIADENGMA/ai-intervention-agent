@@ -190,20 +190,6 @@ pub trait Details {
     fn load(&self, id: &TaskId) -> LocalFuture<()>;
 }
 
-/// The option boxes and the placeholder of the composer. Owner: S5. JS: `updateOptionsDisplay`
-/// and `updateFeedbackPlaceholder` (`multi_task.js:3107`, `:3079`).
-///
-/// Slice S7 added this seam. `loadTaskDetails` ends in these two calls, and `slices.md` does not
-/// name them. Each takes what the details of a task carry, as the old calls did.
-pub trait Options {
-    /// `updateOptionsDisplay(options, defaults)`. An empty list hides the boxes and the
-    /// separator. `defaults[i]` is whether the agent recommended option `i`.
-    fn show(&self, options: &[String], defaults: &[bool]);
-    /// `updateFeedbackPlaceholder(placeholder)`. `None` is a task with no text of its own. The
-    /// owner decides what a blank text means, as the old function did.
-    fn placeholder(&self, placeholder: Option<&str>);
-}
-
 /// A request to focus the feedback box that arrived before the details of the task did. Owner:
 /// S3. JS: `maybeApplyPendingInputFocus` (`multi_task.js:4013`).
 ///
@@ -362,6 +348,42 @@ pub trait SettingsApplied {
     fn is_applied(&self) -> bool;
     /// Resolves when [`SettingsApplied::is_applied`] turns true. It never fails.
     fn wait(&self) -> LocalFuture<()>;
+}
+
+/// The option boxes above the answer box and the placeholder of the answer box. Owner: S5. JS:
+/// `updateOptionsDisplay`, `rememberTaskOptionSet`, `showRememberedOptionsOfActiveTask` and
+/// `updateFeedbackPlaceholder` (`multi_task.js:3107`, `:2861`, `:2872`, `:3079`).
+///
+/// The implementation reads the active task, the task list and the saved ticks of the task from
+/// [`crate::AppCtx`] when it runs, and keeps no copy of them.
+pub trait OptionsView {
+    /// Draw the boxes of the active task. The boxes that are on screen for the same options stay,
+    /// with the ticks that the reader made. `defaults` marks the options that the AI recommends.
+    fn show(&self, options: &[String], defaults: &[bool]);
+    /// Keep the options of a task, so that a switch to that task can show its boxes before its
+    /// details arrive. A task that is not in the list, or is completed, is not remembered.
+    fn remember(&self, id: &TaskId, options: &[String], defaults: &[bool]);
+    /// Right after the active task changed: show the options that were remembered for it, or no
+    /// boxes until its details come.
+    fn show_remembered(&self);
+    /// Put the placeholder of the task in the answer box. `None` or a blank text gives the
+    /// translated default, which a change of language translates again.
+    fn placeholder(&self, custom: Option<&str>);
+}
+
+/// The byte counter under the answer box. Owner: S5. JS: `AIIA_FEEDBACK_CHAR_COUNTER.refresh()`
+/// (`multi_task.js:422`).
+pub trait CounterControl {
+    /// Count the answer again. The counter follows the `input` events of the answer box by itself.
+    /// A caller that sets the text without such an event asks for this.
+    fn refresh(&self);
+}
+
+/// "Insert code": read the clipboard and put the text into the answer box as a fenced code block.
+/// Owner: S5. JS: `insertCodeFromClipboard` (`app.js:1341`). The button of the answer box starts it
+/// by itself. The key Alt+C is bound by S4, which starts it through this seam.
+pub trait CodeInsert {
+    fn insert_from_clipboard(&self);
 }
 
 /// How the tabs of one origin share the task stream. JS: `window.multiTaskModule.sseSharedMode`
@@ -536,7 +558,6 @@ pub struct Seams {
     pub tabs: Rc<dyn Tabs>,
     pub new_task_hint: Rc<dyn NewTaskHint>,
     pub details: Rc<dyn Details>,
-    pub options: Rc<dyn Options>,
     pub focus: Rc<dyn FocusRequests>,
     pub viewer: Rc<dyn ImageViewer>,
     pub images: Rc<dyn Images>,
@@ -548,6 +569,9 @@ pub struct Seams {
     pub config_echo: Rc<dyn ConfigEcho>,
     pub notify_control: Rc<dyn NotifyControl>,
     pub settings_applied: Rc<dyn SettingsApplied>,
+    pub options: Rc<dyn OptionsView>,
+    pub counter: Rc<dyn CounterControl>,
+    pub code_insert: Rc<dyn CodeInsert>,
     /// Owner: S2.
     pub live: Rc<dyn Live>,
     /// The hooks of the board. A slice adds its own with [`HookHub::add`].
@@ -567,7 +591,6 @@ impl Seams {
             tabs: Rc::new(doubles::RecordingTabs::default()),
             new_task_hint: Rc::new(doubles::RecordingNewTaskHint::default()),
             details: Rc::new(doubles::RecordingDetails::default()),
-            options: Rc::new(doubles::RecordingOptions::default()),
             focus: Rc::new(doubles::RecordingFocus::default()),
             viewer: Rc::new(doubles::FakeImageViewer::default()),
             images: Rc::new(doubles::FakeImages::default()),
@@ -579,6 +602,9 @@ impl Seams {
             config_echo: Rc::new(doubles::RecordingConfigEcho::default()),
             notify_control: Rc::new(doubles::FakeNotifyControl::default()),
             settings_applied: Rc::new(doubles::ReadyApplied),
+            options: Rc::new(doubles::RecordingOptions::default()),
+            counter: Rc::new(doubles::RecordingCounter::default()),
+            code_insert: Rc::new(doubles::RecordingCodeInsert::default()),
             live: Rc::new(doubles::RecordingLive::default()),
             hooks: Rc::new(HookHub::default()),
         }
@@ -909,18 +935,31 @@ pub mod doubles {
         }
     }
 
-    /// Records the options and the placeholder that the details of a task showed, in order.
+    /// Records the options and the placeholder that the details of a task showed, in order. The
+    /// other two calls of [`OptionsView`] are not what the details of a task make, so they are
+    /// counted apart.
     #[derive(Debug, Default)]
-    pub struct RecordingOptions {
+    pub struct ShownOptions {
         pub shown: RefCell<Vec<(Vec<String>, Vec<bool>)>>,
         pub placeholders: RefCell<Vec<Option<String>>>,
+        pub remembered: RefCell<Vec<TaskId>>,
+        pub show_remembered_calls: Cell<u32>,
     }
 
-    impl Options for RecordingOptions {
+    impl OptionsView for ShownOptions {
         fn show(&self, options: &[String], defaults: &[bool]) {
             self.shown
                 .borrow_mut()
                 .push((options.to_vec(), defaults.to_vec()));
+        }
+
+        fn remember(&self, id: &TaskId, _options: &[String], _defaults: &[bool]) {
+            self.remembered.borrow_mut().push(id.clone());
+        }
+
+        fn show_remembered(&self) {
+            self.show_remembered_calls
+                .set(self.show_remembered_calls.get() + 1);
         }
 
         fn placeholder(&self, placeholder: Option<&str>) {
@@ -1378,6 +1417,55 @@ pub mod doubles {
             Box::pin(std::future::ready(()))
         }
     }
+
+    /// Records the calls of the option boxes, in order, with their data.
+    #[derive(Debug, Default)]
+    pub struct RecordingOptions {
+        pub calls: Calls,
+    }
+
+    impl OptionsView for RecordingOptions {
+        fn show(&self, options: &[String], defaults: &[bool]) {
+            self.calls.push(format!("show {options:?} {defaults:?}"));
+        }
+
+        fn remember(&self, id: &TaskId, options: &[String], defaults: &[bool]) {
+            self.calls
+                .push(format!("remember {id} {options:?} {defaults:?}"));
+        }
+
+        fn show_remembered(&self) {
+            self.calls.push("show_remembered");
+        }
+
+        fn placeholder(&self, custom: Option<&str>) {
+            self.calls.push(format!("placeholder {custom:?}"));
+        }
+    }
+
+    /// Counts the refreshes of the byte counter.
+    #[derive(Debug, Default)]
+    pub struct RecordingCounter {
+        pub refreshed: Cell<u32>,
+    }
+
+    impl CounterControl for RecordingCounter {
+        fn refresh(&self) {
+            self.refreshed.set(self.refreshed.get() + 1);
+        }
+    }
+
+    /// Counts the requests to insert code from the clipboard.
+    #[derive(Debug, Default)]
+    pub struct RecordingCodeInsert {
+        pub asked: Cell<u32>,
+    }
+
+    impl CodeInsert for RecordingCodeInsert {
+        fn insert_from_clipboard(&self) {
+            self.asked.set(self.asked.get() + 1);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1651,7 +1739,7 @@ mod tests {
         assert!(!seams.viewer.close_from_prompt(), "nothing is open");
         assert!(seams.viewer.open_from_prompt("/a.png", "alt"));
 
-        let options = RecordingOptions::default();
+        let options = ShownOptions::default();
         options.show(&["x".to_owned(), "y".to_owned()], &[false, true]);
         options.placeholder(Some("say it"));
         options.placeholder(None);
@@ -1766,5 +1854,37 @@ mod tests {
         let applied = Seams::doubles().settings_applied;
         assert!(applied.is_applied());
         assert_eq!(applied.wait().now_or_never(), Some(()));
+    }
+
+    #[test]
+    fn the_composer_doubles_keep_their_calls_in_order() {
+        let options = RecordingOptions::default();
+        options.show(&["a".to_owned(), "b".to_owned()], &[true]);
+        options.remember(&TaskId::from("t1"), &["a".to_owned()], &[]);
+        options.show_remembered();
+        options.placeholder(Some("Say it"));
+        options.placeholder(None);
+        assert_eq!(
+            options.calls.all(),
+            [
+                "show [\"a\", \"b\"] [true]",
+                "remember t1 [\"a\"] []",
+                "show_remembered",
+                "placeholder Some(\"Say it\")",
+                "placeholder None",
+            ]
+        );
+
+        let seams = Seams::doubles();
+        seams.counter.refresh();
+        seams.code_insert.insert_from_clipboard();
+        seams.code_insert.insert_from_clipboard();
+        let counter = RecordingCounter::default();
+        counter.refresh();
+        counter.refresh();
+        assert_eq!(counter.refreshed.get(), 2);
+        let insert = RecordingCodeInsert::default();
+        insert.insert_from_clipboard();
+        assert_eq!(insert.asked.get(), 1);
     }
 }

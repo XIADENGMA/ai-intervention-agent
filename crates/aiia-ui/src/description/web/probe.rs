@@ -11,7 +11,7 @@ use js_sys::{Array, Object, Reflect};
 use serde_json::Value;
 use wasm_bindgen::{JsCast, JsValue};
 
-use crate::seams::{Args, Countdown, FocusRequests, ImageViewer, Options, Translate};
+use crate::seams::{Args, Countdown, FocusRequests, ImageViewer, OptionsView, Translate};
 use crate::state::TaskId;
 
 /// `window.__aiiaProbe.push({ kind, ...fields })`. The array is made on the first call.
@@ -69,13 +69,17 @@ impl ImageViewer for ProbeViewer {
 
 pub struct ProbeOptions;
 
-impl Options for ProbeOptions {
+impl OptionsView for ProbeOptions {
     fn show(&self, options: &[String], defaults: &[bool]) {
         log(
             "options",
             &[("options", strings(options)), ("defaults", flags(defaults))],
         );
     }
+
+    fn remember(&self, _id: &TaskId, _options: &[String], _defaults: &[bool]) {}
+
+    fn show_remembered(&self) {}
 
     fn placeholder(&self, placeholder: Option<&str>) {
         log(
