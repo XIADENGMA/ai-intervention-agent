@@ -223,6 +223,8 @@ shows none.
 | Base `bb4f9470` | 323 | 8,167 | 146,473 | 154,963 |
 | With S9 | 323 | 9,446 | 207,656 | 217,425 |
 | S9 adds | 0 | 1,279 | 61,183 | 62,462 |
+| With S9, after the fixes of the continuation run | 323 | 9,507 | 209,649 | 219,479 |
 
-The budget is 430,000 bytes. S10 is already in the base. The slice makes `settings-manager.js` unneeded on the page. Its
+The budget is 430,000 bytes. The fixes of the continuation run (the null answers and the Bark message) added 2,054
+bytes to the total. S10 is already in the base. The slice makes `settings-manager.js` unneeded on the page. Its
 brotli copy is 12,863 bytes for the minified file and 17,709 for the plain one.

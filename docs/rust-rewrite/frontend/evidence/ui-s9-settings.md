@@ -15,7 +15,8 @@ sections, 120 (Chromium) and 119 (WebKit) to the `faults-*` sections and 74 to `
 one check fewer because it leaves out the toast of a Bark test that gets a `null` (see below).
 None fails in the last run of each section. The first full run had three timed checks of G-04 out
 of their window, in both pages, on a machine with a load of 70 to 110. The timing now comes from
-the clock of the page, and the section then passed in both engines.
+the clock of the page, and the section then passed in both engines. Two more runs in Chromium used
+the Rust server for the Rust page (see "Against the Rust server").
 
 ## Rows
 
@@ -58,6 +59,29 @@ controls. A step counts only when the page reached the route that it had an answ
 | `faults-bark` | F-12 | Seven answers to the Bark test, with the toast of each. | 11 in Chromium, 10 in WebKit | pass | pass |
 | `faults-open` | S9-open | The editor check with a success, an error, a body that is no JSON and a network failure, and each answer to the open button. | 24 | pass | pass |
 | `faults-base` | S9-base | Six answers to the address check, and the copy button, which says `Copied` and then `Copy failed` and goes back after 1.5 s. | 14 | pass | pass |
+
+## Against the Rust server
+
+The default run sends the Rust page from the dev proxy, and every API route comes from the oracle.
+`--server rust` sends the page from the Rust server (`AIIA_WASM_UI=1`) and answers its routes with
+the Rust code of the other slices. The old page still comes from the oracle. The run is Chromium
+only. The flows are the same, so the requests, the toasts, the console and the lines of
+`config.toml` are compared against the oracle.
+
+- The first run used a server binary that was built before the `misc` merge. It ran 11 sections
+  and 212 checks, and 180 passed. 28 of the 32 misses were path texts: the work folder name
+  `rust3` has a digit, and the harness cut only letters. The harness is fixed. The other four
+  (G-09 and G-10, two each) are the `404` of `POST /api/update-language`, a route that this
+  binary did not have yet. The sections `dialog`, `status`, `reply`, `detect` and `faults-base`
+  passed in this run, and these were not run again.
+- The second run used the binary after the merge. It ran `notify`, `bark`, `language`, `stale`,
+  `faults-load` and `faults-open`. 135 of 136 checks passed. The miss was the error toast of A-11
+  (old page 5,596 ms, Rust page 6,022 ms, both inside the window of 5.5 to 6.9 s, but 426 ms
+  apart while the load was 77). The `bark` section run again alone passed 18 of 18 (5,955 and
+  6,110 ms).
+- The Rust server wrote the same notification and reply keys to `config.toml` as the oracle, in
+  G-02, G-03, G-04, G-05 and G-10. It also answered the language switch and the stale switch
+  in the same way.
 
 ## What the rows do not prove
 
@@ -170,7 +194,11 @@ node tools/browser/s9_settings.mjs --only faults          # the canned-answer se
 node tools/browser/s9_settings.mjs --only layout          # K-01
 cargo build -p ai-intervention-agent                      # then the Rust server serves the page
 node tools/browser/s9_settings.mjs --server rust --engine chromium
+AIIA_RUST_BINARY=/private/tmp/a-copy-of-the-binary node tools/browser/s9_settings.mjs --server rust --only bark
 ```
+
+`AIIA_RUST_BINARY` runs a copy of the server binary. A copy keeps a long run safe from a rebuild
+in the middle of it.
 
 The sections are `dialog`, `notify`, `bark`, `status`, `reply`, `language`, `stale`, `detect`, the
 seven `faults-*` sections (`faults-load`, `faults-notify`, `faults-reply`, `faults-language`,
