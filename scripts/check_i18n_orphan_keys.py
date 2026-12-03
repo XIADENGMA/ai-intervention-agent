@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
 """扫描 locale JSON 里没人引用的 i18n key（孤儿 key）。
 
-孤儿 key 是 locale JSON 里有、但下面三处都没引用的 key：
+孤儿 key 是 locale JSON 里有、但下面几处都没引用的 key：
   * ``templates/web_ui.html`` 里的 ``data-i18n[-*]="..."`` 属性；
   * ``static/js/*.js`` 里的 ``t('key')`` 和 ``__…T('key')`` 调用（只扫这一层，不进
-    子目录；跳过 vendor 和 ``.min.`` 文件）；
+    子目录；跳过 vendor 和 ``.min.`` 文件）。页面 JS 迁到 Rust 以后，这里只剩留下来的几个共享脚本；
+  * ``crates/aiia-ui*/src`` 和服务端 crate ``crates/ai-intervention-agent/src`` 里的非测试
+    字符串字面量：字面量等于某个 key，就算引用了它。页面的 Rust 代码把 key 放在常量、表和
+    结构体字段里，不一定写在 ``t("key")`` 调用里，所以按字面量而不是按调用形状判断。
+    注释和测试代码（``#[cfg(test)]``、``tests.rs`` 等）不算；字面量里的 ``data-i18n``
+    属性算（Rust 里拼出的 HTML 片段）；
   * ``packages/vscode/`` 下 ``webview-ui.js``、``slash-commands.js``、
     ``webview-settings-ui.js``、``webview-notify-core.js``、``webview.ts``、
     ``extension.ts``、``notification-providers.ts``、``applescript-executor.ts``
     里的同样调用。
 
-``scripts/ci_gate.py`` 会运行本脚本，但只把结果当提示：默认只打印警告，退出码是 0。
-这样 key 暂时没人引用时，后面的检查照常运行；贡献者在本地重命名 key 时，也能直接
-看到差异。要让孤儿 key 导致失败，加 ``--strict``。
+``.github/workflows/test.yml`` 的 ``tools`` 作业会运行本脚本，但只把结果当提示：默认只打印
+警告，退出码是 0。这样 key 暂时没人引用时，后面的检查照常运行；贡献者在本地重命名 key 时，也能
+直接看到差异。要让孤儿 key 导致失败，加 ``--strict``。
+
+拼出来的 key（``format!("status.{kind}")`` 之类）扫不到，放在 ``scan()`` 里的
+``_WEB_RESERVED_DYNAMIC`` 里。
 
 用法：
     python scripts/check_i18n_orphan_keys.py           # 只警告
@@ -32,6 +40,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from rs_source_scan import rust_sources, string_literals
+
 ROOT = Path(__file__).resolve().parent.parent
 
 WEB_LOCALES_DIR = ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
@@ -39,6 +51,9 @@ VSCODE_LOCALES_DIR = ROOT / "packages" / "vscode" / "locales"
 WEB_TEMPLATES_DIR = ROOT / "src" / "ai_intervention_agent" / "templates"
 WEB_JS_DIR = ROOT / "src" / "ai_intervention_agent" / "static" / "js"
 VSCODE_PKG_DIR = ROOT / "packages" / "vscode"
+
+#: The Rust sources that may name a key of the Web UI locale, as globs under the repository root.
+RUST_SRC_GLOBS = ("crates/aiia-ui*/src", "crates/ai-intervention-agent/src")
 
 
 DATA_I18N_RE = re.compile(
@@ -96,8 +111,25 @@ def _flatten_keys(data: Any, prefix: str = "") -> set[str]:
     return out
 
 
-def _collect_web_used() -> set[str]:
-    """Scan HTML templates + static JS for every referenced i18n key."""
+def _collect_rust_used(known_keys: set[str], root: Path = ROOT) -> set[str]:
+    """Keys of ``known_keys`` that a non-test string literal names, whole or in ``data-i18n``."""
+    used: set[str] = set()
+    for path in rust_sources(root, RUST_SRC_GLOBS):
+        src = path.read_text(encoding="utf-8", errors="ignore")
+        for literal in string_literals(src):
+            if literal.in_test or literal.kind != "str":
+                continue
+            if literal.text in known_keys:
+                used.add(literal.text)
+            used.update(DATA_I18N_RE.findall(literal.text))
+    return used
+
+
+def _collect_web_used(known_keys: set[str] | None = None) -> set[str]:
+    """Scan HTML templates, static JS and Rust sources for every referenced i18n key.
+
+    ``known_keys`` are the keys of the locale. Without them the Rust sources are not read,
+    because a literal is a reference only when it equals a key."""
     used: set[str] = set()
     template = WEB_TEMPLATES_DIR / "web_ui.html"
     if template.is_file():
@@ -111,6 +143,8 @@ def _collect_web_used() -> set[str]:
                 js.read_text(encoding="utf-8", errors="ignore")
             )
             used.update(JS_T_CALL_RE.findall(src))
+    if known_keys:
+        used |= _collect_rust_used(known_keys, ROOT)
     return used
 
 
@@ -162,10 +196,10 @@ def scan() -> dict[str, dict]:
 
     report: dict[str, dict] = {}
 
-    web_used = _collect_web_used()
     web_en = WEB_LOCALES_DIR / "en.json"
     if web_en.is_file():
         web_total = _flatten_keys(_load_json(web_en))
+        web_used = _collect_web_used(web_total)
         report["web"] = {
             "orphans": sorted(web_total - web_used - _WEB_RESERVED_DYNAMIC),
             "total_keys": len(web_total),

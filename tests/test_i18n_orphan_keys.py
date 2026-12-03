@@ -1,13 +1,14 @@
 """``check_i18n_orphan_keys.py`` 扫描器合约（合成 fixture）。
 
-锁定 ``t(...)`` 正则覆盖全部 wrapper、JSON 输出形状、``--strict`` / ``--json`` CLI。
-仓库 dead-key 严格检查在 ``test_runtime_behavior.py``。
+锁定 ``t(...)`` 正则覆盖全部 wrapper、Rust 源码里的字面量怎样算作引用、JSON 输出形状、
+``--strict`` / ``--json`` CLI。仓库 dead-key 严格检查在 ``test_runtime_behavior.py``。
 """
 
 from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -17,6 +18,9 @@ if str(REPO_ROOT) not in sys.path:
 
 from scripts.check_i18n_orphan_keys import (
     JS_T_CALL_RE,
+    WEB_LOCALES_DIR,
+    _collect_rust_used,
+    _collect_web_used,
     _flatten_keys,
     _strip_source_comments,
     main,
@@ -156,6 +160,81 @@ class TestFlatten(unittest.TestCase):
         self.assertEqual(
             _flatten_keys({"a": [1, 2, 3], "b": 7}),
             {"a", "b"},
+        )
+
+
+class TestRustSources(unittest.TestCase):
+    """A non-test Rust string literal that equals a key is a use of the key.
+
+    Comments, test code, other crates and literals that are not keys are not."""
+
+    KEYS = {"page.title", "status.done", "settings.name"}
+    PAGE = "crates/aiia-ui/src/lib.rs"
+
+    def _used(self, files: dict[str, str]) -> set[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, text in files.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            return _collect_rust_used(self.KEYS, root)
+
+    def test_a_literal_in_a_call_is_a_use(self) -> None:
+        src = 'fn a() { say("page.title"); }\n'
+        self.assertEqual(self._used({self.PAGE: src}), {"page.title"})
+
+    def test_a_literal_in_a_constant_a_table_or_a_field_is_a_use(self) -> None:
+        src = (
+            'const KEY: &str = "page.title";\n'
+            'const ROWS: [(&str, u8); 1] = [("status.done", 1)];\n'
+            'fn a() -> Say { Say::Key { key: "settings.name", params } }\n'
+        )
+        self.assertEqual(self._used({self.PAGE: src}), self.KEYS)
+
+    def test_a_key_in_a_comment_is_not_a_use(self) -> None:
+        src = '// say("page.title")\n/// see "status.done"\n/* "settings.name" */\n'
+        self.assertEqual(self._used({self.PAGE: src}), set())
+
+    def test_a_key_in_test_code_is_not_a_use(self) -> None:
+        src = '#[cfg(test)]\nmod tests { fn t() { say("page.title"); } }\n'
+        self.assertEqual(self._used({self.PAGE: src}), set())
+
+    def test_a_key_in_a_test_file_is_not_a_use(self) -> None:
+        files = {
+            self.PAGE: "#[cfg(test)]\nmod tests;\n",
+            "crates/aiia-ui/src/tests.rs": 'fn t() { say("page.title"); }\n',
+            "crates/aiia-ui/src/tests/more.rs": 'fn t() { say("status.done"); }\n',
+        }
+        self.assertEqual(self._used(files), set())
+
+    def test_a_literal_that_is_not_a_key_is_not_a_use(self) -> None:
+        src = 'fn a() { say("page.other"); let s = "page.title and more"; }\n'
+        self.assertEqual(self._used({self.PAGE: src}), set())
+
+    def test_the_server_crate_counts_and_another_crate_does_not(self) -> None:
+        files = {
+            "crates/ai-intervention-agent/src/lib.rs": 'const A: &str = "status.done";\n',
+            "crates/other/src/lib.rs": 'const A: &str = "page.title";\n',
+        }
+        self.assertEqual(self._used(files), {"status.done"})
+
+    def test_a_data_i18n_attribute_in_a_literal_is_a_use(self) -> None:
+        src = 'fn a() -> &\'static str { r#"<b data-i18n="status.done">x</b>"# }\n'
+        self.assertIn("status.done", self._used({self.PAGE: src}))
+
+    def test_the_page_crates_name_keys_that_no_template_or_script_names(self) -> None:
+        """Reading the Rust sources needs the keys of the locale, because a literal is a use
+        only when it equals a key. Without them the scan sees the template and the scripts."""
+        total = _flatten_keys(
+            json.loads((WEB_LOCALES_DIR / "en.json").read_text(encoding="utf-8"))
+        )
+        without_rust = _collect_web_used()
+        with_rust = _collect_web_used(total)
+        self.assertLessEqual(without_rust, with_rust)
+        self.assertTrue(
+            with_rust - without_rust,
+            "the Rust sources name no key that the template and the scripts do not",
         )
 
 
