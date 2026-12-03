@@ -1,0 +1,8290 @@
+{
+ "source": "static/js/app.js renderMarkdownContent, static/js/multi_task.js updateDescriptionDisplay",
+ "limit": 200000,
+ "scenarios": [
+  {
+   "name": "markdown then its frame, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown twice before the frame, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "two different messages before the frame, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, markdown again, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, another message, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content twice, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update twice, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update, then another prompt, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty prompt twice, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": ""
+    },
+    {
+     "op": "update",
+     "text": ""
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": ""
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": ""
+     },
+     "children": false
+    }
+   ]
+  },
+  {
+   "name": "update, then markdown of the same text, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, then update of the same text, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update comes before the frame of a markdown, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message with code, math, an image and a link, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)",
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)",
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message at the limit, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200000
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200000
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "update",
+     "text": "short"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": "short"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit by update first, from an empty element",
+   "initial": {
+    "content": null,
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown then its frame, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown twice before the frame, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "two different messages before the frame, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "B",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, markdown again, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, another message, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "B",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content twice, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update twice, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update, then another prompt, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty prompt twice, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": ""
+    },
+    {
+     "op": "update",
+     "text": ""
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": ""
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": ""
+     },
+     "children": false
+    }
+   ]
+  },
+  {
+   "name": "update, then markdown of the same text, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, then update of the same text, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update comes before the frame of a markdown, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message with code, math, an image and a link, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)",
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)",
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message at the limit, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200000
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200000
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "update",
+     "text": "short"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": "short"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit by update first, from children and a content mark",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown then its frame, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown twice before the frame, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "two different messages before the frame, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, markdown again, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, another message, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content twice, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update twice, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update, then another prompt, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty prompt twice, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": ""
+    },
+    {
+     "op": "update",
+     "text": ""
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": ""
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": ""
+     },
+     "children": false
+    }
+   ]
+  },
+  {
+   "name": "update, then markdown of the same text, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, then update of the same text, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update comes before the frame of a markdown, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message with code, math, an image and a link, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message at the limit, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "update",
+     "text": "short"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "short"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit by update first, from children and a prompt mark",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown then its frame, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown twice before the frame, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "two different messages before the frame, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, markdown again, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, another message, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content twice, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update twice, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update, then another prompt, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty prompt twice, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": ""
+    },
+    {
+     "op": "update",
+     "text": ""
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": ""
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": ""
+     },
+     "children": false
+    }
+   ]
+  },
+  {
+   "name": "update, then markdown of the same text, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, then update of the same text, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update comes before the frame of a markdown, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message with code, math, an image and a link, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message at the limit, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "update",
+     "text": "short"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "short"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit by update first, from children and both marks",
+   "initial": {
+    "content": "A",
+    "prompt": "A",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown then its frame, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown twice before the frame, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "two different messages before the frame, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, markdown again, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, another message, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content twice, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update twice, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update, then another prompt, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty prompt twice, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": ""
+    },
+    {
+     "op": "update",
+     "text": ""
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": ""
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": ""
+     },
+     "children": false
+    }
+   ]
+  },
+  {
+   "name": "update, then markdown of the same text, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, then update of the same text, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update comes before the frame of a markdown, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message with code, math, an image and a link, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)",
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)",
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message at the limit, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200000
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200000
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "update",
+     "text": "short"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": "A"
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": "short"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit by update first, from a prompt mark and no children",
+   "initial": {
+    "content": null,
+    "prompt": "A",
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": null,
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": null,
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown then its frame, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown twice before the frame, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "two different messages before the frame, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, markdown again, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, another message, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content twice, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update twice, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update, then another prompt, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty prompt twice, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": ""
+    },
+    {
+     "op": "update",
+     "text": ""
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": ""
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": ""
+     },
+     "children": false
+    }
+   ]
+  },
+  {
+   "name": "update, then markdown of the same text, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": false,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, then update of the same text, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update comes before the frame of a markdown, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message with code, math, an image and a link, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)",
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)",
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message at the limit, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200000
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200000
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "update",
+     "text": "short"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": null
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain copied",
+      "mark_content",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": {
+       "repeat": "x",
+       "count": 200001
+      },
+      "prompt": "short"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit by update first, from a content mark and no children",
+   "initial": {
+    "content": "A",
+    "prompt": null,
+    "children": false
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "A",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "A",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown then its frame, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown twice before the frame, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "two different messages before the frame, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, markdown again, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, another message, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content twice, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update twice, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update, then another prompt, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty prompt twice, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": ""
+    },
+    {
+     "op": "update",
+     "text": ""
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update, then markdown of the same text, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, then update of the same text, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update comes before the frame of a markdown, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message with code, math, an image and a link, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message at the limit, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "update",
+     "text": "short"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": ""
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": "short"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit by update first, from empty marks and children",
+   "initial": {
+    "content": "",
+    "prompt": "",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown then its frame, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown twice before the frame, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "two different messages before the frame, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, markdown again, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, another message, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty content twice, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "markdown",
+     "text": ""
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "loading"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update twice, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update, then another prompt, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "empty prompt twice, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": ""
+    },
+    {
+     "op": "update",
+     "text": ""
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": ""
+     },
+     "children": false
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": ""
+     },
+     "children": false
+    }
+   ]
+  },
+  {
+   "name": "update, then markdown of the same text, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "A"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "markdown, frame, then update of the same text, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "A"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "update comes before the frame of a markdown, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "A"
+    },
+    {
+     "op": "update",
+     "text": "B"
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "B"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "B"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message with code, math, an image and a link, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "# T\n\n```python\nprint(1)\n```\n\n$x$ ![a](/x.png) [l](https://e.com)"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message at the limit, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200000
+     }
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": {
+       "repeat": "x",
+       "count": 200000
+      }
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    },
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "update",
+     "text": "short"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": "Y"
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "html direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": "short"
+     },
+     "children": true
+    }
+   ]
+  },
+  {
+   "name": "a message over the limit by update first, from other marks and children",
+   "initial": {
+    "content": "Z",
+    "prompt": "Y",
+    "children": true
+   },
+   "calls": [
+    {
+     "op": "update",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "markdown",
+     "text": {
+      "repeat": "x",
+      "count": 200001
+     }
+    },
+    {
+     "op": "frame"
+    }
+   ],
+   "results": [
+    {
+     "scheduled": null,
+     "steps": [
+      "i18n",
+      "plain direct",
+      "mark_prompt",
+      "prism",
+      "buttons",
+      "zoom",
+      "math"
+     ],
+     "marks": {
+      "content": "Z",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": true,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    },
+    {
+     "scheduled": null,
+     "steps": [],
+     "marks": {
+      "content": "Z",
+      "prompt": {
+       "repeat": "x",
+       "count": 200001
+      }
+     },
+     "children": true
+    }
+   ]
+  }
+ ]
+}

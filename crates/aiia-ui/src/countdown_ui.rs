@@ -106,7 +106,7 @@ impl CountdownUi {
         let live = self.answer.text();
         let typed = typed_feedback(on_screen, live.as_deref(), record.text.as_deref());
         let chosen = self.chosen_options(id, on_screen, &record);
-        let files = seams.answer_images.task_files(id).await;
+        let files = seams.images.task_files(id).await;
         if self.life.ended() {
             return;
         }
@@ -449,8 +449,8 @@ mod tests {
                 });
             });
             ui.page
-                .answer_images
-                .by_task
+                .images
+                .files_by_task
                 .borrow_mut()
                 .insert(id, vec![FilePart::Named("a.png".to_owned())]);
             ui.page
@@ -515,7 +515,7 @@ mod tests {
         in_owner(|| {
             let ui = ui(&[]);
             ui.page.ctx.active.set(Some(TaskId::from("t1")));
-            ui.page.answer_images.by_task.borrow_mut().insert(
+            ui.page.images.files_by_task.borrow_mut().insert(
                 TaskId::from("t1"),
                 vec![FilePart::Named("a.png".to_owned())],
             );

@@ -1,0 +1,1472 @@
+{
+ "source": "static/js/mathjax-loader.js",
+ "script_url": "/static/js/tex-mml-chtml.js",
+ "has_math": [
+  {
+   "text": "",
+   "result": false
+  },
+  {
+   "text": "plain text",
+   "result": false
+  },
+  {
+   "text": "costs $5 and $6",
+   "result": true
+  },
+  {
+   "text": "$E=mc^2$",
+   "result": true
+  },
+  {
+   "text": "\\(x\\)",
+   "result": true
+  },
+  {
+   "text": "\\[x\\]",
+   "result": true
+  },
+  {
+   "text": "$$x$$",
+   "result": true
+  },
+  {
+   "text": "\\begin{align}x\\end{align}",
+   "result": true
+  },
+  {
+   "text": "\\begin without a brace",
+   "result": false
+  },
+  {
+   "text": "a backslash \\ alone",
+   "result": false
+  },
+  {
+   "text": "(x) and [x]",
+   "result": false
+  },
+  {
+   "text": "price: 5$",
+   "result": true
+  },
+  {
+   "text": "text\n$x$\ntext",
+   "result": true
+  },
+  {
+   "text": "  中Y",
+   "result": false
+  },
+  {
+   "text": " \u000b\fß\n ",
+   "result": false
+  },
+  {
+   "text": " _#\\' 1 ",
+   "result": false
+  },
+  {
+   "text": "\nßİé< ?",
+   "result": false
+  },
+  {
+   "text": "",
+   "result": false
+  },
+  {
+   "text": "👨‍👩‍👧&9﻿>  ß9",
+   "result": false
+  },
+  {
+   "text": "Σ\\bYß\u001c#\u001f﻿Z",
+   "result": false
+  },
+  {
+   "text": "c\r 􏿿\n\u000b\"c",
+   "result": false
+  },
+  {
+   "text": "\ń= >ß 1 ",
+   "result": false
+  },
+  {
+   "text": "1''ا中 \tא",
+   "result": false
+  },
+  {
+   "text": "\r=\u001fa文=\t",
+   "result": false
+  },
+  {
+   "text": "Y",
+   "result": false
+  },
+  {
+   "text": "\u001f0  日本😀  ",
+   "result": false
+  },
+  {
+   "text": "\u001cZ  􏿿​9",
+   "result": false
+  },
+  {
+   "text": " ",
+   "result": false
+  },
+  {
+   "text": ">א'́ Y& \u001c :‍",
+   "result": false
+  },
+  {
+   "text": "Z '_",
+   "result": false
+  },
+  {
+   "text": "ا́a\n中 ​ a\u001c",
+   "result": false
+  },
+  {
+   "text": " İXZ􏿿 ",
+   "result": false
+  },
+  {
+   "text": "ßא👨‍👩‍👧X_ \\\n",
+   "result": false
+  },
+  {
+   "text": "",
+   "result": false
+  },
+  {
+   "text": "",
+   "result": false
+  },
+  {
+   "text": "#\n‍\t> ",
+   "result": false
+  },
+  {
+   "text": "👨‍👩‍👧&\r/",
+   "result": false
+  },
+  {
+   "text": "<  a1 Σ9",
+   "result": false
+  },
+  {
+   "text": "- Σ﻿İZZ﻿.0",
+   "result": false
+  },
+  {
+   "text": "Z日本 ‍",
+   "result": false
+  },
+  {
+   "text": "́​\\́:.9",
+   "result": false
+  },
+  {
+   "text": "a 😀中文X",
+   "result": false
+  },
+  {
+   "text": "?👨‍👩‍👧9文\fא􏿿\\\u000b",
+   "result": false
+  },
+  {
+   "text": "Z-ZZا",
+   "result": false
+  },
+  {
+   "text": " :اYß#X",
+   "result": false
+  },
+  {
+   "text": "'9'1日本",
+   "result": false
+  },
+  {
+   "text": "\u000b􏿿> ?\u001f",
+   "result": false
+  },
+  {
+   "text": "=\f\t1/ bZ﻿ .\n",
+   "result": false
+  },
+  {
+   "text": "   '́א<​Z1",
+   "result": false
+  },
+  {
+   "text": " Zא한9日本",
+   "result": false
+  },
+  {
+   "text": "​ é😀",
+   "result": false
+  },
+  {
+   "text": ":<​​c",
+   "result": false
+  },
+  {
+   "text": "1\ń\nا﻿1Z_",
+   "result": false
+  },
+  {
+   "text": "",
+   "result": false
+  },
+  {
+   "text": "? &<​́ 👨‍👩‍👧 İ\\",
+   "result": false
+  },
+  {
+   "text": "日本Z",
+   "result": false
+  },
+  {
+   "text": " - #",
+   "result": false
+  },
+  {
+   "text": "Z日本\\",
+   "result": false
+  },
+  {
+   "text": " ",
+   "result": false
+  },
+  {
+   "text": ".XX\\한",
+   "result": false
+  },
+  {
+   "text": "한>> a",
+   "result": false
+  },
+  {
+   "text": " é​ ",
+   "result": false
+  },
+  {
+   "text": "  Z1:中 1Xß﻿b",
+   "result": false
+  },
+  {
+   "text": "a:İ\f",
+   "result": false
+  },
+  {
+   "text": "",
+   "result": false
+  },
+  {
+   "text": "",
+   "result": false
+  },
+  {
+   "text": "",
+   "result": false
+  },
+  {
+   "text": "\u001fa文한",
+   "result": false
+  },
+  {
+   "text": ">0 ",
+   "result": false
+  },
+  {
+   "text": "",
+   "result": false
+  },
+  {
+   "text": "́é\\中\f",
+   "result": false
+  },
+  {
+   "text": "   \\",
+   "result": false
+  },
+  {
+   "text": "\u000b\t\n😀= X 1",
+   "result": false
+  },
+  {
+   "text": "$",
+   "result": true
+  },
+  {
+   "text": "\\(",
+   "result": true
+  },
+  {
+   "text": "\\[",
+   "result": true
+  },
+  {
+   "text": "\\begin{",
+   "result": true
+  },
+  {
+   "text": "\\begin",
+   "result": false
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "a fresh page, text \"\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"plain text\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "plain text",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"plain text\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "plain text",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"costs $5 and $6\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "costs $5 and $6",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 1
+  },
+  {
+   "name": "a fresh page, text \"costs $5 and $6\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "costs $5 and $6",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"$E=mc^2$\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "$E=mc^2$",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 1
+  },
+  {
+   "name": "a fresh page, text \"$E=mc^2$\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "$E=mc^2$",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"\\\\(x\\\\)\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "\\(x\\)",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 1
+  },
+  {
+   "name": "a fresh page, text \"\\\\(x\\\\)\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "\\(x\\)",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"\\\\[x\\\\]\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "\\[x\\]",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 1
+  },
+  {
+   "name": "a fresh page, text \"\\\\[x\\\\]\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "\\[x\\]",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"$$x$$\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "$$x$$",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 1
+  },
+  {
+   "name": "a fresh page, text \"$$x$$\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "$$x$$",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"\\\\begin{align}x\\\\end{align}\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "\\begin{align}x\\end{align}",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 1
+  },
+  {
+   "name": "a fresh page, text \"\\\\begin{align}x\\\\end{align}\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "\\begin{align}x\\end{align}",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"\\\\begin without a brace\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "\\begin without a brace",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"\\\\begin without a brace\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "\\begin without a brace",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"a backslash \\\\ alone\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "a backslash \\ alone",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"a backslash \\\\ alone\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "a backslash \\ alone",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"(x) and [x]\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "(x) and [x]",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"(x) and [x]\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "(x) and [x]",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"price: 5$\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "price: 5$",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 1
+  },
+  {
+   "name": "a fresh page, text \"price: 5$\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "price: 5$",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a fresh page, text \"text\\n$x$\\ntext\", with a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "text\n$x$\ntext",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 1
+  },
+  {
+   "name": "a fresh page, text \"text\\n$x$\\ntext\", without a formula",
+   "steps": [
+    {
+     "op": "call",
+     "text": "text\n$x$\ntext",
+     "formula": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "the first formula starts the load and the second only waits",
+   "steps": [
+    {
+     "op": "call",
+     "text": "$x$",
+     "formula": true
+    },
+    {
+     "op": "call",
+     "text": "$y$",
+     "formula": true
+    },
+    {
+     "op": "call",
+     "text": "\\(z\\)",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue"
+     ],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue"
+     ],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 1
+  },
+  {
+   "name": "after the load and the typesetter a formula is typeset at once",
+   "steps": [
+    {
+     "op": "call",
+     "text": "$x$",
+     "formula": true
+    },
+    {
+     "op": "typesetter",
+     "on": true
+    },
+    {
+     "op": "finish",
+     "result": "load"
+    },
+    {
+     "op": "call",
+     "text": "$y$",
+     "formula": true
+    },
+    {
+     "op": "call",
+     "text": "$z$",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": true
+     }
+    },
+    {
+     "effects": [],
+     "logs": [
+      "debug MathJax script loaded"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": true,
+      "typeset_ready": true
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "typeset"
+     ],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": true,
+      "typeset_ready": true
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "typeset"
+     ],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": true,
+      "typeset_ready": true
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a loaded script without a typesetter keeps queueing",
+   "steps": [
+    {
+     "op": "call",
+     "text": "$x$",
+     "formula": true
+    },
+    {
+     "op": "finish",
+     "result": "load"
+    },
+    {
+     "op": "call",
+     "text": "$y$",
+     "formula": true
+    },
+    {
+     "op": "typesetter",
+     "on": true
+    },
+    {
+     "op": "call",
+     "text": "$z$",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [],
+     "logs": [
+      "debug MathJax script loaded"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": true,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue"
+     ],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": true,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": true,
+      "typeset_ready": true
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "typeset"
+     ],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": true,
+      "typeset_ready": true
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "a failed load lets the next formula try again",
+   "steps": [
+    {
+     "op": "call",
+     "text": "$x$",
+     "formula": true
+    },
+    {
+     "op": "finish",
+     "result": "error"
+    },
+    {
+     "op": "call",
+     "text": "$y$",
+     "formula": true
+    },
+    {
+     "op": "call",
+     "text": "$z$",
+     "formula": true
+    },
+    {
+     "op": "typesetter",
+     "on": true
+    },
+    {
+     "op": "finish",
+     "result": "load"
+    },
+    {
+     "op": "call",
+     "text": "$w$",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [],
+     "logs": [
+      "error MathJax script load failed"
+     ],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue"
+     ],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": true
+     }
+    },
+    {
+     "effects": [],
+     "logs": [
+      "debug MathJax script loaded"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": true,
+      "typeset_ready": true
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "typeset"
+     ],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": true,
+      "typeset_ready": true
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "an element without a formula span never starts the load",
+   "steps": [
+    {
+     "op": "call",
+     "text": "costs $5 and $6",
+     "formula": false
+    },
+    {
+     "op": "call",
+     "text": "costs $5 and $6",
+     "formula": false
+    },
+    {
+     "op": "call",
+     "text": "$x$",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 1
+  },
+  {
+   "name": "a text without a sign is skipped even with a formula span",
+   "steps": [
+    {
+     "op": "call",
+     "text": "plain",
+     "formula": true
+    },
+    {
+     "op": "call",
+     "text": "",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    },
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": false
+     }
+    }
+   ],
+   "waiting": 0
+  },
+  {
+   "name": "the typesetter alone, without the load flag, is not enough",
+   "steps": [
+    {
+     "op": "typesetter",
+     "on": true
+    },
+    {
+     "op": "call",
+     "text": "$x$",
+     "formula": true
+    },
+    {
+     "op": "finish",
+     "result": "load"
+    },
+    {
+     "op": "call",
+     "text": "$y$",
+     "formula": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "logs": [],
+     "flags": {
+      "loading": false,
+      "loaded": false,
+      "typeset_ready": true
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "queue",
+      "load id=MathJax-script async=true src=/static/js/tex-mml-chtml.js"
+     ],
+     "logs": [
+      "debug MathJax: math content detected, loading MathJax (~1.17MB)…"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": false,
+      "typeset_ready": true
+     }
+    },
+    {
+     "effects": [],
+     "logs": [
+      "debug MathJax script loaded"
+     ],
+     "flags": {
+      "loading": true,
+      "loaded": true,
+      "typeset_ready": true
+     }
+    },
+    {
+     "effects": [
+      "class tex2jax_ignore",
+      "typeset"
+     ],
+     "logs": [],
+     "flags": {
+      "loading": true,
+      "loaded": true,
+      "typeset_ready": true
+     }
+    }
+   ],
+   "waiting": 0
+  }
+ ]
+}

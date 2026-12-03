@@ -204,9 +204,11 @@ impl ShortcutsUi {
         let seams = self.ctx.seams();
         match action {
             DefaultAction::CloseImageModal => {
-                if seams.image_modal.is_open() {
-                    seams.image_modal.close();
-                }
+                // The large view listens for Escape itself while it is open
+                // (`handleModalKeydown`), so the old shortcut closed a view that was closed
+                // already. The seam of the viewer closes a picture of the message, and S6's own
+                // listener closes one that the person attached.
+                seams.viewer.close_from_prompt();
             }
             DefaultAction::Submit => {
                 if submit_may_click(
@@ -594,7 +596,7 @@ mod tests {
     use super::doubles::{FakeKey, FakeKeysView};
     use super::*;
     use crate::seams::doubles::{
-        FakeImageModal, RecordingCodeInsert, RecordingNotifier, RecordingShortcutHelp,
+        FakeImageViewer, RecordingCodeInsert, RecordingNotifier, RecordingShortcutHelp,
         RecordingThemeControl,
     };
     use crate::state::{ImageItem, TaskId};
@@ -606,7 +608,7 @@ mod tests {
         keys: Rc<ShortcutsUi>,
         theme: Rc<RecordingThemeControl>,
         help: Rc<RecordingShortcutHelp>,
-        modal: Rc<FakeImageModal>,
+        viewer: Rc<FakeImageViewer>,
         code: Rc<RecordingCodeInsert>,
         notify: Rc<RecordingNotifier>,
     }
@@ -616,13 +618,13 @@ mod tests {
         let view = Rc::new(view);
         let theme = Rc::new(RecordingThemeControl::default());
         let help = Rc::new(RecordingShortcutHelp::default());
-        let modal = Rc::new(FakeImageModal::default());
+        let viewer = Rc::new(FakeImageViewer::default());
         let code = Rc::new(RecordingCodeInsert::default());
         let notify = Rc::new(RecordingNotifier::default());
         page.ctx.update_seams(|seams| {
             seams.theme = theme.clone();
             seams.help = help.clone();
-            seams.image_modal = modal.clone();
+            seams.viewer = viewer.clone();
             seams.code_insert = code.clone();
             seams.notifier = notify.clone();
         });
@@ -633,7 +635,7 @@ mod tests {
             keys,
             theme,
             help,
-            modal,
+            viewer,
             code,
             notify,
         }
@@ -839,16 +841,16 @@ mod tests {
     }
 
     #[test]
-    fn escape_closes_the_picture_when_it_shows() {
+    fn escape_closes_the_picture_of_the_message_when_it_shows() {
         in_owner(|| {
             let keys = keys();
             press(&keys, &key("Escape"), &body());
-            assert_eq!(keys.modal.closed.get(), 0);
-            keys.modal.open.set(true);
+            assert_eq!(keys.viewer.closed.get(), 0);
+            keys.viewer.showing_prompt.set(true);
             press(&keys, &key("Escape"), &field("TEXTAREA"));
-            assert_eq!(keys.modal.closed.get(), 0, "the box keeps Escape");
+            assert_eq!(keys.viewer.closed.get(), 0, "the box keeps Escape");
             let handle = press(&keys, &key("Escape"), &body());
-            assert_eq!(keys.modal.closed.get(), 1);
+            assert_eq!(keys.viewer.closed.get(), 1);
             assert!(handle.prevented());
         });
     }

@@ -263,7 +263,7 @@ impl Submit {
             .show_sending(&seams.translate.t(keys::SUBMITTING, None));
         // Fixed at the click, before the wait for the images lets the reviewer switch tasks.
         let target = self.ctx.active.get_untracked();
-        let files = seams.answer_images.composer_files().await;
+        let files = seams.images.composer_files().await;
         if self.life.ended() {
             return;
         }
@@ -671,8 +671,8 @@ pub mod doubles {
     use super::{AnswerView, Drawn, Submit};
     use crate::app_ctx::{AppCtx, Handles};
     use crate::seams::doubles::{
-        EchoTranslate, FakeAnswerImages, FakeImages, RecordingAnimations, RecordingCounter,
-        RecordingLive, RecordingStatus, RecordingTaskSwitcher,
+        EchoTranslate, FakeImages, RecordingAnimations, RecordingCounter, RecordingLive,
+        RecordingStatus, RecordingTaskSwitcher,
     };
 
     /// A page whose seams are records that a test can read. Make it inside [`in_owner`].
@@ -682,7 +682,6 @@ pub mod doubles {
         pub translate: Rc<EchoTranslate>,
         pub status: Rc<RecordingStatus>,
         pub images: Rc<FakeImages>,
-        pub answer_images: Rc<FakeAnswerImages>,
         pub counter: Rc<RecordingCounter>,
         pub live: Rc<RecordingLive>,
         pub switcher: Rc<RecordingTaskSwitcher>,
@@ -699,7 +698,6 @@ pub mod doubles {
                 translate: Rc::default(),
                 status: Rc::default(),
                 images: Rc::default(),
-                answer_images: Rc::default(),
                 counter: Rc::default(),
                 live: Rc::default(),
                 switcher: Rc::default(),
@@ -710,7 +708,6 @@ pub mod doubles {
                 seams.translate = page.translate.clone();
                 seams.status = page.status.clone();
                 seams.images = page.images.clone();
-                seams.answer_images = page.answer_images.clone();
                 seams.counter = page.counter.clone();
                 seams.live = page.live.clone();
                 seams.task_switcher = page.switcher.clone();
@@ -904,7 +901,7 @@ mod tests {
                     ticked(""),
                 ],
             }));
-            page.answer_images.composer.borrow_mut().extend([
+            page.images.files.borrow_mut().extend([
                 Some(FilePart::Named("a.png".to_owned())),
                 None,
                 Some(FilePart::Named("c.png".to_owned())),
@@ -979,7 +976,7 @@ mod tests {
                 .by_task
                 .borrow_mut()
                 .insert(TaskId::from("t1"), vec![ImageItem::default()]);
-            page.answer_images.composer.borrow_mut().push(None);
+            page.images.files.borrow_mut().push(None);
             page.submit().press();
             page.handles.settle();
             assert_eq!(page.said(), ["status.submitEmpty (error)"]);

@@ -11,8 +11,7 @@ use std::rc::Rc;
 use aiia_contract::vectors::{Replay, load};
 use aiia_ui::app_ctx::{AppCtx, Handles};
 use aiia_ui::seams::doubles::{
-    FakeAnswerImages, FakeImages, RecordingCounter, RecordingLive, RecordingStatus,
-    RecordingTaskSwitcher,
+    FakeImages, RecordingCounter, RecordingLive, RecordingStatus, RecordingTaskSwitcher,
 };
 use aiia_ui::seams::{Args, Translate};
 use aiia_ui::state::{ConnState, ImageItem, Task, TaskId, TaskLocal};
@@ -69,7 +68,6 @@ fn world(mark: &str, text: &str, active: Option<&str>) -> World {
     let view = Rc::new(FakeAnswerView::with_text(text));
     let status = Rc::new(RecordingStatus::default());
     let images = Rc::new(FakeImages::default());
-    let answer_images = Rc::new(FakeAnswerImages::default());
     let counter = Rc::new(RecordingCounter::default());
     let live = Rc::new(RecordingLive::default());
     let switcher = Rc::new(RecordingTaskSwitcher::default());
@@ -80,8 +78,8 @@ fn world(mark: &str, text: &str, active: Option<&str>) -> World {
         .by_task
         .borrow_mut()
         .insert(TaskId::from("t1"), vec![ImageItem::default()]);
-    answer_images
-        .composer
+    images
+        .files
         .borrow_mut()
         .push(Some(FilePart::Named("a.png".to_owned())));
     ctx.per_task.update_value(|records| {
@@ -100,7 +98,6 @@ fn world(mark: &str, text: &str, active: Option<&str>) -> World {
         seams.status = status.clone();
         seams.translate = marked;
         seams.images = images.clone();
-        seams.answer_images = answer_images;
         seams.counter = counter.clone();
         seams.live = live.clone();
         seams.task_switcher = switcher.clone();
