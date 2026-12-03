@@ -345,6 +345,50 @@ async fn every_shipped_file_is_served_with_the_bytes_on_disk() {
     assert!(checked > 200, "{checked} files checked");
 }
 
+/// The text of a script without any white space, so that the readable file and its minified copy
+/// can be asked the same question.
+fn squeezed(text: &str) -> String {
+    text.split_whitespace().collect()
+}
+
+/// What is left of `mathjax-loader.js`: the MathJax configuration and the typeset hook, which the
+/// WebAssembly page leaves to JavaScript. The helpers that wrapped formulas and loaded MathJax
+/// (`protectMathDelimiters`, `loadMathJaxIfNeeded` and the rest) moved into the page.
+#[tokio::test]
+async fn the_cut_loader_keeps_the_config_and_the_typeset_hook() {
+    let readable = Root::Static
+        .get("js/mathjax-loader.js")
+        .expect("the readable script is embedded");
+    let readable = readable.text().expect("the script is UTF-8");
+    assert_eq!(readable.lines().count(), 68);
+    let app = app();
+    let reply = get(&app, "/static/js/mathjax-loader.js").await;
+    assert_eq!(reply.status, StatusCode::OK);
+    let served = String::from_utf8(reply.decoded()).expect("the script is UTF-8");
+    for (which, text) in [("readable", readable), ("served", served.as_str())] {
+        let text = squeezed(text);
+        for kept in [
+            "window.MathJax={",
+            "autoload:{html:[],bbox:[]}",
+            "require:{allow:{html:false,bbox:false}}",
+            "typeset:false",
+            "window._mathJaxLoading=false",
+            "window._mathJaxLoaded=false",
+            "window._mathJaxPendingElements=[]",
+            "window._mathJaxTypeset=function",
+        ] {
+            assert!(text.contains(kept), "the {which} loader lost `{kept}`");
+        }
+        for gone in [
+            "protectMathDelimiters",
+            "restoreMathDelimiters",
+            "loadMathJaxIfNeeded",
+        ] {
+            assert!(!text.contains(gone), "the {which} loader still has {gone}");
+        }
+    }
+}
+
 /// The body of a 404 is the error page of the web core. These tests look at the status and at the
 /// cache header, which a static prefix decides.
 #[tokio::test]
