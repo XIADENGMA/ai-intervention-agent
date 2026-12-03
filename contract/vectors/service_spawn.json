@@ -1,0 +1,6097 @@
+{
+ "constants": {
+  "limit": 5242880
+ },
+ "env": [
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "A",
+     "1"
+    ]
+   ],
+   "out": [
+    [
+     "A",
+     "1"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "latin-1"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     ""
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "latin-1"
+    ],
+    [
+     "B",
+     "2"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "B",
+     "2"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "B",
+     "2"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "latin-1"
+    ]
+   ],
+   "out": [
+    [
+     "B",
+     "2"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "B",
+     "2"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "latin-1"
+    ],
+    [
+     "C",
+     "3"
+    ]
+   ],
+   "out": [
+    [
+     "B",
+     "2"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "C",
+     "3"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "pythonioencoding",
+     "latin-1"
+    ]
+   ],
+   "out": [
+    [
+     "pythonioencoding",
+     "latin-1"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PythonIOEncoding",
+     "latin-1"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "x"
+    ]
+   ],
+   "out": [
+    [
+     "PythonIOEncoding",
+     "latin-1"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "x"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PATH",
+     "/usr/bin:/bin"
+    ],
+    [
+     "HOME",
+     "/root"
+    ],
+    [
+     "LANG",
+     "C"
+    ]
+   ],
+   "out": [
+    [
+     "PATH",
+     "/usr/bin:/bin"
+    ],
+    [
+     "HOME",
+     "/root"
+    ],
+    [
+     "LANG",
+     "C"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "中文",
+     "值"
+    ],
+    [
+     "emoji😀",
+     "😀"
+    ]
+   ],
+   "out": [
+    [
+     "中文",
+     "值"
+    ],
+    [
+     "emoji😀",
+     "😀"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "pythonioencoding",
+     "latin-1"
+    ],
+    [
+     "PYTHONUTF8",
+     " "
+    ],
+    [
+     "LC_ALL",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "_",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "emoji😀",
+     "a=b"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "\u000b"
+    ],
+    [
+     "A",
+     "１"
+    ]
+   ],
+   "out": [
+    [
+     "pythonioencoding",
+     "latin-1"
+    ],
+    [
+     "PYTHONUTF8",
+     " "
+    ],
+    [
+     "LC_ALL",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "_",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "emoji😀",
+     "a=b"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "A",
+     "１"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "pythonioencoding",
+     "'9\u001d😀 ‍\"１\\"
+    ],
+    [
+     "emoji😀",
+     "ıſ .c"
+    ],
+    [
+     "中文",
+     "a ​.'ſ\u001e"
+    ],
+    [
+     "PATH",
+     "latin-1"
+    ],
+    [
+     "PYTHONUTF8",
+     "٠中bΣ Z"
+    ]
+   ],
+   "out": [
+    [
+     "pythonioencoding",
+     "'9\u001d😀 ‍\"１\\"
+    ],
+    [
+     "emoji😀",
+     "ıſ .c"
+    ],
+    [
+     "中文",
+     "a ​.'ſ\u001e"
+    ],
+    [
+     "PATH",
+     "latin-1"
+    ],
+    [
+     "PYTHONUTF8",
+     "٠中bΣ Z"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "\u000b"
+    ],
+    [
+     "A",
+     "۱‍"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "A",
+     "۱‍"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "中文",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "ıſ .c"
+    ],
+    [
+     "pythonioencoding",
+     "日本K /１﻿\u001c 1"
+    ],
+    [
+     "AIIA_X",
+     ".\t\r\u000b 􏿿\u001fſ."
+    ]
+   ],
+   "out": [
+    [
+     "中文",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "ıſ .c"
+    ],
+    [
+     "pythonioencoding",
+     "日本K /１﻿\u001c 1"
+    ],
+    [
+     "AIIA_X",
+     ".\t\r\u000b 􏿿\u001fſ."
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING2",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "LANG",
+     "utf-8"
+    ],
+    [
+     "with-dash",
+     "-\u001e‍9"
+    ],
+    [
+     "PATH",
+     "  ١ "
+    ],
+    [
+     "PYTHONUTF8",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "pythonioencoding",
+     ".﻿ı"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING2",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "LANG",
+     "utf-8"
+    ],
+    [
+     "with-dash",
+     "-\u001e‍9"
+    ],
+    [
+     "PATH",
+     "  ١ "
+    ],
+    [
+     "PYTHONUTF8",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "pythonioencoding",
+     ".﻿ı"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "pythonioencoding",
+     "ſ"
+    ],
+    [
+     "HOME",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "_ ıאcİ 　﻿😀b"
+    ],
+    [
+     "emoji😀",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "A",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "with-dash",
+     "ascii:strict"
+    ]
+   ],
+   "out": [
+    [
+     "pythonioencoding",
+     "ſ"
+    ],
+    [
+     "HOME",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "_ ıאcİ 　﻿😀b"
+    ],
+    [
+     "emoji😀",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "A",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "with-dash",
+     "ascii:strict"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONUTF8",
+     "‍K‍Å"
+    ],
+    [
+     "PythonIOEncoding",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "with-dash",
+     ".﻿ı"
+    ],
+    [
+     "LC_ALL",
+     " "
+    ],
+    [
+     "LANG",
+     "İ "
+    ],
+    [
+     "HOME",
+     "latin-1"
+    ],
+    [
+     "a b",
+     "0_􏿿 é\tc中"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONUTF8",
+     "‍K‍Å"
+    ],
+    [
+     "PythonIOEncoding",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "with-dash",
+     ".﻿ı"
+    ],
+    [
+     "LC_ALL",
+     " "
+    ],
+    [
+     "LANG",
+     "İ "
+    ],
+    [
+     "HOME",
+     "latin-1"
+    ],
+    [
+     "a b",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "A",
+     " ? 9א İ\"١éZ‍"
+    ],
+    [
+     "a b",
+     "１"
+    ],
+    [
+     "LANG",
+     "é?\u001dا_ １ß"
+    ]
+   ],
+   "out": [
+    [
+     "A",
+     " ? 9א İ\"١éZ‍"
+    ],
+    [
+     "a b",
+     "１"
+    ],
+    [
+     "LANG",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "LC_ALL",
+     "Σé\u001d\"\"Y"
+    ]
+   ],
+   "out": [
+    [
+     "LC_ALL",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "LC_ALL",
+     "latin-1"
+    ],
+    [
+     "AIIA_X",
+     "ſ"
+    ]
+   ],
+   "out": [
+    [
+     "LC_ALL",
+     "latin-1"
+    ],
+    [
+     "AIIA_X",
+     "ſ"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PythonIOEncoding",
+     ">‍한‍?ab"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "İ "
+    ],
+    [
+     "a b",
+     "한éZ'​K0 😀"
+    ]
+   ],
+   "out": [
+    [
+     "PythonIOEncoding",
+     ">‍한‍?ab"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "a b",
+     "한éZ'​K0 😀"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "LANG",
+     "\u000b"
+    ],
+    [
+     "PYTHONIOENCODING",
+     ">‍한‍?ab"
+    ],
+    [
+     "a b",
+     "\u001e&"
+    ],
+    [
+     "LC_ALL",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "emoji😀",
+     "﻿"
+    ],
+    [
+     "HOME",
+     "\u001c\nbé"
+    ],
+    [
+     "A",
+     "'9\u001d😀 ‍\"１\\"
+    ]
+   ],
+   "out": [
+    [
+     "LANG",
+     "\u000b"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "a b",
+     "\u001e&"
+    ],
+    [
+     "LC_ALL",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "emoji😀",
+     "﻿"
+    ],
+    [
+     "HOME",
+     "\u001c\nbé"
+    ],
+    [
+     "A",
+     "'9\u001d😀 ‍\"１\\"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "pythonioencoding",
+     "'X\n"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "pythonioencoding",
+     "'X\n"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "emoji😀",
+     " padded "
+    ],
+    [
+     "a b",
+     "/"
+    ]
+   ],
+   "out": [
+    [
+     "emoji😀",
+     " padded "
+    ],
+    [
+     "a b",
+     "/"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "a b",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ],
+    [
+     "LC_ALL",
+     "\tı  ?"
+    ],
+    [
+     "PythonIOEncoding",
+     "a=b"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "😀"
+    ]
+   ],
+   "out": [
+    [
+     "a b",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ],
+    [
+     "LC_ALL",
+     "\tı  ?"
+    ],
+    [
+     "PythonIOEncoding",
+     "a=b"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "😀"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "中文",
+     " "
+    ],
+    [
+     "_",
+     "٠ 1Σ9"
+    ]
+   ],
+   "out": [
+    [
+     "中文",
+     " "
+    ],
+    [
+     "_",
+     "٠ 1Σ9"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "١"
+    ],
+    [
+     "中文",
+     "- \t​ß１"
+    ],
+    [
+     "with-dash",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "AIIA_X",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ],
+    [
+     "_",
+     "\u001c\nbé"
+    ],
+    [
+     "PATH",
+     " ıK#‍"
+    ],
+    [
+     "a b",
+     "文X  c"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     ""
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "中文",
+     "- \t​ß１"
+    ],
+    [
+     "with-dash",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "AIIA_X",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ],
+    [
+     "_",
+     "\u001c\nbé"
+    ],
+    [
+     "PATH",
+     " ıK#‍"
+    ],
+    [
+     "a b",
+     "文X  c"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     ""
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONUTF8",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "中文",
+     "ıſ .c"
+    ],
+    [
+     "emoji😀",
+     "́X中&文​=ßé‍>"
+    ],
+    [
+     "AIIA_X",
+     ".\t\r\u000b 􏿿\u001fſ."
+    ],
+    [
+     "with-dash",
+     "_ ıאcİ 　﻿😀b"
+    ],
+    [
+     "LANG",
+     "﻿"
+    ],
+    [
+     "pythonioencoding",
+     ""
+    ],
+    [
+     "PYTHONIOENCODING",
+     "\u001e&"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONUTF8",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "中文",
+     "ıſ .c"
+    ],
+    [
+     "emoji😀",
+     "́X中&文​=ßé‍>"
+    ],
+    [
+     "AIIA_X",
+     ".\t\r\u000b 􏿿\u001fſ."
+    ],
+    [
+     "with-dash",
+     "_ ıאcİ 　﻿😀b"
+    ],
+    [
+     "LANG",
+     "﻿"
+    ],
+    [
+     "pythonioencoding",
+     ""
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONUTF8",
+     "X١   &א=Y\u000b"
+    ],
+    [
+     "A",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "_",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     " ? 9א İ\"١éZ‍"
+    ],
+    [
+     "HOME",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "AIIA_X",
+     "\u001c\nbé"
+    ],
+    [
+     "中文",
+     "Σ　ß٠‍&YX' "
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONUTF8",
+     "X١   &א=Y\u000b"
+    ],
+    [
+     "A",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "_",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     " ? 9א İ\"١éZ‍"
+    ],
+    [
+     "HOME",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "AIIA_X",
+     "\u001c\nbé"
+    ],
+    [
+     "中文",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "A",
+     ">‍한‍?ab"
+    ],
+    [
+     "a b",
+     "'X\n"
+    ],
+    [
+     "emoji😀",
+     "文X  c"
+    ]
+   ],
+   "out": [
+    [
+     "A",
+     ">‍한‍?ab"
+    ],
+    [
+     "a b",
+     "'X\n"
+    ],
+    [
+     "emoji😀",
+     "文X  c"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "with-dash",
+     ">‍한‍?ab"
+    ]
+   ],
+   "out": [
+    [
+     "with-dash",
+     ">‍한‍?ab"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "HOME",
+     "'9\u001d😀 ‍\"１\\"
+    ],
+    [
+     "LC_ALL",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ]
+   ],
+   "out": [
+    [
+     "HOME",
+     "'9\u001d😀 ‍\"１\\"
+    ],
+    [
+     "LC_ALL",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PATH",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "PYTHONUTF8",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "LANG",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "a b",
+     "  ١ "
+    ],
+    [
+     "_",
+     ""
+    ],
+    [
+     "emoji😀",
+     " ? 9א İ\"١éZ‍"
+    ]
+   ],
+   "out": [
+    [
+     "PATH",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "PYTHONUTF8",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "LANG",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "a b",
+     "  ١ "
+    ],
+    [
+     "_",
+     ""
+    ],
+    [
+     "emoji😀",
+     " ? 9א İ\"١éZ‍"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "pythonioencoding",
+     "\u001d􏿿 "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "- \t​ß１"
+    ],
+    [
+     "a b",
+     ""
+    ],
+    [
+     "with-dash",
+     "Σé\u001d\"\"Y"
+    ]
+   ],
+   "out": [
+    [
+     "pythonioencoding",
+     "\u001d􏿿 "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "a b",
+     ""
+    ],
+    [
+     "with-dash",
+     "Σé\u001d\"\"Y"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "pythonioencoding",
+     "۱‍"
+    ],
+    [
+     "PATH",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "AIIA_X",
+     "\u001e&"
+    ],
+    [
+     "with-dash",
+     "_ ıאcİ 　﻿😀b"
+    ],
+    [
+     "emoji😀",
+     "0_􏿿 é\tc中"
+    ]
+   ],
+   "out": [
+    [
+     "pythonioencoding",
+     "۱‍"
+    ],
+    [
+     "PATH",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "AIIA_X",
+     "\u001e&"
+    ],
+    [
+     "with-dash",
+     "_ ıאcİ 　﻿😀b"
+    ],
+    [
+     "emoji😀",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "中文",
+     " "
+    ],
+    [
+     "LC_ALL",
+     " padded "
+    ],
+    [
+     "AIIA_X",
+     "٠ \ń>　="
+    ],
+    [
+     "with-dash",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "PYTHONUTF8",
+     "- \t​ß１"
+    ],
+    [
+     "emoji😀",
+     "a ​.'ſ\u001e"
+    ]
+   ],
+   "out": [
+    [
+     "中文",
+     " "
+    ],
+    [
+     "LC_ALL",
+     " padded "
+    ],
+    [
+     "AIIA_X",
+     "٠ \ń>　="
+    ],
+    [
+     "with-dash",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "PYTHONUTF8",
+     "- \t​ß１"
+    ],
+    [
+     "emoji😀",
+     "a ​.'ſ\u001e"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "pythonioencoding",
+     "文X  c"
+    ],
+    [
+     "with-dash",
+     "latin-1"
+    ],
+    [
+     "LC_ALL",
+     " padded "
+    ],
+    [
+     "PythonIOEncoding",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "HOME",
+     "ا/\fK 　&ß: "
+    ]
+   ],
+   "out": [
+    [
+     "pythonioencoding",
+     "文X  c"
+    ],
+    [
+     "with-dash",
+     "latin-1"
+    ],
+    [
+     "LC_ALL",
+     " padded "
+    ],
+    [
+     "PythonIOEncoding",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "HOME",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "LANG",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "HOME",
+     "latin-1"
+    ],
+    [
+     "a b",
+     "٠ 1Σ9"
+    ]
+   ],
+   "out": [
+    [
+     "LANG",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "HOME",
+     "latin-1"
+    ],
+    [
+     "a b",
+     "٠ 1Σ9"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING2",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "中文",
+     "latin-1"
+    ],
+    [
+     "emoji😀",
+     "ıé　Σ👨‍👩‍👧a"
+    ],
+    [
+     "a b",
+     "\u001d Y' .٠１\u001fΣ​ "
+    ],
+    [
+     "HOME",
+     "'X\n"
+    ],
+    [
+     "AIIA_X",
+     ""
+    ],
+    [
+     "PYTHONUTF8",
+     " "
+    ],
+    [
+     "LANG",
+     "\tı  ?"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING2",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "中文",
+     "latin-1"
+    ],
+    [
+     "emoji😀",
+     "ıé　Σ👨‍👩‍👧a"
+    ],
+    [
+     "a b",
+     "\u001d Y' .٠１\u001fΣ​ "
+    ],
+    [
+     "HOME",
+     "'X\n"
+    ],
+    [
+     "AIIA_X",
+     ""
+    ],
+    [
+     "PYTHONUTF8",
+     " "
+    ],
+    [
+     "LANG",
+     "\tı  ?"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PATH",
+     ".﻿ı"
+    ],
+    [
+     "LANG",
+     "中文"
+    ],
+    [
+     "HOME",
+     "\u001f>ſ文K١<"
+    ],
+    [
+     "LC_ALL",
+     "Σé\u001d\"\"Y"
+    ]
+   ],
+   "out": [
+    [
+     "PATH",
+     ".﻿ı"
+    ],
+    [
+     "LANG",
+     "中文"
+    ],
+    [
+     "HOME",
+     "\u001f>ſ文K١<"
+    ],
+    [
+     "LC_ALL",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PythonIOEncoding",
+     ""
+    ],
+    [
+     "AIIA_X",
+     "\u001f>ſ文K١<"
+    ],
+    [
+     "PYTHONUTF8",
+     "latin-1"
+    ],
+    [
+     "中文",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "LANG",
+     "١"
+    ],
+    [
+     "PATH",
+     ""
+    ],
+    [
+     "HOME",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "with-dash",
+     "１"
+    ]
+   ],
+   "out": [
+    [
+     "PythonIOEncoding",
+     ""
+    ],
+    [
+     "AIIA_X",
+     "\u001f>ſ文K١<"
+    ],
+    [
+     "PYTHONUTF8",
+     "latin-1"
+    ],
+    [
+     "中文",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "LANG",
+     "١"
+    ],
+    [
+     "PATH",
+     ""
+    ],
+    [
+     "HOME",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "with-dash",
+     "１"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONUTF8",
+     "a=b"
+    ],
+    [
+     "emoji😀",
+     "٠ 1Σ9"
+    ],
+    [
+     "a b",
+     "/"
+    ],
+    [
+     "LC_ALL",
+     "Z　اſ>👨‍👩‍👧é"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONUTF8",
+     "a=b"
+    ],
+    [
+     "emoji😀",
+     "٠ 1Σ9"
+    ],
+    [
+     "a b",
+     "/"
+    ],
+    [
+     "LC_ALL",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING2",
+     "﻿"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "HOME",
+     "\u001e&"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING2",
+     "﻿"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "HOME",
+     "\u001e&"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONUTF8",
+     "‍K‍Å"
+    ],
+    [
+     "LC_ALL",
+     "a=b"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "  ١ "
+    ],
+    [
+     "AIIA_X",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "pythonioencoding",
+     " 文\u001d "
+    ],
+    [
+     "PYTHONIOENCODING2",
+     " "
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONUTF8",
+     "‍K‍Å"
+    ],
+    [
+     "LC_ALL",
+     "a=b"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "AIIA_X",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "pythonioencoding",
+     " 文\u001d "
+    ],
+    [
+     "PYTHONIOENCODING2",
+     " "
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "A",
+     "١"
+    ],
+    [
+     "a b",
+     "X١   &א=Y\u000b"
+    ],
+    [
+     "LANG",
+     "latin-1"
+    ],
+    [
+     "中文",
+     "a ​.'ſ\u001e"
+    ]
+   ],
+   "out": [
+    [
+     "A",
+     "١"
+    ],
+    [
+     "a b",
+     "X١   &א=Y\u000b"
+    ],
+    [
+     "LANG",
+     "latin-1"
+    ],
+    [
+     "中文",
+     "a ​.'ſ\u001e"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "AIIA_X",
+     "٠ 1Σ9"
+    ]
+   ],
+   "out": [
+    [
+     "AIIA_X",
+     "٠ 1Σ9"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "A",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ],
+    [
+     "LC_ALL",
+     "\u001d Y' .٠１\u001fΣ​ "
+    ],
+    [
+     "PYTHONUTF8",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "PYTHONIOENCODING",
+     " 文\u001d "
+    ]
+   ],
+   "out": [
+    [
+     "A",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ],
+    [
+     "LC_ALL",
+     "\u001d Y' .٠１\u001fΣ​ "
+    ],
+    [
+     "PYTHONUTF8",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "with-dash",
+     "  ١ "
+    ],
+    [
+     "PYTHONUTF8",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "A",
+     "/usr/bin:/bin"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "́X中&文​=ßé‍>"
+    ],
+    [
+     "a b",
+     ".﻿ı"
+    ],
+    [
+     "LC_ALL",
+     "a ​.'ſ\u001e"
+    ],
+    [
+     "HOME",
+     "a"
+    ]
+   ],
+   "out": [
+    [
+     "with-dash",
+     "  ١ "
+    ],
+    [
+     "PYTHONUTF8",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "A",
+     "/usr/bin:/bin"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "a b",
+     ".﻿ı"
+    ],
+    [
+     "LC_ALL",
+     "a ​.'ſ\u001e"
+    ],
+    [
+     "HOME",
+     "a"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "A",
+     "- \t​ß１"
+    ]
+   ],
+   "out": [
+    [
+     "A",
+     "- \t​ß１"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "a b",
+     " padded "
+    ],
+    [
+     "PYTHONIOENCODING",
+     " 文\u001d "
+    ],
+    [
+     "PythonIOEncoding",
+     " ? 9א İ\"١éZ‍"
+    ],
+    [
+     "AIIA_X",
+     "٠ \ń>　="
+    ],
+    [
+     "LC_ALL",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ],
+    [
+     "中文",
+     "‍K‍Å"
+    ],
+    [
+     "A",
+     "é?\u001dا_ １ß"
+    ]
+   ],
+   "out": [
+    [
+     "a b",
+     " padded "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "PythonIOEncoding",
+     " ? 9א İ\"١éZ‍"
+    ],
+    [
+     "AIIA_X",
+     "٠ \ń>　="
+    ],
+    [
+     "LC_ALL",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ],
+    [
+     "中文",
+     "‍K‍Å"
+    ],
+    [
+     "A",
+     "é?\u001dا_ １ß"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "_",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "with-dash",
+     " 文\u001d "
+    ],
+    [
+     "AIIA_X",
+     "ıſ .c"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "LC_ALL",
+     "-\u001e‍9"
+    ],
+    [
+     "A",
+     "\u001d􏿿 "
+    ],
+    [
+     "PythonIOEncoding",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ]
+   ],
+   "out": [
+    [
+     "_",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "with-dash",
+     " 文\u001d "
+    ],
+    [
+     "AIIA_X",
+     "ıſ .c"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "LC_ALL",
+     "-\u001e‍9"
+    ],
+    [
+     "A",
+     "\u001d􏿿 "
+    ],
+    [
+     "PythonIOEncoding",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "LC_ALL",
+     "latin-1"
+    ],
+    [
+     "PATH",
+     "٠中bΣ Z"
+    ]
+   ],
+   "out": [
+    [
+     "LC_ALL",
+     "latin-1"
+    ],
+    [
+     "PATH",
+     "٠中bΣ Z"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PATH",
+     "٠中bΣ Z"
+    ],
+    [
+     "HOME",
+     "a"
+    ],
+    [
+     "LC_ALL",
+     ""
+    ],
+    [
+     "with-dash",
+     "۱‍"
+    ],
+    [
+     "emoji😀",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "a b",
+     "\u001f>ſ文K١<"
+    ],
+    [
+     "中文",
+     "٠中bΣ Z"
+    ],
+    [
+     "LANG",
+     "ßا１c\u001d"
+    ]
+   ],
+   "out": [
+    [
+     "PATH",
+     "٠中bΣ Z"
+    ],
+    [
+     "HOME",
+     "a"
+    ],
+    [
+     "LC_ALL",
+     ""
+    ],
+    [
+     "with-dash",
+     "۱‍"
+    ],
+    [
+     "emoji😀",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "a b",
+     "\u001f>ſ文K١<"
+    ],
+    [
+     "中文",
+     "٠中bΣ Z"
+    ],
+    [
+     "LANG",
+     "ßا１c\u001d"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "A",
+     "/"
+    ],
+    [
+     "AIIA_X",
+     "Å\f日本اÅ'İ\u001f<é١"
+    ],
+    [
+     "LANG",
+     "latin-1"
+    ],
+    [
+     "_",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "- \t​ß１"
+    ],
+    [
+     "emoji😀",
+     "日本K /１﻿\u001c 1"
+    ]
+   ],
+   "out": [
+    [
+     "A",
+     "/"
+    ],
+    [
+     "AIIA_X",
+     "Å\f日本اÅ'İ\u001f<é١"
+    ],
+    [
+     "LANG",
+     "latin-1"
+    ],
+    [
+     "_",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "emoji😀",
+     "日本K /１﻿\u001c 1"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "Σ"
+    ],
+    [
+     "A",
+     " 文\u001d "
+    ],
+    [
+     "PythonIOEncoding",
+     "/usr/bin:/bin"
+    ],
+    [
+     "with-dash",
+     "\u001f>ſ文K١<"
+    ],
+    [
+     "a b",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "LC_ALL",
+     "utf-8"
+    ],
+    [
+     "HOME",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "pythonioencoding",
+     "/"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "A",
+     " 文\u001d "
+    ],
+    [
+     "PythonIOEncoding",
+     "/usr/bin:/bin"
+    ],
+    [
+     "with-dash",
+     "\u001f>ſ文K١<"
+    ],
+    [
+     "a b",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "LC_ALL",
+     "utf-8"
+    ],
+    [
+     "HOME",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "pythonioencoding",
+     "/"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PATH",
+     "٠中bΣ Z"
+    ],
+    [
+     "中文",
+     "a ​.'ſ\u001e"
+    ]
+   ],
+   "out": [
+    [
+     "PATH",
+     "٠中bΣ Z"
+    ],
+    [
+     "中文",
+     "a ​.'ſ\u001e"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "中文",
+     "a=b"
+    ],
+    [
+     "pythonioencoding",
+     "ſ"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "\tı  ?"
+    ],
+    [
+     "emoji😀",
+     " "
+    ],
+    [
+     "LC_ALL",
+     "中文"
+    ],
+    [
+     "PATH",
+     "a ​.'ſ\u001e"
+    ],
+    [
+     "_",
+     "  ١ "
+    ],
+    [
+     "AIIA_X",
+     "/"
+    ]
+   ],
+   "out": [
+    [
+     "中文",
+     "a=b"
+    ],
+    [
+     "pythonioencoding",
+     "ſ"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "\tı  ?"
+    ],
+    [
+     "emoji😀",
+     " "
+    ],
+    [
+     "LC_ALL",
+     "中文"
+    ],
+    [
+     "PATH",
+     "a ​.'ſ\u001e"
+    ],
+    [
+     "_",
+     "  ١ "
+    ],
+    [
+     "AIIA_X",
+     "/"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "LANG",
+     "٠ 1Σ9"
+    ],
+    [
+     "PythonIOEncoding",
+     "ıé　Σ👨‍👩‍👧a"
+    ],
+    [
+     "a b",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "_",
+     "ßا１c\u001d"
+    ],
+    [
+     "LC_ALL",
+     "́X中&文​=ßé‍>"
+    ],
+    [
+     "emoji😀",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "A",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ]
+   ],
+   "out": [
+    [
+     "LANG",
+     "٠ 1Σ9"
+    ],
+    [
+     "PythonIOEncoding",
+     "ıé　Σ👨‍👩‍👧a"
+    ],
+    [
+     "a b",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "_",
+     "ßا１c\u001d"
+    ],
+    [
+     "LC_ALL",
+     "́X中&文​=ßé‍>"
+    ],
+    [
+     "emoji😀",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "A",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "_",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "PYTHONUTF8",
+     "٠ \ń>　="
+    ]
+   ],
+   "out": [
+    [
+     "_",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "PYTHONUTF8",
+     "٠ \ń>　="
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "emoji😀",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "_",
+     "日本K /１﻿\u001c 1"
+    ],
+    [
+     "PythonIOEncoding",
+     "‍K‍Å"
+    ],
+    [
+     "AIIA_X",
+     "  ١ "
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "with-dash",
+     "İ "
+    ],
+    [
+     "LANG",
+     ".﻿ı"
+    ]
+   ],
+   "out": [
+    [
+     "emoji😀",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "_",
+     "日本K /１﻿\u001c 1"
+    ],
+    [
+     "PythonIOEncoding",
+     "‍K‍Å"
+    ],
+    [
+     "AIIA_X",
+     "  ١ "
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "with-dash",
+     "İ "
+    ],
+    [
+     "LANG",
+     ".﻿ı"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PATH",
+     "٠ 1Σ9"
+    ]
+   ],
+   "out": [
+    [
+     "PATH",
+     "٠ 1Σ9"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "_",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "PYTHONUTF8",
+     "  ١ "
+    ],
+    [
+     "HOME",
+     "Σ"
+    ],
+    [
+     "中文",
+     "\"/ſ>"
+    ]
+   ],
+   "out": [
+    [
+     "_",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "PYTHONUTF8",
+     "  ١ "
+    ],
+    [
+     "HOME",
+     "Σ"
+    ],
+    [
+     "中文",
+     "\"/ſ>"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "LANG",
+     "ıſ .c"
+    ],
+    [
+     "_",
+     "Å\f日本اÅ'İ\u001f<é١"
+    ],
+    [
+     "pythonioencoding",
+     " ıK#‍"
+    ],
+    [
+     "PYTHONIOENCODING",
+     " "
+    ],
+    [
+     "AIIA_X",
+     "a"
+    ],
+    [
+     "PYTHONUTF8",
+     " ıK#‍"
+    ],
+    [
+     "a b",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "LC_ALL",
+     "\"/ſ>"
+    ]
+   ],
+   "out": [
+    [
+     "LANG",
+     "ıſ .c"
+    ],
+    [
+     "_",
+     "Å\f日本اÅ'İ\u001f<é١"
+    ],
+    [
+     "pythonioencoding",
+     " ıK#‍"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "AIIA_X",
+     "a"
+    ],
+    [
+     "PYTHONUTF8",
+     " ıK#‍"
+    ],
+    [
+     "a b",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "LC_ALL",
+     "\"/ſ>"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING2",
+     "İ "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "ſ"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING2",
+     "İ "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PATH",
+     "  ١ "
+    ],
+    [
+     "a b",
+     ""
+    ],
+    [
+     "with-dash",
+     "٠ \ń>　="
+    ],
+    [
+     "PYTHONUTF8",
+     ".\t\r\u000b 􏿿\u001fſ."
+    ],
+    [
+     "PYTHONIOENCODING",
+     "\"ſc文"
+    ]
+   ],
+   "out": [
+    [
+     "PATH",
+     "  ١ "
+    ],
+    [
+     "a b",
+     ""
+    ],
+    [
+     "with-dash",
+     "٠ \ń>　="
+    ],
+    [
+     "PYTHONUTF8",
+     ".\t\r\u000b 􏿿\u001fſ."
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "a b",
+     "\u001f>ſ文K١<"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "ıſ .c"
+    ],
+    [
+     "pythonioencoding",
+     "１"
+    ],
+    [
+     "PATH",
+     "１"
+    ],
+    [
+     "LC_ALL",
+     "١"
+    ],
+    [
+     "PythonIOEncoding",
+     " ıK#‍"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "a b",
+     "\u001f>ſ文K١<"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "ıſ .c"
+    ],
+    [
+     "pythonioencoding",
+     "１"
+    ],
+    [
+     "PATH",
+     "１"
+    ],
+    [
+     "LC_ALL",
+     "١"
+    ],
+    [
+     "PythonIOEncoding",
+     " ıK#‍"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "emoji😀",
+     " "
+    ],
+    [
+     "PATH",
+     ""
+    ],
+    [
+     "with-dash",
+     "utf-8"
+    ],
+    [
+     "中文",
+     "Σ"
+    ],
+    [
+     "HOME",
+     "ascii:strict"
+    ],
+    [
+     "_",
+     "\u001c\nbé"
+    ],
+    [
+     "LC_ALL",
+     "a"
+    ]
+   ],
+   "out": [
+    [
+     "emoji😀",
+     " "
+    ],
+    [
+     "PATH",
+     ""
+    ],
+    [
+     "with-dash",
+     "utf-8"
+    ],
+    [
+     "中文",
+     "Σ"
+    ],
+    [
+     "HOME",
+     "ascii:strict"
+    ],
+    [
+     "_",
+     "\u001c\nbé"
+    ],
+    [
+     "LC_ALL",
+     "a"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "_",
+     "- \t​ß１"
+    ],
+    [
+     "with-dash",
+     "ıé　Σ👨‍👩‍👧a"
+    ],
+    [
+     "LC_ALL",
+     "Σ　ß٠‍&YX' "
+    ]
+   ],
+   "out": [
+    [
+     "_",
+     "- \t​ß１"
+    ],
+    [
+     "with-dash",
+     "ıé　Σ👨‍👩‍👧a"
+    ],
+    [
+     "LC_ALL",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "A",
+     "ascii:strict"
+    ],
+    [
+     "a b",
+     ".﻿ı"
+    ],
+    [
+     "LC_ALL",
+     "a"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "_ ıאcİ 　﻿😀b"
+    ],
+    [
+     "中文",
+     " "
+    ],
+    [
+     "pythonioencoding",
+     "0_􏿿 é\tc中"
+    ]
+   ],
+   "out": [
+    [
+     "A",
+     "ascii:strict"
+    ],
+    [
+     "a b",
+     ".﻿ı"
+    ],
+    [
+     "LC_ALL",
+     "a"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "_ ıאcİ 　﻿😀b"
+    ],
+    [
+     "中文",
+     " "
+    ],
+    [
+     "pythonioencoding",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "_",
+     "\u001d Y' .٠１\u001fΣ​ "
+    ],
+    [
+     "a b",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "PATH",
+     "\u000b"
+    ]
+   ],
+   "out": [
+    [
+     "_",
+     "\u001d Y' .٠１\u001fΣ​ "
+    ],
+    [
+     "a b",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "PATH",
+     "\u000b"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "AIIA_X",
+     "ßا１c\u001d"
+    ],
+    [
+     "HOME",
+     "Å\f日本اÅ'İ\u001f<é١"
+    ],
+    [
+     "with-dash",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "PYTHONUTF8",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "PythonIOEncoding",
+     "a"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "a b",
+     "İ "
+    ],
+    [
+     "_",
+     "'9\u001d😀 ‍\"１\\"
+    ]
+   ],
+   "out": [
+    [
+     "AIIA_X",
+     "ßا１c\u001d"
+    ],
+    [
+     "HOME",
+     "Å\f日本اÅ'İ\u001f<é١"
+    ],
+    [
+     "with-dash",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "PYTHONUTF8",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "PythonIOEncoding",
+     "a"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "a b",
+     "İ "
+    ],
+    [
+     "_",
+     "'9\u001d😀 ‍\"１\\"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PythonIOEncoding",
+     "‍K‍Å"
+    ],
+    [
+     "emoji😀",
+     " 文\u001d "
+    ],
+    [
+     "with-dash",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "_",
+     "\u001d Y' .٠１\u001fΣ​ "
+    ],
+    [
+     "a b",
+     "😀"
+    ],
+    [
+     "AIIA_X",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ]
+   ],
+   "out": [
+    [
+     "PythonIOEncoding",
+     "‍K‍Å"
+    ],
+    [
+     "emoji😀",
+     " 文\u001d "
+    ],
+    [
+     "with-dash",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "_",
+     "\u001d Y' .٠１\u001fΣ​ "
+    ],
+    [
+     "a b",
+     "😀"
+    ],
+    [
+     "AIIA_X",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "中文",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "PythonIOEncoding",
+     ""
+    ],
+    [
+     "PYTHONUTF8",
+     "ا/\fK 　&ß: "
+    ]
+   ],
+   "out": [
+    [
+     "中文",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "PythonIOEncoding",
+     ""
+    ],
+    [
+     "PYTHONUTF8",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING2",
+     "😀"
+    ],
+    [
+     "LANG",
+     "ßا１c\u001d"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING2",
+     "😀"
+    ],
+    [
+     "LANG",
+     "ßا１c\u001d"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "_",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "PYTHONUTF8",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "a b",
+     " padded "
+    ],
+    [
+     "LANG",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ]
+   ],
+   "out": [
+    [
+     "_",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "PYTHONUTF8",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "a b",
+     " padded "
+    ],
+    [
+     "LANG",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "pythonioencoding",
+     "\"/ſ>"
+    ],
+    [
+     "with-dash",
+     " "
+    ],
+    [
+     "a b",
+     "-\u001e‍9"
+    ],
+    [
+     "LC_ALL",
+     "ascii:strict"
+    ],
+    [
+     "PythonIOEncoding",
+     "/"
+    ],
+    [
+     "中文",
+     " ıK#‍"
+    ]
+   ],
+   "out": [
+    [
+     "pythonioencoding",
+     "\"/ſ>"
+    ],
+    [
+     "with-dash",
+     " "
+    ],
+    [
+     "a b",
+     "-\u001e‍9"
+    ],
+    [
+     "LC_ALL",
+     "ascii:strict"
+    ],
+    [
+     "PythonIOEncoding",
+     "/"
+    ],
+    [
+     "中文",
+     " ıK#‍"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PATH",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "AIIA_X",
+     "۱‍"
+    ],
+    [
+     "_",
+     "文X  c"
+    ]
+   ],
+   "out": [
+    [
+     "PATH",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "AIIA_X",
+     "۱‍"
+    ],
+    [
+     "_",
+     "文X  c"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "emoji😀",
+     "\"/ſ>"
+    ],
+    [
+     "LC_ALL",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "中文",
+     "中文"
+    ],
+    [
+     "AIIA_X",
+     "١"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "utf-8"
+    ]
+   ],
+   "out": [
+    [
+     "emoji😀",
+     "\"/ſ>"
+    ],
+    [
+     "LC_ALL",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "中文",
+     "中文"
+    ],
+    [
+     "AIIA_X",
+     "١"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "utf-8"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "emoji😀",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "LANG",
+     "日本K /１﻿\u001c 1"
+    ],
+    [
+     "中文",
+     "_ ıאcİ 　﻿😀b"
+    ]
+   ],
+   "out": [
+    [
+     "emoji😀",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "LANG",
+     "日本K /１﻿\u001c 1"
+    ],
+    [
+     "中文",
+     "_ ıאcİ 　﻿😀b"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "with-dash",
+     "１"
+    ],
+    [
+     "A",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "emoji😀",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "AIIA_X",
+     "٠中bΣ Z"
+    ]
+   ],
+   "out": [
+    [
+     "with-dash",
+     "１"
+    ],
+    [
+     "A",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "emoji😀",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "AIIA_X",
+     "٠中bΣ Z"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "pythonioencoding",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "with-dash",
+     "١"
+    ],
+    [
+     "PYTHONIOENCODING",
+     " padded "
+    ],
+    [
+     "a b",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "PATH",
+     "\u001e&"
+    ],
+    [
+     "LC_ALL",
+     "٠中bΣ Z"
+    ]
+   ],
+   "out": [
+    [
+     "pythonioencoding",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "with-dash",
+     "١"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "a b",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "PATH",
+     "\u001e&"
+    ],
+    [
+     "LC_ALL",
+     "٠中bΣ Z"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "AIIA_X",
+     "\u001e&"
+    ]
+   ],
+   "out": [
+    [
+     "AIIA_X",
+     "\u001e&"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "with-dash",
+     ""
+    ]
+   ],
+   "out": [
+    [
+     "with-dash",
+     ""
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "a b",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "A",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     ""
+    ],
+    [
+     "AIIA_X",
+     "😀"
+    ],
+    [
+     "LC_ALL",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ],
+    [
+     "PythonIOEncoding",
+     "٠ 1Σ9"
+    ],
+    [
+     "pythonioencoding",
+     "_ ıאcİ 　﻿😀b"
+    ],
+    [
+     "LANG",
+     "😀"
+    ]
+   ],
+   "out": [
+    [
+     "a b",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "A",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     ""
+    ],
+    [
+     "AIIA_X",
+     "😀"
+    ],
+    [
+     "LC_ALL",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ],
+    [
+     "PythonIOEncoding",
+     "٠ 1Σ9"
+    ],
+    [
+     "pythonioencoding",
+     "_ ıאcİ 　﻿😀b"
+    ],
+    [
+     "LANG",
+     "😀"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "\u001f>ſ文K١<"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "AIIA_X",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "_",
+     "中文"
+    ],
+    [
+     "with-dash",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "PythonIOEncoding",
+     " ıK#‍"
+    ],
+    [
+     "PATH",
+     ".\t\r\u000b 􏿿\u001fſ."
+    ],
+    [
+     "emoji😀",
+     "한éZ'​K0 😀"
+    ]
+   ],
+   "out": [
+    [
+     "AIIA_X",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "_",
+     "中文"
+    ],
+    [
+     "with-dash",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "PythonIOEncoding",
+     " ıK#‍"
+    ],
+    [
+     "PATH",
+     ".\t\r\u000b 􏿿\u001fſ."
+    ],
+    [
+     "emoji😀",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "A",
+     "\u000b"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "１"
+    ],
+    [
+     "PATH",
+     " padded "
+    ],
+    [
+     "PYTHONIOENCODING",
+     " padded "
+    ],
+    [
+     "a b",
+     " "
+    ],
+    [
+     "中文",
+     " "
+    ],
+    [
+     "LANG",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "LC_ALL",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ],
+   "out": [
+    [
+     "A",
+     "\u000b"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "１"
+    ],
+    [
+     "PATH",
+     " padded "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "a b",
+     " "
+    ],
+    [
+     "中文",
+     " "
+    ],
+    [
+     "LANG",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "LC_ALL",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "a b",
+     "ıé　Σ👨‍👩‍👧a"
+    ]
+   ],
+   "out": [
+    [
+     "a b",
+     "ıé　Σ👨‍👩‍👧a"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING2",
+     "\"ſc文"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING2",
+     "\"ſc文"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "A",
+     "😀"
+    ],
+    [
+     "a b",
+     "\"ſc文"
+    ],
+    [
+     "HOME",
+     ".﻿ı"
+    ],
+    [
+     "with-dash",
+     "Å\f日本اÅ'İ\u001f<é١"
+    ],
+    [
+     "_",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "中文",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "emoji😀",
+     "Z　اſ>👨‍👩‍👧é"
+    ]
+   ],
+   "out": [
+    [
+     "A",
+     "😀"
+    ],
+    [
+     "a b",
+     "\"ſc文"
+    ],
+    [
+     "HOME",
+     ".﻿ı"
+    ],
+    [
+     "with-dash",
+     "Å\f日本اÅ'İ\u001f<é١"
+    ],
+    [
+     "_",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "中文",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "emoji😀",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "_",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "PythonIOEncoding",
+     "  ١ "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "１"
+    ],
+    [
+     "HOME",
+     " padded "
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "PATH",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "PYTHONUTF8",
+     "Z　اſ>👨‍👩‍👧é"
+    ]
+   ],
+   "out": [
+    [
+     "_",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "PythonIOEncoding",
+     "  ١ "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "HOME",
+     " padded "
+    ],
+    [
+     "PYTHONIOENCODING2",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "PATH",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "PYTHONUTF8",
+     "Z　اſ>👨‍👩‍👧é"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONUTF8",
+     "\tı  ?"
+    ],
+    [
+     "_",
+     "ıé　Σ👨‍👩‍👧a"
+    ],
+    [
+     "emoji😀",
+     "۱‍"
+    ],
+    [
+     "AIIA_X",
+     "\"ſc文"
+    ],
+    [
+     "LC_ALL",
+     "\u001e&"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONUTF8",
+     "\tı  ?"
+    ],
+    [
+     "_",
+     "ıé　Σ👨‍👩‍👧a"
+    ],
+    [
+     "emoji😀",
+     "۱‍"
+    ],
+    [
+     "AIIA_X",
+     "\"ſc文"
+    ],
+    [
+     "LC_ALL",
+     "\u001e&"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "中文",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "emoji😀",
+     "‍K‍Å"
+    ],
+    [
+     "HOME",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ],
+   "out": [
+    [
+     "中文",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "emoji😀",
+     "‍K‍Å"
+    ],
+    [
+     "HOME",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "LC_ALL",
+     "٠中bΣ Z"
+    ],
+    [
+     "HOME",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ],
+    [
+     "a b",
+     "'9\u001d😀 ‍\"１\\"
+    ]
+   ],
+   "out": [
+    [
+     "LC_ALL",
+     "٠中bΣ Z"
+    ],
+    [
+     "HOME",
+     " ﻿\n\t\u000b٠\u001dbbß1Σ"
+    ],
+    [
+     "a b",
+     "'9\u001d😀 ‍\"１\\"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PythonIOEncoding",
+     "/usr/bin:/bin"
+    ],
+    [
+     "pythonioencoding",
+     "'9\u001d😀 ‍\"１\\"
+    ],
+    [
+     "_",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "A",
+     "́X中&文​=ßé‍>"
+    ]
+   ],
+   "out": [
+    [
+     "PythonIOEncoding",
+     "/usr/bin:/bin"
+    ],
+    [
+     "pythonioencoding",
+     "'9\u001d😀 ‍\"１\\"
+    ],
+    [
+     "_",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "A",
+     "́X中&文​=ßé‍>"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "中文",
+     "\u001c&:<:‍<< 👨‍👩‍👧\u001f"
+    ],
+    [
+     "emoji😀",
+     "́X中&文​=ßé‍>"
+    ],
+    [
+     "with-dash",
+     "a=b"
+    ],
+    [
+     "A",
+     "٠ \ń>　="
+    ],
+    [
+     "a b",
+     ">‍한‍?ab"
+    ],
+    [
+     "LANG",
+     " 文\u001d "
+    ],
+    [
+     "LC_ALL",
+     "'X\n"
+    ],
+    [
+     "_",
+     "ſ"
+    ]
+   ],
+   "out": [
+    [
+     "中文",
+     "\u001c&:<:‍<< 👨‍👩‍👧\u001f"
+    ],
+    [
+     "emoji😀",
+     "́X中&文​=ßé‍>"
+    ],
+    [
+     "with-dash",
+     "a=b"
+    ],
+    [
+     "A",
+     "٠ \ń>　="
+    ],
+    [
+     "a b",
+     ">‍한‍?ab"
+    ],
+    [
+     "LANG",
+     " 文\u001d "
+    ],
+    [
+     "LC_ALL",
+     "'X\n"
+    ],
+    [
+     "_",
+     "ſ"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "HOME",
+     "۱‍"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "HOME",
+     "۱‍"
+    ]
+   ]
+  },
+  {
+   "parent": [],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "emoji😀",
+     "中文"
+    ],
+    [
+     "pythonioencoding",
+     "\u001c&:<:‍<< 👨‍👩‍👧\u001f"
+    ],
+    [
+     "PythonIOEncoding",
+     "\u001c\nbé"
+    ],
+    [
+     "LANG",
+     " "
+    ],
+    [
+     "with-dash",
+     "- \t​ß１"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "﻿"
+    ]
+   ],
+   "out": [
+    [
+     "emoji😀",
+     "中文"
+    ],
+    [
+     "pythonioencoding",
+     "\u001c&:<:‍<< 👨‍👩‍👧\u001f"
+    ],
+    [
+     "PythonIOEncoding",
+     "\u001c\nbé"
+    ],
+    [
+     "LANG",
+     " "
+    ],
+    [
+     "with-dash",
+     "- \t​ß１"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PythonIOEncoding",
+     "ſ"
+    ],
+    [
+     "pythonioencoding",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "A",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "HOME",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "LC_ALL",
+     "﻿"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     " ıK#‍"
+    ],
+    [
+     "_",
+     "\"/ſ>"
+    ]
+   ],
+   "out": [
+    [
+     "PythonIOEncoding",
+     "ſ"
+    ],
+    [
+     "pythonioencoding",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    [
+     "A",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "HOME",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "LC_ALL",
+     "﻿"
+    ],
+    [
+     "PYTHONIOENCODING2",
+     " ıK#‍"
+    ],
+    [
+     "_",
+     "\"/ſ>"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "LANG",
+     "\u001c\nbé"
+    ]
+   ],
+   "out": [
+    [
+     "LANG",
+     "\u001c\nbé"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "LANG",
+     "Σ"
+    ],
+    [
+     "_",
+     ""
+    ],
+    [
+     "AIIA_X",
+     "\u001c\nbé"
+    ],
+    [
+     "a b",
+     "'9\u001d😀 ‍\"１\\"
+    ],
+    [
+     "A",
+     "۱‍"
+    ],
+    [
+     "PythonIOEncoding",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ]
+   ],
+   "out": [
+    [
+     "LANG",
+     "Σ"
+    ],
+    [
+     "_",
+     ""
+    ],
+    [
+     "AIIA_X",
+     "\u001c\nbé"
+    ],
+    [
+     "a b",
+     "'9\u001d😀 ‍\"１\\"
+    ],
+    [
+     "A",
+     "۱‍"
+    ],
+    [
+     "PythonIOEncoding",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "with-dash",
+     "-\u001e‍9"
+    ],
+    [
+     "_",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "with-dash",
+     "-\u001e‍9"
+    ],
+    [
+     "_",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "́X中&文​=ßé‍>"
+    ],
+    [
+     "LANG",
+     "‍K‍Å"
+    ],
+    [
+     "PYTHONUTF8",
+     "ſ"
+    ],
+    [
+     "LC_ALL",
+     "\n0<\n1\\１\u000b﻿١１"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "LANG",
+     "‍K‍Å"
+    ],
+    [
+     "PYTHONUTF8",
+     "ſ"
+    ],
+    [
+     "LC_ALL",
+     "\n0<\n1\\１\u000b﻿١１"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "emoji😀",
+     ".﻿ı"
+    ],
+    [
+     "with-dash",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "a b",
+     "-\u001e‍9"
+    ],
+    [
+     "A",
+     "́X中&文​=ßé‍>"
+    ],
+    [
+     "_",
+     " ? 9א İ\"١éZ‍"
+    ]
+   ],
+   "out": [
+    [
+     "emoji😀",
+     ".﻿ı"
+    ],
+    [
+     "with-dash",
+     "Z　اſ>👨‍👩‍👧é"
+    ],
+    [
+     "a b",
+     "-\u001e‍9"
+    ],
+    [
+     "A",
+     "́X中&文​=ßé‍>"
+    ],
+    [
+     "_",
+     " ? 9א İ\"١éZ‍"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "with-dash",
+     "中文"
+    ],
+    [
+     "pythonioencoding",
+     "\u000b"
+    ],
+    [
+     "AIIA_X",
+     "é?\u001dا_ １ß"
+    ]
+   ],
+   "out": [
+    [
+     "with-dash",
+     "中文"
+    ],
+    [
+     "pythonioencoding",
+     "\u000b"
+    ],
+    [
+     "AIIA_X",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "AIIA_X",
+     "/"
+    ],
+    [
+     "a b",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "A",
+     "'9\u001d😀 ‍\"１\\"
+    ],
+    [
+     "HOME",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "PythonIOEncoding",
+     "\u001c\nbé"
+    ],
+    [
+     "中文",
+     "\u001f>ſ文K١<"
+    ]
+   ],
+   "out": [
+    [
+     "AIIA_X",
+     "/"
+    ],
+    [
+     "a b",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "A",
+     "'9\u001d😀 ‍\"１\\"
+    ],
+    [
+     "HOME",
+     "\n0<\n1\\１\u000b﻿١１"
+    ],
+    [
+     "PythonIOEncoding",
+     "\u001c\nbé"
+    ],
+    [
+     "中文",
+     "\u001f>ſ文K١<"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "with-dash",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "pythonioencoding",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ],
+    [
+     "emoji😀",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "LANG",
+     " "
+    ],
+    [
+     "HOME",
+     "/"
+    ],
+    [
+     "中文",
+     "ßا１c\u001d"
+    ]
+   ],
+   "out": [
+    [
+     "with-dash",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "pythonioencoding",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ],
+    [
+     "emoji😀",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "LANG",
+     " "
+    ],
+    [
+     "HOME",
+     "/"
+    ],
+    [
+     "中文",
+     "ßا１c\u001d"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "HOME",
+     "- \t​ß１"
+    ],
+    [
+     "LC_ALL",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "_",
+     "‍K‍Å"
+    ],
+    [
+     "emoji😀",
+     "ascii:strict"
+    ],
+    [
+     "with-dash",
+     " ? 9א İ\"١éZ‍"
+    ],
+    [
+     "中文",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "PYTHONUTF8",
+     ">‍한‍?ab"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "'X\n"
+    ]
+   ],
+   "out": [
+    [
+     "HOME",
+     "- \t​ß１"
+    ],
+    [
+     "LC_ALL",
+     "ا/\fK 　&ß: "
+    ],
+    [
+     "_",
+     "‍K‍Å"
+    ],
+    [
+     "emoji😀",
+     "ascii:strict"
+    ],
+    [
+     "with-dash",
+     " ? 9א İ\"١éZ‍"
+    ],
+    [
+     "中文",
+     "é?\u001dا_ １ß"
+    ],
+    [
+     "PYTHONUTF8",
+     ">‍한‍?ab"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PythonIOEncoding",
+     "ſ"
+    ],
+    [
+     "A",
+     "😀"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "\u001e&"
+    ],
+    [
+     "HOME",
+     "\u001d Y' .٠１\u001fΣ​ "
+    ],
+    [
+     "_",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "with-dash",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ],
+    [
+     "PYTHONUTF8",
+     "0_􏿿 é\tc中"
+    ]
+   ],
+   "out": [
+    [
+     "PythonIOEncoding",
+     "ſ"
+    ],
+    [
+     "A",
+     "😀"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "HOME",
+     "\u001d Y' .٠１\u001fΣ​ "
+    ],
+    [
+     "_",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "with-dash",
+     "👨‍👩‍👧٠>Xا\f١9"
+    ],
+    [
+     "PYTHONUTF8",
+     "0_􏿿 é\tc中"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "HOME",
+     "ıſ .c"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "﻿"
+    ],
+    [
+     "pythonioencoding",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "AIIA_X",
+     "0_􏿿 é\tc中"
+    ]
+   ],
+   "out": [
+    [
+     "HOME",
+     "ıſ .c"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "pythonioencoding",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "AIIA_X",
+     "0_􏿿 é\tc中"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "中文",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "with-dash",
+     ".﻿ı"
+    ]
+   ],
+   "out": [
+    [
+     "中文",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "with-dash",
+     ".﻿ı"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "HOME",
+     "utf-8"
+    ],
+    [
+     "_",
+     "ascii:strict"
+    ],
+    [
+     "中文",
+     "İ "
+    ]
+   ],
+   "out": [
+    [
+     "HOME",
+     "utf-8"
+    ],
+    [
+     "_",
+     "ascii:strict"
+    ],
+    [
+     "中文",
+     "İ "
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "AIIA_X",
+     "  ١ "
+    ],
+    [
+     "with-dash",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "LANG",
+     "\u001d􏿿 "
+    ],
+    [
+     "emoji😀",
+     " ? 9א İ\"١éZ‍"
+    ],
+    [
+     "PYTHONUTF8",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "LC_ALL",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "ıſ .c"
+    ],
+    [
+     "_",
+     "Σ"
+    ]
+   ],
+   "out": [
+    [
+     "AIIA_X",
+     "  ١ "
+    ],
+    [
+     "with-dash",
+     "0_􏿿 é\tc中"
+    ],
+    [
+     "LANG",
+     "\u001d􏿿 "
+    ],
+    [
+     "emoji😀",
+     " ? 9א İ\"١éZ‍"
+    ],
+    [
+     "PYTHONUTF8",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "LC_ALL",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "_",
+     "Σ"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING2",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "_",
+     "latin-1"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING2",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "_",
+     "latin-1"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "HOME",
+     "'X\n"
+    ],
+    [
+     "emoji😀",
+     "Å\f日本اÅ'İ\u001f<é١"
+    ]
+   ],
+   "out": [
+    [
+     "HOME",
+     "'X\n"
+    ],
+    [
+     "emoji😀",
+     "Å\f日本اÅ'İ\u001f<é١"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONIOENCODING2",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "LC_ALL",
+     "Σ"
+    ],
+    [
+     "_",
+     "utf-8"
+    ],
+    [
+     "HOME",
+     "۱‍"
+    ],
+    [
+     "pythonioencoding",
+     "文X  c"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "‍K‍Å"
+    ],
+    [
+     "emoji😀",
+     "\tı  ?"
+    ],
+    [
+     "中文",
+     "́X中&文​=ßé‍>"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONIOENCODING2",
+     "한éZ'​K0 😀"
+    ],
+    [
+     "LC_ALL",
+     "Σ"
+    ],
+    [
+     "_",
+     "utf-8"
+    ],
+    [
+     "HOME",
+     "۱‍"
+    ],
+    [
+     "pythonioencoding",
+     "文X  c"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "emoji😀",
+     "\tı  ?"
+    ],
+    [
+     "中文",
+     "́X中&文​=ßé‍>"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "PYTHONUTF8",
+     "-\u001e‍9"
+    ]
+   ],
+   "out": [
+    [
+     "PYTHONUTF8",
+     "-\u001e‍9"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ]
+   ]
+  },
+  {
+   "parent": [
+    [
+     "AIIA_X",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "PYTHONUTF8",
+     "'X\n"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "Σé\u001d\"\"Y"
+    ],
+    [
+     "with-dash",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "中文",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "_",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ],
+   "out": [
+    [
+     "AIIA_X",
+     "\u001fΣ/　\"　 ı۱ \u001e"
+    ],
+    [
+     "PYTHONUTF8",
+     "'X\n"
+    ],
+    [
+     "PYTHONIOENCODING",
+     "utf-8:backslashreplace"
+    ],
+    [
+     "with-dash",
+     "\"?X👨‍👩‍👧👨‍👩‍👧ſc　>\u000b"
+    ],
+    [
+     "中文",
+     "Σ　ß٠‍&YX' "
+    ],
+    [
+     "_",
+     "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ]
+   ]
+  }
+ ],
+ "log": [
+  {
+   "logs": "absent",
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": null,
+    "size": null,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": null,
+    "size": null,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "dir": true
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "dir",
+    "size": null,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 0
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 1
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 1,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 1000
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 1000,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 5242879
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 5242879,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 5242880
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 5242880,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 5242881
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 5242882
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 6291456
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": null,
+    "size": null,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "dir": true
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "dir",
+    "size": null,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "size": 0
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "size": 1
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 1,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "size": 1000
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 1000,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "size": 5242879
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 5242879,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "size": 5242880
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 5242880,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "size": 5242881
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "size": 5242882
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "size": 6291456
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "file",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 17] File exists: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "dangling",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 17] File exists: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "parent_missing",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 2] No such file or directory: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "file",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 17] File exists: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "file",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 17] File exists: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": null,
+    "size": null,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "size": 5242882
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "parent_missing",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 2] No such file or directory: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "absent",
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": null,
+    "size": null,
+    "lines": []
+   }
+  },
+  {
+   "logs": "absent",
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": null,
+    "size": null,
+    "lines": []
+   }
+  },
+  {
+   "logs": "parent_missing",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 2] No such file or directory: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 0
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 5242881
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 0
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dangling",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 17] File exists: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "parent_missing",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 2] No such file or directory: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 10283273
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "file",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 17] File exists: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "file",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 17] File exists: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "parent_missing",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 2] No such file or directory: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "size": 1
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 1,
+    "lines": []
+   }
+  },
+  {
+   "logs": "absent",
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": null,
+    "size": null,
+    "lines": []
+   }
+  },
+  {
+   "logs": "absent",
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": null,
+    "size": null,
+    "lines": []
+   }
+  },
+  {
+   "logs": "symlink_dir",
+   "log": {
+    "size": 0
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "dangling",
+   "out": {
+    "path": null,
+    "kind": null,
+    "size": null,
+    "lines": [
+     [
+      "warning",
+      "无法创建日志目录 {dir}/app/logs: [Errno 17] File exists: '{dir}/app/logs'，子进程日志将被丢弃",
+      "create-log-dir:{dir}/app/logs"
+     ]
+    ]
+   }
+  },
+  {
+   "logs": "dir",
+   "log": {
+    "size": 6291456
+   },
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": "file",
+    "size": 0,
+    "lines": []
+   }
+  },
+  {
+   "logs": "absent",
+   "out": {
+    "path": "logs/web_ui.log",
+    "kind": null,
+    "size": null,
+    "lines": []
+   }
+  }
+ ],
+ "detach": [
+  {
+   "platform": "win32",
+   "out": {}
+  },
+  {
+   "platform": "linux",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "darwin",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "cygwin",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "msys",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "freebsd14",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "openbsd7",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "netbsd9",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "aix",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "sunos5",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "emscripten",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "wasi",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "android",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "ios",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "WIN32",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "Win32",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "win32 ",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": " win32",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "windows",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "nt",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "posix",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "win64",
+   "out": {
+    "start_new_session": true
+   }
+  },
+  {
+   "platform": "linux2",
+   "out": {
+    "start_new_session": true
+   }
+  }
+ ],
+ "probe": [
+  {
+   "host": "127.0.0.1",
+   "held": false,
+   "out": true,
+   "lines": null
+  },
+  {
+   "host": "localhost",
+   "held": false,
+   "out": true,
+   "lines": null
+  },
+  {
+   "host": "0.0.0.0",
+   "held": false,
+   "out": true,
+   "lines": null
+  },
+  {
+   "host": "",
+   "held": false,
+   "out": true,
+   "lines": null
+  },
+  {
+   "host": "256.256.256.256",
+   "held": false,
+   "out": false,
+   "lines": null
+  },
+  {
+   "host": "8.8.8.8",
+   "held": false,
+   "out": false,
+   "lines": [
+    [
+     "debug",
+     "_is_port_available(8.8.8.8:{port}, family=2) bind 失败: exc.errno=49, [Errno 49] Can't assign requested address"
+    ]
+   ]
+  },
+  {
+   "host": "192.0.2.1",
+   "held": false,
+   "out": false,
+   "lines": [
+    [
+     "debug",
+     "_is_port_available(192.0.2.1:{port}, family=2) bind 失败: exc.errno=49, [Errno 49] Can't assign requested address"
+    ]
+   ]
+  },
+  {
+   "host": "127.0.0.1",
+   "held": true,
+   "out": false,
+   "lines": [
+    [
+     "debug",
+     "_is_port_available(127.0.0.1:{port}, family=2) bind 失败: exc.errno=48, [Errno 48] Address already in use"
+    ]
+   ]
+  },
+  {
+   "host": "localhost",
+   "held": true,
+   "out": false,
+   "lines": [
+    [
+     "debug",
+     "_is_port_available(localhost:{port}, family=2) bind 失败: exc.errno=48, [Errno 48] Address already in use"
+    ]
+   ]
+  }
+ ]
+}

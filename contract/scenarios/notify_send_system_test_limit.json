@@ -1,0 +1,35 @@
+{
+  "name": "notify_send_system_test_limit",
+  "about": "The self-test answers six requests a minute. The seventh is turned away, whatever it asks for.",
+  "config": {
+    "mdns": {
+      "enabled": false
+    },
+    "web_ui": {
+      "external_base_url": "http://ui.example.test:8080"
+    },
+    "notification": {
+      "enabled": true,
+      "bark_enabled": false,
+      "web_enabled": false,
+      "sound_enabled": false,
+      "system_enabled": false
+    }
+  },
+  "steps": [
+    {
+      "op": "align",
+      "period_ms": 60000
+    },
+    {
+      "op": "request",
+      "id": "refused",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {
+        "provider": "system"
+      },
+      "repeat": 7
+    }
+  ]
+}

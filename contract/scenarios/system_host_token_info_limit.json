@@ -1,0 +1,19 @@
+{
+  "name": "system_host_token_info_limit",
+  "about": "The token info allows 30 requests per minute per client. The 31st gets 429.",
+  "fuzzy": {
+    "header:retry-after": "any"
+  },
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "info",
+      "method": "GET",
+      "path": "/api/system/api-token-info",
+      "repeat": 32
+    }
+  ]
+}

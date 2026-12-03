@@ -1,0 +1,21 @@
+{
+  "name": "notify_settings_rate_limits",
+  "about": "The update of the feedback allows 30 requests per minute and the reset 10. The other three routes keep the default of 10 per second. Each route counts for itself, and a request that fails inside the route still counts.",
+  "fuzzy": {"header:retry-after": "any"},
+  "steps": [
+    {"op": "align"},
+    {"op": "request", "id": "feedback_update", "method": "POST", "path": "/api/update-feedback-config", "json": {}, "repeat": 33},
+    {"op": "request", "id": "feedback_update_refused_body", "method": "POST", "path": "/api/update-feedback-config", "json": {"frontend_countdown": null}},
+    {"op": "request", "id": "reset_after_update_limit", "method": "POST", "path": "/api/reset-feedback-config", "json": {}},
+    {"op": "align"},
+    {"op": "request", "id": "reset", "method": "POST", "path": "/api/reset-feedback-config", "json": {}, "repeat": 10},
+    {"op": "align"},
+    {"op": "request", "id": "update", "method": "POST", "path": "/api/update-notification-config", "json": {}, "repeat": 12},
+    {"op": "align"},
+    {"op": "request", "id": "read", "path": "/api/get-notification-config", "repeat": 12},
+    {"op": "align"},
+    {"op": "request", "id": "prompts", "path": "/api/get-feedback-prompts", "repeat": 12},
+    {"op": "align"},
+    {"op": "request", "id": "update_is_counted_apart", "path": "/api/get-notification-config"}
+  ]
+}

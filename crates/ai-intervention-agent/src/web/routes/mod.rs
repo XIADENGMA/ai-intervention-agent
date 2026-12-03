@@ -3,6 +3,7 @@
 mod auth;
 mod events;
 mod health;
+pub mod notify;
 mod pages;
 mod sse_stats;
 mod static_files;
@@ -24,12 +25,15 @@ pub fn router() -> Router<AppState> {
         .merge(auth::routes())
         .merge(events::routes())
         .merge(health::routes())
+        .merge(notify::sending_router())
+        .merge(notify::settings_router())
         .merge(pages::routes())
         .merge(sse_stats::routes())
         .merge(wasm::routes())
         .merge(static_files::routes())
         .merge(tasks::router())
         .merge(system::observability_router())
+        .merge(system::host_router())
 }
 
 /// A GET route with its rate-limit policy.

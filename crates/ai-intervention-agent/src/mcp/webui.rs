@@ -11,20 +11,15 @@ use std::time::Duration;
 use futures_util::future::BoxFuture;
 use serde_json::Value;
 use tokio::net::TcpStream;
-use tokio::sync::{Notify, watch};
-use tokio::task::JoinHandle;
 
 use crate::config::ConfigHandle;
-use crate::constants::WEB_UI_LEASE_RENEW_SECONDS;
+use crate::service::keeper::{LeaseKeeper, TokenSource};
 
 use super::settings::WebUiSettings;
-use super::taskid::uuid4;
 use super::urls::{get_target_base_url, get_target_host};
 use super::web_client::{Reply, Target, WebClient, token_for_host};
 
 const PORT_CHECK_TIMEOUT: Duration = Duration::from_secs(2);
-const LEASE_CONNECT_TIMEOUT: Duration = Duration::from_millis(500);
-const RELEASE_JOIN_TIMEOUT: Duration = Duration::from_secs(1);
 
 /// Reads one environment variable.
 pub type EnvLookup = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
@@ -63,6 +58,13 @@ pub trait WebUiProvider: Send + Sync {
 
     /// Give the lease back. The answer of the Web UI, when there is one.
     fn release_lease(&self) -> BoxFuture<'_, Option<Value>>;
+
+    /// What a process that is closing down does after it gave the lease back: stop the Web UI
+    /// that it started, unless another MCP process still holds a lease on it. A provider that
+    /// starts no Web UI has nothing to do.
+    fn cleanup(&self) -> BoxFuture<'_, ()> {
+        Box::pin(async {})
+    }
 }
 
 /// The address of the Web UI that the configuration and the environment name.
@@ -75,9 +77,15 @@ pub fn target_from(
         class: Some("ValueError"),
         message: err.to_string(),
     })?;
+    Ok(target_for(settings, &snapshot.network_security.api_token))
+}
+
+/// The address of the Web UI for settings that were read already, with the token that goes to a
+/// Web UI that is not on this computer.
+pub fn target_for(settings: WebUiSettings, api_token: &str) -> Target {
     let target_host = get_target_host(&settings.host).to_owned();
-    let token = token_for_host(&target_host, &snapshot.network_security.api_token);
-    Ok(Target {
+    let token = token_for_host(&target_host, api_token);
+    Target {
         base_url: get_target_base_url(&settings.host, settings.port),
         host: settings.host,
         target_host,
@@ -85,7 +93,7 @@ pub fn target_from(
         token,
         timeout: Duration::from_secs(u64::try_from(settings.timeout).unwrap_or(30)),
         max_retries: u32::try_from(settings.max_retries).unwrap_or(0),
-    })
+    }
 }
 
 /// Whether anything accepts a connection at the address.
@@ -115,220 +123,6 @@ pub fn is_this_web_ui(reply: &Reply) -> bool {
             .is_some_and(|body| body.get("status").and_then(Value::as_str) == Some("ok"))
 }
 
-/// Renews the lease of this process on the Web UI from a background task.
-///
-/// The Web UI that this process started with `--exit-when-unused` leaves when no lease is alive.
-/// A Web UI of an older release has no lease route and answers 404, and the keeper leaves it
-/// alone until the next `keep`.
-pub struct LeaseKeeper {
-    holder: String,
-    client: WebClient,
-    source: Arc<dyn Fn() -> Result<Target, WebUiError> + Send + Sync>,
-    renew_every: Duration,
-    inner: Arc<LeaseShared>,
-}
-
-#[derive(Default)]
-struct LeaseShared {
-    state: Mutex<LeaseState>,
-    wake: Notify,
-}
-
-#[derive(Default)]
-struct LeaseState {
-    without_leases: Option<String>,
-    leased: Option<Target>,
-    worker: Option<Worker>,
-}
-
-struct Worker {
-    stop: watch::Sender<bool>,
-    handle: JoinHandle<()>,
-}
-
-impl LeaseKeeper {
-    /// `source` gives the Web UI to renew on, read again for each renewal so that a token that
-    /// was changed reaches the next request.
-    pub fn new(
-        source: Arc<dyn Fn() -> Result<Target, WebUiError> + Send + Sync>,
-    ) -> Result<Self, reqwest::Error> {
-        Self::with_interval(source, Duration::from_secs_f64(WEB_UI_LEASE_RENEW_SECONDS))
-    }
-
-    fn with_interval(
-        source: Arc<dyn Fn() -> Result<Target, WebUiError> + Send + Sync>,
-        renew_every: Duration,
-    ) -> Result<Self, reqwest::Error> {
-        Ok(Self {
-            holder: uuid4().replace('-', ""),
-            client: WebClient::with_connect_timeout(LEASE_CONNECT_TIMEOUT)?,
-            source,
-            renew_every,
-            inner: Arc::new(LeaseShared::default()),
-        })
-    }
-
-    /// The name this process holds its lease under.
-    pub fn holder(&self) -> &str {
-        &self.holder
-    }
-
-    /// Keep a lease on the Web UI. Returns at once. The first renewal runs at once.
-    pub fn keep(&self) {
-        let mut state = self
-            .inner
-            .state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        state.without_leases = None;
-        if let Some(worker) = &state.worker
-            && !worker.handle.is_finished()
-            && !*worker.stop.borrow()
-        {
-            self.inner.wake.notify_one();
-            return;
-        }
-        let (stop, stopped) = watch::channel(false);
-        let handle = tokio::spawn(run_renewals(
-            self.holder.clone(),
-            self.client.clone(),
-            Arc::clone(&self.source),
-            self.renew_every,
-            Arc::clone(&self.inner),
-            stopped,
-        ));
-        state.worker = Some(Worker { stop, handle });
-    }
-
-    /// Stop renewing and give the lease back. `None` when this process holds no lease or the Web
-    /// UI did not answer. The second call does nothing.
-    pub async fn release(&self) -> Option<Value> {
-        let (worker, leased) = {
-            let mut state = self
-                .inner
-                .state
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner);
-            (state.worker.take(), state.leased.take())
-        };
-        if let Some(worker) = worker {
-            let _ = worker.stop.send(true);
-            self.inner.wake.notify_one();
-            let _ = tokio::time::timeout(RELEASE_JOIN_TIMEOUT, worker.handle).await;
-        }
-        let mut target = leased?;
-        if let Ok(fresh) = (self.source)()
-            && fresh.base_url == target.base_url
-        {
-            target.token = fresh.token;
-        }
-        target.max_retries = 0;
-        let reply = match self.client.lease(&target, true, &self.holder).await {
-            Ok(reply) => reply,
-            Err(err) => {
-                tracing::debug!(
-                    "释放租约失败（Web UI 可能已经退出）: {}",
-                    WebClient::describe(&err)
-                );
-                return None;
-            }
-        };
-        if reply.status != 200 {
-            return None;
-        }
-        reply.json().filter(Value::is_object)
-    }
-
-    /// Stop renewing without telling the Web UI. The lease then ends by itself.
-    pub fn abandon(&self) {
-        let mut state = self
-            .inner
-            .state
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        state.leased = None;
-        if let Some(worker) = state.worker.take() {
-            let _ = worker.stop.send(true);
-            self.inner.wake.notify_one();
-        }
-    }
-}
-
-async fn run_renewals(
-    holder: String,
-    client: WebClient,
-    source: Arc<dyn Fn() -> Result<Target, WebUiError> + Send + Sync>,
-    renew_every: Duration,
-    shared: Arc<LeaseShared>,
-    mut stopped: watch::Receiver<bool>,
-) {
-    while !*stopped.borrow() {
-        renew(&holder, &client, &source, &shared, &stopped).await;
-        tokio::select! {
-            () = shared.wake.notified() => {}
-            () = tokio::time::sleep(renew_every) => {}
-            _ = stopped.changed() => {}
-        }
-    }
-}
-
-async fn renew(
-    holder: &str,
-    client: &WebClient,
-    source: &Arc<dyn Fn() -> Result<Target, WebUiError> + Send + Sync>,
-    shared: &LeaseShared,
-    stopped: &watch::Receiver<bool>,
-) {
-    let Ok(mut target) = source() else {
-        return;
-    };
-    {
-        let state = shared.state.lock().unwrap_or_else(PoisonError::into_inner);
-        if state.without_leases.as_deref() == Some(target.base_url.as_str()) {
-            return;
-        }
-    }
-    target.max_retries = 0;
-    let reply = match client.lease(&target, false, holder).await {
-        Ok(reply) => reply,
-        Err(err) => {
-            tracing::debug!(
-                "续租失败（Web UI 可能没在运行）: {}",
-                WebClient::describe(&err)
-            );
-            return;
-        }
-    };
-    if reply.status == 404 {
-        let mut state = shared.state.lock().unwrap_or_else(PoisonError::into_inner);
-        state.without_leases = Some(target.base_url.clone());
-        drop(state);
-        tracing::info!(
-            "Web UI 没有租约接口（版本较旧），它不会自己退出: {}",
-            target.base_url
-        );
-        return;
-    }
-    if reply.status != 200 {
-        tracing::debug!("续租被拒绝: HTTP {}", reply.status);
-        return;
-    }
-    let mut state = shared.state.lock().unwrap_or_else(PoisonError::into_inner);
-    if *stopped.borrow() {
-        return;
-    }
-    let first = state
-        .leased
-        .as_ref()
-        .is_none_or(|leased| leased.base_url != target.base_url);
-    let url = target.base_url.clone();
-    state.leased = Some(target);
-    drop(state);
-    if first {
-        tracing::info!("已向 Web UI 登记租约: {url}");
-    }
-}
-
 /// Uses the Web UI that is already running at the configured address and never starts one.
 pub struct AttachOnly {
     config: Arc<ConfigHandle>,
@@ -345,10 +139,14 @@ impl AttachOnly {
         client: WebClient,
     ) -> Result<Self, reqwest::Error> {
         let for_lease_config = Arc::clone(&config);
-        let for_lease_env = Arc::clone(&env);
-        let lease = LeaseKeeper::new(Arc::new(move || {
-            target_from(for_lease_config.as_ref(), for_lease_env.as_ref())
-        }))?;
+        let token: TokenSource = Arc::new(move || {
+            for_lease_config
+                .snapshot()
+                .network_security
+                .api_token
+                .clone()
+        });
+        let lease = LeaseKeeper::new(token)?;
         Ok(Self {
             config,
             env,
@@ -404,7 +202,7 @@ impl WebUiProvider for AttachOnly {
             }
             match self.client.health(&target).await {
                 Ok(reply) if is_this_web_ui(&reply) => {
-                    self.lease.keep();
+                    self.lease.keep(&target);
                     return Ok(target);
                 }
                 Ok(reply) if reply.status == 200 => self.note_once(
@@ -594,110 +392,6 @@ mod tests {
                 .message
                 .starts_with("Web UI 配置错误: 1 validation error")
         );
-    }
-
-    fn keeper_for(port: u16, every: Duration) -> LeaseKeeper {
-        let mut config = Config::default();
-        config.web_ui.port = i64::from(port);
-        config.network_security.bind_interface = "127.0.0.1".to_owned();
-        let config = Arc::new(ConfigHandle::new(config));
-        let env: EnvLookup = Arc::new(|_| None);
-        LeaseKeeper::with_interval(
-            Arc::new(move || target_from(config.as_ref(), env.as_ref())),
-            every,
-        )
-        .expect("keeper")
-    }
-
-    fn counting_router(
-        renew_status: axum::http::StatusCode,
-        release_status: axum::http::StatusCode,
-    ) -> (Router, Arc<std::sync::atomic::AtomicUsize>) {
-        let renewals = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-        let counter = Arc::clone(&renewals);
-        let router = Router::new()
-            .route(
-                "/api/lease",
-                post(move || async move {
-                    counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-                    (
-                        renew_status,
-                        axum::Json(serde_json::json!({"status": "ok"})),
-                    )
-                }),
-            )
-            .route(
-                "/api/lease/release",
-                post(move || async move {
-                    (
-                        release_status,
-                        axum::Json(serde_json::json!({"status": "ok", "leases": 2})),
-                    )
-                }),
-            );
-        (router, renewals)
-    }
-
-    #[tokio::test]
-    async fn the_lease_is_renewed_on_a_timer() {
-        let (router, renewals) =
-            counting_router(axum::http::StatusCode::OK, axum::http::StatusCode::OK);
-        let port = serve(router).await;
-        let keeper = keeper_for(port, Duration::from_millis(40));
-        keeper.keep();
-        tokio::time::sleep(Duration::from_millis(400)).await;
-        let count = renewals.load(std::sync::atomic::Ordering::SeqCst);
-        assert!((4..=14).contains(&count), "{count}");
-        let answer = keeper.release().await.expect("answer");
-        assert_eq!(answer["leases"], 2);
-        let after = renewals.load(std::sync::atomic::Ordering::SeqCst);
-        tokio::time::sleep(Duration::from_millis(200)).await;
-        assert_eq!(renewals.load(std::sync::atomic::Ordering::SeqCst), after);
-    }
-
-    #[tokio::test]
-    async fn a_web_ui_without_lease_routes_is_left_alone_until_the_next_keep() {
-        let (router, renewals) = counting_router(
-            axum::http::StatusCode::NOT_FOUND,
-            axum::http::StatusCode::OK,
-        );
-        let port = serve(router).await;
-        let keeper = keeper_for(port, Duration::from_millis(40));
-        keeper.keep();
-        tokio::time::sleep(Duration::from_millis(300)).await;
-        assert_eq!(renewals.load(std::sync::atomic::Ordering::SeqCst), 1);
-        keeper.keep();
-        tokio::time::sleep(Duration::from_millis(300)).await;
-        assert_eq!(renewals.load(std::sync::atomic::Ordering::SeqCst), 2);
-        assert!(keeper.release().await.is_none());
-    }
-
-    #[tokio::test]
-    async fn a_refused_release_gives_no_answer() {
-        let (router, _) = counting_router(
-            axum::http::StatusCode::OK,
-            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-        );
-        let port = serve(router).await;
-        let keeper = keeper_for(port, Duration::from_millis(40));
-        keeper.keep();
-        tokio::time::sleep(Duration::from_millis(150)).await;
-        assert!(keeper.release().await.is_none());
-    }
-
-    #[tokio::test]
-    async fn an_abandoned_lease_is_not_given_back() {
-        let (router, renewals) =
-            counting_router(axum::http::StatusCode::OK, axum::http::StatusCode::OK);
-        let port = serve(router).await;
-        let keeper = keeper_for(port, Duration::from_millis(40));
-        keeper.keep();
-        tokio::time::sleep(Duration::from_millis(150)).await;
-        keeper.abandon();
-        let after = renewals.load(std::sync::atomic::Ordering::SeqCst);
-        tokio::time::sleep(Duration::from_millis(200)).await;
-        assert!(renewals.load(std::sync::atomic::Ordering::SeqCst) <= after + 1);
-        assert!(keeper.release().await.is_none());
     }
 
     #[test]
