@@ -1,0 +1,81 @@
+{
+  "name": "mcp_modern_first_frames_lines",
+  "about": "A blank line and a line that is not JSON count as frames before the first request. Four notifications, two blank lines and two broken ones fill the eight, so notifications/initialized comes ninth and is dropped.",
+  "handshake": false,
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "junk_0",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_1",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_2",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "send",
+      "id": "junk_3",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/foo"
+      }
+    },
+    {
+      "op": "raw",
+      "id": "blank_1",
+      "text": "",
+      "settle_ms": 50
+    },
+    {
+      "op": "raw",
+      "id": "blank_2",
+      "text": "",
+      "settle_ms": 50
+    },
+    {
+      "op": "raw",
+      "id": "broken_1",
+      "text": "not json",
+      "settle_ms": 50
+    },
+    {
+      "op": "raw",
+      "id": "broken_2",
+      "text": "{\"jsonrpc\":\"2.0\"",
+      "settle_ms": 50
+    },
+    {
+      "op": "send",
+      "id": "initialized",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "op": "send",
+      "id": "tools_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/list"
+      }
+    }
+  ]
+}

@@ -31,8 +31,8 @@ pub fn init(ctx: &AppCtx) {
 
 /// Put a task list and an active task into the state of the page. `tasks_json` is a JSON list of
 /// tasks as `GET /api/tasks` gives them, of which the page reads `task_id` and `status`. The
-/// browser test calls it, because the slice that fills the list comes later. Gives `false` when the
-/// page is not running or the list is not JSON of that kind.
+/// browser test calls it to set a list without a server. Gives `false` when the page is not running
+/// or the list is not JSON of that kind.
 #[wasm_bindgen]
 pub fn set_task_state(tasks_json: &str, active: Option<String>) -> bool {
     let (Some(ctx), Ok(tasks)) = (

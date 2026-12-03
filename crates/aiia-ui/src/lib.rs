@@ -63,8 +63,7 @@ pub fn teardown() {
 
 /// Show a message through the status line. `kind` is `success`, `warning`, `error` or `info`.
 /// Gives `false` when the page is not running or the kind is not one of the four. The browser
-/// test uses it to see the toast, because the code that shows toasts in the page belongs to
-/// slices that come later.
+/// test uses it to see the toast without an event that makes one.
 #[wasm_bindgen]
 pub fn show_status(message: &str, kind: &str) -> bool {
     boot::show_status(message, kind)

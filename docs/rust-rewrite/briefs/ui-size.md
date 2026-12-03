@@ -6,9 +6,9 @@ The page is the Web UI that runs in the browser. It is written in Rust and compi
 
 ## Where the page stands
 
-On `rust-rewrite` at `2d3bf53e` (S1, S2, S5, S6, S7, S8, S9 and S10 merged, S3 and S4 not yet): `app_bg.wasm` 502,337 bytes, `app.js` 15,912, `boot.js` 323, total 518,572. S3 and S4 add more. The join job `ui-join-1` and the merge of S3 and S4 come before this job. Start from the `rust-rewrite` that you get, measure again, and report the numbers before and after each lever.
+On `rust-rewrite` at `9c062e4f` (all slices S1 to S10 and the two joins merged): `boot.js` 323, `app.js` 16,284, `app_bg.wasm` 546,166, total 562,773 bytes of brotli. The page is 132,773 bytes (23.6 percent) over the gate. Start from the `rust-rewrite` that you get, measure again, and report the numbers before and after each lever.
 
-Per-crate size of the optimized code on that build, brotli of the function bodies of each crate (`tools/ui-dev/wasm-sizes.py`): `aiia_ui` 199 KB, `core` 59 KB, `comrak` 48 KB, `aiia_ui_core` 24 KB, `alloc` 20 KB, `serde_json` 18 KB, `aiia_ui_lottie` 17 KB, `aiia_ui_web` 14 KB, `js_sys` 9 KB, `serde` 7 KB, `aiia_ui_render` 5 KB. The data of the module (strings and tables) adds about 50 KB on top of the code. Inlined generics of Leptos, `web-sys` and `js-sys` count under `aiia_ui`, so that number is an upper bound for the code of the slices. Three single functions are large in the raw module: `aiia_ui_web::els::Els::bind_in` (76 KB raw), `aiia_ui::boot::boot` (64 KB raw) and `WebSurface::render` of the description (57 KB raw).
+Per-crate size of the code of that build (`tools/ui-dev/wasm-sizes.py` on a build with the name section; code bytes after `wasm-opt`): `aiia_ui` 627,855, `core` 194,152, `comrak` 131,626, `aiia_ui_core` 73,476, `alloc` 67,560, `serde_json` 49,035, `aiia_ui_web` 39,258, `aiia_ui_lottie` 36,312. Before `wasm-opt` the biggest single functions of the module were `aiia_ui_web::els::Els::bind_in` (76 KB), four functions of the `comrak` parser (97 KB together), `aiia_ui_render::render_with` (11 KB) and the `serde_json` struct deserializers (7 KB each). Inlined generics of Leptos, `web-sys` and `js-sys` count under `aiia_ui`, so that number is an upper bound for the code of the slices. The data of the module (strings and tables) adds to the code.
 
 ## Rules of this job
 
