@@ -714,7 +714,8 @@ const settleRead = (page, index, how, value) =>
     else waiting.reject(Object.assign(new Error("late"), { name: "NotAllowedError" }));
   }, { index, how, value });
 
-// What a person could see of the dialog and the answer box, with the text of the hint as it is.
+// What a person could see of the dialog and the answer box, with the text of the hint and of the
+// toast as they are. The toast is the pill that the status line of S1 makes for a success.
 const codeSnapshot = (page) =>
   page.evaluate(() => {
     const label = (el) => {
@@ -727,7 +728,9 @@ const codeSnapshot = (page) =>
     const hint = document.getElementById("code-paste-hint");
     const answer = document.getElementById("feedback-text");
     const active = document.activeElement;
+    const toast = document.getElementById("_aiia-toast");
     return {
+      toast: toast ? toast.textContent : null,
       show: panel.classList.contains("show"),
       hidden: panel.classList.contains("hidden"),
       hintKey: hint.getAttribute("data-i18n"),
