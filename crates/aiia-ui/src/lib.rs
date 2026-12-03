@@ -12,6 +12,7 @@ use wasm_bindgen::prelude::*;
 pub mod animations;
 pub mod app_ctx;
 pub mod boot;
+pub mod description;
 pub mod foundation;
 pub mod i18n;
 pub mod registry;
