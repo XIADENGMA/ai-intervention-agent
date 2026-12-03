@@ -1,2 +1,0 @@
-# Needs service-web: run_web builds a handle without a manager, so the settings routes cannot write config.toml. Checked with run_web opening the file: both steps that read the file pass.
-submit_surrogates_file
