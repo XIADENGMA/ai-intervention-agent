@@ -90,7 +90,10 @@ impl Server {
             std::fs::create_dir_all(state_path.join(sub))?;
         }
         let config_file = state_path.join("config.toml");
-        write_config(&config_file, config_template, &scenario.config)?;
+        match &scenario.config_text {
+            Some(text) => std::fs::write(&config_file, text)?,
+            None => write_config(&config_file, config_template, &scenario.config)?,
+        }
 
         let port = free_port()?;
         let host_is_set = scenario

@@ -1,0 +1,350 @@
+{
+  "scenario": "notify_send_wall",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "new_tasks_without_token",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "headers": {
+          "X-Forwarded-For": "10.2.0.1"
+        },
+        "body": {
+          "taskIds": [
+            "task-1"
+          ],
+          "count": 1
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_required",
+            "message": "This Web UI listens beyond this computer, so it needs the API token. Send it in the header 'Authorization: Bearer <token>' or 'X-API-Token: <token>', or sign in on the page.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "test_bark_without_token",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "headers": {
+          "X-Forwarded-For": "10.2.0.1"
+        },
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-wall"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_required",
+            "message": "This Web UI listens beyond this computer, so it needs the API token. Send it in the header 'Authorization: Bearer <token>' or 'X-API-Token: <token>', or sign in on the page.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "system_test_without_token",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/notifications/test",
+        "headers": {
+          "X-Forwarded-For": "10.2.0.1"
+        },
+        "body": {
+          "provider": "bark"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "token_required",
+            "message": "This Web UI listens beyond this computer, so it needs the API token. Send it in the header 'Authorization: Bearer <token>' or 'X-API-Token: <token>', or sign in on the page.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "new_tasks_with_wrong_token",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "headers": {
+          "X-API-Token": "wrong",
+          "X-Forwarded-For": "10.2.0.1"
+        },
+        "body": {
+          "taskIds": [
+            "task-1"
+          ],
+          "count": 1
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "cache-control: no-store",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "www-authenticate: Bearer realm=\"ai-intervention-agent\"",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "invalid_token",
+            "message": "The API token is not right.",
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "new_tasks_with_token",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "headers": {
+          "Authorization": "Bearer contract-token-0123456789",
+          "X-Forwarded-For": "10.2.0.1"
+        },
+        "body": {
+          "taskIds": [
+            "task-1"
+          ],
+          "count": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_wall>",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "test_bark_with_token",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "headers": {
+          "Authorization": "Bearer contract-token-0123456789",
+          "X-Forwarded-For": "10.2.0.1"
+        },
+        "body": {
+          "bark_url": "<var:bark_url>",
+          "bark_device_key": "key-wall"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "message": "Test push sent. Look at your iPhone.",
+            "status": "success"
+          }
+        }
+      }
+    },
+    {
+      "step": "system_test_with_token",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/notifications/test",
+        "headers": {
+          "Authorization": "Bearer contract-token-0123456789",
+          "X-Forwarded-For": "10.2.0.1"
+        },
+        "body": {
+          "provider": "system"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://0.0.0.0:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 6",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "",
+            "message": "没有可触发的 provider；请检查 notification.{bark|web|sound|system}_enabled，声音通道还要看 notification.sound_mute",
+            "providers_dispatched": [],
+            "success": false
+          }
+        }
+      }
+    },
+    {
+      "step": "pushes",
+      "request": {
+        "method": "BARK",
+        "path": ""
+      },
+      "response": {
+        "status": 200,
+        "headers": [],
+        "body": {
+          "kind": "json",
+          "value": {
+            "requests": [
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "143"
+                },
+                "body": {
+                  "title": "AI Intervention Agent",
+                  "body": "有新提问：task-1",
+                  "device_key": "key-system-test",
+                  "source": "web_ui",
+                  "event": "new_tasks",
+                  "count": 1
+                }
+              },
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "124"
+                },
+                "body": {
+                  "title": "AI Intervention Agent test",
+                  "body": "This is a test push. If you can read it, Bark works.",
+                  "device_key": "key-wall"
+                }
+              }
+            ],
+            "timed_out": false
+          }
+        }
+      }
+    }
+  ]
+}

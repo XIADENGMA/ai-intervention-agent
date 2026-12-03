@@ -1,0 +1,53 @@
+{
+  "name": "system_host_open_config_no_editor",
+  "about": "With no editor and no system opener on the PATH, and a variable that names no program, the route answers 500 with a fixed text. So does a request that asks for the system opener or for a known editor that is not there.",
+  "env": {
+    "PATH": "/nonexistent",
+    "AI_INTERVENTION_AGENT_OPEN_WITH": "no-such-editor"
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "default",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "system",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "editor": "system"
+      }
+    },
+    {
+      "op": "request",
+      "id": "default_word",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "editor": "default"
+      }
+    },
+    {
+      "op": "request",
+      "id": "zed",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "editor": "zed"
+      }
+    },
+    {
+      "op": "request",
+      "id": "path_error_comes_first",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": 5
+      }
+    }
+  ]
+}

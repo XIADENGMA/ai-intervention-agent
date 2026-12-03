@@ -1,0 +1,70 @@
+{
+  "name": "system_host_token_rotate_limit",
+  "about": "Rotation allows 5 requests per hour per client. The 6th gets 429.",
+  "fuzzy": {
+    "header:retry-after": "any",
+    "$.age_seconds": "any"
+  },
+  "steps": [
+    {
+      "op": "align"
+    },
+    {
+      "op": "request",
+      "id": "rotate_1",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "capture": {
+        "t1": "$.api_token"
+      }
+    },
+    {
+      "op": "request",
+      "id": "rotate_2",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "capture": {
+        "t2": "$.api_token"
+      }
+    },
+    {
+      "op": "request",
+      "id": "rotate_3",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "capture": {
+        "t3": "$.api_token"
+      }
+    },
+    {
+      "op": "request",
+      "id": "rotate_4",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "capture": {
+        "t4": "$.api_token"
+      }
+    },
+    {
+      "op": "request",
+      "id": "rotate_5",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "capture": {
+        "t5": "$.api_token"
+      }
+    },
+    {
+      "op": "request",
+      "id": "rotate_6",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token"
+    },
+    {
+      "op": "request",
+      "id": "info",
+      "method": "GET",
+      "path": "/api/system/api-token-info"
+    }
+  ]
+}

@@ -17,6 +17,7 @@
 pub mod compare;
 pub mod coverage;
 pub mod exec;
+pub mod fake_bark;
 pub mod mcp;
 pub mod raw;
 pub mod scenario;
@@ -158,12 +159,27 @@ impl Layout {
 
 /// Run a scenario against a fresh server of `target`.
 pub fn run_once(layout: &Layout, target: &Target, scenario: &Scenario) -> Result<Transcript> {
+    // The fake Bark server comes first: the server reads its address from the configuration.
+    let rig = scenario
+        .bark
+        .clone()
+        .map(fake_bark::Rig::start)
+        .transpose()
+        .context("start the fake Bark server")?;
+    let started;
+    let scenario = match &rig {
+        Some(rig) => {
+            started = scenario.with_start_vars(rig.vars());
+            &started
+        }
+        None => scenario,
+    };
     let server = Server::start(target, scenario, &layout.config_template())?;
     let label = match target {
         Target::Oracle { src, .. } => format!("python oracle @ {}", source_revision(src)),
         Target::Candidate { .. } => "rust candidate".to_owned(),
     };
-    let mut transcript = exec::run_scenario(&server, scenario, &label)?;
+    let mut transcript = exec::run_scenario(&server, scenario, &label, rig.as_ref())?;
     if transcript.aborted.is_some() {
         let tail = server.log_tail();
         if !tail.is_empty() {

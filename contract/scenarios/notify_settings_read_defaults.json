@@ -1,0 +1,18 @@
+{
+  "name": "notify_settings_read_defaults",
+  "about": "The two read routes on the default config, and the update routes with a body that names no setting. Unknown names are ignored. The reset needs no body.",
+  "steps": [
+    {"op": "request", "id": "notification", "path": "/api/get-notification-config"},
+    {"op": "request", "id": "prompts", "path": "/api/get-feedback-prompts"},
+    {"op": "request", "id": "notification_query", "path": "/api/get-notification-config?x=1&y=2"},
+    {"op": "request", "id": "prompts_query", "path": "/api/get-feedback-prompts?x=1"},
+    {"op": "request", "id": "update_empty", "method": "POST", "path": "/api/update-notification-config", "json": {}},
+    {"op": "request", "id": "update_unknown", "method": "POST", "path": "/api/update-notification-config", "json": {"unknown": 1, "enabledd": true, "bark_timeout": 5}},
+    {"op": "request", "id": "update_only_ignored", "method": "POST", "path": "/api/update-notification-config", "json": {"enabled_": true, "": 1, " ": 2}},
+    {"op": "request", "id": "feedback_empty", "method": "POST", "path": "/api/update-feedback-config", "json": {}},
+    {"op": "request", "id": "feedback_ignored", "method": "POST", "path": "/api/update-feedback-config", "json": {"backend_max_wait": 5, "skill_dirs": ["x"], "local_image_dirs": ["y"], "frontendCountdown": 5, "auto_resubmit_timeout": 5}},
+    {"op": "request", "id": "reset_bare", "method": "POST", "path": "/api/reset-feedback-config"},
+    {"op": "request", "id": "prompts_after", "path": "/api/get-feedback-prompts"},
+    {"op": "request", "id": "notification_after", "path": "/api/get-notification-config"}
+  ]
+}
