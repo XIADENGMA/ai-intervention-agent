@@ -9,10 +9,13 @@
 //! is read back. When it does not mean what the caller asked for, the whole file is written
 //! fresh, as Python does.
 //!
-//! The layout agrees with tomlkit for the files that the program and its templates make. It
-//! differs in a few odd cases: dotted keys and inline tables, a key that changes from a value to
-//! a table or back, tables written out of order, headers with spaces inside the brackets, and
-//! files with CRLF line ends. The text means the same and keeps its comments there.
+//! The layout agrees with tomlkit for the files that the program and its templates make, and for
+//! the edits that move an item: a key that changes from a value to a table or back, an array of
+//! tables that becomes an empty array, a table whose parent has no header. The recorded saves in
+//! `contract/vectors/config_toml_edits.json.gz` hold that to the byte. It differs in a few odd
+//! cases: dotted keys and inline tables, tables written out of order, headers with spaces inside
+//! the brackets, and files with CRLF line ends, which the file reader never hands over. The text
+//! means the same and keeps its comments there.
 //!
 //! The fresh text follows tomlkit: bare or basic keys, basic strings with `\uXXXX` escapes,
 //! Python float text, inline arrays, plain values before tables, and a blank line before each
@@ -603,6 +606,21 @@ fn copy_decor(old: &Item, new: &mut Item) {
                 new.decor_mut().set_prefix(prefix.clone());
             }
         }
+        (Item::ArrayOfTables(old), Item::Table(new)) => {
+            // The lines in front of the array stay, and its indent is not the table's.
+            if let Some(first) = old.iter().next() {
+                new.set_position(first.position());
+                set_header_prefix(new, split_header_line(&prefix_of(first)).0);
+            }
+        }
+        (Item::Table(old), Item::ArrayOfTables(new)) => {
+            if let Some(first) = new.iter_mut().next() {
+                first.set_position(old.position());
+                if let Some(prefix) = old.decor().prefix() {
+                    first.decor_mut().set_prefix(prefix.clone());
+                }
+            }
+        }
         _ => {}
     }
 }
@@ -629,16 +647,25 @@ fn keep_literal_quotes(old: &Item, value: &Value) -> Result<Option<toml_edit::Va
 /// replacement of another kind takes along. The indent of the item's own line goes with the
 /// item.
 fn leading_text(table: &Table, key: &str) -> String {
-    let raw = match table.get_key_value(key) {
-        Some((_, Item::Table(inner))) => inner.decor().prefix(),
-        Some((_, Item::ArrayOfTables(tables))) => tables
-            .iter()
-            .next()
-            .and_then(|first| first.decor().prefix()),
-        Some(_) | None => None,
+    let text = match table.get(key) {
+        Some(Item::Table(inner)) => header_prefix(inner),
+        Some(Item::ArrayOfTables(tables)) => tables.iter().next().map(prefix_of),
+        _ => None,
     };
-    let text = raw.and_then(|text| text.as_str()).unwrap_or("");
-    split_header_line(text).0.to_owned()
+    split_header_line(&text.unwrap_or_default()).0.to_owned()
+}
+
+/// The text in front of the first header that a table prints. A table with nothing but tables
+/// under it prints none, and its first table has the text.
+fn header_prefix(table: &Table) -> Option<String> {
+    if !is_hidden(table) {
+        return Some(prefix_of(table));
+    }
+    table.iter().find_map(|(_, item)| match item {
+        Item::Table(inner) => header_prefix(inner),
+        Item::ArrayOfTables(tables) => tables.iter().next().map(prefix_of),
+        _ => None,
+    })
 }
 
 /// The comment lines and empty lines in front of a plain key. tomlkit keeps them as items of
@@ -929,6 +956,26 @@ struct Edit {
     /// Tables that lost a key. tomlkit leaves an empty slot where it was, so their body is never
     /// empty again.
     cleared: Vec<Path>,
+    /// Tables that lost the first table under them. tomlkit leaves an empty slot in front of the
+    /// next table, and a key that is added later lands in front of the slot, so that the next
+    /// table does not get an empty line.
+    slots: Vec<Path>,
+    /// Tables that lost their last table while another table stayed. tomlkit leaves the empty
+    /// slot below the tables that stay, and Python writes a key that it adds later into that
+    /// slot, which is below the last table and inside it. Such a file reads back with the key
+    /// in the wrong place.
+    trailing_slots: Vec<Path>,
+    /// The empty line that belongs to the first table written under a table, after the lines
+    /// that tomlkit keeps in the table in front of its tables. A table that is written later
+    /// goes in front of the first one and below those lines, and the empty line stays with the
+    /// table it belongs to.
+    own: Vec<(Path, String)>,
+    /// Headers that tomlkit writes without a line break, because a table took the empty trail
+    /// of the array of tables that it replaced. The last of them ends the file without one.
+    bare: Vec<String>,
+    /// A key went where the file would read it as a key of another table. Python notices when it
+    /// reads the text back, and writes the file again from the data.
+    misplaced: bool,
     /// A new key goes where plain `table[key] = value` of tomlkit puts it in every table, which
     /// is below the comments that follow the last key. The save of the config puts it above
     /// them, so that they stay with the next header. Only the migration of an old file
@@ -943,6 +990,11 @@ impl Edit {
             unfinished: !original.ends_with('\n'),
             at_end: false,
             cleared: Vec::new(),
+            slots: Vec::new(),
+            trailing_slots: Vec::new(),
+            own: Vec::new(),
+            bare: Vec::new(),
+            misplaced: false,
             plain_assignment: false,
         }
     }
@@ -950,6 +1002,13 @@ impl Edit {
     fn text(&self) -> String {
         let mut text = self.doc.to_string();
         if self.unfinished && !self.at_end && text.ends_with('\n') {
+            text.pop();
+        }
+        if self
+            .bare
+            .iter()
+            .any(|header| text.ends_with(&format!("{header}\n")))
+        {
             text.pop();
         }
         text
@@ -972,22 +1031,104 @@ impl Edit {
             .map(|header| header.position)
             .chain(own)
             .max()?;
-        all.into_iter()
+        let next = all
+            .into_iter()
             .find(|header| header.position > end)
-            .map(|header| header.path)
+            .map(|header| header.path)?;
+        let shared = next.iter().zip(path).take_while(|(a, b)| a == b).count();
+        Some(self.printed_first(next, shared + 1))
     }
 
-    /// The first header under the table at `path`.
+    /// A table that took a plain value after the file was read, and has no header of its own in
+    /// the file. It prints one, in front of its first table.
+    fn is_revealed(&self, path: &[Step]) -> bool {
+        table_at(self.doc.as_table(), path).is_some_and(|table| {
+            table.is_implicit()
+                && table.position().is_none()
+                && table.iter().any(|(_, item)| item.is_value())
+        })
+    }
+
+    /// The header that comes first of `header` and the tables above it that print one now, going
+    /// no higher than the tables with `floor` steps in their path.
+    fn printed_first(&self, header: Path, floor: usize) -> Path {
+        (floor..header.len())
+            .map(|len| header[..len].to_vec())
+            .find(|ancestor| self.is_revealed(ancestor))
+            .unwrap_or(header)
+    }
+
+    /// The first header under the table at `path`. A header that was added in front of the
+    /// first old one, by a table that replaced a value, comes first.
     fn first_header_below(&self, path: &[Step]) -> Option<Path> {
         let old = self
             .headers()
             .into_iter()
-            .find(|header| header.path.len() > path.len() && header.path.starts_with(path));
-        if let Some(header) = old {
-            return Some(header.path);
-        }
+            .find(|header| header.path.len() > path.len() && header.path.starts_with(path))
+            .map(|header| header.path);
         let table = table_at(self.doc.as_table(), path)?;
-        first_new_header(table, &mut path.to_vec())
+        let new = first_new_header(table, &mut path.to_vec());
+        let first = match (old, new) {
+            (Some(old), Some(new)) => {
+                let order = |found: &Path| {
+                    table
+                        .iter()
+                        .position(|(name, _)| name == found[path.len()].key())
+                };
+                if order(&new) < order(&old) {
+                    Some(new)
+                } else {
+                    Some(old)
+                }
+            }
+            (old, new) => old.or(new),
+        };
+        first.map(|header| self.printed_first(header, path.len() + 1))
+    }
+
+    /// A table with nothing but tables under it prints no header. It prints one when a plain
+    /// value comes into it. The empty lines and comments in front of its first table were never
+    /// part of it, they are items of the table before it, so they end up in front of the new
+    /// header and not between it and its first table.
+    fn reveal(&mut self, path: &[Step]) {
+        if path.is_empty() {
+            return;
+        }
+        let Some(table) = table_at(self.doc.as_table(), path) else {
+            return;
+        };
+        if !is_hidden(table) {
+            return;
+        }
+        let Some(first) = self.first_header_below(path) else {
+            return;
+        };
+        let Some(inner) = table_at_mut(self.doc.as_table_mut(), &first) else {
+            return;
+        };
+        let old = prefix_of(inner);
+        let (lines, indent) = split_header_line(&old);
+        let (lines, indent) = (lines.to_owned(), indent.to_owned());
+        inner.decor_mut().set_prefix(indent);
+        if let Some(table) = table_at_mut(self.doc.as_table_mut(), path) {
+            let had = prefix_of(table);
+            table.decor_mut().set_prefix(format!("{had}{lines}"));
+        }
+    }
+
+    fn own_in(&self, path: &[Step]) -> String {
+        self.own
+            .iter()
+            .find(|(own, _)| own == path)
+            .map(|(_, lines)| lines.clone())
+            .unwrap_or_default()
+    }
+
+    fn set_own(&mut self, path: &[Step], lines: String) {
+        match self.own.iter_mut().find(|(own, _)| own == path) {
+            Some(entry) => entry.1 = lines,
+            None => self.own.push((path.to_vec(), lines)),
+        }
     }
 
     fn trailing(&self) -> String {
@@ -1024,8 +1165,16 @@ impl Edit {
         origin: &Origin,
     ) -> Result<(), ConfigError> {
         let item = Item::Value(edit_value(value)?);
+        self.reveal(path);
         let table = table_at(self.doc.as_table(), path).ok_or_else(vanished)?;
         let (leading, replaces, first_table) = origin.parts();
+        if !replaces
+            && !self.plain_assignment
+            && !path.is_empty()
+            && self.trailing_slots.iter().any(|slot| slot == path)
+        {
+            self.misplaced = true;
+        }
         let spaces = if replaces {
             String::new()
         } else {
@@ -1039,6 +1188,7 @@ impl Edit {
             || child.is_some()
         {
             let before_table = !first_table
+                && !self.slots.iter().any(|slot| slot == path)
                 && child
                     .as_ref()
                     .and_then(|below| below.get(path.len()))
@@ -1104,12 +1254,16 @@ impl Edit {
         let parent = table_at(self.doc.as_table(), path).ok_or_else(vanished)?;
         let bare = parent.is_empty() && !self.cleared.iter().any(|cleared| cleared == path);
         let (leading, replaces, _) = origin.parts();
+        if replaces && let Some(first) = self.first_header_below(path) {
+            return self.add_section_before(path, key, item, &first);
+        }
         let spaces = if replaces {
             String::new()
         } else {
             header_spaces(parent)
         };
-        let lead = if let Some(next) = self.header_after(path) {
+        let first_under = self.first_header_below(path).is_none();
+        let (lead, lines_held) = if let Some(next) = self.header_after(path) {
             let table = table_at_mut(self.doc.as_table_mut(), &next).ok_or_else(vanished)?;
             let old = prefix_of(table);
             let (lines, indent) = split_header_line(&old);
@@ -1118,8 +1272,9 @@ impl Edit {
             } else {
                 with_blank_line(lines)
             };
+            let held = lines.to_owned();
             table.decor_mut().set_prefix(indent);
-            lead
+            (lead, held)
         } else {
             let trailing = self.trailing();
             self.doc.set_trailing("");
@@ -1129,8 +1284,20 @@ impl Edit {
                 with_blank_line(&trailing)
             };
             self.at_end = true;
-            lead
+            (lead, trailing)
         };
+        let own = format!(
+            "{}{leading}{}",
+            lead.strip_prefix(lines_held.as_str()).unwrap_or(&lead),
+            if matches!(item, Item::Table(_)) {
+                &spaces
+            } else {
+                ""
+            }
+        );
+        if first_under {
+            self.set_own(path, own);
+        }
         if path.is_empty() {
             let mut next = max_position(self.doc.as_table()) + 1;
             match &mut item {
@@ -1155,6 +1322,59 @@ impl Edit {
         Ok(())
     }
 
+    /// A table or an array of tables that replaces a plain value goes in front of the first
+    /// table under the section, and not at its end. The empty lines and comments in front of
+    /// a table that the file had were items of the section, so they stay in front of the new
+    /// table. The empty line that a table written in this run has in front of it is its own, and
+    /// stays with it. A table, unlike an array of tables, gets an empty line after it, as
+    /// tomlkit adds one whenever the table is not the last item.
+    fn add_section_before(
+        &mut self,
+        path: &[Step],
+        key: &str,
+        mut item: Item,
+        first: &Path,
+    ) -> Result<(), ConfigError> {
+        let own = self.own_in(path);
+        let anchor = table_at_mut(self.doc.as_table_mut(), first).ok_or_else(vanished)?;
+        let old = prefix_of(anchor);
+        let (before_new, behind) = if anchor.position().is_some() {
+            let (lines, indent) = split_header_line(&old);
+            (lines.to_owned(), indent.to_owned())
+        } else if let Some(held) = old.strip_suffix(own.as_str()) {
+            (held.to_owned(), own)
+        } else {
+            (String::new(), old)
+        };
+        let behind = if matches!(item, Item::Table(_)) {
+            format!("\n{behind}")
+        } else {
+            behind
+        };
+        anchor.decor_mut().set_prefix(behind);
+        set_item_prefix(&mut item, &before_new);
+        self.set_own(path, String::new());
+        let parent = table_at_mut(self.doc.as_table_mut(), path).ok_or_else(vanished)?;
+        let later: Vec<String> = parent
+            .iter()
+            .filter(|(_, item)| match item {
+                Item::Table(table) => !table.is_dotted(),
+                Item::ArrayOfTables(_) => true,
+                _ => false,
+            })
+            .map(|(name, _)| name.to_owned())
+            .collect();
+        let moved: Vec<(Key, Item)> = later
+            .iter()
+            .filter_map(|name| parent.remove_entry(name))
+            .collect();
+        parent.insert_formatted(&edit_key(key, "")?, item);
+        for (name, section) in moved {
+            parent.insert_formatted(&name, section);
+        }
+        Ok(())
+    }
+
     /// `table[key] = value` for a key that the table has. A value of the same kind keeps the
     /// comment and the spacing around the old one. Another kind goes where a new key goes and
     /// takes the comments in front of the old item along.
@@ -1164,6 +1384,11 @@ impl Edit {
         let Some(old) = table.get(key) else {
             return self.add(path, key, value, &Origin::New);
         };
+        if is_section_item(old) && !is_section_item(&new) {
+            self.reveal(path);
+        }
+        let table = table_at(self.doc.as_table(), path).ok_or_else(vanished)?;
+        let old = table.get(key).ok_or_else(vanished)?;
         if is_section_item(old) != is_section_item(&new) {
             let first_table = is_section_item(old)
                 && self
@@ -1183,10 +1408,31 @@ impl Edit {
                 .skip(1)
                 .find(|(_, item)| item.is_value())
                 .map(|(name, _)| name.to_owned());
+            let owns_leading = first_table && (path.is_empty() || !is_hidden(table));
+            let last_of_tables = is_section_item(old)
+                && table
+                    .iter()
+                    .any(|(name, item)| name != key && is_section_item(item))
+                && !table
+                    .iter()
+                    .skip_while(|(name, _)| *name != key)
+                    .skip(1)
+                    .any(|(_, item)| is_section_item(item));
+            let gap = self.gap_after_item(path, key, old);
             let table = table_at_mut(self.doc.as_table_mut(), path).ok_or_else(vanished)?;
             table.remove(key);
             self.cleared.push(path.to_vec());
+            if first_table {
+                self.slots.push(path.to_vec());
+            }
+            if last_of_tables {
+                self.trailing_slots.push(path.to_vec());
+            }
             self.leave_lines(path, next_key.as_deref(), &stays);
+            let leading = match gap {
+                Some(next) => self.leave_section_gaps(&next, leading, owns_leading),
+                None => leading,
+            };
             return self.add(
                 path,
                 key,
@@ -1201,22 +1447,48 @@ impl Edit {
             new = Item::Value(literal);
         }
         let after_array = match (old, &new) {
-            (Item::ArrayOfTables(tables), Item::ArrayOfTables(_)) if !tables.is_empty() => {
-                let mut last = path.to_vec();
-                last.push(Step::Element(key.to_owned(), tables.len() - 1));
-                Some(self.header_after(&last))
-            }
+            (Item::ArrayOfTables(_) | Item::Table(_), Item::ArrayOfTables(_))
+            | (Item::ArrayOfTables(_), Item::Table(_)) => self.gap_after_item(path, key, old),
             _ => None,
         };
+        // A table over an array of tables takes the empty trail of the array. Its header runs into
+        // the next line, which tomlkit writes at once when anything follows. The empty table that
+        // ends the file stays without it. A table with something in it is followed by an empty
+        // line when a table comes after it in the same table.
+        let mut blank_after = false;
+        if let (Item::ArrayOfTables(_), Item::Table(inner)) = (old, &new) {
+            if inner.is_empty() {
+                let mut names: Vec<String> = path.iter().map(|step| key_text(step.key())).collect();
+                names.push(key_text(key));
+                self.bare.push(format!("[{}]", names.join(".")));
+            } else {
+                blank_after = table
+                    .iter()
+                    .skip_while(|(name, _)| *name != key)
+                    .skip(1)
+                    .any(|(_, item)| is_section_item(item));
+            }
+        }
         copy_decor(old, &mut new);
         let table = table_at_mut(self.doc.as_table_mut(), path).ok_or_else(vanished)?;
         if let Some(slot) = table.get_mut(key) {
             *slot = new;
         }
         if let Some(next) = after_array {
-            self.drop_gap_after(next);
+            self.drop_gap_after(next.clone());
+            if blank_after && let Some(next) = next {
+                self.blank_line_before(&next);
+            }
         }
         Ok(())
+    }
+
+    /// An empty line in front of the header at `path`, above its indent.
+    fn blank_line_before(&mut self, path: &[Step]) {
+        if let Some(table) = table_at_mut(self.doc.as_table_mut(), path) {
+            let old = prefix_of(table);
+            table.decor_mut().set_prefix(format!("\n{old}"));
+        }
     }
 
     /// Comment lines of a key that went stay where they were. They end up in front of the next
@@ -1251,6 +1523,62 @@ impl Edit {
         }
         let trailing = self.trailing();
         self.doc.set_trailing(format!("{lines}{trailing}"));
+    }
+
+    /// The header that follows a table or an array of tables of the table at `path`, found
+    /// before the item goes. `None` when the item prints no header, so that there is no gap to
+    /// drop. The inner `None` is for an item at the end of the file.
+    fn gap_after_item(&self, path: &[Step], key: &str, item: &Item) -> Option<Option<Path>> {
+        let mut last = path.to_vec();
+        match item {
+            Item::ArrayOfTables(tables) if !tables.is_empty() => {
+                last.push(Step::Element(key.to_owned(), tables.len() - 1));
+            }
+            Item::Table(_) => last.push(Step::Key(key.to_owned())),
+            _ => return None,
+        }
+        let prints_header = table_at(self.doc.as_table(), &last)
+            .and_then(Table::position)
+            .is_some()
+            || self
+                .headers()
+                .iter()
+                .any(|header| header.path.starts_with(&last));
+        prints_header.then(|| self.header_after(&last))
+    }
+
+    /// What becomes of the empty lines and comments around a table that a plain value replaces.
+    /// tomlkit keeps the lines in front of the first table of a section in that section, and a
+    /// new key goes below the comments among them and above the empty lines at their end. The
+    /// lines after the last key of the old table were part of it, so they go with it. Returns
+    /// the lines that stay in front of the new key. The empty lines that follow it are put in
+    /// front of the next header. Lines that belonged to the table before this one stay where
+    /// they are, in front of the next header.
+    fn leave_section_gaps(
+        &mut self,
+        next: &Option<Path>,
+        lines: String,
+        in_front_of_new_key: bool,
+    ) -> String {
+        self.drop_gap_after(next.clone());
+        let (above, below) = if in_front_of_new_key {
+            let (above, below) = split_blank_tail(&lines);
+            (above.to_owned(), below.to_owned())
+        } else {
+            (String::new(), lines)
+        };
+        if !below.is_empty() {
+            match next {
+                Some(path) => {
+                    if let Some(table) = table_at_mut(self.doc.as_table_mut(), path) {
+                        let indent = prefix_of(table);
+                        table.decor_mut().set_prefix(format!("{below}{indent}"));
+                    }
+                }
+                None => self.doc.set_trailing(below),
+            }
+        }
+        above
     }
 
     /// tomlkit builds the replacement of an array of tables anew. The empty lines and comments
@@ -1330,6 +1658,15 @@ pub fn toml_as_intended(
             "what was read back differs from what was to be written".to_owned()
         }
     };
+    written_fresh(before, updates, &problem)
+}
+
+/// Write the data of the file with the updates laid over it, as a new file.
+fn written_fresh(
+    before: Map<String, Value>,
+    updates: &Map<String, Value>,
+    problem: &str,
+) -> Result<String, ConfigError> {
     tracing::warn!(
         "keeping the layout would change what the config means ({problem}); \
          writing the whole file again, settings unchanged, comments and layout not kept"
@@ -1364,7 +1701,24 @@ pub fn save_toml_with_comments(
     };
     let mut edit = Edit::new(parse_document(original)?, original);
     edit.update_table(&mut Vec::new(), &to_save)?;
-    toml_as_intended(&edit.text(), original, &to_save)
+    finished(&edit, original, &to_save)
+}
+
+/// The text of the edit, checked. A key that went to the wrong table fails the check, as it does
+/// in Python, where the text with the key in it reads back wrong.
+fn finished(
+    edit: &Edit,
+    original: &str,
+    updates: &Map<String, Value>,
+) -> Result<String, ConfigError> {
+    if edit.misplaced {
+        return written_fresh(
+            parse_toml(original)?,
+            updates,
+            "what was read back differs from what was to be written",
+        );
+    }
+    toml_as_intended(&edit.text(), original, updates)
 }
 
 /// Write `network_security` into `original`, and nothing else. Returns an empty string when
@@ -1383,7 +1737,7 @@ pub fn save_network_security_toml(
         Value::Object(ns_config.clone()),
     )]);
     edit.update_table(&mut Vec::new(), &updates)?;
-    toml_as_intended(&edit.text(), original, &updates)
+    finished(&edit, original, &updates)
 }
 
 /// Lay the data of an old JSON config over the template, the way `_migrate_jsonc_to_toml` does:
