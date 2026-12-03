@@ -25,7 +25,7 @@
 //   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline.
 //
 // Usage:
-//   node tools/browser/s7_render.mjs [--engine chromium|webkit] [--only NAME] [--out FILE]
+//   [AIIA_S7_CORPUS=FILE] node tools/browser/s7_render.mjs [--engine chromium|webkit] [--only NAME] [--out FILE]
 // Sections: corpus, security, zoom, shapes, code, math, details, guards.
 
 import fs from "node:fs";
@@ -48,7 +48,9 @@ const playwright = loadPlaywright();
 const VERSION = wasmManifest().version;
 const APP_URL = `/static/js/wasm/app.js?v=${VERSION}`;
 
-const CORPUS = JSON.parse(fs.readFileSync(path.join(REPO, "tools/golden/js/inputs/ui_render_corpus.json"), "utf8"));
+// `AIIA_S7_CORPUS` names a file with a list of `{name, text}` to replay in place of the 115 prompts,
+// for a bigger run (the texts of the recorded vectors, say).
+const CORPUS = JSON.parse(fs.readFileSync(process.env.AIIA_S7_CORPUS || path.join(REPO, "tools/golden/js/inputs/ui_render_corpus.json"), "utf8"));
 
 // The cases of the corpus that the two Markdown parsers do not agree on, and why. The same list
 // as `crates/aiia-ui-render/tests/accepted_render_differences.tsv`, cut to the 115 cases. A
