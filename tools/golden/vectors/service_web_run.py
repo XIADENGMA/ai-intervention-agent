@@ -475,6 +475,55 @@ def run_cases() -> list[dict[str, Any]]:
         cases.append((bad, None, None))
     cases.append((["--port=8082", "--prompt=eq", "--host=0.0.0.0"], None, None))
 
+    # A flag that is given twice keeps its last value. The contract harness depends on it: it
+    # starts the server with `--prompt ""` and appends the flags of the scenario.
+    for repeated in [
+        ["--prompt", "first", "--prompt", "second"],
+        ["--prompt=first", "--prompt", "second"],
+        ["--port", "9000", "--port", "9001"],
+        ["--host", "0.0.0.0", "--host", "localhost"],
+        ["--auto-resubmit-timeout", "5", "--auto-resubmit-timeout", "60"],
+        ["--predefined-options", "a|||b", "--predefined-options", "c"],
+        ["--task-id", "one", "--task-id", "two"],
+        ["--exit-when-unused", "--exit-when-unused"],
+        [
+            *spawn,
+            "--prompt",
+            "later",
+            "--predefined-options",
+            "x|||y",
+            "--task-id",
+            "t-9",
+        ],
+        [*spawn, "--auto-resubmit-timeout", "77"],
+        ["--port", "9000", "--port", "abc"],
+    ]:
+        cases.append((repeated, None, None))
+
+    # argparse takes the start of a long name when no other name starts the same way, and
+    # refuses it when two do.
+    for short in [
+        ["--prom", "hi"],
+        ["--pro=hi"],
+        ["--pred", "a|||b"],
+        ["--task", "t-2"],
+        ["--auto", "30"],
+        ["--auto-resubmit", "-5"],
+        ["--ho", "0.0.0.0", "--po", "9100"],
+        ["--ext", "https://ai.example.com"],
+        ["--exi"],
+        ["--m", "desk.local"],
+        ["--tr", "a,b"],
+        ["--ex"],
+        ["--t", "x"],
+        ["--p", "x"],
+        ["--pr", "x"],
+        ["--port-"],
+        ["--prompts", "x"],
+    ]:
+        cases.append((short, None, None))
+    cases.append((["--ou", "{OUT}/short.json"], {"user_input": "x"}, None))
+
     # The summary that follows the answer.
     base = ["--prompt", "p"]
     answers: list[Any] = [
@@ -642,6 +691,7 @@ def section_cases() -> list[dict[str, Any]]:
         0, -5, 1, 5, 9, 10, 11, 239, 240, 3600, 3601, 99999999999, -99999999999,
         "120", " 120 ", "1_0", "abc", "", "0", "-7", "1e3", "12.5", "+30", "0x10", "30\n",
         "\u0663\u0660", "\uff11\uff12\uff10",
+        "9" * 40, "1" * 4300, "1" * 4301, "0" * 4301, "-" + "1" * 4301,
         True, False,
         59.9, -0.5, 0.5, 9.99, 10.0, 3600.9, 1000.0, 1e30, -1e30, 0.0, -0.0,
         None, [1], [], {"a": 1},
