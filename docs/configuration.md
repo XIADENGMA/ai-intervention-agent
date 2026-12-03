@@ -16,9 +16,9 @@ Config path detection (first match wins):
 | 1   | `AI_INTERVENTION_AGENT_CONFIG_FILE` env var | (any)           | Any value is set; absolute path or directory both supported                                                                                                     |
 | 2   | `AI_INTERVENTION_AGENT_DEV_MODE=1` env      | Forced **dev**  | You develop in the repo and want `./config.toml`, even when you run from outside the repo                                                                       |
 | 3   | `AI_INTERVENTION_AGENT_USER_MODE=1` env     | Forced **user** | Inside the repo but want it to behave like a real install (e.g. systemd service)                                                                                |
-| 4   | `UVX_PROJECT` env (legacy)                  | Forced **user** | Set by some uvx runners; back-compat                                                                                                                            |
-| 5   | Auto-detected isolated runtime              | **user**        | `sys.executable` is in `~/.local/share/uv/tools/…` / `~/.local/share/pipx/venvs/…` / `~/.cache/uv/builds-…` / module is under `site-packages` / `dist-packages` |
-| 6   | Repo-checkout heuristic                     | **dev**         | `server.py` next to `config_manager.py`, `pyproject.toml` two directories above it (the repo root), AND your shell `cwd` is inside the repo                     |
+| 4   | `UVX_PROJECT` env (legacy)                  | Forced **user** | Any non-empty value. A leftover of the Python release. The binary still honors it |
+| 5   | The binary sits in a Python tool folder    | **user**        | The path of the binary has a `site-packages` or `dist-packages` folder, lies under `UV_TOOL_DIR`, `UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`, `PIPX_HOME` or `PIPX_LOCAL_VENVS`, or contains `/uv/tools/`, `/pipx/venvs/`, `/uvx/` or `/.cache/uv/builds-`. The Python release needed this rule. A binary from `cargo install` never matches |
+| 6   | Source-checkout heuristic                   | **dev**         | A parent folder of the binary holds both `Cargo.toml` and `config.toml.default` (the repo root, for `target/release/ai-intervention-agent`), AND your shell `cwd` is inside that folder |
 | 7   | Default                                     | **user** (safe) | Anything else. Never write `config.toml` into a stranger's `cwd`                                                                                               |
 
 #### Override (all modes)
@@ -44,19 +44,17 @@ that names the variable and the reason, and uses the standard places from the ta
 It creates nothing at the path you gave. A path that is only missing is used as
 written, and the file is created there.
 
-Custom `UV_TOOL_DIR`, `UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`, `PIPX_HOME`, and
-`PIPX_LOCAL_VENVS` also count: the agent treats the run as installed when `sys.executable`
-is under one of those folders. You do not need to set any other variable.
+Rows 4 and 5 exist for old installs of the Python release. A binary that `cargo install` puts in
+`~/.cargo/bin` matches neither of them and no checkout, so row 7 applies.
 
-#### uvx / `uv tool install` / pipx mode (recommended for end users)
+#### User mode (an installed binary, recommended for end users)
 
 - Uses **only** the user config directory.
-- If the file does not exist, it will create it by copying the packaged `config.toml.default`.
-- `~/.local/share/uv/tools/<name>/`, `~/.local/share/pipx/venvs/<name>/`, and
-  `~/.cache/uv/builds-…` are all detected automatically. You do not need to set
-  any environment variable.
+- If the file does not exist, the agent creates it from the default template that is built into the
+  binary (the text of `config.toml.default`), with mode `0600`.
+- It needs no environment variable.
 
-#### Dev mode (running from the repo)
+#### Dev mode (running from a checkout)
 
 Priority order inside dev mode:
 
@@ -96,7 +94,7 @@ The agent writes the file when you change a setting in the Web UI or API. When t
 
 ### Environment-variable overrides
 
-These env vars override the matching `config.toml` values for as long as the process runs. `get_web_ui_config()` applies them and caches the result for 10 s:
+These env vars override the matching `config.toml` values for as long as the process runs. The MCP server reads them each time it builds the Web UI settings, and `ai-intervention-agent --print-config` shows the result:
 
 | Env var                                 | Overrides         | Type / range            | Notes                                                                                       |
 | --------------------------------------- | ----------------- | ----------------------- | ------------------------------------------------------------------------------------------- |
@@ -104,9 +102,7 @@ These env vars override the matching `config.toml` values for as long as the pro
 | `AI_INTERVENTION_AGENT_WEB_UI_PORT`     | `web_ui.port`     | int, `[1, 65535]`       | Out-of-range / non-numeric values are warned and ignored (server keeps using `config.toml`) |
 | `AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE` | `web_ui.language` | `auto` / `en` / `zh-CN` / `zh-TW` | The language of the push titles that the MCP server sends. The Web UI page does not read it: the page follows `web_ui.language` in `config.toml` |
 
-Web server mode is not env-controlled. Local desktop use still goes through `WebFeedbackUI.run()`.
-For a long-running or remote setup, start `ai_intervention_agent.web_ui_wsgi:create_app` with a WSGI
-server (see [`deployment.md`](deployment.md)).
+Only the MCP server reads these three variables. It passes the host and the port to the Web UI that it starts. A Web UI that you start by hand with `ai-intervention-agent web` takes its host and port from its own flags and ignores them (see [`deployment.md`](deployment.md)).
 
 A bad env value does not stop the server:
 
@@ -121,7 +117,7 @@ The `WARNING` lines go to stderr, so you can find a typo in the log.
 ```bash
 export AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0
 export AI_INTERVENTION_AGENT_WEB_UI_PORT=18080
-uvx ai-intervention-agent
+ai-intervention-agent
 ```
 
 > **Security note: binding outside loopback.** Setting
@@ -223,7 +219,7 @@ A Web UI that listens beyond this computer asks a scraper on another computer fo
 - `AIIA_SSE_SCHEMA_VALIDATE`: checks each SSE event against its schema. The
   process reads it once at start (the Twelve-Factor way: change it only before
   you start). Values: `off` (default, no extra work), `warn` (logs each
-  violation at `WARNING` and adds 1 to `_schema_violation_total`), `strict`
+  violation at `WARNING` and adds 1 to the counter `schema_violation_total`), `strict`
   (the same, but logs at `ERROR`, so that you can route alerts on it). In
   every mode the event is still sent, fire-and-forget, and no error is raised.
   An invalid value falls back to `off`, with one `WARNING` at start. Counters:
@@ -232,13 +228,11 @@ A Web UI that listens beyond this computer asks a scraper on another computer fo
   endpoint leaves the counter out while the check is `off` (omit-when-off): use
   `absent(aiia_sse_schema_violation_total)` to tell "off" from "on with zero
   violations". One event with several bad fields counts once.
-- `AI_AGENT_ENABLE_SWAGGER`: opt-in switch for the interactive API docs. `1`, `true`, `yes` and `on`
-  (case-insensitive, surrounding spaces ignored) turn it on; anything else, or unset, leaves it off.
-  On, the Web UI serves the Swagger UI at `/apidocs/` and the OpenAPI document at `/apispec_1.json`.
-  Off (the default), it does not import `flasgger` (about 75 ms less startup) and `/apidocs/`
-  answers with a short page that says how to switch it on and links to the [API docs](api/index.md).
-  Read **once, when the Web UI process starts**. That process inherits the environment of the MCP
-  server that starts it, so set the variable in the `env` of the MCP server entry and restart.
+- `AI_AGENT_ENABLE_SWAGGER`: a switch of the earlier Python release, which served a Swagger UI. The
+  Web UI has no interactive API docs and no OpenAPI document. `GET /apidocs` and `GET /apidocs/`
+  always answer with one fixed page, with the variable on or off. The variable is read **once, when the
+  Web UI process starts**. `1`, `true`, `yes` and `on` (case-insensitive, surrounding spaces ignored)
+  only make the start log one `WARNING` that says so.
 - `AIIA_BUILD_ID`: free text (a commit hash, a CI build number) that the Web UI returns as `build_id`
   in `GET /api/capabilities`; empty when unset. Nothing else reads it.
 
@@ -247,14 +241,14 @@ A Web UI that listens beyond this computer asks a scraper on another computer fo
 A `config.jsonc` or `config.json` that the agent finds (by search, or through
 `AI_INTERVENTION_AGENT_CONFIG_FILE`) migrates to TOML next to it: the old file is renamed
 to `*.bak`, comments follow the template structure, and `mdns.enabled: null` becomes
-`"auto"`. Code that gives `ConfigManager` an explicit path (absolute, or with a folder
+`"auto"`. A caller that gives the config manager an explicit path (absolute, or with a folder
 part) skips the migration.
 
 ### User config directory (by OS)
 
 - Linux: `~/.config/ai-intervention-agent/`
 - macOS: `~/Library/Application Support/ai-intervention-agent/`
-- Windows: `%APPDATA%/ai-intervention-agent/`
+- Windows: `%LOCALAPPDATA%\ai-intervention-agent\ai-intervention-agent\`
 
 > **macOS legacy `~/.config/` path.** On macOS the agent uses
 > `~/Library/Application Support/ai-intervention-agent/`. An older install can leave a file
@@ -321,7 +315,7 @@ Controls web/sound/system/Bark notifications.
 | `auto_request_permission` | boolean | `true`                            | Auto request permission on page load                                                                             |
 | `web_icon`                | string  | `"default"`                       | `"default"` or a custom icon URL                                                                                 |
 | `web_timeout`             | number  | `5000`                            | Milliseconds, range `[1, 600000]`                                                                                |
-| `system_enabled`          | boolean | `false`                           | Desktop notifications via `plyer` (macOS also needs `pyobjus`); sent only while on, warns at startup if unusable |
+| `system_enabled`          | boolean | `false`                           | Desktop notifications through the operating system; sent only while on. When the system refuses a notification, the agent logs an error and leaves this channel off until the process restarts |
 | `macos_native_enabled`    | boolean | `true`                            | macOS notification banner (shown by the VS Code or Cursor extension; the server only stores it)                                      |
 | `sound_enabled`           | boolean | `true`                            | Sound notifications                                                                                              |
 | `sound_mute`              | boolean | `false`                           | Mute sound                                                                                                       |
@@ -373,10 +367,10 @@ Controls the Web UI server and HTTP client behavior.
 | `language`             | string  | `"auto"`    | UI language: `"auto"` uses browser or VS Code locale; set `"en"`, `"zh-CN"`, or `"zh-TW"` to force. Push titles follow the same rule; without a browser, `"auto"` uses the OS display language, else English. Server error text matches the page or panel language.                                                                                                                                                       |
 | `host`                 | string  | `127.0.0.1` | Not the listen address: the Web UI listens on `network_security.bind_interface` (default `127.0.0.1`) and ignores this key while that one is set, which a config merged with the defaults always has. See the host-selection rule below.                                                                                    |
 | `port`                 | number  | `8080`      | Range `[1, 65535]`                                                                                                                                                                                                                                                                                                          |
-| `debug`                | boolean | `false`     | **Currently has no effect**: the value is validated, but nothing reads it. The Web UI never runs in Flask debug mode, whatever this is set to; for more logs raise `log_level`. The notification module has its own `debug` under `[notification]` |
+| `debug`                | boolean | `false`     | **Currently has no effect**: the value is validated, but nothing reads it. The Web UI has no debug mode, whatever this is set to; for more logs raise `log_level`. The notification module has its own `debug` under `[notification]` |
 | `http_request_timeout` | number  | `30`        | Seconds, range `[1, 600]`                                                                                                                                                                                                                                                                                                   |
 | `http_max_retries`     | number  | `3`         | Range `[0, 20]`                                                                                                                                                                                                                                                                                                             |
-| `http_retry_delay`     | number  | `1.0`       | Seconds, range `[0, 60]`. **Currently has no effect**: the value is validated, but nothing reads it. The retries of `http_max_retries` wait on httpx's fixed schedule (0, 0.5, 1.0, 2.0 … seconds), whatever this is set to                                                                                                  |
+| `http_retry_delay`     | number  | `1.0`       | Seconds, range `[0, 60]`. **Currently has no effect**: the value is validated, but nothing reads it. The retries of `http_max_retries` (made only when the connection to the Web UI is refused or times out) wait on a fixed schedule (0, 0.5, 1.0, 2.0 … seconds), whatever this is set to                                                                                                  |
 | `log_level`            | string  | `"WARNING"` | Log level of the MCP server and of the Web UI process; each reads it once when it starts, so restart the MCP server after an edit. Case-insensitive; valid: `"DEBUG"` / `"INFO"` / `"WARNING"` / `"ERROR"` / `"CRITICAL"`. Override with env var `AI_INTERVENTION_AGENT_LOG_LEVEL` (env wins). VS Code extension users tune `ai-intervention-agent.logLevel` in VS Code settings instead (separate axis). |
 | `external_base_url`    | string  | `""`        | Public Web UI base URL for notification click links, e.g. `http://ai.local:8080`. Empty falls back to mDNS (`http://{mdns.hostname}:{port}`) when mDNS is on, else to the listen address (`http://{bind_interface}:{port}`, `0.0.0.0` read as `localhost`). A loopback or wildcard result is not used for click links, so with the defaults (`127.0.0.1`, mDNS off) Bark pushes carry no link |
 | `ios_a2hs_hint_dismissed` | boolean | `false`  | Dismiss state of the iOS "Add to Home Screen" banner. Set via `POST /api/system/ios-a2hs-dismiss` when the user closes the banner (Shortcuts WebView keeps no localStorage). Reset to `false` to show it again. |
@@ -391,17 +385,17 @@ Controls which interfaces the Web UI binds to and which networks can access it.
 | `bind_interface`         | string   | `127.0.0.1`    | `127.0.0.1` (the default): this computer only. `0.0.0.0`: all interfaces, which a phone or another computer needs (see [the iPhone setup](#recommended-iphone-setup-shortcuts--bark)). Any address that is not a loopback address turns on the [token wall](#token-wall)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `allowed_networks`       | string[] | (see template) | CIDR allowlist                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `blocked_ips`            | string[] | `[]`           | Explicit deny list                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `trusted_hosts`          | string[] | `[]`           | Extra concrete HTTP `Host` header values to accept (Flask `TRUSTED_HOSTS`). The Web UI already trusts `localhost`, `127.0.0.1`, `::1`, a concrete `bind_interface`, `mdns.hostname` and the host of `web_ui.external_base_url`. When `bind_interface` is `0.0.0.0` or `::`, it also trusts each IP address that this computer's network cards have when the request arrives, so `http://<IP address of this computer>:<port>` works and keeps working after a network switch. Add an entry only for a reverse proxy, a custom DNS name, a tunnel domain or a custom `serverUrl` host in VS Code. Wildcards/suffix patterns such as `*.example.com` or `.example.com` are ignored. Do not add `0.0.0.0` or `::`; they are listen addresses, not request hosts.                                                                                                                                                                                      |
+| `trusted_hosts`          | string[] | `[]`           | Extra concrete HTTP `Host` header values to accept. The Web UI already trusts `localhost`, `127.0.0.1`, `::1`, a concrete `bind_interface`, `mdns.hostname` and the host of `web_ui.external_base_url`. When `bind_interface` is `0.0.0.0` or `::`, it also trusts each IP address that this computer's network cards have when the request arrives, so `http://<IP address of this computer>:<port>` works and keeps working after a network switch. Add an entry only for a reverse proxy, a custom DNS name, a tunnel domain or a custom `serverUrl` host in VS Code. Wildcards/suffix patterns such as `*.example.com` or `.example.com` are ignored. Do not add `0.0.0.0` or `::`; they are listen addresses, not request hosts.                                                                                                                                                                                      |
 | `trusted_proxy_hops`     | integer  | `1`            | How many reverse proxies stand between visitors and the Web UI (`0`–`8`). Only a connection from the Web UI's own machine (a proxy on the same host) is asked for `X-Forwarded-For`; the client is the entry this many places from the right, because each proxy appends the address it saw and everything left of that is written by the visitor. `1`: one proxy such as nginx; `2`: CDN → nginx → Web UI; `0`: never trust the header (requests through a local proxy count as `127.0.0.1`). Access control, rate limiting and the token wall use the same address. Anything but a whole number from 0 to 8 is read as `1`, with a warning. See [Deployment](deployment.md#client-address-behind-a-reverse-proxy). |
 | `access_control_enabled` | boolean  | `true`         | Enable allow/deny checks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `api_token`              | string   | `""`           | Optional token. It has two uses. First, the [token wall](#token-wall): while `bind_interface` is not a loopback address, a client that is not on this computer must show it, or the Web UI answers `401`. Second, the sensitive write routes such as `POST /api/system/log-level`: a caller that is not on a loopback address sends `Authorization: Bearer <token>` or `X-API-Token: <token>`. A caller on a loopback address always passes (the token wall also lets in an address of this computer's own network cards, but these routes do not). Empty (default): with a loopback `bind_interface` nothing changes, and with another one the wall refuses every client except this computer. At least 16 and at most 256 characters (a shorter token is dropped, and a longer one is cut to its first 256 characters; each is logged as a `WARNING`). Whitespace and control characters inside the token are removed, also with a `WARNING`. Generate: `python -c "import secrets; print(secrets.token_urlsafe(32))"`. See [Deployment](deployment.md#client-address-behind-a-reverse-proxy).       |
+| `api_token`              | string   | `""`           | Optional token. It has two uses. First, the [token wall](#token-wall): while `bind_interface` is not a loopback address, a client that is not on this computer must show it, or the Web UI answers `401`. Second, the sensitive write routes such as `POST /api/system/log-level`: a caller that is not on a loopback address sends `Authorization: Bearer <token>` or `X-API-Token: <token>`. A caller on a loopback address always passes (the token wall also lets in an address of this computer's own network cards, but these routes do not). Empty (default): with a loopback `bind_interface` nothing changes, and with another one the wall refuses every client except this computer. At least 16 and at most 256 characters (a shorter token is dropped, and a longer one is cut to its first 256 characters; each is logged as a `WARNING`). Whitespace and control characters inside the token are removed, also with a `WARNING`. Generate: `openssl rand -hex 32`, or `POST /api/system/rotate-api-token` (see [Token wall](#token-wall)). See [Deployment](deployment.md#client-address-behind-a-reverse-proxy).       |
 | `api_token_rotated_at`   | string   | `""`           | ISO-8601 UTC time of the last `POST /api/system/rotate-api-token`. Auto-written; `GET /api/system/api-token-info` reads it for token age. Empty = never rotated. Do not edit by hand. Bad timestamps clear to empty with warning.                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Wrong types usually affect one key: that key falls back with `WARNING`; the other keys of the section still apply (`blocked_ips` is the exception, see below). A `network_security` that is not a table (a string, a number, an array, an array of tables) is treated like an unreadable section. While the Web UI runs, it keeps the last good rules. On a fresh start, it accepts loopback callers only. A `blocked_ips` that is not a list, or that has an entry that is not an IP address or network, is treated the same way. Fix the file and rules recover within about 2 seconds.
 
 **Host selection rule**:
 
-- The Web UI listens on the env var `AI_INTERVENTION_AGENT_WEB_UI_HOST` when it is set, otherwise on `network_security.bind_interface` (default `127.0.0.1`: this computer only; set `0.0.0.0` or a LAN address to reach it from a phone or another computer). `web_ui.host` is only a fallback for a config that has no `bind_interface`. A config merged with the defaults always has one, so setting `web_ui.host` alone does **not** change the listen address: `web_ui.host = "0.0.0.0"` does not open the Web UI to the network. Set `network_security.bind_interface = "0.0.0.0"` for that. A `config.toml` created by an earlier version has `bind_interface = "0.0.0.0"` written in it and keeps listening on all interfaces until you change that line.
+- The MCP server starts the Web UI on the env var `AI_INTERVENTION_AGENT_WEB_UI_HOST` when it is set, otherwise on `network_security.bind_interface` (default `127.0.0.1`: this computer only; set `0.0.0.0` or a LAN address to reach it from a phone or another computer). The server never reads `web_ui.host` for this, so setting it alone does **not** change the listen address: `web_ui.host = "0.0.0.0"` does not open the Web UI to the network. Set `network_security.bind_interface = "0.0.0.0"` for that. A `config.toml` created by an earlier version has `bind_interface = "0.0.0.0"` written in it and keeps listening on all interfaces until you change that line.
 - HTTP `Host` validation is separate from the IP allowlist: trusted hosts describe names the browser/proxy may use, while `allowed_networks` describes client source networks.
 - By default, the Web UI accepts `localhost`, `127.0.0.1`, `[::1]`, `mdns.hostname` (default `ai.local`), the configured concrete bind host/IP, and the host from `web_ui.external_base_url`. On `0.0.0.0` or `::` it accepts the IP addresses of this computer's network cards as well. It reads them for each request, so a Wi-Fi switch needs no restart. A domain name that is not in the list is refused, which is the defence against DNS rebinding. A client that is not on this computer still needs the [token](#token-wall) when it comes by an IP address; a browser on this computer needs none.
 - Browser writes also check same-origin (`403 cross_origin_write_blocked` when
@@ -413,7 +407,7 @@ Wrong types usually affect one key: that key falls back with `WARNING`; the othe
 
 The token wall asks a client for `network_security.api_token` when the Web UI listens beyond this computer.
 
-- **When it is on**: `bind_interface` (or `AI_INTERVENTION_AGENT_WEB_UI_HOST`) is not a loopback address. `0.0.0.0`, `::`, a LAN address and every host name except `localhost` turn it on. A loopback bind has no wall, also behind a reverse proxy on this computer.
+- **When it is on**: the listen address is not a loopback address. For the Web UI that the MCP server starts, that is `bind_interface` or `AI_INTERVENTION_AGENT_WEB_UI_HOST`. For `ai-intervention-agent web` that you start by hand, it is `--host`. `0.0.0.0`, `::`, a LAN address and every host name except `localhost` turn it on. A loopback bind has no wall, also behind a reverse proxy on this computer.
 - **Who it asks**: every client that is not on this computer. A client on this computer passes with no token: the MCP server, a browser at `http://localhost:8080` and the VS Code panel. A Web UI that listens on every address (`0.0.0.0`, `::`) also counts the addresses of this computer's network cards as this computer, so a browser on this computer that opens `http://ai.local:8080` or `http://<LAN-IP>:8080` needs no token: the operating system reports the card address as the source of such a request, and no other computer can send from it. The Web UI reads the cards for each request, so a Wi-Fi switch needs no restart. A Web UI that listens on one address does not count the cards (a program and a proxy on this computer look the same there): only loopback is this computer. Behind a proxy on this computer, the client is the visitor that `trusted_proxy_hops` picks. A request that comes by a card address and carries `X-Forwarded-For`, `Forwarded` or `X-Real-IP` is a visitor of a proxy and needs the token; let a proxy on this computer connect to `127.0.0.1`. A request from `127.0.0.1` that carries `X-Forwarded-Proto`, `Forwarded` or `X-Real-IP` but no usable `X-Forwarded-For` comes from a proxy that does not say who the visitor is. While `trusted_proxy_hops` is 1 or more, that visitor needs the token too, and the log has one `WARNING`; make the proxy send `X-Forwarded-For`. The routes that start programs or change settings of the running service keep their own rule, also for a card address: `POST /api/system/log-level`, `POST /api/system/open-config-file` and `GET /api/system/open-config-file/info` need a loopback address or the token, and `POST /api/system/rotate-api-token` and `GET /api/system/api-token-info` need a loopback address. In a browser at `http://ai.local:8080` the button that opens the config file stays off; use `http://localhost:8080` for it.
 - **What stays open**: the files of the page (`/static/css/`, `/static/js/`, `/static/locales/`, `/static/lottie/`, `/fonts/`, `/icons/`, `/sounds/`), `/favicon.ico`, `/manifest.webmanifest`, `/offline.html`, `/notification-service-worker.js`, `/api/health`, `/api/system/health` and `POST /api/session`. Every other route is behind the wall, also a route that a later release adds.
 - **Browsers**: a page request without a token gets the sign-in page. The visitor pastes the token, or opens `http://ai.local:8080/#token=<token>` (the browser never sends the text after `#`). The link holds the token: the page removes it from the address bar, but the browser history, a bookmark or a chat may still hold it. Paste the token into the form when that matters. `POST /api/session` with `{"token": "<token>"}` then sets the cookie `aiia_session_<port>` for 30 days (HttpOnly, `SameSite=Lax`, and `Secure` when the server reports HTTPS to the Web UI or a proxy on this computer sends `X-Forwarded-Proto: https`; see [Deployment](deployment.md#token-wall)). A new token signs every browser out: the next request is refused, and an event stream that is already open ends at its next event (within 25 seconds when nothing happens). An open page finds out at its next read of the task list (within about 30 seconds; a hidden tab, when it is shown again) and reloads itself once to the sign-in page. When the page holds text or an image of yours that a reload would lose, it keeps them, says that the sign-in has ended and waits for you to reload it. Then sign in again.
@@ -457,7 +451,7 @@ case the click-link fallback of `web_ui.external_base_url` still uses the mDNS n
 
 mDNS follows the network. When you move to another Wi‑Fi, plug a cable in or out, get a new IP address,
 or wake the computer from sleep, the agent withdraws the old record within about 10 seconds and publishes
-it again for the network it finds then. A publish that did not work (no network yet, or `Zeroconf()` could
+it again for the network it finds then. A publish that did not work (no network yet, or the mDNS endpoint could
 not start) is tried again 10, 20, 40, 80, 160 and 320 seconds apart, then every 10 minutes until it works.
 There is no limit on the number of tries. The first six failures of a run are logged and printed; the later
 ones only go to the debug log. With no usable address (Wi‑Fi off, a network that has not given one yet, or only
