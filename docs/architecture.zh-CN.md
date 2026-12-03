@@ -18,14 +18,14 @@ graph LR
 
     subgraph Backend["AIIA 后端 (MCP server 进程 + Web UI 子进程)"]
         B1[MCP server<br/>stdio + interactive_feedback]
-        B2[Flask web server<br/>/api/* + SSE bus]
+        B2[Web UI server<br/>/api/* + SSE bus]
         B3[Task queue<br/>读写锁 + 持久化]
         B4[Notification manager<br/>系统 / Bark]
         B5[Config manager<br/>TOML + 环境变量覆盖]
     end
 
     subgraph External["外部"]
-        E1[文件系统<br/>config.toml + data/tasks-PORT.json]
+        E1[文件系统<br/>config.toml + tasks-PORT.json]
         E2[OS<br/>系统通知]
         E3[Bark API<br/>iOS 推送]
     end
@@ -33,7 +33,7 @@ graph LR
     A1 -- MCP stdio --> B1
     A2 -- HTTP + SSE --> B2
     A3 -- HTTP + SSE --> B2
-    A4 -- 模块导入 --> B5
+    A4 -- 读取 --> B5
 
     B1 -- "POST /api/tasks" --> B2
     B2 -- 读 / 改 --> B3
@@ -48,10 +48,10 @@ graph LR
 ```
 
 MCP server 进程走 stdio，用 `POST /api/tasks` 添加任务。Web UI 接受任务后，由
-MCP server 自己通过通知管理器发出系统通知和 Bark 推送。Web UI 页面自己弹出浏览器通知、播放声音，MCP server 不发这两样。Web UI 子进程持有
-`TaskQueue`（`task_queue.py`，读写锁），并提供 HTTP 与 SSE（`/api/events`：
+MCP server 自己通过通知管理器发出系统通知和 Bark 推送。Web UI 页面自己弹出浏览器通知、播放声音，MCP server 不发这两样。Web UI 子进程是同一个二进制文件，以 `ai-intervention-agent web` 启动。它持有
+`TaskQueue`（`crates/ai-intervention-agent/src/tasks/queue.rs`，读写锁），并提供 HTTP 与 SSE（`/api/events`：
 `task_changed`、`config_changed`、`log_level_changed` 和 `oversize_drop`，安静 25 s 就发一条
-`heartbeat`）。变更写入包目录下的 `data/tasks-<port>.json`
+`heartbeat`）。变更写入配置目录里 `config.toml` 旁边的 `tasks-<port>.json`
 （每个 Web UI 端口一个文件）；配置在 `config.toml`，可用环境变量覆盖。
 
 HTTP 侧用 `network_security.allowed_networks`、`blocked_ips` 与写请求的
@@ -62,7 +62,7 @@ HTTP 侧用 `network_security.allowed_networks`、`blocked_ips` 与写请求的
 只走 stdio，只提供 `interactive_feedback` 一个工具。
 
 每个 IDE 窗口各有一个 MCP server 进程，它们共用同一个 Web UI 子进程。第一个需要它的进程把它
-拉起来（在 macOS 和 Linux 上放进独立的会话）。同一秒里都需要它的几个进程靠 `config.toml` 旁边的
+拉起来，并让它独立运行：在 macOS 和 Linux 上放进独立的进程组，在 Windows 上用 detached 进程。同一秒里都需要它的几个进程靠 `config.toml` 旁边的
 锁文件（`.web-ui-start-<端口>.lock`）轮流启动：后到的先等，再用先到的那个起好的 Web UI。其余进程直接复用。
 每个 MCP 进程都持有 Web UI 上的
 一份租约（`POST /api/lease`，每 10 秒续一次，退出时用 `POST /api/lease/release` 还回去）。
@@ -72,8 +72,8 @@ HTTP 侧用 `network_security.allowed_networks`、`blocked_ips` 与写请求的
 照常复用。见
 [`troubleshooting.zh-CN.md`](troubleshooting.zh-CN.md#1-web-ui-启动失败端口被占用)。
 
-测试锁定的时序与 SSE schema：`test_feat_sse_cross_language_schema_r297.py`、
-`test_feat_perf_baseline_const_r296.py`。更多不变量见
+锁定的时序与 SSE schema：`contract/vectors/ui_wire.json` 和
+`contract/vectors/sse_bus.json`，由 `cargo test --workspace` 重放。更多不变量见
 [`contributor-guide-invariant-tests.zh-CN.md`](contributor-guide-invariant-tests.zh-CN.md)。
 其他主题：[`README.zh-CN.md`](README.zh-CN.md)。
 
@@ -88,7 +88,7 @@ HTTP 侧用 `network_security.allowed_networks`、`blocked_ips` 与写请求的
 sequenceDiagram
     participant Agent as LLM Agent<br/>(Cursor / Cline)
     participant MCP as MCP server
-    participant AIIA as Web UI 子进程<br/>(Flask + SSE)
+    participant AIIA as Web UI 子进程<br/>(HTTP + SSE)
     participant UI as Web UI / VS Code
     participant Human as 人类审阅者
 
