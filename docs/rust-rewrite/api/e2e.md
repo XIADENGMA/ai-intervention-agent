@@ -73,7 +73,7 @@ The id is what `cargo xtask e2e` prints. The seconds are the range of four runs 
 | `persist-kill` | `a_kill_while_tasks_are_added_leaves_a_snapshot_that_the_next_start_reads` | `e2e_state` | Eight callers add a task at once and the third acknowledgement kills the Web UI with SIGKILL. The snapshot is a whole JSON file, every task that was acknowledged comes back, and a stray temporary file of a cut write is neither read nor touched. | 0.4 to 0.6 |
 | `config-edit` | `an_edit_of_the_config_reaches_the_page_the_tasks_and_the_mcp_process` | `e2e_state` | One hand edit of `config.toml` while a call waits. An SSE client gets `config_changed`, the next page has the new language, the open task takes the new countdown and the MCP process puts the new suffix on the answer. A later write by the Web UI changes the one key and keeps the comment of the hand. | 7.3 to 7.8 |
 
-The three files take 5 to 11 s, 7 s and 42 s. A whole `cargo xtask e2e` is 60 to 80 s of test time, with the build on top.
+The three files take 5 to 11 s, 7 s and 42 s. A whole `cargo xtask e2e` is 54 to 80 s of test time, with the build on top. Nine copies of the three files at once took the same time as one copy.
 
 How the stories avoid a wait without an event:
 
