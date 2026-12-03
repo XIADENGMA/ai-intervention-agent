@@ -20,6 +20,27 @@
 version: 2
 
 updates:
+  # Rust 依赖更新（根目录的 Cargo.toml 与 Cargo.lock，工作区成员一并覆盖）
+  - package-ecosystem: 'cargo'
+    directory: '/'
+    schedule:
+      interval: 'monthly'
+      time: '09:00'
+      timezone: 'Asia/Shanghai'
+    labels:
+      - 'dependencies'
+    commit-message:
+      prefix: 'chore(deps-rust)'
+    open-pull-requests-limit: 5
+    groups:
+      # 非大版本 → 单个 PR；major 升级不进这个组，各自独立 PR，方便人工审阅
+      rust-minor-and-patch:
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
+
   # Python 依赖更新
   - package-ecosystem: 'pip'
     directory: '/'

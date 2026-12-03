@@ -64,10 +64,11 @@ class TestDependabotDoesNotUseTheRemovedOption:
     def test_the_real_file_has_none(self) -> None:
         assert removed_options(DEPENDABOT_YML.read_text(encoding="utf-8")) == []
 
-    def test_the_three_ecosystems_are_still_there(self) -> None:
+    def test_the_four_ecosystems_are_still_there(self) -> None:
         # 防止“清掉 reviewers”顺手把整个生态条目删了。
         config = yaml.safe_load(DEPENDABOT_YML.read_text(encoding="utf-8"))
         assert [u["package-ecosystem"] for u in config["updates"]] == [
+            "cargo",
             "pip",
             "github-actions",
             "npm",

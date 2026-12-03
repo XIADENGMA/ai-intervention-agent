@@ -1,8 +1,9 @@
 """Build-artifact freshness: pre-commit hooks run each generator with ``--check``.
 
 Precompress and minify were already on pre-commit; this file locks the rest
-(``gen_i18n_types``, ``gen_pseudo_locale``, ``generate_docs`` en/zh-CN, ``generate_pwa_icons``)
-so stale artifacts fail at commit time, not only in CI.
+(``gen_i18n_types``, ``gen_pseudo_locale``, ``generate_pwa_icons``)
+so stale artifacts fail at commit time, not only in CI. The two ``generate_docs`` hooks left
+with the script when the API pages of the Python package went.
 
 | Producer           | Output                                      |
 | ------------------ | ------------------------------------------- |
@@ -10,12 +11,12 @@ so stale artifacts fail at commit time, not only in CI.
 | minify_assets      | ``static/**/*.min.{js,css}``                |
 | gen_i18n_types     | ``packages/vscode/i18n-keys.d.ts``          |
 | gen_pseudo_locale  | ``**/locales/_pseudo/pseudo.json``          |
-| generate_docs      | ``docs/api/*.md``, ``docs/api.zh-CN/*.md``  |
 | generate_pwa_icons | ``src/ai_intervention_agent/icons/*.{png,ico}`` |
 
 Checks: hook ids exist, each runs ``--check``, ``files`` filters match source domains,
-default pre-commit stage, scripts still support ``--check``, and ``ci_gate.py`` still
-invokes the same generators (pre-commit alone must not be bypassable with ``--no-verify``).
+default pre-commit stage, scripts still support ``--check``, and the ``tools`` job of
+``test.yml`` still invokes the same generators (pre-commit alone must not be bypassable with
+``--no-verify``).
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PRECOMMIT_PATH = REPO_ROOT / ".pre-commit-config.yaml"
-CI_GATE_PATH = REPO_ROOT / "scripts" / "ci_gate.py"
+TEST_YML_PATH = REPO_ROOT / ".github" / "workflows" / "test.yml"
 
 FRESHNESS_HOOKS = {
     "check-i18n-types-fresh": {
@@ -37,16 +38,6 @@ FRESHNESS_HOOKS = {
     "check-pseudo-locale-fresh": {
         "script": "scripts/gen_pseudo_locale.py",
         "files_keywords": ("locales", "json"),
-    },
-    "check-generated-docs-en-fresh": {
-        "script": "scripts/generate_docs.py",
-        "files_keywords": ("ai_intervention_agent", "py"),
-        "extra_entry_tokens": ("--lang", "en"),
-    },
-    "check-generated-docs-zh-fresh": {
-        "script": "scripts/generate_docs.py",
-        "files_keywords": ("ai_intervention_agent", "py"),
-        "extra_entry_tokens": ("--lang", "zh-CN"),
     },
     "check-pwa-icons-fresh": {
         "script": "scripts/generate_pwa_icons.py",
@@ -69,14 +60,14 @@ def _find_hook(config: dict, hook_id: str) -> dict | None:
 
 
 class TestAllHooksPresent(unittest.TestCase):
-    def test_all_five_hooks_present_in_precommit(self) -> None:
+    def test_all_three_hooks_present_in_precommit(self) -> None:
         config = _load_precommit()
         missing = [hid for hid in FRESHNESS_HOOKS if _find_hook(config, hid) is None]
         self.assertEqual(
             missing,
             [],
-            f".pre-commit-config.yaml 必须包含全部 5 个 build-artifact freshness"
-            f" hook（与其余 freshness hook 共 7 个构成完整矩阵）。缺失: {missing}."
+            f".pre-commit-config.yaml 必须包含全部 3 个 build-artifact freshness"
+            f" hook（与 precompress、minify 两个 hook 共 5 个构成完整矩阵）。缺失: {missing}."
             f" 如果想移除任何一个 hook, 必须先通过 ai-intervention-agent 问业主,"
             f" 否则会重新打开 stale-build silent-drift 问题。",
         )
@@ -195,24 +186,27 @@ class TestCompanionScriptsStillExist(unittest.TestCase):
         )
 
 
-class TestCiGateStillRunsAllChecks(unittest.TestCase):
+class TestToolsJobStillRunsAllChecks(unittest.TestCase):
     """pre-commit 是 fast shadow, CI 仍是 source of truth。"""
 
-    def test_ci_gate_still_invokes_all_generators(self) -> None:
-        ci_content = CI_GATE_PATH.read_text(encoding="utf-8")
-        unique_scripts = {meta["script"] for meta in FRESHNESS_HOOKS.values()}
-        # generate_pwa_icons 仅 pre-commit 守护；其余 generator 仍须在 ci_gate.py 出现。
-        required_in_ci = unique_scripts - {"scripts/generate_pwa_icons.py"}
+    def test_tools_job_still_invokes_all_generators_with_check(self) -> None:
+        workflow = yaml.safe_load(TEST_YML_PATH.read_text(encoding="utf-8"))
+        run_lines = [
+            line.strip()
+            for step in workflow["jobs"]["tools"]["steps"]
+            for line in str(step.get("run", "")).splitlines()
+        ]
+        unique_scripts = {str(meta["script"]) for meta in FRESHNESS_HOOKS.values()}
         missing_in_ci: list[str] = []
-        for script_relpath in required_in_ci:
-            script_name = Path(str(script_relpath)).name
-            if script_name not in ci_content:
-                missing_in_ci.append(script_name)
+        for script_relpath in sorted(unique_scripts):
+            calls = [line for line in run_lines if script_relpath in line]
+            if not calls or not all(call.endswith(" --check") for call in calls):
+                missing_in_ci.append(script_relpath)
         self.assertEqual(
             missing_in_ci,
             [],
-            "scripts/ci_gate.py 仍必须调用 gen_i18n_types / "
-            "gen_pseudo_locale / generate_docs（pre-commit hook 之外的安全网,"
+            "test.yml 的 tools job 仍必须以 --check 调用 gen_i18n_types / "
+            "gen_pseudo_locale / generate_pwa_icons（pre-commit hook 之外的安全网,"
             " 防止 --no-verify 路径绕过）。缺失："
             f"{missing_in_ci}",
         )

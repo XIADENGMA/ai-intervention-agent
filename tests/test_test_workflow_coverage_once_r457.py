@@ -1,9 +1,15 @@
-"""Tests workflow generates coverage once per matrix run."""
+"""The Tests workflow runs the pytest suite once and measures no coverage.
+
+The old matrix ran ``ci_gate.py`` on five Python versions and added ``--with-coverage`` to the
+3.11 cell only. The suite took 27 minutes there, so a second run of it on another job would
+double the wait. The new ``tools`` job runs pytest once. Coverage left with ``run_coverage.sh``:
+no step measures it and no step uploads a ``coverage.xml``.
+"""
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import cast
+from typing import Any
 
 import yaml
 
@@ -11,58 +17,40 @@ ROOT = Path(__file__).resolve().parents[1]
 TEST_WORKFLOW = ROOT / ".github" / "workflows" / "test.yml"
 
 
-def _steps() -> list[dict[str, object]]:
-    doc_obj: object = yaml.safe_load(TEST_WORKFLOW.read_text(encoding="utf-8"))
-    assert isinstance(doc_obj, dict)
-    doc = cast("dict[str, object]", doc_obj)
-    jobs_obj = doc.get("jobs", {})
-    assert isinstance(jobs_obj, dict)
-    jobs = cast("dict[str, object]", jobs_obj)
-    test_job_obj = jobs.get("test", {})
-    assert isinstance(test_job_obj, dict)
-    test_job = cast("dict[str, object]", test_job_obj)
-    steps_obj = test_job.get("steps", [])
-    assert isinstance(steps_obj, list)
+def _jobs() -> dict[str, dict[str, Any]]:
+    doc = yaml.safe_load(TEST_WORKFLOW.read_text(encoding="utf-8"))
+    assert isinstance(doc, dict)
+    return dict(doc["jobs"])
+
+
+def _pytest_steps() -> list[tuple[str, dict[str, Any]]]:
     return [
-        cast("dict[str, object]", step) for step in steps_obj if isinstance(step, dict)
+        (name, step)
+        for name, job in _jobs().items()
+        for step in job["steps"]
+        if "pytest" in str(step.get("run", ""))
     ]
 
 
-def _run(step: dict[str, object]) -> str:
-    run = step.get("run", "")
-    return run if isinstance(run, str) else ""
+def test_pytest_runs_once_and_in_the_tools_job() -> None:
+    found = _pytest_steps()
 
-
-def _if(step: dict[str, object]) -> str:
-    condition = step.get("if", "")
-    return condition if isinstance(condition, str) else ""
-
-
-def test_coverage_ci_gate_runs_only_on_uploaded_coverage_axis() -> None:
-    ci_gate_steps = [
-        step for step in _steps() if "scripts/ci_gate.py --ci" in _run(step)
-    ]
-    coverage_steps = [step for step in ci_gate_steps if "--with-coverage" in _run(step)]
-    plain_steps = [
-        step for step in ci_gate_steps if "--with-coverage" not in _run(step)
-    ]
-
-    assert len(coverage_steps) == 1, (
-        "test.yml should not run pytest-cov on every Python matrix axis when "
-        "coverage.xml is uploaded from only one axis"
+    assert [name for name, _ in found] == ["tools"], (
+        "test.yml should run the pytest suite exactly once, in the tools job"
     )
-    assert _if(coverage_steps[0]) == "matrix.python-version == '3.11'"
-    assert len(plain_steps) == 1
-    assert _if(plain_steps[0]) == "matrix.python-version != '3.11'"
+    run = str(found[0][1]["run"])
+    assert "-n 4 --dist=loadfile" in run
+    assert "if" not in found[0][1]
 
 
-def test_coverage_upload_stays_on_same_axis_as_coverage_gate() -> None:
-    upload_steps = [
-        step
-        for step in _steps()
-        if step.get("name") == "上传覆盖率报告（coverage.xml）"
-    ]
-
-    assert len(upload_steps) == 1
-    assert "matrix.python-version == '3.11'" in _if(upload_steps[0])
-    assert "--with-coverage" not in _run(upload_steps[0])
+def test_no_step_measures_or_uploads_coverage() -> None:
+    for name, job in _jobs().items():
+        for step in job["steps"]:
+            text = (
+                f"{step.get('run', '')} {step.get('uses', '')} {step.get('with', '')}"
+            )
+            assert "--cov" not in text, f"{name}: a step measures coverage"
+            assert "coverage.xml" not in text, f"{name}: a step handles coverage.xml"
+            assert not str(step.get("uses", "")).startswith(
+                "actions/upload-artifact@"
+            ), f"{name}: a step uploads an artifact; coverage was the only one"

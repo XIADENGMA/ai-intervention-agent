@@ -1,8 +1,9 @@
 """``t()`` call site 与 locale 的 param 签名一致性 pytest 镜像。
 
-对应 ``scripts/check_i18n_param_signatures.py``：脚本以 warn 模式挂在
-CI gate（exit 0，允许 WIP 漂移），本文件以 strict 模式挂在 pytest，
-让合并前回归。
+对应 ``scripts/check_i18n_param_signatures.py``：``.github/workflows/test.yml`` 的
+``tools`` 作业以 ``--strict`` 运行脚本，本文件以 strict 模式挂在 pytest，
+让合并前回归。Rust 一侧的调用识别（内联数组、``insert`` 过的变量、结构体字段、
+哪些情况跳过）也在这里锁住。
 
 双轨拆分意图：脚本是 dev-facing 工具（本地跑、彩色报告），pytest
 锁合约防 CI 回归。另外合成输入直接喂 parser，给扫描器自身兜底。
@@ -292,6 +293,8 @@ class TestMainPathDrift:
         # unresolved-attribute false-positive；运行时直接属性赋值等价。
         mod.WEB_LOCALES_DIR = web_locales  # ty: ignore[missing-attribute]
         mod.VSCODE_LOCALES_DIR = vscode_locales  # ty: ignore[missing-attribute]
+        # 合成的 locale 没有真实 key；不关掉 Rust 源码的话，页面 crate 里的每个 key 都会报 unknown-key。
+        mod.RUST_SRC_GLOBS = ()  # ty: ignore[missing-attribute]
         if web_js is not None:
             mod.WEB_JS_DIR = web_js  # ty: ignore[missing-attribute]
         if vscode_pkg is not None:
@@ -426,6 +429,421 @@ class TestMainPathDrift:
         assert rc == 2
         assert "WEB_LOCALES_DIR" in err
         assert "VSCODE_LOCALES_DIR" in err
+
+
+def _sites(src: str) -> list[tuple[str, set[str] | None]]:
+    """``(key, provided)`` of each Rust i18n call in ``src``."""
+    return [(key, provided) for _line, key, provided in CHK._rust_call_sites(src)]
+
+
+class TestRustCallSites:
+    """What the Rust analysis reads as a call, and which parameters it says the call passes."""
+
+    def test_an_inline_slice_of_tuples(self) -> None:
+        src = (
+            "fn f(words: &Words) -> String {\n"
+            '    words.t("status.sizeLabelKB", &[("name", name), ("size", &size)])\n'
+            "}\n"
+        )
+        assert _sites(src) == [("status.sizeLabelKB", {"name", "size"})]
+
+    def test_the_parameters_of_status_are_its_third_argument(self) -> None:
+        src = (
+            "fn f() -> Status {\n"
+            '    status("status.processProgress", Level::Info,\n'
+            '        &[("done", count(d)), ("total", count(t))])\n'
+            "}\n"
+        )
+        assert _sites(src) == [("status.processProgress", {"done", "total"})]
+
+    def test_issue_with_and_issue_bare(self) -> None:
+        src = (
+            "fn f() {\n"
+            '    Issue::with("validation.fileTooSmall", &[("size", JsValue::Number(1.0))]);\n'
+            '    Issue::bare("validation.noFile");\n'
+            "}\n"
+        )
+        assert _sites(src) == [
+            ("validation.fileTooSmall", {"size"}),
+            ("validation.noFile", set()),
+        ]
+
+    def test_none_and_empty_values_pass_nothing(self) -> None:
+        src = (
+            "fn f(t: &T) {\n"
+            '    t.t("page.a", None);\n'
+            '    t.t("page.b", Some(&Params::new()));\n'
+            '    t.t("page.c", &[]);\n'
+            "}\n"
+        )
+        assert _sites(src) == [
+            ("page.a", set()),
+            ("page.b", set()),
+            ("page.c", set()),
+        ]
+
+    def test_a_variable_that_is_filled_by_insert(self) -> None:
+        src = (
+            "fn f(translate: &T) -> String {\n"
+            "    let mut args = Args::new();\n"
+            '    args.insert("name".to_owned(), alt.into());\n'
+            '    args.insert(String::from("size"), 1.into());\n'
+            '    args.insert("x".into(), 2.into());\n'
+            '    args.insert("y".to_string(), 3.into());\n'
+            '    translate.t("page.imageEnlargeNamed", Some(&args))\n'
+            "}\n"
+        )
+        assert _sites(src) == [("page.imageEnlargeNamed", {"name", "size", "x", "y"})]
+
+    def test_an_insert_in_a_branch_counts(self) -> None:
+        src = (
+            "fn f(t: &T) {\n"
+            "    let mut args = Args::new();\n"
+            '    if cond { args.insert("a".to_owned(), 1.into()); }\n'
+            '    t.t("page.x", Some(&args))\n'
+            "}\n"
+        )
+        assert _sites(src) == [("page.x", {"a"})]
+
+    def test_an_insert_after_the_call_does_not_count(self) -> None:
+        src = (
+            "fn f(t: &T) {\n"
+            "    let mut args = Args::new();\n"
+            '    let s = t.t("page.x", Some(&args));\n'
+            '    args.insert("late".to_owned(), 1.into());\n'
+            "}\n"
+        )
+        assert _sites(src) == [("page.x", set())]
+
+    def test_a_variable_that_starts_with_an_array_of_tuples(self) -> None:
+        src = (
+            "fn f(translate: &mut dyn FnMut(&str, Option<&Params>) -> String) {\n"
+            '    let args = serde_json::Map::from_iter([("count".to_owned(), json_number(n))]);\n'
+            '    translate("status.maxImages", Some(&args));\n'
+            '    let params = params_of(&[("count", count(MAX)), ("max", count(M))]);\n'
+            '    translate("status.maxImages", Some(&params));\n'
+            "}\n"
+        )
+        assert _sites(src) == [
+            ("status.maxImages", {"count"}),
+            ("status.maxImages", {"count", "max"}),
+        ]
+
+    def test_params_from_inside_a_helper_call(self) -> None:
+        src = (
+            "fn f(page: &Page) -> String {\n"
+            '    page.words().translate("status.imageError", Some(&args_of(&Params::from([\n'
+            '        ("reason".to_owned(), JsValue::String(reason.to_owned())),\n'
+            "    ]))))\n"
+            "}\n"
+        )
+        assert _sites(src) == [("status.imageError", {"reason"})]
+
+    def test_the_last_binding_of_a_name_wins(self) -> None:
+        src = (
+            "fn f(t: &T) {\n"
+            "    let mut args = Args::new();\n"
+            '    args.insert("old".to_owned(), 1.into());\n'
+            "    let mut args = Args::new();\n"
+            '    args.insert("new".to_owned(), 1.into());\n'
+            '    t.t("page.x", Some(&args))\n'
+            "}\n"
+        )
+        assert _sites(src) == [("page.x", {"new"})]
+
+    def test_a_closure_sees_the_variable_of_its_function(self) -> None:
+        src = (
+            "fn f(t: &T) {\n"
+            "    let mut args = Args::new();\n"
+            '    args.insert("a".to_owned(), 1.into());\n'
+            '    let g = || t.t("page.x", Some(&args));\n'
+            "}\n"
+        )
+        assert _sites(src) == [("page.x", {"a"})]
+
+    @pytest.mark.parametrize(
+        "body",
+        [
+            'let mut args = Args::new(); fill(&mut args); t.t("page.x", Some(&args))',
+            'let mut args = Args::new(); args.extend(other); t.t("page.x", Some(&args))',
+            'let mut args = Args::new(); args.remove("a"); t.t("page.x", Some(&args))',
+            'let mut args = Args::new(); args.insert(name.to_owned(), v); t.t("page.x", Some(&args))',
+            'let args = build(); t.t("page.x", Some(&args))',
+            'let args; args = Args::new(); t.t("page.x", Some(&args))',
+            't.t("page.x", Some(&self.args))',
+            't.t("page.x", Some(args))',
+            't.t("page.x", &[(name, v)])',
+            't.t("page.x", &[("a", v), other])',
+            't.t("page.x", &[("a", v); 3])',
+        ],
+    )
+    def test_what_cannot_be_known_is_none(self, body: str) -> None:
+        assert _sites("fn f(t: &T) { " + body + "; }\n") == [("page.x", None)]
+
+    def test_a_variable_of_another_function_is_not_seen(self) -> None:
+        src = (
+            "fn a() { let mut args = Args::new(); "
+            'args.insert("x".to_owned(), 1.into()); }\n'
+            'fn b(args: Args, t: &T) { t.t("page.y", Some(&args)) }\n'
+        )
+        assert _sites(src) == [("page.y", None)]
+
+    def test_a_missing_parameter_slot_says_nothing(self) -> None:
+        src = (
+            "fn f() {\n"
+            '    say("env.secureOrigin");\n'
+            '    status("page.x", Level::Info);\n'
+            '    t.t("page.y");\n'
+            "}\n"
+        )
+        assert _sites(src) == [
+            ("env.secureOrigin", None),
+            ("page.x", None),
+            ("page.y", None),
+        ]
+
+    def test_tl_takes_no_parameters(self) -> None:
+        src = 'fn f() { tl("page.a", FALLBACK); tl("page.b", FALLBACK, more); }\n'
+        assert _sites(src) == [("page.a", set()), ("page.b", None)]
+
+    def test_a_struct_with_key_and_params_fields(self) -> None:
+        src = (
+            "fn f() -> ListView {\n"
+            "    let mut params = Params::new();\n"
+            '    params.insert("count".to_owned(), JsValue::from(rows));\n'
+            "    ListView {\n"
+            '        count: Say::Key { key: "settings.promptListCount", params },\n'
+            "        empty: false,\n"
+            "    }\n"
+            "}\n"
+        )
+        assert _sites(src) == [("settings.promptListCount", {"count"})]
+
+    def test_a_params_field_with_an_expression(self) -> None:
+        src = (
+            "fn f() -> Status {\n"
+            "    Status { level: Level::Success,\n"
+            '        key: "status.clipboardAdded",\n'
+            '        params: Params::from([("count".to_owned(), JsValue::Number(1.0))]) }\n'
+            "}\n"
+        )
+        assert _sites(src) == [("status.clipboardAdded", {"count"})]
+
+    def test_a_struct_without_a_params_field_is_not_a_call(self) -> None:
+        src = 'fn f() -> Row { Row { key: "page.title", label: label() } }\n'
+        assert _sites(src) == []
+
+    def test_what_is_not_a_call(self) -> None:
+        src = (
+            "fn f() {\n"
+            '    let a = format("page.a");\n'
+            '    status!("page.b");\n'
+            '    let c = lookup(table, "page.c");\n'
+            '    say("page.d".to_owned());\n'
+            '    let e = [("page.e", 1)];\n'
+            "    let g = KEY_CONST;\n"
+            '    // say("page.h")\n'
+            "}\n"
+            'const KEY: &str = "page.i";\n'
+        )
+        assert _sites(src) == []
+
+    def test_test_code_is_not_scanned(self) -> None:
+        src = (
+            "#[cfg(test)]\nmod tests {\n"
+            '    fn t(w: &W) { w.t("status.sizeLabelKB", &[("wrong", 1)]); }\n'
+            "}\n"
+            '#[test]\nfn one() { say("page.x"); }\n'
+        )
+        assert _sites(src) == []
+
+    def test_the_line_is_the_line_of_the_key(self) -> None:
+        src = 'fn f(t: &T) {\n    t.t(\n        "page.x",\n        None,\n    );\n}\n'
+        assert [line for line, _key, _p in CHK._rust_call_sites(src)] == [3]
+
+    def test_a_key_with_a_brace_in_the_text_before_it_still_parses(self) -> None:
+        src = 'fn f(t: &T) { let s = "}"; let c = \'{\'; t.t("page.x", None); }\n'
+        assert _sites(src) == [("page.x", set())]
+
+
+class TestRustJudgement:
+    """Placeholders against the parameters of a call, on small trees in a temporary directory."""
+
+    PLACEHOLDERS = {"page.hello": {"user"}, "page.plain": set()}
+    KNOWN = set(PLACEHOLDERS)
+    LIB = "crates/aiia-ui/src/lib.rs"
+
+    def _issues(self, root: Path, files: dict[str, str]) -> list[dict]:
+        for name, text in files.items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        return CHK._collect_rust(self.PLACEHOLDERS, self.KNOWN, root)
+
+    def test_a_call_that_passes_what_the_text_needs_is_fine(
+        self, tmp_path: Path
+    ) -> None:
+        src = 'fn f(t: &T) { t.t("page.hello", &[("user", u)]); t.t("page.plain", None); }\n'
+        assert self._issues(tmp_path, {self.LIB: src}) == []
+
+    def test_a_missing_parameter(self, tmp_path: Path) -> None:
+        issues = self._issues(
+            tmp_path, {self.LIB: 'fn f(t: &T) { t.t("page.hello", None); }\n'}
+        )
+        assert issues == [
+            {
+                "file": self.LIB,
+                "line": 1,
+                "key": "page.hello",
+                "kind": "missing-params",
+                "missing": ["user"],
+                "extra": [],
+            }
+        ]
+
+    def test_an_extra_parameter(self, tmp_path: Path) -> None:
+        src = 'fn f(t: &T) { t.t("page.plain", &[("x", 1)]); }\n'
+        issues = self._issues(tmp_path, {self.LIB: src})
+        assert [(i["kind"], i["missing"], i["extra"]) for i in issues] == [
+            ("extra-params", [], ["x"])
+        ]
+
+    def test_a_misspelled_parameter_is_both(self, tmp_path: Path) -> None:
+        src = 'fn f(t: &T) { t.t("page.hello", &[("usr", 1)]); }\n'
+        issues = self._issues(tmp_path, {self.LIB: src})
+        assert [(i["kind"], i["missing"], i["extra"]) for i in issues] == [
+            ("both", ["user"], ["usr"])
+        ]
+
+    def test_a_key_that_the_locale_lacks(self, tmp_path: Path) -> None:
+        src = 'fn f(t: &T) { t.t("page.nothing", None); }\n'
+        issues = self._issues(tmp_path, {self.LIB: src})
+        assert [(i["key"], i["kind"]) for i in issues] == [
+            ("page.nothing", "unknown-key")
+        ]
+
+    def test_a_plain_message_is_not_an_unknown_key(self, tmp_path: Path) -> None:
+        src = 'fn f() { status("Copied to the clipboard", StatusKind::Info); }\n'
+        assert self._issues(tmp_path, {self.LIB: src}) == []
+
+    def test_a_call_whose_parameters_are_unknown_is_not_reported(
+        self, tmp_path: Path
+    ) -> None:
+        src = 'fn f(t: &T, args: &Args) { t.t("page.hello", Some(args)); }\n'
+        assert self._issues(tmp_path, {self.LIB: src}) == []
+
+    def test_test_files_are_not_scanned(self, tmp_path: Path) -> None:
+        files = {
+            self.LIB: "#[cfg(test)]\nmod tests;\n",
+            "crates/aiia-ui/src/tests.rs": 'fn f(t: &T) { t.t("page.hello", None); }\n',
+        }
+        assert self._issues(tmp_path, files) == []
+
+    def test_both_page_crates_and_the_server_crate_are_scanned(
+        self, tmp_path: Path
+    ) -> None:
+        call = 'fn f(t: &T) { t.t("page.hello", None); }\n'
+        files = {
+            "crates/aiia-ui/src/a.rs": call,
+            "crates/aiia-ui-core/src/b.rs": call,
+            "crates/ai-intervention-agent/src/c.rs": call,
+            "crates/other/src/d.rs": call,
+        }
+        issues = self._issues(tmp_path, files)
+        assert sorted(i["file"] for i in issues) == [
+            "crates/ai-intervention-agent/src/c.rs",
+            "crates/aiia-ui-core/src/b.rs",
+            "crates/aiia-ui/src/a.rs",
+        ]
+
+    def test_a_known_extra_parameter_is_not_reported(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(CHK, "KNOWN_EXTRA_PARAMS", {("page.plain", "x"): "known"})
+        src = 'fn f(t: &T) { t.t("page.plain", &[("x", 1)]); t.t("page.plain", &[("y", 1)]); }\n'
+        issues = self._issues(tmp_path, {self.LIB: src})
+        assert [i["extra"] for i in issues] == [["y"]]
+
+    def test_scan_reports_the_rust_issues_of_the_web_surface(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        web_locales = tmp_path / "src" / "ai_intervention_agent" / "static" / "locales"
+        vscode_locales = tmp_path / "packages" / "vscode" / "locales"
+        web_locales.mkdir(parents=True)
+        vscode_locales.mkdir(parents=True)
+        (web_locales / "en.json").write_text(
+            '{ "page": { "hello": "Hi {{user}}!" } }', encoding="utf-8"
+        )
+        (vscode_locales / "en.json").write_text("{}", encoding="utf-8")
+        lib = tmp_path / self.LIB
+        lib.parent.mkdir(parents=True)
+        lib.write_text('fn f(t: &T) { t.t("page.hello", None); }\n', encoding="utf-8")
+        monkeypatch.setattr(CHK, "ROOT", tmp_path)
+        monkeypatch.setattr(CHK, "WEB_LOCALES_DIR", web_locales)
+        monkeypatch.setattr(CHK, "WEB_JS_DIR", tmp_path / "no-js")
+        monkeypatch.setattr(CHK, "VSCODE_LOCALES_DIR", vscode_locales)
+        monkeypatch.setattr(CHK, "VSCODE_PKG_DIR", tmp_path / "packages" / "vscode")
+        report = CHK.scan()
+        assert [(i["file"], i["kind"], i["missing"]) for i in report["web"]] == [
+            (self.LIB, "missing-params", ["user"])
+        ]
+        assert report["vscode"] == []
+
+
+class TestKnownExtraParams:
+    """The table of extra parameters that exist today holds what is needed and no more."""
+
+    def _en(self) -> dict[str, set[str]]:
+        flat = CHK._flatten(CHK._load_json(CHK.WEB_LOCALES_DIR / "en.json"))
+        return {key: CHK._placeholders_in(text) for key, text in flat.items()}
+
+    def test_the_table_holds_the_id_of_the_new_task_text(self) -> None:
+        assert set(CHK.KNOWN_EXTRA_PARAMS) == {("notify.newTask", "id")}
+
+    def test_every_entry_is_still_needed(self) -> None:
+        placeholders = self._en()
+        for key, param in CHK.KNOWN_EXTRA_PARAMS:
+            assert key in placeholders, f"{key} left the locale: drop the entry"
+            assert param not in placeholders[key], (
+                f"{key} has {{{{{param}}}}} now: drop the entry"
+            )
+
+    def test_without_the_table_exactly_those_entries_are_reported(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(CHK, "KNOWN_EXTRA_PARAMS", {})
+        placeholders = self._en()
+        issues = CHK._collect_rust(placeholders, set(placeholders))
+        assert {(i["key"], tuple(i["extra"])) for i in issues} == {
+            ("notify.newTask", ("id",))
+        }
+
+
+class TestRustOnTheRepository:
+    def test_the_analysis_judges_the_calls_that_carry_parameters(self) -> None:
+        """If the page code changes the shape of its calls, the analysis goes quiet. Count the
+        calls that it judges for keys with placeholders, so that a quiet scan is noticed."""
+        placeholders = {
+            key: CHK._placeholders_in(text)
+            for key, text in CHK._flatten(
+                CHK._load_json(CHK.WEB_LOCALES_DIR / "en.json")
+            ).items()
+        }
+        judged = 0
+        for path in CHK.rust_sources(CHK.ROOT, CHK.RUST_SRC_GLOBS):
+            src = path.read_text(encoding="utf-8")
+            for _line, key, provided in CHK._rust_call_sites(src):
+                if placeholders.get(key) and provided is not None:
+                    judged += 1
+        assert judged >= 20, (
+            f"only {judged} calls with parameters were judged: "
+            "check _RS_CALLEES and the call shapes of the page code"
+        )
+
+    def test_the_rust_sources_have_no_mismatch(self) -> None:
+        flat = CHK._flatten(CHK._load_json(CHK.WEB_LOCALES_DIR / "en.json"))
+        placeholders = {key: CHK._placeholders_in(text) for key, text in flat.items()}
+        assert CHK._collect_rust(placeholders, set(flat)) == []
 
 
 if __name__ == "__main__":

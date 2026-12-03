@@ -1,0 +1,175 @@
+{
+ "name": "images_routes_serve",
+ "about": "The pictures of a task as the tests of the image routes post them: served back with the type of their bytes, a claimed type and markup that is no picture, bad entries that keep the positions of the others, a task without pictures and a task that was never made.",
+ "steps": [
+  {
+   "op": "request",
+   "id": "create_posted",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-1",
+    "prompt": "see the picture",
+    "prompt_images": [
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJggg=="
+     }
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "posted_0",
+   "path": "/api/tasks/t-1/images/0"
+  },
+  {
+   "op": "request",
+   "id": "create_types",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-types",
+    "prompt": "see the picture",
+    "prompt_images": [
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJggg=="
+     },
+     {
+      "data": "/9j/4AAQSkZJRgABAQAAAQABAAA="
+     },
+     {
+      "data": "R0lGODlhAQABAIAAAAAAAP///yH5BAE="
+     }
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "types_0",
+   "path": "/api/tasks/t-types/images/0"
+  },
+  {
+   "op": "request",
+   "id": "types_1",
+   "path": "/api/tasks/t-types/images/1"
+  },
+  {
+   "op": "request",
+   "id": "types_2",
+   "path": "/api/tasks/t-types/images/2"
+  },
+  {
+   "op": "request",
+   "id": "create_claim",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-claim",
+    "prompt": "see the picture",
+    "prompt_images": [
+     {
+      "mime_type": "text/html",
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJggg=="
+     }
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "claim_0",
+   "path": "/api/tasks/t-claim/images/0"
+  },
+  {
+   "op": "request",
+   "id": "create_script",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-script",
+    "prompt": "see the picture",
+    "prompt_images": [
+     {
+      "mime_type": "image/png",
+      "data": "PGh0bWw+PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=="
+     },
+     {
+      "mime_type": "image/svg+xml",
+      "data": "PHN2ZyBvbmxvYWQ9J2FsZXJ0KDEpJy8+"
+     }
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "script_0",
+   "path": "/api/tasks/t-script/images/0"
+  },
+  {
+   "op": "request",
+   "id": "script_1",
+   "path": "/api/tasks/t-script/images/1"
+  },
+  {
+   "op": "request",
+   "id": "create_positions",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-positions",
+    "prompt": "see the picture",
+    "prompt_images": [
+     {
+      "data": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4z8DwHwAFAAIBobDR1AAAAABJRU5ErkJggg=="
+     },
+     {
+      "data": "%%%"
+     },
+     "nope",
+     {
+      "data": "/9j/4AAQSkZJRgABAQAAAQABAAA="
+     }
+    ]
+   }
+  },
+  {
+   "op": "request",
+   "id": "positions_0",
+   "path": "/api/tasks/t-positions/images/0"
+  },
+  {
+   "op": "request",
+   "id": "positions_1",
+   "path": "/api/tasks/t-positions/images/1"
+  },
+  {
+   "op": "request",
+   "id": "positions_2",
+   "path": "/api/tasks/t-positions/images/2"
+  },
+  {
+   "op": "request",
+   "id": "positions_3",
+   "path": "/api/tasks/t-positions/images/3"
+  },
+  {
+   "op": "request",
+   "id": "create_none",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "t-none",
+    "prompt": "see the picture"
+   }
+  },
+  {
+   "op": "request",
+   "id": "none_0",
+   "path": "/api/tasks/t-none/images/0"
+  },
+  {
+   "op": "request",
+   "id": "unknown_0",
+   "path": "/api/tasks/never-created/images/0"
+  }
+ ]
+}

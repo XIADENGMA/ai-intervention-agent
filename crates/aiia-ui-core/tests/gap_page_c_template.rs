@@ -1,12 +1,18 @@
 //! Facts of the page template that other scripts rely on.
 //!
 //! The Python tests read `web_ui.html` as text (`test_bug6_config_path_input_i18n_override.py`,
-//! `test_i18n_dynamic_content_guard_r709.py`, `test_feat_cycle10_theme_cross_tab_sync.py`). The
-//! template is rewritten for the Rust page, so these are the facts that the rewrite has to keep.
+//! `test_i18n_dynamic_content_guard_r709.py`, `test_feat_cycle10_theme_cross_tab_sync.py`,
+//! `test_bark_loopback_pwa_redirect_r42.py` and the locale keys of
+//! `test_language_route_says_when_the_file_cannot_take_the_change_r1069.py`). The template is
+//! rewritten for the Rust page, so these are the facts that the rewrite has to keep.
 
 use aiia_ui_core::theme::STORAGE_KEY;
+use serde_json::Value;
 
 const TEMPLATE: &str = include_str!("../../../src/ai_intervention_agent/templates/web_ui.html");
+const EN: &str = include_str!("../../../src/ai_intervention_agent/static/locales/en.json");
+const ZH_CN: &str = include_str!("../../../src/ai_intervention_agent/static/locales/zh-CN.json");
+const ZH_TW: &str = include_str!("../../../src/ai_intervention_agent/static/locales/zh-TW.json");
 
 /// The value of the attribute `name` of the tag that holds `id="…"`.
 fn attribute_of(html: &str, id: &str, name: &str) -> Option<String> {
@@ -54,6 +60,82 @@ fn the_script_of_the_first_paint_reads_the_key_that_the_page_writes() {
         TEMPLATE.contains(&read),
         "the template does not hold {read}"
     );
+}
+
+#[test]
+fn the_template_holds_the_status_block_of_the_base_url_check() {
+    // test_pwa_template_has_status_block: the four elements that the page script binds, and the
+    // key that the translation pass needs to name the block.
+    for id in [
+        "bark-base-url-status-item",
+        "bark-base-url-status-message",
+        "bark-base-url-copy-btn",
+        "bark-base-url-recheck-btn",
+    ] {
+        assert!(
+            TEMPLATE.contains(&format!("id=\"{id}\"")),
+            "the template has no #{id}"
+        );
+    }
+    assert!(TEMPLATE.contains("settings.baseUrlStatusTitle"));
+}
+
+/// The texts of the base URL check, under `settings` in the locale files of the page.
+const BASE_URL_KEYS: [&str; 9] = [
+    "baseUrlStatusTitle",
+    "baseUrlStatusOk",
+    "baseUrlStatusLoopback",
+    "baseUrlStatusUnreachable",
+    "baseUrlSuggestLan",
+    "baseUrlSuggestNoLan",
+    "baseUrlCopyLan",
+    "baseUrlCopied",
+    "baseUrlRecheck",
+];
+
+#[test]
+fn both_languages_of_the_page_have_the_texts_of_the_base_url_check() {
+    // The page half of test_locale_keys_present_in_zh_cn_and_en. The VS Code locale files belong
+    // to the panel, which stays JS.
+    for (language, raw) in [("en", EN), ("zh-CN", ZH_CN)] {
+        let locale: Value = serde_json::from_str(raw).expect("a locale file is JSON");
+        for key in BASE_URL_KEYS {
+            assert!(
+                locale["settings"][key].is_string(),
+                "{language}.json has no settings.{key}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_status_and_the_warning_name_the_address_with_the_placeholder() {
+    // test_pwa_locale_url_placeholder: the script puts the address into `{url}`.
+    for (language, raw) in [("en", EN), ("zh-CN", ZH_CN)] {
+        let locale: Value = serde_json::from_str(raw).expect("a locale file is JSON");
+        for key in ["baseUrlStatusOk", "baseUrlStatusLoopback"] {
+            let text = locale["settings"][key].as_str().unwrap_or_default();
+            assert!(
+                text.contains("{url}"),
+                "{language}.json settings.{key} has no {{url}}: {text:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_note_that_the_file_was_not_written_has_a_text_in_every_language() {
+    // test_the_key_exists_in_every_language: the page says it with `t("settings.configNotPersisted")`.
+    for (language, raw) in [("en", EN), ("zh-CN", ZH_CN), ("zh-TW", ZH_TW)] {
+        let locale: Value = serde_json::from_str(raw).expect("a locale file is JSON");
+        let text = locale["settings"]["configNotPersisted"]
+            .as_str()
+            .unwrap_or_default();
+        assert!(
+            !text.trim().is_empty(),
+            "{language}.json has no settings.configNotPersisted"
+        );
+    }
 }
 
 #[test]
