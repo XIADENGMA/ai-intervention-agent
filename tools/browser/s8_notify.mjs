@@ -783,6 +783,10 @@ const SCENARIOS = [
     steps: [...SETTLE, { do: "dispatch", count: 1, ids: ["t1"], summary: "Hello" }, wait(1500), snap("after")],
     ordered: false,
   },
+  // The title flash starts with a timer of one second and toggles at each tick. A snapshot taken
+  // 100 ms from a tick shows the old page or the Rust page one phase ahead, whichever the load
+  // favors, so the snapshots of the three rows that watch the title (here and at the test button)
+  // sit in the middle of a phase: 3.5 s after the dispatch, and 1.5 s after the test.
   {
     name: "new task, tab hidden, permission denied",
     row: "F-04",
@@ -792,7 +796,7 @@ const SCENARIOS = [
       { do: "dispatch", count: 1, ids: ["t1"], summary: "Please review the plan" },
       wait(500),
       snap("card"),
-      wait(2600),
+      wait(3000),
       snap("title flashing"),
       wait(3600),
       snap("card gone"),
@@ -954,14 +958,14 @@ const SCENARIOS = [
     name: "the test button, permission denied",
     row: "F-04",
     world: { permission: "denied", hidden: false },
-    steps: [...SETTLE, { do: "display", argv: ["none"] }, click, wait(200), { do: "test" }, wait(900), snap("status")],
+    steps: [...SETTLE, { do: "display", argv: ["none"] }, click, wait(200), { do: "test" }, wait(1500), snap("status")],
     ordered: false,
   },
   {
     name: "the test button on the waiting page",
     row: "F-04",
     world: { permission: "denied", hidden: false },
-    steps: [...SETTLE, { do: "display", argv: ["block"] }, click, wait(200), { do: "test" }, wait(900), snap("status")],
+    steps: [...SETTLE, { do: "display", argv: ["block"] }, click, wait(200), { do: "test" }, wait(1500), snap("status")],
     ordered: false,
   },
   {
