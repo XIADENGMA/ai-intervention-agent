@@ -122,13 +122,15 @@ make ci                      # 推送前跑 CI 的各个 job
 代码用到的每个 key 都必须在每个 locale 文件里存在，key 的 `{{name}}` 占位符必须和调用处一致。脚本读源码
 文本，所以调用里的 key 必须是字符串字面量。
 
-页面（Rust）里，key 是调用的第一个参数。`crates/aiia-ui/src/i18n.rs` 里的 `I18n` 有不带占位符值
-和带占位符值两种写法：
+页面（Rust）里，key 是 `t` 调用的第一个参数。经由 translate seam 的调用把占位符的值作为可选的第二个
+参数传入。图片规则里的调用把它们作为名称与值的配对传入：
 
 ```rust
-i18n.t("status.loadFailed");
-i18n.t_args("status.sizeLabelKB", Some(&args));
+seams.translate.t("status.loadFailed", None);
+words.t("status.sizeLabelKB", &[("name", name), ("size", &number)]);
 ```
+
+`crates/aiia-ui/src/i18n.rs` 里的 `I18n` 实现了 `crates/aiia-ui/src/seams.rs` 的 translate seam。
 
 扩展（JavaScript 与 TypeScript）里，`packages/vscode/` 的 `t`、`_t`、`tl`、`hostT` 和 `__ncT` 调用
 `packages/vscode/i18n.js` 的 `AIIA_I18N.t`。

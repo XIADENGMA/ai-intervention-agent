@@ -128,13 +128,17 @@ Every key that code uses must exist in every locale file, and the `{{name}}` pla
 must match its call sites. The scripts read the source text, so a key has to be a string literal in
 the call.
 
-In the page (Rust), the key is the first argument of a call. `I18n` in
-`crates/aiia-ui/src/i18n.rs` has a form without placeholder values and a form with them:
+In the page (Rust), the key is the first argument of a call to `t`. A call through the translate
+seam passes the placeholder values as an optional second argument. A call from the image rules
+passes them as name and value pairs:
 
 ```rust
-i18n.t("status.loadFailed");
-i18n.t_args("status.sizeLabelKB", Some(&args));
+seams.translate.t("status.loadFailed", None);
+words.t("status.sizeLabelKB", &[("name", name), ("size", &number)]);
 ```
+
+`I18n` in `crates/aiia-ui/src/i18n.rs` implements the translate seam of
+`crates/aiia-ui/src/seams.rs`.
 
 In the extension (JavaScript and TypeScript), the helpers `t`, `_t`, `tl`, `hostT` and `__ncT` in
 `packages/vscode/` call `AIIA_I18N.t` of `packages/vscode/i18n.js`.
