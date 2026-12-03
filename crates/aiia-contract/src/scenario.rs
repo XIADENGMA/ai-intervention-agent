@@ -7,11 +7,14 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use anyhow::{Context, Result, bail};
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as B64;
 use regex::{Captures, Regex};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::fake_bark::Reply;
+use crate::generate::Generate;
 
 /// The text of a placeholder: `{{name}}`, with blanks allowed inside the braces.
 const PLACEHOLDER: &str = r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}";
@@ -194,6 +197,8 @@ pub struct RawStep {
     pub timeout_ms: u64,
 }
 
+/// One field of a multipart body. A part with `base64` or `generate` is a file. Any other part is
+/// a text field with `value`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Part {
@@ -204,8 +209,50 @@ pub struct Part {
     pub filename: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content_type: Option<String>,
+    /// The file contents, when they are short enough to write down.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base64: Option<String>,
+    /// The file contents, built by the harness. For files that are too big to write down.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub generate: Option<Generate>,
+}
+
+impl Part {
+    /// The bytes of a file part, or `None` for a text field.
+    ///
+    /// # Errors
+    /// When `base64` is not base64, or `generate` cannot build the file.
+    pub fn file_bytes(&self) -> Result<Option<Vec<u8>>> {
+        match (&self.base64, self.generate) {
+            (Some(text), _) => {
+                let bytes = B64.decode(text).context("decode multipart base64")?;
+                Ok(Some(bytes))
+            }
+            (None, Some(spec)) => {
+                let bytes = spec
+                    .build()
+                    .with_context(|| format!("generate the file of part {:?}", self.name))?;
+                Ok(Some(bytes))
+            }
+            (None, None) => Ok(None),
+        }
+    }
+
+    /// A part has one source of contents at most.
+    pub(crate) fn validate(&self) -> Result<()> {
+        let sources = [
+            self.value.is_some(),
+            self.base64.is_some(),
+            self.generate.is_some(),
+        ];
+        if sources.iter().filter(|set| **set).count() > 1 {
+            bail!(
+                "part {:?} sets more than one of value, base64 and generate",
+                self.name
+            );
+        }
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -347,6 +394,10 @@ impl Scenario {
                     ];
                     if bodies.iter().filter(|b| **b).count() > 1 {
                         bail!("step {:?} sets more than one body kind", r.id);
+                    }
+                    for part in r.multipart.iter().flatten() {
+                        part.validate()
+                            .with_context(|| format!("step {:?}", r.id))?;
                     }
                     if r.repeat == Some(0) {
                         bail!("step {:?} repeats 0 times", r.id);
@@ -580,5 +631,96 @@ mod tests {
             "steps": [],
         });
         assert!(parse(both).is_err());
+    }
+
+    fn load(name: &str, parts: &str) -> Result<Scenario> {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join(format!("{name}.json"));
+        let text = format!(
+            r#"{{"name": "{name}", "steps": [{{"op": "request", "id": "upload", "method": "POST", "path": "/up", "multipart": {parts}}}]}}"#
+        );
+        std::fs::write(&path, text).expect("write scenario");
+        Scenario::load(&path)
+    }
+
+    fn parts_of(scenario: &Scenario) -> &[Part] {
+        match &scenario.steps[0] {
+            Step::Request(r) => r.multipart.as_deref().expect("multipart body"),
+            other => panic!("not a request: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_generated_file_and_a_text_field_load_side_by_side() {
+        let scenario = load(
+            "generated",
+            r#"[
+                {"name": "note", "value": "hello"},
+                {"name": "images", "filename": "a.png", "content_type": "image/png",
+                 "generate": {"kind": "png", "size": 200}},
+                {"name": "blob", "filename": "b.bin", "generate": {"kind": "bytes", "size": 7, "fill": 9}}
+            ]"#,
+        )
+        .expect("loads");
+        let parts = parts_of(&scenario);
+        assert_eq!(parts[0].file_bytes().expect("text field"), None);
+        let png = parts[1].file_bytes().expect("png").expect("a file");
+        assert_eq!(png.len(), 200);
+        assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
+        assert_eq!(
+            parts[2].file_bytes().expect("bytes"),
+            Some(vec![9; 7]),
+            "fill value"
+        );
+    }
+
+    #[test]
+    fn a_base64_file_decodes_as_before() {
+        let scenario = load(
+            "inline",
+            r#"[{"name": "f", "filename": "f.txt", "base64": "aGk="}]"#,
+        )
+        .expect("loads");
+        assert_eq!(
+            parts_of(&scenario)[0].file_bytes().expect("decodes"),
+            Some(b"hi".to_vec())
+        );
+    }
+
+    #[test]
+    fn a_part_with_two_sources_is_refused() {
+        let cases = [
+            r#"{"name": "f", "value": "x", "base64": "aGk="}"#,
+            r#"{"name": "f", "value": "x", "generate": {"kind": "bytes", "size": 1}}"#,
+            r#"{"name": "f", "base64": "aGk=", "generate": {"kind": "bytes", "size": 1}}"#,
+        ];
+        for case in cases {
+            let err = load("two_sources", &format!("[{case}]")).expect_err(case);
+            assert!(
+                format!("{err:#}").contains("more than one of value, base64 and generate"),
+                "{case}: {err:#}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_generator_that_cannot_build_fails_when_the_file_is_asked_for() {
+        let scenario = load(
+            "too_small",
+            r#"[{"name": "f", "filename": "f.png", "generate": {"kind": "png", "size": 10}}]"#,
+        )
+        .expect("loads");
+        let err = parts_of(&scenario)[0].file_bytes().expect_err("too small");
+        assert!(format!("{err:#}").contains("part \"f\""), "{err:#}");
+    }
+
+    #[test]
+    fn an_unknown_generator_is_refused_at_load() {
+        let err = load(
+            "unknown",
+            r#"[{"name": "f", "generate": {"kind": "gif", "size": 10}}]"#,
+        )
+        .expect_err("unknown kind");
+        assert!(format!("{err:#}").contains("gif"), "{err:#}");
     }
 }
