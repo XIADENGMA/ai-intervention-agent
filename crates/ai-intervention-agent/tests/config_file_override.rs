@@ -117,7 +117,7 @@ struct Locked(PathBuf);
 impl Locked {
     fn new(path: &Path) -> Self {
         fs::create_dir(path).expect("mkdir");
-        fs::set_permissions(path, fs::Permissions::from_mode(0)).expect("chmod 0");
+        fs::set_permissions(path, fs::Permissions::from_mode(0o000)).expect("chmod 0");
         Self(path.to_path_buf())
     }
 }
