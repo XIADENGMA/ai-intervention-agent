@@ -14,7 +14,7 @@ A lock is a vector (`contract/vectors/ui_*`, recorded on the old script and repl
 | `crates/aiia-ui-core/tests/gap_page_b_words.rs` | Locale, template, style sheet and constant checks of the Python tests. |
 | `crates/aiia-ui-core/tests/gap_page_b_board.rs` | The new-task announcement on the board: one request, several, the debounce, the first snapshot. |
 | `crates/aiia-ui-core/tests/gap_page_b_insert.rs` | The seven boxes and the three blank texts of r734. |
-| `tools/browser/g_page_b.mjs` | The browser check. Sections `code`, `timers`, `tabs`, `submit`, `words`, `markup`. `run-all.sh` runs every `g_*.mjs` after the slice scripts. |
+| `tools/browser/g_page_b.mjs` | The browser check. Sections `code`, `timers`, `tabs`, `submit`, `words`, `markup`, `held`. `run-all.sh` runs every `g_*.mjs` after the slice scripts. Each engine gets a site of its own, and section `held` starts one more with the language `auto`. |
 | `crates/aiia-ui/src/settings/tests.rs` | Two tests of the LAN copy button added. |
 
 ## Findings
@@ -94,9 +94,14 @@ Covered. The fallback status is a warning in every scenario of `ui_gap_page_b` (
 
 ## `test_copy_button_label_i18n_r773.py` (9)
 
-Partial, 6 of 9. Row `r773`: the label and the name follow a change of language, the feedback of a click is read at the click, a switch during the feedback leaves it alone, a failure names itself in words, a label with markup is text in the three states, the keys exist in every language.
+Covered. Row `r773` of `g_page_b.mjs` holds eight cases in Chromium and WebKit, on the old page and on the Rust page. `gap_page_b_words.rs` holds the ninth.
 
-Not locked: the three cases of a button built before the locale arrives (an empty label that is marked for translation, the translation pass fills it, a click never brings the key back). The server writes the page language into the page, so the Rust page has no such moment. `idle_html` has the path. A browser check needs a page without the inline locale and a held file.
+- A button built before the table arrives (3 cases, section `held`). The server language is `auto`, so the page carries no table and asks for the file of the language of the browser. `page.route` holds that request while the code block of a task is drawn. Both pages then show an empty label that is marked with `data-i18n`, and `data-i18n-aria-label` names the key. When the file is let through, the label and the name become the words of the language. A click says `Copied`, and the label comes back in words, never as a key. The section runs in `en` and in `zh-CN`, each with a browser of that language, so the held file is `en.json` or `zh-CN.json`. The Python case of the click registers the table and clicks with no translation pass. The page always runs the pass when the table arrives, so the check clicks after it.
+- The label and the name follow a change of language, the feedback of a click is read at the click, a switch during the feedback leaves it alone, a failed copy names itself in words (section `words`, 4 cases).
+- A label with markup is text in the idle, copied and failed states, and no element comes of it (section `markup`).
+- The keys `page.copyCode`, `page.copied` and `page.copyFailed` exist in every language file: `gap_page_b_words.rs::every_language_has_the_copy_labels_and_the_copy_statuses`.
+
+The accessible name of a button built before the table arrives is the key (`aria-label="page.copyCode"`) on both pages. The Python test states only the empty label and the `data-i18n-aria-label` binding. The Rust page copies the old page, and the check holds the two pages to each other.
 
 ## `test_notification_fallback_survives_page_order_r884.py` (8)
 
@@ -128,7 +133,6 @@ Covered. `background/*` scenarios: a hidden page and an unfocused visible page g
 
 ## Open questions
 
-- `r773`: three cases of a button built before the locale arrives are not locked.
 - WebKit: the page selection is lost after the copy through a selection, on both pages. Fix or accept.
 - `run.py stale` reports every `rust:tools/browser/...` token as gone, because it indexes only paths with `/tests/`. Rows that cite an in-source test name it in the note.
 - `task_diff::announced` keeps only open new tasks, and no test fails when the filter goes. None of the 21 files needs it. Add a closed new task to the `ui_task_diff` recorder.

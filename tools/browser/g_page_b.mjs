@@ -10,9 +10,11 @@
 // of that test.
 //
 // What it does:
-//   1. Starts the Python oracle and a proxy in front of it. The proxy serves the Rust page at
-//      `site.base`. The oracle serves the old page at `oracle.base`. Both pages talk to the same
-//      oracle, so a task that the script makes shows on both.
+//   1. Starts the Python oracle and a proxy in front of it, one pair for each engine. The proxy
+//      serves the Rust page at `site.base`. The oracle serves the old page at `oracle.base`. Both
+//      pages talk to the same oracle, so a task that the script makes shows on both. The engines
+//      do not share a site, because the tasks keep their ids and the old page keeps the language
+//      that a section gave it.
 //   2. Sections `code` and `tabs` put a clipboard double into the page (a Clipboard API that
 //      works, refuses, throws, has no `writeText` or is not there at all, and an `execCommand`
 //      that works, refuses or throws), do the gesture, and read what the page wrote, which
@@ -20,6 +22,9 @@
 //      tab showed.
 //   3. Section `words` changes the language of the page under a button that already exists, and
 //      puts markup in the words of the locale file.
+//   4. Section `held` runs on a server whose language is `auto`, so that the page has no table of
+//      its own. It holds the request for the locale file back while the code block of a task is
+//      drawn, reads the button, and lets the file through. It starts a server of its own.
 //
 // Prerequisites:
 //   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
@@ -27,7 +32,7 @@
 //   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline.
 //
 // Usage:
-//   node tools/browser/g_page_b.mjs [--engine chromium|webkit] [--only code,tabs,words] [--out FILE]
+//   node tools/browser/g_page_b.mjs [--engine chromium|webkit] [--only code,timers,tabs,submit,words,markup,held] [--out FILE]
 
 import fs from "node:fs";
 import path from "node:path";
@@ -82,11 +87,13 @@ function renderShell(html, csp, version) {
 // The first 68 lines of `mathjax-loader.js`: what the Rust page needs of it.
 const TRIMMED_MATHJAX = `${fs.readFileSync(path.join(REPO, "src/ai_intervention_agent/static/js/mathjax-loader.js"), "utf8").split("\n").slice(0, 68).join("\n")}\n`;
 
-async function startSite(work) {
-  const oracle = await startOracle({ work, prompt: "# Hello", options: "A|||B" });
+// `lang` is the language that the server writes into the page. With `en` the page carries its own
+// table. With `auto` it carries none and asks for the file of the language of the browser.
+async function startSite(work, { lang = "en", prompt = "# Hello" } = {}) {
+  const oracle = await startOracle({ work, prompt, options: "A|||B" });
   try {
     const site = await startProxy(oracle);
-    const { html, csp } = await oracle.render("en");
+    const { html, csp } = await oracle.render(lang);
     site.state.shells.set("auto", renderShell(html, csp, VERSION));
     const createTask = async (id) => {
       const answer = await fetch(`${oracle.base}/api/tasks`, {
@@ -163,6 +170,45 @@ async function openPair(browser, running, { patch = null } = {}) {
     old: { ...old, context: oldContext },
     both: (fn, arg) => Promise.all([fresh.page.evaluate(fn, arg), old.page.evaluate(fn, arg)]),
     close: async () => {
+      await freshContext.close();
+      await oldContext.close();
+    },
+  };
+}
+
+// A Rust page and an old page whose locale files are held back. A page with the language `auto`
+// asks for the file of the language of the browser, and a task is drawn while that request waits.
+// `release()` lets every held request through. `asked` lists what each page asked for.
+async function openHeldPair(browser, running, { locale }) {
+  let open;
+  const gate = new Promise((resolve) => {
+    open = resolve;
+  });
+  const asked = { rust: [], old: [] };
+  const make = async (side) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale, serviceWorkers: "block" });
+    if (browser.browserType().name() === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await context.route(/\/static\/locales\/[^/?]+\.json/, async (route) => {
+      asked[side].push(new URL(route.request().url()).pathname);
+      await gate;
+      await route.continue();
+    });
+    return context;
+  };
+  const freshContext = await make("rust");
+  const oldContext = await make("old");
+  await freshContext.route("**/static/js/mathjax-loader.js*", (route) => route.fulfill({ status: 200, contentType: "text/javascript; charset=utf-8", body: TRIMMED_MATHJAX }));
+  // The Rust page does not say that it started before its table is there, so nothing waits for it.
+  const fresh = await openPage(freshContext, `${running.site.base}/`, { waitStarted: false });
+  const old = await openOld(oldContext, `${running.oracle.base}/`);
+  return {
+    fresh: { ...fresh, context: freshContext },
+    old: { ...old, context: oldContext },
+    asked,
+    release: () => open(),
+    both: (fn, arg) => Promise.all([fresh.page.evaluate(fn, arg), old.page.evaluate(fn, arg)]),
+    close: async () => {
+      open();
       await freshContext.close();
       await oldContext.close();
     },
@@ -728,12 +774,85 @@ async function markupSection(E, browser, running) {
   }
 }
 
+// A task with a code block, and the two languages that the held section runs in. `locale` is the
+// language of the browser, which `auto` follows. The words come from the shipped tables.
+const HELD_PROMPT = "Run this:\n\n```\nline one\nline two\n```\n";
+const HELD_BUTTON = "#description .copy-button";
+const HELD_LANGUAGES = [
+  { lang: "en", locale: "en-US" },
+  { lang: "zh-CN", locale: "zh-CN" },
+].map((entry) => {
+  const table = JSON.parse(fs.readFileSync(path.join(REPO, "src/ai_intervention_agent/static/locales", `${entry.lang}.json`), "utf8"));
+  return { ...entry, words: { copyCode: table.page.copyCode, copied: table.page.copied } };
+});
+
+// r773, the three cases of a button that is built before the locale arrives
+// (`TestButtonBuiltBeforeTheLocaleArrives`). The language is `auto`, so the page carries no table.
+// The request for the locale file is held while the code block of a task is drawn, and then the
+// file is let through. The Python test builds the button in a fake DOM before any table exists.
+// Here the same moment is made by a real page.
+async function heldSection(E, browser, work) {
+  const running = await startSite(work, { lang: "auto", prompt: HELD_PROMPT });
+  try {
+    for (const { lang, locale, words } of HELD_LANGUAGES) {
+      const pair = await openHeldPair(browser, running, { locale });
+      try {
+        const pages = [pair.fresh.page, pair.old.page];
+        const pick = (read) => ({ label: read.label, key: read.key, name: read.name, bound: read.bound });
+        // The button is read from the document. Whether the page shows the content area yet does not matter here.
+        const drawn = await Promise.all(pages.map((page) => page.waitForSelector(HELD_BUTTON, { state: "attached", timeout: 15000 }).then(() => true, () => false)));
+        check(E, "r773", `${lang}: the code block of a task is drawn while the request for the locale file is held back`, drawn.every(Boolean) && pair.asked.rust.length > 0 && pair.asked.old.length > 0, show({ drawn, asked: pair.asked }));
+        if (!drawn.every(Boolean)) continue;
+
+        const early = await pair.both(inPage.button, HELD_BUTTON);
+        const unfilled = (read) => read.label === "" && read.key === "page.copyCode" && read.bound === "page.copyCode" && !read.html.includes(">page.copyCode<");
+        check(E, "r773", `${lang}: a button built before the table arrives has an empty label, not the key, and is marked for the translation pass`, early.every(unfilled) && same(pick(early[0]), pick(early[1])), show(early.map(pick)));
+
+        pair.release();
+        await Promise.all(
+          pages.map((page) =>
+            page
+              .waitForFunction(
+                ({ selector, label }) => {
+                  const button = document.querySelector(selector);
+                  const mark = button && button.querySelector("[data-i18n]");
+                  return Boolean(mark) && mark.textContent === label && button.getAttribute("aria-label") === label;
+                },
+                { selector: HELD_BUTTON, label: words.copyCode },
+                { timeout: 15000 },
+              )
+              .catch(() => null),
+          ),
+        );
+        const after = await pair.both(inPage.button, HELD_BUTTON);
+        const named = { label: words.copyCode, key: "page.copyCode", name: words.copyCode, bound: "page.copyCode" };
+        check(E, "r773", `${lang}: the translation pass that follows the table fills the label and the name in, in the words of the language`, same(pick(after[0]), named) && same(pick(after[1]), named), show(after.map(pick)));
+
+        await pair.both(inPage.click, { selector: HELD_BUTTON, mode: "ok" });
+        await sleep(300);
+        const copied = await pair.both(inPage.button, HELD_BUTTON);
+        check(E, "r773", `${lang}: a click on a button that was built too early says Copied in words and never as a key`, copied.every((read) => read.html.includes(words.copied) && !read.html.includes("page.copied") && read.cls === "copy-button copied"), show(copied.map((read) => read.html)));
+        await sleep(2200);
+        const restored = await pair.both(inPage.button, HELD_BUTTON);
+        check(E, "r773", `${lang}: the label of a button that was built too early comes back in words and never as a key`, restored.every((read) => read.label === words.copyCode && !read.html.includes("page.copyCode<") && read.cls === "copy-button"), show(restored.map(pick)));
+      } finally {
+        await pair.close();
+      }
+    }
+  } finally {
+    running.stop();
+  }
+}
+
 async function main() {
   fs.mkdirSync(WORK, { recursive: true });
   const wanted = (name) => !ONLY || ONLY.split(",").includes(name);
-  const running = await startSite(path.join(WORK, "site"));
-  try {
-    for (const E of ENGINES) {
+  for (const E of ENGINES) {
+    // Each engine gets a site of its own. The tabs and submit sections make tasks with fixed ids, and
+    // the old page keeps the language that a section switched it to, so a site shared by two
+    // engines refuses the second engine with a 409 and starts its old page in the wrong language.
+    const running = await startSite(path.join(WORK, `site-${E}`));
+    try {
       const browser = await playwright[E].launch();
       try {
         const run = async (name, body) => {
@@ -751,12 +870,13 @@ async function main() {
         await run("submit", () => submitSection(E, browser, running));
         await run("words", () => wordsSection(E, browser, running));
         await run("markup", () => markupSection(E, browser, running));
+        await run("held", () => heldSection(E, browser, path.join(WORK, `held-${E}`)));
       } finally {
         await browser.close();
       }
+    } finally {
+      running.stop();
     }
-  } finally {
-    running.stop();
   }
   const failed = results.filter((item) => !item.pass);
   fs.writeFileSync(OUT, JSON.stringify({ version: VERSION, results }, null, 2));
