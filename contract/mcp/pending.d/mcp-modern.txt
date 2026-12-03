@@ -13,6 +13,8 @@ mcp_modern_call_quiet
 mcp_modern_call_warning
 # A key with a dot in an error location is quoted with backticks, in both eras.
 mcp_modern_dotted_keys
+# The error statistics count the failures after the envelope check, with the name of the method.
+mcp_modern_error_stats
 # Non-request frames before the first request: more than eight are dropped, the era stays the handshake.
 mcp_modern_first_frames_dropped
 # An enveloped request after seven non-request frames decides the era although the frames come first.
