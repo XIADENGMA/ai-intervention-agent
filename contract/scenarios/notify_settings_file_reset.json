@@ -1,0 +1,15 @@
+{
+  "name": "notify_settings_file_reset",
+  "about": "What the reset writes to config.toml after the section held custom values and a list of presets. The nine settings go back to their defaults. The keys that the reset does not name stay, and the list of presets turns from a table array into an empty array.",
+  "config": {"feedback": {"backend_max_wait": 99, "skill_dirs": ["a"], "local_image_dirs": ["b"], "extra_key": "kept"}},
+  "steps": [
+    {"op": "config_file", "id": "feedback_before", "section": "feedback"},
+    {"op": "request", "id": "feedback_update", "method": "POST", "path": "/api/update-feedback-config", "json": {"frontend_countdown": 123, "resubmit_prompt": "mine", "prompt_suffix": "\nend", "resubmit_followups": ["a", "b é"], "resubmit_mode": "rotate", "prompt_suffix_presets": [{"phase": "p", "label": "l", "suffix": "s"}]}},
+    {"op": "sleep", "ms": 3600},
+    {"op": "config_file", "id": "feedback_after_update", "section": "feedback"},
+    {"op": "request", "id": "feedback_reset", "method": "POST", "path": "/api/reset-feedback-config", "json": {}},
+    {"op": "sleep", "ms": 3600},
+    {"op": "config_file", "id": "feedback_after_reset", "section": "feedback"},
+    {"op": "config_file", "id": "whole_file"}
+  ]
+}

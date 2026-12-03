@@ -17,11 +17,13 @@ use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader
 use tokio::sync::mpsc;
 use tokio::task::JoinSet;
 
+use super::backchannel::{Answer, BackChannel};
 use super::feedback::{CallContext, CallPeer, Cancel, CancelHandle, FeedbackService, ToolFailure};
 use super::metrics::{self, Status};
 use super::protocol::{self, INFO_RESOURCE_URI};
-use super::pyerror::validation_error_text;
+use super::pyerror::{check_lax_int, validation_error_text};
 use super::requests::{self, CallTool, Invalid, LogLevel};
+use super::roots;
 use super::server_info::{ErrorStats, InfoSource};
 use super::tool::{self, CALL_TITLE, TOOL_NAME};
 use crate::config::pyrepr::repr_text;
@@ -100,19 +102,56 @@ pub struct Notification {
     pub params: Option<Map<String, Value>>,
 }
 
+/// The answer of the client to a request of the server.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Response {
+    pub id: Value,
+    /// The `result` of a success response, or `None` for an error response.
+    pub result: Option<Value>,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Incoming {
     Request(Request),
     Notification(Notification),
-    /// Not JSON, not an object, not version 2.0, no method, or parameters that are no object. The
-    /// SDK drops such a line without a word.
+    /// An answer to a request that the server sent. The request may be gone by now.
+    Response(Response),
+    /// Not JSON, not an object, not version 2.0, neither a method nor an answer, or parameters
+    /// that are no object. The SDK drops such a line without a word.
     Ignored,
+}
+
+/// An identifier is a string or an integer. Pydantic reads `RequestId` as a strict integer or a
+/// string, so `1.0` and `true` are none.
+fn identifier(map: &Map<String, Value>) -> Option<Value> {
+    match map.get("id") {
+        Some(id @ Value::String(_)) => Some(id.clone()),
+        Some(id @ Value::Number(number)) if !number.is_f64() => Some(id.clone()),
+        _ => None,
+    }
+}
+
+/// The number of fields that `ErrorData` reads from `error`, or `None` when it does not fit: the
+/// code must pass the lax integer check of pydantic and the message must be a string. `data` may
+/// be anything and counts when it is there.
+fn error_fields(error: &Value) -> Option<u8> {
+    let error = error.as_object()?;
+    check_lax_int(error.get("code")?).ok()?;
+    error.get("message")?.as_str()?;
+    Some(2 + u8::from(error.contains_key("data")))
 }
 
 /// Read one line of input.
 ///
+/// The SDK validates the line against four models in this order: request, notification,
+/// response, error. Pydantic keeps the model that sets the most fields, and the first of them if
+/// there is a tie. A model that holds another model counts the fields of that one too, so an
+/// error response with a valid `error` beats a request that has a stray `error` next to its
+/// `method`. A line that fits none is dropped.
+///
 /// A message with a method but no usable identifier is a notification. Only a string or an
-/// integer is an identifier.
+/// integer is an identifier. An error response with `"id": null` fits its model and does
+/// nothing, so it is dropped as well, after it beat the models that it was measured against.
 pub fn parse_line(line: &str) -> Incoming {
     let Ok(Value::Object(map)) = serde_json::from_str::<Value>(line) else {
         return Incoming::Ignored;
@@ -120,30 +159,64 @@ pub fn parse_line(line: &str) -> Incoming {
     if map.get("jsonrpc").and_then(Value::as_str) != Some("2.0") {
         return Incoming::Ignored;
     }
-    let Some(method) = map.get("method").and_then(Value::as_str) else {
-        return Incoming::Ignored;
-    };
+    let id = identifier(&map);
+    let method = map.get("method").and_then(Value::as_str);
     let params = match map.get("params") {
-        None | Some(Value::Null) => None,
-        Some(Value::Object(params)) => Some(params.clone()),
-        Some(_) => return Incoming::Ignored,
+        None | Some(Value::Null) => Some(None),
+        Some(Value::Object(params)) => Some(Some(params.clone())),
+        Some(_) => None,
     };
-    let id = match map.get("id") {
-        Some(id @ Value::String(_)) => Some(id.clone()),
-        Some(id @ Value::Number(number)) if !number.is_f64() => Some(id.clone()),
-        _ => None,
+    let params_field = u8::from(map.contains_key("params"));
+
+    let mut best: Option<(u8, Incoming)> = None;
+    let mut offer = |fields: u8, incoming: Incoming| {
+        if best.as_ref().is_none_or(|(most, _)| fields > *most) {
+            best = Some((fields, incoming));
+        }
     };
-    match id {
-        Some(id) => Incoming::Request(Request {
-            id,
-            method: method.to_owned(),
-            params,
-        }),
-        None => Incoming::Notification(Notification {
-            method: method.to_owned(),
-            params,
-        }),
+    if let (Some(method), Some(params)) = (method, params) {
+        if let Some(id) = id.clone() {
+            offer(
+                3 + params_field,
+                Incoming::Request(Request {
+                    id,
+                    method: method.to_owned(),
+                    params: params.clone(),
+                }),
+            );
+        }
+        offer(
+            2 + params_field,
+            Incoming::Notification(Notification {
+                method: method.to_owned(),
+                params,
+            }),
+        );
     }
+    if let (Some(id), Some(result @ Value::Object(_))) = (id.clone(), map.get("result")) {
+        offer(
+            3,
+            Incoming::Response(Response {
+                id,
+                result: Some(result.clone()),
+            }),
+        );
+    }
+    // The identifier of an error response is required, and it may be null.
+    let error_id = match map.get("id") {
+        Some(Value::Null) => Some(None),
+        _ => id.map(Some),
+    };
+    if let (Some(id), Some(fields)) = (error_id, map.get("error").and_then(error_fields)) {
+        offer(
+            3 + fields,
+            match id {
+                Some(id) => Incoming::Response(Response { id, result: None }),
+                None => Incoming::Ignored,
+            },
+        );
+    }
+    best.map_or(Incoming::Ignored, |(_, incoming)| incoming)
 }
 
 /// A failure of one request, with the name that the statistics count it under.
@@ -323,6 +396,7 @@ struct RpcPeer {
     out: Outbox,
     token: Option<Value>,
     level: Arc<AtomicU8>,
+    back: Arc<BackChannel>,
 }
 
 impl CallPeer for RpcPeer {
@@ -349,7 +423,7 @@ impl CallPeer for RpcPeer {
     }
 
     fn client_roots(&self) -> BoxFuture<'_, Vec<PathBuf>> {
-        Box::pin(async { Vec::new() })
+        Box::pin(roots::list(&self.back, &self.out))
     }
 }
 
@@ -371,6 +445,8 @@ pub struct Server {
     accepted: AtomicBool,
     level: Arc<AtomicU8>,
     inflight: Mutex<Vec<(Value, CancelHandle)>>,
+    /// The requests that the server sent to the client, and whether the client has roots.
+    back: Arc<BackChannel>,
 }
 
 impl Server {
@@ -387,6 +463,7 @@ impl Server {
             accepted: AtomicBool::new(false),
             level: Arc::new(AtomicU8::new(LogLevel::Debug as u8)),
             inflight: Mutex::new(Vec::new()),
+            back: Arc::new(BackChannel::default()),
         })
     }
 
@@ -436,6 +513,10 @@ impl Server {
             Incoming::Ignored => {}
             Incoming::Notification(notification) => self.notification(&notification),
             Incoming::Request(request) => self.request(request, out, tasks),
+            Incoming::Response(response) => {
+                let answer = response.result.map_or(Answer::Error, Answer::Result);
+                self.back.resolve(&response.id, answer);
+            }
         }
     }
 
@@ -549,6 +630,8 @@ impl Server {
             Ok(requested) => {
                 let version = protocol::negotiate(&requested);
                 self.accepted.store(true, Ordering::Release);
+                self.back
+                    .declare_roots(requests::declares_roots(&request.message()));
                 let _ = out.send(response(&request.id, protocol::initialize_result(version)));
             }
             Err(invalid) => self.fail(request, &RpcError::from_invalid(&invalid), out),
@@ -604,6 +687,7 @@ impl Server {
             out: out.clone(),
             token: call.progress_token,
             level: Arc::clone(&self.level),
+            back: Arc::clone(&self.back),
         });
         let outcome = self
             .feedback
@@ -633,6 +717,8 @@ impl Server {
     /// The input ended. Each call still running gets the error that the SDK sends, the calls are
     /// cancelled so that their tasks close, and the feedback service shuts down.
     async fn close(self: &Arc<Self>, out: &Outbox, mut tasks: JoinSet<()>) {
+        // A call that waits for the roots of the client stops waiting at once.
+        self.back.close();
         let pending: Vec<(Value, CancelHandle)> =
             std::mem::take(&mut *self.inflight.lock().unwrap_or_else(PoisonError::into_inner));
         for (id, handle) in &pending {
@@ -715,9 +801,85 @@ mod tests {
             r#"{"id":1,"method":"ping"}"#,
             r#"{"jsonrpc":"2.0","id":1,"method":5}"#,
             r#"{"jsonrpc":"2.0","id":1,"method":"ping","params":[]}"#,
-            r#"{"jsonrpc":"2.0","id":1,"result":{}}"#,
+            r#"{"jsonrpc":"2.0","result":{}}"#,
+            r#"{"jsonrpc":"2.0","id":1.5,"result":{}}"#,
+            r#"{"jsonrpc":"2.0","id":true,"result":{}}"#,
+            r#"{"jsonrpc":"2.0","id":null,"result":{}}"#,
+            r#"{"jsonrpc":"2.0","id":1,"result":[]}"#,
+            r#"{"jsonrpc":"2.0","id":1}"#,
+            r#"{"jsonrpc":"2.0","id":1,"error":"x"}"#,
+            r#"{"jsonrpc":"2.0","id":1,"error":{"code":"x","message":"m"}}"#,
+            r#"{"jsonrpc":"2.0","id":1,"error":{"code":1}}"#,
         ] {
             assert_eq!(parse_line(ignored), Incoming::Ignored, "line {ignored:?}");
+        }
+    }
+
+    #[test]
+    fn a_line_with_a_result_or_an_error_and_an_identifier_is_an_answer() {
+        let success = r#"{"jsonrpc":"2.0","id":1,"result":{"roots":[]}}"#;
+        assert_eq!(
+            parse_line(success),
+            Incoming::Response(Response {
+                id: json!(1),
+                result: Some(json!({"roots": []}))
+            })
+        );
+        let text_id = r#"{"jsonrpc":"2.0","id":"7","result":{}}"#;
+        assert!(matches!(parse_line(text_id), Incoming::Response(r) if r.id == json!("7")));
+        let failure = r#"{"jsonrpc":"2.0","id":2,"error":{"code":-32601,"message":"no"}}"#;
+        assert_eq!(
+            parse_line(failure),
+            Incoming::Response(Response {
+                id: json!(2),
+                result: None
+            })
+        );
+    }
+
+    #[test]
+    fn the_model_with_the_most_fields_wins_and_the_first_wins_a_tie() {
+        let answer = |result| {
+            Incoming::Response(Response {
+                id: json!(3),
+                result,
+            })
+        };
+        // An error that fits beats a result, because the model of the error holds a model.
+        let both = r#"{"jsonrpc":"2.0","id":3,"result":{},"error":{"code":1,"message":"m"}}"#;
+        assert_eq!(parse_line(both), answer(None));
+        let stray_error =
+            r#"{"jsonrpc":"2.0","id":3,"method":"x","error":{"code":1,"message":"m"}}"#;
+        assert_eq!(parse_line(stray_error), answer(None));
+        // An error that does not fit loses.
+        let bad_error =
+            r#"{"jsonrpc":"2.0","id":3,"result":{},"error":{"code":"x","message":"m"}}"#;
+        assert_eq!(parse_line(bad_error), answer(Some(json!({}))));
+        // A tie goes to the request, which comes first, and `params` makes it the larger.
+        let tie = r#"{"jsonrpc":"2.0","id":3,"method":"x","result":{}}"#;
+        assert!(matches!(parse_line(tie), Incoming::Request(_)));
+        let params = r#"{"jsonrpc":"2.0","id":3,"method":"x","params":null,"result":{}}"#;
+        assert!(matches!(parse_line(params), Incoming::Request(_)));
+        // A request whose `params` are no object does not fit, and the answer behind it does.
+        let flawed = r#"{"jsonrpc":"2.0","id":3,"method":"x","params":[],"result":{}}"#;
+        assert_eq!(parse_line(flawed), answer(Some(json!({}))));
+        // The error that has a null identifier beats the notification and then does nothing.
+        let null_id =
+            r#"{"jsonrpc":"2.0","id":null,"method":"x","error":{"code":1,"message":"m"}}"#;
+        assert_eq!(parse_line(null_id), Incoming::Ignored);
+    }
+
+    #[test]
+    fn a_code_that_pydantic_reads_as_an_integer_is_a_code() {
+        for code in ["5", "5.0", "true", r#"" 5 ""#, r#""5_0""#, r#""+5""#, "1e2"] {
+            let line =
+                format!(r#"{{"jsonrpc":"2.0","id":3,"error":{{"code":{code},"message":"m"}}}}"#);
+            assert!(matches!(parse_line(&line), Incoming::Response(_)), "{code}");
+        }
+        for code in ["5.5", r#""x""#, r#""1e2""#, "null", "[]"] {
+            let line =
+                format!(r#"{{"jsonrpc":"2.0","id":3,"error":{{"code":{code},"message":"m"}}}}"#);
+            assert_eq!(parse_line(&line), Incoming::Ignored, "{code}");
         }
     }
 

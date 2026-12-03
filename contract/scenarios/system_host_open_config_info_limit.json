@@ -1,0 +1,25 @@
+{
+  "name": "system_host_open_config_info_limit",
+  "about": "The info route of the open-config-file pair has no rate limit at all, not even the default of the other routes. 70 requests in a row get 70 answers, and none is a 429.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "info",
+      "path": "/api/system/open-config-file/info",
+      "headers": {
+        "X-Forwarded-For": "10.1.6.1"
+      },
+      "repeat": 70
+    },
+    {
+      "op": "request",
+      "id": "info_wrong_method",
+      "method": "POST",
+      "path": "/api/system/open-config-file/info",
+      "headers": {
+        "X-Forwarded-For": "10.1.6.1"
+      },
+      "json": {}
+    }
+  ]
+}

@@ -1,8 +1,14 @@
 //! The countdown of the page against the real task board, in virtual time.
 //!
-//! The board is the one of `aiia-ui-core`. A small driver stands in for the slice that owns it:
-//! it carries out the timers, answers the list reads from a model of the server, and hands the
-//! effects of this slice (`Draw`, `Extend`, `AutoSubmit`, `ServiceAnswered`) to `CountdownUi`.
+//! The board is the one of `aiia-ui-core`. The driver of S2 runs it on the page, and it also runs
+//! the poll, the health check and the stream, whose timers would hide the exact ticks that these
+//! rows count. So a board-only harness plays the part of the driver for the board effects: it
+//! carries out the timers, answers the list reads from a model of the server, and gives `Draw`,
+//! `AutoSubmit` and `ServiceAnswered` to the hooks in `HookHub`, as the driver does. The typing
+//! extension goes out through `net::post_typing_extend` of S2, and the prompts through
+//! `net::read_prompts`. The driver itself is tested by S2, and with this page in a browser by
+//! `tools/browser/s4_submit.mjs`.
+//!
 //! Time moves only when a test says so, so a countdown of a minute runs in a blink and the
 //! gaps of 6 s, 10 s and 30 s are exact. The rows are C-01 to C-11 and A-13 of the parity list.
 
@@ -15,13 +21,16 @@ use aiia_ui::closed_card::ClosedCard;
 use aiia_ui::closed_card::doubles::FakeCardView;
 use aiia_ui::countdown_ui::CountdownUi;
 use aiia_ui::countdown_ui::doubles::FakeCountdownView;
-use aiia_ui::seams::{BoardPort, ClosedCardControl, Countdown};
+use aiia_ui::seams::doubles::RecordingLive;
+use aiia_ui::seams::{Live, LocalFuture, SharedMode};
 use aiia_ui::state::TaskId;
 use aiia_ui::submit::doubles::{Page, form_of, in_owner};
+use aiia_ui::tasks_sync::net;
 use aiia_ui_core::board::{
     Board, BoardConfig, Effect, Input, PageFacts, ReadResult, StorageFacts, Timer,
 };
 use aiia_ui_core::live::ReadReason;
+use aiia_ui_core::task_diff::Countdown as CountdownState;
 use aiia_ui_web::http::{Body, HttpError};
 use aiia_ui_web::timers::TimerToken;
 use leptos::prelude::Set;
@@ -57,11 +66,10 @@ impl ServerTask {
     }
 }
 
-/// What the driver of the board does with the effects that are not this slice's.
+/// The part of the driver of S2 that runs the board: the timers, the list reads and the effects.
 struct LocalBoard {
     ctx: AppCtx,
     board: RefCell<Board>,
-    countdown: RefCell<Weak<CountdownUi>>,
     timers: RefCell<Vec<(Timer, TimerToken)>>,
     server: Vec<ServerTask>,
     me: Weak<LocalBoard>,
@@ -72,11 +80,33 @@ impl LocalBoard {
         Rc::new_cyclic(|me| Self {
             ctx,
             board: RefCell::new(Board::new(BoardConfig::default())),
-            countdown: RefCell::new(Weak::new()),
             timers: RefCell::new(Vec::new()),
             server,
             me: me.clone(),
         })
+    }
+
+    /// The server refused more typing extensions for the task (`__aiiaTypingAutoExtendBlocked`).
+    fn extend_blocked(&self, id: &TaskId) -> bool {
+        self.board
+            .borrow()
+            .state()
+            .countdown
+            .extend_blocked
+            .contains_key(id.as_str())
+    }
+
+    /// `Extend`: the request goes out through the function of S2, and the answer goes back to the
+    /// board, which decides whether the task is blocked and moves the deadline.
+    fn extend(&self, task_id: String) {
+        let me = self.me.clone();
+        let http = self.ctx.http();
+        self.ctx.spawner().spawn(Box::pin(async move {
+            let (ok, body) = net::post_typing_extend(http.as_ref(), &task_id).await;
+            if let Some(me) = me.upgrade() {
+                me.dispatch(Input::ExtendAnswered { task_id, ok, body });
+            }
+        }));
     }
 
     fn dispatch(&self, input: Input) {
@@ -121,12 +151,27 @@ impl LocalBoard {
                     result,
                 });
             }
-            other => {
-                let countdown = self.countdown.borrow().upgrade();
-                if let Some(countdown) = countdown {
-                    countdown.carry_out(other);
-                }
+            Effect::Draw {
+                task_id,
+                remaining,
+                offset,
+            } => {
+                let id = TaskId::from(task_id.as_str());
+                let hooks = self.ctx.seams().hooks;
+                hooks.each(|hook| hook.draw(&id, *remaining, *offset));
             }
+            Effect::AutoSubmit { task_id } => {
+                let id = TaskId::from(task_id.as_str());
+                let hooks = self.ctx.seams().hooks;
+                hooks.each(|hook| hook.auto_submit(&id));
+            }
+            Effect::ServiceAnswered => {
+                let hooks = self.ctx.seams().hooks;
+                hooks.each(|hook| hook.service_answered());
+            }
+            Effect::Extend { task_id } => self.extend(task_id.clone()),
+            // The other effects belong to slices that this test does not run.
+            _ => {}
         }
     }
 
@@ -152,18 +197,91 @@ impl LocalBoard {
     }
 }
 
-impl BoardPort for LocalBoard {
-    fn send(&self, input: Input) {
-        self.dispatch(input);
+/// The `Live` seam of the harness. The calls that the page makes into S2 and that matter here
+/// reach the board or the network. The rest is recorded and does nothing.
+struct HarnessLive {
+    local: Weak<LocalBoard>,
+    ctx: AppCtx,
+    record: RecordingLive,
+}
+
+impl Live for HarnessLive {
+    fn refresh(&self) -> LocalFuture<()> {
+        self.record.refresh()
     }
 
-    fn extend_blocked(&self, id: &TaskId) -> bool {
-        self.board
-            .borrow()
-            .state()
-            .countdown
-            .extend_blocked
-            .contains_key(id.as_str())
+    fn read(&self, reason: ReadReason) {
+        self.record.read(reason);
+    }
+
+    fn load_details(&self, id: &TaskId) -> LocalFuture<()> {
+        self.record.load_details(id)
+    }
+
+    fn typed(&self) {
+        if let Some(local) = self.local.upgrade() {
+            local.dispatch(Input::Typed);
+        }
+    }
+
+    fn switch_began(&self, id: &TaskId) {
+        self.record.switch_began(id);
+    }
+
+    fn switch_settled(&self) {
+        self.record.switch_settled();
+    }
+
+    fn clear_countdown(&self, id: &TaskId) {
+        self.record.clear_countdown(id);
+        if let Some(local) = self.local.upgrade() {
+            local.dispatch(Input::ClearCountdown {
+                task_id: id.to_string(),
+            });
+        }
+    }
+
+    fn suppress_config_echo(&self, ms: Option<f64>) {
+        self.record.suppress_config_echo(ms);
+    }
+
+    fn countdown(&self, id: &TaskId) -> Option<CountdownState> {
+        self.record.countdown(id)
+    }
+
+    fn is_switching(&self) -> bool {
+        self.record.is_switching()
+    }
+
+    fn sse_connected(&self) -> bool {
+        self.record.sse_connected()
+    }
+
+    fn shared_mode(&self) -> SharedMode {
+        self.record.shared_mode()
+    }
+
+    fn refresh_page(&self) {
+        self.record.refresh_page();
+    }
+
+    fn show_no_content_page(&self) {
+        self.record.show_no_content_page();
+    }
+
+    /// What the driver does with the answer of the prompts: a good one replaces the prompts of the
+    /// page, and any other leaves them (`fetchFeedbackPromptsFresh`).
+    fn fetch_prompts(&self) -> LocalFuture<()> {
+        let http = self.ctx.http();
+        let ctx = self.ctx;
+        Box::pin(async move {
+            if let Some(answer) = net::read_prompts(http.as_ref()).await
+                && answer.status == "success"
+                && let Some(config) = answer.config
+            {
+                ctx.prompts.set(config);
+            }
+        })
     }
 }
 
@@ -186,13 +304,7 @@ fn world(tasks: &[(&'static str, i64)]) -> World {
     let ring = Rc::new(FakeCountdownView::with_rings(&ids));
     let card_view = Rc::new(FakeCardView::default());
     let card = ClosedCard::new(page.ctx, card_view.clone());
-    let countdown = CountdownUi::new(
-        page.ctx,
-        ring.clone(),
-        page.answer.clone(),
-        page.submit(),
-        Rc::clone(&card),
-    );
+    let countdown = CountdownUi::new(page.ctx, ring.clone(), page.answer.clone(), page.submit());
     let server = tasks
         .iter()
         .map(|(id, timeout)| ServerTask {
@@ -202,8 +314,15 @@ fn world(tasks: &[(&'static str, i64)]) -> World {
         })
         .collect();
     let local = LocalBoard::new(page.ctx, server);
-    *local.countdown.borrow_mut() = Rc::downgrade(&countdown);
-    page.ctx.update_seams(|seams| seams.board = local.clone());
+    let live = HarnessLive {
+        local: Rc::downgrade(&local),
+        ctx: page.ctx,
+        record: RecordingLive::default(),
+    };
+    page.ctx.update_seams(|seams| seams.live = Rc::new(live));
+    let hooks = page.ctx.seams().hooks;
+    hooks.add(countdown.clone());
+    hooks.add(card.clone());
     for (id, _) in tasks {
         page.handles.http.answer(
             &format!("/api/tasks/{id}/submit"),

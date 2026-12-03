@@ -23,7 +23,7 @@ use aiia_ui_web::http::HttpRequest;
 use web_sys::{Element, Event, HtmlElement};
 
 use crate::app_ctx::AppCtx;
-use crate::seams::ClosedCardControl;
+use crate::seams::BoardHooks;
 use crate::submit::{EndGuard, Lifetime, OneShots, start_now};
 
 /// The title and the description of the waiting page.
@@ -195,7 +195,7 @@ impl ClosedCard {
     pub fn render(&self) {
         let seams = self.ctx.seams();
         seams.animations.retire();
-        seams.pages.show_no_content();
+        seams.live.show_no_content_page();
         // Taken once the page is in the waiting state and before anything changes, and not again by
         // a second call: that one would take the card for what it replaced.
         if self.card.borrow().is_none() {
@@ -224,6 +224,11 @@ impl ClosedCard {
         true
     }
 
+    /// The card is up.
+    pub fn is_up(&self) -> bool {
+        self.card.borrow().is_some()
+    }
+
     /// `noteServiceAnswered`: a task list has come from a live service. After the grace, the page
     /// that shows the card knows that the service is back.
     pub fn note_service_answered(&self) -> bool {
@@ -238,13 +243,20 @@ impl ClosedCard {
     }
 }
 
-impl ClosedCardControl for ClosedCard {
-    fn is_up(&self) -> bool {
-        self.card.borrow().is_some()
+/// The three hooks of the board that concern the card. The driver of S2 asks `closed_card_up` when
+/// it shows the waiting page, calls `leave_closed_card` when it shows a task, and tells
+/// `service_answered` for each task list that a live service sent.
+impl BoardHooks for ClosedCard {
+    fn service_answered(&self) {
+        self.note_service_answered();
     }
 
-    fn leave(&self) -> bool {
-        self.leave_card()
+    fn closed_card_up(&self) -> bool {
+        self.is_up()
+    }
+
+    fn leave_closed_card(&self) {
+        self.leave_card();
     }
 }
 
@@ -476,7 +488,7 @@ mod tests {
                 ))
             );
             assert_eq!(page.animations.calls.all(), ["retire"]);
-            assert_eq!(page.pages.calls.all(), ["show_no_content"]);
+            assert_eq!(page.live.calls.all(), ["show_no_content_page"]);
             assert_eq!(view.reloads.get(), 0);
             assert_eq!(page.handles.scheduler.pending(), 0, "no reload is waiting");
         });
@@ -505,11 +517,11 @@ mod tests {
             *view.memory.borrow_mut() = waiting_page();
             card.render();
             assert!(card.is_up());
-            assert!(card.leave());
+            assert!(card.leave_card());
             assert!(!card.is_up());
             assert_eq!(*view.restored.borrow(), [waiting_page()]);
             assert_eq!(page.animations.calls.all(), ["retire", "reactivate"]);
-            assert!(!card.leave(), "there is no card to leave twice");
+            assert!(!card.leave_card(), "there is no card to leave twice");
             assert_eq!(view.restored.borrow().len(), 1);
         });
     }
@@ -640,6 +652,39 @@ mod tests {
             assert!(!card.is_up());
             assert_eq!(view.restored.borrow().len(), 1);
             assert!(!card.note_service_answered(), "no card, nothing to end");
+        });
+    }
+
+    #[test]
+    fn the_driver_reaches_the_card_through_the_three_hooks() {
+        in_owner(|| {
+            let page = Page::new();
+            let (card, view) = card_of(&page);
+            let hooks: &dyn BoardHooks = &*card;
+            assert!(!hooks.closed_card_up());
+            card.render();
+            assert!(hooks.closed_card_up());
+
+            hooks.service_answered();
+            assert!(hooks.closed_card_up(), "the grace is not over");
+            page.handles.clock.advance(5000.0);
+            hooks.service_answered();
+            assert!(!hooks.closed_card_up());
+            assert_eq!(view.restored.borrow().len(), 1);
+
+            card.render();
+            hooks.leave_closed_card();
+            assert!(
+                !hooks.closed_card_up(),
+                "a task on screen takes the card away"
+            );
+            assert_eq!(view.restored.borrow().len(), 2);
+            hooks.leave_closed_card();
+            assert_eq!(
+                view.restored.borrow().len(),
+                2,
+                "no card, nothing to put back"
+            );
         });
     }
 

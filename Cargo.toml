@@ -49,6 +49,7 @@ brotli = "9"
 comrak = { version = "1.2", default-features = false }
 getrandom = "0.4"
 indexmap = "2"
+libc = "0.2"
 regex = "1"
 scraper = "0.29"
 sha2 = "0.11"
@@ -56,6 +57,7 @@ flate2 = "1"
 ruzstd = "0.9"
 unicode-general-category = "1"
 unicode-normalization = "0.1"
+url = "2"
 
 # Native: runtime, web, MCP
 tokio = { version = "1", features = ["full"] }
@@ -71,6 +73,9 @@ minijinja = { version = "3", default-features = false, features = ["std_collecti
 percent-encoding = "2"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
 rmcp = { version = "3", features = ["server", "macros", "transport-io", "schemars"] }
+# `access(2)` for the executable check of `shutil.which`, and process calls of the service
+# manager, without `unsafe`.
+rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
 subtle = "2"
 schemars = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

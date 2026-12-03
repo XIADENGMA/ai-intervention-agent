@@ -1,0 +1,22 @@
+{
+  "name": "system_obs_recent_logs",
+  "about": "Recent logs of a server that logged no warning yet. The limit query is read in every form and the answer does not change. The route has no source gate.",
+  "steps": [
+    { "op": "request", "id": "default", "path": "/api/system/recent-logs" },
+    { "op": "request", "id": "limit_5", "path": "/api/system/recent-logs?limit=5" },
+    { "op": "request", "id": "limit_200", "path": "/api/system/recent-logs?limit=200" },
+    { "op": "request", "id": "limit_201", "path": "/api/system/recent-logs?limit=201" },
+    { "op": "request", "id": "limit_0", "path": "/api/system/recent-logs?limit=0" },
+    { "op": "request", "id": "limit_negative", "path": "/api/system/recent-logs?limit=-5" },
+    { "op": "request", "id": "limit_text", "path": "/api/system/recent-logs?limit=abc" },
+    { "op": "request", "id": "limit_blank", "path": "/api/system/recent-logs?limit=" },
+    { "op": "request", "id": "limit_spaces", "path": "/api/system/recent-logs?limit=%205%20" },
+    { "op": "request", "id": "limit_repeated", "path": "/api/system/recent-logs?limit=5&limit=900" },
+    {
+      "op": "request",
+      "id": "stranger",
+      "path": "/api/system/recent-logs",
+      "headers": { "X-Forwarded-For": "192.168.1.20" }
+    }
+  ]
+}

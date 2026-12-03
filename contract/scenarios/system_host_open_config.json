@@ -1,0 +1,180 @@
+{
+  "name": "system_host_open_config",
+  "about": "POST /api/system/open-config-file opens the config file of the server, or a path from the body that is one of the allowed files. The editor of the variable runs here, and it is a program that exits at once.",
+  "env": {
+    "PATH": "/nonexistent",
+    "AI_INTERVENTION_AGENT_OPEN_WITH": "/usr/bin/true"
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "default",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "no_body",
+      "method": "POST",
+      "path": "/api/system/open-config-file"
+    },
+    {
+      "op": "request",
+      "id": "own_path",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": "{{state_dir}}/config.toml"
+      }
+    },
+    {
+      "op": "request",
+      "id": "dotted_path",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": "{{state_dir}}/home/../config.toml"
+      }
+    },
+    {
+      "op": "request",
+      "id": "home_path",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": "~/config.toml"
+      }
+    },
+    {
+      "op": "request",
+      "id": "outside_path",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": "/etc/hosts"
+      }
+    },
+    {
+      "op": "request",
+      "id": "relative_path",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": "config.toml"
+      }
+    },
+    {
+      "op": "request",
+      "id": "path_number",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": 5
+      }
+    },
+    {
+      "op": "request",
+      "id": "path_list",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": [
+          "x"
+        ]
+      }
+    },
+    {
+      "op": "request",
+      "id": "path_true",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": true
+      }
+    },
+    {
+      "op": "request",
+      "id": "path_empty",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": ""
+      }
+    },
+    {
+      "op": "request",
+      "id": "path_zero",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": 0
+      }
+    },
+    {
+      "op": "request",
+      "id": "path_null",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": null
+      }
+    },
+    {
+      "op": "request",
+      "id": "path_nul",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "path": "a\u0000b"
+      }
+    },
+    {
+      "op": "request",
+      "id": "editor_unknown",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "editor": "vim"
+      }
+    },
+    {
+      "op": "request",
+      "id": "editor_known_but_missing",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "editor": " CODE "
+      }
+    },
+    {
+      "op": "request",
+      "id": "editor_number",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "json": {
+        "editor": 5
+      }
+    },
+    {
+      "op": "request",
+      "id": "text_body",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "text": "{\"editor\": \"system\", \"path\": 5}"
+    },
+    {
+      "op": "request",
+      "id": "broken_json",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "text": "{"
+    }
+  ]
+}

@@ -1,12 +1,24 @@
 //! One module per route group. Every route names its rate-limit policy.
 
+pub mod apidocs;
 mod auth;
+pub mod capabilities;
+mod close;
+pub mod config_api;
 mod events;
+mod feedback;
 mod health;
+mod json_body;
+pub mod language;
+mod misc;
+pub mod notify;
 mod pages;
+mod skills;
 mod sse_stats;
 mod static_files;
+mod system;
 mod tasks;
+pub mod time;
 mod wasm;
 
 use axum::Router;
@@ -22,12 +34,18 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .merge(auth::routes())
         .merge(events::routes())
+        .merge(feedback::router())
         .merge(health::routes())
+        .merge(notify::sending_router())
+        .merge(notify::settings_router())
+        .merge(misc::misc_router())
         .merge(pages::routes())
         .merge(sse_stats::routes())
         .merge(wasm::routes())
         .merge(static_files::routes())
         .merge(tasks::router())
+        .merge(system::observability_router())
+        .merge(system::host_router())
 }
 
 /// A GET route with its rate-limit policy.

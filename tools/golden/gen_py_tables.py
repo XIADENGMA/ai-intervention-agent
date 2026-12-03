@@ -9,7 +9,9 @@ oracle Python, so they match its Unicode version:
 - `mcp/nfkc_table.rs`: the characters whose NFKC form holds a URL delimiter, for the check
   that `urlsplit` makes on the host part of a URL.
 - `mcp/charclass_table.rs`: the ranges of `str.isalnum()` and of the combining marks, for the
-  readable prefix of a task id.
+  readable prefix of a task id and for the word characters of the image scanner.
+- `mcp/local_images/html5_table.rs`: the HTML5 named character references and the two tables of
+  numeric references that `html.unescape` repairs, for the `<img>` attributes of a prompt.
 
 The table of `str.casefold()` is not here. `tools/golden/gen_casefold.py` writes it to
 `config/casefold.rs`, the one copy that the MCP code and the config code share.
@@ -118,8 +120,69 @@ def charclass_table() -> tuple[str, int]:
     return "mcp/charclass_table.rs", len(alnum) + len(marks)
 
 
+def _rust_text(text: str) -> str:
+    """A Rust string literal for `text`: printable ASCII as it is, the rest as `\\u{..}`."""
+    out = []
+    for char in text:
+        if 0x20 <= ord(char) < 0x7F and char not in '"\\':
+            out.append(char)
+        else:
+            out.append(f"\\u{{{ord(char):x}}}")
+    return '"' + "".join(out) + '"'
+
+
+def html5_table() -> tuple[str, int]:
+    import html
+    from html import entities
+
+    # Python 3.13 keeps the two tables of numeric references in the module. They are private, so
+    # the type stubs do not list them and `vars` reads them.
+    invalid_charrefs: dict[int, str] = vars(html)["_invalid_charrefs"]
+    invalid_codepoints: set[int] = vars(html)["_invalid_codepoints"]
+    names = sorted(entities.html5)
+    lines = _header(
+        "The HTML5 named character references and the repairs that `html.unescape` makes."
+    )
+    lines.append(
+        "/// `html.entities.html5`, sorted by name. Most names end in `;`. The legacy names do not."
+    )
+    lines.append("pub(super) static NAMED: &[(&str, &str)] = &[")
+    for name in names:
+        lines.append(f"    ({_rust_text(name)}, {_rust_text(entities.html5[name])}),")
+    lines.append("];")
+    lines.append("")
+    lines.append(
+        "/// `html._invalid_charrefs`: the number and the text that stands for it."
+    )
+    lines.append("pub(super) static INVALID_CHARREFS: &[(u32, &str)] = &[")
+    for number in sorted(invalid_charrefs):
+        lines.append(f"    (0x{number:x}, {_rust_text(invalid_charrefs[number])}),")
+    lines.append("];")
+    lines.append("")
+    lines.append(
+        "/// `html._invalid_codepoints` as ranges: the numbers that give no text at all."
+    )
+    lines.append("pub(super) static INVALID_CODEPOINTS: &[(u32, u32)] = &[")
+    ordered = sorted(invalid_codepoints)
+    spans: list[list[int]] = []
+    for number in ordered:
+        if spans and spans[-1][1] == number - 1:
+            spans[-1][1] = number
+        else:
+            spans.append([number, number])
+    for first, last in spans:
+        lines.append(f"    (0x{first:x}, 0x{last:x}),")
+    lines.append("];")
+    target = TARGET_DIR / "local_images" / "html5_table.rs"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return "mcp/local_images/html5_table.rs", len(names) + len(invalid_charrefs) + len(
+        spans
+    )
+
+
 def main() -> int:
-    tables = (printable_table(), nfkc_table(), charclass_table())
+    tables = (printable_table(), nfkc_table(), charclass_table(), html5_table())
     for name, count in tables:
         print(f"wrote {count} rows to {name}")
     return 0

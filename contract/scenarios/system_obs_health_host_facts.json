@@ -1,0 +1,54 @@
+{
+  "name": "system_obs_health_host_facts",
+  "about": "Health for a visitor who may see the facts about this computer: the config path, the web_ui environment overrides and the build. This computer sees them. A visitor from the network sees them with the API token, from either header, and not with a wrong one.",
+  "config": {
+    "network_security": { "api_token": "system-obs-token-0123456789" }
+  },
+  "env": {
+    "GIT_DIR": "/nonexistent-git-dir",
+    "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "  zh-CN  "
+  },
+  "fuzzy": { "$.ts_unix": "any", "$.uptime_seconds": "any" },
+  "steps": [
+    { "op": "request", "id": "local", "path": "/api/system/health" },
+    {
+      "op": "request",
+      "id": "local_wrong_token",
+      "path": "/api/system/health",
+      "headers": { "X-API-Token": "wrong-token-0123456789" }
+    },
+    {
+      "op": "request",
+      "id": "stranger",
+      "path": "/api/system/health",
+      "headers": { "X-Forwarded-For": "192.168.1.20" }
+    },
+    {
+      "op": "request",
+      "id": "stranger_bearer",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "Authorization": "Bearer system-obs-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "stranger_token_header",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "X-API-Token": "system-obs-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "stranger_wrong_token",
+      "path": "/api/system/health",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "Authorization": "Bearer wrong-token-0123456789"
+      }
+    }
+  ]
+}
