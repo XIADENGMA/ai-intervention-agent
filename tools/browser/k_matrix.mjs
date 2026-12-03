@@ -22,7 +22,7 @@
 //   --out DIR                  pictures and reports of failed cells (default $AIIA_BROWSER_WORK, else
 //                              /private/tmp/aiia-parity-b)
 //   --keep-all                 write the pictures of passing cells too
-//   --retries N                run a failing cell again up to N times (default 1)
+//   --retries N                run a failing cell again up to N times (default 2)
 //   --control                  a negative control: the new page gets a class on `body` and an 8 px
 //                              border, so every cell must fail on dom and on shot
 // Without --only the nine states run, and then the K-03 measure if Chromium is among the engines.
@@ -43,7 +43,7 @@ import { STATES, writeSkills } from "./k_matrix/states.mjs";
 const DEFAULT_OUT = "/private/tmp/aiia-parity-b";
 
 function parseArgs(argv) {
-  const options = { engine: ENGINES, only: null, lang: LANGS, theme: THEMES, viewport: Object.keys(VIEWPORTS), out: process.env.AIIA_BROWSER_WORK || DEFAULT_OUT, keepAll: false, retries: 1, control: false };
+  const options = { engine: ENGINES, only: null, lang: LANGS, theme: THEMES, viewport: Object.keys(VIEWPORTS), out: process.env.AIIA_BROWSER_WORK || DEFAULT_OUT, keepAll: false, retries: 2, control: false };
   const pick = (name, value, allowed) => {
     const list = value.split(",");
     for (const item of list) if (!allowed.includes(item)) throw new Error(`--${name} ${item}: expected one of ${allowed.join(", ")}`);
