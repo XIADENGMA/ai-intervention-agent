@@ -11,7 +11,7 @@
 
 use std::rc::Rc;
 
-use aiia_types::task::{TaskDetail, TaskDetailResponse};
+use aiia_types::task::{TaskDetail, TaskDetailResponse, TaskStatus};
 use aiia_ui_core::js::encode_uri_component;
 use aiia_ui_web::http::HttpRequest;
 use leptos::prelude::*;
@@ -78,7 +78,7 @@ pub fn remember_option_set(ctx: &AppCtx, id: &str, task: &TaskDetail) {
     let open = ctx.tasks.with_untracked(|tasks| {
         tasks
             .iter()
-            .any(|t| t.task_id == id && t.status != "completed")
+            .any(|t| t.task_id == id && t.status != TaskStatus::Completed)
     });
     if !open {
         return;
@@ -270,10 +270,10 @@ mod tests {
         owner.cleanup();
     }
 
-    fn open_task(id: &str, status: &str) -> Task {
+    fn open_task(id: &str, status: TaskStatus) -> Task {
         Task {
             task_id: id.into(),
-            status: status.into(),
+            status,
             ..Task::default()
         }
     }
@@ -349,9 +349,10 @@ mod tests {
     #[test]
     fn an_answer_for_a_task_that_is_no_longer_active_shows_nothing_but_keeps_its_options() {
         with_rig(|rig| {
-            rig.ctx
-                .tasks
-                .set(vec![open_task("t1", "active"), open_task("t2", "pending")]);
+            rig.ctx.tasks.set(vec![
+                open_task("t1", TaskStatus::Active),
+                open_task("t2", TaskStatus::Pending),
+            ]);
             rig.ctx.active.set(Some(TaskId::from("t2")));
             answer(&rig, "t1", FULL);
             run(&rig, "t1");
@@ -395,8 +396,8 @@ mod tests {
     fn the_options_are_kept_only_for_a_task_the_list_has_and_has_not_completed() {
         with_rig(|rig| {
             rig.ctx.tasks.set(vec![
-                open_task("done", "completed"),
-                open_task("open", "pending"),
+                open_task("done", TaskStatus::Completed),
+                open_task("open", TaskStatus::Pending),
             ]);
             rig.ctx.active.set(Some(TaskId::from("other")));
             for id in ["done", "open", "unknown"] {
@@ -429,7 +430,7 @@ mod tests {
     #[test]
     fn a_failed_answer_is_not_kept() {
         with_rig(|rig| {
-            rig.ctx.tasks.set(vec![open_task("t1", "active")]);
+            rig.ctx.tasks.set(vec![open_task("t1", TaskStatus::Active)]);
             rig.ctx.active.set(Some(TaskId::from("t1")));
             answer(
                 &rig,

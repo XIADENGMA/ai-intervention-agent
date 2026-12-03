@@ -37,23 +37,10 @@ impl From<&str> for TaskId {
     }
 }
 
-/// A task as the list read gives it, limited to the fields that the page reads
-/// (`api-usage.md`, request 2). Owner: `ui-live`, which replaces this struct with the type of
-/// `aiia-types`.
-#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Task {
-    pub task_id: String,
-    pub status: String,
-    /// Absolute server time in seconds.
-    pub deadline: Option<f64>,
-    pub auto_resubmit_timeout: Option<f64>,
-    pub remaining_time: Option<f64>,
-    pub prompt: String,
-    pub feedback_placeholder: Option<String>,
-    pub header_label: Option<String>,
-    pub iteration_label: Option<String>,
-}
+/// A task as the list read gives it. Slice S2 replaced the stand-in of the foundation with the
+/// wire type, so every slice reads the fields that the server writes, with their real types: a
+/// countdown is whole seconds, the status is an enum.
+pub use aiia_types::Task;
 
 /// The state of the task stream, as the status dot shows it. Owner: `ui-live`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -71,6 +58,17 @@ impl ConnState {
             Self::Connected => "connected",
             Self::Reconnecting => "reconnecting",
             Self::Disconnected => "disconnected",
+        }
+    }
+}
+
+impl From<aiia_ui_core::backoff::SseStatus> for ConnState {
+    fn from(status: aiia_ui_core::backoff::SseStatus) -> Self {
+        use aiia_ui_core::backoff::SseStatus;
+        match status {
+            SseStatus::Connected => Self::Connected,
+            SseStatus::Reconnecting => Self::Reconnecting,
+            SseStatus::Disconnected => Self::Disconnected,
         }
     }
 }
@@ -221,6 +219,23 @@ mod tests {
         assert_eq!(Theme::default().as_str(), "auto");
         assert_eq!(Theme::Dark.as_str(), "dark");
         assert_eq!(Theme::Light.as_str(), "light");
+    }
+
+    #[test]
+    fn the_state_of_the_machine_maps_to_the_state_of_the_pill_word_for_word() {
+        use aiia_ui_core::backoff::SseStatus;
+        for (status, word) in [
+            (SseStatus::Connected, "connected"),
+            (SseStatus::Reconnecting, "reconnecting"),
+            (SseStatus::Disconnected, "disconnected"),
+        ] {
+            assert_eq!(ConnState::from(status).as_str(), word);
+            assert_eq!(
+                serde_json::to_value(status).ok(),
+                Some(serde_json::Value::from(word)),
+                "the machine writes the same word"
+            );
+        }
     }
 
     #[test]
