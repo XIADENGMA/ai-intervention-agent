@@ -1,6 +1,6 @@
 file	action	reason	cases_after
 tests/test_500_answers_do_not_carry_the_exception_r859.py	removed	covered: scenario:webcore_not_found, rust:crates/ai-intervention-agent/tests/tasks_gap_web_errors.rs	0
-tests/test_a11y_polish_r1102.py	kept	plan: keep; passes unchanged, the tests read files that stay	28
+tests/test_a11y_polish_r1102.py	kept		28
 tests/test_a_held_key_fires_a_shortcut_once_r1031.py	removed	every case (14) runs the removed keyboard-shortcuts page script and fails on a missing file; behavior is in the recorded UI vectors named in the plan; covered: vector:ui_shortcuts	0
 tests/test_a_locked_audio_gives_up_and_unlocks_r1035.py	removed	covered: vector:ui_gap_page_b	0
 tests/test_a_proxy_that_does_not_name_the_visitor_is_not_this_computer.py	split	kept 1 of 6 top-level tests or classes that read files that stay (TestTheGuidesSayIt); removed the rest: they read the removed Python product or page scripts	5
@@ -55,8 +55,8 @@ tests/test_bark_url_whitespace_r823.py	removed	covered: rust:crates/ai-intervent
 tests/test_bind_interface_defaults_to_loopback_r918.py	open	split done; 2 of 10 cases fail: configuration.md and configuration.zh-CN.md no longer carry the bullet the test looks for (docs drift, docs job)	10
 tests/test_blank_bark_url_means_the_default_on_both_pages_r1093.py	open	plan row is partial (31 cases): fails at collection on the removed page script and on the settings harness of a half B file; needs a new target in the Rust page	0
 tests/test_blank_message_is_a_parameter_error_r1044.py	removed	covered: mcp:mcp_call_blank_message, vector:mcp_pyerror	0
-tests/test_block_code_has_no_inline_code_chrome_r807.py	kept	plan: keep; passes unchanged, the tests read files that stay	7
-tests/test_brand_color_consistency_r66.py	kept	plan: keep; passes unchanged, the tests read files that stay	44
+tests/test_block_code_has_no_inline_code_chrome_r807.py	kept		7
+tests/test_brand_color_consistency_r66.py	kept		44
 tests/test_brotli_precompress_r21_4.py	split	kept 4 of 9 top-level tests or classes that read files that stay (TestCompressFileBrUnit, TestCompressFileBrGracefulDegradation, TestRunDualMode...); removed the rest: they read the removed Python product or page scripts	20
 tests/test_browser_perf_r20_12.py	split	kept 2 of 7 top-level tests or classes that read files that stay (TestMathjaxLoaderDefer, TestTemplateInlineLocaleSourceInvariants); removed the rest: they read the removed Python product or page scripts	5
 tests/test_bug1_local_save_echo_suppression.py	removed	covered: rust:crates/aiia-ui/src/settings/tests/gap_page_c.rs, vector:ui_live	0
@@ -66,28 +66,28 @@ tests/test_bug4_icon_cache_and_badge.py	split	kept 3 of 6 top-level tests or cla
 tests/test_bug5_init_resilience_and_online_recovery.py	removed	covered: vector:ui_live, vector:ui_s2_live	0
 tests/test_bug6_config_path_input_i18n_override.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestHtmlInitialAttribute); removed the rest: they read the removed Python product or page scripts	1
 tests/test_bug_report_form_names_a_working_version_command_r1080.py	open	fails at collection on a removed product module; the issue form check stays valid once it reads the new version command	0
-tests/test_build_artifact_freshness_matrix_invariant_r246.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	7
+tests/test_build_artifact_freshness_matrix_invariant_r246.py	kept		7
 tests/test_build_info_belongs_to_this_checkout_r1081.py	removed	covered: vector:process_meta, rust:crates/ai-intervention-agent/tests/process_meta_checkout.rs	0
 tests/test_build_info_cache_copy_r668.py	removed	n/a: dict copy form in Python	0
 tests/test_bump_version_cargo_workspace.py	kept	not in tests.tsv, so tests_done.py reports it unknown: tests scripts/bump_version.py, which stays; passes unchanged	30
-tests/test_bump_version_citation.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	14
-tests/test_bump_version_dry_run_previews_the_real_bump_r881.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	69
-tests/test_bump_version_helpers.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	27
-tests/test_bump_version_warn_empty_unreleased_r183.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	15
-tests/test_changelog_freshness_invariant.py	kept	plan: keep; passes unchanged, the tests read files that stay	6
-tests/test_changelog_inline_code_lint_r219.py	kept	plan: keep; passes unchanged, the tests read files that stay	11
+tests/test_bump_version_citation.py	kept		14
+tests/test_bump_version_dry_run_previews_the_real_bump_r881.py	kept		69
+tests/test_bump_version_helpers.py	kept		27
+tests/test_bump_version_warn_empty_unreleased_r183.py	kept		15
+tests/test_changelog_freshness_invariant.py	kept		6
+tests/test_changelog_inline_code_lint_r219.py	kept		11
 tests/test_cheatsheet_says_cmd_on_macos_r958.py	removed	covered: vector:ui_shortcuts	0
-tests/test_check_changelog_diff_scope.py	kept	plan: keep; passes unchanged, the tests read files that stay	15
-tests/test_check_locales.py	kept	plan: keep; passes unchanged, the tests read files that stay	10
-tests/test_check_tag_push_safety.py	kept	plan: keep; passes unchanged, the tests read files that stay	16
-tests/test_check_tag_push_safety_cve_gate_r185.py	kept	plan: keep; passes unchanged, the tests read files that stay	34
-tests/test_chinese_texts_keep_the_names_of_the_english_text.py	kept	plan: keep; passes unchanged, the tests read files that stay	17
-tests/test_ci_gate_brand_color_r103.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	4
-tests/test_ci_gate_keeps_the_lock_r1112.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	9
-tests/test_ci_gate_node_redteam.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	5
-tests/test_ci_gate_static_asset_check_only_r456.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	4
+tests/test_check_changelog_diff_scope.py	kept		15
+tests/test_check_locales.py	kept		10
+tests/test_check_tag_push_safety.py	kept		16
+tests/test_check_tag_push_safety_cve_gate_r185.py	kept		34
+tests/test_chinese_texts_keep_the_names_of_the_english_text.py	kept		17
+tests/test_ci_gate_brand_color_r103.py	kept		4
+tests/test_ci_gate_keeps_the_lock_r1112.py	kept		9
+tests/test_ci_gate_node_redteam.py	kept		5
+tests/test_ci_gate_static_asset_check_only_r456.py	kept		4
 tests/test_ci_gate_version_check_dedup_r455.py	removed	removed before this job; plan fate drop-with-python/n/a	0
-tests/test_citation_release_date_follows_changelog_r874.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	105
+tests/test_citation_release_date_follows_changelog_r874.py	kept		105
 tests/test_cjk_emphasis_is_recognised_r1057.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestTheCodeIsWhereItHasToBe); removed the rest: they read the removed Python product or page scripts	1
 tests/test_close_terminal_state_r713.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestLocaleKeys); removed the rest: they read the removed Python product or page scripts	1
 tests/test_closed_card_goes_away_when_the_service_is_back.py	split	helper module only: other test files import its Node runner and harness; the tests are gone with the page scripts they ran	0
@@ -97,9 +97,9 @@ tests/test_compute_age_seconds_from_iso_r208.py	removed	covered: vector:gap_syst
 tests/test_config_changed_sse_r48.py	split	kept 1 of 5 top-level tests or classes that read files that stay (TestFrontendListenersExist); removed the rest: they read the removed Python product or page scripts	2
 tests/test_config_defaults_consistency.py	removed	covered: vector:config_manager	0
 tests/test_config_docs_inline_parity.py	open	fails at collection on the removed config module; the docs inline values must match the Rust defaults	0
-tests/test_config_docs_parity.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
+tests/test_config_docs_parity.py	kept		5
 tests/test_config_docs_range_parity.py	open	fails at collection on the removed config module; the docs ranges must match the Rust limits	0
-tests/test_config_docs_string_default_roundtrip.py	kept	plan: keep; passes unchanged, the tests read files that stay	2
+tests/test_config_docs_string_default_roundtrip.py	kept		2
 tests/test_config_file_override_unusable_r793.py	removed	covered: vector:config_paths, rust:crates/ai-intervention-agent/tests/config_file_override.rs	0
 tests/test_config_invalid_values_r791.py	removed	covered: vector:config_sections, vector:config_manager	0
 tests/test_config_legacy_keys_r795.py	removed	covered: vector:config_misc	0
@@ -112,7 +112,7 @@ tests/test_config_template_packaged_r752.py	removed	covered: vector:config_paths
 tests/test_config_utf8_bom_r784.py	removed	covered: vector:config_manager	0
 tests/test_config_utils.py	removed	covered: vector:config_misc	0
 tests/test_config_validate_section_copy_r677.py	removed	n/a: dict copy inside Python validate_section	0
-tests/test_configuration_env_var_docs_r210.py	kept	plan: keep; passes unchanged, the tests read files that stay	6
+tests/test_configuration_env_var_docs_r210.py	kept		6
 tests/test_conftest_isolation_r762.py	removed	n/a: conftest points the config at a temp dir; the Rust tests have their own isolation	0
 tests/test_connection_pill_says_what_is_wrong_r1023.py	split	kept 5 of 6 top-level tests or classes that read files that stay (TestTheShortStringsExist, TestTheDotAndTheWordsTakeTheColourOfThePill, TestTheWordsCanBeRead...); removed the rest: they read the removed Python product or page scripts	50
 tests/test_container_published_port_note_r921.py	split	kept 2 of 3 top-level tests or classes that read files that stay (TestTheGuidesHaveTheContainerExample, TestTheProjectShipsNoContainerImage); removed the rest: they read the removed Python product or page scripts	9
@@ -124,10 +124,10 @@ tests/test_copy_buttons_one_clipboard_path_r810.py	split	kept 2 of 4 top-level t
 tests/test_copy_code_without_clipboard_api_r808.py	removed	covered: rust:tools/browser/g_page_b.mjs	0
 tests/test_countdown_changes_reach_other_clients_over_sse_r890.py	removed	covered: vector:tasks_queue, vector:tasks_gap_queue, vector:ui_live, vector:ui_s2_live, rust:crates/ai-intervention-agent/tests/gap_page_d_countdown_routes.rs	0
 tests/test_countdown_quiet_when_answered_elsewhere_r954.py	split	kept 2 of 3 top-level tests or classes that read files that stay (TestThePanel, TestThePanelCountdown); removed the rest: they read the removed Python product or page scripts; the panel helpers (_run_panel, ALREADY, needs_node, a JSON Node runner, _extract_function) are copied in, because they lived in half B files that the plan removes	6
-tests/test_countdown_ring_has_no_dashoffset_transition_r889.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
+tests/test_countdown_ring_has_no_dashoffset_transition_r889.py	kept		5
 tests/test_countdown_sends_the_tasks_own_images_r936.py	split	kept 2 of 5 top-level tests or classes that read files that stay (TestThePanel, TestTheGuidesSayImagesCount); removed the rest: they read the removed Python product or page scripts	3
 tests/test_cr32_extend_race.py	removed	covered: vector:tasks_queue	0
-tests/test_cr32_vscode_zhtw.py	kept	plan: keep; passes unchanged, the tests read files that stay	12
+tests/test_cr32_vscode_zhtw.py	kept		12
 tests/test_critical_preload_r21_1.py	removed	n/a: head preload of the Python page template; the WASM shell replaces it	0
 tests/test_cross_origin_writes_r787.py	removed	covered: vector:gap_system_origin, vector:web_origin, scenario:gap_system_cross_origin_routes, scenario:gap_system_cross_origin_submit, scenario:gap_system_cross_origin_feedback_kept, scenario:gap_system_cross_origin_live_setting, scenario:webcore_cross_origin, scenario:webcore_cross_origin_external, rust:crates/ai-intervention-agent/tests/gap_system_cross_origin.rs	0
 tests/test_cross_process_perf_r20_14c.py	split	kept 1 of 8 top-level tests or classes that read files that stay (TestExtensionTsConsumesStats); removed the rest: they read the removed Python product or page scripts	3
@@ -135,27 +135,27 @@ tests/test_csp_allows_importmap_nonce.py	split	kept 1 of 3 top-level tests or cl
 tests/test_csp_nonce_has_request_context_binding_r656.py	removed	n/a: Flask context helper form	0
 tests/test_csp_template_precompute_r23_5.py	removed	covered: vector:web_headers, scenario:webcore_headers	0
 tests/test_css_orphan_selectors_r743.py	open	2 of 8 fail: the page scripts that used the selectors are gone; needs the class set of the Rust page	8
-tests/test_css_quote_consistency_r174.py	kept	plan: keep; passes unchanged, the tests read files that stay	29
+tests/test_css_quote_consistency_r174.py	kept		29
 tests/test_custom_sound_takes_m4a_as_browsers_report_it_r963.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestTheTextsNameTheSameFormats); removed the rest: they read the removed Python product or page scripts	1
 tests/test_custom_sound_works_under_the_pages_csp_r1022.py	removed	covered: vector:ui_gap_page_b, vector:web_headers	0
 tests/test_cut_option_can_be_ticked_r858.py	removed	covered: vector:submit_options, rust:crates/ai-intervention-agent/tests/submit_options.rs	0
 tests/test_debounce_save_feedback_accumulates.py	split	kept 1 of 1 top-level tests or classes that read files that stay (TestDebounceSaveFeedbackAccumulates); removed the rest: they read the removed Python product or page scripts	1
 tests/test_declared_dependencies_match_imports_r870.py	open	8 of 47 fail: pyproject.toml still declares the Python dependencies that nothing imports now (pyproject cleanup is the lead)	47
-tests/test_decorative_svgs_aria_hidden_invariant_r230.py	kept	plan: keep; passes unchanged, the tests read files that stay	4
+tests/test_decorative_svgs_aria_hidden_invariant_r230.py	kept		4
 tests/test_default_config_range_parity.py	open	fails at collection on the removed config module; config.toml.default ranges must match the Rust limits	0
 tests/test_delete_key_edits_the_text_r944.py	removed	both cases run the removed page script and fail on a missing file; behavior is in the recorded UI vectors named in the plan; covered: vector:ui_shortcuts	0
-tests/test_dependabot_review_before_merge_r839.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	12
-tests/test_dependabot_review_requests_from_codeowners_r842.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	10
-tests/test_dependency_audit_r454.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	29
+tests/test_dependabot_review_before_merge_r839.py	kept		12
+tests/test_dependabot_review_requests_from_codeowners_r842.py	kept		10
+tests/test_dependency_audit_r454.py	kept		29
 tests/test_deployment_guide_proxy_snippets_r866.py	split	kept 2 of 4 top-level tests or classes that read files that stay (TestTheNginxSnippets, TestTheValidationChecklist); removed the rest: they read the removed Python product or page scripts; one retarget: the English checklist heading now reads Validation checklist, as the guide does	17
-tests/test_dev_commands_keep_the_lock_r1119.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	13
+tests/test_dev_commands_keep_the_lock_r1119.py	kept		13
 tests/test_diagnostic_event_log_r40.py	removed	covered: vector:logging_event, rust:crates/ai-intervention-agent/tests/gap_mcp_events.rs, mcp:mcp_resources_read_info	0
 tests/test_diagnostics_docs_say_what_exists_r1085.py	open	fails at collection on the removed server module; docs and MCP text must match the Rust server answer; plan says the idea stays	0
-tests/test_dialog_aria_compliance_invariant_r237.py	kept	plan: keep; passes unchanged, the tests read files that stay	4
+tests/test_dialog_aria_compliance_invariant_r237.py	kept		4
 tests/test_dialog_light_theme_in_stylesheet_r815.py	split	kept 2 of 2 top-level tests or classes that read files that stay (TestTheLightDialogLivesInTheStylesheet, TestNothingBuildsAStylesheetAtRunTime); removed the rest: they read the removed Python product or page scripts	25
 tests/test_dialog_not_in_inert_subtree_invariant_r245.py	removed	covered: rust:tools/browser/g_page_a.mjs	0
 tests/test_dialogs_leave_ime_keys_alone_r1042.py	removed	covered: vector:ui_settings_dialog, vector:ui_code_paste, rust:crates/aiia-ui/src/settings/tests.rs, rust:crates/aiia-ui-core/tests/gap_page_a_keys.rs, rust:tools/browser/g_page_a.mjs	0
-tests/test_docs_links_no_rot.py	kept	plan: keep; passes unchanged, the tests read files that stay	6
+tests/test_docs_links_no_rot.py	kept		6
 tests/test_docs_match_tool_surface_r804.py	open	fails at collection on the removed MCP module; needs the Rust tool list	0
 tests/test_docs_module_classification_parity.py	removed	removed before this job; plan fate drop-with-python/n/a	0
 tests/test_docs_name_what_the_repo_has_r1076.py	open	1 of 28 fails: the Makefile targets the guide names differ from the Makefile (docs or Makefile drift)	28
@@ -163,8 +163,8 @@ tests/test_docs_say_what_the_code_does.py	open	92 of 223 fail: 68 read removed c
 tests/test_documented_commands_and_endpoints_exist_r872.py	open	fails at collection on the removed web module; needs the Rust route table; docs/rust-rewrite also fails its scan (see plan note)	0
 tests/test_dropping_more_pictures_than_fit_adds_what_fits_r1064.py	removed	covered: vector:ui_image_rules	0
 tests/test_duplicate_toml_key_not_overwritten_r916.py	removed	covered: vector:config_toml, vector:config_manager	0
-tests/test_effective_colours_reach_aa_r992.py	kept	plan: keep; passes unchanged, the tests read files that stay	7
-tests/test_empty_and_offline_pages_reach_aa_r995.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
+tests/test_effective_colours_reach_aa_r992.py	kept		7
+tests/test_empty_and_offline_pages_reach_aa_r995.py	kept		5
 tests/test_enhanced_logger_rendered_message_r764.py	removed	covered: vector:logging_pipeline, vector:logging_ring	0
 tests/test_enhanced_logging.py	removed	covered: vector:logging_pipeline, vector:logging_dedup, vector:logging_sanitize, vector:logging_level, vector:logging_event	0
 tests/test_enter_shortcut_stays_out_of_dialogs_r1033.py	removed	covered: vector:ui_shortcuts, vector:ui_submit_mode, rust:crates/aiia-ui-core/tests/gap_page_a_keys.rs, rust:crates/aiia-ui/src/shortcuts_ui.rs, rust:tools/browser/g_page_a.mjs	0
@@ -174,7 +174,7 @@ tests/test_exceptions.py	removed	n/a: Python exception hierarchy; wire errors ar
 tests/test_exit_leaves_an_unchanged_file_alone_r1005.py	split	kept 1 of 5 top-level tests or classes that read files that stay (TestTheDocsSayIt); removed the rest: they read the removed Python product or page scripts	2
 tests/test_export_fences_hold_whatever_the_prompt_says_r1043.py	removed	covered: vector:tasks_read_helpers, scenario:tasks_read_export_options	0
 tests/test_export_options_stay_on_their_line_r1045.py	removed	covered: vector:tasks_read_helpers	0
-tests/test_extension_on_open_vsx_only_r840.py	kept	plan: keep; passes unchanged, the tests read files that stay	11
+tests/test_extension_on_open_vsx_only_r840.py	kept		11
 tests/test_external_base_url_fallback_documented_r968.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestTheDocumentedFallback); removed the rest: they read the removed Python product or page scripts	1
 tests/test_fastmcp_3_baseline_r262.py	removed	n/a: fastmcp pin in pyproject	0
 tests/test_fastmcp_middleware_r37.py	removed	covered: mcp:mcp_tool_bad_arguments, mcp:mcp_tool_unknown, mcp:mcp_unknown_method, vector:mcp_pyerror	0
@@ -184,19 +184,19 @@ tests/test_feat_3numeric_const_cross_source_r292.py	removed	n/a: defaults across
 tests/test_feat_3string_const_cross_source_r293.py	removed	n/a: defaults across Python sources; Rust has one definition; guess	0
 tests/test_feat_4const_cross_source_r290.py	removed	n/a: defaults across Python sources; Rust has one definition; guess	0
 tests/test_feat_a11y_cycle1_kshelp_focus.py	removed	covered: vector:ui_shortcut_help, rust:tools/browser/s10_theme.mjs, rust:tools/browser/g_page_a.mjs	0
-tests/test_feat_a11y_cycle1_prefers_contrast.py	kept	plan: keep; passes unchanged, the tests read files that stay	7
+tests/test_feat_a11y_cycle1_prefers_contrast.py	kept		7
 tests/test_feat_a11y_cycle22_focus_capture_upgrade_r264.py	removed	covered: vector:ui_code_paste, rust:crates/aiia-ui/src/settings/tests.rs, rust:tools/browser/g_page_a.mjs	0
 tests/test_feat_a11y_cycle22_wire_custom_sound_leak_r265.py	removed	n/a: listener leak form of a JS module	0
 tests/test_feat_a11y_cycle23_escape_handler_delegation_r272.py	removed	covered: vector:ui_shortcuts, vector:ui_images_modal, rust:crates/aiia-ui/src/settings/tests.rs, rust:tools/browser/g_page_a.mjs	0
-tests/test_feat_a11y_cycle2_wcag_contrast.py	kept	plan: keep; passes unchanged, the tests read files that stay	31
-tests/test_feat_a11y_cycle3_wcag_focus_ring.py	kept	plan: keep; passes unchanged, the tests read files that stay	7
-tests/test_feat_a11y_cycle4_status_hex_hardcode.py	kept	plan: keep; passes unchanged, the tests read files that stay	9
-tests/test_feat_a11y_cycle5_btn_primary_wcag.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
-tests/test_feat_a11y_cycle5_component_focus_ring_token.py	kept	plan: keep; passes unchanged, the tests read files that stay	2
+tests/test_feat_a11y_cycle2_wcag_contrast.py	kept		31
+tests/test_feat_a11y_cycle3_wcag_focus_ring.py	kept		7
+tests/test_feat_a11y_cycle4_status_hex_hardcode.py	kept		9
+tests/test_feat_a11y_cycle5_btn_primary_wcag.py	kept		5
+tests/test_feat_a11y_cycle5_component_focus_ring_token.py	kept		2
 tests/test_feat_a11y_cycle5_route_docstring_yaml.py	removed	n/a: route docstrings hold valid OpenAPI YAML; live Swagger is open	0
-tests/test_feat_a11y_cycle6_btn_secondary_wcag.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
-tests/test_feat_a11y_cycle7_icon_button_aria_label.py	kept	plan: keep; passes unchanged, the tests read files that stay	2
-tests/test_feat_a11y_cycle8_image_modal_dialog.py	kept	plan: keep; passes unchanged, the tests read files that stay	7
+tests/test_feat_a11y_cycle6_btn_secondary_wcag.py	kept		5
+tests/test_feat_a11y_cycle7_icon_button_aria_label.py	kept		2
+tests/test_feat_a11y_cycle8_image_modal_dialog.py	kept		7
 tests/test_feat_a11y_cycle8_image_modal_focus.py	removed	covered: vector:ui_images_modal, rust:tools/browser/g_page_a.mjs	0
 tests/test_feat_abortcontroller_no_leak_r298.py	removed	n/a: AbortController cleanup form of JS files	0
 tests/test_feat_api_openapi_docstring_audit_r355.py	removed	n/a: route docstrings are audited for the OpenAPI page; live Swagger is open	0
@@ -207,7 +207,7 @@ tests/test_feat_api_tasks_get_perf_baseline_r362.py	removed	n/a: response time o
 tests/test_feat_async_race_contract_r326.py	removed	n/a: source scan of write lock use in Python	0
 tests/test_feat_async_task_lifecycle_r310.py	removed	n/a: source scan of asyncio task cleanup in Python	0
 tests/test_feat_atexit_grace_period_decision_r372.py	removed	n/a: constant decision of the Python manager	0
-tests/test_feat_audit_todo_status_r286.py	kept	plan: keep; passes unchanged, the tests read files that stay	7
+tests/test_feat_audit_todo_status_r286.py	kept		7
 tests/test_feat_ci_gate_pytest_xdist_r305.py	kept	guards the CI gate for pytest -n workers: the workflow and the Makefile stay; passes unchanged (plan said drop; evidence: the 11 cases read ci.yml and Makefile, not Python code)	11
 tests/test_feat_classifier_i18n_resolution_r360.py	removed	covered: rust:crates/aiia-ui-core/tests/gap_page_d_keys.rs	0
 tests/test_feat_classify_fetch_error_r289.py	split	kept 2 of 4 top-level tests or classes that read files that stay (TestNewI18nKeysPresent, TestExistingNetworkErrorPreserved); removed the rest: they read the removed Python product or page scripts	5
@@ -215,8 +215,8 @@ tests/test_feat_classify_http_5xx_subclass_r301.py	split	kept 1 of 4 top-level t
 tests/test_feat_classify_http_response_r294.py	split	kept 1 of 5 top-level tests or classes that read files that stay (TestNew2I18nKeysPresent); removed the rest: they read the removed Python product or page scripts	4
 tests/test_feat_cold_start_perf_baseline_r344.py	removed	n/a: import time of Python modules	0
 tests/test_feat_config_manager_rlock_reentry_r336.py	removed	n/a: reentrant lock of the Python config manager	0
-tests/test_feat_configuration_docs_bilingual_parity_r394.py	kept	plan: keep; passes unchanged, the tests read files that stay	9
-tests/test_feat_contributor_guide_bilingual_parity_r400.py	kept	plan: keep; passes unchanged, the tests read files that stay	9
+tests/test_feat_configuration_docs_bilingual_parity_r394.py	kept		9
+tests/test_feat_contributor_guide_bilingual_parity_r400.py	kept		9
 tests/test_feat_copy_hint_tooltip.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestI18nKeys); removed the rest: they read the removed Python product or page scripts	3
 tests/test_feat_correctness_cycle22_submit_btn_null_safe_r268.py	removed	n/a: DOM null guard of app.js	0
 tests/test_feat_correctness_cycle23_prompt_maxlength_consistency_r271.py	removed	all 5 cases compare the removed page script and the removed Python limits; the VS Code half is in the vector named in the plan; covered: vector:config_prompts, vector:pages_templates	0
@@ -229,19 +229,19 @@ tests/test_feat_csp_directive_completeness_r386.py	removed	covered: vector:web_h
 tests/test_feat_csp_nonce_consistency_r306.py	removed	covered: vector:web_headers, vector:pages_templates, scenario:pages_index_default	0
 tests/test_feat_custom_sound.py	split	kept 2 of 7 top-level tests or classes that read files that stay (TestHtmlControls, TestCssAndLocales); removed the rest: they read the removed Python product or page scripts	7
 tests/test_feat_cycle10_theme_cross_tab_sync.py	removed	covered: vector:ui_theme, rust:crates/aiia-ui/tests/vectors_ui_theme.rs, rust:crates/aiia-ui-core/tests/gap_page_c_template.rs, rust:tools/browser/s10_theme.mjs	0
-tests/test_feat_doc_parity_negative_validation_r424.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
-tests/test_feat_dynamic_i18n_reserved_sync_r291.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	7
+tests/test_feat_doc_parity_negative_validation_r424.py	kept		5
+tests/test_feat_dynamic_i18n_reserved_sync_r291.py	kept		7
 tests/test_feat_endpoint_summary_negative_validation_r430.py	removed	n/a: OpenAPI summary checker self-test	0
 tests/test_feat_fetch_retry_backoff_decision_r314.py	removed	n/a: constant decision of the Python server	0
-tests/test_feat_footer_link_plugin.py	kept	plan: keep; passes unchanged, the tests read files that stay	21
-tests/test_feat_footer_link_web.py	kept	plan: keep; passes unchanged, the tests read files that stay	13
+tests/test_feat_footer_link_plugin.py	kept		21
+tests/test_feat_footer_link_web.py	kept		13
 tests/test_feat_get_endpoint_idempotency_r322.py	removed	n/a: docstring classification of Python routes	0
-tests/test_feat_i18n_cycle23_bark_label_hardcoded_r273.py	kept	plan: keep; passes unchanged, the tests read files that stay	9
-tests/test_feat_i18n_dynamic_key_docs_r295.py	kept	plan: keep; passes unchanged, the tests read files that stay	7
-tests/test_feat_i18n_untranslated_keys_audit_r350.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
-tests/test_feat_i18n_untranslated_negative_validation_r438.py	kept	plan: keep; passes unchanged, the tests read files that stay	4
-tests/test_feat_i18n_zh_tw_untranslated_audit_r366.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
-tests/test_feat_i18n_zh_tw_untranslated_negative_validation_r448.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
+tests/test_feat_i18n_cycle23_bark_label_hardcoded_r273.py	kept		9
+tests/test_feat_i18n_dynamic_key_docs_r295.py	kept		7
+tests/test_feat_i18n_untranslated_keys_audit_r350.py	kept		5
+tests/test_feat_i18n_untranslated_negative_validation_r438.py	kept		4
+tests/test_feat_i18n_zh_tw_untranslated_audit_r366.py	kept		5
+tests/test_feat_i18n_zh_tw_untranslated_negative_validation_r448.py	kept		5
 tests/test_feat_idempotent_endpoint_contract_r313.py	removed	n/a: docstring classification of Python routes	0
 tests/test_feat_image_upload_limits_consistency_r276.py	removed	covered: rust:crates/aiia-ui-core/tests/gap_page_d_limits.rs, vector:ui_image_rules	0
 tests/test_feat_lazy_init_audit_r327.py	removed	n/a: source scan of lazy init in Python	0
@@ -260,7 +260,7 @@ tests/test_feat_mining8_ios_a2hs_hint.py	split	kept 2 of 5 top-level tests or cl
 tests/test_feat_mining9_pwa_offline.py	open	6 of 33 fail: they read page-script strings that are gone; the template, service worker and offline page tests pass	33
 tests/test_feat_modal_keydown_handler_pairing_r338.py	removed	n/a: listener pairing form of JS modals	0
 tests/test_feat_module_level_cache_reset_audit_r352.py	removed	n/a: module level caches of Python modules can be reset	0
-tests/test_feat_noise_levels_bilingual_parity_r408.py	kept	plan: keep; passes unchanged, the tests read files that stay	10
+tests/test_feat_noise_levels_bilingual_parity_r408.py	kept		10
 tests/test_feat_notification_cache_perf_baseline_r307.py	removed	n/a: timing baseline of Python caches; guess	0
 tests/test_feat_notification_config_default_parity_r370.py	removed	covered: vector:config_sections, vector:notify_models	0
 tests/test_feat_notification_create_test_instance_r319.py	removed	n/a: test helper API of the Python singleton	0
@@ -288,10 +288,10 @@ tests/test_feat_perf_baseline_const_r296.py	removed	n/a: constants repeated in P
 tests/test_feat_perf_cycle22_countdown_dom_cache_r266.py	removed	n/a: DOM reference cache of the JS countdown	0
 tests/test_feat_post_request_body_field_consumption_r378.py	removed	n/a: OpenAPI parameters against handler source	0
 tests/test_feat_pydantic_numeric_field_validator_coverage_r380.py	removed	n/a: pydantic validator presence scan	0
-tests/test_feat_readme_agent_glass_mode_section_r288.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	14
+tests/test_feat_readme_agent_glass_mode_section_r288.py	kept		14
 tests/test_feat_readme_architecture_overview_r300.py	open	4 of 16 fail: architecture.md and architecture.zh-CN.md no longer say Flask web server or name test_feat_sse_cross_language_schema_r297 (docs rewritten)	16
-tests/test_feat_readme_bilingual_parity_r340.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
-tests/test_feat_readme_failure_recovery_sequence_r311.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	16
+tests/test_feat_readme_bilingual_parity_r340.py	kept		5
+tests/test_feat_readme_failure_recovery_sequence_r311.py	kept		16
 tests/test_feat_remove_download_button.py	removed	n/a: absence check of the removed export button	0
 tests/test_feat_remove_export_tasks_ui_r274.py	removed	n/a: absence check of removed UI; the export API stays	0
 tests/test_feat_remove_pwa_install.py	removed	n/a: absence check of the removed install prompt	0
@@ -319,14 +319,14 @@ tests/test_feat_task_queue_perf_baseline_r315.py	removed	n/a: constants of the P
 tests/test_feat_test_env_cycle23_uv_path_robustness_r270.py	removed	n/a: README fact helper that probes uv	0
 tests/test_feat_toml_section_models_validator_coverage_r402.py	removed	n/a: pydantic validator presence scan	0
 tests/test_feat_troubleshooting_bilingual_parity_r303.py	open	1 of 8 fails: the troubleshooting guide has no section 9 CI Gate in either language (docs rewritten)	8
-tests/test_feat_troubleshooting_bilingual_parity_r335.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
+tests/test_feat_troubleshooting_bilingual_parity_r335.py	kept		5
 tests/test_feat_ux_cycle22_unify_help_entrypoints_r267.py	removed	covered: vector:ui_shortcut_help, rust:crates/aiia-ui-core/tests/gap_page_a_static.rs, rust:tools/browser/s10_theme.mjs, rust:tools/browser/g_page_a.mjs	0
-tests/test_feat_version_quintet_sync_invariant_r416.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	9
-tests/test_feat_vscode_extension_resource_lifecycle_r342.py	kept	plan: keep; passes unchanged, the tests read files that stay	8
-tests/test_feat_vscode_i18n_untranslated_audit_r353.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
-tests/test_feat_vscode_i18n_untranslated_negative_validation_r442.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
-tests/test_feat_vscode_readme_bilingual_parity_r346.py	kept	plan: keep; passes unchanged, the tests read files that stay	9
-tests/test_feat_vscode_zh_tw_untranslated_audit_r374.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
+tests/test_feat_version_quintet_sync_invariant_r416.py	kept		9
+tests/test_feat_vscode_extension_resource_lifecycle_r342.py	kept		8
+tests/test_feat_vscode_i18n_untranslated_audit_r353.py	kept		5
+tests/test_feat_vscode_i18n_untranslated_negative_validation_r442.py	kept		5
+tests/test_feat_vscode_readme_bilingual_parity_r346.py	kept		9
+tests/test_feat_vscode_zh_tw_untranslated_audit_r374.py	kept		5
 tests/test_feat_web_timeout_cross_source_r284.py	removed	n/a: defaults across Python sources; Rust has one definition; guess	0
 tests/test_feat_web_ui_rlock_contract_r331.py	removed	n/a: reentrant lock use in Python web modules	0
 tests/test_feat_webui_feedback_config_validator_coverage_r388.py	removed	n/a: pydantic validator presence scan	0
@@ -344,10 +344,10 @@ tests/test_feedback_prompts_dependency_cache_r659.py	removed	n/a: dependency cac
 tests/test_feedback_stops_retry_loop_r857.py	removed	covered: rust:crates/ai-intervention-agent/tests/gap_mcp_failures.rs, mcp:mcp_tools_list	0
 tests/test_feedback_submit_mode_r140.py	removed	covered: vector:ui_submit_mode	0
 tests/test_feedback_submit_mode_runtime_r452.py	split	helper module only: other test files import its Node runner and harness; the tests are gone with the page scripts they ran	0
-tests/test_feedback_textarea_disabled_css_invariant_r234.py	kept	plan: keep; passes unchanged, the tests read files that stay	7
+tests/test_feedback_textarea_disabled_css_invariant_r234.py	kept		7
 tests/test_feedback_textarea_height_r137.py	removed	covered: vector:ui_textarea_height, vector:pages_templates, rust:tools/browser/s5_composer.mjs	0
 tests/test_fetch_with_timeout_abortcontroller_unavailable_r452.py	removed	n/a: AbortController fallback of old browsers	0
-tests/test_field_icon_button_layout_r853.py	kept	plan: keep; passes unchanged, the tests read files that stay	90
+tests/test_field_icon_button_layout_r853.py	kept		90
 tests/test_file_validator.py	removed	covered: vector:images_validator_cases, rust:crates/ai-intervention-agent/tests/vectors_images_validator_cases.rs	0
 tests/test_file_watcher.py	removed	covered: vector:config_manager, rust:crates/ai-intervention-agent/tests/config_watcher.rs	0
 tests/test_file_watcher_keeps_one_thread_r1120.py	removed	covered: rust:crates/ai-intervention-agent/tests/config_watcher.rs	0
@@ -359,7 +359,7 @@ tests/test_first_paint_highlights_code_r806.py	removed	covered: vector:ui_render
 tests/test_first_question_reaches_a_listening_page_r926.py	split	kept 1 of 7 top-level tests or classes that read files that stay (TestTheSourcesAgree); removed the rest: they read the removed Python product or page scripts; the file also holds _panel, which test_answered_tasks_are_not_announced_r1011 imports	3
 tests/test_font_content_type_r877.py	removed	covered: vector:assets_files	0
 tests/test_forced_colors_r1103.py	split	kept 6 of 6 top-level tests or classes that read files that stay (TestTheBlockIsThere, TestEveryRingIsKept, TestEveryShapeHasAForcedColour...); removed the rest: they read the removed Python product or page scripts	25
-tests/test_form_inputs_accessible_name_invariant_r235.py	kept	plan: keep; passes unchanged, the tests read files that stay	3
+tests/test_form_inputs_accessible_name_invariant_r235.py	kept		3
 tests/test_forwarded_for_lazy_read_r661.py	removed	n/a: lazy header read form in Python	0
 tests/test_forwarded_for_partition_fastpath_r660.py	removed	n/a: partition form in Python	0
 tests/test_forwarded_for_trusted_hops_r849.py	split	kept 1 of 5 top-level tests or classes that read files that stay (TestTheSetting); removed the rest: they read the removed Python product or page scripts	1
@@ -370,7 +370,7 @@ tests/test_generate_docs_index_prefix_r178.py	removed	removed before this job; p
 tests/test_get_all_tasks_with_stats_one_pass_r521.py	removed	covered: vector:tasks_queue, vector:tasks_restore	0
 tests/test_get_all_tasks_with_stats_r23_4.py	removed	n/a: Python API shape and merged read lock	0
 tests/test_get_minified_file_freshness_r243.py	removed	n/a: Python template helper for .min files; the shell is replaced	0
-tests/test_github_actions_setup_uv_pinned.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	3
+tests/test_github_actions_setup_uv_pinned.py	kept		3
 tests/test_grafana_dashboard_invariant_r220.py	split	kept 6 of 6 top-level tests or classes that read files that stay (TestDashboardFileExistsAndParses, TestDashboardSchemaAndIdentity, TestDashboardPanelLayout...); removed the rest: they read the removed Python product or page scripts; one test dropped: it reads the removed system.py for the metric names	13
 tests/test_grafana_dashboard_notif_providers_invariant_r224.py	split	kept 6 of 7 top-level tests or classes that read files that stay (TestDashboardFileExistsAndParses, TestDashboardIdentity, TestDashboardPanelLayout...); removed the rest: they read the removed Python product or page scripts	13
 tests/test_head_of_event_stream_subscribes_to_nothing_r865.py	removed	covered: scenario:sse_head	0
@@ -387,53 +387,53 @@ tests/test_i18n_attr_translation.py	removed	covered: vector:ui_i18n, vector:ui_i
 tests/test_i18n_backend.py	removed	covered: vector:i18n	0
 tests/test_i18n_bidi_isolation.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestWrapBidiVSCode); removed the rest: they read the removed Python product or page scripts	7
 tests/test_i18n_detect_request_lang_fastpath_r658.py	removed	n/a: hot path form in Python	0
-tests/test_i18n_duplicate_values.py	kept	plan: keep; passes unchanged, the tests read files that stay	13
+tests/test_i18n_duplicate_values.py	kept		13
 tests/test_i18n_dynamic_content_guard_r709.py	split	kept 2 of 6 top-level tests or classes that read files that stay (TestDescriptionRenderStripsI18nAttr, TestCountdownTextHasNoI18nAttr); removed the rest: they read the removed Python product or page scripts	2
 tests/test_i18n_eslint_rule.py	kept	plan: keep; guards the eslint rule of packages/vscode; its 5 cases skip here because eslint is not installed (run npm ci in packages/vscode)	5
 tests/test_i18n_fuzz_parity.py	removed	compares the Web UI i18n.js with the VS Code copy; the Web UI copy is gone and both cases fail on the missing file	0
 tests/test_i18n_html_dir_attribute.py	split	kept 3 of 5 top-level tests or classes that read files that stay (TestTemplateDir, TestVSCodeI18nJsLangDir, TestWebviewTsInjection); removed the rest: they read the removed Python product or page scripts	3
-tests/test_i18n_html_template_coverage.py	kept	plan: keep; passes unchanged, the tests read files that stay	4
+tests/test_i18n_html_template_coverage.py	kept		4
 tests/test_i18n_icu_compile_cache.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestIcuCompileCacheVSCode); removed the rest: they read the removed Python product or page scripts	8
 tests/test_i18n_icu_plural.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestIcuPluralVSCode); removed the rest: they read the removed Python product or page scripts; hand edit: the shared base class became a mixin with __test__ = False so that the VS Code subclass is the only one collected	16
-tests/test_i18n_innerhtml_safety_comment.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	5
+tests/test_i18n_innerhtml_safety_comment.py	kept		5
 tests/test_i18n_interp_security.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestInterpSecurityVSCode); removed the rest: they read the removed Python product or page scripts	12
 tests/test_i18n_intl_cache_lru.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestIntlLruVSCode); removed the rest: they read the removed Python product or page scripts	6
 tests/test_i18n_intl_cache_stable_key.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestStableKeyVSCode); removed the rest: they read the removed Python product or page scripts	3
 tests/test_i18n_intl_wrappers.py	split	kept 2 of 3 top-level tests or classes that read files that stay (TestIntlSurface, TestIntlVSCode); removed the rest: they read the removed Python product or page scripts	17
-tests/test_i18n_js_no_cjk_strip_order_r98.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
-tests/test_i18n_js_no_hardcoded_cjk.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	1
+tests/test_i18n_js_no_cjk_strip_order_r98.py	kept		5
+tests/test_i18n_js_no_hardcoded_cjk.py	kept		1
 tests/test_i18n_lazy_default_load.py	removed	covered: vector:ui_i18n_runtime	0
-tests/test_i18n_locale_key_parity.py	kept	plan: keep; passes unchanged, the tests read files that stay	9
-tests/test_i18n_locale_shape.py	kept	plan: keep; passes unchanged, the tests read files that stay	13
+tests/test_i18n_locale_key_parity.py	kept		9
+tests/test_i18n_locale_shape.py	kept		13
 tests/test_i18n_missing_key_handler.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestMissingKeyVSCode); removed the rest: they read the removed Python product or page scripts	8
-tests/test_i18n_no_cjk_path_drift_r101.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	6
+tests/test_i18n_no_cjk_path_drift_r101.py	kept		6
 tests/test_i18n_non_string_resolve_warn.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestNonStringResolveVSCode); removed the rest: they read the removed Python product or page scripts	7
 tests/test_i18n_normalize_lang_csrf_r72d.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestNormalizeLangCsrfHardening); removed the rest: they read the removed Python product or page scripts	1
 tests/test_i18n_orphan_keys.py	open	1 of 18 fails: the strict orphan-key run exits 1 now that the page scripts are gone (drift of the locale files against the VS Code and Rust texts)	27
-tests/test_i18n_param_signatures.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	77
-tests/test_i18n_pseudo_inflation.py	kept	plan: keep; passes unchanged, the tests read files that stay	12
-tests/test_i18n_pseudo_locale.py	kept	plan: keep; passes unchanged, the tests read files that stay	15
+tests/test_i18n_param_signatures.py	kept		77
+tests/test_i18n_pseudo_inflation.py	kept		12
+tests/test_i18n_pseudo_locale.py	kept		15
 tests/test_i18n_pseudo_runtime_switch.py	split	kept 2 of 4 top-level tests or classes that read files that stay (TestPseudoNormalizeLang, TestPseudoVscodeSetting); removed the rest: they read the removed Python product or page scripts	2
 tests/test_i18n_relative_time_thresholds.py	split	kept 2 of 6 top-level tests or classes that read files that stay (TestRelativeTimeThresholdsVSCode, TestRelativeTimeEdgeVSCode); removed the rest: they read the removed Python product or page scripts	26
 tests/test_i18n_resolve_security.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestResolveSecurityVSCode); removed the rest: they read the removed Python product or page scripts	9
-tests/test_i18n_retranslate_vscode_parity.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	5
+tests/test_i18n_retranslate_vscode_parity.py	kept		5
 tests/test_i18n_rs_no_cjk.py	kept	not in tests.tsv, so tests_done.py reports it unknown: gates the Rust i18n sources of the page crates (commit 8746fcfb); passes unchanged	38
 tests/test_i18n_runtime_redteam.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestRedTeamVSCode); removed the rest: they read the removed Python product or page scripts	3
 tests/test_i18n_selectordinal.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestOrdinalVSCode); removed the rest: they read the removed Python product or page scripts	5
 tests/test_i18n_stable_key_cycle.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestCycleVSCode); removed the rest: they read the removed Python product or page scripts	4
 tests/test_i18n_translate_dom_parity.py	removed	compares the Web UI i18n.js DOM translation with the VS Code copy; the Web UI copy is gone and all 6 cases error	0
-tests/test_i18n_ts_no_cjk_strip_order_r97.py	kept	plan: keep; passes unchanged, the tests read files that stay	5
-tests/test_i18n_ts_no_hardcoded_cjk.py	kept	plan: keep; passes unchanged, the tests read files that stay	1
-tests/test_i18n_ts_types_gen.py	kept	plan: keep; passes unchanged, the tests read files that stay	11
+tests/test_i18n_ts_no_cjk_strip_order_r97.py	kept		5
+tests/test_i18n_ts_no_hardcoded_cjk.py	kept		1
+tests/test_i18n_ts_types_gen.py	kept		11
 tests/test_i18n_used_keys_exist.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestI18nUsedKeysExist); removed the rest: they read the removed Python product or page scripts	1
-tests/test_icon_only_buttons_aria_label_invariant_r232.py	kept	plan: keep; passes unchanged, the tests read files that stay	3
+tests/test_icon_only_buttons_aria_label_invariant_r232.py	kept		3
 tests/test_image_click_to_enlarge_r903.py	split	kept 6 of 8 top-level tests or classes that read files that stay (TestWebStylesheet, TestPanelViewer, TestPanelImages...); removed the rest: they read the removed Python product or page scripts	84
 tests/test_image_compressed_after_a_task_switch_r945.py	removed	covered: vector:ui_images_list, vector:ui_image_rules, rust:tools/browser/s6_images.mjs	0
 tests/test_image_duplicate_check_survives_compression_r1021.py	removed	covered: vector:ui_image_rules	0
 tests/test_image_limits_said_as_enforced_r991.py	open	fails at collection on the removed product module; the docs limits must match the Rust limits	0
 tests/test_image_mime_whitelist_r122.py	removed	covered: vector:ui_image_rules, vector:uploads_validator, rust:crates/aiia-ui-core/tests/gap_page_a_static.rs, rust:crates/ai-intervention-agent/tests/gap_page_a_svg.rs	0
 tests/test_image_modal_close_button_csp_r735.py	split	kept 2 of 6 top-level tests or classes that read files that stay (test_template_has_no_inline_event_handler_attributes, test_template_close_button_is_a_labelled_button_inside_the_dialog); removed the rest: they read the removed Python product or page scripts	2
-tests/test_image_modal_controls_are_seen_in_both_themes_r1026.py	kept	plan: keep; passes unchanged, the tests read files that stay	26
+tests/test_image_modal_controls_are_seen_in_both_themes_r1026.py	kept		26
 tests/test_image_modal_starts_without_a_source_r953.py	split	kept 1 of 1 top-level tests or classes that read files that stay (TestTheImageModalStartsWithoutASource); removed the rest: they read the removed Python product or page scripts	2
 tests/test_image_preview_alt_text_r746.py	removed	covered: vector:ui_images_tile, vector:ui_image_rules	0
 tests/test_image_upload_async_cancel_runtime_r452.py	split	helper module only: other test files import its Node runner and harness; the tests are gone with the page scripts they ran	0
@@ -458,15 +458,15 @@ tests/test_installed_copies_are_not_stale_r1111.py	removed	covered: vector:asset
 tests/test_integration.py	removed	covered: scenario:gap_system_pages_integration, vector:gap_system_integration, rust:crates/ai-intervention-agent/tests/gap_system_pages_assets.rs, rust:crates/ai-intervention-agent/tests/vectors_gap_system_integration.rs, scenario:pages_index_default, scenario:static_root_files, scenario:static_locales_lottie, scenario:notify_send_new_tasks, scenario:tasks_read_after_create, vector:assets_files	0
 tests/test_interactive_feedback_errors.py	removed	covered: vector:mcp_pyerror, mcp:mcp_tool_bad_arguments, mcp:mcp_call_blank_message	0
 tests/test_intercept_handler_bad_format_r765.py	removed	covered: vector:logging_pipeline	0
-tests/test_invariant_test_guide_catalogue_r227.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	13
+tests/test_invariant_test_guide_catalogue_r227.py	kept		13
 tests/test_io_operations.py	removed	covered: vector:config_manager	0
 tests/test_ios_a2hs_hint_runtime_r452.py	removed	covered: vector:ui_ios_banner, rust:crates/aiia-ui/src/ios_hint/mod.rs	0
 tests/test_ios_a2hs_server_dismiss_r707.py	removed	covered: vector:gap_system_token, rust:crates/ai-intervention-agent/tests/gap_system_token_routes.rs, vector:ui_ios_banner, rust:crates/aiia-ui/tests/vectors_ui_ios_banner.rs	0
 tests/test_ipv6_literal_host_urls_r781.py	removed	pure Python URL helper tests; the helper module is gone and the file fails at collection; the plan names the vectors; covered: vector:mcp_urls, vector:config_network	0
-tests/test_js_source_scan_r753.py	kept	plan: keep; passes unchanged, the tests read files that stay	36
+tests/test_js_source_scan_r753.py	kept		36
 tests/test_json_config_keeps_network_security_r1004.py	removed	covered: vector:config_manager	0
 tests/test_json_nesting_cap_r828.py	removed	covered: vector:web_json, vector:web_body	0
-tests/test_keyboard_focus_ring_code_and_slider_r814.py	kept	plan: keep; passes unchanged, the tests read files that stay	10
+tests/test_keyboard_focus_ring_code_and_slider_r814.py	kept		10
 tests/test_keyboard_shortcut_help_focus_fallback_r452.py	removed	covered: rust:tools/browser/g_page_a.mjs	0
 tests/test_keyboard_shortcut_help_r144.py	split	kept 2 of 11 top-level tests or classes that read files that stay (TestCssSelectors, TestI18nCoverage); removed the rest: they read the removed Python product or page scripts	8
 tests/test_keyboard_shortcuts_parse_one_pass_r548.py	removed	n/a: one-pass form of a JS file	0
@@ -488,8 +488,8 @@ tests/test_lazy_mcp_types.py	removed	n/a: lazy import of Python mcp.types	0
 tests/test_lazy_psutil_r23_2.py	removed	n/a: import laziness of Python modules	0
 tests/test_lazy_swagger_optin_r23_3.py	removed	covered: vector:routes_swagger, scenario:misc_apidocs, scenario:misc_apidocs_switch_off, rust:crates/ai-intervention-agent/tests/vectors_routes_swagger.rs, rust:crates/ai-intervention-agent/tests/routes_swagger_switch_on.rs	0
 tests/test_legacy_config_advice_is_quoted_r1051.py	removed	covered: rust:crates/ai-intervention-agent/tests/config_legacy_advice.rs	0
-tests/test_light_mode_button_text_color_r64.py	kept	plan: keep; passes unchanged, the tests read files that stay	6
-tests/test_light_mode_ios_blue_leakage_r65.py	kept	plan: keep; passes unchanged, the tests read files that stay	11
+tests/test_light_mode_button_text_color_r64.py	kept		6
+tests/test_light_mode_ios_blue_leakage_r65.py	kept		11
 tests/test_links_into_the_repo_resolve_r1091.py	open	fails at collection on a removed product module; the link checker idea stays and needs only its imports cut; not done in the time left	0
 tests/test_listen_address_guidance_r855.py	open	split done; failing subtests: the guides name web_ui.host in a third place (line 178, the health endpoint field) (docs drift, docs job)	8
 tests/test_local_image_code_spans_stay_linear_r1122.py	removed	covered: vector:images_code_spans, rust:crates/ai-intervention-agent/tests/images_code_spans.rs	0
@@ -526,12 +526,12 @@ tests/test_manual_switch_is_not_taken_back_r931.py	removed	covered: vector:ui_bo
 tests/test_manual_test_does_not_pass_a_crashed_test.py	removed	removed before this job; plan fate drop-with-python/n/a	0
 tests/test_manual_test_exits_on_interrupt.py	removed	removed before this job; plan fate drop-with-python/n/a	0
 tests/test_manual_test_options_reach_the_app_r1086.py	removed	removed before this job; plan fate drop-with-python/n/a	0
-tests/test_markdown_anchor_links_resolve_r910.py	kept	plan: keep; passes unchanged, the tests read files that stay	62
-tests/test_markdown_pages_keep_a_clean_heading_outline.py	kept	plan: keep; passes unchanged, the tests read files that stay	243
-tests/test_markdown_renders_as_written_r908.py	kept	plan: keep; passes unchanged, the tests read files that stay	75
+tests/test_markdown_anchor_links_resolve_r910.py	kept		62
+tests/test_markdown_pages_keep_a_clean_heading_outline.py	kept		243
+tests/test_markdown_renders_as_written_r908.py	kept		75
 tests/test_math_spans_protect_tex_r769.py	removed	covered: vector:ui_render_math, vector:ui_render_rules, vector:ui_render_corpus	0
-tests/test_mathjax_no_page_control_r802.py	kept	plan: keep; passes unchanged, the tests read files that stay	7
-tests/test_mathjax_pending_elements_loop_r594.py	kept	plan: keep; passes unchanged, the tests read files that stay	2
+tests/test_mathjax_no_page_control_r802.py	kept		7
+tests/test_mathjax_pending_elements_loop_r594.py	kept		2
 tests/test_mathjax_runtime_assets_r771.py	split	kept 8 of 9 top-level tests or classes that read files that stay (test_autoload_table_is_read_from_the_bundle, test_every_extension_autoload_can_request_is_shipped, test_shipped_extensions_belong_to_the_bundled_mathjax_version...); removed the rest: they read the removed Python product or page scripts	8
 tests/test_maybe_bug6_plugin_prompt_maxlength_parity.py	removed	all 6 cases compare the VS Code limit with the removed Web UI script; the plan names the vector; covered: vector:config_prompts, vector:pages_templates	0
 tests/test_mcp_dynamic_tools_spike_r457.py	removed	n/a: FastMCP API spike	0
@@ -546,11 +546,11 @@ tests/test_mdns_enabled_reads_the_same_everywhere.py	removed	covered: vector:mdn
 tests/test_mdns_follows_the_network.py	split	kept 1 of 11 top-level tests or classes that read files that stay (TestTheSettingAndTheGuidesSayWhatTheCodeDoes); removed the rest: they read the removed Python product or page scripts	5
 tests/test_mdns_never_publishes_an_address_nobody_can_reach.py	removed	covered: vector:mdns_utils	0
 tests/test_mdns_service_name_zeroconf_rejects_r862.py	removed	covered: vector:mdns_lifecycle	0
-tests/test_message_card_containment_r812.py	kept	plan: keep; passes unchanged, the tests read files that stay	21
-tests/test_message_links_and_inline_code_contrast_r816.py	kept	plan: keep; passes unchanged, the tests read files that stay	21
+tests/test_message_card_containment_r812.py	kept		21
+tests/test_message_links_and_inline_code_contrast_r816.py	kept		21
 tests/test_metrics_mcp_module_cache_r657.py	removed	n/a: module binding cache of the Python metrics route	0
-tests/test_minify_assets_helpers.py	kept	plan: keep; passes unchanged, the tests read files that stay	10
-tests/test_minify_precommit_hook_invariant_r242.py	kept	plan: rewrite; passes unchanged, the tests read files that stay	7
+tests/test_minify_assets_helpers.py	kept		10
+tests/test_minify_precommit_hook_invariant_r242.py	kept		7
 tests/test_modal_focus_trap_invariant_r238.py	removed	covered: vector:ui_settings_dialog, vector:ui_code_paste, rust:crates/aiia-ui/src/settings/tests.rs, rust:tools/browser/g_page_a.mjs	0
 tests/test_modal_inert_background_invariant_r240.py	removed	covered: vector:ui_code_paste, rust:tools/browser/g_page_a.mjs	0
 tests/test_modal_inert_nested_dialog_r732.py	removed	covered: vector:ui_code_paste, rust:tools/browser/g_page_a.mjs	0
