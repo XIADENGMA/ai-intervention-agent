@@ -1286,9 +1286,11 @@ class TestTheScriptsDoWhatTheirTextsSay:
         assert '"brotli>=' in _read(REPO_ROOT / "pyproject.toml")
 
     def test_the_scripts_index_describes_the_scripts_it_lists(self) -> None:
+        # manual_test.py and test_mcp_client.py left with the Python product.
+        # Their lines in the index left with them.
         text = _flat(_read(SCRIPTS / "README.md"))
-        assert "(English, signatures only)" in text
-        assert "feedback workflow, parallel tasks" in text
+        assert "(English, signatures only)" not in text
+        assert "feedback workflow, parallel tasks" not in text
         assert "MCP client regression" not in text
 
 
