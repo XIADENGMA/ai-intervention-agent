@@ -1,0 +1,6359 @@
+{
+ "prefixes": [
+  {
+   "name": "plain",
+   "prefix": "plain",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "with.dots_and-dashes",
+   "prefix": "with.dots_and-dashes",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "my project",
+   "prefix": "my-project",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "a   b",
+   "prefix": "a-b",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "C#-demo",
+   "prefix": "C-demo",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "what?",
+   "prefix": "what",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "100%",
+   "prefix": "100",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "R&D+tools",
+   "prefix": "R-D-tools",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "say \"hi\"",
+   "prefix": "say-hi",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "a<b>c'd",
+   "prefix": "a-b-c-d",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "tab\there\nnewline\u0000nul",
+   "prefix": "tab-here-newline-nul",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "🚀 launch",
+   "prefix": "launch",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "emoji ❤️ here",
+   "prefix": "emoji-here",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "-edge-",
+   "prefix": "edge",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "###",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "我的项目",
+   "prefix": "我的项目",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "проект №1",
+   "prefix": "проект-1",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Café",
+   "prefix": "Café",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Café",
+   "prefix": "Café",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "a b",
+   "prefix": "a-b",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "q\"uote",
+   "prefix": "q-uote",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "a<b>",
+   "prefix": "a-b",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "x&y",
+   "prefix": "x-y",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "p+q",
+   "prefix": "p-q",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "back\\slash",
+   "prefix": "back-slash",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "semi;colon",
+   "prefix": "semi-colon",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "[brackets]",
+   "prefix": "brackets",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "(parens)",
+   "prefix": "parens",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "tab\tchar",
+   "prefix": "tab-char",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "line\nbreak",
+   "prefix": "line-break",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "weird `~!@$^*|{}=,:",
+   "prefix": "weird",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "My Project (v2) #final?",
+   "prefix": "My-Project-v2-final",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "Résumé 履歴書 über",
+   "prefix": "Résumé-履歴書-über",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ai-intervention-agent",
+   "prefix": "ai-intervention-agent",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "my_project.v2",
+   "prefix": "my_project.v2",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "site (copy)",
+   "prefix": "site-copy",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "über 文件 да",
+   "prefix": "über-文件-да",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ไทย",
+   "prefix": "ไทย",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "हिन्दी",
+   "prefix": "हिन्दी",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "prefix": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\t\"Σ",
+   "prefix": "Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "(éé%9 👨﻿c\". 本",
+   "prefix": "éé-9-c-.-本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "️(\t&,!",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "👨文Z",
+   "prefix": "文Z",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "`﻿α%&a",
+   "prefix": "α-a",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "①️\"Y}中\t;\"",
+   "prefix": "①️-Y-中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "日.اX한$!中",
+   "prefix": "日.اX한-中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\"(​❤😀1",
+   "prefix": "1",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "~([́अя",
+   "prefix": "अя",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "+👨",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": ",א:~",
+   "prefix": "א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "❤_",
+   "prefix": "_",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "я]ü👨+❤ß0};Z",
+   "prefix": "я-ü-ß0-Z",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Σ本)\\{\\:c<.~中👨é",
+   "prefix": "Σ本-c-.-中-é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "❤̈c",
+   "prefix": "c",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "😀_​אb\n](",
+   "prefix": "_-אb",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "X️[",
+   "prefix": "X️",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ")^",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "^|,9őا\n本²\nß中",
+   "prefix": "9őا-本²-ß中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "️!ő[①",
+   "prefix": "ő-①",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "X\\̀\"①аcا",
+   "prefix": "X-①аcا",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "﻿",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "`0*Ÿ+^éc",
+   "prefix": "0-Ÿ-éc",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\"",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "_éY.*^",
+   "prefix": "_éY.",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "_>",
+   "prefix": "_",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "c中b👨",
+   "prefix": "c中b",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Z[0]日한",
+   "prefix": "Z-0-日한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ".١Z<̀!한Y\"²",
+   "prefix": ".١Z-한Y-²",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ab١$X&acő̈",
+   "prefix": "ab١-X-acő̈",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ">я*",
+   "prefix": "я",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "`-한$[}‍~中⃣\"b`",
+   "prefix": "한-中⃣-b",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\"​ü;​",
+   "prefix": "ü",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "²0⃣①?c한<א",
+   "prefix": "²0⃣①-c한-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "‍!❤\t",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "Σ0Z",
+   "prefix": "Σ0Z",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̈日&*|​",
+   "prefix": "日",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Z<аا*ő^)_}*<]",
+   "prefix": "Z-аا-ő-_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "اZX[+1",
+   "prefix": "اZX-1",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ":,$`@[1.*",
+   "prefix": "1.",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\tа:​ ß́한❤,ก~é",
+   "prefix": "а-ß́한-ก-é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "*",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "%é^本=,-한",
+   "prefix": "é-本-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "αé!²​~Ẍ",
+   "prefix": "αé-²-Ẍ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "!?²अ-<1|",
+   "prefix": "²अ-1",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "~`1",
+   "prefix": "1",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "9+Y'١]́😀b文α#",
+   "prefix": "9-Y-١-b文α",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "`а0~а*Z",
+   "prefix": "а0-а-Z",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "#👨$`XاZ❤ac",
+   "prefix": "XاZ-ac",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "= <Z⃣❤",
+   "prefix": "Z⃣",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\\+",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "ا$!:=a한ü١﻿",
+   "prefix": "ا-a한ü١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "١0²{c`üß️>̀",
+   "prefix": "١0²-c-üß️",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "1_\"^̀]中;",
+   "prefix": "1_-中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&{|;~яßΣก",
+   "prefix": "яßΣก",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ")Y!",
+   "prefix": "Y",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "(\"\"١-[\\ΣYΣ",
+   "prefix": "١-ΣYΣ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "文9",
+   "prefix": "文9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "α😀.éا+#①́",
+   "prefix": "α-.éا-①́",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\\é@⃣]﻿.本;,%;",
+   "prefix": "é-.本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "​я\"$本⃣​א-",
+   "prefix": "я-本⃣-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̈本Z\t中!*9⃣$+ßא👨",
+   "prefix": "本Z-中-9⃣-ßא",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "+!ü한اé文",
+   "prefix": "ü한اé文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "[א~Σ‍日_-",
+   "prefix": "א-Σ-日_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ő'ß:X&9*",
+   "prefix": "ő-ß-X-9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "$üΣ\n",
+   "prefix": "üΣ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "<я² .[9\t<",
+   "prefix": "я²-.-9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ü=0\\中\tY]Yß",
+   "prefix": "ü-0-中-Y-Yß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "①Σ²}文😀ü\"️́~",
+   "prefix": "①Σ²-文-ü",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Za_ć²אΣ日中̈:~c",
+   "prefix": "Za_ć²אΣ日中̈-c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Σ❤,",
+   "prefix": "Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "'~я:اα",
+   "prefix": "я-اα",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "文́éяX{_",
+   "prefix": "文́éяX-_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "b+😀",
+   "prefix": "b",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "+&️̈̈éő́.①[>️@",
+   "prefix": "éő́.①",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "~",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "!‍@é²١ő",
+   "prefix": "é²١ő",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "a_#&١$9а[",
+   "prefix": "a_-١-9а",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "️日ǘü̈1)Z%",
+   "prefix": "日ǘü̈1-Z",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "אß\n(한&-",
+   "prefix": "אß-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "1ก̈",
+   "prefix": "1ก̈",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "}]0+⃣={~",
+   "prefix": "0",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": ":א`|א.‍Σ)_&",
+   "prefix": "א-א.-Σ-_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "]אü👨|é中",
+   "prefix": "אü-é中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "²ü",
+   "prefix": "²ü",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ὰb<^|אYZ❤. ",
+   "prefix": "ὰb-אYZ-.",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "@.>0ก<本'❤9",
+   "prefix": ".-0ก-本-9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "​=X)١日\n\tY*а\"0",
+   "prefix": "X-١日-Y-а-0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ก̀)&\"}\n",
+   "prefix": "ก̀",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "❤ =|文",
+   "prefix": "文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "!-*;‍}",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\"̀`​[(ß\tα本̈\nअ",
+   "prefix": "ß-α本̈-अ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "é'>️]👨ß.'",
+   "prefix": "é-ß.",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̈9",
+   "prefix": "9",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "̈*本1本\\Y=\\.①я中Z",
+   "prefix": "本1本-Y-.①я中Z",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\t",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "X",
+   "prefix": "X",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "̀^̀1̈⃣\nа;\\<文X",
+   "prefix": "1̈⃣-а-文X",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\\[@אا١Y}^ć﻿}",
+   "prefix": "אا١Y-ć",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "{\"-😀b%?日ő文﻿😀;",
+   "prefix": "b-日ő文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&\\Y >̈Σ=本①本é̈a",
+   "prefix": "Y-Σ-本①本é̈a",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "①❤文̈‍本ßΣ!\\",
+   "prefix": "①-文̈-本ßΣ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "%١文️c%👨Zßß9日²*",
+   "prefix": "١文️c-Zßß9日²",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "~ü​​️️\n١!ا(",
+   "prefix": "ü-١-ا",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "한.한1=",
+   "prefix": "한.한1",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̀}[`अ\"ก本>😀́",
+   "prefix": "अ-ก本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "α]')",
+   "prefix": "α",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Z!Xüα",
+   "prefix": "Z-Xüα",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "กXก.#`я}日!️&️",
+   "prefix": "กXก.-я-日",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "яß'️́",
+   "prefix": "яß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "[X‍ő‍а=őΣا0",
+   "prefix": "X-ő-а-őΣا0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "​'|a\"ก﻿'?'ا|",
+   "prefix": "a-ก-ا",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "日=$YZ1ก.c`|9",
+   "prefix": "日-YZ1ก.c-9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "]*中!?本-",
+   "prefix": "中-本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "*ا⃣",
+   "prefix": "ا⃣",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\n{Y 👨b=_:👨‍{א)",
+   "prefix": "Y-b-_-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "กก`;я9",
+   "prefix": "กก-я9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "'",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "0กا>@अ[",
+   "prefix": "0กا-अ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "١\\0ő",
+   "prefix": "١-0ő",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "[\\😀",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "!本กXא̀",
+   "prefix": "本กXא̀",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "|)한Σ",
+   "prefix": "한Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "b1❤=%!",
+   "prefix": "b1",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "①,Z\t+`αα.\\1é",
+   "prefix": "①-Z-αα.-1é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "<中'한",
+   "prefix": "中-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ß^①0",
+   "prefix": "ß-①0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "́|👨 b①:️̀",
+   "prefix": "b①",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "α>‍=",
+   "prefix": "α",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ß́\\,Y?$>",
+   "prefix": "ß́-Y",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "@",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "अ{😀!\"",
+   "prefix": "अ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ",Y",
+   "prefix": "Y",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "$\tß​",
+   "prefix": "ß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ",9文\\'0X}.अb}{",
+   "prefix": "9文-0X-.अb",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "⃣а#~",
+   "prefix": "а",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "²{]=",
+   "prefix": "²",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\n|*अa\"!~ا́",
+   "prefix": "अa-ا́",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "%😀)ZX本",
+   "prefix": "ZX本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\t)0本X^.9ก(한",
+   "prefix": "0本X-.9ก-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ">Yé<本",
+   "prefix": "Yé-本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "日\"X\\文",
+   "prefix": "日-X-文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "~ >$👨ا\n\\Σ한Z日",
+   "prefix": "ا-Σ한Z日",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "א²",
+   "prefix": "א²",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "中-я\n١",
+   "prefix": "中-я-١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\n![<,я²;>​",
+   "prefix": "я²",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "}`9b",
+   "prefix": "9b",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "}ก",
+   "prefix": "ก",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "_]-)1̀}}\tß文",
+   "prefix": "_-1̀-ß文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\n%中α~한①❤本",
+   "prefix": "中α-한①-本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ü=-❤",
+   "prefix": "ü",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "+*\nü١",
+   "prefix": "ü١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "0̈א_❤''а;\n😀",
+   "prefix": "0̈א_-а",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "|&1]\tY&$א‍ا\"",
+   "prefix": "1-Y-א-ا",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ";*я&α",
+   "prefix": "я-α",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "[\n<é*='аа",
+   "prefix": "é-аа",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "❤‍中\\aا*😀",
+   "prefix": "中-aا",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "X>本̀|[﻿①",
+   "prefix": "X-本̀-①",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\\文अ<本[文$\ńX9αa",
+   "prefix": "文अ-本-文-X9αa",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̈²%%_)α̈⃣👨",
+   "prefix": "²-_-α̈⃣",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "'&Xа*a²⃣\\²\t本Z",
+   "prefix": "Xа-a²⃣-²-本Z",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "अ)‍ก①,̀文ő=",
+   "prefix": "अ-ก①-文ő",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "١=",
+   "prefix": "١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̈аΣ{̈😀X~é\"a.",
+   "prefix": "аΣ-X-é-a.",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Z%中-?ß本а①;ü9́",
+   "prefix": "Z-中-ß本а①-ü9́",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&̈@'文%#&<:",
+   "prefix": "文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "_я^(`ก①Z`я",
+   "prefix": "_я-ก①Z-я",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "~.é(]",
+   "prefix": ".é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "‍.‍",
+   "prefix": ".",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "​$X@अ́\n).<)(",
+   "prefix": "X-अ́-.",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "अYא!~²*#b❤",
+   "prefix": "अYא-²-b",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̀Y中?‍\"é>{é",
+   "prefix": "Y中-é-é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ü$️",
+   "prefix": "ü",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̀(+|א",
+   "prefix": "א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ";[$^α91]:a]",
+   "prefix": "α91-a",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̈",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "~‍] $é|١अ*\\ א<",
+   "prefix": "é-١अ-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "א²}\n&=|'\n",
+   "prefix": "א²",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\ǹ²(ü|Σ)+-|",
+   "prefix": "²-ü-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "😀⃣(#)Z;1中+👨אa",
+   "prefix": "Z-1中-אa",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "!日0|̀9👨²",
+   "prefix": "日0-9-²",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "..اü本α❤.한",
+   "prefix": "..اü本α-.한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "{",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "X:'ΣX١*;",
+   "prefix": "X-ΣX١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "١️&̀👨\nő!{",
+   "prefix": "١️-ő",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ß文\t_ß#,",
+   "prefix": "ß文-_ß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "①١Xя[&Y",
+   "prefix": "①١Xя-Y",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "@X%中;ßΣß>",
+   "prefix": "X-中-ßΣß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "9??.①\"\t@́",
+   "prefix": "9-.①",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "c\"́-️²)>",
+   "prefix": "c-²",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "#`[😀<﻿ก{@",
+   "prefix": "ก",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\nаü​अü!=́א",
+   "prefix": "аü-अü-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "_文١$_ا[本①я",
+   "prefix": "_文١-_ا-本①я",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "!​\t#👨{ßα",
+   "prefix": "ßα",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "한)日अ①﻿",
+   "prefix": "한-日अ①",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "́",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "&b<ا",
+   "prefix": "b-ا",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ":_",
+   "prefix": "_",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "١̀א~а❤⃣👨!^X",
+   "prefix": "١̀א-а-X",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "中",
+   "prefix": "中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\"ก̀b̈א",
+   "prefix": "ก̀b̈א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "^},ő\\\\अ\\*",
+   "prefix": "ő-अ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "<\"аа:",
+   "prefix": "аа",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ".&अ{'<اя①b>́",
+   "prefix": ".-अ-اя①b",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ZX'अ>ا①-!",
+   "prefix": "ZX-अ-ا①",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "日[>ß\\한%",
+   "prefix": "日-ß-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "я!;,я|+Σ文﻿Z(א👨",
+   "prefix": "я-я-Σ文-Z-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "́)👨\t9😀ü+ü",
+   "prefix": "9-ü-ü",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "א[é9@文X-^",
+   "prefix": "א-é9-文X",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "❤한,ß ก\"",
+   "prefix": "한-ß-ก",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "b@$\"$",
+   "prefix": "b",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "́b﻿+'﻿~`=#<c",
+   "prefix": "b-c",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "*١",
+   "prefix": "١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "中̀中١️한(аاü=-_)",
+   "prefix": "中̀中١️한-аاü-_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "한ا̀ا中①́]😀 本-",
+   "prefix": "한ا̀ا中①́-本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&$bกअ~\n>}\\Z;Y#",
+   "prefix": "bกअ-Z-Y",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ő\\.,文̈ ß👨)ü@̀_",
+   "prefix": "ő-.-文̈-ß-ü-_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "é|~",
+   "prefix": "é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "﻿한́b日👨",
+   "prefix": "한́b日",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "+X#\"aا-(\"__{̀-",
+   "prefix": "X-aا-__",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "{ก",
+   "prefix": "ก",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ü😀aΣ️本@9яß",
+   "prefix": "ü-aΣ️本-9яß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ßY!\\\t\t|%$﻿👨Y",
+   "prefix": "ßY-Y",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ") ",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "=#я_^ก😀\nа",
+   "prefix": "я_-ก-а",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "-̈\nYZ👨अ]",
+   "prefix": "YZ-अ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "⃣-;中﻿̀&",
+   "prefix": "中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "한中",
+   "prefix": "한中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ";$'α>",
+   "prefix": "α",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "%?אß❤️*",
+   "prefix": "אß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\\}本é(̈'ß][`",
+   "prefix": "本é-ß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "+я́é本{%\"α",
+   "prefix": "я́é本-α",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "1!Σ:b- ß‍️)]\t",
+   "prefix": "1-Σ-b-ß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "😀ก\nก9",
+   "prefix": "ก-ก9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ".|;ก̀한​,😀̈Y日c^",
+   "prefix": ".-ก̀한-Y日c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\\é`éΣ﻿`<'9文",
+   "prefix": "é-éΣ-9文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "'\tZअ?한{",
+   "prefix": "Zअ-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "अ",
+   "prefix": "अ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "中日*>)ß,א0b[\\c,",
+   "prefix": "中日-ß-א0b-c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "(=中$@&​",
+   "prefix": "中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ß[ő^",
+   "prefix": "ß-ő",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "9\n日 Z|){中яa",
+   "prefix": "9-日-Z-中яa",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ba\\#﻿,",
+   "prefix": "ba",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": ";",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\\中̀😀'\"Ź]",
+   "prefix": "中̀-Ź",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "​한>Σ",
+   "prefix": "한-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "[ß-(\nX#b:中😀&",
+   "prefix": "ß-X-b-中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ß日ا:ßX中\t).",
+   "prefix": "ß日ا-ßX中-.",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\"a",
+   "prefix": "a",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "]",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "ü️",
+   "prefix": "ü️",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "a@%'́①>̈(`#",
+   "prefix": "a-①",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "1+",
+   "prefix": "1",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "⃣>:\\1$❤",
+   "prefix": "1",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "~_]&١,😀",
+   "prefix": "_-١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "﻿文(❤ก&>",
+   "prefix": "文-ก",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "{$а(한",
+   "prefix": "а-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "+&Z)",
+   "prefix": "Z",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "<中а👨я'",
+   "prefix": "中а-я",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\t①|b+α⃣^️_})Z0",
+   "prefix": "①-b-α⃣-_-Z0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "α'́b❤Σ",
+   "prefix": "α-b-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "c中~a%̈́α",
+   "prefix": "c中-a-α",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "‍ }^\n&'",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "​‍א日XX'⃣日 =",
+   "prefix": "א日XX-日",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "|",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "[>|️=👨",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "<+",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "文本#ก̀`️&Σ².`①",
+   "prefix": "文本-ก̀-Σ².-①",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "а,Y?).*é​.'Y",
+   "prefix": "а-Y-.-é-.-Y",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "'한中}α‍а~,̀",
+   "prefix": "한中-α-а",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "😀_'ß}א\\̀ü‍‍c:",
+   "prefix": "_-ß-א-ü-c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "а.️²:&\\अ",
+   "prefix": "а.️²-अ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "❤?\n|1α<0<яа",
+   "prefix": "1α-0-яа",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "9日²ő_",
+   "prefix": "9日²ő_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "=<⃣~:.1->١̈]@",
+   "prefix": ".1-١̈",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "-#",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "²⃣❤c",
+   "prefix": "²⃣-c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "中̈❤?﻿  {é[é<\n",
+   "prefix": "中̈-é-é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "אа",
+   "prefix": "אа",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ";ő)&>,",
+   "prefix": "ő",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "_я#",
+   "prefix": "_я",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "(❤:́\n١^",
+   "prefix": "١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "⃣|0Z |}\"-‍Σ",
+   "prefix": "0Z-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "日文,{*$Σü:",
+   "prefix": "日文-Σü",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "|Z١²a0b",
+   "prefix": "Z١²a0b",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "'=",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "한!ő_]`b*",
+   "prefix": "한-ő_-b",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "中@%<bő",
+   "prefix": "中-bő",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "#-$őő́;)aY‍中\\",
+   "prefix": "őő́-aY-中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "本]①:̈!⃣Y👨a❤",
+   "prefix": "本-①-Y-a",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "b",
+   "prefix": "b",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": ",#! ^?",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "{ก^ a\"_(﻿&#",
+   "prefix": "ก-a-_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "%)👨%ü'[﻿\nاZ",
+   "prefix": "ü-اZ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "c0X!😀10X️=️",
+   "prefix": "c0X-10X️",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "%अ[한<",
+   "prefix": "अ-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "_éc(`9а\t|?';👨",
+   "prefix": "_éc-9а",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "[}Z①α`",
+   "prefix": "Z①α",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "~Z❤1",
+   "prefix": "Z-1",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\n@١‍‍#̀а",
+   "prefix": "١-а",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Z",
+   "prefix": "Z",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "+0‍❤²👨)%|'^@中️",
+   "prefix": "0-²-中️",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "я日я)]",
+   "prefix": "я日я",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Z❤١Zअ!",
+   "prefix": "Z-١Zअ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "'⃣א",
+   "prefix": "א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "⃣,﻿️')⃣",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "²文0+中⃣ก️\"0Xא)",
+   "prefix": "²文0-中⃣ก️-0Xא",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̈日Σ́ő",
+   "prefix": "日Σ́ő",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ")‍̀̈😀本",
+   "prefix": "本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "%!́Y\tZа한",
+   "prefix": "Y-Zа한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "а':א,",
+   "prefix": "а-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "é*²²)>²ا①ก#_",
+   "prefix": "é-²²-²ا①ก-_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\n).अ^9‍̀@👨=⃣\\😀",
+   "prefix": ".अ-9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "⃣é:<अ;<<Σ[",
+   "prefix": "é-अ-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "-‍+Zc",
+   "prefix": "Zc",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "̀_}а_|őا&.̀ü‍",
+   "prefix": "_-а_-őا-.̀ü",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "⃣(=‍α日本א`-",
+   "prefix": "α日本א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&\"本\t#0)@﻿_ὰ&",
+   "prefix": "本-0-_ὰ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "<>❤!$中ا?Σ",
+   "prefix": "中ا-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "é",
+   "prefix": "é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "❤️ا@_-(한\t\\﻿1c̈",
+   "prefix": "ا-_-한-1c̈",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "กY中\t",
+   "prefix": "กY中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&[bΣ한\"(ß😀",
+   "prefix": "bΣ한-ß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ß?ü9c﻿-",
+   "prefix": "ß-ü9c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "а①~1cő👨\"👨)",
+   "prefix": "а①-1cő",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̈őß<α_>",
+   "prefix": "őß-α_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "+<\nаb中̈文́̀_α​",
+   "prefix": "аb中̈文́̀_α",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̀本‍$\n1aअ⃣\n^",
+   "prefix": "本-1aअ⃣",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "1,文$😀日\\é>\n",
+   "prefix": "1-文-日-é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ا̈c&é﻿अ",
+   "prefix": "ا̈c-é-अ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "}Xß|&Zα|日ก\nअ",
+   "prefix": "Xß-Zα-日ก-अ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "9+ \tا❤²üअ日#",
+   "prefix": "9-ا-²üअ日",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "+?]bа}Y한",
+   "prefix": "bа-Y한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "c",
+   "prefix": "c",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "ß@<Y[\"_)$\\अbü",
+   "prefix": "ß-Y-_-अbü",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\"ü١1",
+   "prefix": "ü١1",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "аü<@",
+   "prefix": "аü",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "bΣא_c#!",
+   "prefix": "bΣא_c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&⃣日+अก[b~⃣️",
+   "prefix": "日-अก-b",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "😀́1Σ.+*%:яa",
+   "prefix": "1Σ.-яa",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "文Y\t̀א​0",
+   "prefix": "文Y-א-0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ";'^١👨",
+   "prefix": "١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "❤本`\n'﻿",
+   "prefix": "本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "א‍:]*[(̀a",
+   "prefix": "א-a",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "??한Σ%'ß١\\",
+   "prefix": "한Σ-ß١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "`️",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "א日[١",
+   "prefix": "א日-١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "|\tY文яa‍]文.я{א",
+   "prefix": "Y文яa-文.я-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "̀本YX9;)[①(,ßc",
+   "prefix": "本YX9-①-ßc",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ก日",
+   "prefix": "ก日",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "]\n0文&'*!@;\"_я",
+   "prefix": "0文-_я",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "한١Z`_̈^0#²中",
+   "prefix": "한١Z-_̈-0-²中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "^Xก|‍@-①",
+   "prefix": "Xก-①",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&א`~X@",
+   "prefix": "א-X",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "|अअ한️ß",
+   "prefix": "अअ한️ß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "}9",
+   "prefix": "9",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": ",日﻿c\"अα>!)\nΣ^а",
+   "prefix": "日-c-अα-Σ-а",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "|ก#",
+   "prefix": "ก",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "文=[X[)<",
+   "prefix": "文-X",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "😀²YZ​$️~한",
+   "prefix": "²YZ-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "?①अ^١'‍|",
+   "prefix": "①अ-١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\"한́Z",
+   "prefix": "한́Z",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "~Xő文한😀(​١0^",
+   "prefix": "Xő文한-١0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "😀١0̈,",
+   "prefix": "١0̈",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "-😀}①​яZก",
+   "prefix": "①-яZก",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ZcΣ|²<😀&",
+   "prefix": "ZcΣ-²",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "YX&@̈⃣я",
+   "prefix": "YX-я",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Y",
+   "prefix": "Y",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "ü",
+   "prefix": "ü",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "9\\日́⃣²",
+   "prefix": "9-日́⃣²",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "~}́²ü\n&!‍文",
+   "prefix": "²ü-文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\n👨́①한̈",
+   "prefix": "①한̈",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "*яא-.ü​a😀α١;",
+   "prefix": "яא-.ü-a-α١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Z❤",
+   "prefix": "Z",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "#::-9",
+   "prefix": "9",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "İ􏿿_\u001f",
+   "prefix": "İ-_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ".<\r \u001d?.1́Kc",
+   "prefix": ".-.1́Kc",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " ",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "中Σſ: \t=:Å\u001eıſ_",
+   "prefix": "中Σſ-Å-ıſ_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " ",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": " . ٠é한   Xa&?\"文",
+   "prefix": ".-٠é한-Xa-文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ß a'　0İא\u001f\u001c\f>-​c",
+   "prefix": "ß-a-0İא-c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\f日本",
+   "prefix": "日本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "👨‍👩‍👧😀 日本Å.& 👨‍👩‍👧 &#􏿿\r-١",
+   "prefix": "日本Å.-١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\r? 􏿿 .X\f<　",
+   "prefix": ".X",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\u001f Z\u001f​\u001e.",
+   "prefix": "Z-.",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "X#>\u001f  :",
+   "prefix": "X",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "　<\u001e \u001f文　   ?",
+   "prefix": "文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ".ß​\"Z日本ß\"1\n\tß:  􏿿",
+   "prefix": ".ß-Z日本ß-1-ß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\u001eİ٠ \t\\日本\u001fZ\f:ſ１Σ\f",
+   "prefix": "İ٠-日本-Z-ſ１Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Y ‍-Y\u001f😀١'\r=‍",
+   "prefix": "Y-Y-١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ".\u001e \u001c한ſ文b１ 한",
+   "prefix": ".-한ſ文b１-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "cé́. ıΣ'&",
+   "prefix": "cé́.-ıΣ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ":",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": " é中\u000b\u000b19<\f",
+   "prefix": "é中-19",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "文",
+   "prefix": "文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "文<Kc😀_ ​ ا\u001e􏿿  ",
+   "prefix": "文-Kc-_-ا",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ".?１́１﻿0 Y: ",
+   "prefix": ".-１́１-0-Y",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "   \"א ",
+   "prefix": "א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\u000bŹ　 é.‍‍ı-\\b ",
+   "prefix": "Ź-é.-ı-b",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " -b\"\u001d א &﻿:\u001e",
+   "prefix": "b-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "۱ a \u001c.é٠۱0 1ß\u001c",
+   "prefix": "۱-a-.é٠۱0-1ß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ı中👨‍👩‍👧&한́﻿日本۱",
+   "prefix": "ı中-한́-日本۱",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "é﻿😀 \u001faé\"a0é‍=",
+   "prefix": "é-aé-a0é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "é 　Xb",
+   "prefix": "é-Xb",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "=　ſ​۱１",
+   "prefix": "ſ-۱１",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "  &0#& ﻿ا1􏿿0́",
+   "prefix": "0-ا1-0́",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "İ한' ſa b\u000b:Σ١",
+   "prefix": "İ한-ſ-a-b-Σ١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Y: Y\u000b_ſı=a文\u001ea ",
+   "prefix": "Y-Y-_ſı-a文-a",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "﻿ſ",
+   "prefix": "ſ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " \\ 😀>9",
+   "prefix": "9",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "א",
+   "prefix": "א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\ré",
+   "prefix": "é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\r􏿿\f‍a:'\\́a'cſc😀K",
+   "prefix": "a-a-cſc-K",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "K\u001f\u001déſ文KΣİa é#Σ",
+   "prefix": "K-éſ文KΣİa-é-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "中 👨‍👩‍👧c\u001f- ٠\u001f",
+   "prefix": "中-c-٠",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "_> ﻿１0",
+   "prefix": "_-１0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "9é👨‍👩‍👧_ß\nc한ı \t\\́\u001fc",
+   "prefix": "9é-_ß-c한ı-c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " <>",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\u001eاÅé۱\u001dÅ_İß\n１",
+   "prefix": "اÅé۱-Å_İß-１",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "１اé\u001e１ا",
+   "prefix": "１اé-１ا",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "< =́'X",
+   "prefix": "X",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\" K=\u001e",
+   "prefix": "K",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "﻿​ Σ　  Y=ß-?۱\\",
+   "prefix": "Σ-Y-ß-۱",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ":İ=<\fßK",
+   "prefix": "İ-ßK",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "a0ſ &﻿éİא😀א١\u001f\t ",
+   "prefix": "a0ſ-éİא-א١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "-\f۱&́\t\u001eY ",
+   "prefix": "۱-Y",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "日本.‍İXא\u001e \u001d:X",
+   "prefix": "日本.-İXא-X",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "中　< :\nc",
+   "prefix": "中-c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "1K􏿿1#-:Σ日本 ﻿9😀 ",
+   "prefix": "1K-1-Σ日本-9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ΣßאZ﻿\\",
+   "prefix": "ΣßאZ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "א\n İé 😀日本-日本Z",
+   "prefix": "א-İ-é-日本-日本Z",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " #Z٠文\n",
+   "prefix": "Z٠文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ا<\\\u000bÅ٠",
+   "prefix": "ا-Å٠",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " c ",
+   "prefix": "c",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "?文é&１  ",
+   "prefix": "文é-１",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "　۱\\İ1\"\nß _ß",
+   "prefix": "۱-İ1-ß-_ß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ZıXא中中:\"﻿\n.１\u001e9",
+   "prefix": "ZıXא中中-.１-9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "中​ \r ",
+   "prefix": "中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "​a",
+   "prefix": "a",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "# éé?X１\u001eé -&#",
+   "prefix": "éé-X１-é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "İ9한‍א\u001e",
+   "prefix": "İ9한-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\u001eZ﻿\u001c۱文9􏿿\u001f&\n\n.\u001d-a",
+   "prefix": "Z-۱文9-.-a",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "_中ß文٠1٠b\u001c= \u001céΣ?",
+   "prefix": "_中ß文٠1٠b-éΣ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\u001f​.\n\u000b٠\u001dcZ􏿿",
+   "prefix": ".-٠-cZ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " \u001eا=👨‍👩‍👧 文=\u001cΣ",
+   "prefix": "ا-文-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " \u001e?۱#אX한\r",
+   "prefix": "۱-אX한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "_Xı.文",
+   "prefix": "_Xı.文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Y' ßΣ",
+   "prefix": "Y-ßΣ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "é\\\u001f１\u001e",
+   "prefix": "é-１",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " 1a\féſé􏿿>한",
+   "prefix": "1a-éſé-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " b٠",
+   "prefix": "b٠",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&  9﻿\u001dß\r.\r >",
+   "prefix": "9-ß-.",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "a  \u000b\u001e文é0 ?​",
+   "prefix": "a-文é0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&١1",
+   "prefix": "١1",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " 😀 ا&c\u001c:ſ\u001dΣ9́",
+   "prefix": "ا-c-ſ-Σ9́",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Z\f ‍",
+   "prefix": "Z",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "́X文c\u001d １\"#😀א\u001c-١",
+   "prefix": "X文c-１-א-١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&YZ１　",
+   "prefix": "YZ１",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "0",
+   "prefix": "0",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "aſ​۱1ſİ  ́",
+   "prefix": "aſ-۱1ſİ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ":１\u001f٠\"\tb👨‍👩‍👧",
+   "prefix": "１-٠-b",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Å",
+   "prefix": "Å",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ß#>1.Za٠‍\u001d.",
+   "prefix": "ß-1.Za٠-.",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "́한#한\r ıZ文\u001e ",
+   "prefix": "한-한-ıZ文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "K\\é　 a١􏿿\\\u000b>1#",
+   "prefix": "K-é-a١-1",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "İ😀א",
+   "prefix": "İ-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " ٠=﻿  <\rΣ",
+   "prefix": "٠-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "👨‍👩‍👧́c",
+   "prefix": "c",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": " \u000b \r",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\u001c﻿۱=ı>'ı \r１İb'",
+   "prefix": "۱-ı-ı-１İb",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "0　\tſ#<ß:Y１b\u001e",
+   "prefix": "0-ſ-ß-Y１b",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "X文Zccİ aÅ0",
+   "prefix": "X文-Zccİ-aÅ0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "?9é& ZYΣ﻿ -ı -​",
+   "prefix": "9é-ZYΣ-ı",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " ‍👨‍👩‍👧Z‍א9\u001d中 ",
+   "prefix": "Z-א9-中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\"　 '\u001d?ı１۱😀﻿",
+   "prefix": "ı１۱",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "9中􏿿?\\́􏿿​\u000b ",
+   "prefix": "9中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "日本'ß0'=<﻿İ\u000b٠'",
+   "prefix": "日本-ß0-İ-٠",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\f􏿿  中\u001e>\u001dΣ X",
+   "prefix": "中-Σ-X",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "日本 😀👨‍👩‍👧۱_﻿",
+   "prefix": "日本-۱_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ZY﻿",
+   "prefix": "ZY",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "0﻿\f􏿿 \u001c",
+   "prefix": "0",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "ı\u001c\f٠中",
+   "prefix": "ı-٠中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "?<",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "١‍😀́　:\n中.=\n",
+   "prefix": "١-中.",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "é1􏿿  Σa\n\u001e  \f\u000b",
+   "prefix": "é1-Σa",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\\c中文😀",
+   "prefix": "c中文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\"#٠\u001dÅ \\'",
+   "prefix": "٠-Å",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "b\u000b٠􏿿é٠__a한\\ ",
+   "prefix": "b-٠-é٠__a한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " ​X\f ﻿é>' é١",
+   "prefix": "X-é-é١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "b　 􏿿👨‍👩‍👧-YاbΣ۱1é\u001c",
+   "prefix": "b-YاbΣ۱1é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ıX9﻿ =.\\👨‍👩‍👧=1﻿",
+   "prefix": "ıX9-.-1",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "?א",
+   "prefix": "א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ا",
+   "prefix": "ا",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " :\u001fÅ ۱ß日本'􏿿.c? ‍",
+   "prefix": "Å-۱ß日本-.c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "  文YΣ_9👨‍👩‍👧XY-‍",
+   "prefix": "文YΣ_9-XY",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ". ١c ",
+   "prefix": ".-١c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ا中\r\f",
+   "prefix": "ا中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "日本Xé>۱-.Z文'👨‍👩‍👧é19",
+   "prefix": "日本Xé-۱-.Z文-é19",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Ka  \\1א\f'\u001e ​ſ:",
+   "prefix": "Ka-1א-ſ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " ١ſ 文İ #日本　Z>a\"Y",
+   "prefix": "١ſ-文İ-日本-Z-a-Y",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "👨‍👩‍👧 bK':ß  'éc",
+   "prefix": "bK-ß-éc",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "'0۱c﻿👨‍👩‍👧́́?é>\u001c􏿿日本٠Å",
+   "prefix": "0۱c-é-日本٠Å",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "c日本\u000b日本\u001dé​<=:> １１#",
+   "prefix": "c日本-日本-é-１１",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " א>1Å=日本a א?ا a\t0",
+   "prefix": "א-1Å-日本a-א-ا-a-0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\n",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "99\t \tZı\rX ſ\r'א\u001c-",
+   "prefix": "99-Zı-X-ſ-א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " .中İ< c",
+   "prefix": ".中İ-c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "X K&Y",
+   "prefix": "X-K-Y",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Å#\u000b:&\"9Z#",
+   "prefix": "Å-9Z",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " \u001f中X文_Z　é",
+   "prefix": "中X文_Z-é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Z👨‍👩‍👧_􏿿a:ı ",
+   "prefix": "Z-_-a-ı",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "1٠&Σ",
+   "prefix": "1٠-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "‍　Z'&﻿İ",
+   "prefix": "Z-İ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "_\u001c  文한",
+   "prefix": "_-文한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "١\"\u001c\u001c ",
+   "prefix": "١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Y٠\r1́",
+   "prefix": "Y٠-1́",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "=  Å",
+   "prefix": "Å",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " \"ا۱",
+   "prefix": "ا۱",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "?109",
+   "prefix": "109",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "'\u001d\t '１中٠ß١a9日本:'",
+   "prefix": "１中٠ß١a9日本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\\٠中ſ‍:\".9😀Σ",
+   "prefix": "٠中ſ-.9-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Å１K",
+   "prefix": "Å１K",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "́ １_😀۱<􏿿٠",
+   "prefix": "１_-۱-٠",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&\" ́ \u001f\f",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "cY ",
+   "prefix": "cY",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "​",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "Σ.ı\u001cb😀\n\\　=Σ<\n\tſ>",
+   "prefix": "Σ.ı-b-Σ-ſ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\f YaΣ1 -9éK中​ > ",
+   "prefix": "YaΣ1-9éK中",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "cY\r１﻿​中\u001d1é",
+   "prefix": "cY-１-中-1é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "c文\r# אı9>文\f日本\u001d _",
+   "prefix": "c文-אı9-文-日本-_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\t\u001e1ı",
+   "prefix": "1ı",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "a한'ÅÅ文c-\n# > ",
+   "prefix": "a한-ÅÅ文c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ":é9\u001eéاא",
+   "prefix": "é9-éاא",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "?-:א 0",
+   "prefix": "א-0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Σ> \\​ı１a-۱İ\u001eK?c",
+   "prefix": "Σ-ı１a-۱İ-K-c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ":اb é ́ ı9\u001e \u001f",
+   "prefix": "اb-é-ı9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " \\>X9?​",
+   "prefix": "X9",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "ı　:􏿿۱c٠Σ# \u001f\f",
+   "prefix": "ı-۱c٠Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Xſ ا",
+   "prefix": "Xſ-ا",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "-😀۱​　 ß\"\"Å _",
+   "prefix": "۱-ß-Å-_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "10﻿\u001f  =YİاK-",
+   "prefix": "1-0-YİاK",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "文٠۱'\nX日本\f\u000b'́>​",
+   "prefix": "文٠۱-X日本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "-=‍한:Kא\t",
+   "prefix": "한-Kא",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Y ",
+   "prefix": "Y",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": " ́١ Xا",
+   "prefix": "١-Xا",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "#文　١Σb\u001c١ß\t",
+   "prefix": "文-١Σb-١ß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "👨‍👩‍👧﻿ Z İ　한😀0 _:\u000b",
+   "prefix": "Z-İ-한-0-_",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "#Zا文KY",
+   "prefix": "Zا文KY",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "İ0:0\n",
+   "prefix": "İ0-0",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " =cZb",
+   "prefix": "cZb",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "􏿿\f\u001dé\r\u001d11ıſé\n=a",
+   "prefix": "é-11ıſé-a",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "9ß=ſ ",
+   "prefix": "9ß-ſ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " \u001c\u001daı文:ZX",
+   "prefix": "aı文-ZX",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "‍􏿿İ א 😀١א👨‍👩‍👧Z9",
+   "prefix": "İ-א-١א-Z9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\f\"👨‍👩‍👧=۱",
+   "prefix": "۱",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\t\u001d1ſ􏿿",
+   "prefix": "1ſ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "1 ",
+   "prefix": "1",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "Y \f\"   ",
+   "prefix": "Y",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "ı١Σ١́\nΣ",
+   "prefix": "ı١Σ١́-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " #",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": " ",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "İßb#&c\"b\u000b١ \t 👨‍👩‍👧",
+   "prefix": "İßb-c-b-١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "é\r?c\u001d́א\u001e\t日本é１.b\\",
+   "prefix": "é-c-א-日本é１.-b",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " ",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "  ß.日本​K۱١=١",
+   "prefix": "ß.日本-K۱١-١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " ",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\u001eÅ",
+   "prefix": "Å",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\\&#١K א́>‍ſß :",
+   "prefix": "١K-א́-ſß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "👨‍👩‍👧_-_Y ٠　﻿ ß 日本é",
+   "prefix": "_-_Y-٠-ß-日本é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\t9١9１   \u001d ?'　 ſ􏿿",
+   "prefix": "9١9１-ſ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "日本Kİ\u001eZ😀",
+   "prefix": "日本Kİ-Z",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\u001e",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\u000bZé ",
+   "prefix": "Zé",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ">Z한\"",
+   "prefix": "Z한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "한۱ſ۱\t\u001cΣé",
+   "prefix": "한۱-ſ۱-Σé",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ſ",
+   "prefix": "ſ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "K ﻿1>> \u001e​=",
+   "prefix": "K-1",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "?א'\u001eß۱Y ſ\u001f۱\n",
+   "prefix": "א-ß۱Y-ſ-۱",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "&٠",
+   "prefix": "٠",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ſ日本٠",
+   "prefix": "ſ日本٠",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\n\" 文\\Y\\​b 1ıΣ",
+   "prefix": "文-Y-b-1ı-Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ">",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\u001d﻿ ",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "ı􏿿א ß9中日本=",
+   "prefix": "ı-א-ß9中日本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\f> ﻿K日本",
+   "prefix": "K日本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": ": b ۱b\f​﻿ÅÅß",
+   "prefix": "b-۱b-ÅÅß",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "١&<9X́",
+   "prefix": "١-9X́",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " \u001f ",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "日本\u001f-\r",
+   "prefix": "日本",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "-",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "=c ?‍אא\t'😀文 한",
+   "prefix": "c-אא-文-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\té\f\f\u000b&bſ 한👨‍👩‍👧",
+   "prefix": "é-bſ-한",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\u000b 文",
+   "prefix": "文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " ",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "0א",
+   "prefix": "0א",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "１",
+   "prefix": "１",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ا\"‍ 0 中9",
+   "prefix": "ا-0-中9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Σ􏿿",
+   "prefix": "Σ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " 　\r",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": "\"٠ÅY Y﻿#　'- اא\r",
+   "prefix": "٠Å-Y-Y-اא",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " - \rß􏿿&>Y .​ １ İ",
+   "prefix": "ß-Y-.-１-İ",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "日本\t ?٠   ",
+   "prefix": "日本-٠",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "'\u001f\\>a",
+   "prefix": "a",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "name": " ́ -Y１\u001f　文 Å",
+   "prefix": "Y１-文-Å",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "İ ​0-Σı٠",
+   "prefix": "İ-0-Σı٠",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "_ı-é😀😀ا​\u001f9",
+   "prefix": "_ı-é-ا-9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "Å<c",
+   "prefix": "Å-c",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "\t日本ß ﻿ İا􏿿文ß Å",
+   "prefix": "日本ß-İا-文ß-Å",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " 한﻿　ا :文",
+   "prefix": "한-ا-文",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "ıZ۱👨‍👩‍👧​١😀́ ",
+   "prefix": "ıZ۱-١",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "中Ké\u001dc\" é",
+   "prefix": "中Ké-c-é",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " éc &\f",
+   "prefix": "éc",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": "& -文 &#Σa\u000b",
+   "prefix": "文-Σa",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  },
+  {
+   "name": " ١<9K'​9",
+   "prefix": "١-9K-9",
+   "unsafe_free": true,
+   "quote_same": false,
+   "ascii": false
+  }
+ ],
+ "fallbacks": [
+  {
+   "cause": "FileNotFoundError",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  },
+  {
+   "cause": "PermissionError",
+   "prefix": "task",
+   "unsafe_free": true,
+   "quote_same": true,
+   "ascii": true
+  }
+ ],
+ "unique": {
+  "name": "C#-demo",
+  "asked": 200,
+  "distinct": 200
+ },
+ "urls": [
+  {
+   "task_id": "C#-my proj&x?y%41-0123456789ab",
+   "get": "/api/tasks/C%23-my%20proj%26x%3Fy%2541-0123456789ab",
+   "close": "/api/tasks/C%23-my%20proj%26x%3Fy%2541-0123456789ab/close"
+  },
+  {
+   "task_id": "ai-intervention-agent-0e8a2b6c-1111-4222-8333-444455556666",
+   "get": "/api/tasks/ai-intervention-agent-0e8a2b6c-1111-4222-8333-444455556666",
+   "close": "/api/tasks/ai-intervention-agent-0e8a2b6c-1111-4222-8333-444455556666/close"
+  },
+  {
+   "task_id": "plain-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/plain-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/plain-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "with.dots_and-dashes-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/with.dots_and-dashes-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/with.dots_and-dashes-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "my-project-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/my-project-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/my-project-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "a-b-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/a-b-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/a-b-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "C-demo-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/C-demo-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/C-demo-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "what-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/what-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/what-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "100-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/100-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/100-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "R-D-tools-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/R-D-tools-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/R-D-tools-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "say-hi-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/say-hi-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/say-hi-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "a-b-c-d-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/a-b-c-d-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/a-b-c-d-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "tab-here-newline-nul-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/tab-here-newline-nul-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/tab-here-newline-nul-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "launch-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/launch-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/launch-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "emoji-here-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/emoji-here-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/emoji-here-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "edge-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/edge-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/edge-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "task-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/task-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/task-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "我的项目-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%88%91%E7%9A%84%E9%A1%B9%E7%9B%AE-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%88%91%E7%9A%84%E9%A1%B9%E7%9B%AE-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "проект-1-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82-1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82-1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Café-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Caf%C3%A9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Caf%C3%A9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Café-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Cafe%CC%81-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Cafe%CC%81-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "q-uote-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/q-uote-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/q-uote-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "x-y-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/x-y-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/x-y-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "p-q-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/p-q-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/p-q-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "back-slash-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/back-slash-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/back-slash-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "semi-colon-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/semi-colon-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/semi-colon-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "brackets-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/brackets-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/brackets-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "parens-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/parens-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/parens-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "tab-char-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/tab-char-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/tab-char-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "line-break-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/line-break-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/line-break-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "weird-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/weird-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/weird-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "My-Project-v2-final-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/My-Project-v2-final-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/My-Project-v2-final-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Résumé-履歴書-über-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/R%C3%A9sum%C3%A9-%E5%B1%A5%E6%AD%B4%E6%9B%B8-%C3%BCber-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/R%C3%A9sum%C3%A9-%E5%B1%A5%E6%AD%B4%E6%9B%B8-%C3%BCber-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ai-intervention-agent-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/ai-intervention-agent-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/ai-intervention-agent-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "my_project.v2-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/my_project.v2-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/my_project.v2-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "site-copy-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/site-copy-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/site-copy-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "über-文件-да-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%BCber-%E6%96%87%E4%BB%B6-%D0%B4%D0%B0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%BCber-%E6%96%87%E4%BB%B6-%D0%B4%D0%B0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ไทย-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%B9%84%E0%B8%97%E0%B8%A2-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%B9%84%E0%B8%97%E0%B8%A2-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "हिन्दी-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Σ-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%CE%A3-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%CE%A3-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "éé-9-c-.-本-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%A9%C3%A9-9-c-.-%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%A9%C3%A9-9-c-.-%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "文Z-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%96%87Z-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%96%87Z-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "α-a-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%CE%B1-a-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%CE%B1-a-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "①️-Y-中-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E2%91%A0%EF%B8%8F-Y-%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E2%91%A0%EF%B8%8F-Y-%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "日.اX한-中-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%97%A5.%D8%A7X%ED%95%9C-%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%97%A5.%D8%A7X%ED%95%9C-%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "1-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "अя-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%A4%85%D1%8F-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%A4%85%D1%8F-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "א-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D7%90-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D7%90-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "_-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/_-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/_-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "я-ü-ß0-Z-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D1%8F-%C3%BC-%C3%9F0-Z-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D1%8F-%C3%BC-%C3%9F0-Z-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Σ本-c-.-中-é-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%CE%A3%E6%9C%AC-c-.-%E4%B8%AD-%C3%A9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%CE%A3%E6%9C%AC-c-.-%E4%B8%AD-%C3%A9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "c-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/c-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/c-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "_-אb-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/_-%D7%90b-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/_-%D7%90b-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "X️-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/X%EF%B8%8F-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/X%EF%B8%8F-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "9őا-本²-ß中-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/9%C5%91%D8%A7-%E6%9C%AC%C2%B2-%C3%9F%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/9%C5%91%D8%A7-%E6%9C%AC%C2%B2-%C3%9F%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ő-①-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C5%91-%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C5%91-%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "X-①аcا-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/X-%E2%91%A0%D0%B0c%D8%A7-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/X-%E2%91%A0%D0%B0c%D8%A7-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "0-Ÿ-éc-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/0-Y%CC%88-%C3%A9c-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/0-Y%CC%88-%C3%A9c-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "_éY.-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/_%C3%A9Y.-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/_%C3%A9Y.-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "c中b-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/c%E4%B8%ADb-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/c%E4%B8%ADb-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Z-0-日한-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Z-0-%E6%97%A5%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Z-0-%E6%97%A5%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": ".١Z-한Y-²-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/.%D9%A1Z-%ED%95%9CY-%C2%B2-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/.%D9%A1Z-%ED%95%9CY-%C2%B2-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ab١-X-acő̈-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/ab%D9%A1-X-ac%C5%91%CC%88-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/ab%D9%A1-X-ac%C5%91%CC%88-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "я-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D1%8F-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D1%8F-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "한-中⃣-b-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%ED%95%9C-%E4%B8%AD%E2%83%A3-b-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%ED%95%9C-%E4%B8%AD%E2%83%A3-b-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ü-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%BC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%BC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "²0⃣①-c한-א-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C2%B20%E2%83%A3%E2%91%A0-c%ED%95%9C-%D7%90-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C2%B20%E2%83%A3%E2%91%A0-c%ED%95%9C-%D7%90-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Σ0Z-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%CE%A30Z-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%CE%A30Z-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "日-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%97%A5-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%97%A5-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Z-аا-ő-_-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Z-%D0%B0%D8%A7-%C5%91-_-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Z-%D0%B0%D8%A7-%C5%91-_-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "اZX-1-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D8%A7ZX-1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D8%A7ZX-1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "1.-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/1.-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/1.-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "а-ß́한-ก-é-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D0%B0-%C3%9F%CC%81%ED%95%9C-%E0%B8%81-%C3%A9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D0%B0-%C3%9F%CC%81%ED%95%9C-%E0%B8%81-%C3%A9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "é-本-한-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%A9-%E6%9C%AC-%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%A9-%E6%9C%AC-%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "αé-²-Ẍ-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%CE%B1%C3%A9-%C2%B2-X%CC%88-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%CE%B1%C3%A9-%C2%B2-X%CC%88-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "²अ-1-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C2%B2%E0%A4%85-1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C2%B2%E0%A4%85-1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "9-Y-١-b文α-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/9-Y-%D9%A1-b%E6%96%87%CE%B1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/9-Y-%D9%A1-b%E6%96%87%CE%B1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "а0-а-Z-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D0%B00-%D0%B0-Z-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D0%B00-%D0%B0-Z-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "XاZ-ac-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/X%D8%A7Z-ac-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/X%D8%A7Z-ac-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Z⃣-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Z%E2%83%A3-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Z%E2%83%A3-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ا-a한ü١-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D8%A7-a%ED%95%9C%C3%BC%D9%A1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D8%A7-a%ED%95%9C%C3%BC%D9%A1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "١0²-c-üß️-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D9%A10%C2%B2-c-%C3%BC%C3%9F%EF%B8%8F-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D9%A10%C2%B2-c-%C3%BC%C3%9F%EF%B8%8F-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "1_-中-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/1_-%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/1_-%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "яßΣก-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D1%8F%C3%9F%CE%A3%E0%B8%81-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D1%8F%C3%9F%CE%A3%E0%B8%81-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Y-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Y-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Y-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "١-ΣYΣ-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D9%A1-%CE%A3Y%CE%A3-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D9%A1-%CE%A3Y%CE%A3-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "文9-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%96%879-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%96%879-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "α-.éا-①́-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%CE%B1-.%C3%A9%D8%A7-%E2%91%A0%CC%81-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%CE%B1-.%C3%A9%D8%A7-%E2%91%A0%CC%81-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "é-.本-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%A9-.%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%A9-.%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "я-本⃣-א-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D1%8F-%E6%9C%AC%E2%83%A3-%D7%90-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D1%8F-%E6%9C%AC%E2%83%A3-%D7%90-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "本Z-中-9⃣-ßא-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%9C%ACZ-%E4%B8%AD-9%E2%83%A3-%C3%9F%D7%90-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%9C%ACZ-%E4%B8%AD-9%E2%83%A3-%C3%9F%D7%90-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ü한اé文-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%BC%ED%95%9C%D8%A7%C3%A9%E6%96%87-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%BC%ED%95%9C%D8%A7%C3%A9%E6%96%87-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "א-Σ-日_-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D7%90-%CE%A3-%E6%97%A5_-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D7%90-%CE%A3-%E6%97%A5_-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ő-ß-X-9-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C5%91-%C3%9F-X-9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C5%91-%C3%9F-X-9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "üΣ-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%BC%CE%A3-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%BC%CE%A3-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "я²-.-9-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D1%8F%C2%B2-.-9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D1%8F%C2%B2-.-9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ü-0-中-Y-Yß-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%BC-0-%E4%B8%AD-Y-Y%C3%9F-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%BC-0-%E4%B8%AD-Y-Y%C3%9F-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "①Σ²-文-ü-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E2%91%A0%CE%A3%C2%B2-%E6%96%87-%C3%BC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E2%91%A0%CE%A3%C2%B2-%E6%96%87-%C3%BC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Za_ć²אΣ日中̈-c-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Za_c%CC%81%C2%B2%D7%90%CE%A3%E6%97%A5%E4%B8%AD%CC%88-c-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Za_c%CC%81%C2%B2%D7%90%CE%A3%E6%97%A5%E4%B8%AD%CC%88-c-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "я-اα-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D1%8F-%D8%A7%CE%B1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D1%8F-%D8%A7%CE%B1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "文́éяX-_-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%96%87%CC%81%C3%A9%D1%8FX-_-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%96%87%CC%81%C3%A9%D1%8FX-_-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "b-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/b-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/b-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "éő́.①-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%A9%C5%91%CC%81.%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%A9%C5%91%CC%81.%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "é²١ő-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%A9%C2%B2%D9%A1%C5%91-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%A9%C2%B2%D9%A1%C5%91-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "a_-١-9а-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/a_-%D9%A1-9%D0%B0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/a_-%D9%A1-9%D0%B0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "日ǘü̈1-Z-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%97%A5%C3%BC%CC%81%C3%BC%CC%881-Z-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%97%A5%C3%BC%CC%81%C3%BC%CC%881-Z-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "אß-한-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D7%90%C3%9F-%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D7%90%C3%9F-%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "1ก̈-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/1%E0%B8%81%CC%88-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/1%E0%B8%81%CC%88-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "0-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "א-א.-Σ-_-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D7%90-%D7%90.-%CE%A3-_-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D7%90-%D7%90.-%CE%A3-_-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "אü-é中-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D7%90%C3%BC-%C3%A9%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D7%90%C3%BC-%C3%A9%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "²ü-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C2%B2%C3%BC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C2%B2%C3%BC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ὰb-אYZ-.-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%CE%B1%CC%80b-%D7%90YZ-.-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%CE%B1%CC%80b-%D7%90YZ-.-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": ".-0ก-本-9-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/.-0%E0%B8%81-%E6%9C%AC-9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/.-0%E0%B8%81-%E6%9C%AC-9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "X-١日-Y-а-0-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/X-%D9%A1%E6%97%A5-Y-%D0%B0-0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/X-%D9%A1%E6%97%A5-Y-%D0%B0-0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ก̀-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%B8%81%CC%80-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%B8%81%CC%80-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "文-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%96%87-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%96%87-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ß-α本̈-अ-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%9F-%CE%B1%E6%9C%AC%CC%88-%E0%A4%85-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%9F-%CE%B1%E6%9C%AC%CC%88-%E0%A4%85-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "é-ß.-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%A9-%C3%9F.-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%A9-%C3%9F.-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "9-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "本1本-Y-.①я中Z-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%9C%AC1%E6%9C%AC-Y-.%E2%91%A0%D1%8F%E4%B8%ADZ-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%9C%AC1%E6%9C%AC-Y-.%E2%91%A0%D1%8F%E4%B8%ADZ-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "X-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/X-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/X-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "1̈⃣-а-文X-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/1%CC%88%E2%83%A3-%D0%B0-%E6%96%87X-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/1%CC%88%E2%83%A3-%D0%B0-%E6%96%87X-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "אا١Y-ć-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D7%90%D8%A7%D9%A1Y-c%CC%81-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D7%90%D8%A7%D9%A1Y-c%CC%81-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "b-日ő文-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/b-%E6%97%A5%C5%91%E6%96%87-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/b-%E6%97%A5%C5%91%E6%96%87-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Y-Σ-本①本é̈a-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Y-%CE%A3-%E6%9C%AC%E2%91%A0%E6%9C%AC%C3%A9%CC%88a-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Y-%CE%A3-%E6%9C%AC%E2%91%A0%E6%9C%AC%C3%A9%CC%88a-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "①-文̈-本ßΣ-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E2%91%A0-%E6%96%87%CC%88-%E6%9C%AC%C3%9F%CE%A3-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E2%91%A0-%E6%96%87%CC%88-%E6%9C%AC%C3%9F%CE%A3-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "١文️c-Zßß9日²-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D9%A1%E6%96%87%EF%B8%8Fc-Z%C3%9F%C3%9F9%E6%97%A5%C2%B2-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D9%A1%E6%96%87%EF%B8%8Fc-Z%C3%9F%C3%9F9%E6%97%A5%C2%B2-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ü-١-ا-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%BC-%D9%A1-%D8%A7-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%BC-%D9%A1-%D8%A7-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "한.한1-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%ED%95%9C.%ED%95%9C1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%ED%95%9C.%ED%95%9C1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "अ-ก本-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%A4%85-%E0%B8%81%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%A4%85-%E0%B8%81%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "α-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%CE%B1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%CE%B1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Z-Xüα-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Z-X%C3%BC%CE%B1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Z-X%C3%BC%CE%B1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "กXก.-я-日-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%B8%81X%E0%B8%81.-%D1%8F-%E6%97%A5-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%B8%81X%E0%B8%81.-%D1%8F-%E6%97%A5-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "яß-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D1%8F%C3%9F-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D1%8F%C3%9F-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "X-ő-а-őΣا0-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/X-%C5%91-%D0%B0-%C5%91%CE%A3%D8%A70-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/X-%C5%91-%D0%B0-%C5%91%CE%A3%D8%A70-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "a-ก-ا-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/a-%E0%B8%81-%D8%A7-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/a-%E0%B8%81-%D8%A7-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "日-YZ1ก.c-9-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%97%A5-YZ1%E0%B8%81.c-9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%97%A5-YZ1%E0%B8%81.c-9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "中-本-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E4%B8%AD-%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E4%B8%AD-%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ا⃣-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D8%A7%E2%83%A3-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D8%A7%E2%83%A3-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Y-b-_-א-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Y-b-_-%D7%90-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Y-b-_-%D7%90-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "กก-я9-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%B8%81%E0%B8%81-%D1%8F9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%B8%81%E0%B8%81-%D1%8F9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "0กا-अ-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/0%E0%B8%81%D8%A7-%E0%A4%85-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/0%E0%B8%81%D8%A7-%E0%A4%85-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "١-0ő-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D9%A1-0%C5%91-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D9%A1-0%C5%91-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "本กXא̀-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%9C%AC%E0%B8%81X%D7%90%CC%80-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%9C%AC%E0%B8%81X%D7%90%CC%80-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "한Σ-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%ED%95%9C%CE%A3-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%ED%95%9C%CE%A3-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "b1-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/b1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/b1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "①-Z-αα.-1é-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E2%91%A0-Z-%CE%B1%CE%B1.-1%C3%A9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E2%91%A0-Z-%CE%B1%CE%B1.-1%C3%A9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "中-한-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E4%B8%AD-%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E4%B8%AD-%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ß-①0-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%9F-%E2%91%A00-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%9F-%E2%91%A00-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "b①-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/b%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/b%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ß́-Y-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%9F%CC%81-Y-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%9F%CC%81-Y-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "अ-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%A4%85-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%A4%85-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ß-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%9F-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%9F-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "9文-0X-.अb-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/9%E6%96%87-0X-.%E0%A4%85b-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/9%E6%96%87-0X-.%E0%A4%85b-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "а-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D0%B0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D0%B0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "²-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C2%B2-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C2%B2-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "अa-ا́-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%A4%85a-%D8%A7%CC%81-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%A4%85a-%D8%A7%CC%81-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ZX本-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/ZX%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/ZX%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "0本X-.9ก-한-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/0%E6%9C%ACX-.9%E0%B8%81-%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/0%E6%9C%ACX-.9%E0%B8%81-%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Yé-本-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Y%C3%A9-%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Y%C3%A9-%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "日-X-文-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%97%A5-X-%E6%96%87-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%97%A5-X-%E6%96%87-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ا-Σ한Z日-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D8%A7-%CE%A3%ED%95%9CZ%E6%97%A5-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D8%A7-%CE%A3%ED%95%9CZ%E6%97%A5-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "א²-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D7%90%C2%B2-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D7%90%C2%B2-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "中-я-١-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E4%B8%AD-%D1%8F-%D9%A1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E4%B8%AD-%D1%8F-%D9%A1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "я²-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D1%8F%C2%B2-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D1%8F%C2%B2-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "9b-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/9b-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/9b-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ก-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%B8%81-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%B8%81-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "_-1̀-ß文-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/_-1%CC%80-%C3%9F%E6%96%87-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/_-1%CC%80-%C3%9F%E6%96%87-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "中α-한①-本-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E4%B8%AD%CE%B1-%ED%95%9C%E2%91%A0-%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E4%B8%AD%CE%B1-%ED%95%9C%E2%91%A0-%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ü١-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%BC%D9%A1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%BC%D9%A1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "0̈א_-а-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/0%CC%88%D7%90_-%D0%B0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/0%CC%88%D7%90_-%D0%B0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "1-Y-א-ا-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/1-Y-%D7%90-%D8%A7-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/1-Y-%D7%90-%D8%A7-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "я-α-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D1%8F-%CE%B1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D1%8F-%CE%B1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "é-аа-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%A9-%D0%B0%D0%B0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%A9-%D0%B0%D0%B0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "中-aا-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E4%B8%AD-a%D8%A7-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E4%B8%AD-a%D8%A7-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "X-本̀-①-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/X-%E6%9C%AC%CC%80-%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/X-%E6%9C%AC%CC%80-%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "文अ-本-文-X9αa-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%96%87%E0%A4%85-%E6%9C%AC-%E6%96%87-X9%CE%B1a-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%96%87%E0%A4%85-%E6%9C%AC-%E6%96%87-X9%CE%B1a-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "²-_-α̈⃣-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C2%B2-_-%CE%B1%CC%88%E2%83%A3-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C2%B2-_-%CE%B1%CC%88%E2%83%A3-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Xа-a²⃣-²-本Z-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/X%D0%B0-a%C2%B2%E2%83%A3-%C2%B2-%E6%9C%ACZ-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/X%D0%B0-a%C2%B2%E2%83%A3-%C2%B2-%E6%9C%ACZ-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "अ-ก①-文ő-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%A4%85-%E0%B8%81%E2%91%A0-%E6%96%87%C5%91-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%A4%85-%E0%B8%81%E2%91%A0-%E6%96%87%C5%91-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "١-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D9%A1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D9%A1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "аΣ-X-é-a.-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D0%B0%CE%A3-X-%C3%A9-a.-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D0%B0%CE%A3-X-%C3%A9-a.-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Z-中-ß本а①-ü9́-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Z-%E4%B8%AD-%C3%9F%E6%9C%AC%D0%B0%E2%91%A0-%C3%BC9%CC%81-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Z-%E4%B8%AD-%C3%9F%E6%9C%AC%D0%B0%E2%91%A0-%C3%BC9%CC%81-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "_я-ก①Z-я-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/_%D1%8F-%E0%B8%81%E2%91%A0Z-%D1%8F-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/_%D1%8F-%E0%B8%81%E2%91%A0Z-%D1%8F-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": ".é-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/.%C3%A9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/.%C3%A9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": ".-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/.-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/.-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "X-अ́-.-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/X-%E0%A4%85%CC%81-.-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/X-%E0%A4%85%CC%81-.-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "अYא-²-b-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%A4%85Y%D7%90-%C2%B2-b-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%A4%85Y%D7%90-%C2%B2-b-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Y中-é-é-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Y%E4%B8%AD-%C3%A9-%C3%A9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Y%E4%B8%AD-%C3%A9-%C3%A9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "α91-a-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%CE%B191-a-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%CE%B191-a-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "é-١अ-א-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%A9-%D9%A1%E0%A4%85-%D7%90-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%A9-%D9%A1%E0%A4%85-%D7%90-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "²-ü-Σ-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C2%B2-%C3%BC-%CE%A3-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C2%B2-%C3%BC-%CE%A3-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "Z-1中-אa-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/Z-1%E4%B8%AD-%D7%90a-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/Z-1%E4%B8%AD-%D7%90a-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "日0-9-²-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%97%A50-9-%C2%B2-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%97%A50-9-%C2%B2-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "..اü本α-.한-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/..%D8%A7%C3%BC%E6%9C%AC%CE%B1-.%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/..%D8%A7%C3%BC%E6%9C%AC%CE%B1-.%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "X-ΣX١-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/X-%CE%A3X%D9%A1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/X-%CE%A3X%D9%A1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "١️-ő-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D9%A1%EF%B8%8F-%C5%91-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D9%A1%EF%B8%8F-%C5%91-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ß文-_ß-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%9F%E6%96%87-_%C3%9F-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%9F%E6%96%87-_%C3%9F-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "①١Xя-Y-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E2%91%A0%D9%A1X%D1%8F-Y-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E2%91%A0%D9%A1X%D1%8F-Y-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "X-中-ßΣß-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/X-%E4%B8%AD-%C3%9F%CE%A3%C3%9F-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/X-%E4%B8%AD-%C3%9F%CE%A3%C3%9F-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "9-.①-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/9-.%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/9-.%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "c-²-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/c-%C2%B2-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/c-%C2%B2-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "аü-अü-א-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D0%B0%C3%BC-%E0%A4%85%C3%BC-%D7%90-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D0%B0%C3%BC-%E0%A4%85%C3%BC-%D7%90-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "_文١-_ا-本①я-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/_%E6%96%87%D9%A1-_%D8%A7-%E6%9C%AC%E2%91%A0%D1%8F-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/_%E6%96%87%D9%A1-_%D8%A7-%E6%9C%AC%E2%91%A0%D1%8F-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ßα-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%9F%CE%B1-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%9F%CE%B1-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "한-日अ①-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%ED%95%9C-%E6%97%A5%E0%A4%85%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%ED%95%9C-%E6%97%A5%E0%A4%85%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "b-ا-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/b-%D8%A7-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/b-%D8%A7-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "١̀א-а-X-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D9%A1%CC%80%D7%90-%D0%B0-X-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D9%A1%CC%80%D7%90-%D0%B0-X-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "中-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E4%B8%AD-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ก̀b̈א-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E0%B8%81%CC%80b%CC%88%D7%90-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E0%B8%81%CC%80b%CC%88%D7%90-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ő-अ-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C5%91-%E0%A4%85-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C5%91-%E0%A4%85-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "аа-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D0%B0%D0%B0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D0%B0%D0%B0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": ".-अ-اя①b-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/.-%E0%A4%85-%D8%A7%D1%8F%E2%91%A0b-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/.-%E0%A4%85-%D8%A7%D1%8F%E2%91%A0b-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ZX-अ-ا①-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/ZX-%E0%A4%85-%D8%A7%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/ZX-%E0%A4%85-%D8%A7%E2%91%A0-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "日-ß-한-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E6%97%A5-%C3%9F-%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E6%97%A5-%C3%9F-%ED%95%9C-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "я-я-Σ文-Z-א-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D1%8F-%D1%8F-%CE%A3%E6%96%87-Z-%D7%90-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D1%8F-%D1%8F-%CE%A3%E6%96%87-Z-%D7%90-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "9-ü-ü-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/9-%C3%BC-%C3%BC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/9-%C3%BC-%C3%BC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "א-é9-文X-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%D7%90-%C3%A99-%E6%96%87X-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%D7%90-%C3%A99-%E6%96%87X-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "한-ß-ก-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%ED%95%9C-%C3%9F-%E0%B8%81-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%ED%95%9C-%C3%9F-%E0%B8%81-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "b-c-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/b-c-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/b-c-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "中̀中١️한-аاü-_-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%E4%B8%AD%CC%80%E4%B8%AD%D9%A1%EF%B8%8F%ED%95%9C-%D0%B0%D8%A7%C3%BC-_-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%E4%B8%AD%CC%80%E4%B8%AD%D9%A1%EF%B8%8F%ED%95%9C-%D0%B0%D8%A7%C3%BC-_-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "한ا̀ا中①́-本-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%ED%95%9C%D8%A7%CC%80%D8%A7%E4%B8%AD%E2%91%A0%CC%81-%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%ED%95%9C%D8%A7%CC%80%D8%A7%E4%B8%AD%E2%91%A0%CC%81-%E6%9C%AC-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "bกअ-Z-Y-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/b%E0%B8%81%E0%A4%85-Z-Y-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/b%E0%B8%81%E0%A4%85-Z-Y-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "ő-.-文̈-ß-ü-_-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C5%91-.-%E6%96%87%CC%88-%C3%9F-%C3%BC-_-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C5%91-.-%E6%96%87%CC%88-%C3%9F-%C3%BC-_-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "é-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%C3%A9-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%C3%A9-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": "한́b日-01234567-89ab-4cde-8f01-234567890abc",
+   "get": "/api/tasks/%ED%95%9C%CC%81b%E6%97%A5-01234567-89ab-4cde-8f01-234567890abc",
+   "close": "/api/tasks/%ED%95%9C%CC%81b%E6%97%A5-01234567-89ab-4cde-8f01-234567890abc/close"
+  },
+  {
+   "task_id": " b:中　 日本2",
+   "get": "/api/tasks/%C2%A0b%3A%E4%B8%AD%E3%80%80%E2%80%80%E6%97%A5%E6%9C%AC2",
+   "close": "/api/tasks/%C2%A0b%3A%E4%B8%AD%E3%80%80%E2%80%80%E6%97%A5%E6%9C%AC2/close"
+  },
+  {
+   "task_id": "= 9",
+   "get": "/api/tasks/%3D%20%7F9",
+   "close": "/api/tasks/%3D%20%7F9/close"
+  },
+  {
+   "task_id": "﻿6",
+   "get": "/api/tasks/%EF%BB%BF6",
+   "close": "/api/tasks/%EF%BB%BF6/close"
+  },
+  {
+   "task_id": "́./😀한9　&1٠٠&4",
+   "get": "/api/tasks/%CC%81.%2F%F0%9F%98%80%ED%95%9C9%E3%80%80%261%D9%A0%D9%A0%264",
+   "close": "/api/tasks/%CC%81.%2F%F0%9F%98%80%ED%95%9C9%E3%80%80%261%D9%A0%D9%A0%264/close"
+  },
+  {
+   "task_id": "Z 􏿿0é \u001c۱ſ2",
+   "get": "/api/tasks/Z%E2%81%9F%F4%8F%BF%BF0%C3%A9%E2%80%A9%1C%DB%B1%C5%BF2",
+   "close": "/api/tasks/Z%E2%81%9F%F4%8F%BF%BF0%C3%A9%E2%80%A9%1C%DB%B1%C5%BF2/close"
+  },
+  {
+   "task_id": "\r　\u000b١۱é\t/\\?۱👨‍👩‍👧X&-\u001f5",
+   "get": "/api/tasks/%0D%E3%80%80%0B%D9%A1%DB%B1%C3%A9%09%2F%5C%3F%DB%B1%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7X%7F%26-%1F5",
+   "close": "/api/tasks/%0D%E3%80%80%0B%D9%A1%DB%B1%C3%A9%09%2F%5C%3F%DB%B1%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7X%7F%26-%1F5/close"
+  },
+  {
+   "task_id": "􏿿\\K éı\t Σ2",
+   "get": "/api/tasks/%F4%8F%BF%BF%5C%E2%84%AA%20%C3%A9%C4%B1%09%E2%80%80%CE%A32",
+   "close": "/api/tasks/%F4%8F%BF%BF%5C%E2%84%AA%20%C3%A9%C4%B1%09%E2%80%80%CE%A32/close"
+  },
+  {
+   "task_id": "'ı#1",
+   "get": "/api/tasks/%27%C4%B1%231",
+   "close": "/api/tasks/%27%C4%B1%231/close"
+  },
+  {
+   "task_id": ".\u001f&\t?5",
+   "get": "/api/tasks/.%1F%26%09%3F5",
+   "close": "/api/tasks/.%1F%26%09%3F5/close"
+  },
+  {
+   "task_id": "İ_\\\"􏿿١\\１Å ß\n Å한́'\r\u000b7",
+   "get": "/api/tasks/%C4%B0_%5C%22%F4%8F%BF%BF%D9%A1%5C%EF%BC%91%E2%84%AB%E2%80%A8%C3%9F%0A%20%E2%84%AB%7F%ED%95%9C%CC%81%27%0D%0B7",
+   "close": "/api/tasks/%C4%B0_%5C%22%F4%8F%BF%BF%D9%A1%5C%EF%BC%91%E2%84%AB%E2%80%A8%C3%9F%0A%20%E2%84%AB%7F%ED%95%9C%CC%81%27%0D%0B7/close"
+  },
+  {
+   "task_id": ".Y4",
+   "get": "/api/tasks/.%C2%85Y4",
+   "close": "/api/tasks/.%C2%85Y4/close"
+  },
+  {
+   "task_id": "=١١۱Xſ\"\rا\n👨‍👩‍👧Kıa6",
+   "get": "/api/tasks/%3D%D9%A1%D9%A1%DB%B1X%C5%BF%22%0D%D8%A7%0A%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%E2%84%AA%C4%B1a6",
+   "close": "/api/tasks/%3D%D9%A1%D9%A1%DB%B1X%C5%BF%22%0D%D8%A7%0A%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%E2%84%AA%C4%B1a6/close"
+  },
+  {
+   "task_id": "\u001f #１3",
+   "get": "/api/tasks/%1F%E2%81%9F%23%EF%BC%913",
+   "close": "/api/tasks/%1F%E2%81%9F%23%EF%BC%913/close"
+  },
+  {
+   "task_id": "b==/:=3",
+   "get": "/api/tasks/b%3D%3D%2F%3A%3D3",
+   "close": "/api/tasks/b%3D%3D%2F%3A%3D3/close"
+  },
+  {
+   "task_id": "=\\-́\t c٠ ı 1",
+   "get": "/api/tasks/%3D%5C-%CC%81%09%C2%A0c%D9%A0%E2%80%AF%C2%85%C4%B1%E2%80%801",
+   "close": "/api/tasks/%3D%5C-%CC%81%09%C2%A0c%D9%A0%E2%80%AF%C2%85%C4%B1%E2%80%801/close"
+  },
+  {
+   "task_id": "\u001dΣاc٠́﻿\fZ5",
+   "get": "/api/tasks/%1D%CE%A3%D8%A7c%D9%A0%CC%81%EF%BB%BF%0CZ5",
+   "close": "/api/tasks/%1D%CE%A3%D8%A7c%D9%A0%CC%81%EF%BB%BF%0CZ5/close"
+  },
+  {
+   "task_id": "\u000b'2",
+   "get": "/api/tasks/%0B%272",
+   "close": "/api/tasks/%0B%272/close"
+  },
+  {
+   "task_id": "ı\u001eßé\f-'4",
+   "get": "/api/tasks/%C4%B1%1E%C3%9F%C3%A9%0C-%274",
+   "close": "/api/tasks/%C4%B1%1E%C3%9F%C3%A9%0C-%274/close"
+  },
+  {
+   "task_id": "Å\u001f Z👨‍👩‍👧3",
+   "get": "/api/tasks/%E2%84%AB%1F%E1%9A%80Z%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A73",
+   "close": "/api/tasks/%E2%84%AB%1F%E1%9A%80Z%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A73/close"
+  },
+  {
+   "task_id": " _​.>Z \r/Σ?１1",
+   "get": "/api/tasks/%E2%80%AF_%E2%80%8B.%3EZ%E2%81%9F%0D%2F%CE%A3%3F%EF%BC%911",
+   "close": "/api/tasks/%E2%80%AF_%E2%80%8B.%3EZ%E2%81%9F%0D%2F%CE%A3%3F%EF%BC%911/close"
+  },
+  {
+   "task_id": "Zé\u001f9>􏿿K\n\u000bÅא 4",
+   "get": "/api/tasks/Ze%CC%81%1F9%3E%F4%8F%BF%BF%E2%84%AA%0A%0B%E2%84%AB%D7%90%E2%80%8A%7F4",
+   "close": "/api/tasks/Ze%CC%81%1F9%3E%F4%8F%BF%BF%E2%84%AA%0A%0B%E2%84%AB%D7%90%E2%80%8A%7F4/close"
+  },
+  {
+   "task_id": "1 ́-><.2",
+   "get": "/api/tasks/1%E2%80%8A%CC%81-%3E%3C.2",
+   "close": "/api/tasks/1%E2%80%8A%CC%81-%3E%3C.2/close"
+  },
+  {
+   "task_id": "\\\n4",
+   "get": "/api/tasks/%5C%0A4",
+   "close": "/api/tasks/%5C%0A4/close"
+  },
+  {
+   "task_id": "한&a 1한> 文١6",
+   "get": "/api/tasks/%ED%95%9C%26a%E1%9A%801%ED%95%9C%3E%20%E6%96%87%D9%A16",
+   "close": "/api/tasks/%ED%95%9C%26a%E1%9A%801%ED%95%9C%3E%20%E6%96%87%D9%A16/close"
+  },
+  {
+   "task_id": "﻿X _ ‍-0",
+   "get": "/api/tasks/%EF%BB%BFX%E2%80%A9_%E2%81%9F%E2%80%8D-0",
+   "close": "/api/tasks/%EF%BB%BFX%E2%80%A9_%E2%81%9F%E2%80%8D-0/close"
+  },
+  {
+   "task_id": "Σ👨‍👩‍👧１b \\ ١日本 b日本אı‍א٠?é9",
+   "get": "/api/tasks/%CE%A3%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%EF%BC%91b%E2%80%80%5C%E2%80%A8%D9%A1%E6%97%A5%E6%9C%AC%E2%80%A8b%E6%97%A5%E6%9C%AC%D7%90%C4%B1%E2%80%8D%D7%90%D9%A0%3Fe%CC%819",
+   "close": "/api/tasks/%CE%A3%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%EF%BC%91b%E2%80%80%5C%E2%80%A8%D9%A1%E6%97%A5%E6%9C%AC%E2%80%A8b%E6%97%A5%E6%9C%AC%D7%90%C4%B1%E2%80%8D%D7%90%D9%A0%3Fe%CC%819/close"
+  },
+  {
+   "task_id": "1",
+   "get": "/api/tasks/1",
+   "close": "/api/tasks/1/close"
+  },
+  {
+   "task_id": ">.1ſc-:👨‍👩‍👧<?  \f\r3",
+   "get": "/api/tasks/%3E.1%C5%BFc-%3A%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%3C%3F%E1%9A%80%20%0C%0D3",
+   "close": "/api/tasks/%3E.1%C5%BFc-%3A%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%3C%3F%E1%9A%80%20%0C%0D3/close"
+  },
+  {
+   "task_id": "ß\u001d \u001c#١ 한اÅ\u001d2",
+   "get": "/api/tasks/%C3%9F%1D%E2%80%A8%1C%23%D9%A1%E2%80%A9%ED%95%9C%D8%A7%E2%84%AB%1D2",
+   "close": "/api/tasks/%C3%9F%1D%E2%80%A8%1C%23%D9%A1%E2%80%A9%ED%95%9C%D8%A7%E2%84%AB%1D2/close"
+  },
+  {
+   "task_id": "۱é0",
+   "get": "/api/tasks/%DB%B1%7F%C3%A90",
+   "close": "/api/tasks/%DB%B1%7F%C3%A90/close"
+  },
+  {
+   "task_id": "İ<​=\\文 \r.0",
+   "get": "/api/tasks/%C4%B0%3C%E2%80%8B%3D%5C%E6%96%87%E1%9A%80%0D.0",
+   "close": "/api/tasks/%C4%B0%3C%E2%80%8B%3D%5C%E6%96%87%E1%9A%80%0D.0/close"
+  },
+  {
+   "task_id": "👨‍👩‍👧cY‍١'.\u001d\f\u001e 5",
+   "get": "/api/tasks/%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7cY%E2%80%8D%D9%A1%27.%1D%0C%1E%205",
+   "close": "/api/tasks/%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7cY%E2%80%8D%D9%A1%27.%1D%0C%1E%205/close"
+  },
+  {
+   "task_id": "_‍\f-7",
+   "get": "/api/tasks/_%E2%80%8D%0C-7",
+   "close": "/api/tasks/_%E2%80%8D%0C-7/close"
+  },
+  {
+   "task_id": "１\"İ/Å 한1.\u000b--اſ１ſ9",
+   "get": "/api/tasks/%EF%BC%91%22%C4%B0%2F%E2%84%AB%E2%80%A8%ED%95%9C1.%0B--%D8%A7%C5%BF%EF%BC%91%C5%BF9",
+   "close": "/api/tasks/%EF%BC%91%22%C4%B0%2F%E2%84%AB%E2%80%A8%ED%95%9C1.%0B--%D8%A7%C5%BF%EF%BC%91%C5%BF9/close"
+  },
+  {
+   "task_id": "\"文文😀19>é'Zİ'Å한96",
+   "get": "/api/tasks/%22%E6%96%87%E6%96%87%F0%9F%98%8019%3E%C3%A9%27Z%C4%B0%27%E2%84%AB%ED%95%9C96",
+   "close": "/api/tasks/%22%E6%96%87%E6%96%87%F0%9F%98%8019%3E%C3%A9%27Z%C4%B0%27%E2%84%AB%ED%95%9C96/close"
+  },
+  {
+   "task_id": "\\-> 한ß​ 4",
+   "get": "/api/tasks/%5C-%3E%E1%9A%80%ED%95%9C%C3%9F%E2%80%8B%E1%9A%804",
+   "close": "/api/tasks/%5C-%3E%E1%9A%80%ED%95%9C%C3%9F%E2%80%8B%E1%9A%804/close"
+  },
+  {
+   "task_id": "א\u001c ‍?0文אK<<&0> \u001d5",
+   "get": "/api/tasks/%D7%90%1C%E2%80%8A%E2%80%8D%3F0%E6%96%87%D7%90%E2%84%AA%3C%3C%260%3E%E2%80%AF%1D5",
+   "close": "/api/tasks/%D7%90%1C%E2%80%8A%E2%80%8D%3F0%E6%96%87%D7%90%E2%84%AA%3C%3C%260%3E%E2%80%AF%1D5/close"
+  },
+  {
+   "task_id": "﻿c-\\ı﻿Z۱中Σ Z_‍􏿿1",
+   "get": "/api/tasks/%EF%BB%BFc-%5C%C4%B1%EF%BB%BFZ%DB%B1%E4%B8%AD%CE%A3%E2%81%9FZ_%E2%80%8D%F4%8F%BF%BF1",
+   "close": "/api/tasks/%EF%BB%BFc-%5C%C4%B1%EF%BB%BFZ%DB%B1%E4%B8%AD%CE%A3%E2%81%9FZ_%E2%80%8D%F4%8F%BF%BF1/close"
+  },
+  {
+   "task_id": "‍ \r\n0",
+   "get": "/api/tasks/%E2%80%8D%C2%A0%0D%0A0",
+   "close": "/api/tasks/%E2%80%8D%C2%A0%0D%0A0/close"
+  },
+  {
+   "task_id": "́ 􏿿ſ&\u001c1\u000b#\"\u001ć\"6",
+   "get": "/api/tasks/%7F%CC%81%E2%80%80%F4%8F%BF%BF%C5%BF%26%1C1%0B%23%22%1C%CC%81%226",
+   "close": "/api/tasks/%7F%CC%81%E2%80%80%F4%8F%BF%BF%C5%BF%26%1C1%0B%23%22%1C%CC%81%226/close"
+  },
+  {
+   "task_id": "ß 中\u000b>Σ\u001f１ ٠é-ſ٠=Σ6",
+   "get": "/api/tasks/%C3%9F%E2%80%80%E4%B8%AD%0B%3E%CE%A3%1F%EF%BC%91%E2%80%A8%D9%A0e%CC%81-%C5%BF%D9%A0%3D%CE%A36",
+   "close": "/api/tasks/%C3%9F%E2%80%80%E4%B8%AD%0B%3E%CE%A3%1F%EF%BC%91%E2%80%A8%D9%A0e%CC%81-%C5%BF%D9%A0%3D%CE%A36/close"
+  },
+  {
+   "task_id": "\u001ea#  \u001c 0\\́<>\t6",
+   "get": "/api/tasks/%7F%1Ea%23%C2%A0%E1%9A%80%1C%E2%80%800%5C%CC%81%3C%3E%096",
+   "close": "/api/tasks/%7F%1Ea%23%C2%A0%E1%9A%80%1C%E2%80%800%5C%CC%81%3C%3E%096/close"
+  },
+  {
+   "task_id": "0\\۱\té\" Z#Ké #İ Z2",
+   "get": "/api/tasks/0%5C%DB%B1%09e%CC%81%22%E2%80%8AZ%C2%85%23%E2%84%AAe%CC%81%C2%85%E1%9A%80%23%C4%B0%E2%80%AFZ2",
+   "close": "/api/tasks/0%5C%DB%B1%09e%CC%81%22%E2%80%8AZ%C2%85%23%E2%84%AAe%CC%81%C2%85%E1%9A%80%23%C4%B0%E2%80%AFZ2/close"
+  },
+  {
+   "task_id": "1文 K.9\u000b文&Åı9\"\u000b😀<1",
+   "get": "/api/tasks/1%E6%96%87%E2%80%A9%E2%84%AA.9%0B%E6%96%87%26%E2%84%AB%C4%B19%22%0B%F0%9F%98%80%3C1",
+   "close": "/api/tasks/1%E6%96%87%E2%80%A9%E2%84%AA.9%0B%E6%96%87%26%E2%84%AB%C4%B19%22%0B%F0%9F%98%80%3C1/close"
+  },
+  {
+   "task_id": "😀́9\u001e6",
+   "get": "/api/tasks/%F0%9F%98%80%CC%819%1E6",
+   "close": "/api/tasks/%F0%9F%98%80%CC%819%1E6/close"
+  },
+  {
+   "task_id": "aY\fb : Z6",
+   "get": "/api/tasks/aY%0Cb%C2%A0%3A%E1%9A%80Z6",
+   "close": "/api/tasks/aY%0Cb%C2%A0%3A%E1%9A%80Z6/close"
+  },
+  {
+   "task_id": "<۱c K\\.0 =İاا\\\u000b﻿​​😀\"3",
+   "get": "/api/tasks/%3C%DB%B1c%20%E2%84%AA%5C.0%E2%81%9F%3D%C4%B0%D8%A7%D8%A7%5C%0B%EF%BB%BF%E2%80%8B%E2%80%8B%F0%9F%98%80%223",
+   "close": "/api/tasks/%3C%DB%B1c%20%E2%84%AA%5C.0%E2%81%9F%3D%C4%B0%D8%A7%D8%A7%5C%0B%EF%BB%BF%E2%80%8B%E2%80%8B%F0%9F%98%80%223/close"
+  },
+  {
+   "task_id": "ſ١ é<#= \n#\u000b é 👨‍👩‍👧9",
+   "get": "/api/tasks/%C5%BF%D9%A1%E2%80%A9%C3%A9%3C%23%3D%E2%81%9F%0A%23%0B%E2%80%A9%C3%A9%E2%80%8A%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A79",
+   "close": "/api/tasks/%C5%BF%D9%A1%E2%80%A9%C3%A9%3C%23%3D%E2%81%9F%0A%23%0B%E2%80%A9%C3%A9%E2%80%8A%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A79/close"
+  },
+  {
+   "task_id": "İ > ΣY \f1۱ 1",
+   "get": "/api/tasks/%C4%B0%E2%80%A8%3E%C2%A0%C2%85%CE%A3Y%E1%9A%80%0C1%DB%B1%E2%80%8A1",
+   "close": "/api/tasks/%C4%B0%E2%80%A8%3E%C2%A0%C2%85%CE%A3Y%E1%9A%80%0C1%DB%B1%E2%80%8A1/close"
+  },
+  {
+   "task_id": "Σ \"Σ\n1　\u001d\u000b<日本_İé3",
+   "get": "/api/tasks/%CE%A3%C2%A0%22%CE%A3%0A1%E3%80%80%1D%0B%3C%E6%97%A5%E6%9C%AC_%C4%B0e%CC%813",
+   "close": "/api/tasks/%CE%A3%C2%A0%22%CE%A3%0A1%E3%80%80%1D%0B%3C%E6%97%A5%E6%9C%AC_%C4%B0e%CC%813/close"
+  },
+  {
+   "task_id": "Y_-\u001c􏿿Z\u001f\u001d٠١中 2",
+   "get": "/api/tasks/Y_-%1C%F4%8F%BF%BFZ%1F%1D%D9%A0%D9%A1%E4%B8%AD%E2%81%9F%C2%852",
+   "close": "/api/tasks/Y_-%1C%F4%8F%BF%BFZ%1F%1D%D9%A0%D9%A1%E4%B8%AD%E2%81%9F%C2%852/close"
+  },
+  {
+   "task_id": "ß 6",
+   "get": "/api/tasks/%C3%9F%E2%80%A96",
+   "close": "/api/tasks/%C3%9F%E2%80%A96/close"
+  },
+  {
+   "task_id": "１a5",
+   "get": "/api/tasks/%EF%BC%91a5",
+   "close": "/api/tasks/%EF%BC%91a5/close"
+  },
+  {
+   "task_id": " ا\u001d۱9 #\u001d٠‍X ﻿0",
+   "get": "/api/tasks/%E1%9A%80%D8%A7%1D%DB%B19%E2%80%AF%23%1D%D9%A0%E2%80%8DX%20%EF%BB%BF0",
+   "close": "/api/tasks/%E1%9A%80%D8%A7%1D%DB%B19%E2%80%AF%23%1D%D9%A0%E2%80%8DX%20%EF%BB%BF0/close"
+  },
+  {
+   "task_id": " Z \ré中 : \"&'.́ı.=3",
+   "get": "/api/tasks/%7F%E1%9A%80Z%E2%80%80%0De%CC%81%E4%B8%AD%C2%A0%3A%E1%9A%80%22%26%27.%CC%81%C4%B1.%3D3",
+   "close": "/api/tasks/%7F%E1%9A%80Z%E2%80%80%0De%CC%81%E4%B8%AD%C2%A0%3A%E1%9A%80%22%26%27.%CC%81%C4%B1.%3D3/close"
+  },
+  {
+   "task_id": ">Zé<'۱١Z\r\u000bאß&👨‍👩‍👧?b􏿿2",
+   "get": "/api/tasks/%3EZ%C3%A9%3C%27%DB%B1%D9%A1Z%7F%0D%0B%D7%90%C3%9F%26%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%3Fb%F4%8F%BF%BF2",
+   "close": "/api/tasks/%3EZ%C3%A9%3C%27%DB%B1%D9%A1Z%7F%0D%0B%D7%90%C3%9F%26%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%3Fb%F4%8F%BF%BF2/close"
+  },
+  {
+   "task_id": "1\n\u000b ſ　\na2",
+   "get": "/api/tasks/1%0A%0B%20%7F%C5%BF%E3%80%80%0Aa2",
+   "close": "/api/tasks/1%0A%0B%20%7F%C5%BF%E3%80%80%0Aa2/close"
+  },
+  {
+   "task_id": "'K#א中א<_bא'  Å\u001e7",
+   "get": "/api/tasks/%27%E2%84%AA%23%D7%90%E4%B8%AD%D7%90%3C_b%D7%90%27%E2%81%9F%E2%80%8A%E2%84%AB%1E7",
+   "close": "/api/tasks/%27%E2%84%AA%23%D7%90%E4%B8%AD%D7%90%3C_b%D7%90%27%E2%81%9F%E2%80%8A%E2%84%AB%1E7/close"
+  },
+  {
+   "task_id": "۱\u001d\u001f\u001f3",
+   "get": "/api/tasks/%DB%B1%1D%1F%1F%C2%853",
+   "close": "/api/tasks/%DB%B1%1D%1F%1F%C2%853/close"
+  },
+  {
+   "task_id": "cΣ1中😀0é>Z😀😀-9",
+   "get": "/api/tasks/c%CE%A31%E4%B8%AD%F0%9F%98%800%C3%A9%3EZ%F0%9F%98%80%F0%9F%98%80-9",
+   "close": "/api/tasks/c%CE%A31%E4%B8%AD%F0%9F%98%800%C3%A9%3EZ%F0%9F%98%80%F0%9F%98%80-9/close"
+  },
+  {
+   "task_id": "\r​éK\"\f﻿​KKa/１'٠Σ6",
+   "get": "/api/tasks/%0D%E2%80%8B%C3%A9%E2%84%AA%22%0C%EF%BB%BF%E2%80%8B%E2%84%AA%E2%84%AAa%2F%EF%BC%91%27%D9%A0%CE%A36",
+   "close": "/api/tasks/%0D%E2%80%8B%C3%A9%E2%84%AA%22%0C%EF%BB%BF%E2%80%8B%E2%84%AA%E2%84%AAa%2F%EF%BC%91%27%D9%A0%CE%A36/close"
+  },
+  {
+   "task_id": "\\c\f#1１\u001dΣ\nZ۱Zc'8",
+   "get": "/api/tasks/%5Cc%0C%231%EF%BC%91%1D%CE%A3%0AZ%DB%B1Zc%278",
+   "close": "/api/tasks/%5Cc%0C%231%EF%BC%91%1D%CE%A3%0AZ%DB%B1Zc%278/close"
+  },
+  {
+   "task_id": "Σ</ 文10",
+   "get": "/api/tasks/%CE%A3%3C%2F%E2%80%A9%E6%96%8710",
+   "close": "/api/tasks/%CE%A3%3C%2F%E2%80%A9%E6%96%8710/close"
+  },
+  {
+   "task_id": "Å-# ١=Σ#́\u001c2",
+   "get": "/api/tasks/%E2%84%AB-%C2%85%23%E2%80%AF%D9%A1%3D%CE%A3%23%CC%81%1C2",
+   "close": "/api/tasks/%E2%84%AB-%C2%85%23%E2%80%AF%D9%A1%3D%CE%A3%23%CC%81%1C2/close"
+  },
+  {
+   "task_id": " \u001f\t\fÅ　👨‍👩‍👧'\u001dX\u001e\u001c#́\\ #4",
+   "get": "/api/tasks/%E2%81%9F%1F%09%0C%E2%84%AB%E3%80%80%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%27%1DX%1E%1C%7F%23%CC%81%5C%E2%80%80%234",
+   "close": "/api/tasks/%E2%81%9F%1F%09%0C%E2%84%AB%E3%80%80%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%27%1DX%1E%1C%7F%23%CC%81%5C%E2%80%80%234/close"
+  },
+  {
+   "task_id": "0\u001e۱_ı /ß٠אa\fa‍b0",
+   "get": "/api/tasks/0%1E%DB%B1_%C4%B1%E2%80%8A%2F%C3%9F%D9%A0%D7%90a%0Ca%E2%80%8Db0",
+   "close": "/api/tasks/0%1E%DB%B1_%C4%B1%E2%80%8A%2F%C3%9F%D9%A0%D7%90a%0Ca%E2%80%8Db0/close"
+  },
+  {
+   "task_id": " a  ı\u001da日本ßı.👨‍👩‍👧日本\r한中\u001c\u001f8",
+   "get": "/api/tasks/%C2%A0a%E2%80%A9%20%C4%B1%1Da%E6%97%A5%E6%9C%AC%C3%9F%C4%B1.%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%E6%97%A5%E6%9C%AC%0D%ED%95%9C%E4%B8%AD%1C%1F8",
+   "close": "/api/tasks/%C2%A0a%E2%80%A9%20%C4%B1%1Da%E6%97%A5%E6%9C%AC%C3%9F%C4%B1.%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%E6%97%A5%E6%9C%AC%0D%ED%95%9C%E4%B8%AD%1C%1F8/close"
+  },
+  {
+   "task_id": " <﻿'&bſKİ _0Å '  2",
+   "get": "/api/tasks/%20%3C%EF%BB%BF%27%26b%C5%BF%E2%84%AA%C2%85%C4%B0%E2%80%A8_0%E2%84%AB%20%27%E2%80%A9%E1%9A%802",
+   "close": "/api/tasks/%20%3C%EF%BB%BF%27%26b%C5%BF%E2%84%AA%C2%85%C4%B0%E2%80%A8_0%E2%84%AB%20%27%E2%80%A9%E1%9A%802/close"
+  },
+  {
+   "task_id": "' \u001c\"1&􏿿0",
+   "get": "/api/tasks/%27%E2%80%80%1C%221%26%F4%8F%BF%BF0",
+   "close": "/api/tasks/%27%E2%80%80%1C%221%26%F4%8F%BF%BF0/close"
+  },
+  {
+   "task_id": "0c 9",
+   "get": "/api/tasks/0c%E2%80%809",
+   "close": "/api/tasks/0c%E2%80%809/close"
+  },
+  {
+   "task_id": "ıÅıé?١ \n\u001dbſZY􏿿1",
+   "get": "/api/tasks/%C4%B1%E2%84%AB%C4%B1%C3%A9%3F%D9%A1%E2%80%AF%0A%1Db%C5%BFZY%F4%8F%BF%BF1",
+   "close": "/api/tasks/%C4%B1%E2%84%AB%C4%B1%C3%A9%3F%D9%A1%E2%80%AF%0A%1Db%C5%BFZY%F4%8F%BF%BF1/close"
+  },
+  {
+   "task_id": "a&X\u001d１'\u000b0?9文 ſ\r👨‍👩‍👧3",
+   "get": "/api/tasks/a%26X%1D%EF%BC%91%27%0B0%3F9%E6%96%87%E2%80%A8%C5%BF%0D%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A73",
+   "close": "/api/tasks/a%26X%1D%EF%BC%91%27%0B0%3F9%E6%96%87%E2%80%A8%C5%BF%0D%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A73/close"
+  },
+  {
+   "task_id": "\u001d　﻿１- \u000b\té   K1",
+   "get": "/api/tasks/%1D%E3%80%80%EF%BB%BF%EF%BC%91-%E2%80%A8%0B%09e%CC%81%E2%80%A8%C2%A0%E1%9A%80%E2%84%AA%C2%851",
+   "close": "/api/tasks/%1D%E3%80%80%EF%BB%BF%EF%BC%91-%E2%80%A8%0B%09e%CC%81%E2%80%A8%C2%A0%E1%9A%80%E2%84%AA%C2%851/close"
+  },
+  {
+   "task_id": "۱é\">\\日本Å۱9",
+   "get": "/api/tasks/%DB%B1%C3%A9%22%3E%5C%E6%97%A5%E6%9C%AC%E2%84%AB%DB%B19",
+   "close": "/api/tasks/%DB%B1%C3%A9%22%3E%5C%E6%97%A5%E6%9C%AC%E2%84%AB%DB%B19/close"
+  },
+  {
+   "task_id": "> ٠ /１Σ9_\u001e\u001e   .　\r\u001d02",
+   "get": "/api/tasks/%3E%E2%81%9F%D9%A0%E2%80%8A%2F%EF%BC%91%CE%A39_%1E%1E%E2%80%80%20%E2%80%A9.%C2%85%E3%80%80%0D%1D02",
+   "close": "/api/tasks/%3E%E2%81%9F%D9%A0%E2%80%8A%2F%EF%BC%91%CE%A39_%1E%1E%E2%80%80%20%E2%80%A9.%C2%85%E3%80%80%0D%1D02/close"
+  },
+  {
+   "task_id": "éc:1",
+   "get": "/api/tasks/%C3%A9c%3A1",
+   "close": "/api/tasks/%C3%A9c%3A1/close"
+  },
+  {
+   "task_id": "Σ😀İ\":😀?a 日本😀= :ا​ \r6",
+   "get": "/api/tasks/%CE%A3%F0%9F%98%80%C4%B0%22%3A%F0%9F%98%80%3Fa%E2%81%9F%E6%97%A5%E6%9C%AC%F0%9F%98%80%3D%E2%80%80%3A%D8%A7%E2%80%8B%20%0D6",
+   "close": "/api/tasks/%CE%A3%F0%9F%98%80%C4%B0%22%3A%F0%9F%98%80%3Fa%E2%81%9F%E6%97%A5%E6%9C%AC%F0%9F%98%80%3D%E2%80%80%3A%D8%A7%E2%80%8B%20%0D6/close"
+  },
+  {
+   "task_id": "\u001fé\n　\t >6",
+   "get": "/api/tasks/%1Fe%CC%81%0A%E3%80%80%09%E2%80%80%3E6",
+   "close": "/api/tasks/%1Fe%CC%81%0A%E3%80%80%09%E2%80%80%3E6/close"
+  },
+  {
+   "task_id": "K Y'日本é-Zا-?﻿#　cſ0ı2",
+   "get": "/api/tasks/%E2%84%AA%E2%81%9FY%27%E6%97%A5%E6%9C%ACe%CC%81-Z%D8%A7-%3F%EF%BB%BF%23%C2%85%E3%80%80c%C5%BF0%C4%B12",
+   "close": "/api/tasks/%E2%84%AA%E2%81%9FY%27%E6%97%A5%E6%9C%ACe%CC%81-Z%D8%A7-%3F%EF%BB%BF%23%C2%85%E3%80%80c%C5%BF0%C4%B12/close"
+  },
+  {
+   "task_id": "ſX0",
+   "get": "/api/tasks/%C5%BFX0",
+   "close": "/api/tasks/%C5%BFX0/close"
+  },
+  {
+   "task_id": "\u001e>\u000bßY\n9",
+   "get": "/api/tasks/%1E%3E%0B%C3%9FY%0A9",
+   "close": "/api/tasks/%1E%3E%0B%C3%9FY%0A9/close"
+  },
+  {
+   "task_id": " 9a#a\r2",
+   "get": "/api/tasks/%E2%80%A99a%23a%0D2",
+   "close": "/api/tasks/%E2%80%A99a%23a%0D2/close"
+  },
+  {
+   "task_id": "İ１中 b&<Y\t\u001céſ?١\u000b3",
+   "get": "/api/tasks/%C4%B0%EF%BC%91%7F%E4%B8%AD%E2%80%A9b%26%3CY%09%1Ce%CC%81%C5%BF%3F%D9%A1%0B3",
+   "close": "/api/tasks/%C4%B0%EF%BC%91%7F%E4%B8%AD%E2%80%A9b%26%3CY%09%1Ce%CC%81%C5%BF%3F%D9%A1%0B3/close"
+  },
+  {
+   "task_id": "1\u000bé>ßX 文1",
+   "get": "/api/tasks/1%0Be%CC%81%7F%3E%C3%9FX%E2%80%AF%E6%96%871",
+   "close": "/api/tasks/1%0Be%CC%81%7F%3E%C3%9FX%E2%80%AF%E6%96%871/close"
+  },
+  {
+   "task_id": " ß.\"\u001e ​\rא- 2",
+   "get": "/api/tasks/%20%C3%9F.%22%1E%E2%80%A8%E2%80%8B%0D%D7%90-%E2%80%8A2",
+   "close": "/api/tasks/%20%C3%9F.%22%1E%E2%80%A8%E2%80%8B%0D%D7%90-%E2%80%8A2/close"
+  },
+  {
+   "task_id": "١\u001e﻿１中K> ?éc\u001f6",
+   "get": "/api/tasks/%D9%A1%1E%EF%BB%BF%EF%BC%91%E4%B8%AD%E2%84%AA%3E%C2%A0%3Fe%CC%81c%1F6",
+   "close": "/api/tasks/%D9%A1%1E%EF%BB%BF%EF%BC%91%E4%B8%AD%E2%84%AA%3E%C2%A0%3Fe%CC%81c%1F6/close"
+  },
+  {
+   "task_id": "# 'é:7",
+   "get": "/api/tasks/%23%E2%80%8A%27%C3%A9%3A7",
+   "close": "/api/tasks/%23%E2%80%8A%27%C3%A9%3A7/close"
+  },
+  {
+   "task_id": "<\u000b\faſ 文&-:1 &K􏿿\u001cb9",
+   "get": "/api/tasks/%3C%0B%7F%0Ca%C5%BF%E2%80%AF%E6%96%87%26-%3A1%E2%80%A8%26%E2%84%AA%F4%8F%BF%BF%1Cb9",
+   "close": "/api/tasks/%3C%0B%7F%0Ca%C5%BF%E2%80%AF%E6%96%87%26-%3A1%E2%80%A8%26%E2%84%AA%F4%8F%BF%BF%1Cb9/close"
+  },
+  {
+   "task_id": "a１\t ﻿ß#ا中  ٠-&😀中 \u001e3",
+   "get": "/api/tasks/a%EF%BC%91%09%E2%80%A8%EF%BB%BF%C3%9F%23%D8%A7%E4%B8%AD%C2%A0%C2%A0%D9%A0-%26%F0%9F%98%80%E4%B8%AD%E2%80%80%1E3",
+   "close": "/api/tasks/a%EF%BC%91%09%E2%80%A8%EF%BB%BF%C3%9F%23%D8%A7%E4%B8%AD%C2%A0%C2%A0%D9%A0-%26%F0%9F%98%80%E4%B8%AD%E2%80%80%1E3/close"
+  },
+  {
+   "task_id": "١9\u001db5",
+   "get": "/api/tasks/%D9%A19%1Db5",
+   "close": "/api/tasks/%D9%A19%1Db5/close"
+  },
+  {
+   "task_id": "İ=4",
+   "get": "/api/tasks/%C4%B0%3D4",
+   "close": "/api/tasks/%C4%B0%3D4/close"
+  },
+  {
+   "task_id": " X'\\İ  ///ſa􏿿한\"2",
+   "get": "/api/tasks/%E2%80%A9X%27%5C%7F%C4%B0%E2%80%A9%E1%9A%80%2F%2F%2F%C5%BFa%F4%8F%BF%BF%ED%95%9C%222",
+   "close": "/api/tasks/%E2%80%A9X%27%5C%7F%C4%B0%E2%80%A9%E1%9A%80%2F%2F%2F%C5%BFa%F4%8F%BF%BF%ED%95%9C%222/close"
+  },
+  {
+   "task_id": "0\n\f􏿿 \r \nK\u001c1",
+   "get": "/api/tasks/0%0A%0C%F4%8F%BF%BF%E2%81%9F%0D%20%0A%E2%84%AA%1C1",
+   "close": "/api/tasks/0%0A%0C%F4%8F%BF%BF%E2%81%9F%0D%20%0A%E2%84%AA%1C1/close"
+  },
+  {
+   "task_id": "-اb👨‍👩‍👧é١4",
+   "get": "/api/tasks/-%D8%A7b%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%C3%A9%D9%A14",
+   "close": "/api/tasks/-%D8%A7b%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%C3%A9%D9%A14/close"
+  },
+  {
+   "task_id": "= ٠b٠K👨‍👩‍👧۱é3",
+   "get": "/api/tasks/%3D%C2%A0%D9%A0b%D9%A0%7F%E2%84%AA%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%DB%B1%C3%A93",
+   "close": "/api/tasks/%3D%C2%A0%D9%A0b%D9%A0%7F%E2%84%AA%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%DB%B1%C3%A93/close"
+  },
+  {
+   "task_id": "\u000b\fY=😀?5",
+   "get": "/api/tasks/%0B%0CY%3D%F0%9F%98%80%3F5",
+   "close": "/api/tasks/%0B%0CY%3D%F0%9F%98%80%3F5/close"
+  },
+  {
+   "task_id": "3",
+   "get": "/api/tasks/3",
+   "close": "/api/tasks/3/close"
+  },
+  {
+   "task_id": "-٠ \\ 'cé?/#2",
+   "get": "/api/tasks/-%D9%A0%20%5C%E2%80%A9%27c%7F%C3%A9%3F%2F%232",
+   "close": "/api/tasks/-%D9%A0%20%5C%E2%80%A9%27c%7F%C3%A9%3F%2F%232/close"
+  },
+  {
+   "task_id": ":é　日本#?\r﻿X\u001d文-Σ日本１Y 􏿿 5",
+   "get": "/api/tasks/%3Ae%CC%81%E3%80%80%E6%97%A5%E6%9C%AC%23%3F%0D%EF%BB%BFX%1D%E6%96%87-%CE%A3%E6%97%A5%E6%9C%AC%EF%BC%91Y%E2%80%8A%F4%8F%BF%BF%E2%80%AF5",
+   "close": "/api/tasks/%3Ae%CC%81%E3%80%80%E6%97%A5%E6%9C%AC%23%3F%0D%EF%BB%BFX%1D%E6%96%87-%CE%A3%E6%97%A5%E6%9C%AC%EF%BC%91Y%E2%80%8A%F4%8F%BF%BF%E2%80%AF5/close"
+  },
+  {
+   "task_id": "/ ۱a1ſ? 文-\u001d ٠😀1Σ́8",
+   "get": "/api/tasks/%2F%C2%A0%DB%B1a1%C5%BF%3F%E2%80%AF%E6%96%87-%1D%E2%80%A8%D9%A0%F0%9F%98%801%7F%CE%A3%CC%818",
+   "close": "/api/tasks/%2F%C2%A0%DB%B1a1%C5%BF%3F%E2%80%AF%E6%96%87-%1D%E2%80%A8%D9%A0%F0%9F%98%801%7F%CE%A3%CC%818/close"
+  },
+  {
+   "task_id": "﻿ 0\u001f日本👨‍👩‍👧日本é9  한‍文ß۱ Å3",
+   "get": "/api/tasks/%EF%BB%BF%E2%81%9F0%1F%E6%97%A5%E6%9C%AC%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%E6%97%A5%E6%9C%ACe%CC%819%E2%80%AF%E2%80%A8%ED%95%9C%E2%80%8D%E6%96%87%C3%9F%DB%B1%E2%80%A8%E2%84%AB3",
+   "close": "/api/tasks/%EF%BB%BF%E2%81%9F0%1F%E6%97%A5%E6%9C%AC%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7%E6%97%A5%E6%9C%ACe%CC%819%E2%80%AF%E2%80%A8%ED%95%9C%E2%80%8D%E6%96%87%C3%9F%DB%B1%E2%80%A8%E2%84%AB3/close"
+  },
+  {
+   "task_id": "\fb &\u001fKא‍١\u001f中? '‍é2",
+   "get": "/api/tasks/%0Cb%20%26%1F%E2%84%AA%D7%90%E2%80%8D%D9%A1%1F%E4%B8%AD%7F%3F%20%27%E2%80%8De%CC%812",
+   "close": "/api/tasks/%0Cb%20%26%1F%E2%84%AA%D7%90%E2%80%8D%D9%A1%1F%E4%B8%AD%7F%3F%20%27%E2%80%8De%CC%812/close"
+  },
+  {
+   "task_id": "8",
+   "get": "/api/tasks/8",
+   "close": "/api/tasks/8/close"
+  },
+  {
+   "task_id": "​​٠日本'👨‍👩‍👧1'?:0日本\r‍'👨‍👩‍👧9",
+   "get": "/api/tasks/%E2%80%8B%E2%80%8B%D9%A0%E6%97%A5%E6%9C%AC%27%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A71%27%3F%C2%85%C2%85%3A0%E6%97%A5%E6%9C%AC%0D%C2%85%E2%80%8D%27%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A79",
+   "close": "/api/tasks/%E2%80%8B%E2%80%8B%D9%A0%E6%97%A5%E6%9C%AC%27%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A71%27%3F%C2%85%C2%85%3A0%E6%97%A5%E6%9C%AC%0D%C2%85%E2%80%8D%27%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A79/close"
+  },
+  {
+   "task_id": "X1",
+   "get": "/api/tasks/X1",
+   "close": "/api/tasks/X1/close"
+  },
+  {
+   "task_id": "٠:1 \u001d\u001d -\fX3",
+   "get": "/api/tasks/%D9%A0%3A1%C2%85%20%1D%1D%E2%80%80-%0CX3",
+   "close": "/api/tasks/%D9%A0%3A1%C2%85%20%1D%1D%E2%80%80-%0CX3/close"
+  },
+  {
+   "task_id": ".\u001cX0",
+   "get": "/api/tasks/.%1CX0",
+   "close": "/api/tasks/.%1CX0/close"
+  },
+  {
+   "task_id": "1",
+   "get": "/api/tasks/%C2%851",
+   "close": "/api/tasks/%C2%851/close"
+  },
+  {
+   "task_id": "　😀א?&Z8",
+   "get": "/api/tasks/%E3%80%80%F0%9F%98%80%D7%90%3F%26Z8",
+   "close": "/api/tasks/%E3%80%80%F0%9F%98%80%D7%90%3F%26Z8/close"
+  },
+  {
+   "task_id": "Y':١:😀=Z1",
+   "get": "/api/tasks/Y%27%3A%D9%A1%3A%F0%9F%98%80%3DZ1",
+   "close": "/api/tasks/Y%27%3A%D9%A1%3A%F0%9F%98%80%3DZ1/close"
+  },
+  {
+   "task_id": "文\" 9c>\u001f﻿éé 0é１́3",
+   "get": "/api/tasks/%E6%96%87%22%E2%80%AF9c%3E%1F%EF%BB%BF%C3%A9%C3%A9%E2%81%9F0e%CC%81%EF%BC%91%CC%813",
+   "close": "/api/tasks/%E6%96%87%22%E2%80%AF9c%3E%1F%EF%BB%BF%C3%A9%C3%A9%E2%81%9F0e%CC%81%EF%BC%91%CC%813/close"
+  },
+  {
+   "task_id": "中 b1",
+   "get": "/api/tasks/%E4%B8%AD%E2%81%9Fb1",
+   "close": "/api/tasks/%E4%B8%AD%E2%81%9Fb1/close"
+  },
+  {
+   "task_id": "7",
+   "get": "/api/tasks/7",
+   "close": "/api/tasks/7/close"
+  },
+  {
+   "task_id": "\u001eİ_١'X K2",
+   "get": "/api/tasks/%1E%C4%B0_%D9%A1%27X%E2%80%A8%E2%84%AA2",
+   "close": "/api/tasks/%1E%C4%B0_%D9%A1%27X%E2%80%A8%E2%84%AA2/close"
+  },
+  {
+   "task_id": "&文?\f1",
+   "get": "/api/tasks/%26%E6%96%87%3F%0C1",
+   "close": "/api/tasks/%26%E6%96%87%3F%0C1/close"
+  },
+  {
+   "task_id": "한ſ\"Å/٠\u000b Σ👨‍👩‍👧_0",
+   "get": "/api/tasks/%ED%95%9C%C5%BF%22%E2%84%AB%2F%D9%A0%0B%E2%80%A8%CE%A3%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7_0",
+   "close": "/api/tasks/%ED%95%9C%C5%BF%22%E2%84%AB%2F%D9%A0%0B%E2%80%A8%CE%A3%F0%9F%91%A8%E2%80%8D%F0%9F%91%A9%E2%80%8D%F0%9F%91%A7_0/close"
+  },
+  {
+   "task_id": "٠\u001d١Z\u001c‍a日本😀\f <5",
+   "get": "/api/tasks/%D9%A0%1D%D9%A1Z%1C%E2%80%8Da%E6%97%A5%E6%9C%AC%F0%9F%98%80%0C%E2%80%80%3C5",
+   "close": "/api/tasks/%D9%A0%1D%D9%A1Z%1C%E2%80%8Da%E6%97%A5%E6%9C%AC%F0%9F%98%80%0C%E2%80%80%3C5/close"
+  },
+  {
+   "task_id": "é10",
+   "get": "/api/tasks/%C2%85e%CC%8110",
+   "close": "/api/tasks/%C2%85e%CC%8110/close"
+  },
+  {
+   "task_id": "􏿿&Y\"　ıZ9b\u001dΣ.\"\t&Σ 5",
+   "get": "/api/tasks/%F4%8F%BF%BF%26Y%22%E3%80%80%C4%B1Z9b%1D%CE%A3.%22%09%26%CE%A3%E2%80%805",
+   "close": "/api/tasks/%F4%8F%BF%BF%26Y%22%E3%80%80%C4%B1Z9b%1D%CE%A3.%22%09%26%CE%A3%E2%80%805/close"
+  },
+  {
+   "task_id": "﻿  Z3",
+   "get": "/api/tasks/%EF%BB%BF%E2%80%80%E1%9A%80%C2%85Z3",
+   "close": "/api/tasks/%EF%BB%BF%E2%80%80%E1%9A%80%C2%85Z3/close"
+  }
+ ]
+}
