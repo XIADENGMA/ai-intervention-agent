@@ -14,18 +14,21 @@
 //!   vectors `mcp_options`, `mcp_response` and `mcp_prompts`. The tests here run the Python
 //!   inputs of the file through the same functions.
 //! - The service manager, its port checks, its start and stop, and `update_web_content` are
-//!   locked by `service_manager.rs`, `service_client.rs`, `service_real.rs` and the vectors
-//!   `service_client` and `service_spawn`.
-//! - The notifier cases are locked by the scenarios `mcp_notify_*`.
+//!   locked by `service_manager.rs`, `service_client.rs`, `service_real.rs`, `gap_mcp_service.rs`
+//!   and the vectors `service_client` and `service_spawn`.
+//! - The notifier cases are locked by the scenarios `mcp_notify_*` and the vector `mcp_notifier`.
 //!
 //! Python cases that have no Rust form:
 //!
-//! - The nine cases that only look whether a name exists or can be called, and the one that
-//!   looks for the logger. `tools/list` shows the tool, and the binary would not link without
-//!   the rest.
-//! - `FeedbackServiceContext`, the process registry of `ServiceManager`, the cached HTTP
-//!   clients, the cached configuration and its callbacks, and the global task queue are
-//!   dropped. `api/service-client.md` and `api/tasks.md` say why.
+//! - The six cases that only look whether a name exists, can be called, or is the logger:
+//!   `test_wait_for_task_completion_exists`, `test_ensure_web_ui_running_exists`,
+//!   `test_launch_feedback_ui_exists`, `test_logger_exists`, `test_ensure_web_ui_running_callable`
+//!   and `test_wait_for_task_completion_callable`. The binary would not link without the
+//!   functions. The seventh, `test_interactive_feedback_exists`, is locked by the scenario
+//!   `mcp_tools_list`, which lists the tool.
+//! - `FeedbackServiceContext`, the singleton of `ServiceManager`, the cached HTTP clients, the
+//!   cached configuration and its callbacks, and the global task queue are dropped.
+//!   `api/service-client.md` and `api/tasks.md` say why.
 //! - `launch_feedback_ui` is folded into `FeedbackService::run`. The tests below go through the
 //!   tool call instead, which is the only way in.
 //! - `TestMain::test_retry_then_exit`: the retry loop of `main` is not ported (`api/mcp.md`).
@@ -722,4 +725,16 @@ async fn a_message_that_is_not_text_is_refused() {
         "{refused:?}"
     );
     assert!(rig.ui.posted().is_empty());
+}
+
+#[tokio::test]
+async fn a_call_asks_the_provider_once_and_posts_the_task_once() {
+    // TestInteractiveFeedback::test_reuses_async_client_for_health_check_and_task_post. Python
+    // hands one HTTP client to the check of the Web UI and to the post of the task, and counts
+    // how often it is created. The service has one client for good, so what is left to show is
+    // that a call makes one request to the provider and one post.
+    let rig = Rig::new().await;
+    rig.answered(json!({"user_input": "ok"})).await;
+    assert_eq!(rig.provider.ensured(), 1);
+    assert_eq!(rig.ui.posted().len(), 1);
 }
