@@ -54,10 +54,11 @@ This page maps the request layer of the Python Web UI to its Rust port. The work
 | `check_ip_and_generate_nonce` | private `Pipeline::before_request` | Access check, then `headers::new_nonce`, the connection address and the hidden-visitor flag. The result is `RequestFacts`. A refused client gets no nonce. |
 | `reject_cross_origin_writes` | `guard::reject_cross_origin_writes(&AppState, &RequestView, &Result<String, UntrustedHost>) -> Option<Response>` | The body is written like `json.dumps`, not like `jsonify`. |
 | `add_security_headers` | `headers::add_security_headers(&mut Response, nonce, &RequestView)` | Includes the cache policy of the static paths. |
-| the `TESTING` branch and `_ensure_base_config_runtime_hooks_registered()` | dropped | It registers the hot-reload callbacks. The access list follows the config through `Shared::access_policy`. The SSE event for a config change belongs to the SSE slice. |
+| the `TESTING` branch | dropped | Rust has no test mode of the app. |
+| `_ensure_base_config_runtime_hooks_registered()` | `config_sync::ensure_base_config_runtime_hooks(&AppState)` | The service-web slice owns it, and `run::run` calls it at the start. The access list follows the config through `Shared::access_policy`. See `service-web.md`. |
 | `_allowed_write_origins` | `origin::allowed_write_origins(host, port, external_base_urls) -> Vec<AllowedOrigin>` | `guard::reject_cross_origin_writes` passes the two `external_base_url` values: the command line and the live setting. |
 | `_get_csp_nonce` | `headers::Nonce` extension, `RequestFacts::csp_nonce` | Outside a request, call `headers::new_nonce()`. |
-| `_load_network_security_config`, `_ensure_network_security_config_loaded` | `Shared::access_policy() -> Arc<AccessPolicy>`, `AccessPolicy::from_config` | The list is built on first use and again when the configuration changes. `settings::load` is the fail-closed loader: a file that cannot be read leaves this computer only. |
+| `_load_network_security_config`, `_ensure_network_security_config_loaded` | `Shared::access_policy() -> Arc<AccessPolicy>`, `AccessPolicy::from_config` | The list is built on first use and again when the configuration changes. The config manager is the fail-closed reader: a file that cannot be read gives the last good section, or this computer only. |
 | `_normalize_addr` | `net::PyIp::parse(..)` then `unmapped()` | `PyIp` follows `ipaddress` of CPython 3.13. |
 | `_is_ip_allowed` | `AccessPolicy::is_ip_allowed(&str) -> bool` | |
 | `_parse_forwarded_for(header, hops)` | `access::parse_forwarded_for(&str, u8) -> String` | |
@@ -230,8 +231,7 @@ Also ported from `web_ui_validators.py`, because the checks above call them: `ac
 | `environ::RequestView`, `RequestFacts` | The request as Werkzeug sees it, and `g`. |
 | `limiter::Policy`, `limiter::limited` | The rate-limit decorators as data. |
 | `hosts::NetworkCards`, `SystemCards`, `FixedCards` | The network cards as a trait, so a test fakes them. |
-| `state::AppState`, `WebSettings` | The shared state, and the command-line settings that shape the checks. `AppState::new`, `with_parts`, `for_tests`, `for_tests_with_clock`. |
-| `settings::load_from_env`, `load`, `parse` | A fail-closed reader of the sections that the checks need. A stand-in until the config slice lands. |
+| `state::AppState`, `WebSettings` | The shared state, and the command-line settings that shape the checks. `AppState::with_parts`, `for_tests`, `for_tests_with_clock`. |
 | `routes::get(handler, policy)` | A `GET` route with its policy. |
 | `messages::message(key, lang, args)`, `normalize_lang`, `detect_request_lang` | The five server messages of the request layer and the language rules. A local copy until the i18n slice. |
 | `pages::render_not_found`, `render_sign_in`, `html_escape`, `ErrorPage` | The two templates and the Werkzeug error pages. |
