@@ -8,10 +8,11 @@ use std::io::{Read, Write};
 use std::net::{Shutdown, TcpStream};
 use std::time::Duration;
 
-/// The method and the path of one request.
+/// The method, the path and the `Host` header of one request.
 pub struct Request {
     pub method: String,
     pub path: String,
+    pub host: Option<String>,
 }
 
 /// Read the head of a request and drain its body. `None` for a connection that sent nothing,
@@ -39,10 +40,16 @@ pub fn read_request(stream: &mut TcpStream) -> Option<Request> {
     let mut first = lines.next()?.split(' ');
     let method = first.next()?.to_owned();
     let path = first.next()?.to_owned();
-    let length = lines
-        .filter_map(|line| line.split_once(':'))
-        .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
-        .and_then(|(_, value)| value.trim().parse::<usize>().ok())
+    let headers: Vec<(&str, &str)> = lines.filter_map(|line| line.split_once(':')).collect();
+    let header = |wanted: &str| {
+        headers
+            .iter()
+            .find(|(name, _)| name.eq_ignore_ascii_case(wanted))
+            .map(|(_, value)| value.trim())
+    };
+    let host = header("host").map(str::to_owned);
+    let length = header("content-length")
+        .and_then(|value| value.parse::<usize>().ok())
         .unwrap_or(0);
     let mut have = bytes.len() - head_end;
     while have < length {
@@ -51,7 +58,7 @@ pub fn read_request(stream: &mut TcpStream) -> Option<Request> {
             Ok(n) => have += n,
         }
     }
-    Some(Request { method, path })
+    Some(Request { method, path, host })
 }
 
 /// Write an answer and close the connection. `content_type` of `None` sends no such header.
