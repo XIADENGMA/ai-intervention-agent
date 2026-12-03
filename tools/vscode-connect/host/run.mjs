@@ -1,13 +1,16 @@
 // Run `rust-server.test.js` in a real VS Code, against the Rust Web UI.
 //
-//   node tools/vscode-connect/host/run.mjs [--dry-run] [--vscode-path PATH] [--version V]
+//   node tools/vscode-connect/host/run.mjs [--dry-run] [--direct] [--target rust|oracle] [--vscode-path PATH] [--version V]
 //
 // What it does, in order:
-//   1. starts the Rust binary with a state dir, a home, a temp dir and a port of its own, and a
-//      config that turns off the desktop notification, so that the run does not pop up anything;
+//   1. starts the Rust binary (`--target oracle`: the Python server) with a state dir, a home, a
+//      temp dir and a port of its own, and a config that turns off the desktop notification, so
+//      that the run does not pop up anything;
 //   2. builds an extension folder from packages/vscode, which stays as it is: the files that the
 //      .vsix holds, copied, and `dist` from `tsc -p . --outDir`;
-//   3. writes the user settings of a fresh VS Code profile, with serverUrl set to the server;
+//   3. writes the user settings of a fresh VS Code profile, with serverUrl set to a recording
+//      proxy in front of the server (`--direct`: to the server itself). The proxy changes nothing.
+//      After the run it prints what the host and the panel asked and what the server answered;
 //   4. writes the Mocha configuration for `@vscode/test-cli`, which points at the extension
 //      folder, the profile, the test file and the server;
 //   5. starts VS Code through `@vscode/test-cli` and prints what it prints, without the lines that
@@ -18,7 +21,8 @@
 // downloaded and no window opens.
 //
 // `--vscode-path PATH` (or AIIA_VSCODE_PATH) uses a VS Code that is already installed, such as
-// `/Applications/Visual Studio Code.app/Contents/MacOS/Electron`. Without it, test-cli downloads
+// `/Applications/Visual Studio Code.app/Contents/MacOS/Code` (older builds name the program
+// `Electron`). Without it, test-cli downloads
 // VS Code 1.110.0, the version that packages/vscode/.vscode-test.mjs names, into a cache that
 // the next run reuses (`AIIA_VSC_CACHE`).
 //
@@ -32,8 +36,9 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { runFiltered } from "../../../scripts/run_vscode_host_tests.mjs";
-import { EXT_DIR, Story, api, startServer } from "../lib.mjs";
+import { EXT_DIR, REPO, Story, api, oracleMissing, startServer } from "../lib.mjs";
 import { findTsc } from "../ext.mjs";
+import { startWebviewProxy } from "../proxy.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TEST_FILE = path.join(HERE, "rust-server.test.js");
@@ -75,14 +80,17 @@ const PACKAGED = [
 ];
 
 function parseArgs(argv) {
-  const args = { dryRun: false, vscodePath: process.env.AIIA_VSCODE_PATH || "", version: DEFAULT_VERSION };
+  const args = { dryRun: false, direct: false, target: "rust", vscodePath: process.env.AIIA_VSCODE_PATH || "", version: DEFAULT_VERSION };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--dry-run") args.dryRun = true;
+    else if (arg === "--direct") args.direct = true;
+    else if (arg === "--target") args.target = argv[++index];
     else if (arg === "--vscode-path") args.vscodePath = argv[++index];
     else if (arg === "--version") args.version = argv[++index];
     else throw new Error(`unknown argument ${arg}`);
   }
+  if (args.target !== "rust" && args.target !== "oracle") throw new Error(`--target is rust or oracle, not ${args.target}`);
   return args;
 }
 
@@ -126,18 +134,34 @@ function writeProfile(userData, serverUrl) {
 
 // The Mocha configuration for `@vscode/test-cli`, as a plain object: `defineConfig` only returns
 // what it gets, and a file below /private/tmp cannot import `@vscode/test-cli`.
-function writeConfig({ configDir, folder, userData, workspace, server, args }) {
+function writeConfig({ configDir, folder, userData, workspace, server, serverUrl, args }) {
   const config = {
     files: TEST_FILE,
     version: args.version,
     extensionDevelopmentPath: folder,
     workspaceFolder: workspace,
-    launchArgs: [`--user-data-dir=${userData}`],
-    env: { AIIA_VSC_SERVER_URL: server.base, AIIA_VSC_SERVER_LOG: path.join(path.dirname(server.state), "server.log") },
+    launchArgs: [
+      `--user-data-dir=${userData}`,
+      // A window that starts in the background counts as hidden, and Chromium slows the timers of
+      // a hidden page. Measured on the machine of the first run, with no such flag: the extension
+      // host started after 437 s, the panel took 12 s to say it was ready, and the countdown of
+      // 10 s in test 3 did not end in 2 minutes (the run failed after 11 minutes). With the three
+      // flags: 3.9 s, 3 s, and all three tests passed in 18 s. A test run must not depend on where
+      // its window is. VS Code passes unknown `--disable-...` options on to Chromium.
+      "--disable-renderer-backgrounding",
+      "--disable-background-timer-throttling",
+      "--disable-backgrounding-occluded-windows",
+    ],
+    env: { AIIA_VSC_SERVER_URL: serverUrl, AIIA_VSC_SERVER_LOG: path.join(path.dirname(server.state), "server.log") },
     mocha: { ui: "tdd", timeout: 180000 },
   };
   if (args.vscodePath) config.useInstallation = { fromPath: args.vscodePath };
   fs.mkdirSync(configDir, { recursive: true });
+  // test-cli looks for `@vscode/test-electron` from the folder of the configuration and walks up
+  // from there, as Node does. This folder is below /private/tmp, where no `node_modules` exists,
+  // so a link to the one of the repository stands in. The link is below /private/tmp too.
+  const modules = path.join(configDir, "node_modules");
+  if (!fs.existsSync(modules)) fs.symlinkSync(path.join(REPO, "node_modules"), modules, "dir");
   const file = path.join(configDir, ".vscode-test.mjs");
   fs.writeFileSync(file, `export default ${JSON.stringify(config, null, 2)};\n`);
   return { file, config };
@@ -175,8 +199,24 @@ function registeredBy(file) {
   return found;
 }
 
+// One line for each kind of request that VS Code made: how many, the kind, the method, the route
+// (a task id is shown as <id>), who asked (`host` for the extension host, which sends no `Origin`,
+// or the origin of a panel with its id shown as <id>), the status, and the CORS answer.
+function describeTraffic(exchanges) {
+  const kinds = new Map();
+  for (const entry of exchanges) {
+    const origin = entry.request.origin ? entry.request.origin.replace(/^(vscode-webview:\/\/).*$/, "$1<id>") : "host";
+    const route = entry.path.split("?")[0].replace(/\/api\/tasks\/[^/]+/, "/api/tasks/<id>");
+    const allowed = entry.response ? entry.response["access-control-allow-origin"] : undefined;
+    const acao = allowed ? allowed.replace(/^(vscode-webview:\/\/).*$/, "$1<id>").replace(/^http:\/\/127\.0\.0\.1:\d+$/, "http://127.0.0.1:<port>") : "-";
+    const line = [entry.kind, entry.method, route, `from ${origin}`, `status ${entry.status}`, `acao ${acao}`].join(" | ");
+    kinds.set(line, (kinds.get(line) || 0) + 1);
+  }
+  return [...kinds].map(([line, count]) => `${String(count).padStart(5)} x ${line}`).sort((a, b) => a.slice(8).localeCompare(b.slice(8)));
+}
+
 // What a dry run checks, so that a run that starts VS Code does not fail on something simple.
-async function dryRun({ file, config, folder, server, cliBin, userData }) {
+async function dryRun({ file, config, folder, server, tap, cliBin, userData }) {
   const syntax = spawnSync(process.execPath, ["--check", TEST_FILE], { encoding: "utf8" });
   assert.equal(syntax.status, 0, `the test file has a syntax error:\n${syntax.stderr}`);
   const found = registeredBy(TEST_FILE);
@@ -199,9 +239,21 @@ async function dryRun({ file, config, folder, server, cliBin, userData }) {
     if (fs.existsSync(path.join(EXT_DIR, name))) assert.ok(fs.existsSync(path.join(folder, name)), `the extension folder lacks ${name}`);
   }
   const settings = JSON.parse(fs.readFileSync(path.join(userData, "User", "settings.json"), "utf8"));
-  assert.equal(settings["ai-intervention-agent.serverUrl"], server.base);
+  assert.equal(settings["ai-intervention-agent.serverUrl"], tap ? tap.origin : server.base);
+  assert.equal(config.env.AIIA_VSC_SERVER_URL, settings["ai-intervention-agent.serverUrl"], "the suite and the profile name different servers");
 
   assert.ok(fs.existsSync(cliBin), `@vscode/test-cli has no ${cliBin}: run npm ci in packages/vscode`);
+  // The same lookup that test-cli makes before it starts VS Code (`mustResolve` of
+  // out/cli/platform/desktop.mjs). The first real run failed here, and the dry run did not say so.
+  const resolved = await new Promise((resolve, reject) => {
+    createRequire(import.meta.url)("enhanced-resolve")(path.dirname(file), "@vscode/test-electron", (error, found) => (error ? reject(error) : resolve(found)));
+  });
+  console.log(`test-cli finds @vscode/test-electron: ${resolved}`);
+  if (tap) {
+    const through = await api(tap.origin, "GET", "/api/health");
+    assert.equal(through.status, 200, "the recording proxy does not reach the server");
+    assert.ok(tap.exchanges.length >= 1);
+  }
   const health = await api(server.base, "GET", "/api/health");
   assert.equal(health.status, 200);
   const config2 = await api(server.base, "GET", "/api/get-notification-config");
@@ -221,18 +273,27 @@ async function main() {
   const configDir = path.join(cache, "config");
 
   let exitCode = 1;
+  let tap = null;
   try {
-    const server = await startServer("rust", {
+    const missing = args.target === "oracle" ? oracleMissing() : null;
+    if (missing) throw new Error(`the oracle cannot start: ${missing}`);
+    const server = await startServer(args.target, {
       story,
       config: (text) => text.replace(/^macos_native_enabled = .*$/m, "macos_native_enabled = false"),
     });
+    // VS Code talks to the server through a recording proxy that changes nothing: a request of the
+    // panel keeps its own `Origin: vscode-webview://<id>`. The record shows after the run what the
+    // host and the page asked and what the server answered. `--direct` leaves the proxy out.
+    tap = args.direct ? null : await startWebviewProxy({ story, upstream: server.base, pageOrigin: "http://no-page.invalid" });
+    const serverUrl = tap ? tap.origin : server.base;
     const folder = buildExtensionFolder(short);
-    writeProfile(userData, server.base);
-    const { file, config } = writeConfig({ configDir, folder, userData, workspace, server, args });
+    writeProfile(userData, serverUrl);
+    const { file, config } = writeConfig({ configDir, folder, userData, workspace, server, serverUrl, args });
     const require = createRequire(import.meta.url);
     const cliBin = path.join(path.dirname(require.resolve("@vscode/test-cli")), "bin.mjs");
 
     console.log(`server:           ${server.base}`);
+    console.log(`serverUrl:        ${serverUrl}${tap ? " (a recording proxy in front of the server)" : ""}`);
     console.log(`server log:       ${path.join(path.dirname(server.state), "server.log")}`);
     console.log(`extension folder: ${folder}`);
     console.log(`user data:        ${userData}`);
@@ -240,7 +301,7 @@ async function main() {
     console.log(`command:          ${process.execPath} ${cliBin} --config ${file}`);
 
     if (args.dryRun) {
-      await dryRun({ file, config, folder, server, cliBin, userData });
+      await dryRun({ file, config, folder, server, tap, cliBin, userData });
       console.log("dry run ok: nothing started VS Code");
       exitCode = 0;
     } else {
@@ -250,6 +311,12 @@ async function main() {
     console.error(String(error && error.stack ? error.stack : error));
     console.error(story.logs());
   } finally {
+    if (tap && !args.dryRun) {
+      const traffic = describeTraffic(tap.exchanges);
+      fs.writeFileSync(path.join(short, "traffic.txt"), `${traffic.join("\n")}\n`);
+      console.log(`\ntraffic between VS Code and the server (${tap.exchanges.length} requests, ${traffic.length} kinds; also in ${path.join(short, "traffic.txt")}):`);
+      for (const line of traffic) console.log(line);
+    }
     await story.close();
   }
   process.exit(exitCode);
