@@ -1,0 +1,24 @@
+{
+  "name": "misc_update_language",
+  "about": "POST /api/update-language stores a supported language and the next GET /api/config shows it. The value is stripped, and a missing key means auto.",
+  "steps": [
+    {"op": "request", "id": "language_before", "path": "/api/config"},
+    {"op": "request", "id": "set_0_en", "method": "POST", "path": "/api/update-language", "json": {"language": "en"}},
+    {"op": "request", "id": "config_0_en", "path": "/api/config"},
+    {"op": "request", "id": "set_1_zh-CN", "method": "POST", "path": "/api/update-language", "json": {"language": "zh-CN"}},
+    {"op": "request", "id": "config_1_zh-CN", "path": "/api/config"},
+    {"op": "request", "id": "set_2_zh-TW", "method": "POST", "path": "/api/update-language", "json": {"language": "zh-TW"}},
+    {"op": "request", "id": "config_2_zh-TW", "path": "/api/config"},
+    {"op": "request", "id": "set_3_auto", "method": "POST", "path": "/api/update-language", "json": {"language": "auto"}},
+    {"op": "request", "id": "config_3_auto", "path": "/api/config"},
+    {"op": "request", "id": "padded", "method": "POST", "path": "/api/update-language", "json": {"language": "  zh-TW  "}},
+    {"op": "request", "id": "config_padded", "path": "/api/config"},
+    {"op": "request", "id": "missing_key", "method": "POST", "path": "/api/update-language", "json": {}},
+    {"op": "request", "id": "config_missing_key", "path": "/api/config"},
+    {"op": "request", "id": "other_key", "method": "POST", "path": "/api/update-language", "json": {"lang": "en", "Language": "en"}},
+    {"op": "request", "id": "extra_keys", "method": "POST", "path": "/api/update-language", "json": {"language": "en", "extra": [1, 2], "x": null}},
+    {"op": "request", "id": "config_extra_keys", "path": "/api/config"},
+    {"op": "request", "id": "language_header_ignored", "method": "POST", "path": "/api/update-language", "headers": {"Accept-Language": "zh-CN"}, "json": {"language": "zh-TW"}},
+    {"op": "request", "id": "config_after_header", "path": "/api/config"}
+  ]
+}

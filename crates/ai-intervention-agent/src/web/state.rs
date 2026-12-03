@@ -12,6 +12,7 @@ use crate::clock::{Clock, ManualClock};
 use crate::config::{Config, ConfigHandle};
 use crate::notify::manager::NotificationManager;
 use crate::notify::settings::SettingsHandle;
+use crate::skills::SkillCache;
 use crate::tasks::{DEFAULT_MAX_TASKS, TaskQueue};
 
 use super::access::{AccessPolicy, DEFAULT_TRUSTED_PROXY_HOPS};
@@ -88,9 +89,12 @@ pub struct Shared {
     pub sign_in_failures: SignInFailures,
     /// The bus of server-sent events (`_sse_bus` in Python).
     pub events: EventBus,
-    /// The prompt and the answer of the single-task page (`current_prompt` and its neighbours in
-    /// `WebFeedbackUI`).
-    pub single_task: SingleTask,
+    /// The question that the process was started for and the answer that came back
+    /// (`current_prompt` and its neighbours in `WebFeedbackUI`), and the callback of the
+    /// countdown setting.
+    pub single_task: Arc<SingleTask>,
+    /// The catalog of `/api/skills`, which stays for thirty seconds.
+    pub skills: SkillCache,
     pub started_at: Instant,
     access: Mutex<Option<AccessLoad>>,
     shutdown: Notify,
@@ -159,7 +163,8 @@ impl AppState {
             notifier,
             limiter: Limiter::new(),
             events,
-            single_task: SingleTask::default(),
+            single_task: Arc::new(SingleTask::default()),
+            skills: SkillCache::new(),
             started_at: Instant::now(),
             access: Mutex::new(None),
             shutdown: Notify::new(),

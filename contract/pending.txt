@@ -24,3 +24,6 @@ notify_settings_persist_failed
 
 # Needs service-web and a fix in the TOML engine of the config slice. When the reset turns the table array prompt_suffix_presets into an empty array, Python writes the new key above the blank line that ends the section and Rust writes it below. Checked with run_web opening the file: this is the only difference.
 notify_settings_file_reset
+
+# Needs service-web: the server must read --prompt, --predefined-options, --task-id and --auto-resubmit-timeout after the harness defaults (the last flag wins, as in Python) and fill state.single_task from them. The route already reads that state.
+misc_config_single_question

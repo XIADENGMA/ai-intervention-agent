@@ -1,0 +1,10 @@
+{
+  "name": "misc_apidocs_switch_off",
+  "about": "A value that is not 1, true, yes or on leaves the switch off, even when it reads like a yes.",
+  "env": {"AI_AGENT_ENABLE_SWAGGER": "enabled"},
+  "steps": [
+    {"op": "request", "id": "slash", "path": "/apidocs/"},
+    {"op": "request", "id": "no_slash", "path": "/apidocs"},
+    {"op": "request", "id": "spec_file", "path": "/apispec_1.json"}
+  ]
+}

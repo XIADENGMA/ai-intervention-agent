@@ -96,11 +96,11 @@ async fn update_content(
     let has_content = !strip(&prompt).is_empty();
     {
         let mut page = state.single_task.lock();
-        page.current_prompt = prompt.clone();
-        page.current_options = options.clone();
-        page.current_options_defaults = Vec::new();
-        page.current_task_id = task_id.clone();
-        page.current_auto_resubmit_timeout = timeout;
+        page.prompt = prompt.clone();
+        page.options = options.clone();
+        page.options_defaults = Vec::new();
+        page.task_id = task_id.clone();
+        page.auto_resubmit_timeout = timeout;
         page.timeout_explicit = timeout_explicit;
         page.has_content = has_content;
         page.feedback_result = None;
