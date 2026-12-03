@@ -2,13 +2,20 @@
 //!
 //! The tables are those of the prompt-switching tests of the Python project (`r1099`, `r1100`,
 //! `r1101`). The page replays the same file in `aiia-ui-core`, so a reader of the page and a
-//! reader of the server answer the same sample the same way.
+//! reader of the server answer the same sample the same way. The sets `section` and `server`
+//! are replayed here only: they follow a `[feedback]` section through the section model and the
+//! view that the MCP process reads.
 
 use ai_intervention_agent::config::prompt_switching as ps;
+use ai_intervention_agent::config::sections::{typed_config, validate_section};
 use ai_intervention_agent::constants::{
     AUTO_RESUBMIT_TIMEOUT_DEFAULT, AUTO_RESUBMIT_TIMEOUT_MAX, AUTO_RESUBMIT_TIMEOUT_MIN,
     HEADER_LABEL_MAX_LENGTH, LOOP_LABEL_MAX_LENGTH,
 };
+use ai_intervention_agent::mcp::response::{
+    ContentBlock, append_prompt_suffix, parse_structured_response,
+};
+use ai_intervention_agent::mcp::settings::FeedbackSettings;
 use aiia_contract::vectors::{self, Replay};
 use serde_json::{Map, Value, json};
 
@@ -270,4 +277,123 @@ fn the_bounds_of_the_reply_countdown_are_those_of_python() {
         constants["countdown_default"],
         json!(AUTO_RESUBMIT_TIMEOUT_DEFAULT)
     );
+}
+
+/// The three keys of a section dump, which is what the sweep of the section model keeps.
+fn three_keys(section: &Map<String, Value>) -> Value {
+    let mut kept = Map::new();
+    for key in [
+        "resubmit_followups",
+        "resubmit_mode",
+        "prompt_suffix_presets",
+    ] {
+        kept.insert(
+            key.to_owned(),
+            section.get(key).cloned().unwrap_or(Value::Null),
+        );
+    }
+    Value::Object(kept)
+}
+
+#[test]
+fn the_section_model_reads_the_three_settings_as_python_does() {
+    // TestTheSectionModel: the defaults, the values that are read the same way every time, and
+    // the garbage that falls back without taking the section down.
+    let data = data();
+    let mut replay = Replay::new();
+    for case in list(&data["section"]["literals"], "section literals") {
+        let got = Value::Object(validate_section("feedback", &case["in"]));
+        replay.check("FeedbackSectionConfig", &case["in"], &got, &case["out"]);
+    }
+    for case in list(&data["section"]["sweep"], "section sweep") {
+        let got = three_keys(&validate_section("feedback", &case["in"]));
+        replay.check("FeedbackSectionConfig", &case["in"], &got, &case["out"]);
+    }
+    replay.finish("gap_page_c_prompts section");
+}
+
+/// What `get_feedback_config` returns for a `[feedback]` section: the section is validated as the
+/// config engine does, and the MCP view clamps and cuts what is left.
+fn settings_of(section: &Value) -> FeedbackSettings {
+    let mut sections = Map::new();
+    sections.insert(
+        "feedback".to_owned(),
+        Value::Object(validate_section("feedback", section)),
+    );
+    FeedbackSettings::from_config(&typed_config(&sections).feedback)
+}
+
+fn dump(settings: &FeedbackSettings) -> Value {
+    json!({
+        "timeout": settings.timeout,
+        "auto_resubmit_timeout": settings.auto_resubmit_timeout,
+        "resubmit_prompt": settings.resubmit_prompt,
+        "prompt_suffix": settings.prompt_suffix,
+        "resubmit_followups": settings.resubmit_followups,
+        "resubmit_mode": settings.resubmit_mode,
+        "prompt_suffix_presets": settings.prompt_suffix_presets,
+    })
+}
+
+#[test]
+fn the_server_reads_the_feedback_section_as_python_does() {
+    // TestTheServerSideConfig: the model, `get_feedback_config` on a section from before the
+    // round, and on unusable values.
+    let data = data();
+    let mut replay = Replay::new();
+    for case in list(&data["server"]["config"], "server config") {
+        let got = dump(&settings_of(&case["in"]));
+        replay.check("get_feedback_config", &case["in"], &got, &case["out"]);
+    }
+    replay.finish("gap_page_c_prompts server config");
+}
+
+#[test]
+fn the_round_sentence_follows_the_configuration_as_python_does() {
+    // test_pick_resubmit_text_follows_the_configuration
+    let data = data();
+    let mut replay = Replay::new();
+    for case in list(&data["server"]["text"], "server text") {
+        let args = &case["in"];
+        let got = settings_of(&args[0]).pick_resubmit_text(
+            args[1].as_str().expect("first"),
+            args[2].as_i64().expect("attempt"),
+        );
+        replay.check("pick_resubmit_text", args, &json!(got), &case["out"]);
+    }
+    replay.finish("gap_page_c_prompts server text");
+}
+
+#[test]
+fn the_suffix_of_an_answer_follows_the_task_as_python_does() {
+    // test_append_prompt_suffix_follows_the_task and
+    // test_parse_structured_response_passes_the_task_values_on
+    let data = data();
+    let mut replay = Replay::new();
+    for case in list(&data["server"]["suffix"], "server suffix") {
+        let args = &case["in"];
+        let got = append_prompt_suffix(
+            args[1].as_str().expect("text").to_owned(),
+            &settings_of(&args[0]).suffix_settings(),
+            args[2].as_str(),
+            args[3].as_str(),
+        );
+        replay.check("_append_prompt_suffix", args, &json!(got), &case["out"]);
+    }
+    for case in list(&data["server"]["parse"], "server parse") {
+        let args = &case["in"];
+        let blocks = parse_structured_response(
+            &args[1],
+            &settings_of(&args[0]).suffix_settings(),
+            args[2].as_str(),
+            args[3].as_str(),
+        )
+        .expect("a text answer is read");
+        let text = match blocks.last() {
+            Some(ContentBlock::Text(text)) => json!(text),
+            _ => Value::Null,
+        };
+        replay.check("parse_structured_response", args, &text, &case["out"]);
+    }
+    replay.finish("gap_page_c_prompts server suffix");
 }
