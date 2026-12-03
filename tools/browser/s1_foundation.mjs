@@ -758,6 +758,44 @@ async function runEngine(engineName, oracle, site, waitingSite, taskSite) {
       report.teardown = outcome;
       await page.close();
 
+      // A read that is on its way at the teardown. The proxy holds the answer, so the case does not
+      // depend on the timing of the boot. The abort timer of the read is the only thing the glue
+      // may still hold, the answer must write nothing into the page, and the page must say nothing.
+      // Before the spawner was stopped by the teardown, this answer panicked on a context that was
+      // gone.
+      {
+        const release = taskSite.hold("/api/tasks");
+        const held = await openPage(context, `${taskSite.base}/`, { waitStarted: false });
+        try {
+          await held.page.waitForFunction(() => window.__spy.inflight().some((url) => url.includes("/api/tasks")), null, { timeout: 10000 });
+          const during = await held.page.evaluate(async ({ appUrl }) => {
+            const glue = await import(appUrl);
+            glue.teardown();
+            return {
+              listeners: window.__spy.listeners(),
+              timers: window.__spy.timers(),
+              inflight: window.__spy.inflight(),
+              body: document.body.innerHTML,
+            };
+          }, { appUrl });
+          release();
+          const settled = await held.page.evaluate(async () => ({ ...(await window.__spy.untilQuiet(8000)), body: document.body.innerHTML }));
+          const leftover = during.timers.glue <= during.inflight.length &&
+            Object.keys(during.timers.byName).every((name) => name === "setTimeout") &&
+            during.timers.delays.every((delay) => REQUEST_TIMEOUTS_MS.includes(delay));
+          check(E, "S1-teardown", "a read in flight at the teardown leaves no listener and at most its abort timer",
+            during.listeners.glue === 0 && during.inflight.some((url) => url.includes("/api/tasks")) && leftover,
+            JSON.stringify({ listeners: during.listeners, timers: during.timers, inflight: during.inflight }));
+          check(E, "S1-teardown", "the late answer of that read ends its timer and writes nothing into the page",
+            settled.quiet && settled.timers.glue === 0 && settled.body === during.body, JSON.stringify({ quiet: settled.quiet, timers: settled.timers, sameBody: settled.body === during.body }));
+          check(E, "S1-teardown", "the late answer logs no error and no warning",
+            held.logs.errors.length === 0 && held.logs.console.every((entry) => !["error", "warning"].includes(entry.type)), JSON.stringify({ errors: held.logs.errors, console: held.logs.console.filter((entry) => ["error", "warning"].includes(entry.type)) }));
+        } finally {
+          release();
+          await held.page.close();
+        }
+      }
+
       // A switch that waits for its file when the page is torn down must write nothing when the
       // file comes.
       site.state.variant = "auto";
