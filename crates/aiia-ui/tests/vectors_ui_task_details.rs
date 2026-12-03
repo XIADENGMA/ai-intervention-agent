@@ -6,7 +6,9 @@
 //! and every state of the list. Here the same answer goes through `DetailsLoader`, and every seam
 //! writes into one list, so that the order across seams is compared too: the paint of the
 //! description, then the options, the placeholder, the countdown, the focus request. The two have
-//! to agree on that list, on the option set that was kept and on the id of the last details.
+//! to agree on that list, on the option set that was kept and on the id of the last details. The
+//! set is kept by the rule of the option boxes of S5 ([`remember_set`]), which `DetailsLoader`
+//! reaches through the seam, as the old function reached `rememberTaskOptionSet`.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -14,6 +16,7 @@ use std::rc::Rc;
 use aiia_contract::vectors::{Replay, load};
 use aiia_ui::app_ctx::AppCtx;
 use aiia_ui::description::details::{DetailsLoader, DetailsPage};
+use aiia_ui::options_view::remember_set;
 use aiia_ui::seams::{Countdown, Details, FocusRequests, OptionsView};
 use aiia_ui::state::{CountdownRecord, Task, TaskId};
 use aiia_ui_web::http::HttpError;
@@ -51,7 +54,7 @@ impl DetailsPage for Page {
     }
 }
 
-struct Boxes(Log);
+struct Boxes(Log, AppCtx);
 
 impl OptionsView for Boxes {
     fn show(&self, options: &[String], defaults: &[bool]) {
@@ -60,7 +63,9 @@ impl OptionsView for Boxes {
             .push(json!(["options", options, defaults]));
     }
 
-    fn remember(&self, _id: &TaskId, _options: &[String], _defaults: &[bool]) {}
+    fn remember(&self, id: &TaskId, options: &[String], defaults: &[bool]) {
+        remember_set(&self.1, id, options, defaults);
+    }
 
     fn show_remembered(&self) {}
 
@@ -140,7 +145,7 @@ fn play(scenario: &Value, want: &[Value]) -> Value {
         let (ctx, handles) = AppCtx::for_tests();
         let log: Log = Rc::default();
         ctx.update_seams(|seams| {
-            seams.options = Rc::new(Boxes(log.clone()));
+            seams.options = Rc::new(Boxes(log.clone(), ctx));
             seams.countdown = Rc::new(Clock(log.clone()));
             seams.focus = Rc::new(Focus(log.clone()));
         });

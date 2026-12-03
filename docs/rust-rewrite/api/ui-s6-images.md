@@ -199,9 +199,9 @@ the part of `dom-security.js` that built the tile.
 
 ## What the next slice needs
 
-- The lead connects the real lookup of `aiia_ui_core::i18n` in place of the stopgap `FlatCatalog`. S6 passes its
-  parameters (`filename`, `count`, `name`, `size`, and the plural counts) through `Translate::translate_with`.
-  Until then every text with `{{name}}` or a plural shows as a template.
+- Done in `ui-join-1`: the real lookup of `aiia_ui_core::i18n` replaced the stopgap `FlatCatalog`. S6 passes its
+  parameters (`filename`, `count`, `name`, `size`, and the plural counts) through `Translate::translate_with`, and the
+  texts show as sentences. `s6_images.mjs` counts the texts that still show a template (`S6-i18n`, must be 0).
 - The lead adds `current`, `replace`, `composer_files`, `task_files`, `close_modal`, `open_from_prompt` and
   `close_modal_from_prompt` to the traits that S3, S4 and S7 call (table above).
 - The drop of `Files` on the answer box and the key `Delete` on a focused tile belong to S4 (`keyboard-shortcuts.js`).

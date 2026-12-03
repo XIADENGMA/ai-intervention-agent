@@ -6,9 +6,12 @@
 
 use std::rc::Rc;
 
+use aiia_ui_core::i18n::Translator;
+
 use crate::app_ctx::AppCtx;
-use crate::i18n::{FlatCatalog, I18n, PageGlobals, WebLangPage, bind_language_select};
+use crate::i18n::{I18n, PageGlobals, WebLangPage, bind_language_select};
 use crate::status::StatusLine;
+use crate::web_intl::WebIntl;
 
 /// Closes the translation runtime when the page is torn down, so that a locale file that is
 /// still on its way finds nothing to write to.
@@ -29,7 +32,7 @@ pub fn init(ctx: &AppCtx) {
     let i18n = I18n::for_ctx(
         ctx,
         Rc::new(WebLangPage),
-        Box::new(FlatCatalog::new()),
+        Box::new(Translator::new(WebIntl)),
         globals.versions.clone(),
     );
     // The server writes the table of the language it rendered the page in. Registering it first
@@ -62,6 +65,7 @@ mod tests {
     use std::cell::RefCell;
     use std::collections::BTreeMap;
 
+    use aiia_ui_core::intl::NoIntl;
     use aiia_ui_core::lang::Lang;
     use leptos::reactive::owner::Owner;
 
@@ -77,7 +81,7 @@ mod tests {
             let i18n = I18n::for_ctx(
                 &ctx,
                 Rc::new(FakeLangPage::default()),
-                Box::new(FlatCatalog::new()),
+                Box::new(Translator::new(NoIntl)),
                 BTreeMap::new(),
             );
             install_i18n(&ctx, &i18n);
