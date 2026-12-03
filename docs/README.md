@@ -8,7 +8,7 @@ Long-form docs for `ai-intervention-agent`. Pick the group that matches what you
 
 - [`product.md`](product.md) · [`zh-CN`](product.zh-CN.md): what the product does, its core features, and how one question flows.
 - [`configuration.md`](configuration.md) · [`zh-CN`](configuration.zh-CN.md): every `config.toml` setting, with its default and when a change takes effect.
-- [`deployment.md`](deployment.md) · [`zh-CN`](deployment.zh-CN.md): run it on a desktop, or behind a WSGI server or reverse proxy. Includes SSE buffering and the single-worker queue limit.
+- [`deployment.md`](deployment.md) · [`zh-CN`](deployment.zh-CN.md): run it on a desktop, or behind a reverse proxy. Includes SSE buffering, the client address and the token wall.
 - [`troubleshooting.md`](troubleshooting.md) · [`zh-CN`](troubleshooting.zh-CN.md): common problems, each with symptom, cause, and fix.
 - [`mcp_tools.md`](mcp_tools.md) · [`zh-CN`](mcp_tools.zh-CN.md): the server metadata and the input and output of the `interactive_feedback` tool.
 
@@ -26,7 +26,6 @@ Long-form docs for `ai-intervention-agent`. Pick the group that matches what you
 - [`workflow.md`](workflow.md) · [`zh-CN`](workflow.zh-CN.md): the Web UI smoke test, the local CI gate, and the release flow.
 - [`i18n.md`](i18n.md): how `t()` works at run time, what each `check_i18n_*.py` gate checks, and how to add a locale.
 - [`contributor-guide-invariant-tests.md`](contributor-guide-invariant-tests.md) · [`zh-CN`](contributor-guide-invariant-tests.zh-CN.md): how to write and keep the invariant tests (`tests/test_*_invariant_*.py`).
-- [`api/index.md`](api/index.md) · [`api.zh-CN/index.md`](api.zh-CN/index.md): the Python module reference, generated from the source. Run `make docs` to regenerate both trees. Run `make docs-check` to find drift.
 
 ## Release
 
