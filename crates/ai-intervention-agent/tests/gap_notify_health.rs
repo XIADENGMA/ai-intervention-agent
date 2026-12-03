@@ -5,7 +5,7 @@
 //!
 //! - `TestStreakKeysShape`, `TestStreakBackwardCompat`, `TestStreakMutualExclusion`,
 //!   `TestStreakPiiSafety`, `TestStreakHttpIntegration` and
-//!   `TestStreakSnapshotRobustnessAcrossPtypes` (14 cases) run on `notification_summary`, the
+//!   `TestStreakSnapshotRobustnessAcrossPtypes` (12 cases) run on `notification_summary`, the
 //!   function that builds the summary, and on `GET /api/system/health`.
 //! - `TestStreakInRealNotificationManagerSendPath` (5 cases) runs on the real manager with
 //!   scripted channels. A Python channel that raises is a channel that returns an error here.
