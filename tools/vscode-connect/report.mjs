@@ -11,6 +11,11 @@
 // nothing to compare. The exit code is 1 for a failed check or a DIFF that is not known.
 //
 // Usage: node tools/vscode-connect/report.mjs FILE... [--verbose]
+//        node tools/vscode-connect/report.mjs --compare DIR DIR... [--verbose]
+//
+// `--compare` reads the files of several runs (each DIR holds host.ndjson, page.ndjson and
+// cors.ndjson) and says which row changed from one run to the next. A row that changes is a flake.
+// The exit code is 1 for a flake, for a failed check, or for a DIFF that is not known.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -31,18 +36,19 @@ export function readRows(files) {
   return rows;
 }
 
-// The first few places where two JSON values differ, as `path: left | right` lines.
-export function differences(left, right, where = "$", out = [], limit = 6) {
+// The first few places where two JSON values differ, as `path: left | right` lines. `names` are
+// the words that stand for the two sides.
+export function differences(left, right, where = "$", out = [], limit = 6, names = ["rust", "oracle"]) {
   if (out.length >= limit) return out;
   if (canonical(left) === canonical(right)) return out;
   const isObject = (value) => value && typeof value === "object";
   if (isObject(left) && isObject(right) && Array.isArray(left) === Array.isArray(right)) {
     const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
-    for (const key of keys) differences(left[key], right[key], Array.isArray(left) ? `${where}[${key}]` : `${where}.${key}`, out, limit);
+    for (const key of keys) differences(left[key], right[key], Array.isArray(left) ? `${where}[${key}]` : `${where}.${key}`, out, limit, names);
     return out;
   }
   const show = (value) => (value === undefined ? "(missing)" : JSON.stringify(value));
-  out.push(`${where}: rust ${show(left)}  |  oracle ${show(right)}`);
+  out.push(`${where}: ${names[0]} ${show(left)}  |  ${names[1]} ${show(right)}`);
   return out;
 }
 
@@ -135,12 +141,80 @@ export function exitCode({ totals }) {
   return totals.fail.rust + totals.fail.oracle + totals.diff > 0 ? 1 : 0;
 }
 
+// What one row stands for when two runs are compared: its status, and for a pass its facts. A
+// failure or a skip counts by its first line of text, because the rest may hold timings.
+function signature(row) {
+  if (!row) return "none";
+  if (row.status === "pass") return `pass ${canonical(row.facts)}`;
+  return `${row.status} ${String(row.detail || "").split("\n")[0]}`;
+}
+
+// Put the rows of several runs side by side. A row is stable when every run has the same
+// signature for it. The rows are keyed by step, engine, id and target (rust or oracle).
+export function compareRuns(runs) {
+  const rows = new Map();
+  runs.forEach((list, index) => {
+    for (const row of list) {
+      const key = `${row.step}\u0000${row.engine}\u0000${row.id}\u0000${row.target}`;
+      if (!rows.has(key)) rows.set(key, { id: row.id, engine: row.engine, step: row.step, target: row.target, title: row.title, perRun: runs.map(() => null) });
+      rows.get(key).perRun[index] = row;
+    }
+  });
+  const flaky = [];
+  let stable = 0;
+  for (const entry of [...rows.values()].sort((a, b) => `${a.step}|${a.id}|${a.engine}|${a.target}`.localeCompare(`${b.step}|${b.id}|${b.engine}|${b.target}`))) {
+    const first = signature(entry.perRun[0]);
+    if (entry.perRun.every((row) => signature(row) === first)) stable += 1;
+    else flaky.push(entry);
+  }
+  return { runs: runs.length, rows: rows.size, stable, flaky };
+}
+
+export function renderCompare({ runs, rows, stable, flaky }) {
+  const out = [];
+  for (const entry of flaky) {
+    out.push(`FLAKE ${entry.id.padEnd(4)} ${entry.engine.padEnd(8)} ${entry.target.padEnd(6)} ${entry.title}`);
+    entry.perRun.forEach((row, index) => {
+      out.push(`       run ${index + 1}: ${row ? row.status : "no row"}${row && row.status !== "pass" ? ` ${String(row.detail || "").split("\n")[0]}` : ""}`);
+    });
+    const passes = entry.perRun.filter((row) => row && row.status === "pass");
+    if (passes.length > 1) {
+      for (const line of differences(passes[0].facts, passes[passes.length - 1].facts, "$", [], 6, ["first run", "last run"])) out.push(`       ${line}`);
+    }
+  }
+  out.push(`runs ${runs}: ${rows} rows, stable ${stable}, flaky ${flaky.length}`);
+  return out.join("\n");
+}
+
+function readKnown() {
+  const knownFile = path.join(HERE, "known.json");
+  return fs.existsSync(knownFile) ? JSON.parse(fs.readFileSync(knownFile, "utf8")) : [];
+}
+
+function stepFiles(dir) {
+  return ["host", "page", "cors"].map((step) => path.join(dir, `${step}.ndjson`));
+}
+
 export function main(argv = process.argv.slice(2)) {
   const verbose = argv.includes("--verbose");
-  const files = argv.filter((arg) => !arg.startsWith("--"));
-  const knownFile = path.join(HERE, "known.json");
-  const known = fs.existsSync(knownFile) ? JSON.parse(fs.readFileSync(knownFile, "utf8")) : [];
-  const result = build(readRows(files), known);
+  const compare = argv.includes("--compare");
+  const args = argv.filter((arg) => !arg.startsWith("--"));
+  const known = readKnown();
+  if (compare) {
+    // One directory for each run. Each run is reported by its own totals line first.
+    const perRun = args.map((dir) => readRows(stepFiles(dir)));
+    let status = 0;
+    perRun.forEach((rows, index) => {
+      const result = build(rows, known);
+      const totals = render(result).split("\n").filter((line) => line.startsWith("checks "));
+      console.log(`run ${index + 1} (${args[index]}): ${totals.join(" ")}`);
+      status ||= exitCode(result);
+    });
+    const comparison = compareRuns(perRun);
+    console.log(renderCompare(comparison));
+    return status || (comparison.flaky.length > 0 ? 1 : 0);
+  }
+  const result = build(readRows(args), known);
   console.log(render(result, { verbose }));
   return exitCode(result);
 }
