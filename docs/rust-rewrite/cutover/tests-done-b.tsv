@@ -37,7 +37,7 @@ tests/test_notification_inflight_load_no_exists_r511.py	removed	rust:crates/ai-i
 tests/test_notification_inflight_no_intermediate_list_r513.py	removed	n/a: no-intermediate-list form in Python inflight store	0
 tests/test_notification_inflight_persist_snapshot_r504.py	removed	n/a: one-timestamp form in Python	0
 tests/test_notification_inflight_persistence_r136.py	removed	vector:notify_manager	0
-tests/test_notification_inflight_real_directory_r794.py	open	The file imports the removed notification_manager and config manager. The life of the in-flight file is in vector:notify_manager, but nothing locks where the file goes or that an unwritable directory never hurts a send.	0
+tests/test_notification_inflight_real_directory_r794.py	removed	rust:crates/ai-intervention-agent/tests/open_b_inflight_directory.rs;vector:notify_manager;n/a: a config manager that raises and a missing optional import have no Rust form	0
 tests/test_notification_latency_histogram_r191.py	removed	rust:crates/ai-intervention-agent/tests/gap_notify_latency.rs;vector:notify_manager;vector:system_obs_render	0
 tests/test_notification_latency_inf_bucket_constant_r649.py	removed	n/a: constant reuse form in Python	0
 tests/test_notification_lazy_import.py	removed	n/a: import laziness of Python modules	0
