@@ -1,0 +1,59 @@
+{
+  "name": "service_web_lease_exit_cancelled",
+  "about": "A lease that comes alive in the half second after a release keeps the Web UI running. The next release ends it.",
+  "server_args": [
+    "--exit-when-unused"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "renew_a",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_a",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_a_at_once",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "sleep",
+      "ms": 1500
+    },
+    {
+      "op": "request",
+      "id": "still_up",
+      "path": "/api/health"
+    },
+    {
+      "op": "request",
+      "id": "release_a_again",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "expect_exit",
+      "id": "exit",
+      "timeout_ms": 15000
+    }
+  ]
+}

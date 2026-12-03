@@ -1,0 +1,92 @@
+{
+  "name": "mcp_notify_answer_not_held_by_bark",
+  "about": "The Bark server holds the answer to the delete for four seconds. The call still ends with the answer of the user at once, because the delete runs in the background. The delete reaches the fake server in the end.",
+  "bark": [
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"code\":200,\"message\":\"success\"}"
+    },
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"code\":200,\"message\":\"success\"}",
+      "delay_ms": 4000
+    }
+  ],
+  "config": {
+    "notification": {
+      "enabled": true,
+      "web_enabled": false,
+      "sound_enabled": false,
+      "system_enabled": false,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "device-key-1",
+      "bark_timeout": 5,
+      "bark_retract": true,
+      "retry_count": 0
+    }
+  },
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Is the answer held by Bark?"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_task",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "bark_log",
+      "id": "push",
+      "requests": 1
+    },
+    {
+      "op": "http",
+      "id": "answer",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "No."
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result",
+      "response_to": 10,
+      "timeout_ms": 2500
+    },
+    {
+      "op": "bark_log",
+      "id": "retraction",
+      "requests": 2
+    }
+  ]
+}
