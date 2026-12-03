@@ -146,7 +146,7 @@ Every body below has the `\uXXXX` escapes, the sorted keys and the final newline
 | Python | Rust | Notes |
 | --- | --- | --- |
 | `WebFeedbackUI.update_content` | `SingleTask::update_content(&str, Option<Vec<String>>, Option<String>)` | Replaces the prompt, the options and the task id, and clears the defaults. It keeps the countdown and the answer. `has_content` follows the prompt without stripping it. |
-| the fields `current_prompt`, `current_options`, `current_options_defaults`, `current_task_id`, `current_auto_resubmit_timeout`, `_single_task_timeout_explicit`, `has_content`, `initial_empty`, `feedback_result` | `PageState`, with `PageState::new` for `__init__` and `Default` for a page with no prompt | |
+| the fields `current_prompt`, `current_options`, `current_options_defaults`, `current_task_id`, `current_auto_resubmit_timeout`, `_single_task_timeout_explicit`, `has_content`, `initial_empty`, `feedback_result` | `single_task::SingleTaskState`, with `SingleTaskState::new` for `__init__`, `From<&Seed>` for the command line and `Default` for a page with no prompt | |
 | `_state_lock` | `SingleTask::lock()` | The mutex ignores poison, because the fields stay valid. |
 | `self.feedback_result = ...` at the end of `/api/submit` | `SingleTask::record_answer` | Keeps the answer, empties the prompt and the options. Leaves the option defaults. |
 | the read and clear of `/api/feedback` | `SingleTask::take_feedback` | An empty answer counts as none, and is cleared. |
@@ -171,7 +171,7 @@ Dropped from this slice. The brief names it, but no view of the slice imports it
 | --- | --- | --- |
 | `web/answers.rs` | `sanitize_selected_options`, `selected_options_from_form`, `request_lang`, `request_text`, `refused_answer_response`, `no_answer_response` | Both submit routes use them. Neither route module may import the other. |
 | `web/countdown.rs` | `int_from_value`, `default_auto_resubmit_timeout` | Create and update read the countdown the same way. |
-| `web/single_task.rs` | `PageState`, `SingleTask`, `FeedbackResult` | The page state is shared by the three feedback routes. The server wiring builds it from the command line, and the misc routes read it. |
+| `web/single_task.rs` | `SingleTaskState`, `SingleTask`, `Seed`, `FeedbackResult`, `empty_result` | The page state is shared by the three feedback routes. `AppState::with_parts` builds it from the command line, and the misc routes read it. |
 | `web/routes/json_body.rs` | `get_json`, `GetJsonError`, `payload_too_large` | `request.get_json(silent=False)` for create and update, which word their errors themselves. |
 
 ## Behavior worth knowing
@@ -248,5 +248,5 @@ These rules are covered by vectors only. A scenario cannot reach them over HTTP.
 
 ## Notes for the lead
 
-- The server wiring must build `SingleTask` from the command line (`--prompt`, `--predefined-options`, the countdown). `PageState::new` takes the same arguments as `WebFeedbackUI.__init__`.
+- The server wiring builds `SingleTask` from the command line (`--prompt`, `--predefined-options`, the countdown). `AppState::with_parts` does it with `SingleTaskState::from(&WebSettings::seed)`, and `SingleTaskState::new` takes the same arguments as `WebFeedbackUI.__init__`.
 - The misc routes read and write `SingleTask` through `lock()`. They share the one mutex.

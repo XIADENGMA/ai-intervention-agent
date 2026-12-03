@@ -6,10 +6,19 @@
 
 use std::path::PathBuf;
 
+use clap::builder::{OsStringValueParser, TypedValueParser};
 use clap::{Args, Parser, Subcommand};
 
-/// Seconds the page waits before it answers for the user, when a task does not say.
-pub const AUTO_RESUBMIT_TIMEOUT_DEFAULT: i64 = 240;
+use crate::config::pyint::parse_int;
+use crate::constants::AUTO_RESUBMIT_TIMEOUT_DEFAULT;
+
+/// `type=int` of argparse, which is Python's `int(text)`: white space around the number, and
+/// underscores between digits, are allowed. A number beyond `i64` stops at the limit, which the
+/// countdown clamps like any other number that is too large.
+fn python_int(text: &str) -> Result<i64, String> {
+    let number = parse_int(text).ok_or_else(|| format!("invalid int value: '{text}'"))?;
+    Ok(i64::try_from(number).unwrap_or(if number < 0 { i64::MIN } else { i64::MAX }))
+}
 
 /// MCP server with a Web UI.
 #[derive(Debug, Parser)]
@@ -29,7 +38,10 @@ pub enum Command {
     Web(WebArgs),
 }
 
+/// The flags behave as argparse made them behave. A flag given twice keeps its last value, and
+/// the start of a long name is enough when it is not the start of another name.
 #[derive(Debug, Clone, Args)]
+#[command(args_override_self = true, infer_long_args = true)]
 pub struct WebArgs {
     /// Text shown to the user, as Markdown. Empty means no first task.
     #[arg(long, default_value = "我已经实现了您请求的更改。")]
@@ -44,11 +56,16 @@ pub struct WebArgs {
     pub task_id: Option<String>,
 
     /// Seconds before the page answers on its own. 0 turns the countdown off.
-    #[arg(long, default_value_t = AUTO_RESUBMIT_TIMEOUT_DEFAULT)]
+    #[arg(
+        long,
+        default_value_t = AUTO_RESUBMIT_TIMEOUT_DEFAULT,
+        value_parser = python_int,
+        allow_negative_numbers = true
+    )]
     pub auto_resubmit_timeout: i64,
 
-    /// Write the feedback to this JSON file when the server stops.
-    #[arg(long)]
+    /// Write the feedback to this JSON file when the server stops. An empty path means none.
+    #[arg(long, value_parser = OsStringValueParser::new().map(PathBuf::from))]
     pub output_file: Option<PathBuf>,
 
     /// Address to listen on. Loopback by default.

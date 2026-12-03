@@ -22,6 +22,7 @@ use aiia_ui_core::notify::ChannelResult;
 use aiia_ui_core::status::StatusKind;
 use aiia_ui_core::task_diff::Countdown as CountdownView;
 use aiia_ui_web::audio::SoundFile;
+use aiia_ui_web::http::FilePart;
 use aiia_ui_web::notify::Permission;
 use serde_json::{Map, Value};
 
@@ -53,6 +54,11 @@ pub trait Status {
         let _ = duration_ms;
         self.status(message, StatusKind::Success);
     }
+
+    /// Hide the message of the task page and leave the one of the waiting page. JS:
+    /// `hideInlineStatus` (`app.js:1244`). Added by S4, which calls it when an answer starts. The
+    /// default does nothing, so a service that has no such box needs no change.
+    fn hide_inline(&self) {}
 }
 
 /// Look up a translation. Owner: S1. JS: `window.AIIA_I18N.t`.
@@ -84,12 +90,37 @@ pub trait TaskStore {
 
 /// The composer, the one text box and its options that serve every task. Owner: S3. JS:
 /// `saveComposerState`, `restoreComposerInputs`, `clearComposerInputs`
-/// (`multi_task.js:428-516`).
+/// (`multi_task.js:428-516`), `requestFeedbackInputFocus` and `maybeApplyPendingInputFocus`
+/// (`multi_task.js:4005-4033`).
+///
+/// S3 changed the first reading of S1: a snapshot is read for a task, because the option boxes
+/// belong to the task they were drawn for, and `restore` takes the parked parts, because a task
+/// without a parked text leaves the box as it is.
 pub trait ComposerPort {
-    fn snapshot(&self) -> ComposerSnapshot;
-    fn restore(&self, snapshot: &ComposerSnapshot);
+    /// What `saveComposerState(task)` keeps: the text of the box, the ticked option boxes when
+    /// the boxes on screen were drawn for `task` (else `options` is `None`), and the pictures.
+    fn snapshot(&self, task: &TaskId) -> ComposerSnapshot;
+    /// `restoreComposerInputs`: write the parked text when there is one, and show the parked
+    /// pictures when there are any. Option boxes are drawn by the details of the task.
+    fn restore(&self, text: Option<&str>, images: &[ImageItem]);
+    /// `clearComposerInputs`: empty box, no pictures. The object URLs of the pictures stay valid,
+    /// because a parked copy of the list shares them.
     fn clear(&self);
+    /// Put the caret in the box.
     fn focus(&self);
+    /// `requestFeedbackInputFocus`: the box takes the focus when a task shows next, if that
+    /// happens within 8 s.
+    fn request_focus(&self);
+    /// `maybeApplyPendingInputFocus`.
+    fn apply_pending_focus(&self);
+    /// Ask to be called each time a switch of task has loaded the composer. The byte counter of
+    /// the box redraws then (`refreshFeedbackCharCounter`).
+    fn on_loaded(&self, handler: Box<dyn Fn()>);
+    /// Call the handlers of [`ComposerPort::on_loaded`].
+    fn loaded(&self);
+    /// `rememberUnsentText`: tasks closed. Offer back the text that somebody typed for one of
+    /// them, above the box, until it is restored or dismissed.
+    fn remember_unsent(&self, removed: &[TaskId], completed: &[TaskId]);
 }
 
 /// Turn Markdown into the page. Owner: S7. JS: `renderMarkdownContent` (`app.js:604`) and
@@ -124,13 +155,14 @@ pub enum NotifyEvent {
 /// `notificationManager` (`notification-manager.js`) and `testNotification` (`app.js:2352`).
 ///
 /// Which slice calls what: S3 sends the new tasks through [`Notifier::dispatch`]. S4 sends the
-/// help hint and runs the test on `Ctrl+Shift+N`. S9 applies the settings, reads the permission
-/// and the audio state for its status rows, and keeps the custom sound.
+/// help hint and runs the test on `Ctrl+Shift+N`. S9 does not use this seam. It applies the
+/// settings, reads the permission and the audio state for its status rows, and keeps the custom
+/// sound through [`NotifyControl`].
 pub trait Notifier {
     /// `notificationManager.init()`: bind the permission listeners, register the service worker,
-    /// load the sounds. S9 calls it once the stored settings are applied, because the listeners
-    /// need to know whether the person turned the automatic request off. Every call after the
-    /// first gives the same answer.
+    /// load the sounds. S8 calls it once the stored settings are applied (the
+    /// [`SettingsApplied`] seam), because the listeners need to know whether the person turned
+    /// the automatic request off. Every call after the first gives the same answer.
     fn init(&self) -> LocalFuture<()>;
     /// `dispatchEvent`: fire and forget.
     fn dispatch(&self, event: &NotifyEvent);
@@ -164,18 +196,31 @@ pub trait Notifier {
 }
 
 /// The tab bar. Owner: S3. JS: `renderTaskTabs`, `updateCountdownRingColors`,
-/// `clearTaskLocalState`, `setActiveTaskId` (`multi_task.js:2403`, `:2835`, `:615`, `:388`).
+/// `clearTaskLocalState`, `setActiveTaskId`, `switchTask` (`multi_task.js:2403`, `:2835`, `:615`,
+/// `:388`, `:2724`).
 pub trait Tabs {
+    /// `renderTaskTabs`: make the bar show the open tasks of the list.
     fn render(&self);
     fn ring_colors(&self, old_active: Option<&TaskId>, new_active: Option<&TaskId>);
+    /// What the page keeps for a task that left the list, except the countdown of S4.
     fn clear_local(&self, id: &TaskId);
+    /// `setActiveTaskId`: park the composer of the task on screen, make `next` the active one and
+    /// load its composer.
     fn set_active(&self, next: Option<TaskId>);
+    /// `announceBarkTestOpened`: the toast of a page that a Bark test push opened. It comes once.
+    /// The address is read when the page starts, and the id of a deep link goes to the board.
     fn apply_deep_link(&self);
+    /// `switchTask(id)`: what a click on a tab does, and what a deep link does when its task has
+    /// come in the list. S3 added the method, so that the board can ask for a switch.
+    fn switch(&self, id: &TaskId);
 }
 
 /// The hint that new tasks arrived. Owner: S3. JS: `showNewTaskNotification`
-/// (`multi_task.js:3930`) and `showNewTaskVisualHint`.
+/// (`multi_task.js:3930`) and `showNewTaskVisualHint` (`multi_task.js:3843`).
 pub trait NewTaskHint {
+    /// `showNewTaskNotification`: tell the notifier. The in-page hint is the fallback of the old
+    /// code when no notification manager exists, and the notifier of S8 asks for it by
+    /// [`NewTaskHint::visual`] when the page is in front.
     fn show(&self, count: usize, ids: &[TaskId], summary: &str);
     /// `window.showNewTaskVisualHint(count)`: only the in-page hint, with no notification and no
     /// sound. The notification manager calls it when the tab is in view. [`NewTaskHint::show`]
@@ -218,9 +263,32 @@ pub trait Images {
     fn collect(&self, id: &TaskId) -> Vec<ImageItem>;
     fn clear(&self);
     fn count(&self) -> usize;
+    /// The pictures of the composer as the Submit button sends them, once none is being
+    /// shrunk. JS: `waitForImageProcessing(selectedImages)` (`app.js:1859`). The list keeps the
+    /// place of every picture: one that has no file, or that the wait dropped, is `None`, and the
+    /// form names each file by its place, `image_<index>`. Added by S4, which sends the answer.
+    fn composer_files(&self) -> LocalFuture<Vec<Option<FilePart>>>;
+    /// The pictures that go out with the answer of a task whose countdown ended, once none is
+    /// being shrunk. JS: `waitForImageProcessing` over `collectImagesForTask` (`multi_task.js:3536`,
+    /// `:3575`). Only the pictures that have a file, in order, so the places are dense. Added by S4.
+    fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<FilePart>>;
+    /// `selectedImages` as it is now, every item, also one that is still loading. S3 added the
+    /// method for the park of a composer (`saveComposerState`).
+    fn current(&self) -> Vec<ImageItem>;
+    /// Make `images` the list of the composer and draw its previews, the counter and the
+    /// visibility of the preview area, as `restoreComposerInputs` and `clearComposerInputs` do. An
+    /// empty list empties the area. Unlike `clear`, it revokes no object URL, because a parked
+    /// copy of the list shares them. S3 added the method for the park of a composer.
+    fn replace(&self, images: &[ImageItem]);
 }
 
 /// The countdown of a task. Owner: S4. JS: `startTaskCountdown` (`multi_task.js:3488`).
+///
+/// The board of S2 runs the countdowns, and it starts one itself when its own read of the details
+/// arrives. S4 draws the ring and sends the automatic answer through [`BoardHooks`], and ends a
+/// countdown through [`Live::clear_countdown`]. This seam is left for the one caller that goes
+/// round the board, the `DetailsLoader` of S7. When `Details::load` forwards to
+/// [`Live::load_details`], as the note of that method says, nothing calls it and it goes.
 pub trait Countdown {
     fn start(&self, id: &TaskId, remaining_s: f64, total_s: Option<f64>);
     fn stop(&self, id: &TaskId);
@@ -256,18 +324,6 @@ pub trait Animations {
     fn retire(&self);
     /// The page leaves the closed state: empty the container and start the sprout again.
     fn reactivate(&self);
-}
-
-/// Keep the page from announcing a change that it made itself. Owner: S2. JS:
-/// `window.suppressLocalConfigChangedEcho(ms)` (`multi_task.js:981`).
-///
-/// The server tells every open page when its configuration changes, and the page that made the
-/// change hears it too. The settings dialog calls this just before each request that changes the
-/// configuration (notification settings, reply settings, language), so that the page ignores the
-/// echo and does not reset a form that the person is still editing.
-pub trait ConfigEcho {
-    /// Ignore `config_changed` events for the next `ms` milliseconds.
-    fn suppress(&self, ms: u32);
 }
 
 /// What `describeTestResult` made of the answers of a test notification.
@@ -379,6 +435,15 @@ pub trait CounterControl {
     fn refresh(&self);
 }
 
+/// Show a task, and ask for the focus of the answer box. Owner: S3. JS: `switchTask`
+/// (`multi_task.js:2723`) and `requestFeedbackInputFocus` (`:4009`). Added by S4, which moves on
+/// to the next task after an answer, as a stand-in until S3 lands: S3 offers `Tabs::switch` and
+/// `ComposerPort::request_focus`.
+pub trait TaskSwitcher {
+    fn switch_to(&self, id: &TaskId);
+    fn request_input_focus(&self);
+}
+
 /// "Insert code": read the clipboard and put the text into the answer box as a fenced code block.
 /// Owner: S5. JS: `insertCodeFromClipboard` (`app.js:1341`). The button of the answer box starts it
 /// by itself. The key Alt+C is bound by S4, which starts it through this seam.
@@ -447,6 +512,16 @@ pub trait Live {
     fn shared_mode(&self) -> SharedMode;
     /// `refreshPageSafely()` (`app.js:2195`): reload the page, with the two fallbacks.
     fn refresh_page(&self);
+    /// `showNoContentPage()` (`app.js:1128`): show the waiting page, and keep its buttons hidden
+    /// while a hook says that the closed card is up. Added by S4. The closed card sits on that
+    /// page, and the page is the driver's, so the card asks for it here and draws nothing twice.
+    fn show_no_content_page(&self);
+    /// `fetchFeedbackPromptsFresh()` (`multi_task.js:808`): read the prompts of the server and
+    /// keep them in [`crate::AppCtx::prompts`], with the path of the config file. The request
+    /// starts when this is called, and the future ends once the answer has been applied. A
+    /// request that fails leaves the prompts that the page has. Added by S4, whose automatic
+    /// answer asks for the resubmit prompt when the box is empty.
+    fn fetch_prompts(&self) -> LocalFuture<()>;
 }
 
 /// What the board of S2 asks the slices that draw the page to do. Owner: S2. Each method stands
@@ -477,6 +552,11 @@ pub trait BoardHooks {
     /// `ShowDetails`: show the prompt, the options and the placeholder of the task whose details
     /// came (`updateDescriptionDisplay`, `updateOptionsDisplay`, `updateFeedbackPlaceholder`).
     fn show_details(&self, _id: &TaskId, _task: &TaskDetail) {}
+    /// Not an effect of the board. `switchTask` of S3 calls it when the task that the reader
+    /// chose has a prompt in the list, so the prompt and the placeholder show before the details
+    /// come (`updateDescriptionDisplay`, `updateFeedbackPlaceholder`). The options stay as they
+    /// are.
+    fn show_cached(&self, _task: &Task) {}
     /// `ApplyPendingFocus` (`maybeApplyPendingInputFocus`).
     fn apply_pending_focus(&self) {}
     /// `SwitchTask`: a link asked for this task, so switch to it (`switchTask(id)`).
@@ -561,21 +641,22 @@ pub struct Seams {
     pub focus: Rc<dyn FocusRequests>,
     pub viewer: Rc<dyn ImageViewer>,
     pub images: Rc<dyn Images>,
-    pub countdown: Rc<dyn Countdown>,
     pub shortcuts: Rc<dyn Shortcuts>,
     pub theme: Rc<dyn ThemeControl>,
     pub help: Rc<dyn ShortcutHelp>,
     pub animations: Rc<dyn Animations>,
-    pub config_echo: Rc<dyn ConfigEcho>,
     pub notify_control: Rc<dyn NotifyControl>,
     pub settings_applied: Rc<dyn SettingsApplied>,
     pub options: Rc<dyn OptionsView>,
     pub counter: Rc<dyn CounterControl>,
     pub code_insert: Rc<dyn CodeInsert>,
+    pub countdown: Rc<dyn Countdown>,
     /// Owner: S2.
     pub live: Rc<dyn Live>,
     /// The hooks of the board. A slice adds its own with [`HookHub::add`].
     pub hooks: Rc<HookHub>,
+    /// Stand-in until S3 lands.
+    pub task_switcher: Rc<dyn TaskSwitcher>,
 }
 
 impl Seams {
@@ -594,19 +675,19 @@ impl Seams {
             focus: Rc::new(doubles::RecordingFocus::default()),
             viewer: Rc::new(doubles::FakeImageViewer::default()),
             images: Rc::new(doubles::FakeImages::default()),
-            countdown: Rc::new(doubles::FakeCountdown::default()),
             shortcuts: Rc::new(doubles::RecordingShortcuts::default()),
             theme: Rc::new(doubles::RecordingThemeControl::default()),
             help: Rc::new(doubles::RecordingShortcutHelp::default()),
             animations: Rc::new(doubles::RecordingAnimations::default()),
-            config_echo: Rc::new(doubles::RecordingConfigEcho::default()),
             notify_control: Rc::new(doubles::FakeNotifyControl::default()),
             settings_applied: Rc::new(doubles::ReadyApplied),
             options: Rc::new(doubles::RecordingOptions::default()),
             counter: Rc::new(doubles::RecordingCounter::default()),
             code_insert: Rc::new(doubles::RecordingCodeInsert::default()),
+            countdown: Rc::new(doubles::FakeCountdown::default()),
             live: Rc::new(doubles::RecordingLive::default()),
             hooks: Rc::new(HookHub::default()),
+            task_switcher: Rc::new(doubles::RecordingTaskSwitcher::default()),
         }
     }
 }
@@ -616,7 +697,7 @@ impl Seams {
 /// not carry it, because the linker drops what nothing uses.
 pub mod doubles {
     use std::cell::{Cell, RefCell};
-    use std::collections::{HashMap, HashSet};
+    use std::collections::HashMap;
 
     use super::*;
 
@@ -647,6 +728,8 @@ pub mod doubles {
         pub messages: RefCell<Vec<(String, StatusKind)>>,
         /// The pills that were asked for directly, with their time in milliseconds.
         pub toasts: RefCell<Vec<(String, u32)>>,
+        /// How often the task page's message was asked to hide.
+        pub hides: Cell<u32>,
     }
 
     impl Status for RecordingStatus {
@@ -659,9 +742,14 @@ pub mod doubles {
                 .borrow_mut()
                 .push((message.to_owned(), duration_ms));
         }
+
+        fn hide_inline(&self) {
+            self.hides.set(self.hides.get() + 1);
+        }
     }
 
-    /// Answers with the key, or with the text a test set for it.
+    /// Answers with the key, or with the text a test set for it. When the caller gives arguments,
+    /// the `{{name}}` fillers of the text are filled, as `t(key, params)` of the page does.
     #[derive(Debug)]
     pub struct EchoTranslate {
         pub lang: Cell<Lang>,
@@ -682,12 +770,25 @@ pub mod doubles {
             self.lang.get()
         }
 
-        fn t(&self, key: &str, _args: Option<&Args>) -> String {
-            self.texts
+        fn t(&self, key: &str, args: Option<&Args>) -> String {
+            let text = self
+                .texts
                 .borrow()
                 .get(key)
                 .cloned()
-                .unwrap_or_else(|| key.to_owned())
+                .unwrap_or_else(|| key.to_owned());
+            match args {
+                Some(args) => {
+                    let params: aiia_ui_core::i18n::Params = args
+                        .iter()
+                        .map(|(name, value)| {
+                            (name.clone(), aiia_ui_core::jscompat::JsValue::from(value))
+                        })
+                        .collect();
+                    aiia_ui_core::i18n::interpolate_mustache(&text, Some(&params))
+                }
+                None => text,
+            }
         }
     }
 
@@ -739,31 +840,84 @@ pub mod doubles {
         }
     }
 
-    /// A composer that keeps one snapshot and counts the calls.
-    #[derive(Debug, Default)]
+    /// A composer made of plain data: the box, the option boxes with the task they were drawn
+    /// for, and the pictures. It counts the calls.
+    #[derive(Default)]
     pub struct FakeComposer {
-        pub current: RefCell<ComposerSnapshot>,
+        pub text: RefCell<String>,
+        /// The task that the option boxes on screen were drawn for, and which of them are ticked.
+        pub options: RefCell<Option<(TaskId, Vec<bool>)>>,
+        pub images: RefCell<Vec<ImageItem>>,
         pub calls: Calls,
+        loaded: RefCell<Vec<Box<dyn Fn()>>>,
     }
 
     impl ComposerPort for FakeComposer {
-        fn snapshot(&self) -> ComposerSnapshot {
-            self.calls.push("snapshot");
-            self.current.borrow().clone()
+        fn snapshot(&self, task: &TaskId) -> ComposerSnapshot {
+            self.calls.push(format!("snapshot {task}"));
+            ComposerSnapshot {
+                text: Some(self.text.borrow().clone()),
+                options: self
+                    .options
+                    .borrow()
+                    .as_ref()
+                    .filter(|(owner, _)| owner == task)
+                    .map(|(_, states)| states.clone()),
+                images: self.images.borrow().clone(),
+            }
         }
 
-        fn restore(&self, snapshot: &ComposerSnapshot) {
+        fn restore(&self, text: Option<&str>, images: &[ImageItem]) {
             self.calls.push("restore");
-            *self.current.borrow_mut() = snapshot.clone();
+            if let Some(text) = text {
+                *self.text.borrow_mut() = text.to_owned();
+            }
+            if !images.is_empty() {
+                *self.images.borrow_mut() = images.to_vec();
+            }
         }
 
         fn clear(&self) {
             self.calls.push("clear");
-            *self.current.borrow_mut() = ComposerSnapshot::default();
+            self.text.borrow_mut().clear();
+            self.images.borrow_mut().clear();
         }
 
         fn focus(&self) {
             self.calls.push("focus");
+        }
+
+        fn request_focus(&self) {
+            self.calls.push("request_focus");
+        }
+
+        fn apply_pending_focus(&self) {
+            self.calls.push("apply_pending_focus");
+        }
+
+        fn on_loaded(&self, handler: Box<dyn Fn()>) {
+            self.loaded.borrow_mut().push(handler);
+        }
+
+        fn loaded(&self) {
+            self.calls.push("loaded");
+            for handler in self.loaded.borrow().iter() {
+                handler();
+            }
+        }
+
+        fn remember_unsent(&self, removed: &[TaskId], completed: &[TaskId]) {
+            let join = |ids: &[TaskId]| {
+                ids.iter()
+                    .map(ToString::to_string)
+                    .collect::<Vec<_>>()
+                    .join(",")
+            };
+            self.calls.push(format!(
+                "remember_unsent [{}] [{}]",
+                join(removed),
+                join(completed)
+            ));
         }
     }
 
@@ -896,6 +1050,10 @@ pub mod doubles {
         fn apply_deep_link(&self) {
             self.calls.push("apply_deep_link");
         }
+
+        fn switch(&self, id: &TaskId) {
+            self.calls.push(format!("switch {id}"));
+        }
     }
 
     /// Records the hints. It has an in-page hint, as the page does once S3 has landed, until a
@@ -935,34 +1093,45 @@ pub mod doubles {
         }
     }
 
-    /// Records the options and the placeholder that the details of a task showed, in order. The
-    /// other two calls of [`OptionsView`] are not what the details of a task make, so they are
-    /// counted apart.
+    /// A task, with the options that were kept for it and the marks of the recommended ones.
+    pub type RememberedSet = (TaskId, Vec<String>, Vec<bool>);
+
+    /// Records what the details of a task asked of the option boxes: the options and the
+    /// placeholder that it showed, and the set that it kept. `order` holds the names of the calls
+    /// in the order they came. The call that switches to a task is not what the details make, so
+    /// it is only counted.
     #[derive(Debug, Default)]
     pub struct ShownOptions {
         pub shown: RefCell<Vec<(Vec<String>, Vec<bool>)>>,
         pub placeholders: RefCell<Vec<Option<String>>>,
-        pub remembered: RefCell<Vec<TaskId>>,
+        pub remembered: RefCell<Vec<RememberedSet>>,
         pub show_remembered_calls: Cell<u32>,
+        pub order: RefCell<Vec<&'static str>>,
     }
 
     impl OptionsView for ShownOptions {
         fn show(&self, options: &[String], defaults: &[bool]) {
+            self.order.borrow_mut().push("show");
             self.shown
                 .borrow_mut()
                 .push((options.to_vec(), defaults.to_vec()));
         }
 
-        fn remember(&self, id: &TaskId, _options: &[String], _defaults: &[bool]) {
-            self.remembered.borrow_mut().push(id.clone());
+        fn remember(&self, id: &TaskId, options: &[String], defaults: &[bool]) {
+            self.order.borrow_mut().push("remember");
+            self.remembered
+                .borrow_mut()
+                .push((id.clone(), options.to_vec(), defaults.to_vec()));
         }
 
         fn show_remembered(&self) {
+            self.order.borrow_mut().push("show_remembered");
             self.show_remembered_calls
                 .set(self.show_remembered_calls.get() + 1);
         }
 
         fn placeholder(&self, placeholder: Option<&str>) {
+            self.order.borrow_mut().push("placeholder");
             self.placeholders
                 .borrow_mut()
                 .push(placeholder.map(str::to_owned));
@@ -1025,11 +1194,17 @@ pub mod doubles {
         }
     }
 
-    /// Pictures by task, as a test set them.
+    /// Pictures by task, as a test set them. The files that the Submit button sends are separate:
+    /// `files` are the ones of the composer and `files_by_task` the ones of each task.
     #[derive(Debug, Default)]
     pub struct FakeImages {
         pub by_task: RefCell<HashMap<TaskId, Vec<ImageItem>>>,
         pub cleared: Cell<u32>,
+        pub files: RefCell<Vec<Option<FilePart>>>,
+        pub files_by_task: RefCell<HashMap<TaskId, Vec<FilePart>>>,
+        pub calls: Calls,
+        /// The list of the composer, which `current` gives and `replace` writes.
+        pub shown: RefCell<Vec<ImageItem>>,
     }
 
     impl Images for FakeImages {
@@ -1039,17 +1214,44 @@ pub mod doubles {
 
         fn clear(&self) {
             self.cleared.set(self.cleared.get() + 1);
+            self.shown.borrow_mut().clear();
         }
 
         fn count(&self) -> usize {
             self.by_task.borrow().values().map(Vec::len).sum()
         }
+
+        fn composer_files(&self) -> LocalFuture<Vec<Option<FilePart>>> {
+            self.calls.push("composer_files");
+            Box::pin(std::future::ready(self.files.borrow().clone()))
+        }
+
+        fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<FilePart>> {
+            self.calls.push(format!("task_files {id}"));
+            let files = self
+                .files_by_task
+                .borrow()
+                .get(id)
+                .cloned()
+                .unwrap_or_default();
+            Box::pin(std::future::ready(files))
+        }
+
+        fn current(&self) -> Vec<ImageItem> {
+            self.shown.borrow().clone()
+        }
+
+        fn replace(&self, images: &[ImageItem]) {
+            *self.shown.borrow_mut() = images.to_vec();
+        }
     }
 
+    /// The countdown seam, as a test sees it: what was started and stopped, and which tasks may
+    /// not ask for more time.
     #[derive(Debug, Default)]
     pub struct FakeCountdown {
         pub calls: Calls,
-        pub blocked: RefCell<HashSet<TaskId>>,
+        pub blocked: RefCell<std::collections::HashSet<TaskId>>,
     }
 
     impl Countdown for FakeCountdown {
@@ -1067,6 +1269,31 @@ pub mod doubles {
         }
     }
 
+    /// What a test runs when the window of the config echo is asked for, to see what else had
+    /// happened by then.
+    pub struct EchoProbe(pub Box<dyn Fn(Option<f64>)>);
+
+    impl std::fmt::Debug for EchoProbe {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str("EchoProbe")
+        }
+    }
+
+    #[derive(Debug, Default)]
+    pub struct RecordingTaskSwitcher {
+        pub calls: Calls,
+    }
+
+    impl TaskSwitcher for RecordingTaskSwitcher {
+        fn switch_to(&self, id: &TaskId) {
+            self.calls.push(format!("switch_to {id}"));
+        }
+
+        fn request_input_focus(&self) {
+            self.calls.push("request_input_focus");
+        }
+    }
+
     /// The live updates, as a test sets them: the calls it saw and the answers it was told to
     /// give.
     #[derive(Debug, Default)]
@@ -1076,6 +1303,8 @@ pub mod doubles {
         pub switching: Cell<bool>,
         pub connected: Cell<bool>,
         pub follower: Cell<bool>,
+        /// Runs inside `suppress_config_echo`, after the call is recorded.
+        pub on_echo: RefCell<Option<EchoProbe>>,
     }
 
     impl Live for RecordingLive {
@@ -1111,6 +1340,9 @@ pub mod doubles {
 
         fn suppress_config_echo(&self, ms: Option<f64>) {
             self.calls.push(format!("suppress_config_echo {ms:?}"));
+            if let Some(probe) = self.on_echo.borrow().as_ref() {
+                (probe.0)(ms);
+            }
         }
 
         fn countdown(&self, id: &TaskId) -> Option<CountdownView> {
@@ -1135,6 +1367,15 @@ pub mod doubles {
 
         fn refresh_page(&self) {
             self.calls.push("refresh_page");
+        }
+
+        fn show_no_content_page(&self) {
+            self.calls.push("show_no_content_page");
+        }
+
+        fn fetch_prompts(&self) -> LocalFuture<()> {
+            self.calls.push("fetch_prompts");
+            Box::pin(std::future::ready(()))
         }
     }
 
@@ -1201,6 +1442,10 @@ pub mod doubles {
         fn show_details(&self, id: &TaskId, task: &TaskDetail) {
             self.calls
                 .push(format!("show_details {id} {}", task.prompt));
+        }
+
+        fn show_cached(&self, task: &Task) {
+            self.calls.push(format!("show_cached {}", task.task_id));
         }
 
         fn apply_pending_focus(&self) {
@@ -1305,18 +1550,6 @@ pub mod doubles {
 
         fn reactivate(&self) {
             self.calls.push("reactivate");
-        }
-    }
-
-    /// Keeps the windows that were asked for, in milliseconds.
-    #[derive(Debug, Default)]
-    pub struct RecordingConfigEcho {
-        pub windows: RefCell<Vec<u32>>,
-    }
-
-    impl ConfigEcho for RecordingConfigEcho {
-        fn suppress(&self, ms: u32) {
-            self.windows.borrow_mut().push(ms);
         }
     }
 
@@ -1482,9 +1715,14 @@ mod tests {
         assert_eq!(seams.translate.t("a.b", None), "a.b");
         assert_eq!(seams.translate.lang(), Lang::En);
         assert_eq!(seams.images.count(), 0);
-        assert!(!seams.countdown.extend_blocked(&TaskId::from("x")));
         seams.tabs.render();
         seams.composer.focus();
+        seams.status.hide_inline();
+        seams.counter.refresh();
+        seams.code_insert.insert_from_clipboard();
+        seams.task_switcher.request_input_focus();
+        seams.countdown.stop(&TaskId::from("a"));
+        assert!(!seams.countdown.extend_blocked(&TaskId::from("a")));
     }
 
     #[test]
@@ -1509,19 +1747,43 @@ mod tests {
     #[test]
     fn the_composer_double_keeps_what_it_is_given_and_clears_it() {
         let composer = FakeComposer::default();
-        let snapshot = ComposerSnapshot {
-            text: "draft".into(),
-            options: vec![true, false],
-            images: Vec::new(),
+        let image = ImageItem {
+            id: "i1".into(),
+            ..ImageItem::default()
         };
-        composer.restore(&snapshot);
-        assert_eq!(composer.snapshot(), snapshot);
-        composer.clear();
-        assert_eq!(composer.snapshot(), ComposerSnapshot::default());
+        composer.restore(Some("draft"), std::slice::from_ref(&image));
+        *composer.options.borrow_mut() = Some((TaskId::from("a"), vec![true, false]));
+        let snapshot = composer.snapshot(&TaskId::from("a"));
+        assert_eq!(snapshot.text.as_deref(), Some("draft"));
+        assert_eq!(snapshot.options, Some(vec![true, false]));
+        assert_eq!(snapshot.images, [image]);
         assert_eq!(
-            composer.calls.all(),
-            ["restore", "snapshot", "clear", "snapshot"]
+            composer.snapshot(&TaskId::from("b")).options,
+            None,
+            "the boxes were drawn for another task"
         );
+        composer.restore(None, &[]);
+        assert_eq!(
+            composer.text.borrow().as_str(),
+            "draft",
+            "nothing parked leaves the box alone"
+        );
+        composer.clear();
+        let cleared = composer.snapshot(&TaskId::from("a"));
+        assert_eq!(cleared.text.as_deref(), Some(""));
+        assert!(cleared.images.is_empty());
+    }
+
+    #[test]
+    fn the_composer_double_runs_the_handlers_of_a_load() {
+        use std::rc::Rc;
+        let composer = FakeComposer::default();
+        let hits = Rc::new(std::cell::Cell::new(0));
+        let counter = Rc::clone(&hits);
+        composer.on_loaded(Box::new(move || counter.set(counter.get() + 1)));
+        composer.loaded();
+        composer.loaded();
+        assert_eq!(hits.get(), 2);
     }
 
     #[test]
@@ -1546,6 +1808,7 @@ mod tests {
         tabs.ring_colors(None, None);
         tabs.clear_local(&TaskId::from("a"));
         tabs.set_active(None);
+        tabs.switch(&TaskId::from("c"));
         assert_eq!(
             tabs.calls.all(),
             [
@@ -1553,9 +1816,17 @@ mod tests {
                 "ring_colors a b",
                 "ring_colors - -",
                 "clear_local a",
-                "set_active -"
+                "set_active -",
+                "switch c"
             ]
         );
+    }
+
+    #[test]
+    fn the_composer_double_names_the_closed_tasks_it_is_told_of() {
+        let composer = FakeComposer::default();
+        composer.remember_unsent(&[TaskId::from("a"), TaskId::from("b")], &[]);
+        assert_eq!(composer.calls.all(), ["remember_unsent [a,b] []"]);
     }
 
     #[test]
@@ -1573,14 +1844,7 @@ mod tests {
     }
 
     #[test]
-    fn the_countdown_and_images_doubles_answer_from_what_a_test_set() {
-        let countdown = FakeCountdown::default();
-        countdown.blocked.borrow_mut().insert(TaskId::from("t"));
-        assert!(countdown.extend_blocked(&TaskId::from("t")));
-        assert!(!countdown.extend_blocked(&TaskId::from("u")));
-        countdown.start(&TaskId::from("t"), 12.5, None);
-        assert_eq!(countdown.calls.all(), ["start t 12.5 None"]);
-
+    fn the_images_double_answers_from_what_a_test_set() {
         let images = FakeImages::default();
         images.by_task.borrow_mut().insert(
             TaskId::from("t"),
@@ -1592,6 +1856,12 @@ mod tests {
         assert_eq!(images.collect(&TaskId::from("t")).len(), 1);
         assert_eq!(images.collect(&TaskId::from("u")).len(), 0);
         assert_eq!(images.count(), 1);
+
+        assert!(images.current().is_empty());
+        images.replace(&[ImageItem::default(), ImageItem::default()]);
+        assert_eq!(images.current().len(), 2);
+        images.replace(&[]);
+        assert!(images.current().is_empty());
     }
 
     #[test]
@@ -1682,6 +1952,8 @@ mod tests {
         live.switch_settled();
         live.clear_countdown(&TaskId::from("b"));
         live.refresh_page();
+        live.show_no_content_page();
+        drop(live.fetch_prompts());
         assert_eq!(
             live.calls.all(),
             [
@@ -1693,6 +1965,8 @@ mod tests {
                 "switch_settled",
                 "clear_countdown b",
                 "refresh_page",
+                "show_no_content_page",
+                "fetch_prompts",
             ]
         );
         assert!(!live.sse_connected());
@@ -1785,15 +2059,6 @@ mod tests {
     }
 
     #[test]
-    fn the_echo_double_keeps_the_windows_in_order() {
-        let echo = RecordingConfigEcho::default();
-        echo.suppress(5000);
-        echo.suppress(1);
-        assert_eq!(*echo.windows.borrow(), [5000, 1]);
-        Seams::doubles().config_echo.suppress(5000);
-    }
-
-    #[test]
     fn the_notification_double_answers_from_what_a_test_set_and_keeps_the_sound() {
         use futures_util::FutureExt;
 
@@ -1845,6 +2110,18 @@ mod tests {
                 "save_custom_sound ding.mp3"
             ]
         );
+    }
+
+    #[test]
+    fn the_stand_in_doubles_keep_what_reaches_them() {
+        let switcher = RecordingTaskSwitcher::default();
+        switcher.switch_to(&TaskId::from("b"));
+        switcher.request_input_focus();
+        assert_eq!(switcher.calls.all(), ["switch_to b", "request_input_focus"]);
+
+        let status = RecordingStatus::default();
+        status.hide_inline();
+        assert_eq!(status.hides.get(), 1);
     }
 
     #[test]
