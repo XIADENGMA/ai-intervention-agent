@@ -35,21 +35,17 @@ mod system_host_support;
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
 use std::path::Path;
-use std::sync::{Arc, Mutex};
 
 use ai_intervention_agent::config::redact::SENSITIVE_KEY_SUBSTRINGS;
 use aiia_contract::vectors::{self, Replay};
 use axum::body::{Body, to_bytes};
 use axum::extract::ConnectInfo;
 use axum::http::{HeaderValue, Request};
-use gap_system_support::turn;
+use gap_system_support::{capture, turn};
 use rig::{Rig, Setup};
 use serde_json::{Map, Value, json};
 use tower::ServiceExt;
-use tracing::field::{Field, Visit};
-use tracing::{Event, Level, Subscriber};
-use tracing_subscriber::Layer;
-use tracing_subscriber::layer::{Context, SubscriberExt};
+use tracing::Level;
 
 const LOG_LEVEL: &str = "/api/system/log-level";
 
@@ -220,33 +216,6 @@ async fn a_token_is_still_a_way_in_for_the_routes_that_take_one() {
     assert_eq!(rows, 5, "one row for each route");
 }
 
-#[derive(Clone, Default)]
-struct Lines(Arc<Mutex<Vec<(Level, String)>>>);
-
-struct Capture(Lines);
-
-struct Message(String);
-
-impl Visit for Message {
-    fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
-        if field.name() == "message" {
-            self.0 = format!("{value:?}");
-        }
-    }
-}
-
-impl<S: Subscriber> Layer<S> for Capture {
-    fn on_event(&self, event: &Event<'_>, _context: Context<'_, S>) {
-        let mut message = Message(String::new());
-        event.record(&mut message);
-        self.0
-            .0
-            .lock()
-            .expect("log lock")
-            .push((*event.metadata().level(), message.0));
-    }
-}
-
 #[tokio::test]
 async fn a_refused_visitor_is_known_to_whoever_logs_it() {
     // `test_a_refused_visitor_is_known_to_whoever_logs_it`. The Python test reads the address
@@ -257,13 +226,11 @@ async fn a_refused_visitor_is_known_to_whoever_logs_it() {
     let peer = text(&refused["peer"]);
     let rig = rig_850(&data, None);
 
-    let lines = Lines::default();
-    let subscriber = tracing_subscriber::registry().with(Capture(lines.clone()));
-    let _default = tracing::subscriber::set_default(subscriber);
+    let (lines, _capture) = capture();
     let reply = rig.send("GET", "/api/health", peer, &[], "").await;
 
     assert_eq!(reply.status, 403);
-    let seen = std::mem::take(&mut *lines.0.lock().expect("log lock"));
+    let seen = lines.take();
     assert!(
         seen.iter()
             .any(|(level, line)| *level == Level::WARN && line.contains(peer)),
