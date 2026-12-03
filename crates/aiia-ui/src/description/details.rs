@@ -11,14 +11,14 @@
 
 use std::rc::Rc;
 
-use aiia_types::task::{TaskDetail, TaskDetailResponse, TaskStatus};
+use aiia_types::task::{TaskDetail, TaskDetailResponse};
 use aiia_ui_core::js::encode_uri_component;
 use aiia_ui_web::http::HttpRequest;
 use leptos::prelude::*;
 
 use crate::app_ctx::AppCtx;
 use crate::seams::{Details, LocalFuture};
-use crate::state::{OptionSet, TaskId};
+use crate::state::TaskId;
 
 /// How long the request may take. `fetchWithTimeout(url, undefined, 10000)`.
 pub const DETAILS_TIMEOUT_MS: u32 = 10_000;
@@ -68,28 +68,6 @@ pub fn countdown_start(task: &TaskDetail, has_countdown: bool) -> CountdownStart
     }
 }
 
-/// `rememberTaskOptionSet`: keep the options of an open task. The list of tasks has neither the
-/// options nor which of them were recommended, and a switch must show the boxes of the next task
-/// before its details come.
-pub fn remember_option_set(ctx: &AppCtx, id: &str, task: &TaskDetail) {
-    if id.is_empty() {
-        return;
-    }
-    let open = ctx.tasks.with_untracked(|tasks| {
-        tasks
-            .iter()
-            .any(|t| t.task_id == id && t.status != TaskStatus::Completed)
-    });
-    if !open {
-        return;
-    }
-    let set = OptionSet {
-        options: task.predefined_options.clone().unwrap_or_default(),
-        defaults: task.predefined_options_defaults.clone().unwrap_or_default(),
-    };
-    ctx.with_task_local(&TaskId::from(id), |record| record.option_set = Some(set));
-}
-
 /// The implementation of the [`Details`] seam.
 pub struct DetailsLoader {
     ctx: AppCtx,
@@ -124,10 +102,14 @@ async fn load(ctx: AppCtx, page: &dyn DetailsPage, id: &TaskId) {
         Err(error) => return page.log_error(FAILED, &error.to_string()),
     };
 
+    // `rememberTaskOptionSet`, which the option boxes of S5 keep: the rule for which task is
+    // kept is theirs, as it is in the old function.
     if data.success
         && let Some(task) = &data.task
     {
-        remember_option_set(&ctx, id.as_str(), task);
+        let options = task.predefined_options.clone().unwrap_or_default();
+        let defaults = task.predefined_options_defaults.clone().unwrap_or_default();
+        ctx.seams().options.remember(id, &options, &defaults);
     }
 
     if ctx.active.get_untracked().as_ref() != Some(id) {
@@ -230,8 +212,8 @@ mod tests {
     use super::doubles::RecordingPage;
     use super::*;
     use crate::app_ctx::Handles;
-    use crate::seams::doubles::{FakeCountdown, RecordingFocus, ShownOptions};
-    use crate::state::{CountdownRecord, Task};
+    use crate::seams::doubles::{FakeCountdown, RecordingFocus, RememberedSet, ShownOptions};
+    use crate::state::CountdownRecord;
 
     struct Rig {
         ctx: AppCtx,
@@ -268,14 +250,6 @@ mod tests {
             });
         });
         owner.cleanup();
-    }
-
-    fn open_task(id: &str, status: TaskStatus) -> Task {
-        Task {
-            task_id: id.into(),
-            status,
-            ..Task::default()
-        }
     }
 
     fn answer(rig: &Rig, id: &str, body: &str) {
@@ -325,6 +299,11 @@ mod tests {
             assert_eq!(rig.countdown.calls.all(), ["start t1 119 Some(120.0)"]);
             assert_eq!(rig.focus.applied.get(), 1);
             assert!(rig.page.errors.borrow().is_empty());
+            // The old function remembers the set, then draws the boxes, then the placeholder.
+            assert_eq!(
+                *rig.options.order.borrow(),
+                ["remember", "show", "placeholder"]
+            );
         });
     }
 
@@ -349,28 +328,24 @@ mod tests {
     #[test]
     fn an_answer_for_a_task_that_is_no_longer_active_shows_nothing_but_keeps_its_options() {
         with_rig(|rig| {
-            rig.ctx.tasks.set(vec![
-                open_task("t1", TaskStatus::Active),
-                open_task("t2", TaskStatus::Pending),
-            ]);
             rig.ctx.active.set(Some(TaskId::from("t2")));
             answer(&rig, "t1", FULL);
             run(&rig, "t1");
 
             assert!(rig.page.prompts.borrow().is_empty());
             assert!(rig.options.shown.borrow().is_empty());
+            assert!(rig.options.placeholders.borrow().is_empty());
             assert!(rig.countdown.calls.is_empty());
             assert_eq!(rig.focus.applied.get(), 0);
             assert_eq!(rig.ctx.details_task.get_untracked(), None);
-            let kept = rig
-                .ctx
-                .with_task_local(&TaskId::from("t1"), |record| record.option_set.clone());
+            // The set goes to the option boxes, which keep it for the task.
             assert_eq!(
-                kept,
-                Some(OptionSet {
-                    options: vec!["yes".into(), "no".into()],
-                    defaults: vec![true, false],
-                })
+                *rig.options.remembered.borrow(),
+                [(
+                    TaskId::from("t1"),
+                    vec!["yes".to_owned(), "no".to_owned()],
+                    vec![true, false]
+                )]
             );
             assert_eq!(
                 *rig.page.debug.borrow(),
@@ -393,12 +368,8 @@ mod tests {
     }
 
     #[test]
-    fn the_options_are_kept_only_for_a_task_the_list_has_and_has_not_completed() {
+    fn every_answer_that_worked_hands_its_set_over_and_the_option_boxes_choose_what_to_keep() {
         with_rig(|rig| {
-            rig.ctx.tasks.set(vec![
-                open_task("done", TaskStatus::Completed),
-                open_task("open", TaskStatus::Pending),
-            ]);
             rig.ctx.active.set(Some(TaskId::from("other")));
             for id in ["done", "open", "unknown"] {
                 answer(
@@ -410,19 +381,28 @@ mod tests {
                 );
                 run(&rig, id);
             }
-            let has = |id: &str| {
-                rig.ctx
-                    .with_task_local(&TaskId::from(id), |record| record.option_set.clone())
-            };
-            assert_eq!(has("done"), None);
-            assert_eq!(has("unknown"), None);
             // No defaults in the answer: an empty list, not a missing one.
+            let sets: Vec<RememberedSet> = ["done", "open", "unknown"]
+                .iter()
+                .map(|id| (TaskId::from(*id), vec!["a".to_owned()], Vec::new()))
+                .collect();
+            assert_eq!(*rig.options.remembered.borrow(), sets);
+        });
+    }
+
+    #[test]
+    fn an_answer_without_options_hands_over_two_empty_lists() {
+        with_rig(|rig| {
+            rig.ctx.active.set(Some(TaskId::from("other")));
+            answer(
+                &rig,
+                "t1",
+                r#"{"success":true,"task":{"task_id":"t1","prompt":"p"}}"#,
+            );
+            run(&rig, "t1");
             assert_eq!(
-                has("open"),
-                Some(OptionSet {
-                    options: vec!["a".into()],
-                    defaults: Vec::new(),
-                })
+                *rig.options.remembered.borrow(),
+                [(TaskId::from("t1"), Vec::new(), Vec::new())]
             );
         });
     }
@@ -430,7 +410,6 @@ mod tests {
     #[test]
     fn a_failed_answer_is_not_kept() {
         with_rig(|rig| {
-            rig.ctx.tasks.set(vec![open_task("t1", TaskStatus::Active)]);
             rig.ctx.active.set(Some(TaskId::from("t1")));
             answer(
                 &rig,
@@ -438,10 +417,7 @@ mod tests {
                 r#"{"success":false,"error":"no such task","task":{"task_id":"t1","predefined_options":["a"]}}"#,
             );
             run(&rig, "t1");
-            let kept = rig
-                .ctx
-                .with_task_local(&TaskId::from("t1"), |record| record.option_set.clone());
-            assert_eq!(kept, None);
+            assert!(rig.options.remembered.borrow().is_empty());
         });
     }
 

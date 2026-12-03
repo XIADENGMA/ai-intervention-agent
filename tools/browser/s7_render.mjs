@@ -377,7 +377,10 @@ async function read(pair, id, accepted = true) {
   return { accepted, rust, old, same: JSON.stringify(rust.loose) === JSON.stringify(old.loose), identical: JSON.stringify(rust.strict) === JSON.stringify(old.strict) };
 }
 
-const noise = (logs) => logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
+// The contexts of this script block service workers. The notification manager of S8 registers one
+// since the join, as the old page does, and the engine warns about each registration it blocks.
+// That warning shows that the registration was tried. It is not noise of the page.
+const noise = (logs) => logs.console.filter((entry) => ["error", "warning"].includes(entry.type) && !/^Service Worker registration blocked/.test(entry.text));
 
 // The error and warning lines of the Rust page that the old page did not write too. The port is
 // not part of a line.
