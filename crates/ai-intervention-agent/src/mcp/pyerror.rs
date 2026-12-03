@@ -37,6 +37,13 @@ pub enum ErrorType {
     ModelType(&'static str),
     /// A log level that is none of the eight names.
     LogLevel,
+    /// A `Literal` field that got a value outside its list. The texts come in the order that
+    /// pydantic prints them.
+    Literal(&'static [&'static str]),
+    /// A `float` field that got something that is no number.
+    FloatType,
+    /// A `float` field that got a string that no number is read from.
+    FloatParsing,
 }
 
 impl ErrorType {
@@ -54,7 +61,9 @@ impl ErrorType {
             Self::UnexpectedKeywordArgument => "unexpected_keyword_argument",
             Self::Missing => "missing",
             Self::ModelType(_) => "model_type",
-            Self::LogLevel => "literal_error",
+            Self::LogLevel | Self::Literal(_) => "literal_error",
+            Self::FloatType => "float_type",
+            Self::FloatParsing => "float_parsing",
         }
     }
 
@@ -85,7 +94,32 @@ impl ErrorType {
             Self::LogLevel => {
                 "Input should be 'alert', 'critical', 'debug', 'emergency', 'error', 'info', 'notice' or 'warning'"
             }
+            Self::Literal(names) => return Cow::Owned(literal_message(names)),
+            Self::FloatType => "Input should be a valid number",
+            Self::FloatParsing => {
+                "Input should be a valid number, unable to parse string as a number"
+            }
         })
+    }
+}
+
+/// "Input should be 'a'", "... 'a' or 'b'" and "... 'a', 'b' or 'c'".
+fn literal_message(names: &[&str]) -> String {
+    let quoted: Vec<String> = names.iter().map(|name| format!("'{name}'")).collect();
+    match quoted.as_slice() {
+        [] => "Input should be".to_owned(),
+        [only] => format!("Input should be {only}"),
+        [head @ .., last] => format!("Input should be {} or {last}", head.join(", ")),
+    }
+}
+
+/// One item of a location as pydantic prints it: a text that holds a dot sits between backticks,
+/// so that `a.b` cannot be taken for the two steps `a` and `b`.
+fn location_item(item: &str) -> Cow<'_, str> {
+    if item.contains('.') {
+        Cow::Owned(format!("`{item}`"))
+    } else {
+        Cow::Borrowed(item)
     }
 }
 
@@ -127,9 +161,14 @@ pub fn validation_error_text(title: &str, errors: &[LineError]) -> String {
     );
     for error in errors {
         let code = error.error.code();
+        let location: Vec<Cow<'_, str>> = error
+            .location
+            .iter()
+            .map(|item| location_item(item))
+            .collect();
         text.push_str(&format!(
             "\n{}\n  {} [type={code}, input_value={}, input_type={}]\n    For further information visit https://errors.pydantic.dev/{PYDANTIC_DOCS_VERSION}/v/{code}",
-            error.location.join("."),
+            location.join("."),
             error.error.message(),
             truncated_repr(&error.input),
             py_type_name(&error.input),
@@ -262,6 +301,55 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    fn printed_location(location: &[&str]) -> String {
+        let text = validation_error_text(
+            "T",
+            &[LineError {
+                location: location.iter().map(|item| (*item).to_owned()).collect(),
+                error: ErrorType::Missing,
+                input: json!({}),
+            }],
+        );
+        text.lines().nth(1).unwrap_or_default().to_owned()
+    }
+
+    #[test]
+    fn a_location_item_with_a_dot_sits_between_backticks() {
+        for (location, printed) in [
+            (vec!["a.b"], "`a.b`"),
+            (vec!["params", "arguments", "a.b"], "params.arguments.`a.b`"),
+            (
+                vec!["io.modelcontextprotocol/x", "y"],
+                "`io.modelcontextprotocol/x`.y",
+            ),
+            (vec!["a.", ".b", "."], "`a.`.`.b`.`.`"),
+            (vec!["a b", "a/b", "a:b"], "a b.a/b.a:b"),
+            (vec!["0", "x"], "0.x"),
+            (vec![""], ""),
+        ] {
+            assert_eq!(printed_location(&location), printed, "{location:?}");
+        }
+    }
+
+    #[test]
+    fn a_literal_lists_its_texts_in_the_order_it_was_given() {
+        for (names, message) in [
+            (&["x"][..], "Input should be 'x'"),
+            (&["light", "dark"][..], "Input should be 'light' or 'dark'"),
+            (
+                &["debug", "info", "notice"][..],
+                "Input should be 'debug', 'info' or 'notice'",
+            ),
+            (
+                &["a", "b", "c", "d"][..],
+                "Input should be 'a', 'b', 'c' or 'd'",
+            ),
+        ] {
+            assert_eq!(ErrorType::Literal(names).message(), message);
+        }
+        assert_eq!(ErrorType::Literal(&["x"]).code(), "literal_error");
+    }
 
     #[test]
     fn a_boolean_is_read_the_way_pydantic_reads_it_in_lax_mode() {
