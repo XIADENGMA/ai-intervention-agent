@@ -4,12 +4,13 @@
 //! file written from `config.toml.default` plus the scenario's overlay, a free local port, and the
 //! repository root as the working directory. Neither one can reach the user's real config or tasks.
 
+use std::io::Write as _;
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use anyhow::{Context, Result, anyhow};
+use anyhow::{Context, Result, anyhow, bail};
 use serde_json::{Map, Value};
 use tempfile::TempDir;
 use toml_edit::{Array, DocumentMut, InlineTable, Item, Value as TomlValue};
@@ -45,6 +46,8 @@ pub struct Server {
     pub port: u16,
     state: Option<TempDir>,
     state_path: PathBuf,
+    /// Held until the server is gone, so that no other harness picks the port meanwhile.
+    _port_claim: PortClaim,
 }
 
 /// Why a start failed. A taken port is the only failure that a second try can cure.
@@ -95,7 +98,7 @@ impl Server {
             None => write_config(&config_file, config_template, &scenario.config)?,
         }
 
-        let port = free_port()?;
+        let (port, port_claim) = claim_port()?;
         let host_is_set = scenario
             .server_args
             .iter()
@@ -171,6 +174,7 @@ impl Server {
             port,
             state: Some(state),
             state_path,
+            _port_claim: port_claim,
         })
     }
 
@@ -287,6 +291,60 @@ fn free_port() -> Result<u16> {
     Ok(listener.local_addr()?.port())
 }
 
+/// A claim on a port number that every harness on this machine respects.
+///
+/// `free_port` finds a port that nobody listens on and gives it back at once. Two scenarios that
+/// ask at about the same time, in one harness or in two, can get the same number. The second
+/// server then dies on the taken port. Its probe of `/api/health` meanwhile succeeds against the
+/// first server, so the scenario talks to a stranger, and it loses the server when the stranger
+/// stops. A file in a shared folder records the claim, and the claim ends with the server.
+struct PortClaim {
+    path: PathBuf,
+}
+
+impl Drop for PortClaim {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_file(&self.path);
+    }
+}
+
+/// A claim older than this belongs to a harness that died before it could clean up.
+const CLAIM_STALE: Duration = Duration::from_secs(600);
+
+/// How many ports `claim_port` tries before it gives up.
+const CLAIM_TRIES: usize = 200;
+
+fn claim_port() -> Result<(u16, PortClaim)> {
+    let dir = short_tmp_root().join("aiia-contract-ports");
+    std::fs::create_dir_all(&dir).context("create the folder of port claims")?;
+    for _ in 0..CLAIM_TRIES {
+        let port = free_port()?;
+        let path = dir.join(format!("{port}.claim"));
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path)
+        {
+            Ok(mut file) => {
+                let _ = writeln!(file, "{}", std::process::id());
+                return Ok((port, PortClaim { path }));
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                let stale = std::fs::metadata(&path)
+                    .and_then(|meta| meta.modified())
+                    .ok()
+                    .and_then(|time| time.elapsed().ok())
+                    .is_some_and(|age| age > CLAIM_STALE);
+                if stale {
+                    let _ = std::fs::remove_file(&path);
+                }
+            }
+            Err(e) => return Err(e).context("claim a port"),
+        }
+    }
+    bail!("no port found that another harness has not claimed")
+}
+
 /// Copy the default template and write the scenario's overlay over it.
 pub fn write_config(dest: &Path, template: &Path, overlay: &Map<String, Value>) -> Result<()> {
     let text = std::fs::read_to_string(template)
@@ -340,6 +398,20 @@ fn to_toml(value: &Value) -> Result<TomlValue> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn claimed_ports_are_all_different_until_the_claim_ends() {
+        let claims: Vec<(u16, PortClaim)> =
+            (0..40).map(|_| claim_port().expect("a claim")).collect();
+        let mut ports: Vec<u16> = claims.iter().map(|(port, _)| *port).collect();
+        ports.sort_unstable();
+        ports.dedup();
+        assert_eq!(ports.len(), claims.len());
+        let files: Vec<PathBuf> = claims.iter().map(|(_, claim)| claim.path.clone()).collect();
+        assert!(files.iter().all(|path| path.exists()));
+        drop(claims);
+        assert!(files.iter().all(|path| !path.exists()));
+    }
 
     #[test]
     fn a_taken_port_shows_in_the_logs_of_both_servers() {
