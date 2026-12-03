@@ -27,6 +27,8 @@ use std::time::{Duration, Instant};
 
 use ai_intervention_agent::clock::SystemClock;
 use ai_intervention_agent::config::{Config, ConfigHandle};
+use ai_intervention_agent::mcp::channels::RegistersChannels;
+use ai_intervention_agent::mcp::notifier::ManagerNotifier;
 use ai_intervention_agent::mcp::settings::WebUiSettings;
 use ai_intervention_agent::mcp::web_client::WebClient;
 use ai_intervention_agent::mcp::webui::{EnvLookup, WebUiProvider};
@@ -718,6 +720,67 @@ async fn a_health_check_that_breaks_leads_to_a_start() {
         "{seen}"
     );
     assert!(said(&seen, "info", "Web UI 未运行，正在启动..."), "{seen}");
+}
+
+/// The names of the channels that a notifier holds.
+fn providers(notifier: &ManagerNotifier) -> Vec<String> {
+    notifier.manager().get_status()["providers"]
+        .as_array()
+        .map(|list| {
+            list.iter()
+                .filter_map(|name| name.as_str().map(str::to_owned))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn notifier_of(handle: &Arc<ConfigHandle>) -> Arc<ManagerNotifier> {
+    Arc::new(ManagerNotifier::for_process(
+        handle,
+        Arc::new(SystemClock::new()),
+        tokio::runtime::Handle::current(),
+    ))
+}
+
+#[tokio::test]
+async fn a_process_that_started_a_web_ui_has_the_channels_and_one_that_attached_has_none() {
+    // TestStartWebService::test_notification_init_success. Python registers the channels in
+    // `_start_web_service_locked`, so a process that only found a Web UI of another process
+    // keeps the Bark channel and nothing else. Rust registers them in `RegistersChannels`,
+    // which reads the processes that the manager keeps. `channels.rs` has the same cases with a
+    // scripted provider. This one runs them through the manager.
+    let (_lines, _guard) = capture_lines(&[MANAGER]);
+    let port = free_port();
+    let fake = FakeSpawner::new(Script::Serve {
+        version: Some(own_version().to_owned()),
+        exit_when_unused: false,
+    });
+    let dir = tempfile::tempdir().expect("temp dir");
+    let (manager, handle) = manager_with(dir.path(), port, Arc::clone(&fake) as Arc<dyn Spawner>);
+    let notifier = notifier_of(&handle);
+    let starter = RegistersChannels::new(manager, Arc::clone(&notifier));
+    assert!(providers(&notifier).is_empty());
+
+    starter.ensure_running().await.expect("a web ui");
+
+    let names = providers(&notifier);
+    assert!(names.contains(&"web".to_owned()), "{names:?}");
+    assert!(names.contains(&"sound".to_owned()), "{names:?}");
+
+    let other_dir = tempfile::tempdir().expect("temp dir");
+    let (second, second_handle) = manager_with(
+        other_dir.path(),
+        port,
+        FakeSpawner::new(Script::Exit(1)) as Arc<dyn Spawner>,
+    );
+    let second_notifier = notifier_of(&second_handle);
+    let attacher = RegistersChannels::new(second, Arc::clone(&second_notifier));
+
+    attacher.ensure_running().await.expect("the web ui is used");
+
+    assert_eq!(fake.launched().len(), 1);
+    assert!(providers(&second_notifier).is_empty());
+    fake.webs()[0].stop(0);
 }
 
 // ---------------------------------------------------------------------------------------------
