@@ -47,10 +47,7 @@ tokio-stream.workspace = true
 futures-util.workspace = true
 axum.workspace = true
 tower.workspace = true
-tower-http.workspace = true
 reqwest.workspace = true
-rmcp.workspace = true
-schemars.workspace = true
 chrono.workspace = true
 clap.workspace = true
 if-addrs.workspace = true
@@ -73,7 +70,7 @@ aiia-contract.workspace = true
 aiia-ui-core.workspace = true
 # The e2e tests answer tasks with forms and with image files, from threads that have no runtime.
 reqwest = { workspace = true, features = ["blocking", "form", "multipart"] }
-rmcp = { workspace = true, features = ["client", "transport-child-process"] }
+rmcp = { workspace = true, features = ["client", "macros", "transport-child-process"] }
 tokio = { workspace = true, features = ["test-util"] }
 
 [lints]

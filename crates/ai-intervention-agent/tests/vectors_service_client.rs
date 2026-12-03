@@ -302,12 +302,8 @@ async fn a_dead_port_and_a_silent_server_end_in_the_recorded_errors() {
     };
     let http = WebClient::new().expect("client");
 
-    // A port that was free a moment ago and nobody listens on.
-    let probe = tokio::net::TcpListener::bind("127.0.0.1:0")
-        .await
-        .expect("bind");
-    let dead = probe.local_addr().expect("address").port();
-    drop(probe);
+    // A port that nobody listens on, and that no other test can be given.
+    let dead = service_support::dead_port();
     let mut target = target_at(dead);
     let (lines, guard) = capture_lines(&[MANAGER]);
     let result = update_web_content(&http, &target, "hello", None, None, 240).await;

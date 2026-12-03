@@ -44,7 +44,9 @@ use serde_json::{Value, json};
 use service_support::world::{FakeSpawner, Script, Web, free_port};
 use service_support::{MANAGER, capture_lines, taken, target_at};
 
-const SHORT: Duration = Duration::from_millis(500);
+/// The time that one connection attempt may take. A refused connection ends at once, so a long
+/// time costs nothing. A short one failed on a machine that was busy with other builds.
+const PATIENT: Duration = Duration::from_secs(5);
 
 // ---------------------------------------------------------------------------------------------
 // The stand-ins and a manager that uses them
@@ -310,7 +312,7 @@ async fn a_name_that_does_not_resolve_is_not_running() {
     let label = "a".repeat(60);
     let name = [label.as_str(); 5].join(".");
     assert!(name.len() > 253);
-    assert!(!is_web_service_running(&name, 8080, SHORT).await);
+    assert!(!is_web_service_running(&name, 8080, PATIENT).await);
 }
 
 #[tokio::test]
@@ -333,7 +335,7 @@ async fn an_address_that_refuses_is_followed_by_the_next_one() {
     let Ok(listener) = std::net::TcpListener::bind(addresses[addresses.len() - 1]) else {
         return;
     };
-    assert!(is_web_service_running("localhost", i64::from(port), SHORT).await);
+    assert!(is_web_service_running("localhost", i64::from(port), PATIENT).await);
     drop(listener);
 }
 
