@@ -11,10 +11,10 @@
 | 字段 | 内容 | 用途 |
 | --- | --- | --- |
 | `name` | `AI Intervention Agent MCP` | 客户端工具列表显示名 |
-| `version` | 从 `importlib.metadata` 读取的包版本（如 `1.6.0`；未安装时为 `0.0.0+local`） | 兼容性判断 |
+| `version` | 二进制文件的版本（`ai-intervention-agent --version` 打印同一个值） | 兼容性判断 |
 | `instructions` | 中文使用指引（何时调用、何时不调用、行为约定等） | 初始化时交给 LLM 的元规则 |
-| `website_url` | `https://github.com/xiadengma/ai-intervention-agent` | 项目主页 |
-| `icons` | 4 个 base64 data URI（32/192/512 PNG + SVG），启动时嵌入 | 列表图标，不依赖 CDN |
+| `websiteUrl` | `https://github.com/xiadengma/ai-intervention-agent` | 项目主页 |
+| `icons` | 4 个 base64 data URI（32/192/512 PNG + SVG），编进二进制文件 | 列表图标，不依赖 CDN |
 
 ### Tool 级注解
 
@@ -28,15 +28,15 @@
 | `idempotentHint` | `false` | 每次调用新建任务 |
 | `openWorldHint` | `true` | 与真人和通知服务交互 |
 
-字段遵循 MCP 规范（`2025-11-25`，最早 `2024-11-05`）。FastMCP 4.x 原生支持。见 [MCP changelog](https://modelcontextprotocol.io/specification/2025-11-25/changelog)。
+字段遵循 MCP 规范（`2025-11-25`，最早 `2024-11-05`）。见 [MCP changelog](https://modelcontextprotocol.io/specification/2025-11-25/changelog)。服务端支持协议版本 `2024-11-05`、`2025-03-26`、`2025-06-18` 和 `2025-11-25`。`initialize` 时客户端要哪个版本就回哪个版本；客户端要别的版本时回 `2025-11-25`。
 
-### FastMCP 工具元数据
+### 工具元数据
 
-Tags：`human-in-the-loop`、`feedback`、`approval`。工具级 `version` 与包版本一致。工具没有使用 FastMCP 装饰器的 `timeout` 参数；等待策略见下文配置项。
+`tools/list` 里的工具条目还带 `_meta.fastmcp`：tags 是 `human-in-the-loop`、`feedback`、`approval`，`version` 与二进制文件的版本一致。工具没有 `timeout` 字段；等待策略见下文配置项。
 
 ### 动态工具注册
 
-`interactive_feedback` 保持静态注册。FastMCP 4.1 虽支持运行时增删工具，但这不是主入口。未来可选工具须保持 `interactive_feedback` 可发现、使用稳定 ASCII 名（1–128 字符）、声明注解与 schema，且不能把“隐藏工具”当作鉴权。
+`interactive_feedback` 保持静态注册，没有运行时增删工具的机制；`tools` 能力报告 `listChanged: true`。未来可选工具须保持 `interactive_feedback` 可发现、使用稳定 ASCII 名（1–128 字符）、声明注解与 schema，且不能把“隐藏工具”当作鉴权。
 
 ---
 
@@ -48,7 +48,7 @@ Tags：`human-in-the-loop`、`feedback`、`approval`。工具级 `version` 与�
 
 - `message`（string，必填）
   - 展示给用户的提问、摘要或方案（Markdown）。原始 HTML 按文字显示，只有 `<br>` 会换行。
-  - 最大 **1000000** 字符（超出截断；`task_queue` 仍有 10 MB 字节硬上限）。
+  - 最大 **1000000** 字符（超出截断；任务队列仍有 10 MB 字节硬上限）。
   - 本地图片：agent 主机上的 Markdown 或 `file:` 路径，工作区或临时目录内的 png/jpg/gif/webp/bmp/avif 会读取展示（每条消息最多 8 张，单张不超过 8 MB，合计不超过 16 MB）；其余路径改为一行说明。见 [configuration.zh-CN.md](configuration.zh-CN.md) 的 `local_image_dirs`。`<img>` 标签会显示成一张只保留 `alt` 文本的 Markdown 图片。
   - 用户可点击或聚焦已加载图片查看大图（Web UI 查看窗；VS Code 适应/原始大小）。链接内图片仍打开链接。
 - `predefined_options`（array，可选）
@@ -103,8 +103,8 @@ MCP 内容块列表：
 
 - 启动或复用 Web UI，再 `POST /api/tasks`。
 - 以 SSE `GET /api/events` 为主，轮询 `GET /api/tasks/{task_id}` 为辅（SSE 正常时每 30s 一次，断线时每 2s 一次）。
-- 在 stderr 记录 `task.created`、`task.notified`（Web UI 已接收任务）、`task.completed` 和 `task.failed` 事件，其中 `task.failed` 带 `stage` 和 `reason` 字段；用 `ctx.info(...)` 向 MCP 客户端发进度行（例如 `Created interactive feedback task <id>`、`Waiting for human feedback on task <id>`、`Received human feedback for task <id>`）。
-- 中间件顺序：`ErrorHandlingMiddleware`、`RateLimitingMiddleware`（每秒 10 个请求，突发 20 个）、`ToolCallCounterMiddleware`、`DereferenceRefsMiddleware`、`TimingMiddleware`、`LoggingMiddleware`（实时列表见 `aiia://server/info` 的 `middleware`）。
+- 在 stderr 记录 `task.created`、`task.notified`（Web UI 已接收任务）、`task.completed` 和 `task.failed` 事件，其中 `task.failed` 带 `stage` 和 `reason` 字段；以 `info` 级别的 `notifications/message` 向 MCP 客户端发进度行（例如 `Created interactive feedback task <id>`、`Waiting for human feedback on task <id>`、`Received human feedback for task <id> (took <n> ms)`）。客户端带了 progress token 时，还会每 20 秒发一条 `notifications/progress`。
+- 服务端把请求限制在每秒 10 个、突发 20 个（被拒绝的请求得到 JSON-RPC 错误 `-32000`）。`aiia://server/info` 的 `middleware` 按调用顺序列出六个环节：`ErrorHandlingMiddleware`、`RateLimitingMiddleware`、`ToolCallCounterMiddleware`、`DereferenceRefsMiddleware`、`TimingMiddleware`、`LoggingMiddleware`。
 - 超时返回 `feedback.resubmit_prompt`；连续多轮没人回答后，依次换成 `feedback.resubmit_followups` 里的句子（配置了才有；见[配置](configuration.zh-CN.md)）。调用失败时（Web UI 起不来、任务没建成、意外错误），连续前两次失败仍返回这条提示；连续第三次失败起，返回内容写明原因并让 AI 停下。
 
 #### Server 自检 resource
@@ -115,13 +115,13 @@ MCP 内容块列表：
 | --- | --- |
 | `name`、`version`、`transport` | 服务器名、版本、`"stdio"` |
 | `error_stats` | 按 `type:method` 统计的 MCP 异常 |
-| `build` | 源码检出的 `git_commit`、`git_branch`、`git_dirty`；安装包三项均为 "unknown" |
-| `runtime` | `python_version`、`python_executable`、`platform`、`python_implementation`、`started_at_unix`、`uptime_seconds` |
-| `process` | `pid`、`thread_count`、`peak_rss_bytes`、`user_cpu_seconds`、`sys_cpu_seconds`、`open_fds` |
-| `fastmcp` | 库 `version` |
-| `middleware` | 中间件类名（调用顺序） |
+| `build` | 构建这个二进制文件的源码检出的 `git_commit`、`git_branch`、`git_dirty`，第一次读取这个 resource 时用 git 程序读；那个目录已不在、或不是 git 检出时三项均为 "unknown" |
+| `runtime` | `python_version`、`python_executable`、`platform`、`python_implementation`、`started_at_unix`、`uptime_seconds`。这些名字来自 Python 版本，服务端保留它们：`python_version` 是 `n/a`，`python_executable` 是二进制文件的路径，`python_implementation` 是 `Rust` |
+| `process` | `pid`、`thread_count`、`peak_rss_bytes`、`user_cpu_seconds`、`sys_cpu_seconds`、`open_fds`。只有 Linux 会报资源数字（从 `/proc` 读）。其他系统上，三个数字换成 `resource_error`，`open_fds` 是 `-1`，`thread_count` 是 `1` |
+| `fastmcp` | `version`，始终是 `"unknown"`（服务端不用 FastMCP 库） |
+| `middleware` | 中间件名（调用顺序） |
 | `web_ui` | `host`、`port`、`running`（端口能建立 TCP 连接时为 true） |
-| `task_queue` | `held_by`（"web_ui" 或 "this_process"），可读时的 `total`、`pending`、`active` |
+| `task_queue` | `held_by`（始终是 "web_ui"），以及 Web UI 有应答时的 `total`、`pending`、`active`（没有应答时是 `probe_error`） |
 | `interactive_feedback` | `created_total`、`completed_total`、`failed_total` |
 | `sse_bus` | 与 `GET /api/system/sse-stats` 一致的总线计数，或 `available` / `reason` |
 | `recent_logs` | MCP 与 Web UI 最近 WARNING/ERROR：`entries`、`count`、`mcp_count`、`web_ui_count`、可选 `web_ui_meta` |

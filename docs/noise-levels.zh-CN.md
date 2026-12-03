@@ -8,7 +8,7 @@
 > **现状。** 本页是新代码的约定，不描述当前代码。VS Code 面板（`webview-ui.js`）里没有统一的
 > `notify(level, payload)`，没有频率上限，也没有升级熔断。现在面板的所有 toast 都是
 > `role="status"` 加 `aria-live="polite"`，默认显示 1.8 秒（`logError` 的错误 toast 为 2.6 秒），
-> 状态栏没有颜色状态。Web UI（`app.js`）有自己的 toast 代码：默认 1.8 秒，错误 6 秒。
+> 状态栏没有颜色状态。Web UI 页面有自己的 toast 代码：默认 1.8 秒，错误 6 秒（`crates/aiia-ui-core/src/status.rs`）。
 > 测试只检查 §五 的锚点。
 
 ## 一、三级 × 四通道矩阵
@@ -47,8 +47,7 @@
 
 - aria-live 关闭：不用 `role="status"` / `role="alert"`，也不手写 `aria-live`。
 - 状态栏 tooltip 节流 5 秒。
-- 日志走 `debug`；VS Code 的 `logLevel` 设置决定能否看到。Web UI 用 `console.debug`；
-  `multi_task.js` 调试辅助在设置 `window.AIIA_DEBUG` 前保持静默。
+- 日志走 `debug`；VS Code 的 `logLevel` 设置决定能否看到。Web UI 用 `console.debug`。
 
 ## 三、默认规则与升级熔断
 

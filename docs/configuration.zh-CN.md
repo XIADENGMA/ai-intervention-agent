@@ -18,9 +18,9 @@ AI Intervention Agent 使用 **TOML** 配置文件，用于配置通知、Web UI
 | 1   | `AI_INTERVENTION_AGENT_CONFIG_FILE` 环境变量 | （任意）         | 设置了任意值；支持绝对文件路径或目录                                                                                                                    |
 | 2   | `AI_INTERVENTION_AGENT_DEV_MODE=1`           | 强制 **dev**     | 在仓库内开发，希望即便从仓库外启动也使用 `./config.toml`                                                                                                |
 | 3   | `AI_INTERVENTION_AGENT_USER_MODE=1`          | 强制 **user**    | 虽然进程启动目录在仓库内，但希望以「用户安装」语义运行（例如 systemd 服务）                                                                             |
-| 4   | `UVX_PROJECT` 环境变量（旧）                 | 强制 **user**    | 部分老 uvx runner 会注入；保留向后兼容                                                                                                                  |
-| 5   | 自动检测的隔离运行时                         | **user**         | `sys.executable` 位于 `~/.local/share/uv/tools/…` / `~/.local/share/pipx/venvs/…` / `~/.cache/uv/builds-…` 或模块位于 `site-packages` / `dist-packages` |
-| 6   | 仓库 checkout 启发式                         | **dev**          | `server.py` 与 `config_manager.py` 在同一目录，`pyproject.toml` 在它上两级（仓库根目录），**且**当前 shell `cwd` 在仓库内 |
+| 4   | `UVX_PROJECT` 环境变量（旧）                 | 强制 **user**    | 任意非空值。这是 Python 版本留下的变量，二进制文件仍然认它 |
+| 5   | 二进制文件位于 Python 工具目录                | **user**         | 二进制文件的路径含 `site-packages` 或 `dist-packages` 目录，位于 `UV_TOOL_DIR`、`UV_CACHE_DIR`、`UV_PYTHON_INSTALL_DIR`、`PIPX_HOME` 或 `PIPX_LOCAL_VENVS` 之下，或含 `/uv/tools/`、`/pipx/venvs/`、`/uvx/`、`/.cache/uv/builds-`。Python 版本需要这条规则；`cargo install` 装出来的二进制文件不会命中 |
+| 6   | 源码 checkout 启发式                         | **dev**          | 二进制文件的某个上级目录同时有 `Cargo.toml` 和 `config.toml.default`（`target/release/ai-intervention-agent` 的话就是仓库根目录），**且**当前 shell `cwd` 在该目录内 |
 | 7   | 默认                                         | **user**（安全） | 其他情况：永远不会在陌生人的 `cwd` 写入 `config.toml`                                                                                                    |
 
 #### 强制指定（所有模式）
@@ -43,18 +43,16 @@ AI_INTERVENTION_AGENT_USER_MODE=1
 文件系统上限、`~用户` 不存在），这个变量会被忽略，并打一条写明变量名和原因的 `WARNING`，改用表里的
 标准位置；你给的那个路径不会被创建任何东西。路径只是不存在时照写的路径使用，文件会创建在那里。
 
-`UV_TOOL_DIR`、`UV_CACHE_DIR`、`UV_PYTHON_INSTALL_DIR`、`PIPX_HOME`、`PIPX_LOCAL_VENVS` 也会被识别：
-即使你修改过这些工具的默认安装目录，只要 `sys.executable` 在它们下面，程序
-就会按「已安装」处理，不需要你设置任何额外环境变量。
+第 4 行和第 5 行是给 Python 版本的旧安装留的。`cargo install` 放进 `~/.cargo/bin` 的二进制文件
+两行都不命中，也不在任何 checkout 里，所以按第 7 行处理。
 
-#### uvx / `uv tool install` / pipx 模式（推荐给普通用户）
+#### user 模式（已安装的二进制文件，推荐给普通用户）
 
 - **只使用**「用户配置目录」中的全局配置。
-- 若文件不存在，会自动复制包内的 `config.toml.default` 创建默认配置。
-- `~/.local/share/uv/tools/<name>/`、`~/.local/share/pipx/venvs/<name>/`、
-  `~/.cache/uv/builds-…` 都会自动识别，不需要设置任何环境变量。
+- 若文件不存在，会用编进二进制文件的默认模板（即 `config.toml.default` 的内容）创建，权限为 `0600`。
+- 不需要设置任何环境变量。
 
-#### 开发模式（从仓库运行）
+#### 开发模式（从源码 checkout 运行）
 
 dev 模式内部优先级顺序：
 
@@ -70,7 +68,7 @@ dev 模式内部优先级顺序：
 >
 > - Linux：`AI_INTERVENTION_AGENT_CONFIG_FILE=~/.config/ai-intervention-agent/config.toml`
 > - macOS：`AI_INTERVENTION_AGENT_CONFIG_FILE=~/Library/Application Support/ai-intervention-agent/config.toml`
-> - Windows：`AI_INTERVENTION_AGENT_CONFIG_FILE=%APPDATA%/ai-intervention-agent/config.toml`
+> - Windows：`AI_INTERVENTION_AGENT_CONFIG_FILE=%LOCALAPPDATA%\ai-intervention-agent\ai-intervention-agent\config.toml`
 
 > 提示（避免“我改了 config.jsonc 但没生效”）
 > 同一目录如果同时存在 `config.toml` 和 `config.jsonc`（或 `config.json`），TOML 优先；
@@ -100,9 +98,9 @@ MCP 服务端和它启动的 Web UI 各自每 2 秒检查一次配置文件的�
 
 ### 环境变量覆盖
 
-为方便 `uvx`、Docker、systemd 等「难以直接修改 `config.toml`」的运行场景，
+为方便 Docker、systemd 等「难以直接修改 `config.toml`」的运行场景，
 以下 env vars 会覆盖对应的 `config.toml` 值，进程运行期间一直有效。
-`get_web_ui_config()` 负责应用它们，并把结果缓存 10 秒。
+MCP 服务端每次构建 Web UI 设置时都会读取它们，`ai-intervention-agent --print-config` 会显示结果。
 
 | 环境变量                                | 覆盖项            | 类型 / 范围             | 说明                                                                |
 | --------------------------------------- | ----------------- | ----------------------- | ------------------------------------------------------------------- |
@@ -110,9 +108,8 @@ MCP 服务端和它启动的 Web UI 各自每 2 秒检查一次配置文件的�
 | `AI_INTERVENTION_AGENT_WEB_UI_PORT`     | `web_ui.port`     | int，`[1, 65535]`       | 越界或不是数字时记 WARNING 并忽略，服务端继续用 `config.toml` 里的值 |
 | `AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE` | `web_ui.language` | `auto` / `en` / `zh-CN` / `zh-TW` | MCP 服务端发出的推送标题所用的语言。Web UI 页面不读这个变量：页面语言取 `config.toml` 里的 `web_ui.language` |
 
-Web 服务的运行方式不由环境变量控制。本地桌面使用时，仍然是 `WebFeedbackUI.run()`；需要长期运行或远程访问时，
-请按 [`deployment.zh-CN.md`](deployment.zh-CN.md) 用 WSGI 服务器启动
-`ai_intervention_agent.web_ui_wsgi:create_app`。
+只有 MCP 服务端会读这三个变量，它把主机和端口传给它启动的 Web UI。你手动用 `ai-intervention-agent web`
+启动的 Web UI，主机和端口取自它自己的参数，会忽略这些变量（见 [`deployment.zh-CN.md`](deployment.zh-CN.md)）。
 
 环境变量写错不会让服务起不来：
 
@@ -127,7 +124,7 @@ Web 服务的运行方式不由环境变量控制。本地桌面使用时，仍�
 ```bash
 export AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0
 export AI_INTERVENTION_AGENT_WEB_UI_PORT=18080
-uvx ai-intervention-agent
+ai-intervention-agent
 ```
 
 > **安全提示：绑定到回环地址以外的地址时。** 把 `AI_INTERVENTION_AGENT_WEB_UI_HOST`
@@ -214,30 +211,29 @@ Web UI 监听的地址不只是本机时，另一台电脑上的采集器要出�
 
 - `AIIA_SSE_SCHEMA_VALIDATE`：按数据格式检查每一条 SSE 事件。进程启动时只读一次
   （Twelve-Factor 的做法：要改就在启动前改）。取值：`off`（默认，不做额外工作）、
-  `warn`（每个违规记一条 `WARNING`，并把 `_schema_violation_total` 加 1）、
+  `warn`（每个违规记一条 `WARNING`，并把计数器 `schema_violation_total` 加 1）、
   `strict`（同 `warn`，但按 `ERROR` 记，方便按它设告警）。任何模式下事件都照常发送、
   发送不等结果（fire-and-forget），也不会抛错。无效值回退到 `off`，启动时记一条 `WARNING`。
   计数器：`/api/system/sse-stats` 返回里的 `schema_violation_total`，以及
   `/api/system/metrics` 里的 `aiia_sse_schema_violation_total`（关闭时不输出，即
   omit-when-off：用 `absent(aiia_sse_schema_violation_total)` 区分“关闭”与“开启但零违规”）。
   同一条事件里有多个错误字段，只计 1 次。
-- `AI_AGENT_ENABLE_SWAGGER`：交互式 API 文档的开关，默认关闭。`1`、`true`、`yes`、`on`（不区分大小写，忽略首尾空格）
-  为开启；其它取值或没设置都是关闭。开启时 Web UI 在 `/apidocs/` 提供 Swagger UI，在 `/apispec_1.json` 提供
-  OpenAPI 文档；关闭（默认）时不导入 `flasgger`（启动少约 75 ms），`/apidocs/` 返回一个简短页面，
-  写明怎么打开，并链到 [API 文档](api.zh-CN/index.md)。**Web UI 进程启动时读一次**。这个进程继承启动它的
-  MCP 服务器的环境，所以要写在 MCP 服务器条目的 `env` 里，然后重启。
+- `AI_AGENT_ENABLE_SWAGGER`：Python 版本里的开关，它会提供 Swagger UI。现在的 Web UI 没有交互式 API 文档，也没有
+  OpenAPI 文档。无论变量开还是关，`GET /apidocs` 和 `GET /apidocs/` 都返回同一个固定页面。变量在
+  **Web UI 进程启动时读一次**：`1`、`true`、`yes`、`on`（不区分大小写，忽略首尾空格）只会让启动日志多一条
+  `WARNING`，说明这一点。
 - `AIIA_BUILD_ID`：一段自由文本（提交哈希、CI 构建号），Web UI 把它作为 `build_id` 放在
   `GET /api/capabilities` 的返回里；没设置时为空字符串。没有别处读它。
 
 ### 自动迁移
 
-找到 `config.jsonc` 或 `config.json` 时（通过搜索，或通过 `AI_INTERVENTION_AGENT_CONFIG_FILE` 指到的文件），会在同一目录迁移为 `config.toml`：原文件改名为 `*.bak`，注释按模板结构保留；`mdns.enabled: null` 转为 `mdns.enabled = "auto"`。代码若给 `ConfigManager` 传入明确路径（绝对路径，或带目录部分），则跳过迁移。
+找到 `config.jsonc` 或 `config.json` 时（通过搜索，或通过 `AI_INTERVENTION_AGENT_CONFIG_FILE` 指到的文件），会在同一目录迁移为 `config.toml`：原文件改名为 `*.bak`，注释按模板结构保留；`mdns.enabled: null` 转为 `mdns.enabled = "auto"`。调用方若给配置管理器传入明确路径（绝对路径，或带目录部分），则跳过迁移。
 
 ### 跨平台用户配置目录
 
 - Linux：`~/.config/ai-intervention-agent/`
 - macOS：`~/Library/Application Support/ai-intervention-agent/`
-- Windows：`%APPDATA%/ai-intervention-agent/`
+- Windows：`%LOCALAPPDATA%\ai-intervention-agent\ai-intervention-agent\`
 
 > **macOS 上遗留的 `~/.config/` 路径。** 在 macOS 上，程序使用
 > `~/Library/Application Support/ai-intervention-agent/`。旧版本可能在
@@ -294,7 +290,7 @@ Web UI 监听的地址不只是本机时，另一台电脑上的采集器要出�
 | `auto_request_permission` | boolean | `true`                            | 页面加载时自动请求通知权限                                                                  |
 | `web_icon`                | string  | `"default"`                       | `"default"` 或自定义图标 URL                                                                |
 | `web_timeout`             | number  | `5000`                            | Web 通知显示时长（毫秒），范围 `[1, 600000]`                                                |
-| `system_enabled`          | boolean | `false`                           | 桌面系统通知（需要 `plyer`，macOS 另需 `pyobjus`）；仅在开启时发送，不可用时启动日志告警    |
+| `system_enabled`          | boolean | `false`                           | 通过操作系统发的桌面通知；仅在开启时发送。系统拒绝一条通知时，会记一条错误日志，并在进程重启前一直关闭这个渠道    |
 | `macos_native_enabled`    | boolean | `true`                            | macOS 通知横幅（由 VS Code 或 Cursor 扩展显示；服务端只保存这个开关）                                          |
 | `sound_enabled`           | boolean | `true`                            | 声音通知                                                                                    |
 | `sound_mute`              | boolean | `false`                           | 静音                                                                                        |
@@ -343,10 +339,10 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 | `language`             | string  | `"auto"`    | 界面语言；`"auto"` 用浏览器或 VS Code 语言，可强制 `"en"` / `"zh-CN"` / `"zh-TW"`。推送标题同源；无浏览器时用系统显示语言，否则英文。服务端错误文案与页面语言一致。                                                                                                                                                  |
 | `host`                 | string  | `127.0.0.1` | 不是监听地址：Web UI 监听的是 `network_security.bind_interface`（默认 `127.0.0.1`），只要它存在就会忽略本项，而合并过默认值的配置里它总是存在。见下面的“Host 选择规则”。                                                                                                                                                               |
 | `port`                 | number  | `8080`      | 范围 `[1, 65535]`                                                                                                                                                                                                                                                                      |
-| `debug`                | boolean | `false`     | **目前未生效**：值会被校验，但没有任何地方读取它。Web UI 从不以 Flask 调试模式运行，与本项的值无关；想要更多日志请调高 `log_level`。通知模块另有自己的 `[notification]` 下的 `debug` |
+| `debug`                | boolean | `false`     | **目前未生效**：值会被校验，但没有任何地方读取它。Web UI 没有调试模式，与本项的值无关；想要更多日志请调高 `log_level`。通知模块另有自己的 `[notification]` 下的 `debug` |
 | `http_request_timeout` | number  | `30`        | HTTP 请求超时（秒），范围 `[1, 600]`                                                                                                                                                                                                                                                   |
 | `http_max_retries`     | number  | `3`         | HTTP 最大重试次数，范围 `[0, 20]`                                                                                                                                                                                                                                                      |
-| `http_retry_delay`     | number  | `1.0`       | HTTP 重试间隔（秒），范围 `[0, 60]`。**目前未生效**：值会被校验，但没有任何地方读取它。`http_max_retries` 的重试按 httpx 固定的间隔等待（0、0.5、1.0、2.0 … 秒），与本项的值无关                                                                                                        |
+| `http_retry_delay`     | number  | `1.0`       | HTTP 重试间隔（秒），范围 `[0, 60]`。**目前未生效**：值会被校验，但没有任何地方读取它。`http_max_retries` 的重试（只在连接 Web UI 被拒绝或超时时才会发生）按固定的间隔等待（0、0.5、1.0、2.0 … 秒），与本项的值无关                                                                                                        |
 | `log_level`            | string  | `"WARNING"` | MCP 服务端和 Web UI 进程的日志级别，各自在启动时读取一次，所以修改后需要重启 MCP 服务端。大小写不敏感，有效值：`"DEBUG"` / `"INFO"` / `"WARNING"` / `"ERROR"` / `"CRITICAL"`。可被环境变量 `AI_INTERVENTION_AGENT_LOG_LEVEL` 覆盖（环境变量优先）。VS Code 扩展使用方应改 VS Code 设置里的 `ai-intervention-agent.logLevel`（独立维度）。 |
 | `external_base_url`    | string  | `""`        | 通知点击跳转使用的外部 Web UI 基地址，例如 `http://ai.local:8080`。留空时，mDNS 开启则回退到 `http://{mdns.hostname}:{port}`，否则回退到监听地址 `http://{bind_interface}:{port}`（`0.0.0.0` 按 `localhost` 处理）。回环或通配地址不会用作点击链接，所以默认配置（`127.0.0.1`、mDNS 关闭）下 Bark 推送不带链接 |
 | `ios_a2hs_hint_dismissed` | boolean | `false`  | iOS「添加到主屏幕」横幅是否已关闭；用户关闭横幅时，经 `POST /api/system/ios-a2hs-dismiss` 写入（快捷指令的网页视图不保存 localStorage）。改回 `false` 可再显示。 |
@@ -364,7 +360,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 | `trusted_hosts`          | string[] | `[]`        | 额外允许的 HTTP `Host` 头具体值。程序默认已信任回环地址（`localhost`、`127.0.0.1`、`::1`）、具体的 `bind_interface`、`mdns.hostname`，以及 `web_ui.external_base_url` 的主机名。`bind_interface` 为 `0.0.0.0` 或 `::` 时，还会信任本机网卡在请求到来时的每个 IP 地址，所以 `http://<本机 IP>:<端口>` 能打开，换网络之后也一样。仅当反向代理、自定义 DNS、隧道域名或 VS Code 自定义 `serverUrl` 使用其它主机名时才需要追加。通配符/后缀模式（如 `*.example.com` 或 `.example.com`）会被忽略。不要填写 `0.0.0.0` 或 `::`；它们是监听地址，不是请求 Host。                                                                                                              |
 | `trusted_proxy_hops`     | integer  | `1`         | 访客和 Web UI 之间有几层反向代理（`0`–`8`）。只有来自 Web UI 所在机器的连接（同机反向代理）才会读取 `X-Forwarded-For`；客户端是从右数这么多项的那个地址，因为每一层代理把它看到的地址追加在右边，更左边的都是访客自己写的。`1`：一层代理（如 nginx）；`2`：CDN → nginx → Web UI；`0`：不信任这个头（经本机代理来的请求都按 `127.0.0.1` 算）。访问控制、限流和令牌墙用的是同一个地址。不是 0 到 8 的整数一律按 `1` 处理并打 warning。详见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。                                |
 | `access_control_enabled` | boolean  | `true`      | 是否启用访问控制                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `api_token`              | string   | `""`        | 可选 token，有两个用处。一是[令牌墙](#令牌墙)：`bind_interface` 不是回环地址时，不在本机的客户端要出示它，否则 Web UI 回 `401`。二是 `POST /api/system/log-level` 这类敏感写入接口：不在回环地址的调用者用 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`；回环地址的调用者始终放行（令牌墙还放行这台电脑自己网卡的地址，这些接口不放行）。留空（默认）：`bind_interface` 是回环地址时没有变化；是别的地址时，令牌墙拒绝除本机外的所有客户端。至少 16 个字符，至多 256 个字符（更短的会被丢弃，更长的只保留前 256 个字符，都记 `WARNING`）。token 里的空白和控制字符会被去掉，同样记 `WARNING`。生成：`python -c "import secrets; print(secrets.token_urlsafe(32))"`。见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。 |
+| `api_token`              | string   | `""`        | 可选 token，有两个用处。一是[令牌墙](#令牌墙)：`bind_interface` 不是回环地址时，不在本机的客户端要出示它，否则 Web UI 回 `401`。二是 `POST /api/system/log-level` 这类敏感写入接口：不在回环地址的调用者用 `Authorization: Bearer <token>` 或 `X-API-Token: <token>`；回环地址的调用者始终放行（令牌墙还放行这台电脑自己网卡的地址，这些接口不放行）。留空（默认）：`bind_interface` 是回环地址时没有变化；是别的地址时，令牌墙拒绝除本机外的所有客户端。至少 16 个字符，至多 256 个字符（更短的会被丢弃，更长的只保留前 256 个字符，都记 `WARNING`）。token 里的空白和控制字符会被去掉，同样记 `WARNING`。生成：`openssl rand -hex 32`，或 `POST /api/system/rotate-api-token`（见[令牌墙](#令牌墙)）。见[部署](deployment.zh-CN.md#反向代理后面的客户端地址)。 |
 | `api_token_rotated_at`   | string   | `""`        | 上次 `POST /api/system/rotate-api-token` 的 ISO-8601 UTC 时间，自动写入；`GET /api/system/api-token-info` 用于 token 龄期。空=未轮换。勿手改。非法值清空并 warning。                                                                                                                                                                                                                                                                                                                                                  |
 
 类型错误通常只影响单项：该项回退并 `WARNING`，同段其他项仍生效（`blocked_ips` 是例外，见下）。
@@ -373,7 +369,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 
 **Host 选择规则**：
 
-- Web UI 监听的地址：设置了环境变量 `AI_INTERVENTION_AGENT_WEB_UI_HOST` 就用它，否则用 `network_security.bind_interface`（默认 `127.0.0.1`：只有本机能访问；手机或别的电脑要访问，改成 `0.0.0.0` 或某个局域网地址）。`web_ui.host` 只是没有 `bind_interface` 时的回退；合并过默认值的配置里 `bind_interface` 总是存在，所以只改 `web_ui.host` **不会**改变监听地址（`web_ui.host = "0.0.0.0"` 不会让 Web UI 对网络开放，要用 `network_security.bind_interface = "0.0.0.0"`）。早先版本生成的 `config.toml` 里写着 `bind_interface = "0.0.0.0"`，不改这一行就仍然监听所有网卡。
+- MCP 服务端启动 Web UI 时的监听地址：设置了环境变量 `AI_INTERVENTION_AGENT_WEB_UI_HOST` 就用它，否则用 `network_security.bind_interface`（默认 `127.0.0.1`：只有本机能访问；手机或别的电脑要访问，改成 `0.0.0.0` 或某个局域网地址）。服务端从不为此读取 `web_ui.host`，所以只改它 **不会**改变监听地址（`web_ui.host = "0.0.0.0"` 不会让 Web UI 对网络开放，要用 `network_security.bind_interface = "0.0.0.0"`）。早先版本生成的 `config.toml` 里写着 `bind_interface = "0.0.0.0"`，不改这一行就仍然监听所有网卡。
 - HTTP `Host` 校验与 IP 白名单是两层不同边界：`trusted_hosts` 描述浏览器/代理可以使用哪些主机名，`allowed_networks` 描述哪些客户端来源网段可以访问。
 - 默认允许 `localhost`、`127.0.0.1`、`[::1]`、`mdns.hostname`（默认 `ai.local`）、配置的具体 bind host/IP，以及 `web_ui.external_base_url` 中的主机名。监听 `0.0.0.0` 或 `::` 时，也允许本机网卡的 IP 地址。程序在每个请求到来时现查这些地址，所以换 Wi‑Fi 不用重启。不在名单里的域名会被拒绝，这是对 DNS 重绑定的防护。不在本机的客户端即使用 IP 地址访问，也仍要出示[令牌](#令牌墙)；本机的浏览器不用。
 - 浏览器写操作另做同源校验（`403 cross_origin_write_blocked`）。无 `Origin` 的
@@ -384,7 +380,7 @@ Bark 请求直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_
 
 Web UI 监听的地址不只是本机时，令牌墙会要求客户端出示 `network_security.api_token`。
 
-- **何时启用**：`bind_interface`（或 `AI_INTERVENTION_AGENT_WEB_UI_HOST`）不是回环地址。`0.0.0.0`、`::`、局域网地址和 `localhost` 以外的任何主机名都会启用。监听回环地址时没有令牌墙，同机反向代理后面也一样。
+- **何时启用**：监听地址不是回环地址。MCP 服务端启动的 Web UI，看 `bind_interface` 或 `AI_INTERVENTION_AGENT_WEB_UI_HOST`；你手动启动的 `ai-intervention-agent web`，看 `--host`。`0.0.0.0`、`::`、局域网地址和 `localhost` 以外的任何主机名都会启用。监听回环地址时没有令牌墙，同机反向代理后面也一样。
 - **问谁要**：每个不在本机的客户端。本机的客户端不用 token 就能通过：MCP 服务、访问 `http://localhost:8080` 的浏览器和 VS Code 面板。监听所有地址（`0.0.0.0`、`::`）的 Web UI，还把这台电脑网卡的地址也算作本机：本机的浏览器打开 `http://ai.local:8080` 或 `http://<局域网IP>:8080` 不用 token。操作系统把网卡地址报告为这类请求的来源地址，别的电脑发不出这个来源地址。Web UI 在每个请求到来时现查网卡，所以换 Wi‑Fi 不用重启。只监听一个地址的 Web UI 不算网卡（本机的程序和本机的代理在那里看起来一样）：只有回环地址算本机。同机代理后面，客户端是 `trusted_proxy_hops` 选出的那个访问者。请求从网卡地址来，又带着 `X-Forwarded-For`、`Forwarded` 或 `X-Real-IP`，就是代理的访问者，要出示 token；同机的代理请连 `127.0.0.1`。请求从 `127.0.0.1` 来，带着 `X-Forwarded-Proto`、`Forwarded` 或 `X-Real-IP`，却没有可用的 `X-Forwarded-For`，说明代理没有说访问者是谁。`trusted_proxy_hops` 是 1 或更大时，这个访问者同样要出示 token，日志里记一次 `WARNING`；请让代理发送 `X-Forwarded-For`。启动程序或改运行中服务设置的路由有自己的规则，网卡地址也一样：`POST /api/system/log-level`、`POST /api/system/open-config-file` 和 `GET /api/system/open-config-file/info` 要回环地址或 token，`POST /api/system/rotate-api-token` 和 `GET /api/system/api-token-info` 只认回环地址。在 `http://ai.local:8080` 的浏览器里，打开配置文件的按钮保持关闭；要用它，请打开 `http://localhost:8080`。
 - **哪些保持开放**：页面文件（`/static/css/`、`/static/js/`、`/static/locales/`、`/static/lottie/`、`/fonts/`、`/icons/`、`/sounds/`）、`/favicon.ico`、`/manifest.webmanifest`、`/offline.html`、`/notification-service-worker.js`、`/api/health`、`/api/system/health` 和 `POST /api/session`。其他路由都在墙后，以后新增的路由也一样。
 - **浏览器**：没带 token 的页面请求得到登录页。访问者贴上 token，或打开 `http://ai.local:8080/#token=<token>`（浏览器不会把 `#` 后面的文字发出去）。链接里有 token：页面读过之后会把它从地址栏去掉，但浏览器历史、书签或聊天记录里可能还留着。介意的话，把 token 贴进输入框。随后 `POST /api/session`（正文 `{"token": "<token>"}`）设置 cookie `aiia_session_<端口>`，有效 30 天（HttpOnly、`SameSite=Lax`；服务器告诉 Web UI 是 HTTPS、或本机上的代理发 `X-Forwarded-Proto: https` 时加 `Secure`，见[部署](deployment.zh-CN.md#令牌墙)）。换了 token，所有浏览器都要重新登录：下一个请求被拒绝，已经打开的事件流在下一个事件时结束（没有事件时最多 25 秒）。已经打开的页面在下一次读任务列表时发现（约 30 秒内；后台标签页在重新显示时），自己刷新一次，回到登录页。页面里有刷新会丢掉的文字或图片时，它不刷新：保留它们，提示登录已失效，等你自己刷新。然后再登录一次。
@@ -422,7 +418,7 @@ Web UI 监听的地址不只是本机时，令牌墙会要求客户端出示 `ne
 主机名作通知点击链接，所以要同时把 `bind_interface` 改成局域网地址。
 
 mDNS 会跟着网络走。换了 Wi‑Fi、插拔网线、IP 变了、电脑从睡眠中醒来，程序会在约 10 秒内撤掉旧记录，
-按当时的网络重新发布。没发布成的（还没有网络，或 `Zeroconf()` 起不来）会再试：间隔 10、20、40、80、160、320 秒，
+按当时的网络重新发布。没发布成的（还没有网络，或 mDNS 端点起不来）会再试：间隔 10、20、40、80、160、320 秒，
 之后每 10 分钟一次，直到发布成功，没有次数上限。同一轮的前六次失败会写日志并打印，之后只写进 DEBUG 日志；
 没有可用地址（Wi‑Fi 关着、新网络还没给地址、或者只剩 VPN 和虚拟机的网卡）时，程序撤掉旧记录、什么也不发布，等地址出现；它从不发布隧道的地址，因为手机连不到。换了网络或电脑睡醒，间隔从 10 秒重新算。重新发布用的是服务启动时读到的设置，
 所以改了 `mdns.*` 仍然要重启。`auto_refresh = false` 关掉这一切：只在启动时发布一次。

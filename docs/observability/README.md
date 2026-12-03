@@ -1,6 +1,6 @@
 # Observability: sample Grafana dashboards
 
-Ready-to-import Grafana JSON for metrics from `GET /api/system/metrics` (implemented in `src/ai_intervention_agent/web_ui_routes/system.py`). Use with `GET /api/system/health` for liveness (returns `healthy`, `degraded`, or `unhealthy`; HTTP 503 when `unhealthy`).
+Ready-to-import Grafana JSON for metrics from `GET /api/system/metrics` (implemented in `crates/ai-intervention-agent/src/web/routes/system/metrics.rs`). Use with `GET /api/system/health` for liveness (returns `healthy`, `degraded`, or `unhealthy`; HTTP 503 when `unhealthy`). No check of this server can fail, so it answers `healthy` or `degraded`.
 
 ## Quick import
 
@@ -36,7 +36,7 @@ groups:
           severity: warning
         annotations:
           summary: "AIIA SSE schema violations detected"
-          description: "Emit payloads do not match sse_event_schemas.py. Check server logs and recent schema changes."
+          description: "Emit payloads do not match the event schemas of the server. Check server logs and recent schema changes."
 
       - alert: AIIA_TokenStaleNinetyDays
         expr: aiia_token_age_seconds > 90 * 86400
@@ -54,12 +54,12 @@ groups:
           severity: warning
         annotations:
           summary: "AIIA emitting ERROR/CRITICAL logs"
-          description: "Inspect GET /api/system/recent-logs or the enhanced_logging output."
+          description: "Inspect GET /api/system/recent-logs or the log of the MCP server and of the Web UI."
 ```
 
 ## CI invariants
 
-`tests/test_grafana_dashboard_invariant_r220.py` checks JSON parse, `schemaVersion` in 38–40, exactly 7 panels, unique non-empty titles, `${DS_PROMETHEUS}` datasources, and every `aiia_*` name in panel exprs appears in `system.py`.
+`tests/test_grafana_dashboard_invariant_r220.py` checks JSON parse, `schemaVersion` in 38–40, exactly 7 panels, unique non-empty titles, `${DS_PROMETHEUS}` datasources, and that every `aiia_*` name in panel exprs is a metric that `GET /api/system/metrics` writes.
 
 ## Notification provider drill-down
 
@@ -79,4 +79,4 @@ groups:
 ## See also
 
 - [configuration.md](../configuration.md): `AIIA_SSE_SCHEMA_VALIDATE` and Prometheus scrape setup.
-- `src/ai_intervention_agent/web_ui_routes/system.py`: `/api/system/metrics` and `/api/system/health` implementation.
+- `crates/ai-intervention-agent/src/web/routes/system/metrics.rs` and `health.rs`: the `/api/system/metrics` and `/api/system/health` routes. `crates/ai-intervention-agent/src/web/prometheus.rs` writes the metric text.

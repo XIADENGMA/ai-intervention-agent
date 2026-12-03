@@ -13,14 +13,8 @@
   </p>
 
   <p>
-    <a href="https://pypi.org/project/ai-intervention-agent/">
-      <img src="https://img.shields.io/pypi/v/ai-intervention-agent?style=flat-square&logo=pypi&logoColor=white&label=PyPI" alt="PyPI" />
-    </a>
     <a href="https://github.com/xiadengma/ai-intervention-agent/releases">
       <img src="https://img.shields.io/github/v/release/xiadengma/ai-intervention-agent?style=flat-square&color=brightgreen" alt="GitHub release" />
-    </a>
-    <a href="https://www.python.org/downloads/">
-      <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+" />
     </a>
     <a href="https://modelcontextprotocol.io">
       <img src="https://img.shields.io/badge/MCP-Compatible-d97757?style=flat-square&logo=anthropic&logoColor=white" alt="MCP Compatible" />
@@ -55,14 +49,27 @@ AI Intervention Agent 是一个带 Web UI 的 MCP 服务。AI 智能体需要你
 
 ## 快速开始
 
-在你的 AI 工具中通过 `uvx` 启动 MCP 服务（自动安装并运行最新版本）：
+还没有可下载的二进制文件。PyPI 上的 `ai-intervention-agent` 包是更早的 Python 版本，不是这个构建。请从源码构建二进制文件，它运行时不需要 Python 和 Node.js。
+
+构建需要 Rust 1.90 及以上（[rustup](https://rustup.rs)）。页面是 WebAssembly 构建产物，所以 `cargo xtask build-ui` 还需要 `wasm32-unknown-unknown` 目标、`wasm-bindgen-cli` 0.2.130（`Cargo.lock` 锁定的版本），以及 [Binaryen](https://github.com/WebAssembly/binaryen) 的 `wasm-opt`：
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+brew install binaryen   # 或你系统里的 Binaryen 包
+git clone https://github.com/xiadengma/ai-intervention-agent.git
+cd ai-intervention-agent
+cargo xtask build-ui
+cargo install --locked --path crates/ai-intervention-agent
+```
+
+`cargo install` 会把 `ai-intervention-agent` 二进制文件放进 `~/.cargo/bin`。让你的 AI 工具指向它：
 
 ```json
 {
   "mcpServers": {
     "ai-intervention-agent": {
-      "command": "uvx",
-      "args": ["ai-intervention-agent"],
+      "command": "ai-intervention-agent",
       "timeout": 600,
       "autoApprove": ["interactive_feedback"]
     }
@@ -70,8 +77,13 @@ AI Intervention Agent 是一个带 Web UI 的 MCP 服务。AI 智能体需要你
 }
 ```
 
-[<img src="https://img.shields.io/badge/Install%20Server-Cursor-black?style=flat-square" alt="一键添加至 Cursor">](https://cursor.com/en/install-mcp?name=ai-intervention-agent&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJhaS1pbnRlcnZlbnRpb24tYWdlbnQiXSwidGltZW91dCI6NjAwLCJhdXRvQXBwcm92ZSI6WyJpbnRlcmFjdGl2ZV9mZWVkYmFjayJdfQ%3D%3D)
-[<img src="https://img.shields.io/badge/Install%20Server-VS%20Code-0098FF?style=flat-square" alt="一键添加至 VS Code">](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ai-intervention-agent%2522%252C%2522command%2522%253A%2522uvx%2522%252C%2522args%2522%253A%255B%2522ai-intervention-agent%2522%255D%252C%2522timeout%2522%253A600%252C%2522autoApprove%2522%253A%255B%2522interactive_feedback%2522%255D%257D)
+[<img src="https://img.shields.io/badge/Install%20Server-Cursor-black?style=flat-square" alt="一键添加至 Cursor">](https://cursor.com/en/install-mcp?name=ai-intervention-agent&config=eyJjb21tYW5kIjoiYWktaW50ZXJ2ZW50aW9uLWFnZW50IiwidGltZW91dCI6NjAwLCJhdXRvQXBwcm92ZSI6WyJpbnRlcmFjdGl2ZV9mZWVkYmFjayJdfQ%3D%3D)
+[<img src="https://img.shields.io/badge/Install%20Server-VS%20Code-0098FF?style=flat-square" alt="一键添加至 VS Code">](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522ai-intervention-agent%2522%252C%2522command%2522%253A%2522ai-intervention-agent%2522%252C%2522timeout%2522%253A600%252C%2522autoApprove%2522%253A%255B%2522interactive_feedback%2522%255D%257D)
+
+`command` 是工具在 `PATH` 里查找的名字。如果工具找不到 `~/.cargo/bin`，请改用 `which ai-intervention-agent` 打印出的绝对路径。上面两个按钮添加的就是这一项，同样依赖这个查找。
+
+> [!NOTE]
+> 服务端默认仍显示旧页面（由 HTML 模板和 JavaScript 文件构成），除非在它的环境里设置 `AIIA_WASM_UI=1`（即 MCP 配置项的 `env`）。设置后，服务端提供 `cargo xtask build-ui` 构建出的 WebAssembly 页面，缺少这个构建产物时会拒绝启动。这个变量只在旧页面脚本移除之前有效。
 
 把下面的提示词追加到智能体规则，让智能体通过 `interactive_feedback` 询问你，而不是自行结束任务。
 
@@ -94,28 +106,30 @@ ai-intervention-agent 工具使用细节：
 </details>
 
 <details>
-<summary>备选：使用 pip 安装</summary>
+<summary>备选：直接使用构建目录里的二进制文件</summary>
 
-先手动安装该包（需要 Python 3.11 及以上；请记得定期执行 `pip install --upgrade ai-intervention-agent` 获取更新）：
+用 release 配置构建，不安装：
 
 ```bash
-pip install ai-intervention-agent
+cargo xtask build-ui
+cargo build --release -p ai-intervention-agent
 ```
 
-然后在 AI 工具中配置已安装的入口：
+二进制文件在克隆目录里的 `target/release/ai-intervention-agent`。把它的绝对路径填进 `command`：
 
 ```json
 {
   "mcpServers": {
     "ai-intervention-agent": {
-      "command": "ai-intervention-agent",
-      "args": [],
+      "command": "/absolute/path/to/ai-intervention-agent/target/release/ai-intervention-agent",
       "timeout": 600,
       "autoApprove": ["interactive_feedback"]
     }
   }
 }
 ```
+
+更新时拉取仓库，再运行同样的命令。
 
 </details>
 
@@ -132,8 +146,8 @@ pip install ai-intervention-agent
     Claude Code: `~/.claude.json`；
     VS Code: `.vscode/mcp.json`）。
 2. 在 `mcpServers` 下加入这一项：
-   - command: `uvx`
-   - args: `["ai-intervention-agent"]`
+   - command: `ai-intervention-agent`
+     （工具在 `PATH` 里找不到时，改用二进制文件的绝对路径）
    - timeout: 600
    - autoApprove: `["interactive_feedback"]`
    文件里的其他服务和设置原样保留。
@@ -219,7 +233,7 @@ pip install ai-intervention-agent
 
 ## 架构总览
 
-每个 IDE 窗口各有一个 MCP stdio 服务，暴露 `interactive_feedback`；共享的 Flask 进程提供 Web UI 与 SSE 事件总线；任务队列驱动通知。VS Code 扩展在侧边栏嵌入同一套界面。
+每个 IDE 窗口各有一个 MCP stdio 服务，暴露 `interactive_feedback`；共享的 Web UI 进程提供页面与 SSE 事件总线；任务队列驱动通知。MCP 服务用同一个二进制文件（`ai-intervention-agent web`）启动这个进程，它自己提供 HTTP 服务，前面不需要另一个 Web 服务器。VS Code 扩展在侧边栏嵌入同一套界面。
 
 组件图、时序流、MCP 参数表与部署说明见 [`docs/architecture.zh-CN.md`](docs/architecture.zh-CN.md) 与 [`docs/deployment.zh-CN.md`](docs/deployment.zh-CN.md)。
 
@@ -245,11 +259,11 @@ pip install ai-intervention-agent
 
 首次运行会以 [`config.toml.default`](config.toml.default) 为模板，在用户配置目录创建 `config.toml`：
 
-| 操作系统 | 配置目录位置                                           |
-| -------- | ------------------------------------------------------ |
-| Linux    | `~/.config/ai-intervention-agent/`                     |
-| macOS    | `~/Library/Application Support/ai-intervention-agent/` |
-| Windows  | `%APPDATA%/ai-intervention-agent/`                     |
+| 操作系统 | 配置目录位置                                                  |
+| -------- | ------------------------------------------------------------- |
+| Linux    | `~/.config/ai-intervention-agent/`                            |
+| macOS    | `~/Library/Application Support/ai-intervention-agent/`        |
+| Windows  | `%LOCALAPPDATA%\ai-intervention-agent\ai-intervention-agent\` |
 
 完整键与默认值：[`docs/configuration.zh-CN.md`](docs/configuration.zh-CN.md)。常用项可用环境变量覆盖。监听地址覆盖 `network_security.bind_interface`；端口和推送语言覆盖 `web_ui.port` 和 `web_ui.language`：
 
@@ -257,10 +271,10 @@ pip install ai-intervention-agent
 export AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0      # 监听地址，默认 127.0.0.1（只有本机）；0.0.0.0 = 所有网卡，其他设备要出示 api_token
 export AI_INTERVENTION_AGENT_WEB_UI_PORT=8181         # 默认 8080，范围 [1, 65535]
 export AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE=zh-CN    # 推送标题的语言：auto / en / zh-CN / zh-TW
-uvx ai-intervention-agent
+ai-intervention-agent
 ```
 
-CLI：`--version`、`--help`、`--print-config`（合并后的配置 JSON，敏感字段已脱敏）。iPhone + Bark：[`docs/configuration.zh-CN.md#iphone-推荐用法快捷指令--bark`](docs/configuration.zh-CN.md#iphone-推荐用法快捷指令--bark)。
+CLI：`--version`、`--help`、`--print-config`（合并后的配置 JSON，敏感字段已脱敏），以及只运行 Web UI 服务的子命令 `web`（见 [`docs/deployment.zh-CN.md`](docs/deployment.zh-CN.md)）。iPhone + Bark：[`docs/configuration.zh-CN.md#iphone-推荐用法快捷指令--bark`](docs/configuration.zh-CN.md#iphone-推荐用法快捷指令--bark)。
 
 ## 文档
 
@@ -272,7 +286,6 @@ CLI：`--version`、`--help`、`--print-config`（合并后的配置 JSON，敏�
 - 部署：[`docs/deployment.zh-CN.md`](docs/deployment.zh-CN.md)
 - 故障排查：[`docs/troubleshooting.zh-CN.md`](docs/troubleshooting.zh-CN.md)
 - 性能：[`docs/performance.zh-CN.md`](docs/performance.zh-CN.md)
-- API 文档：[`docs/api.zh-CN/index.md`](docs/api.zh-CN/index.md)
 - 发布说明：[`CHANGELOG.md`](CHANGELOG.md)；VS Code 扩展（Open VSX 页面）的发布说明在 [`packages/vscode/CHANGELOG.md`](packages/vscode/CHANGELOG.md)
 - 贡献：[`CONTRIBUTING.zh-CN.md`](.github/CONTRIBUTING.zh-CN.md) · [`CODE_OF_CONDUCT.zh-CN.md`](.github/CODE_OF_CONDUCT.zh-CN.md) · 脚本索引 [`scripts/README.md`](scripts/README.md) · i18n 指南 [`docs/i18n.md`](docs/i18n.md)
 - 支持与安全：[`SUPPORT.zh-CN.md`](.github/SUPPORT.zh-CN.md) · [`SECURITY.zh-CN.md`](.github/SECURITY.zh-CN.md)
@@ -291,7 +304,7 @@ CLI：`--version`、`--help`、`--print-config`（合并后的配置 JSON，敏�
 | [interactive-feedback-mcp](https://github.com/poliva/interactive-feedback-mcp)（poliva） | 约 310 | 直系上游 fork（见致谢）。最精简的 Python MCP，只有一个反馈对话框。 |
 | [interactive-feedback-mcp](https://github.com/Pursue-LLL/interactive-feedback-mcp)（Pursue-LLL） | 约 30 | 体量更小的独立 fork，依赖最少。 |
 
-AIIA 的定位：运维做得很深。Web UI 与 VS Code 扩展共用同一个后端；可观测性由 `/api/system/metrics` Prometheus 端点和[参考 Grafana 仪表盘](docs/observability/README.zh-CN.md)提供。Web UI 提供三种界面语言，文档提供中英两种。项目用不变量测试固定规则（23,800+ 测试和 3,800+ subtests），发布流水线有 4 个 job。只想要最轻量的即插即用，选 poliva 的 fork；想要桌面应用，选 mcp-feedback-enhanced；想要语音输入或多 tab 界面，看 Relay 或 Node.js 版本。
+AIIA 的定位：运维做得很深。Web UI 与 VS Code 扩展共用同一个后端；可观测性由 `/api/system/metrics` Prometheus 端点和[参考 Grafana 仪表盘](docs/observability/README.zh-CN.md)提供。Web UI 提供三种界面语言，文档提供中英两种。项目用录制好的场景固定行为，`cargo xtask contract verify` 会把它们对着二进制文件重放。只想要最轻量的即插即用，选 poliva 的 fork；想要桌面应用，选 mcp-feedback-enhanced；想要语音输入或多 tab 界面，看 Relay 或 Node.js 版本。
 
 功能缺口（欢迎贡献）：语音转文字输入、原生置顶窗口、Cursor 用量监控、多 tab 会话合并界面。
 
@@ -299,7 +312,7 @@ AIIA 的定位：运维做得很深。Web UI 与 VS Code 扩展共用同一个�
 
 ## 致谢
 
-`interactive_feedback` 工具形态源自 [`noopstudios/interactive-feedback-mcp`](https://github.com/noopstudios/interactive-feedback-mcp) 与 [`poliva/interactive-feedback-mcp`](https://github.com/poliva/interactive-feedback-mcp)。版权声明见 [`LICENSE`](LICENSE)。当前维护者：[@xiadengma](https://github.com/xiadengma)（PyPI / Open VSX 发布者）。
+`interactive_feedback` 工具形态源自 [`noopstudios/interactive-feedback-mcp`](https://github.com/noopstudios/interactive-feedback-mcp) 与 [`poliva/interactive-feedback-mcp`](https://github.com/poliva/interactive-feedback-mcp)。版权声明见 [`LICENSE`](LICENSE)。当前维护者：[@xiadengma](https://github.com/xiadengma)（Open VSX 发布者）。
 
 ## 开源协议
 

@@ -1,6 +1,6 @@
 # 可观测性：Grafana 仪表盘示例
 
-可直接导入的 Grafana JSON，指标来自 `GET /api/system/metrics`（实现见 `src/ai_intervention_agent/web_ui_routes/system.py`）。存活探测可用 `GET /api/system/health`（`healthy` / `degraded` / `unhealthy`；`unhealthy` 时 HTTP 503）。
+可直接导入的 Grafana JSON，指标来自 `GET /api/system/metrics`（实现见 `crates/ai-intervention-agent/src/web/routes/system/metrics.rs`）。存活探测可用 `GET /api/system/health`（`healthy` / `degraded` / `unhealthy`；`unhealthy` 时 HTTP 503）。这个服务的检查项都不会失败，所以它只回答 `healthy` 或 `degraded`。
 
 ## 快速导入
 
@@ -36,7 +36,7 @@ groups:
           severity: warning
         annotations:
           summary: "AIIA SSE schema 违规出现"
-          description: "emit 负载不符合 sse_event_schemas.py。检查服务端日志与近期 schema 变更。"
+          description: "emit 负载不符合服务端的事件 schema。检查服务端日志与近期 schema 变更。"
 
       - alert: AIIA_TokenStaleNinetyDays
         expr: aiia_token_age_seconds > 90 * 86400
@@ -54,12 +54,12 @@ groups:
           severity: warning
         annotations:
           summary: "AIIA 正在产生 ERROR/CRITICAL 日志"
-          description: "查看 GET /api/system/recent-logs 或 enhanced_logging 输出。"
+          description: "查看 GET /api/system/recent-logs，或 MCP 服务和 Web UI 的日志。"
 ```
 
 ## CI 不变量
 
-`tests/test_grafana_dashboard_invariant_r220.py` 校验 JSON 可解析、`schemaVersion` 在 38–40、恰好 7 个面板、标题非空且唯一、`${DS_PROMETHEUS}` 数据源，以及面板 expr 中的每个 `aiia_*` 名在 `system.py` 中存在。
+`tests/test_grafana_dashboard_invariant_r220.py` 校验 JSON 可解析、`schemaVersion` 在 38–40、恰好 7 个面板、标题非空且唯一、`${DS_PROMETHEUS}` 数据源，以及面板 expr 中的每个 `aiia_*` 名都是 `GET /api/system/metrics` 会输出的指标。
 
 ## 通知 provider 钻取
 
@@ -79,4 +79,4 @@ groups:
 ## 相关文档
 
 - [configuration.zh-CN.md](../configuration.zh-CN.md)：`AIIA_SSE_SCHEMA_VALIDATE` 与 Prometheus 抓取配置。
-- `src/ai_intervention_agent/web_ui_routes/system.py`：`/api/system/metrics` 与 `/api/system/health` 实现。
+- `crates/ai-intervention-agent/src/web/routes/system/metrics.rs` 与 `health.rs`：`/api/system/metrics` 与 `/api/system/health` 两个路由。`crates/ai-intervention-agent/src/web/prometheus.rs` 写出指标文本。

@@ -19,14 +19,14 @@ graph LR
 
     subgraph Backend["AIIA backend (MCP server process + Web UI subprocess)"]
         B1[MCP server<br/>stdio + interactive_feedback]
-        B2[Flask web server<br/>/api/* + SSE bus]
+        B2[Web UI server<br/>/api/* + SSE bus]
         B3[Task queue<br/>RW-lock + persist]
         B4[Notification manager<br/>system / Bark]
         B5[Config manager<br/>TOML + env override]
     end
 
     subgraph External["External"]
-        E1[File system<br/>config.toml + data/tasks-PORT.json]
+        E1[File system<br/>config.toml + tasks-PORT.json]
         E2[OS<br/>system notifications]
         E3[Bark API<br/>iOS push]
     end
@@ -34,7 +34,7 @@ graph LR
     A1 -- MCP stdio --> B1
     A2 -- HTTP + SSE --> B2
     A3 -- HTTP + SSE --> B2
-    A4 -- module import --> B5
+    A4 -- reads --> B5
 
     B1 -- "POST /api/tasks" --> B2
     B2 -- read / mutate --> B3
@@ -52,10 +52,11 @@ The MCP server process owns stdio. It adds a task with `POST /api/tasks`. When
 the Web UI has accepted the task, the MCP server itself sends the system notification
 and the Bark push through the notification manager. The Web UI page shows its own
 browser notification and plays its own sound: the MCP server does not send them. The
-Web UI subprocess holds the `TaskQueue` (`task_queue.py`, RW lock) and serves
+Web UI subprocess is the same binary, started as `ai-intervention-agent web`. It holds the
+`TaskQueue` (`crates/ai-intervention-agent/src/tasks/queue.rs`, RW lock) and serves
 HTTP and SSE (`/api/events`: `task_changed`, `config_changed`, `log_level_changed` and
 `oversize_drop`, plus a `heartbeat` after 25 s of silence).
-Mutations persist to `data/tasks-<port>.json` in the package directory (one file
+Mutations persist to `tasks-<port>.json` in the config folder, next to `config.toml` (one file
 per Web UI port); settings live in `config.toml` with env overrides.
 
 HTTP access uses `network_security.allowed_networks`, `blocked_ips`, and
@@ -67,8 +68,8 @@ first, and the MCP server shows it with the `X-API-Token` header
 speaks stdio and offers the single `interactive_feedback` tool.
 
 Each IDE window has its own MCP server process, and all of them share one Web UI
-subprocess. The first process that needs it starts it in a session of its own (on macOS and
-Linux). Processes that need it in the same second take turns through a lock file next to
+subprocess. The first process that needs it starts it detached: in a process group of its own on macOS and
+Linux, as a detached process on Windows. Processes that need it in the same second take turns through a lock file next to
 `config.toml` (`.web-ui-start-<port>.lock`): the second one waits, then uses the Web UI that the
 first one started. The others reuse it. Every MCP process holds a lease on the Web UI
 (`POST /api/lease`, renewed every 10 s, given back with `POST /api/lease/release`).
@@ -79,9 +80,9 @@ stopped by the first MCP process of a newer release that finds it, and that proc
 UI of its own release. A Web UI with a task, or one on another computer, is reused. See
 [`troubleshooting.md`](troubleshooting.md#1-web-ui-does-not-start-port-already-in-use).
 
-Test-locked timings and SSE schema:
-`test_feat_sse_cross_language_schema_r297.py`,
-`test_feat_perf_baseline_const_r296.py`. More invariants:
+Locked timings and SSE schema:
+`contract/vectors/ui_wire.json` and `contract/vectors/sse_bus.json`, which `cargo test --workspace`
+replays. More invariants:
 [`contributor-guide-invariant-tests.md`](contributor-guide-invariant-tests.md).
 Other topics: [`README.md`](README.md).
 
@@ -97,7 +98,7 @@ stall.
 sequenceDiagram
     participant Agent as LLM Agent<br/>(Cursor / Cline)
     participant MCP as MCP server
-    participant AIIA as Web UI subprocess<br/>(Flask + SSE)
+    participant AIIA as Web UI subprocess<br/>(HTTP + SSE)
     participant UI as Web UI / VS Code
     participant Human as Human reviewer
 
