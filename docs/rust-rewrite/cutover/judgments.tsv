@@ -156,8 +156,8 @@ tests/test_diagnostic_event_log_r40.py	-	-	-	port-to-rust	partial	vector:logging
 tests/test_diagnostics_docs_say_what_exists_r1085.py	packaging-ci-docs	-	-	rewrite	n/a	none	docs and MCP text for diagnostics must match the server answer; the idea stays; guess	18
 tests/test_dialog_aria_compliance_invariant_r237.py	assets	-	-	keep	covered	vector:pages_templates;vector:ui_shell_ids	role dialog modals carry the ARIA attributes; the test reads only the template, which stays	4
 tests/test_dialog_light_theme_in_stylesheet_r815.py	assets	-	-	keep	n/a	none	dialog rules live in main.css, not in JS; the CSS stays	26
-tests/test_dialog_not_in_inert_subtree_invariant_r245.py	-	-	-	port-to-rust	gap	none	dialogs outside inert ancestors; no vector holds a modal dialog state	3
-tests/test_dialogs_leave_ime_keys_alone_r1042.py	-	-	-	port-to-rust	gap	none	IME composition keys in the settings panel and the code dialog; no vector holds a modal dialog state	17
+tests/test_dialog_not_in_inert_subtree_invariant_r245.py	-	-	-	port-to-rust	covered	rust:tools/browser/g_page_a.mjs	1 locked in GPA-04; 2 source-form cases n/a	3
+tests/test_dialogs_leave_ime_keys_alone_r1042.py	-	-	-	port-to-rust	covered	vector:ui_settings_dialog;vector:ui_code_paste;rust:crates/aiia-ui/src/settings/tests.rs;rust:crates/aiia-ui-core/tests/gap_page_a_keys.rs;rust:tools/browser/g_page_a.mjs	17 locked; every mark in the settings host tests, the code box host tests and GPA-02	17
 tests/test_docs_links_no_rot.py	-	-	-	keep	n/a	none	links in docs and .github pages resolve; reads Markdown only	6
 tests/test_docs_match_tool_surface_r804.py	-	-	-	rewrite	n/a	none	docs match the MCP tool surface of the Python server; mcp scenarios record the surface	26
 tests/test_docs_module_classification_parity.py	-	-	-	drop-with-python	n/a	none	module list of the generated API pages; the generator reads Python modules	5
@@ -170,7 +170,7 @@ tests/test_effective_colours_reach_aa_r992.py	assets	-	-	keep	n/a	none	contrast 
 tests/test_empty_and_offline_pages_reach_aa_r995.py	-	-	-	keep	n/a	none	offline page, worker cache name and CSS stay	5
 tests/test_enhanced_logger_rendered_message_r764.py	-	-	-	drop-with-python	covered	vector:logging_pipeline;vector:logging_ring	-	14
 tests/test_enhanced_logging.py	-	-	-	drop-with-python	covered	vector:logging_pipeline;vector:logging_dedup;vector:logging_sanitize;vector:logging_level;vector:logging_event	-	54
-tests/test_enter_shortcut_stays_out_of_dialogs_r1033.py	-	-	-	port-to-rust	partial	vector:ui_shortcuts;vector:ui_submit_mode	one aria-modal case is recorded; no vector holds a modal dialog state; guess	19
+tests/test_enter_shortcut_stays_out_of_dialogs_r1033.py	-	-	-	port-to-rust	covered	vector:ui_shortcuts;vector:ui_submit_mode;rust:crates/aiia-ui-core/tests/gap_page_a_keys.rs;rust:crates/aiia-ui/src/shortcuts_ui.rs;rust:tools/browser/g_page_a.mjs	18 locked, 1 source-form n/a; the four dialogs in GPA-01, the registry in a host test	19
 tests/test_every_env_var_the_package_reads_is_documented_r1091.py	-	-	-	rewrite	n/a	none	every env var read by .py files is documented; scan .rs files	12
 tests/test_every_key_a_route_reads_is_documented_r1092.py	other	-	-	drop-with-python	n/a	none	OpenAPI docstrings against route code	36
 tests/test_exceptions.py	-	-	-	drop-with-python	n/a	none	Python exception hierarchy; wire errors are in the webcore scenarios; guess	20
@@ -186,11 +186,11 @@ tests/test_fastmcp_middleware_r44.py	-	-	-	drop-with-python	n/a	none	FastMCP mid
 tests/test_feat_3numeric_const_cross_source_r292.py	other	-	-	drop-with-python	n/a	none	defaults across Python sources; Rust has one definition; guess	17
 tests/test_feat_3string_const_cross_source_r293.py	other	-	-	drop-with-python	n/a	none	defaults across Python sources; Rust has one definition; guess	12
 tests/test_feat_4const_cross_source_r290.py	other	-	-	drop-with-python	n/a	none	defaults across Python sources; Rust has one definition; guess	17
-tests/test_feat_a11y_cycle1_kshelp_focus.py	-	-	-	port-to-rust	gap	none	focus handling of the cheatsheet overlay is not recorded	16
+tests/test_feat_a11y_cycle1_kshelp_focus.py	-	-	-	port-to-rust	covered	vector:ui_shortcut_help;rust:tools/browser/s10_theme.mjs;rust:tools/browser/g_page_a.mjs	11 locked, 5 source-form n/a; opener focus, inert marks and Tab trap in D-24 and GPA-08	16
 tests/test_feat_a11y_cycle1_prefers_contrast.py	assets	-	-	keep	n/a	none	prefers-contrast rules in main.css; the CSS stays	7
-tests/test_feat_a11y_cycle22_focus_capture_upgrade_r264.py	-	-	-	port-to-rust	gap	none	focus snapshot restore of the settings panel and code dialog; no vector holds a modal dialog state	8
+tests/test_feat_a11y_cycle22_focus_capture_upgrade_r264.py	-	-	-	port-to-rust	covered	vector:ui_code_paste;rust:crates/aiia-ui/src/settings/tests.rs;rust:tools/browser/g_page_a.mjs	7 locked in GPA-03 and host tests; 1 source-form case n/a	8
 tests/test_feat_a11y_cycle22_wire_custom_sound_leak_r265.py	-	-	-	drop-with-js	n/a	none	listener leak form of a JS module	5
-tests/test_feat_a11y_cycle23_escape_handler_delegation_r272.py	-	-	-	port-to-rust	partial	vector:ui_shortcuts	Escape closing a shown image modal is recorded; the own Escape handler of the settings panel is not	6
+tests/test_feat_a11y_cycle23_escape_handler_delegation_r272.py	-	-	-	port-to-rust	covered	vector:ui_shortcuts;vector:ui_images_modal;rust:crates/aiia-ui/src/settings/tests.rs;rust:tools/browser/g_page_a.mjs	4 locked; typeof guard and fallback branch n/a (source form, fallback dropped)	6
 tests/test_feat_a11y_cycle2_wcag_contrast.py	assets	-	-	keep	n/a	none	contrast of design tokens in main.css; the CSS stays	31
 tests/test_feat_a11y_cycle3_wcag_focus_ring.py	assets	-	-	keep	n/a	none	focus ring contrast in main.css; the CSS stays	7
 tests/test_feat_a11y_cycle4_status_hex_hardcode.py	assets	-	-	keep	n/a	none	status colors via tokens in main.css; the CSS stays	9
@@ -200,7 +200,7 @@ tests/test_feat_a11y_cycle5_route_docstring_yaml.py	other	-	-	drop-with-python	n
 tests/test_feat_a11y_cycle6_btn_secondary_wcag.py	assets	-	-	keep	n/a	none	secondary button contrast; the CSS stays	5
 tests/test_feat_a11y_cycle7_icon_button_aria_label.py	assets	-	-	keep	covered	vector:pages_templates;vector:ui_shell_ids	icon-only buttons have names; the test reads only the template, which stays	2
 tests/test_feat_a11y_cycle8_image_modal_dialog.py	assets	-	-	keep	covered	vector:pages_templates;vector:ui_shell_ids	ARIA of the image modal; the test reads the template and the locales, which stay	7
-tests/test_feat_a11y_cycle8_image_modal_focus.py	-	-	-	port-to-rust	gap	none	focus return and Tab trap of the image modal are not recorded	9
+tests/test_feat_a11y_cycle8_image_modal_focus.py	-	-	-	port-to-rust	covered	vector:ui_images_modal;rust:tools/browser/g_page_a.mjs	6 locked (GPA-03, GPA-06, GPA-07); 3 source-form cases n/a	9
 tests/test_feat_abortcontroller_no_leak_r298.py	-	-	-	drop-with-js	n/a	none	AbortController cleanup form of JS files	14
 tests/test_feat_api_openapi_docstring_audit_r355.py	other	-	-	drop-with-python	n/a	none	route docstrings are audited for the OpenAPI page; live Swagger is open	4
 tests/test_feat_api_post_error_response_audit_r358.py	other	-	-	drop-with-python	n/a	none	OpenAPI docstring audit	3
@@ -309,7 +309,7 @@ tests/test_feat_security_headers_strict_mode_r376.py	-	-	-	drop-with-python	cove
 tests/test_feat_service_manager_lazy_load_mock_safety_r325.py	-	-	-	drop-with-python	n/a	none	lazy load form of Python modules	10
 tests/test_feat_service_manager_lock_order_r329.py	other	-	-	drop-with-python	n/a	none	lock order of the Python service manager	6
 tests/test_feat_service_worker_cache_consistency_r312.py	frontend-js-text	-	-	rewrite	covered	rust:crates/ai-intervention-agent/tests/static_routes.rs	route headers are covered; the worker constants stay; the test drives the Flask client today	16
-tests/test_feat_settings_backdrop_close_r277.py	-	-	-	port-to-rust	gap	none	backdrop click closes the settings panel; no vector holds a modal dialog state	7
+tests/test_feat_settings_backdrop_close_r277.py	-	-	-	port-to-rust	covered	vector:ui_images_modal;vector:ui_code_paste;rust:crates/aiia-ui/src/settings/tests.rs;rust:tools/browser/g_page_a.mjs	6 locked in GPA-05; 1 source-form case n/a; the old backdrop is wired twice	7
 tests/test_feat_sse_bus_perf_baseline_r304.py	-	-	-	drop-with-js	n/a	none	constants repeated in Python and JS; Rust has one definition; guess	11
 tests/test_feat_sse_cross_language_schema_r297.py	-	-	-	drop-with-js	covered	vector:ui_wire;vector:sse_format;vector:sse_bus	event names and payload fields are recorded; guess	14
 tests/test_feat_sse_status_indicator.py	-	-	-	port-to-rust	covered	vector:pages_templates;vector:ui_shell_ids;vector:ui_live;vector:ui_s2_live;rust:crates/aiia-ui/tests/gap_page_d_pill.rs;rust:crates/aiia-ui-core/tests/gap_page_d_keys.rs	Markup (7): pages_templates and ui_shell_ids. State machine (7): ui_live, ui_s2_live and gap_page_d_pill. Keys (3): gap_page_d_keys. n/a: stylesheet (6), design anchors (3).	26
@@ -323,7 +323,7 @@ tests/test_feat_test_env_cycle23_uv_path_robustness_r270.py	packaging-ci-docs	-	
 tests/test_feat_toml_section_models_validator_coverage_r402.py	other	-	-	drop-with-python	n/a	none	pydantic validator presence scan	5
 tests/test_feat_troubleshooting_bilingual_parity_r303.py	-	-	-	keep	n/a	none	bilingual structure of the troubleshooting pages; reads docs only	8
 tests/test_feat_troubleshooting_bilingual_parity_r335.py	-	-	-	keep	n/a	none	bilingual structure of the troubleshooting pages; reads docs only	5
-tests/test_feat_ux_cycle22_unify_help_entrypoints_r267.py	-	-	-	port-to-rust	gap	none	the two help entry points share one overlay; the overlay is not recorded	7
+tests/test_feat_ux_cycle22_unify_help_entrypoints_r267.py	-	-	-	port-to-rust	covered	vector:ui_shortcut_help;rust:crates/aiia-ui-core/tests/gap_page_a_static.rs;rust:tools/browser/s10_theme.mjs;rust:tools/browser/g_page_a.mjs	5 locked; 2 cases of literal label branches n/a	7
 tests/test_feat_version_quintet_sync_invariant_r416.py	-	-	-	rewrite	n/a	none	five version files stay in step; pyproject.toml and uv.lock leave the list	9
 tests/test_feat_vscode_extension_resource_lifecycle_r342.py	-	-	-	keep	n/a	none	extension code stays and the test stays unchanged; guess	8
 tests/test_feat_vscode_i18n_untranslated_audit_r353.py	-	-	-	keep	n/a	none	extension code stays and the test stays unchanged; guess	5
@@ -380,7 +380,7 @@ tests/test_head_of_event_stream_subscribes_to_nothing_r865.py	-	-	-	drop-with-py
 tests/test_header_label_said_as_a_tab_name_r998.py	-	-	-	rewrite	n/a	none	docs name the header label as the page shows it; reads page JS	9
 tests/test_health_env_overrides.py	-	-	-	port-to-rust	covered	vector:system_obs_common;rust:crates/ai-intervention-agent/tests/vectors_system_obs_common.rs;scenario:system_obs_health_host_facts;scenario:system_obs_health_stranger;scenario:service_gap_health_env_blank;scenario:service_gap_health_env_all	the 7 behavior cases (nothing set, blank values, one variable, all three, trimmed values, unrelated variables of the prefix, the three key names) run on the function for the 300 environments of the vector that Python wrote, and on the route in 4 scenarios against Python: a padded language, blank values with four other variables of the prefix, all three with a padded port, and a stranger who gets null; 4 cases are n/a: 3 read the source of system.py for the try block, the field name and the helper call, and 1 makes os.environ.get raise, which has no twin because the environment is read from a map that cannot fail	11
 tests/test_health_metrics_stay_out_of_the_mcp_stack_r904.py	-	-	-	drop-with-python	n/a	none	import isolation of Python modules	51
-tests/test_help_hint_says_what_the_key_does_r959.py	-	-	-	port-to-rust	partial	vector:ui_shortcuts	hints of the registry are recorded; the settings panel text is not; guess	5
+tests/test_help_hint_says_what_the_key_does_r959.py	-	-	-	port-to-rust	covered	vector:ui_shortcuts;rust:crates/aiia-ui-core/tests/gap_page_a_static.rs;rust:tools/browser/s4_submit.mjs;rust:tools/browser/g_page_a.mjs	5 locked; locale texts in a host test, real keys in D-22, D-23 and GPA-08	5
 tests/test_hot_reload_network_security_r193.py	-	-	-	drop-with-python	covered	vector:config_netsec;vector:config_manager	cache flush calls are Python API; guess	11
 tests/test_html_image_becomes_a_markdown_image_r1062.py	backend-logic	-	mcp	port-to-rust	gap	none	the img tag becomes a Markdown image with a clean alt; needs the local images worker	226
 tests/test_http_error_body_classification_r725.py	-	-	-	port-to-rust	covered	vector:ui_submit;rust:crates/aiia-ui/tests/vectors_ui_submit_flow.rs;rust:crates/aiia-ui-core/tests/gap_page_d_keys.rs	Message follows the status and not the body (10), and the input stays and the button is freed (10): ui_submit http_status groups and the submit flow replay (clearing mutation-checked). Keys: gap_page_d_keys.	21
@@ -433,8 +433,8 @@ tests/test_image_click_to_enlarge_r903.py	-	-	-	port-to-rust	covered	vector:ui_i
 tests/test_image_compressed_after_a_task_switch_r945.py	-	-	-	port-to-rust	covered	vector:ui_images_list;vector:ui_image_rules;rust:tools/browser/s6_images.mjs	Parked copy takes the compressed file (4): ui_images_list (adopt mutation-checked) and s6 park rows.	4
 tests/test_image_duplicate_check_survives_compression_r1021.py	-	-	-	drop-with-js	covered	vector:ui_image_rules	duplicate check by pick size is recorded	12
 tests/test_image_limits_said_as_enforced_r991.py	-	-	-	rewrite	n/a	none	docs state image limits that Python enforces; read Rust limits	3
-tests/test_image_mime_whitelist_r122.py	-	-	-	port-to-rust	partial	vector:ui_image_rules	page whitelist is recorded; backend validator needs the uploads slice; the panel stays	10
-tests/test_image_modal_close_button_csp_r735.py	-	-	-	port-to-rust	partial	vector:pages_templates;vector:web_headers	markup and policy are recorded; the click wiring is not; guess	6
+tests/test_image_mime_whitelist_r122.py	-	-	-	port-to-rust	covered	vector:ui_image_rules;vector:uploads_validator;rust:crates/aiia-ui-core/tests/gap_page_a_static.rs;rust:crates/ai-intervention-agent/tests/gap_page_a_svg.rs	7 locked; 3 webview-ui.js cases n/a (panel half)	10
+tests/test_image_modal_close_button_csp_r735.py	-	-	-	port-to-rust	covered	vector:pages_templates;vector:web_headers;vector:ui_images_modal;rust:tools/browser/g_page_a.mjs	6 locked in GPA-06, with a page that has no close button	6
 tests/test_image_modal_controls_are_seen_in_both_themes_r1026.py	assets	-	-	keep	n/a	none	contrast of the viewer controls in main.css; the CSS stays	26
 tests/test_image_modal_starts_without_a_source_r953.py	assets	-	-	drop-with-js	covered	vector:pages_templates;vector:ui_shell_ids	the template half is recorded as markup; the removeAttribute half goes with image-upload.js	3
 tests/test_image_preview_alt_text_r746.py	-	-	-	port-to-rust	covered	vector:ui_images_tile;vector:ui_image_rules	Preview alt text (3): ui_images_tile (alt mutation-checked).	3
@@ -462,15 +462,15 @@ tests/test_interactive_feedback_errors.py	-	-	-	drop-with-python	covered	vector:
 tests/test_intercept_handler_bad_format_r765.py	-	-	-	drop-with-python	covered	vector:logging_pipeline	guess	8
 tests/test_invariant_test_guide_catalogue_r227.py	-	-	-	rewrite	n/a	none	guide lists the invariant tests; the list changes with the tests	13
 tests/test_io_operations.py	-	-	-	drop-with-python	covered	vector:config_manager	-	30
-tests/test_ios_a2hs_hint_runtime_r452.py	-	-	-	port-to-rust	gap	none	iOS add-to-home-screen banner fallbacks; not recorded	3
+tests/test_ios_a2hs_hint_runtime_r452.py	-	-	-	port-to-rust	covered	vector:ui_ios_banner;rust:crates/aiia-ui/src/ios_hint/mod.rs	3 locked by the banner vector and host tests	3
 tests/test_ios_a2hs_server_dismiss_r707.py	-	-	-	port-to-rust	covered	vector:gap_system_token;rust:crates/ai-intervention-agent/tests/gap_system_token_routes.rs;vector:ui_ios_banner;rust:crates/aiia-ui/tests/vectors_ui_ios_banner.rs	9 of 10 locked, 1 n/a (test_config_failure_returns_500 makes get_section raise, which the Rust config cannot do). The nearest real fault is a config directory that cannot be written. Python answers 200 then because the write waits, and Rust does the same, with the flag set in memory (vector set persist_fail). The first dismissal changes the config once and keeps the other keys, a set flag changes nothing, a peer on the network may call the route, the page carries the flag as false and then as true, and the default is false and documented in config.toml.default. The two script tests run on the readable file that the binary holds and on the minified copy that a page loads. The vector ui_ios_banner runs the script itself (the scenarios no/flag_true and dismiss/after_it_shows) and was seen failing for a flag that is ignored and for another address. Seen failing: the limit raised to 11, the flag key renamed, a page that says false after the dismissal, a default of true, a template without the line, a script that reads localStorage first, a script that posts to another address or with PUT, a write that fails the dismissal, a write on a set flag that changes the config, a section that goes back without its keys.	10
 tests/test_ipv6_literal_host_urls_r781.py	backend-logic	-	mcp	rewrite	covered	vector:mcp_urls;vector:config_network	bracketed IPv6 literal URLs are recorded; the panel half stays	41
 tests/test_js_source_scan_r753.py	-	-	-	keep	n/a	none	lexer of the shared JavaScript and TypeScript scan; the helper stays	36
 tests/test_json_config_keeps_network_security_r1004.py	-	-	-	drop-with-python	covered	vector:config_manager	-	8
 tests/test_json_nesting_cap_r828.py	-	-	-	drop-with-python	covered	vector:web_json;vector:web_body	-	86
 tests/test_keyboard_focus_ring_code_and_slider_r814.py	assets	-	-	keep	n/a	none	focus ring rules for code and slider; the CSS stays	10
-tests/test_keyboard_shortcut_help_focus_fallback_r452.py	-	-	-	port-to-rust	gap	none	focus fallback of the cheatsheet dialog; not recorded	1
-tests/test_keyboard_shortcut_help_r144.py	-	-	-	port-to-rust	gap	none	the cheatsheet overlay (open, close, focus, content) is not recorded	31
+tests/test_keyboard_shortcut_help_focus_fallback_r452.py	-	-	-	port-to-rust	covered	rust:tools/browser/g_page_a.mjs	1 locked in GPA-08 with focus options that throw	1
+tests/test_keyboard_shortcut_help_r144.py	-	-	-	port-to-rust	covered	vector:ui_shortcut_help;rust:crates/aiia-ui-core/tests/gap_page_a_static.rs;rust:crates/aiia-ui-core/src/shortcut_help.rs;rust:tools/browser/g_page_a.mjs;rust:tools/browser/s10_theme.mjs	17 locked; 14 source-form cases n/a (script, tag, API names, innerHTML); GPA-08 and D-24 in the browser	31
 tests/test_keyboard_shortcuts_parse_one_pass_r548.py	-	-	-	drop-with-js	n/a	none	one-pass form of a JS file	2
 tests/test_keyboard_shortcuts_runtime_r452.py	-	-	-	drop-with-js	covered	vector:ui_shortcuts	registry operations are recorded in scripts	3
 tests/test_keyboard_shortcuts_tab_native_r733.py	-	-	-	drop-with-js	covered	vector:ui_shortcuts	Tab is left to the browser and brackets switch tasks; recorded	7
@@ -479,7 +479,7 @@ tests/test_language_route_says_when_the_file_cannot_take_the_change_r1069.py	-	-
 tests/test_language_select_shows_the_saved_preference_r1018.py	-	-	-	port-to-rust	covered	rust:crates/aiia-ui/src/settings/tests/gap_page_c.rs;rust:tools/browser/g_page_c.mjs;vector:ui_i18n_runtime;vector:ui_settings_rules	16 cases: 14 locked, 2 n/a. The box cases run in gap_page_c.rs: auto stays auto, no saved value means auto, a saved language wins over the one on screen, a language that is not offered falls back to the page language and then to auto, a box that reports no options still gets the value, the dialog shows the new language when it opens again, a switch to auto is remembered as auto, two switches leave the last, and the choice is sent to the server. A switch that a newer one overtook is the i18n.rs test a_newer_switch_overtakes_an_older_one_that_waits_for_its_file. The browser check g_page_c.mjs (row PC-r1018) drives the box through every choice and four reloads against the Python page and the Rust server. n/a: 1 scans settings-manager.js for an old expression, and 1 makes the table load reject, which the Rust loader cannot do (it answers false and the switch goes on with what the page has).	16
 tests/test_language_switch_refreshes_script_built_texts_r885.py	-	-	-	port-to-rust	covered	rust:crates/aiia-ui/src/settings/tests/gap_page_c.rs;rust:crates/aiia-ui-core/tests/gap_page_c_theme_language.rs;rust:tools/browser/s3_tabs.mjs;rust:tools/browser/g_page_c.mjs;vector:ui_i18n_runtime;vector:ui_settings_rules	17 cases: 14 locked, 3 n/a. The 9 dialog cases run in gap_page_c.rs: the editor title and its reason, the Bark status and its warning texts, the four status rows, switching back, one listener, and a dialog without the two panels. The order of switch, translation pass and announcement is the i18n.rs test a_switch_loads_the_target_and_english_then_sets_translates_and_announces. Two theme cases run in gap_page_c_theme_language.rs (the label of each setting in each language, read from the locale files) and the one-listener case is a test in theme.rs. The tab tooltips follow a switch in the tests of tabs/mod.rs and in the browser check s3_tabs.mjs (row B-02). The browser check g_page_c.mjs (row PC-r885) shows that the rows of the reply lists keep their nodes and their typed text across a switch. n/a: 2 scan the Python scripts for one event name, and 1 asks for a page with no tab bar, which the typed page cannot have.	17
 tests/test_last_error_classifier_compiled_regex_r652.py	-	-	-	drop-with-python	n/a	none	compiled regex reuse in Python	2
-tests/test_late_clipboard_fills_the_paste_dialog_r956.py	-	-	-	port-to-rust	gap	none	late clipboard read fills the paste dialog; not recorded	5
+tests/test_late_clipboard_fills_the_paste_dialog_r956.py	-	-	-	port-to-rust	covered	vector:ui_code_paste;rust:crates/aiia-ui-core/src/code_paste.rs	5 locked by the code paste vector	5
 tests/test_latency_bucket_template_copy_r651.py	-	-	-	drop-with-python	n/a	none	bucket copy form in Python	4
 tests/test_latency_histogram_bucket_copy_r667.py	-	-	-	drop-with-python	n/a	none	bucket copy form in Python	4
 tests/test_latency_invariant_r197.py	backend-logic	-	notify	port-to-rust	covered	rust:crates/ai-intervention-agent/tests/gap_notify_latency.rs;vector:notify_manager;vector:system_obs_render	7 cases locked, 3 n/a. The millisecond totals and the histogram take the same samples on real sends, per channel, with a test clock. n/a: 3 read the Python source for the lock block, the unit and the call sites; the rules behind them are checked on sends. The Python test names a channel pushover, so the Rust tests use the web channel	10
@@ -553,10 +553,10 @@ tests/test_message_links_and_inline_code_contrast_r816.py	assets	-	-	keep	n/a	no
 tests/test_metrics_mcp_module_cache_r657.py	-	-	-	drop-with-python	n/a	none	module binding cache of the Python metrics route	8
 tests/test_minify_assets_helpers.py	-	-	-	keep	n/a	none	minify helpers; the script reads only assets	10
 tests/test_minify_precommit_hook_invariant_r242.py	-	-	-	rewrite	n/a	none	the minify hook is on pre-commit; the hook runs with uv today	7
-tests/test_modal_focus_trap_invariant_r238.py	-	-	-	port-to-rust	gap	none	Tab trap and focus return of modals; no vector holds a modal dialog state	6
-tests/test_modal_inert_background_invariant_r240.py	-	-	-	port-to-rust	gap	none	inert background while a modal is open; no vector holds a modal dialog state	6
-tests/test_modal_inert_nested_dialog_r732.py	-	-	-	port-to-rust	gap	none	open dialogs outside an inert subtree; no vector holds a modal dialog state	14
-tests/test_modal_not_self_inert_invariant_r244.py	-	-	-	port-to-rust	gap	none	open modals stay interactive under an inert background; not recorded	10
+tests/test_modal_focus_trap_invariant_r238.py	-	-	-	port-to-rust	covered	vector:ui_settings_dialog;vector:ui_code_paste;rust:crates/aiia-ui/src/settings/tests.rs;rust:tools/browser/g_page_a.mjs	6 locked; real Tab keys with hidden controls in GPA-07	6
+tests/test_modal_inert_background_invariant_r240.py	-	-	-	port-to-rust	covered	vector:ui_code_paste;rust:tools/browser/g_page_a.mjs	6 locked in GPA-04, with an inert property that throws	6
+tests/test_modal_inert_nested_dialog_r732.py	-	-	-	port-to-rust	covered	vector:ui_code_paste;rust:tools/browser/g_page_a.mjs	14 locked; three page shapes and both helpers on the real DOM in GPA-04	14
+tests/test_modal_not_self_inert_invariant_r244.py	-	-	-	port-to-rust	covered	vector:ui_code_paste;rust:tools/browser/g_page_a.mjs	8 locked in GPA-04; 2 source-form cases n/a	10
 tests/test_multi_task_active_task_reconcile_r452.py	-	-	-	drop-with-js	covered	vector:ui_task_diff;vector:ui_board	task to show after a list change is recorded	7
 tests/test_multi_task_added_tasks_loop_r606.py	-	-	-	drop-with-js	n/a	none	loop form of multi_task.js	2
 tests/test_multi_task_autosave_lifecycle_r452.py	-	-	-	drop-with-js	n/a	none	listener lifecycle of multi_task.js	2
@@ -677,7 +677,7 @@ tests/test_options_region_state_leak_r805.py	assets	-	-	keep	n/a	none	specificit
 tests/test_options_render_single_source_r705.py	-	-	-	drop-with-js	n/a	none	single render function for the options list in page files	8
 tests/test_options_unpin_r901.py	frontend-js-logic	-	-	port-to-rust	covered	vector:ui_options_dock;vector:pages_templates;rust:crates/aiia-ui-core/tests/gap_page_d_keys.rs;rust:tools/browser/s5_composer.mjs	Web script (33) locked by ui_options_dock (read, write, own key, height untouched, missing parts) and s5 D-04 (click, reload). Template (8): pages_templates and gap_page_d_keys. n/a: VS Code panel half (37), stylesheet (12). Pin write mutation-checked.	90
 tests/test_outward_text_uses_american_spelling.py	packaging-ci-docs	-	-	rewrite	n/a	none	spelling rules over docs, templates, Makefile, scripts and Python comments; Rust comments must join	30
-tests/test_page_keys_stay_out_of_dialogs_r1063.py	-	-	-	port-to-rust	partial	vector:ui_shortcuts	one aria-modal case is recorded; no vector holds a modal dialog state; guess	17
+tests/test_page_keys_stay_out_of_dialogs_r1063.py	-	-	-	port-to-rust	covered	vector:ui_shortcuts;rust:crates/aiia-ui-core/tests/gap_page_a_keys.rs;rust:tools/browser/g_page_a.mjs	17 locked; app.js and app.min.js are one Rust source; four dialogs in GPA-01	17
 tests/test_page_markdown_keeps_line_breaks_r1056.py	-	-	-	rewrite	covered	vector:ui_render_corpus;vector:ui_render_lines;vector:ui_render_rules	single line breaks stay breaks; the panel half stays	20
 tests/test_page_remembers_task_options_r929.py	-	-	-	port-to-rust	covered	vector:ui_answer;vector:ui_board;vector:ui_options_display;vector:ui_task_diff	Switch shows the next task's own options, server-driven switch, background countdown and remembered sets (10): ui_answer, ui_board, ui_options_display (remembered and show_remembered mutation-checked). n/a: source contract (5).	15
 tests/test_panel_answer_waits_for_its_images_r951.py	-	-	-	keep	n/a	none	extension code stays and the test stays unchanged; guess	6
@@ -832,7 +832,7 @@ tests/test_service_worker_trim_cache_one_pass_r559.py	-	-	-	keep	n/a	none	servic
 tests/test_settings_countdown_shows_what_is_kept_r946.py	-	-	-	drop-with-js	covered	vector:ui_settings_rules	load and apply of saved values are recorded; guess	4
 tests/test_settings_focus_trap_loop_r587.py	-	-	-	rewrite	n/a	none	loop form of the JS settings panel	3
 tests/test_settings_manager_backend_sync_queue_r452.py	-	-	-	drop-with-js	covered	vector:ui_settings_rules	sync ordering is recorded	3
-tests/test_settings_manager_custom_sound_upload_runtime_r452.py	-	-	-	port-to-rust	gap	none	custom sound file input cleanup; not recorded	2
+tests/test_settings_manager_custom_sound_upload_runtime_r452.py	-	-	-	port-to-rust	covered	rust:crates/aiia-ui/src/settings/tests.rs	2 locked by one host test: a rejected save and a thrown one are one Rust case	2
 tests/test_settings_manager_dom_null_safe_r452.py	-	-	-	drop-with-js	n/a	none	DOM null guards of settings-manager.js	3
 tests/test_settings_manager_feedback_config_save_queue_r452.py	-	-	-	drop-with-js	covered	vector:ui_settings_rules	save order of reply settings is recorded in sync	5
 tests/test_settings_manager_init_singleflight_r452.py	-	-	-	drop-with-js	n/a	none	single flight init of a JS class	13
@@ -841,7 +841,7 @@ tests/test_settings_say_when_the_server_could_not_write_them_r1065.py	-	-	-	rewr
 tests/test_settings_shortcuts_full_help_hint_invariant_r223.py	assets	-	-	keep	covered	vector:pages_templates	the hint markup and its strings; the test reads the template and the locales, which stay	7
 tests/test_settings_you_did_not_change_stay_as_written.py	-	-	-	drop-with-python	covered	vector:config_toml	-	22
 tests/test_shared_types_validators_r38.py	-	-	-	drop-with-python	covered	vector:config_sections	-	58
-tests/test_shortcuts_notification_body_completeness_invariant_r228.py	-	-	-	port-to-rust	partial	vector:ui_shortcuts;vector:ui_i18n	the registry is recorded; the completeness of notifyBody is not; guess	11
+tests/test_shortcuts_notification_body_completeness_invariant_r228.py	-	-	-	port-to-rust	covered	vector:ui_shortcuts;vector:ui_i18n;rust:crates/aiia-ui-core/tests/gap_page_a_static.rs	10 locked; the locale texts of notifyBody; 1 case n/a (showHelp fallback dropped)	11
 tests/test_shutdown_closes_waiting_tasks_r905.py	-	-	-	drop-with-python	covered	mcp:mcp_signal_term_open_task;mcp:mcp_call_input_closed;rust:crates/ai-intervention-agent/tests/mcp_exit_path.rs;rust:crates/ai-intervention-agent/tests/mcp_exit_signals.rs	-	52
 tests/test_sign_in_page_script.py	-	-	-	rewrite	n/a	none	sign_in.html and its inline script stay; the test renders them through the Flask app today	15
 tests/test_silent_failure_audit_r119.py	backend-logic	-	logging	drop-with-python	n/a	none	DEBUG logs on four failure paths of Python modules; source and changelog audit	9
@@ -1111,7 +1111,7 @@ tests/test_wait_cancel_cleanup_r775.py	-	-	-	drop-with-python	covered	mcp:mcp_ca
 tests/test_wait_completion_deadline_extension_r689.py	-	-	-	drop-with-python	covered	rust:crates/ai-intervention-agent/tests/mcp_feedback_flow.rs	-	3
 tests/test_wait_completion_survives_client_close_r685.py	-	-	-	drop-with-python	n/a	none	httpx client close in Python	5
 tests/test_web_countdown_header_visibility_r695.py	-	-	-	drop-with-js	covered	vector:ui_board	a frozen task does not auto-submit; guess	4
-tests/test_web_dialog_errors_visible_r759.py	-	-	-	port-to-rust	gap	none	errors raised under an open modal are shown; no vector holds a modal dialog state	6
+tests/test_web_dialog_errors_visible_r759.py	-	-	-	port-to-rust	covered	vector:ui_status	6 locked by the status vector (dialog open states and toast style)	6
 tests/test_web_notification_sync_failure_reported_r760.py	-	-	-	drop-with-js	covered	vector:ui_settings_rules	a failed notification sync is reported; sync is recorded	7
 tests/test_web_page_script_globals_unique_r756.py	-	-	-	rewrite	n/a	none	global scope of classic scripts; the WASM page has one module	12
 tests/test_web_submit_clears_stale_status_r758.py	-	-	-	drop-with-js	covered	vector:ui_status	a new submit hides the inline error; recorded	5
