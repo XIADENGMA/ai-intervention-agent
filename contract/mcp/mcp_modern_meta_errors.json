@@ -289,6 +289,10 @@
       }
     },
     {
+      "op": "sleep",
+      "ms": 2000
+    },
+    {
       "op": "send",
       "id": "capabilities_full",
       "message": {
@@ -525,6 +529,10 @@
           }
         }
       }
+    },
+    {
+      "op": "sleep",
+      "ms": 2000
     },
     {
       "op": "send",

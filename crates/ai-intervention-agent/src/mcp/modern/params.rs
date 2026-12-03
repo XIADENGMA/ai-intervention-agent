@@ -63,7 +63,10 @@ const SAMPLING: Model = Model {
 const CAPABILITIES: Model = Model {
     name: "ClientCapabilities",
     fields: &[
-        Field::optional("elicitation", Schema::Nullable(&Schema::Model(&ELICITATION))),
+        Field::optional(
+            "elicitation",
+            Schema::Nullable(&Schema::Model(&ELICITATION)),
+        ),
         Field::optional("experimental", NULLABLE_DICT_OF_DICTS),
         Field::optional("extensions", NULLABLE_DICT_OF_DICTS),
         Field::optional("roots", NULLABLE_FREE_DICT),
@@ -119,10 +122,7 @@ const META: Model = Model {
             CLIENT_INFO_KEY,
             Schema::Nullable(&Schema::Model(&IMPLEMENTATION)),
         ),
-        Field::optional(
-            LOG_LEVEL_KEY,
-            Schema::Nullable(&Schema::Literal(&LEVELS)),
-        ),
+        Field::optional(LOG_LEVEL_KEY, Schema::Nullable(&Schema::Literal(&LEVELS))),
         Field::required(PROTOCOL_VERSION_KEY, TEXT),
         Field::optional(
             "progressToken",
@@ -280,10 +280,7 @@ const TOOL_RESULT: Model = Model {
     name: "ToolResultContent",
     fields: &[
         Field::optional("_meta", NULLABLE_META_OBJECT),
-        Field::required(
-            "content",
-            Schema::List(&Schema::Union(&RESULT_BLOCK_ARMS)),
-        ),
+        Field::required("content", Schema::List(&Schema::Union(&RESULT_BLOCK_ARMS))),
         Field::optional("isError", NULLABLE_FLAG),
         Field::optional("structuredContent", ANY),
         Field::required("toolUseId", TEXT),
@@ -381,10 +378,7 @@ const ELICIT_VALUE_ARMS: [Arm; 5] = [
 const ELICIT_RESULT: Model = Model {
     name: "ElicitResult",
     fields: &[
-        Field::required(
-            "action",
-            Schema::Literal(&["accept", "cancel", "decline"]),
-        ),
+        Field::required("action", Schema::Literal(&["accept", "cancel", "decline"])),
         Field::optional(
             "content",
             Schema::Nullable(&Schema::Dict(&Schema::Nullable(&Schema::Union(
@@ -418,7 +412,10 @@ const SUBSCRIPTION_FILTER: Model = Model {
     name: "SubscriptionFilter",
     fields: &[
         Field::optional("promptsListChanged", NULLABLE_FLAG),
-        Field::optional("resourceSubscriptions", Schema::Nullable(&Schema::List(&TEXT))),
+        Field::optional(
+            "resourceSubscriptions",
+            Schema::Nullable(&Schema::List(&TEXT)),
+        ),
         Field::optional("resourcesListChanged", NULLABLE_FLAG),
         Field::optional("toolsListChanged", NULLABLE_FLAG),
     ],
@@ -426,7 +423,10 @@ const SUBSCRIPTION_FILTER: Model = Model {
 
 const ARGUMENT: Model = Model {
     name: "Argument",
-    fields: &[Field::required("name", TEXT), Field::required("value", TEXT)],
+    fields: &[
+        Field::required("name", TEXT),
+        Field::required("value", TEXT),
+    ],
 };
 
 const COMPLETE_CONTEXT: Model = Model {
@@ -559,7 +559,10 @@ const METHODS: [Method; 10] = [
         fields: &[
             META_FIELD,
             Field::required("argument", Schema::Model(&ARGUMENT)),
-            Field::optional("context", Schema::Nullable(&Schema::Model(&COMPLETE_CONTEXT))),
+            Field::optional(
+                "context",
+                Schema::Nullable(&Schema::Model(&COMPLETE_CONTEXT)),
+            ),
             Field::required("ref", Schema::Union(&REFERENCE_ARMS)),
         ],
     },
@@ -618,7 +621,8 @@ pub struct Parsed {
 /// The outcome of the checks.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Checked {
-    Ok(Parsed),
+    /// Boxed: the other variants are a word or a string, and a result is much larger.
+    Ok(Box<Parsed>),
     /// The era has no such method, or the server has no handler for it.
     NotFound,
     /// A `requestState` that no client can have got from this server.
@@ -668,7 +672,7 @@ pub fn check(method: &str, params: &Map<String, Value>) -> Checked {
     if !errors.is_empty() {
         return Checked::Invalid(validation_error_text(class, &errors));
     }
-    Checked::Ok(read(method, params))
+    Checked::Ok(Box::new(read(method, params)))
 }
 
 fn check_field(
@@ -702,10 +706,7 @@ fn monolith_meta(params: &Map<String, Value>) -> Vec<LineError> {
         && !token.is_string()
         && let Err(error) = check_lax_int(token)
     {
-        for (arm, kind) in [
-            ("str", ErrorType::StringType),
-            ("int", error),
-        ] {
+        for (arm, kind) in [("str", ErrorType::StringType), ("int", error)] {
             errors.push(LineError {
                 location: ["_meta", "progressToken", arm]
                     .iter()
@@ -727,7 +728,12 @@ fn check_task(params: &Map<String, Value>, errors: &mut Vec<LineError>) {
     };
     if let Some(task) = params.get("task") {
         let mut at = vec!["task".to_owned()];
-        validate(&Schema::Nullable(&Schema::Model(&TASK)), task, &mut at, errors);
+        validate(
+            &Schema::Nullable(&Schema::Model(&TASK)),
+            task,
+            &mut at,
+            errors,
+        );
     }
 }
 
@@ -830,11 +836,9 @@ fn lax_flag(value: &Value) -> bool {
     match value {
         Value::Bool(flag) => *flag,
         Value::Number(number) => number.as_f64().is_some_and(|float| float != 0.0),
-        Value::String(text) => {
-            ["1", "t", "y", "on", "yes", "true"]
-                .iter()
-                .any(|name| text.eq_ignore_ascii_case(name))
-        }
+        Value::String(text) => ["1", "t", "y", "on", "yes", "true"]
+            .iter()
+            .any(|name| text.eq_ignore_ascii_case(name)),
         _ => false,
     }
 }

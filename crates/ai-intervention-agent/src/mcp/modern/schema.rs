@@ -139,12 +139,7 @@ pub fn validate(schema: &Schema, value: &Value, at: &mut Vec<String>, errors: &m
     }
 }
 
-fn validate_model(
-    model: &Model,
-    value: &Value,
-    at: &mut Vec<String>,
-    errors: &mut Vec<LineError>,
-) {
+fn validate_model(model: &Model, value: &Value, at: &mut Vec<String>, errors: &mut Vec<LineError>) {
     let Value::Object(entries) = value else {
         fail(errors, at, ErrorType::ModelType(model.name), value);
         return;
@@ -253,7 +248,10 @@ mod tests {
             (json!({}), Some("float_type")),
         ] {
             let got = outcome(&Schema::Number, value.clone());
-            let want: Vec<_> = code.map(|code| ("x".to_owned(), code)).into_iter().collect();
+            let want: Vec<_> = code
+                .map(|code| ("x".to_owned(), code))
+                .into_iter()
+                .collect();
             assert_eq!(got, want, "{value}");
         }
     }
@@ -297,7 +295,13 @@ mod tests {
         validate(&schema, &json!({"b": "x"}), &mut vec![], &mut errors);
         let shown: Vec<_> = errors
             .iter()
-            .map(|error| (error.location.join("."), error.error.code(), error.input.clone()))
+            .map(|error| {
+                (
+                    error.location.join("."),
+                    error.error.code(),
+                    error.input.clone(),
+                )
+            })
             .collect();
         assert_eq!(
             shown,
