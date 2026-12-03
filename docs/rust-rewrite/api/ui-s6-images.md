@@ -135,7 +135,7 @@ Rules: `image_rules::{Composer, Entry, Item, ListHost, Wait}`. Page: `images::{m
 
 | JS | Rust | Notes |
 | --- | --- | --- |
-| `handleFileUpload` | `ImagePage::handle_file_upload`, `intake::{batch_chunks, batch_start_status, progress_status, summary_status}`, `MAX_CONCURRENT_UPLOADS`, `BATCH_PAUSE_MS` | Batches of 3, a pause of 50 ms between batches. |
+| `handleFileUpload` | `ImagePage::handle_file_upload`, `intake::{batch_chunks, batch_start_status, progress_status, summary_status}`, `MAX_CONCURRENT_UPLOADS`, `BATCH_PAUSE_MS` | Batches of 3, a pause of 50 ms between batches. Each step after an await asks `ImagePage::running`, because the context panics when it is used after the teardown. |
 | `initializeDragAndDrop` | `wire::{initialize_drag_and_drop, on_drag_event, after_drop}`, `Drag`, `DragHost`, `DragOps`, `drag::WIRING` | Eight listeners, as the script adds them. |
 | `window.__aiInterventionAgentDragDropCleanup` | dropped | The listeners end with the page (`ctx.keep`). Nothing else reads the global. |
 | `initializePasteFunction` | `wire::{initialize_paste_function, on_paste}`, `paste::{plan, clipboard_status}`, `MAX_DATA_URI_CHARS`, `atob` | Pastes only while `#feedback-text` has the focus. |
@@ -190,11 +190,12 @@ The decision log is `decisions/ui-s6-images.tsv`.
 
 | | boot.js | app.js | app_bg.wasm | Total |
 | --- | --- | --- | --- | --- |
-| Before S6 (the merge of `rust-rewrite` at `b2249bfb`) | see the log | see the log | see the log | 154,963 |
-| With S6 | see the log | see the log | see the log | see the log |
+| Before S6 (`rust-rewrite` at `b2249bfb`) | not recorded | not recorded | not recorded | 154,963 |
+| With S6 | 323 | 10,269 | 197,966 | 208,558 |
+| S6 adds | | | | 53,595 |
 
-The budget is 430,000 bytes. The slice makes `image-upload.js` unneeded on the page, and the part of `dom-security.js` that
-built the tile.
+The budget is 430,000 bytes, so 221,442 bytes are left. The slice makes `image-upload.js` unneeded on the page, and
+the part of `dom-security.js` that built the tile.
 
 ## What the next slice needs
 
