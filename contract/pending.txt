@@ -1,17 +1,29 @@
 # Scenarios the Rust server may still fail. One per line. A scenario that passes must be removed.
 # Each entry has a one-line reason above it.
 
-# Needs GET /api/feedback of the feedback routes. Checked with a stand-in route that answers like Python: all 10 steps pass, so the pipeline is right and only the route is missing.
-webcore_cross_origin_feedback
+# Needs service-web. run_web in main.rs builds the config without opening the file, so the health route shows null where Python shows the path of config.toml. That is the only difference in the 6 steps.
+system_obs_health_host_facts
 
-# Needs a web core change. The pipeline answers OPTIONS from its probe, and the probe finds a route for every path that axum's catch-all takes, where Flask redirects or answers 404.
-static_options_catch_all
+# Needs service-web. The stand-in binary has no config manager, so config.path() is None and the open route answers 400 "Server has no resolvable config file path." Checked with a binary that opens LiveConfig: all 19 steps pass.
+system_host_open_config
 
-# Needs tasks-write. POST /api/tasks makes the task_changed events that this scenario reads from an open stream.
-sse_task_changed
+# Needs service-web. Same cause as system_host_open_config: without a config manager the route stops at the missing config path. With LiveConfig all 5 steps pass.
+system_host_open_config_no_editor
 
-# Needs tasks-write. Three POST /api/tasks calls make the events that the later streams replay.
-sse_replay
+# Needs service-web. Same cause as system_host_open_config. With LiveConfig all 6 steps pass, and the token check runs before the config path is read.
+system_host_open_config_token
 
-# Needs tasks-write. The scenario creates tasks with POST /api/tasks before and after the first stream opens.
-sse_lazy_registration
+# Needs service-web. Same cause as system_host_open_config. With LiveConfig all 5 steps pass, and the token wall answers before the route.
+system_host_open_config_token_wall
+
+# Needs service-web: run_web builds ConfigHandle::new(...) with no config file behind it, so the settings routes cannot write config.toml. Checked with run_web opening the file: all steps pass.
+notify_settings_file_text
+
+# Needs service-web: run_web builds a handle without a manager, so the persisted flag never turns false. Checked with run_web opening the file: all steps pass.
+notify_settings_persist_failed
+
+# Needs service-web and a fix in the TOML engine of the config slice. When the reset turns the table array prompt_suffix_presets into an empty array, Python writes the new key above the blank line that ends the section and Rust writes it below. Checked with run_web opening the file: this is the only difference.
+notify_settings_file_reset
+
+# Needs service-web: the server must read --prompt, --predefined-options, --task-id and --auto-resubmit-timeout after the harness defaults (the last flag wins, as in Python) and fill state.single_task from them. The route already reads that state.
+misc_config_single_question

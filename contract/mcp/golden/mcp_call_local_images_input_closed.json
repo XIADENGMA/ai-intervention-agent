@@ -1,0 +1,85 @@
+{
+  "scenario": "mcp_call_local_images_input_closed",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "call",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Hang up: ![pic](aiia-roots-pic.png)"
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "asked",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 35,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "method": "roots/list"
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "close",
+      "code": 0,
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32000,
+            "message": "Connection closed"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "tasks_after",
+      "method": "GET",
+      "path": "/api/tasks",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "server_time": 0,
+          "stats": {
+            "active": 0,
+            "completed": 0,
+            "max": 10,
+            "pending": 0,
+            "total": 0
+          },
+          "success": true,
+          "tasks": []
+        }
+      }
+    }
+  ]
+}

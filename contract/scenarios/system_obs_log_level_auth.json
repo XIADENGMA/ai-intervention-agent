@@ -1,0 +1,103 @@
+{
+  "name": "system_obs_log_level_auth",
+  "about": "Who may change the log level: this computer, or a visitor with the API token in either header. A refused visitor is refused before the body is read. Reading is open to all. Every change sets the level that is already in force.",
+  "config": {
+    "network_security": { "api_token": "system-obs-token-0123456789" }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "stranger_read",
+      "path": "/api/system/log-level",
+      "headers": { "X-Forwarded-For": "192.168.1.20" }
+    },
+    {
+      "op": "request",
+      "id": "stranger_refused",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "headers": { "X-Forwarded-For": "192.168.1.20" },
+      "json": { "level": "WARNING" }
+    },
+    {
+      "op": "request",
+      "id": "stranger_broken_body",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "Content-Type": "application/json"
+      },
+      "text": "{\"level\": "
+    },
+    {
+      "op": "raw",
+      "id": "stranger_oversize_is_refused_first",
+      "text": "POST /api/system/log-level HTTP/1.1\r\nHost: 127.0.0.1:{{port}}\r\nConnection: close\r\nContent-Type: application/json\r\nX-Forwarded-For: 192.168.1.20\r\nContent-Length: 200000000\r\n\r\n"
+    },
+    {
+      "op": "raw",
+      "id": "local_oversize_is_too_large",
+      "text": "POST /api/system/log-level HTTP/1.1\r\nHost: 127.0.0.1:{{port}}\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: 200000000\r\n\r\n"
+    },
+    {
+      "op": "request",
+      "id": "stranger_wrong_token",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "Authorization": "Bearer wrong-token-0123456789"
+      },
+      "json": { "level": "WARNING" }
+    },
+    {
+      "op": "request",
+      "id": "stranger_bearer",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "Authorization": "Bearer system-obs-token-0123456789"
+      },
+      "json": { "level": "WARNING" }
+    },
+    {
+      "op": "request",
+      "id": "stranger_token_header",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "X-API-Token": "system-obs-token-0123456789"
+      },
+      "json": { "level": "WARNING" }
+    },
+    {
+      "op": "request",
+      "id": "stranger_token_and_bad_level",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20",
+        "X-API-Token": "system-obs-token-0123456789"
+      },
+      "json": { "level": "loud" }
+    },
+    {
+      "op": "request",
+      "id": "local_wrong_token_still_passes",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "headers": { "X-API-Token": "wrong-token-0123456789" },
+      "json": { "level": "WARNING" }
+    },
+    {
+      "op": "request",
+      "id": "local",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "json": { "level": "WARNING" }
+    }
+  ]
+}

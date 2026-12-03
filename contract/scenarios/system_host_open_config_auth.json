@@ -1,0 +1,103 @@
+{
+  "name": "system_host_open_config_auth",
+  "about": "The open-config-file routes are for this computer, or for a visitor with the API token. A visitor that a proxy names, one that it hides and one with a wrong token are refused before the body is read.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-old-token-0123456789"
+    }
+  },
+  "env": {
+    "PATH": "/nonexistent",
+    "AI_INTERVENTION_AGENT_OPEN_WITH": "/usr/bin/true"
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "open_remote",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "open_remote_broken_body",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.21",
+        "Content-Type": "application/json"
+      },
+      "text": "{"
+    },
+    {
+      "op": "request",
+      "id": "open_remote_wrong_token",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.22",
+        "Authorization": "Bearer wrong-token-0123456789"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "open_hidden",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "X-Forwarded-Proto": "https"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "info_remote",
+      "method": "GET",
+      "path": "/api/system/open-config-file/info",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.20"
+      }
+    },
+    {
+      "op": "request",
+      "id": "info_remote_wrong_token",
+      "method": "GET",
+      "path": "/api/system/open-config-file/info",
+      "headers": {
+        "X-Forwarded-For": "192.168.1.22",
+        "X-API-Token": "wrong-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "info_hidden",
+      "method": "GET",
+      "path": "/api/system/open-config-file/info",
+      "headers": {
+        "X-Forwarded-Proto": "https"
+      }
+    },
+    {
+      "op": "request",
+      "id": "open_get",
+      "method": "GET",
+      "path": "/api/system/open-config-file"
+    },
+    {
+      "op": "request",
+      "id": "open_options",
+      "method": "OPTIONS",
+      "path": "/api/system/open-config-file"
+    },
+    {
+      "op": "request",
+      "id": "info_post",
+      "method": "POST",
+      "path": "/api/system/open-config-file/info"
+    }
+  ]
+}

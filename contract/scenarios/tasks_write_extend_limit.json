@@ -1,0 +1,17 @@
+{
+  "name": "tasks_write_extend_limit",
+  "about": "A task has three manual extends. The fourth answers 422 and reports how many were used. Extends with the reason typing have an allowance of their own.",
+  "fuzzy": {"$.new_remaining_time": {"abs": 5}, "$.tasks[0].deadline": "any", "$.tasks[1].deadline": "any", "$.tasks[2].deadline": "any", "$.tasks[3].deadline": "any", "$.tasks[4].deadline": "any", "$.tasks[5].deadline": "any", "$.tasks[6].deadline": "any", "$.tasks[7].deadline": "any", "$.tasks[8].deadline": "any", "$.tasks[9].deadline": "any", "$.tasks[10].deadline": "any", "$.tasks[11].deadline": "any", "$.tasks[0].remaining_time": "any", "$.tasks[1].remaining_time": "any", "$.tasks[2].remaining_time": "any", "$.tasks[3].remaining_time": "any", "$.tasks[4].remaining_time": "any", "$.tasks[5].remaining_time": "any", "$.tasks[6].remaining_time": "any", "$.tasks[7].remaining_time": "any", "$.tasks[8].remaining_time": "any", "$.tasks[9].remaining_time": "any", "$.tasks[10].remaining_time": "any", "$.tasks[11].remaining_time": "any", "$.task.deadline": "any", "$.task.remaining_time": "any"},
+  "steps": [
+    {"op": "request", "id": "make_timed", "method": "POST", "path": "/api/tasks", "json": {"task_id": "timed", "prompt": "a question", "auto_resubmit_timeout": 3600}},
+    {"op": "request", "id": "first", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 300}},
+    {"op": "request", "id": "second", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 300, "reason": "manual"}},
+    {"op": "request", "id": "third", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 300}},
+    {"op": "request", "id": "fourth_is_refused", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 300}},
+    {"op": "request", "id": "typing_has_its_own_allowance", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 20, "reason": "typing"}},
+    {"op": "request", "id": "typing_again", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"seconds": 20, "reason": "typing"}},
+    {"op": "request", "id": "manual_is_still_refused", "method": "POST", "path": "/api/tasks/timed/extend", "json": {"reason": "manual"}},
+    {"op": "request", "id": "detail_timed", "method": "GET", "path": "/api/tasks/timed"},
+    {"op": "request", "id": "list", "method": "GET", "path": "/api/tasks"}
+  ]
+}

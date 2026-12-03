@@ -229,7 +229,7 @@ fn attempt(path: &str, context: &mut Walk) -> Option<(Endpoint, String)> {
 }
 
 /// `re.sub("/{2,}", "/", path)`: every run of slashes becomes one slash.
-fn merge_slashes(path: &str) -> String {
+pub fn merge_slashes(path: &str) -> String {
     let mut out = String::with_capacity(path.len());
     let mut previous_was_slash = false;
     for c in path.chars() {
@@ -359,6 +359,14 @@ mod tests {
             Routed::Found { endpoint, filename } => (endpoint, filename),
             other => panic!("{path:?} gave {other:?}"),
         }
+    }
+
+    #[test]
+    fn runs_of_slashes_become_one() {
+        assert_eq!(merge_slashes("/api//health"), "/api/health");
+        assert_eq!(merge_slashes("/a///b////c/"), "/a/b/c/");
+        assert_eq!(merge_slashes("/plain"), "/plain");
+        assert_eq!(merge_slashes("//"), "/");
     }
 
     #[test]

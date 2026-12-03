@@ -1,0 +1,18 @@
+{
+  "name": "system_host_token_info_future",
+  "about": "A rotation time in the future has no age.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-old-token-0123456789",
+      "api_token_rotated_at": "2099-01-01T00:00:00Z"
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "info",
+      "method": "GET",
+      "path": "/api/system/api-token-info"
+    }
+  ]
+}

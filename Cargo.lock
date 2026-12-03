@@ -36,6 +36,7 @@ dependencies = [
  "idna",
  "if-addrs",
  "indexmap",
+ "libc",
  "mdns-sd",
  "minijinja",
  "notify-rust",
@@ -44,6 +45,7 @@ dependencies = [
  "reqwest",
  "rmcp",
  "rust-embed",
+ "rustix",
  "ruzstd",
  "schemars",
  "serde",
@@ -62,6 +64,7 @@ dependencies = [
  "tracing-subscriber",
  "unicode-general-category",
  "unicode-normalization",
+ "url",
 ]
 
 [[package]]
@@ -109,12 +112,14 @@ dependencies = [
  "aiia-contract",
  "aiia-types",
  "aiia-ui-core",
+ "aiia-ui-lottie",
  "aiia-ui-web",
  "futures-util",
  "js-sys",
  "leptos",
  "serde",
  "serde_json",
+ "thiserror 2.0.21",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",

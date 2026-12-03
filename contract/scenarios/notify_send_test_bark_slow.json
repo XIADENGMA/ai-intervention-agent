@@ -1,0 +1,46 @@
+{
+  "name": "notify_send_test_bark_slow",
+  "about": "The Bark test waits ten seconds for the server whatever timeout is saved. A reply after three seconds still counts, a reply after eleven does not.",
+  "bark": [
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"code\":200,\"message\":\"success\"}",
+      "delay_ms": 3000
+    },
+    {
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"code\":200,\"message\":\"success\"}",
+      "delay_ms": 11000
+    }
+  ],
+  "config": {
+    "mdns": {
+      "enabled": false
+    },
+    "web_ui": {
+      "external_base_url": "http://ui.example.test:8080"
+    },
+    "notification": {
+      "bark_timeout": 2
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "slower_than_the_saved_timeout",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "key-slow"}
+    },
+    {
+      "op": "request",
+      "id": "slower_than_ten_seconds",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "json": {"bark_url": "{{bark_url}}", "bark_device_key": "key-slower"}
+    },
+    {"op": "bark_log", "id": "pushes", "requests": 2}
+  ]
+}
