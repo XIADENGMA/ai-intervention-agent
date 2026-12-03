@@ -1824,6 +1824,53 @@ fn a_second_copy_restarts_the_label_timer() {
     );
 }
 
+// `test_copy_buttons_one_clipboard_path_r810.py`, `TestWebUiLanUrlButton`: the old code put back the
+// text that it found on the second click, which was the feedback of the first.
+#[test]
+fn two_copies_in_a_row_end_on_the_idle_label_whatever_each_result_was() {
+    for (first, second) in [(true, true), (true, false), (false, true), (false, false)] {
+        let rig = loopback_rig();
+        rig.manager.boot();
+        rig.handles.settle();
+        rig.page.set_copy_ok(first);
+        rig.page.click("bark-base-url-copy-btn");
+        rig.handles.settle();
+        rig.page.set_copy_ok(second);
+        rig.page.click("bark-base-url-copy-btn");
+        rig.handles.settle();
+        let shown = if second { "Copied" } else { "Copy failed" };
+        assert_eq!(
+            rig.page.span_of("bark-base-url-copy-btn").as_deref(),
+            Some(shown),
+            "{first} then {second}"
+        );
+        rig.handles.advance(1500);
+        assert_eq!(
+            rig.page.span_of("bark-base-url-copy-btn").as_deref(),
+            Some("Copy LAN address"),
+            "{first} then {second}"
+        );
+    }
+}
+
+#[test]
+fn the_copy_label_comes_back_in_the_language_of_the_moment() {
+    let rig = loopback_rig();
+    rig.manager.boot();
+    rig.handles.settle();
+    rig.page.click("bark-base-url-copy-btn");
+    rig.handles.settle();
+    rig.text.texts.borrow_mut().insert(
+        "settings.baseUrlCopyLan".to_owned(),
+        "Copiar URL de LAN".to_owned(),
+    );
+    rig.handles.advance(1500);
+    assert_eq!(
+        rig.page.span_of("bark-base-url-copy-btn").as_deref(),
+        Some("Copiar URL de LAN")
+    );
+}
+
 #[test]
 fn the_copy_button_with_no_address_copies_nothing() {
     let rig = Rig::booted();

@@ -619,6 +619,77 @@ async function tabsSection(E, browser, running) {
   }
 }
 
+// r734: the answer box is cleared after a send without an `input` event, and the byte counter is
+// asked again. A failed send leaves the text and the counter alone.
+const submitProbe = {
+  watch: () => {
+    if (!window.__gbWatch) {
+      window.__gbWatch = { inputs: 0 };
+      document.getElementById("feedback-text").addEventListener("input", () => {
+        window.__gbWatch.inputs += 1;
+      });
+    }
+    window.__gbWatch.inputs = 0;
+    return true;
+  },
+  read: () => {
+    const counter = document.getElementById("feedback-char-counter");
+    return {
+      value: document.getElementById("feedback-text").value,
+      counterHidden: counter ? counter.hidden : null,
+      counterText: counter ? counter.textContent : null,
+      inputs: window.__gbWatch ? window.__gbWatch.inputs : null,
+      status: (document.getElementById("status-message")?.textContent ?? "").trim(),
+    };
+  },
+};
+
+async function submitSection(E, browser, running) {
+  await running.createTask("gb-sub-rust");
+  await running.createTask("gb-sub-old");
+  const pair = await openPair(browser, running);
+  try {
+    const sides = { rust: [pair.fresh, "gb-sub-rust"], old: [pair.old, "gb-sub-old"] };
+    for (const [side, id] of Object.values(sides)) {
+      await side.page.waitForSelector(tabLabel(id), { timeout: 15000 });
+      await side.page.click(tabLabel(id));
+    }
+    await sleep(1200);
+
+    // A send that the server refuses.
+    for (const [side] of Object.values(sides)) {
+      await side.context.route("**/api/tasks/*/submit", (route) => route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ success: false, message: "boom" }) }));
+    }
+    const failed = {};
+    for (const [name, [side]] of Object.entries(sides)) {
+      await side.page.fill("#feedback-text", "answer that must survive");
+      await side.page.evaluate(submitProbe.watch);
+      const before = await side.page.evaluate(submitProbe.read);
+      await side.page.click("#submit-btn");
+      await sleep(1200);
+      failed[name] = { before, after: await side.page.evaluate(submitProbe.read) };
+    }
+    const kept = (run) => run.after.value === "answer that must survive" && run.after.counterHidden === run.before.counterHidden && run.after.counterText === run.before.counterText && run.after.inputs === 0;
+    check(E, "r734", "a failed send keeps the text and the byte counter, and sends no input event", kept(failed.rust) && kept(failed.old) && same(failed.rust.after, failed.old.after), show(failed));
+    for (const [side] of Object.values(sides)) await side.context.unroute("**/api/tasks/*/submit");
+
+    // A send that works.
+    const sent = {};
+    for (const [name, [side]] of Object.entries(sides)) {
+      await side.page.fill("#feedback-text", "answer that was just sent");
+      await side.page.evaluate(submitProbe.watch);
+      const before = await side.page.evaluate(submitProbe.read);
+      await side.page.click("#submit-btn");
+      await sleep(1800);
+      sent[name] = { before, after: await side.page.evaluate(submitProbe.read) };
+    }
+    const cleared = (run) => run.after.value === "" && run.after.inputs === 0 && (run.after.counterHidden !== run.before.counterHidden || run.after.counterText !== run.before.counterText);
+    check(E, "r734", "a send that works clears the box with no input event, and the byte counter follows the clear", cleared(sent.rust) && cleared(sent.old) && same(sent.rust.after, sent.old.after), show(sent));
+  } finally {
+    await pair.close();
+  }
+}
+
 const HOSTILE = "<img src=x onerror=alert(1)>";
 
 // r773: a label with markup is text in every state of the button.
@@ -677,6 +748,7 @@ async function main() {
         await run("code", () => codeSection(E, browser, running));
         await run("timers", () => timersSection(E, browser, running));
         await run("tabs", () => tabsSection(E, browser, running));
+        await run("submit", () => submitSection(E, browser, running));
         await run("words", () => wordsSection(E, browser, running));
         await run("markup", () => markupSection(E, browser, running));
       } finally {
