@@ -2,182 +2,214 @@
 
 > English: [`performance.md`](performance.md)
 
-说明 MCP 服务与 Web UI 如何控制冷启动、静态资源如何构建与下发，以及如何测量回归。
+本页说明如何测量 Rust 服务和它的页面，每个数字从哪里来，以及服务如何下发静态文件。仓库没有
+Rust 服务的基准门禁。Python 服务的基准脚本已移除，所以启动时间、内存或某个路由的响应时间变差
+时，没有检查会失败。改动可能影响它们时，请在改动前后各测一次。
 
-## MCP 服务冷启动
+下面的数字来自 1.9.2 的一次 release 构建，机器是搭载 Apple M3 Max（16 核）的 Mac，系统为
+macOS 27。测量期间其他任务使平均负载保持在 30 到 35 之间。每个数字都取决于机器和负载，请在自己的
+机器上重新运行命令。
 
-### 延迟导入
+## 测量服务
 
-进程启动时不导入重型可选依赖。第一条需要某个库的代码路径才做一次性 `import`：
-在处理函数里导入，或在第一次用到一个小代理对象时导入。`importlib.util.find_spec`
-只检查模块是否存在，不会运行模块。例如：
+### 构建
 
-- `web_ui_routes/notification.py` 用 `find_spec` 检查通知模块是否存在
-  （`NOTIFICATION_AVAILABLE`），第一次用到时才加载它们。
-- `notification_providers.py` 通过代理对象（`_LazyHttpx`）访问 `httpx`，第一次访问属性时才导入这个库。
-- `server_config.py` 的 `_lazy_mcp_types()`。
-- `WebFeedbackUI._init_swagger_lazy()` 在构造 Web UI 时才导入 `flasgger`，而且只在
-  `AI_AGENT_ENABLE_SWAGGER` 为真时导入。
-- `service_manager` 导入路径上不放 `httpx`（见 `tests/test_lazy_httpx_r25_2.py`）。
-
-惰性路径首次使用可能多花几十毫秒，通常隐藏在 `interactive_feedback` 的网络或用户延迟之后。
-
-### Web UI 子进程
-
-`WebFeedbackUI.run()` 在 mDNS 注册完成前先进入 Flask 监听。名为
-`ai-agent-mdns-register` 的后台守护线程调用 `_start_mdns_if_needed`。
-
-### 首屏内联 locale
-
-当 `[web_ui] language ∈ {'en', 'zh-CN', 'zh-TW'}`（非 `'auto'`）时，
-`_get_template_context` 把对应 `static/locales/<lang>.json` 内联为
-`window._AIIA_INLINE_LOCALE`（`<` 转义为 `\u003c`）。默认 `'auto'` 不内联，由浏览器
-拉取 locale 文件。
-
-### 任务队列统计
-
-`TaskQueue` 默认 `max_tasks=10`。`get_task_count()` 在读锁下扫描队列；项目不维护
-pending/active/completed 计数器。只有在基准测试表明在更大的 `max_tasks` 下队列统计
-成为瓶颈时，再考虑维护型 counter，并在改数据模型前补上并发状态转换测试。见
-`tests/test_task_queue_counter_decision_r452.py`。
-
-### 测量 import 开销
-
-在全新解释器里 profiling：
+二进制内嵌 `build-ui` 写出的页面文件。先构建页面，再用 release profile 构建服务。
 
 ```bash
-cd /path/to/ai-intervention-agent
-uv run python -X importtime -c "from ai_intervention_agent import web_ui" 2> import.log
+cargo xtask build-ui
+cargo build --release -p ai-intervention-agent
+ls -l target/release/ai-intervention-agent
 ```
 
-按 `import.log` 找最慢的模块，并与下文基准脚本对照。
+二进制为 21,865,216 字节。运行时不需要 Python，也不需要 Node.js。
 
-### 基准脚本
+### 启动时间
 
-| 脚本 | 作用 |
-|------|------|
-| `scripts/perf_e2e_bench.py` | 冷 import、spawn-to-listen、模板渲染、`/api/health`、`/api/config` |
-| `scripts/perf_gate.py` | 对比 `tests/data/perf_e2e_baseline.json` |
+用一个空的 home 目录启动服务，让它读不到你的配置，然后计时：从启动进程到 `/api/health` 第一次
+应答。
 
 ```bash
-uv run python scripts/perf_e2e_bench.py --format table
-uv run python scripts/perf_e2e_bench.py --output /tmp/perf.json --quiet
-uv run python scripts/perf_gate.py --results /tmp/perf.json
+HOME=$(mktemp -d) target/release/ai-intervention-agent web --port 18080 --prompt "" &
+time until curl -sf -o /dev/null http://127.0.0.1:18080/api/health; do sleep 0.005; done
 ```
 
-有意改动后更新基线：
+10 次运行的中位数为 21.5 ms，范围 15 ms 到 82 ms。
+
+### 空闲服务的内存
+
+在第一次应答 3 秒后读取常驻内存（RSS）。`$!` 是后台任务的进程号。
 
 ```bash
-uv run python scripts/perf_e2e_bench.py --output /tmp/perf.json --quiet
-uv run python scripts/perf_gate.py --results /tmp/perf.json \
-  --update-baseline --baseline tests/data/perf_e2e_baseline.json
+sleep 3; ps -o rss= -p $!
 ```
 
-`perf_gate.py` 在当前 median 比基线 median 高出超过 `max(baseline × pct_threshold, abs_floor_ms)` 时失败。
-默认 `pct_threshold = 0.30`，`abs_floor_ms = 5.0`。基线 JSON 可用 `thresholds` 对单个基准项
-单独收紧。
+10 次运行的中位数为 15,080 KiB，范围 14,992 KiB 到 15,120 KiB。完成下一节的 120 个请求（表中 6
+个路由各 20 个）后，同一个服务占用 29,840 KiB。用 `kill $!` 停止服务。
 
-`perf_e2e_bench.py` 里各基准项的名称：
+### 路由的响应时间
 
-| 名称 | 测量内容 |
-|------|----------|
-| `import_web_ui` | 子进程 `from ai_intervention_agent import web_ui` |
-| `web_ui_construct` | import 后构造 `WebFeedbackUI(...)` |
-| `web_ui_route_setup` | 路由和安全响应头两段耗时之和 |
-| `socket_listen_after_construct` | 构造后 dev server 监听 |
-| `spawn_to_listen` | `python -m ai_intervention_agent.web_ui` 至 socket 监听 |
-| `html_render` | `_get_template_context()` + `render_template()` |
-| `api_health_round_trip` | 本机 GET `/api/health` |
-| `api_config_round_trip` | 本机 GET `/api/config` |
+`curl` 会打印每次应答的耗时。默认限流为每个客户端、每个路由每秒 10 次、每分钟 60 次，静态路由
+不受限。请错开请求，否则测到的是 `429` 应答的耗时。
 
-`tests/data/perf_e2e_baseline.json` 里的 median 是本地发布门禁，不是 CI 机器契约。数字
-漂移时先看 `_meta.environment`。
+```bash
+for i in $(seq 20); do
+  curl -s -o /dev/null -H 'Accept-Encoding: br' -w '%{http_code} %{time_total}\n' \
+    http://127.0.0.1:18080/api/health
+  sleep 0.15
+done
+```
 
-### 冷启动测试预算
+换一个路径即可测其他路由。20 次应答的中位数，状态码均为 200：
 
-`tests/test_feat_cold_start_perf_baseline_r344.py` 给三个步骤和完整序列设上限（毫秒）：
+| 路由 | 发送字节数 | 中位数 | 范围 |
+| --- | --- | --- | --- |
+| `/api/health` | 34 | 0.83 ms | 0.56 到 1.6 ms |
+| `/api/config` | 229 | 0.84 ms | 0.66 到 20 ms |
+| `/api/tasks` | 126 | 0.74 ms | 0.57 到 1.9 ms |
+| `/` | 15,942 | 3.1 ms | 1.8 到 9.3 ms |
+| `/static/css/main.css` | 13,801 | 0.82 ms | 0.61 到 18 ms |
+| `/static/locales/en.json` | 6,497 | 0.85 ms | 0.57 到 3.2 ms |
 
-| 步骤 | 预算 |
-|------|------|
-| 首次读取配置（`get_config()`） | 1000 |
-| 创建 `NotificationManager` | 500 |
-| 创建 `TaskQueue` | 500 |
-| 在新进程里跑完整序列 | 5000（GitHub Actions 且 `AIIA_CI_GATE_WITH_COVERAGE=1` 时为 6000） |
+页面 `/` 每次请求都由模板渲染并压缩，所以比其他路由慢。三个 API 路由的应答都不到 500 字节，服务
+不压缩它们。两个静态文件按预压缩的 `.br` 副本发送。
 
-完整序列先导入 `ai_intervention_agent.web_ui` 和 `ai_intervention_agent.server`（即
-`mcp` 对象），再跑上面三步。测试不单独给这两个导入计时，因为同一进程里的第二次导入不是
-冷启动。
+### MCP 进程的启动
 
-## Web 静态资源管线
+MCP 客户端启动二进制，通过 stdio 通信。计时从启动进程到一次 `initialize` 调用结束：
+
+```bash
+time (printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"probe","version":"0"}}}' \
+  | HOME=$(mktemp -d) target/release/ai-intervention-agent > /dev/null)
+```
+
+10 次运行的中位数为 20 ms，范围 16 ms 到 58 ms。
+
+### 页面体积
+
+页面是一个 WebAssembly 模块加两个小脚本。`cargo xtask build-ui` 把文件写入
+`crates/ai-intervention-agent/assets/wasm/`。`cargo xtask size-gate` 打印它们的大小，Brotli 总量
+超过 430 KB（即 430,000 字节）的预算时失败。预算在 `xtask/src/ui.rs` 里设定。
+
+```bash
+cargo xtask size-gate
+```
+
+```text
+file                raw        gzip      brotli
+boot.js             634         403         323
+app.js           132707       20052       16509
+app_bg.wasm     1317415      516054      408136
+total           1450756      536509      424968
+budget 430 KB = 430000 bytes brotli: ok
+```
+
+总量比预算少 5,032 字节。`--budget-kb N` 可换一个预算试试，`--dir DIR` 可读取另一个目录。
+
+`cargo xtask size-report` 会再构建一次页面并保留函数名，然后打印字节的去向：按段看代码和数据，
+按 crate 和模块看代码，以及最大的函数和最大的数据段。`-n N` 设定每个列表显示的行数。它不写
+`build-ui` 的任何文件，也不检查预算。
+
+## 没有门禁的部分
+
+`cargo xtask size-gate` 是 Rust 产品上唯一针对速度或体积的门禁。启动时间、内存和路由的响应时间都
+没有检查会失败。VS Code 扩展有自己的体积预算：`tests/test_vscode_heavy_asset_budget_r452.py` 管
+大资源，`tests/test_vscode_vsix_size_budget.py` 管打包后的 VSIX。
+
+## 首次加载的页面
+
+`/` 返回页面外壳。头部用 preload 预加载页面保留的三个库（`prism.css`、`marked.js`、
+`prism.min.js`），preload 与使用它的标签带同一个 `?v=`。页面代码通过一个 module 脚本
+`/static/js/wasm/boot.js?v=<12 位十六进制>` 加载。`boot.js` 用同一个 `?v=` 取 `app.js` 和
+`app_bg.wasm`，所以三个文件不会来自两次不同的构建。
+
+外壳为 97,590 字节，接受 Brotli 的客户端收到 15,942 字节。可用
+`curl -s -H 'Accept-Encoding: br' -o /dev/null -w '%{size_download}\n' http://127.0.0.1:18080/`
+测量。
+
+当 `[web_ui] language ∈ {'en', 'zh-CN', 'zh-TW'}`（即不是 `'auto'`）时，页面把对应的
+`static/locales/<lang>.json` 内联为 `window._AIIA_INLINE_LOCALE`，其中 `<` 转义为 `\u003c`。默认
+的 `'auto'` 不内联，浏览器改为请求语言文件。
+
+## 服务如何下发静态文件
 
 ### 压缩旁路 `.min.*`
 
-`scripts/minify_assets.py` 在 `static/js`、`static/css` 旁写入 `.min.js` / `.min.css`。
-Flask 在请求 `multi_task.js`、`main.css` 等时优先返回 min 文件。跳过已有 `.min.*`、
-`prism-*`、`tex-mml-*`、`marked.js` 等。
+`scripts/minify_assets.py` 在 `src/ai_intervention_agent/static/js` 和 `static/css` 下，于源文件
+旁写出 `.min.js` 和 `.min.css`。`.min` 文件存在且未过期时，服务发送它而不是源文件。脚本跳过已有
+的 `.min.*`、`prism-*`、`tex-mml-*` 和 `marked.js`。
 
 ```bash
 uv run python scripts/minify_assets.py
-uv run python scripts/minify_assets.py --check    # stale 则 exit 1
-uv run python scripts/minify_assets.py --force    # 忽略 mtime
+uv run python scripts/minify_assets.py --check    # exit 1 if stale
+uv run python scripts/minify_assets.py --force    # ignore mtime
 ```
 
-pre-commit 钩子 `check-static-minified-fresh` 对上述目录跑 `--check`。
+pre-commit 钩子 `check-static-minified-fresh` 对 `static/css` 和 `static/js` 运行 `--check`。重写
+后的 `.min` 文件比它的压缩副本新，所以运行 `minify_assets.py --force` 之后要再运行预压缩脚本。
 
-### 预压缩 gzip / Brotli
+### 预压缩 gzip 与 Brotli
 
-`scripts/precompress_static.py` 扫描 `static/css`、`static/js`、`static/locales`、
-`static/lottie`。小于 500 字节（`MIN_SIZE_BYTES`）及已是压缩格式的扩展名会跳过。
-gzip 为 level 9、`mtime=0`；已安装 `brotli>=1.2.1`（`pyproject.toml`）时 Brotli
-quality 11。
+`scripts/precompress_static.py` 扫描 `static/css`、`static/js`、`static/locales` 和
+`static/lottie`。它跳过小于 500 字节的文件和已压缩的扩展名（`.gz`、`.br`、图片、字体等）。gzip
+用级别 9 和 `mtime=0`。装有 `brotli` 包时，Brotli 用质量 11。
 
 ```bash
 uv run python scripts/precompress_static.py
 uv run python scripts/precompress_static.py --check
-uv run python scripts/precompress_static.py --clean
 uv run python scripts/precompress_static.py --no-brotli
+uv run python scripts/precompress_static.py --clean --dir /tmp/static-copy
 ```
 
-`web_ui_routes/static.py` 的 `_send_with_optional_gzip` 按客户端能力优先发 `.br`，其次
-`.gz`，否则原文，并设置 `Vary: Accept-Encoding`。
+`--clean` 会删除它扫描的目录下的全部副本，包括 git 里的副本。用 `--dir` 只清理一个目录，或用
+`git checkout -- src/ai_intervention_agent/static` 恢复副本。`.gz` 文件的头部记录了操作系统。用
+与写出已提交副本的版本不同的 Python 构建运行，可能重写源文件没有变化的 `.gz` 文件，压缩数据本身
+不变。
 
-pre-commit 钩子 `check-static-precompress-fresh` 在 `static/css`、`static/js` 或 `static/locales` 下的文件变更时跑 `--check`。
-`static/lottie` 下的变更不会触发它，改完要手动跑一次 `--check`。
+客户端接受 Brotli 且副本未过期时，服务发送 `.br` 副本；否则发送 `.gz` 副本；再否则发送文件本身。
+副本比源文件旧不超过 10 秒就算未过期，依据是二进制构建时这些文件的修改时间。每个应答都带
+`Vary: Accept-Encoding`。`build-ui` 自己写出三个页面文件的 `.br` 与 `.gz` 副本。
+
+500 字节及以上的页面或 JSON 应答没有预压缩副本，服务在每次请求时压缩。它的偏好顺序是 `zstd`、
+`br`、`gzip`、`deflate`，Brotli 用质量 4。
+
+`static/css`、`static/js` 或 `static/locales` 下的文件有变化时，pre-commit 钩子
+`check-static-precompress-fresh` 运行 `--check`。`static/lottie` 下的变化不会触发它，所以改动后
+请手动运行 `--check`。
 
 ### Cache-Control 与 ETag
 
-静态 CSS/JS（`/static/css/<file>`、`/static/js/<file>`）：
+| 路径 | `Cache-Control` |
+| --- | --- |
+| `/static/js/`、`/static/css/`、`/static/locales/`，带非空 `?v=` | `public, max-age=31536000, immutable` |
+| 同样的目录，不带 `?v=` | `public, max-age=86400` |
+| `/static/lottie/` | `public, max-age=2592000, immutable` |
+| `/sounds/`、`/icons/`（`.ico` 除外） | `public, max-age=604800` |
+| `/icons/*.ico` | `no-cache` |
+| `/manifest.webmanifest` | `public, max-age=3600` |
+| `/offline.html` | `public, max-age=600` |
+| `/notification-service-worker.js` | `no-cache, no-store, must-revalidate`，并带 `service-worker-allowed: /` |
+| `/favicon.ico` | `no-cache, no-store, must-revalidate` |
 
-- 带 `?v=`：`Cache-Control: public, max-age=31536000, immutable`
-- 无 `?v=`：`Cache-Control: public, max-age=86400`
-
-`/offline.html` 为 `public, max-age=600`；`/manifest.webmanifest` 为
-`public, max-age=3600`；通知 service worker 路由为 `no-cache, no-store, must-revalidate`。
-
-Flask `send_from_directory` 为静态响应附带 `ETag`；客户端可发 `If-None-Match` 收
-`304 Not Modified`（`tests/test_static_cache_headers_r56.py`）。
-
-### 关键资源 preload
-
-`src/ai_intervention_agent/templates/web_ui.html` 用 `<link rel="preload" as="script">` 预加载核心脚本（如
-`app.js`、`multi_task.js`、`i18n.js`、`state.js`）。preload 的 `href` 必须与后续
-`<script src>` 字节一致，含 `?v=`（`tests/test_critical_preload_r21_1.py`）。
+状态码为 400 及以上的静态应答带 `no-store`，浏览器不会把一个错误缓存一年。文件应答带 `ETag`，
+客户端可发 `If-None-Match` 收 `304 Not Modified`。`/offline.html` 由模板渲染，没有 `ETag`。
 
 ### Service Worker 缓存
 
-`static/js/notification-service-worker.js` 在 `serviceWorker` 可用且安全上下文下由
-`notification-manager.js` 注册。常量：
+`serviceWorker` 可用且页面处于安全上下文时，页面注册 `/notification-service-worker.js`。worker
+是文件 `static/js/notification-service-worker.js`。常量：
 
 | 常量 | 值 |
-|------|-----|
+| --- | --- |
 | `STATIC_CACHE_NAME` | `aiia-static-v2` |
 | `OFFLINE_CACHE_NAME` | `aiia-offline-v7` |
 | `OFFLINE_FALLBACK_URL` | `/offline.html` |
 | `MAX_ENTRIES` | 200 |
 
 `CACHE_FIRST_PATTERNS` 覆盖 `/static/css/`、`/static/js/`、`/static/lottie/`、
-`/static/locales/`、`/static/images/`、`/icons/`、`/sounds/`、`/fonts/`、
-`/manifest.webmanifest`。
+`/static/locales/`、`/static/images/`、`/icons/`、`/sounds/`、`/fonts/` 和
+`/manifest.webmanifest`。三个页面文件位于 `/static/js/wasm/` 下，所以 worker 像缓存其他脚本一样
+缓存它们。
 
 行为要点：
 
@@ -185,9 +217,9 @@ Flask `send_from_directory` 为静态响应附带 `ETag`；客户端可发 `If-N
 - `Accept` 含 `text/event-stream` 的请求不拦截（SSE）。
 - 白名单静态资源走 stale-while-revalidate（`tests/test_sw_static_cache_r21_2.py`）。
 - 导航失败时从 `OFFLINE_CACHE_NAME` 返回已缓存的 `/offline.html`。
-- 改离线页内容时 bump `OFFLINE_CACHE_NAME` 或更新 worker 脚本。
+- 改离线页内容时，bump `OFFLINE_CACHE_NAME` 或更新 worker 脚本。
 
-不缓存 `/api/*` 与 HTML 文档。
+worker 不缓存 `/api/*` 与 HTML 文档。
 
 ### 大资源与离线场景
 
@@ -197,7 +229,7 @@ Flask `send_from_directory` 为静态响应附带 `ETag`；客户端可发 `If-N
 - `packages/vscode/vendor/terminal-notifier`：macOS 通知横幅。
 - `src/ai_intervention_agent/static/js/tex-mml-chtml.js`：预压缩、按需加载。
 
-预算见 `tests/test_vscode_heavy_asset_budget_r452.py`；VSIX 体积见
+这些文件的体积预算在 `tests/test_vscode_heavy_asset_budget_r452.py`。打包后 VSIX 的体积在
 `tests/test_vscode_vsix_size_budget.py`。
 
 默认不把静态资源换 CDN，以免破坏离线契约。
@@ -205,11 +237,9 @@ Flask `send_from_directory` 为静态响应附带 `ETag`；客户端可发 `If-N
 ### 相关测试
 
 | 领域 | 测试文件 |
-|------|----------|
-| Brotli 协商 | `tests/test_brotli_precompress_r21_4.py` |
-| gzip / 静态下发 | `tests/test_static_compression_r20_14d.py` |
-| 浏览器首屏 | `tests/test_browser_perf_r20_12.py` |
-| VS Code 激活 | `tests/test_vscode_perf_r20_13.py` |
-| 跨进程 SSE | `tests/test_cross_process_perf_r20_14c.py` |
-| 性能门禁 | `tests/test_perf_gate_r20_14a.py` |
-| E2E bench | `tests/test_perf_e2e_bench_r20_14a.py` |
+| --- | --- |
+| 静态路由、编码、条件请求 | `crates/ai-intervention-agent/tests/static_routes.rs` |
+| 页面文件路由、`?v=` 与 CSP | `crates/ai-intervention-agent/tests/s1b_wasm_route.rs` |
+| Service Worker 与页面文件 | `crates/ai-intervention-agent/tests/s1b_service_worker.rs` |
+| 静态应答的规则，对照录制的应答 | `crates/ai-intervention-agent/tests/vectors_assets_http.rs` |
+| Service Worker 常量 | `tests/test_sw_static_cache_r21_2.py` |
