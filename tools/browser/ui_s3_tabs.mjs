@@ -4,8 +4,9 @@
 // oracle serves it. Each scenario runs the same steps on both pages and compares what the rows of
 // `docs/rust-rewrite/frontend/parity-checklist.md` name: B-01 to B-19 and D-01 to D-03.
 //
-// The Rust page needs the glue that joins the slices. Until the lead merges them, a scratch tree
-// supplies it. The script itself only needs `cargo xtask build-ui` to have written the files.
+// The Rust page is the one that `cargo xtask build-ui` wrote for this tree. The prompt and the
+// options of a task are S7's and the plural pass of the catalog is S1's, so a row that reads them
+// fails until those slices land. `docs/rust-rewrite/frontend/evidence/ui-s3-tabs.md` says which.
 //
 // Usage:
 //   node tools/browser/ui_s3_tabs.mjs [--engine chromium|webkit|chromium,webkit] [--only a,b] [--work DIR]
