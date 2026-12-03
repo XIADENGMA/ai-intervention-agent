@@ -661,8 +661,7 @@ impl Run {
         let mut form = multipart::Form::new();
         let mut shown = Vec::new();
         for part in parts {
-            if let Some(b64) = &part.base64 {
-                let bytes = B64.decode(b64).context("decode multipart base64")?;
+            if let Some(bytes) = part.file_bytes()? {
                 shown.push(json!({
                     "name": part.name,
                     "filename": part.filename,

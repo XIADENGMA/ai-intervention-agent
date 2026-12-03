@@ -1,0 +1,8 @@
+{
+  "name": "misc_close_configured_language",
+  "about": "Without a language header the stop message follows the language in the settings.",
+  "config": {"web_ui": {"language": "zh-TW"}},
+  "steps": [
+    {"op": "request", "id": "close", "method": "POST", "path": "/api/close"}
+  ]
+}

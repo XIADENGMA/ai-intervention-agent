@@ -3,9 +3,11 @@
 //! Every test gives the server a home directory, a temp directory, a configuration and a free port
 //! of its own. The server logs at `info` into a file, so that a test can count how often a process
 //! started the Web UI. The Web UI that it starts is the Rust one, because the manager starts its
-//! own binary. That process does not take new tasks yet, so a tool call ends with an error. The
-//! tests do not need the answer. They look at the processes: who starts the Web UI, who ends it,
-//! and what the lease keeper sends.
+//! own binary. That process takes tasks, so a tool call waits for a person. A test plays the
+//! person: it answers each task over HTTP, as the page does, and then reads the tool result. The
+//! tests look at the processes: who starts the Web UI, who ends it, and what the lease keeper
+//! sends. The two tests with a fake Web UI do not answer. The fake takes no task, so their tool
+//! call ends with an error at once.
 
 mod oracle_peer;
 mod service_support;
@@ -28,6 +30,8 @@ use tokio::runtime::Runtime;
 
 const START_LINE: &str = "启动 Web 服务进程:";
 const INFO: &str = "info";
+/// What the test types into the page.
+const ANSWER: &str = "Yes, go.";
 
 fn binary() -> PathBuf {
     PathBuf::from(env!("CARGO_BIN_EXE_ai-intervention-agent"))
@@ -144,6 +148,61 @@ impl Room {
                 .await
                 .expect("the Web UI answers a lease call");
             reply.json().await.expect("the answer is JSON")
+        })
+    }
+
+    /// Answer `count` different tasks of the Web UI on this port, as a person does in the page.
+    /// A task that the MCP server has not created yet is awaited. Returns the ids.
+    fn answer_tasks(&self, count: usize, within: Duration) -> Vec<String> {
+        let deadline = Instant::now() + within;
+        let mut answered: Vec<String> = Vec::new();
+        while answered.len() < count {
+            assert!(
+                Instant::now() < deadline,
+                "{} of {count} tasks answered\n{}",
+                answered.len(),
+                self.logs()
+            );
+            match self.answer_one(&answered) {
+                Some(id) => answered.push(id),
+                None => std::thread::sleep(Duration::from_millis(50)),
+            }
+        }
+        answered
+    }
+
+    /// Answer the first open task that is not in `done`. None when there is no such task yet, or
+    /// when the answer was not accepted.
+    fn answer_one(&self, done: &[String]) -> Option<String> {
+        let base = format!("http://127.0.0.1:{}", self.port);
+        self.runtime.block_on(async {
+            let list: Value = self
+                .http
+                .get(format!("{base}/api/tasks"))
+                .timeout(Duration::from_secs(2))
+                .send()
+                .await
+                .ok()?
+                .json()
+                .await
+                .ok()?;
+            let id = list["tasks"].as_array()?.iter().find_map(|task| {
+                let id = task["task_id"].as_str()?;
+                let open = task["status"] != "completed";
+                (open && !done.iter().any(|seen| seen == id)).then(|| id.to_owned())
+            })?;
+            let reply: Value = self
+                .http
+                .post(format!("{base}/api/submit"))
+                .json(&json!({"task_id": id, "feedback_text": ANSWER}))
+                .timeout(Duration::from_secs(2))
+                .send()
+                .await
+                .ok()?
+                .json()
+                .await
+                .ok()?;
+            (reply["status"] == "success").then_some(id)
         })
     }
 
@@ -312,6 +371,21 @@ impl Mcp {
         }
     }
 
+    /// The text of the tool result (the call with id 2), after a call that ended without an error.
+    fn answer_text(&self, within: Duration) -> String {
+        let reply = self.response(2, within);
+        assert_eq!(
+            reply["result"]["isError"],
+            false,
+            "{reply}\n{}",
+            self.log_text()
+        );
+        reply["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap_or_default()
+            .to_owned()
+    }
+
     /// The end of the input, as a client that closes the window.
     fn end_input(&mut self) {
         drop(self.stdin.take());
@@ -392,7 +466,8 @@ fn the_server_starts_the_web_ui_when_none_runs_and_ends_it_at_the_end() {
     let room = Room::new(free_port());
     let mut mcp = Mcp::start(&room, "only", INFO);
     mcp.open_and_ask("Start the Web UI");
-    mcp.response(2, LONG);
+    room.answer_tasks(1, LONG);
+    assert!(mcp.answer_text(LONG).contains(ANSWER), "{}", room.logs());
 
     let health = room.wait_for_web_ui(LONG);
     assert_eq!(health["version"], own_version(), "{}", room.logs());
@@ -417,7 +492,8 @@ fn the_server_attaches_to_a_web_ui_that_runs_and_leaves_it_running() {
         "warn,ai_intervention_agent::service_manager=debug",
     );
     mcp.open_and_ask("Use the Web UI that runs");
-    mcp.response(2, LONG);
+    room.answer_tasks(1, LONG);
+    assert!(mcp.answer_text(LONG).contains(ANSWER), "{}", room.logs());
     mcp.end_input();
     assert_eq!(mcp.wait(LONG).code(), Some(0), "{}", room.logs());
 
@@ -441,8 +517,10 @@ fn several_servers_at_once_start_the_web_ui_once() {
     for (n, mcp) in all.iter_mut().enumerate() {
         mcp.open_and_ask(&format!("Window {n}"));
     }
+    let answered = room.answer_tasks(SERVERS, LONG);
+    assert_eq!(answered.len(), SERVERS, "one task for each window");
     for mcp in &all {
-        mcp.response(2, LONG);
+        assert!(mcp.answer_text(LONG).contains(ANSWER), "{}", room.logs());
     }
     room.wait_for_web_ui(LONG);
 
@@ -464,7 +542,8 @@ fn the_server_replaces_an_older_web_ui_that_no_task_uses() {
 
     let mut mcp = Mcp::start(&room, "newer", INFO);
     mcp.open_and_ask("Replace the old one");
-    mcp.response(2, LONG);
+    room.answer_tasks(1, LONG);
+    assert!(mcp.answer_text(LONG).contains(ANSWER), "{}", room.logs());
 
     assert_eq!(old.count("POST /api/close"), 1, "{}", room.logs());
     until(
