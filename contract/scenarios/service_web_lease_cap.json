@@ -1,0 +1,71 @@
+{
+  "name": "service_web_lease_cap",
+  "about": "At most 256 leases are alive. A 257th holder gets 503, a holder with a lease still renews, and a release makes room.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "fill",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "holder-{{repeat}}"
+      },
+      "repeat": 256,
+      "keep_last": 3
+    },
+    {
+      "op": "request",
+      "id": "over_the_cap",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "holder-over-the-cap"
+      }
+    },
+    {
+      "op": "request",
+      "id": "a_holder_with_a_lease_still_renews",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "holder-0"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_one",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "holder-1"
+      }
+    },
+    {
+      "op": "request",
+      "id": "a_new_holder_fits_again",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "holder-over-the-cap"
+      }
+    },
+    {
+      "op": "request",
+      "id": "full_again",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "holder-another"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_of_a_stranger_when_full",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "holder-another"
+      }
+    }
+  ]
+}

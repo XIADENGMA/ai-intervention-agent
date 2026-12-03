@@ -1,0 +1,186 @@
+{
+  "name": "service_web_lease_bad_body",
+  "about": "A body that is not a JSON object is refused by both routes with the answer of the shared body reader.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "renew_not_json",
+      "method": "POST",
+      "path": "/api/lease",
+      "text": "not json",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_empty",
+      "method": "POST",
+      "path": "/api/lease",
+      "text": "",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_array",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": [
+        1,
+        2
+      ]
+    },
+    {
+      "op": "request",
+      "id": "renew_string",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": "abcdefgh"
+    },
+    {
+      "op": "request",
+      "id": "renew_number",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": 5
+    },
+    {
+      "op": "request",
+      "id": "renew_null",
+      "method": "POST",
+      "path": "/api/lease",
+      "text": "null",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_text_plain",
+      "method": "POST",
+      "path": "/api/lease",
+      "text": "{\"holder\": \"mcp-process-0001\"}",
+      "headers": {
+        "Content-Type": "text/plain"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_no_content_type",
+      "method": "POST",
+      "path": "/api/lease",
+      "text": "{\"holder\": \"mcp-process-0001\"}"
+    },
+    {
+      "op": "request",
+      "id": "renew_form",
+      "method": "POST",
+      "path": "/api/lease",
+      "form": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_nested",
+      "method": "POST",
+      "path": "/api/lease",
+      "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_not_json",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "text": "not json",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_empty",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "text": "",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_array",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": [
+        1,
+        2
+      ]
+    },
+    {
+      "op": "request",
+      "id": "release_string",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": "abcdefgh"
+    },
+    {
+      "op": "request",
+      "id": "release_number",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": 5
+    },
+    {
+      "op": "request",
+      "id": "release_null",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "text": "null",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_text_plain",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "text": "{\"holder\": \"mcp-process-0001\"}",
+      "headers": {
+        "Content-Type": "text/plain"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_no_content_type",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "text": "{\"holder\": \"mcp-process-0001\"}"
+    },
+    {
+      "op": "request",
+      "id": "release_form",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "form": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_nested",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    }
+  ]
+}

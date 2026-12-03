@@ -16,8 +16,8 @@ use sha2::{Digest, Sha256};
 
 use crate::fake_bark::{Rig, Seen};
 use crate::scenario::{
-    BarkLog, ConfigFileStep, Decode, Part, RawStep, RequestStep, Scenario, SseCollect, SseOpen,
-    Step,
+    BarkLog, ConfigFileStep, Decode, ExpectExit, Part, RawStep, RequestStep, Scenario, SseCollect,
+    SseOpen, Step,
 };
 use crate::server::Server;
 use crate::transcript::{Body, Context, Exchange, Response, SentRequest, SseEvent, Transcript};
@@ -114,6 +114,8 @@ struct Runner<'a> {
     streams: HashMap<String, Stream>,
     exchanges: Vec<Exchange>,
     placeholder: Regex,
+    /// The round of a `repeat` step that is being sent. `{{repeat}}` reads it.
+    repeat_round: Option<u32>,
 }
 
 struct Stream {
@@ -143,6 +145,7 @@ impl<'a> Runner<'a> {
             streams: HashMap::new(),
             exchanges: Vec::new(),
             placeholder: Regex::new(r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")?,
+            repeat_round: None,
         })
     }
 
@@ -163,9 +166,42 @@ impl<'a> Runner<'a> {
                 Ok(())
             }
             Step::Raw(r) => self.raw(r),
+            Step::ExpectExit(e) => self.expect_exit(e),
             Step::BarkLog(log) => self.bark_log(log),
             Step::ConfigFile(c) => self.config_file(c),
         }
+    }
+
+    /// Wait for the process to end by itself and record its exit code. A process that is still
+    /// running when the time is up is an error: nothing sensible can follow.
+    fn expect_exit(&mut self, step: &ExpectExit) -> Result<()> {
+        let code = self
+            .server
+            .wait_for_exit(Duration::from_millis(step.timeout_ms))
+            .ok_or_else(|| {
+                anyhow!(
+                    "step {}: the server was still running after {} ms",
+                    step.id,
+                    step.timeout_ms
+                )
+            })?;
+        self.exchanges.push(Exchange {
+            step: step.id.clone(),
+            request: SentRequest {
+                method: "EXIT".to_owned(),
+                path: String::new(),
+                headers: BTreeMap::new(),
+                body: None,
+            },
+            response: Response {
+                status: 0,
+                headers: Vec::new(),
+                body: Body::Json {
+                    value: serde_json::json!({ "exited": true, "code": code }),
+                },
+            },
+        });
+        Ok(())
     }
 
     fn bark_log(&mut self, step: &BarkLog) -> Result<()> {
@@ -236,6 +272,7 @@ impl<'a> Runner<'a> {
             "port" => Some(self.server.port.to_string()),
             "base_url" => Some(self.server.base_url.clone()),
             "host" => Some("127.0.0.1".to_owned()),
+            "repeat" => self.repeat_round.map(|round| round.to_string()),
             "state_dir" => Some(self.server.state_dir().display().to_string()),
             other => self.vars.get(other).cloned(),
         }
@@ -280,6 +317,7 @@ impl<'a> Runner<'a> {
     fn request(&mut self, step: &RequestStep) -> Result<()> {
         let times = step.repeat.unwrap_or(1);
         for n in 0..times {
+            self.repeat_round = step.repeat.map(|_| n);
             let label = if step.repeat.is_some() {
                 format!("{}#{n}", step.id)
             } else {
@@ -338,9 +376,12 @@ impl<'a> Runner<'a> {
                 Some(wanted) => self.capture(&exchange.response, wanted, &label),
                 None => Ok(()),
             };
-            self.exchanges.push(exchange);
+            if step.keep_last.is_none_or(|keep| times - n <= keep) {
+                self.exchanges.push(exchange);
+            }
             capture_result?;
         }
+        self.repeat_round = None;
         Ok(())
     }
 

@@ -284,6 +284,46 @@ fn type_of(value: &Value) -> &'static str {
     }
 }
 
+/// Port of the walk of `_resolvePath` in one locale. The key is split at `.`, and each part must
+/// be an own name of an object, or an index of an array.
+fn resolve_in(dict: &Value, key: &str) -> Resolved {
+    let mut node = dict;
+    let mut parts = key.split('.').peekable();
+    while let Some(part) = parts.next() {
+        let next = match node {
+            Value::Object(map) => {
+                if blocked(part) {
+                    return Resolved::Missing;
+                }
+                map.get(part)
+            }
+            Value::Array(items) => {
+                if blocked(part) {
+                    return Resolved::Missing;
+                }
+                if part == "length" {
+                    // The length is a number. It ends the way, and nothing lies below it.
+                    return if parts.peek().is_none() {
+                        Resolved::NonString("number")
+                    } else {
+                        Resolved::Missing
+                    };
+                }
+                array_index(part, items.len()).map(|index| &items[index])
+            }
+            _ => return Resolved::Missing,
+        };
+        match next {
+            Some(found) => node = found,
+            None => return Resolved::Missing,
+        }
+    }
+    match node {
+        Value::String(text) => Resolved::Text(text.clone()),
+        other => Resolved::NonString(type_of(other)),
+    }
+}
+
 /// The translator of the page. `I` answers the questions that only the browser's `Intl` can.
 pub struct Translator<I> {
     intl: I,
@@ -422,47 +462,29 @@ where
         std::mem::take(&mut self.requests)
     }
 
-    /// Port of `_resolvePath`. A language that has no locale reads the default one. The key is
-    /// split at `.`, and each part must be an own name of an object, or an index of an array.
+    /// Port of `_resolvePath`. A language that has no locale reads the default one.
     fn resolve_path(&self, key: &str, lang: &str) -> Resolved {
-        let Some(dict) = self.locale(lang).or_else(|| self.locale(DEFAULT_LANG)) else {
-            return Resolved::Missing;
-        };
-        let mut node = dict;
-        let mut parts = key.split('.').peekable();
-        while let Some(part) = parts.next() {
-            let next = match node {
-                Value::Object(map) => {
-                    if blocked(part) {
-                        return Resolved::Missing;
-                    }
-                    map.get(part)
-                }
-                Value::Array(items) => {
-                    if blocked(part) {
-                        return Resolved::Missing;
-                    }
-                    if part == "length" {
-                        // The length is a number. It ends the way, and nothing lies below it.
-                        return if parts.peek().is_none() {
-                            Resolved::NonString("number")
-                        } else {
-                            Resolved::Missing
-                        };
-                    }
-                    array_index(part, items.len()).map(|index| &items[index])
-                }
-                _ => return Resolved::Missing,
-            };
-            match next {
-                Some(found) => node = found,
-                None => return Resolved::Missing,
-            }
+        match self.locale(lang).or_else(|| self.locale(DEFAULT_LANG)) {
+            Some(dict) => resolve_in(dict, key),
+            None => Resolved::Missing,
         }
-        match node {
-            Value::String(text) => Resolved::Text(text.clone()),
-            other => Resolved::NonString(type_of(other)),
+    }
+
+    /// The text at `key` in the locale of `lang` alone. A language that has no locale, a key that
+    /// leads to nothing and a key that leads to something that is not text all give `None`, and
+    /// nothing is counted or reported. The runtime of the page asks this when it does its own
+    /// fallback to the default language.
+    pub fn text_in(&self, lang: &str, key: &str) -> Option<String> {
+        match resolve_in(self.locale(normalize_lang(lang))?, key) {
+            Resolved::Text(text) => Some(text),
+            Resolved::Missing | Resolved::NonString(_) => None,
         }
+    }
+
+    /// The message pass of `t(key, params)`, for a text that was found: quotes are hidden, the
+    /// blocks are rendered, the fillers are filled and the quotes come back.
+    pub fn render(&self, lang: &str, template: &str, params: &Params) -> String {
+        render_message(template, params, lang, &self.intl)
     }
 
     /// Port of `_reportMissing`.
@@ -558,7 +580,7 @@ where
             return Ok(key.to_owned());
         };
         Ok(match params {
-            Some(params) => render_message(&template, params, lang, &self.intl),
+            Some(params) => self.render(lang, &template, params),
             None => template,
         })
     }
@@ -582,23 +604,11 @@ where
     /// Port of `_localeUrlFor` and `_appendLocaleVersion`.
     pub fn locale_url(&self, lang: &str) -> Option<String> {
         let base = self.base_url.as_deref()?;
-        let normalized = normalize_lang(lang);
-        let path = if normalized == "pseudo" {
-            "/_pseudo/pseudo.json".to_owned()
-        } else {
-            format!("/{normalized}.json")
-        };
-        let url = format!("{base}{path}");
-        match self.versions.get(normalized).filter(|v| !v.is_empty()) {
-            Some(version) => {
-                let joiner = if url.contains('?') { '&' } else { '?' };
-                Some(format!(
-                    "{url}{joiner}v={}",
-                    jscompat::encode_uri_component(version)
-                ))
-            }
-            None => Some(url),
-        }
+        Some(crate::lang::locale_url(
+            base,
+            crate::lang::normalize(lang),
+            &self.versions,
+        ))
     }
 
     /// Port of the start of `loadLocale`. `url` is an address to use instead of the one that the

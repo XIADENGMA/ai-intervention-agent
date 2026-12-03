@@ -1,0 +1,6195 @@
+{
+ "about": "What a config change does to a running Web UI, and update_content.",
+ "changes": [
+  {
+   "input": [
+    0
+   ],
+   "output": {
+    "emitted": [
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    0
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    1
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    64
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 62 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    100
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    255
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    256
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    257
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    100,
+    300
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    200,
+    400
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 195 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    256,
+    512
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    256,
+    511
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    256,
+    512,
+    513
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    100,
+    200,
+    300,
+    400,
+    500,
+    600
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     false,
+     true,
+     false,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 195 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 195 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    255,
+    256,
+    511,
+    512,
+    767,
+    768
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true,
+     false,
+     true,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    1024,
+    2048,
+    3072
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    10240
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    5120,
+    5375,
+    5376
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    600,
+    900,
+    1200,
+    1800,
+    3800,
+    3900,
+    3964,
+    4564
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     false,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 160 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      5,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      6,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      7,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    1,
+    301,
+    556
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    600,
+    600
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    300,
+    2300,
+    2364,
+    4364,
+    4364,
+    4964,
+    4965
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     true,
+     false,
+     true,
+     false,
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 62 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      5,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    100
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    300
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    2000,
+    2100,
+    2700,
+    2800,
+    3055,
+    3355,
+    3355,
+    3356
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false,
+     true,
+     false,
+     true,
+     true,
+     false,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      5,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    257,
+    857,
+    858,
+    1113,
+    1369
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     true,
+     false,
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      5,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    0,
+    1,
+    2001,
+    2002,
+    2259
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     false,
+     true,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    257,
+    258,
+    258,
+    258,
+    358
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false,
+     false,
+     false,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 99 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    300
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    257,
+    258,
+    2258,
+    2358,
+    2613,
+    2869,
+    2870
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false,
+     true,
+     false,
+     true,
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      5,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    0,
+    257,
+    258,
+    322,
+    422,
+    423
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 63 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 161 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 162 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    300
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    600,
+    700,
+    1000
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    64,
+    321,
+    578,
+    579
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true,
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 62 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    100,
+    100,
+    355,
+    2355,
+    2610,
+    2610,
+    2710
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     false,
+     true,
+     true,
+     false,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    2000,
+    4000,
+    4001,
+    4001,
+    4065,
+    4165,
+    4465
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 63 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 161 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    2000
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    257,
+    258,
+    259,
+    260,
+    360
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false,
+     false,
+     false,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 2 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 3 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 101 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    0,
+    2000,
+    2256,
+    2512
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true,
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    64,
+    2064,
+    2364,
+    4364,
+    4428,
+    4685,
+    4749,
+    4813
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true,
+     true,
+     true,
+     false,
+     true,
+     false,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 62 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 62 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 62 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 125 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      5,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    2000,
+    2100,
+    2200,
+    2264
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 195 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    257,
+    557,
+    2557,
+    2558
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     true,
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    1
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    600
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    257,
+    512,
+    769,
+    2769
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false,
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    600,
+    664,
+    665,
+    729,
+    829
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false,
+     false,
+     false,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 62 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 63 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 126 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 224 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    255,
+    355
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    1
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    300,
+    400,
+    400,
+    400,
+    464,
+    719,
+    975
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 98 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 160 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    1,
+    257,
+    321
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 62 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    600,
+    2600,
+    2664,
+    4664,
+    4664,
+    4664
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     true,
+     false,
+     true,
+     false,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 62 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    255,
+    255,
+    255,
+    2255,
+    2256,
+    2556
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     false,
+     false,
+     true,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 249 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    256,
+    320,
+    321,
+    322,
+    622
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     false,
+     false,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 62 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 63 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 64 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    0,
+    64,
+    320,
+    576,
+    577,
+    877
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     false,
+     true,
+     true,
+     false,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 62 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    0,
+    300,
+    2300,
+    2300,
+    4300,
+    4557,
+    4814
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     true,
+     true,
+     false,
+     true,
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 0 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      5,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      6,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    2000
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    1,
+    2
+   ],
+   "output": {
+    "emitted": [
+     true,
+     false,
+     false
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 1 ms < 250 ms 窗口）"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件被 debounce 抑制（距上次 emit 2 ms < 250 ms 窗口）"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  },
+  {
+   "input": [
+    0,
+    256,
+    513,
+    2513,
+    2813,
+    3113,
+    3413,
+    4013
+   ],
+   "output": {
+    "emitted": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "logs": [
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ],
+     [
+      [
+       "DEBUG",
+       "config_changed 事件已通过 SSE 总线广播"
+      ]
+     ]
+    ],
+    "ring": [
+     [
+      1,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      2,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      3,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      4,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      5,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      6,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      7,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ],
+     [
+      8,
+      "config_changed",
+      "{\"reason\": \"config_file_modified\", \"hint\": \"The config file changed. Refresh the page to see the latest content.\"}"
+     ]
+    ]
+   }
+  }
+ ],
+ "applies": [
+  {
+   "input": {
+    "queue": [],
+    "single": {
+     "timeout": 240,
+     "explicit": false
+    },
+    "initial": "[web_ui]\nport = 8000\n\n[feedback]\nfrontend_countdown = 240\n",
+    "steps": [
+     "[web_ui]\nport = 8001\n\n[feedback]\nfrontend_countdown = 240\n"
+    ]
+   },
+   "output": {
+    "registered": [
+     [
+      "DEBUG",
+      "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
+     ],
+     [
+      "DEBUG",
+      "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
+     ]
+    ],
+    "before": {
+     "tasks": [],
+     "single": 240
+    },
+    "steps": [
+     {
+      "tasks": [],
+      "single": 240,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "queue": [
+     {
+      "id": "a",
+      "timeout": 240,
+      "explicit": false
+     },
+     {
+      "id": "b",
+      "timeout": 90,
+      "explicit": true
+     },
+     {
+      "id": "c",
+      "timeout": 240,
+      "explicit": false
+     }
+    ],
+    "single": {
+     "timeout": 240,
+     "explicit": false
+    },
+    "initial": "[web_ui]\nport = 8000\n\n[feedback]\nfrontend_countdown = 240\n",
+    "steps": [
+     "[web_ui]\nport = 8001\n\n[feedback]\nfrontend_countdown = 300\n"
+    ]
+   },
+   "output": {
+    "registered": [
+     [
+      "DEBUG",
+      "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
+     ],
+     [
+      "DEBUG",
+      "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
+     ]
+    ],
+    "before": {
+     "tasks": [
+      [
+       "a",
+       240
+      ],
+      [
+       "b",
+       90
+      ],
+      [
+       "c",
+       240
+      ]
+     ],
+     "single": 240
+    },
+    "steps": [
+     {
+      "tasks": [
+       [
+        "a",
+        300
+       ],
+       [
+        "b",
+        90
+       ],
+       [
+        "c",
+        300
+       ]
+      ],
+      "single": 300,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 2 个未完成任务的 auto_resubmit_timeout 同步为 300 秒"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "queue": [
+     {
+      "id": "a",
+      "timeout": 240,
+      "explicit": false
+     }
+    ],
+    "single": {
+     "timeout": 75,
+     "explicit": true
+    },
+    "initial": "[web_ui]\nport = 8000\n\n[feedback]\nfrontend_countdown = 240\n",
+    "steps": [
+     "[web_ui]\nport = 8001\n\n[feedback]\nfrontend_countdown = 300\n"
+    ]
+   },
+   "output": {
+    "registered": [
+     [
+      "DEBUG",
+      "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
+     ],
+     [
+      "DEBUG",
+      "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
+     ]
+    ],
+    "before": {
+     "tasks": [
+      [
+       "a",
+       240
+      ]
+     ],
+     "single": 75
+    },
+    "steps": [
+     {
+      "tasks": [
+       [
+        "a",
+        300
+       ]
+      ],
+      "single": 75,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 300 秒"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "queue": [
+     {
+      "id": "a",
+      "timeout": 77,
+      "explicit": false
+     }
+    ],
+    "single": {
+     "timeout": 77,
+     "explicit": false
+    },
+    "initial": "[web_ui]\nport = 8000\n\n[feedback]\nfrontend_countdown = 240\n",
+    "steps": [
+     "[web_ui]\nport = 8001\n\n[feedback]\nfrontend_countdown = 240\n",
+     "[web_ui]\nport = 8002\n\n[feedback]\nfrontend_countdown = 100\n",
+     "[web_ui]\nport = 8003\n\n[feedback]\nfrontend_countdown = 100\n",
+     "[web_ui]\nport = 8004\n\n[feedback]\nfrontend_countdown = 240\n"
+    ]
+   },
+   "output": {
+    "registered": [
+     [
+      "DEBUG",
+      "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
+     ],
+     [
+      "DEBUG",
+      "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
+     ]
+    ],
+    "before": {
+     "tasks": [
+      [
+       "a",
+       77
+      ]
+     ],
+     "single": 77
+    },
+    "steps": [
+     {
+      "tasks": [
+       [
+        "a",
+        77
+       ]
+      ],
+      "single": 77,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        100
+       ]
+      ],
+      "single": 100,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 100 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        100
+       ]
+      ],
+      "single": 100,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        240
+       ]
+      ],
+      "single": 240,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 240 秒"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "queue": [
+     {
+      "id": "a",
+      "timeout": 240,
+      "explicit": false
+     },
+     {
+      "id": "b",
+      "timeout": 0,
+      "explicit": false
+     }
+    ],
+    "single": {
+     "timeout": 240,
+     "explicit": false
+    },
+    "initial": "[web_ui]\nport = 8000\n\n[feedback]\nfrontend_countdown = 240\n",
+    "steps": [
+     "[web_ui]\nport = 8001\n\n[feedback]\nfrontend_countdown = 5\n",
+     "[web_ui]\nport = 8002\n\n[feedback]\nfrontend_countdown = 99999\n",
+     "[web_ui]\nport = 8003\n\n[feedback]\nfrontend_countdown = 0\n",
+     "[web_ui]\nport = 8004\n\n[feedback]\nfrontend_countdown = 10\n",
+     "[web_ui]\nport = 8005\n\n[feedback]\nfrontend_countdown = 3600\n",
+     "[web_ui]\nport = 8006\n\n[feedback]\nfrontend_countdown = 3601\n"
+    ]
+   },
+   "output": {
+    "registered": [
+     [
+      "DEBUG",
+      "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
+     ],
+     [
+      "DEBUG",
+      "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
+     ]
+    ],
+    "before": {
+     "tasks": [
+      [
+       "a",
+       240
+      ],
+      [
+       "b",
+       0
+      ]
+     ],
+     "single": 240
+    },
+    "steps": [
+     {
+      "tasks": [
+       [
+        "a",
+        10
+       ],
+       [
+        "b",
+        10
+       ]
+      ],
+      "single": 10,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 2 个未完成任务的 auto_resubmit_timeout 同步为 10 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        3600
+       ],
+       [
+        "b",
+        3600
+       ]
+      ],
+      "single": 3600,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 2 个未完成任务的 auto_resubmit_timeout 同步为 3600 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        0
+       ],
+       [
+        "b",
+        0
+       ]
+      ],
+      "single": 0,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 2 个未完成任务的 auto_resubmit_timeout 同步为 0 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        10
+       ],
+       [
+        "b",
+        10
+       ]
+      ],
+      "single": 10,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 2 个未完成任务的 auto_resubmit_timeout 同步为 10 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        3600
+       ],
+       [
+        "b",
+        3600
+       ]
+      ],
+      "single": 3600,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 2 个未完成任务的 auto_resubmit_timeout 同步为 3600 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        3600
+       ],
+       [
+        "b",
+        3600
+       ]
+      ],
+      "single": 3600,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "queue": [
+     {
+      "id": "a",
+      "timeout": 100,
+      "explicit": false
+     },
+     {
+      "id": "b",
+      "timeout": 240,
+      "explicit": false
+     }
+    ],
+    "single": {
+     "timeout": 100,
+     "explicit": false
+    },
+    "initial": "[web_ui]\nport = 8000\n\n[feedback]\nfrontend_countdown = 240\n",
+    "steps": [
+     "[web_ui]\nport = 8001\n\n[feedback]\nfrontend_countdown = 100\n"
+    ]
+   },
+   "output": {
+    "registered": [
+     [
+      "DEBUG",
+      "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
+     ],
+     [
+      "DEBUG",
+      "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
+     ]
+    ],
+    "before": {
+     "tasks": [
+      [
+       "a",
+       100
+      ],
+      [
+       "b",
+       240
+      ]
+     ],
+     "single": 100
+    },
+    "steps": [
+     {
+      "tasks": [
+       [
+        "a",
+        100
+       ],
+       [
+        "b",
+        100
+       ]
+      ],
+      "single": 100,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 100 秒"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "queue": [
+     {
+      "id": "a",
+      "timeout": 240,
+      "explicit": false
+     }
+    ],
+    "single": {
+     "timeout": 240,
+     "explicit": false
+    },
+    "initial": "[web_ui]\nport = 8000\n\n[feedback]\nauto_resubmit_timeout = 240\n",
+    "steps": [
+     "[web_ui]\nport = 8001\n\n[feedback]\nauto_resubmit_timeout = 120\n",
+     "[web_ui]\nport = 8002\n\n[feedback]\nauto_resubmit_timeout = 50\nfrontend_countdown = 60\n"
+    ]
+   },
+   "output": {
+    "registered": [
+     [
+      "DEBUG",
+      "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
+     ],
+     [
+      "DEBUG",
+      "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
+     ]
+    ],
+    "before": {
+     "tasks": [
+      [
+       "a",
+       240
+      ]
+     ],
+     "single": 240
+    },
+    "steps": [
+     {
+      "tasks": [
+       [
+        "a",
+        120
+       ]
+      ],
+      "single": 120,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 120 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        60
+       ]
+      ],
+      "single": 60,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 60 秒"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "queue": [
+     {
+      "id": "a",
+      "timeout": 300,
+      "explicit": false
+     }
+    ],
+    "single": {
+     "timeout": 300,
+     "explicit": false
+    },
+    "initial": "[web_ui]\nport = 8000\n\n[feedback]\nfrontend_countdown = 300\n",
+    "steps": [
+     "[web_ui]\nport = 8001\n",
+     "[web_ui]\nport = 8002\n\n[feedback]\nfrontend_countdown = 300\n",
+     "[web_ui]\nport = 8003\n"
+    ]
+   },
+   "output": {
+    "registered": [
+     [
+      "DEBUG",
+      "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
+     ],
+     [
+      "DEBUG",
+      "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
+     ]
+    ],
+    "before": {
+     "tasks": [
+      [
+       "a",
+       300
+      ]
+     ],
+     "single": 300
+    },
+    "steps": [
+     {
+      "tasks": [
+       [
+        "a",
+        240
+       ]
+      ],
+      "single": 240,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 240 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        300
+       ]
+      ],
+      "single": 300,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 300 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        240
+       ]
+      ],
+      "single": 240,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 240 秒"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "queue": [
+     {
+      "id": "a",
+      "timeout": 500,
+      "explicit": false
+     }
+    ],
+    "single": {
+     "timeout": 500,
+     "explicit": false
+    },
+    "initial": "[web_ui]\nport = 8000\n\n[feedback]\nfrontend_countdown = 120\n",
+    "steps": [
+     "[web_ui]\nport = 8001\n\n[feedback]\nfrontend_countdown = 120\n",
+     "[web_ui]\nport = 8002\n\n[feedback]\nfrontend_countdown = 121\n"
+    ]
+   },
+   "output": {
+    "registered": [
+     [
+      "DEBUG",
+      "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
+     ],
+     [
+      "DEBUG",
+      "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
+     ]
+    ],
+    "before": {
+     "tasks": [
+      [
+       "a",
+       500
+      ]
+     ],
+     "single": 500
+    },
+    "steps": [
+     {
+      "tasks": [
+       [
+        "a",
+        500
+       ]
+      ],
+      "single": 500,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        121
+       ]
+      ],
+      "single": 121,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 121 秒"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "queue": [
+     {
+      "id": "a",
+      "timeout": 240,
+      "explicit": false
+     }
+    ],
+    "single": {
+     "timeout": 240,
+     "explicit": false
+    },
+    "initial": "[web_ui]\nport = 8000\n\n[feedback]\nfrontend_countdown = 240\n",
+    "steps": [
+     "[web_ui]\nport = 8001\n\n[feedback]\nfrontend_countdown = \"abc\"\n",
+     "[web_ui]\nport = 8002\n\n[feedback]\nfrontend_countdown = true\n",
+     "[web_ui]\nport = 8003\n\n[feedback]\nfrontend_countdown = \"150\"\n",
+     "[web_ui]\nport = 8004\n\n[feedback]\nfrontend_countdown = -5\n"
+    ]
+   },
+   "output": {
+    "registered": [
+     [
+      "DEBUG",
+      "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
+     ],
+     [
+      "DEBUG",
+      "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
+     ]
+    ],
+    "before": {
+     "tasks": [
+      [
+       "a",
+       240
+      ]
+     ],
+     "single": 240
+    },
+    "steps": [
+     {
+      "tasks": [
+       [
+        "a",
+        240
+       ]
+      ],
+      "single": 240,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        10
+       ]
+      ],
+      "single": 10,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 10 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        150
+       ]
+      ],
+      "single": 150,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 150 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "a",
+        0
+       ]
+      ],
+      "single": 0,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 1 个未完成任务的 auto_resubmit_timeout 同步为 0 秒"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": {
+    "queue": [
+     {
+      "id": "t0",
+      "timeout": 240,
+      "explicit": true
+     },
+     {
+      "id": "t1",
+      "timeout": 240,
+      "explicit": false
+     },
+     {
+      "id": "t2",
+      "timeout": 240,
+      "explicit": false
+     },
+     {
+      "id": "t3",
+      "timeout": 240,
+      "explicit": true
+     },
+     {
+      "id": "t4",
+      "timeout": 240,
+      "explicit": false
+     },
+     {
+      "id": "t5",
+      "timeout": 240,
+      "explicit": false
+     },
+     {
+      "id": "t6",
+      "timeout": 240,
+      "explicit": true
+     },
+     {
+      "id": "t7",
+      "timeout": 240,
+      "explicit": false
+     }
+    ],
+    "single": {
+     "timeout": 240,
+     "explicit": false
+    },
+    "initial": "[web_ui]\nport = 8000\n\n[feedback]\nfrontend_countdown = 240\n",
+    "steps": [
+     "[web_ui]\nport = 8001\n\n[feedback]\nfrontend_countdown = 400\n",
+     "[web_ui]\nport = 8002\n\n[feedback]\nfrontend_countdown = 500\n"
+    ]
+   },
+   "output": {
+    "registered": [
+     [
+      "DEBUG",
+      "已注册 config_changed SSE 推送回调（让客户端在配置变更时主动提示）"
+     ],
+     [
+      "DEBUG",
+      "已注册 feedback.frontend_countdown 热更新回调（同步已存在任务倒计时）"
+     ]
+    ],
+    "before": {
+     "tasks": [
+      [
+       "t0",
+       240
+      ],
+      [
+       "t1",
+       240
+      ],
+      [
+       "t2",
+       240
+      ],
+      [
+       "t3",
+       240
+      ],
+      [
+       "t4",
+       240
+      ],
+      [
+       "t5",
+       240
+      ],
+      [
+       "t6",
+       240
+      ],
+      [
+       "t7",
+       240
+      ]
+     ],
+     "single": 240
+    },
+    "steps": [
+     {
+      "tasks": [
+       [
+        "t0",
+        240
+       ],
+       [
+        "t1",
+        400
+       ],
+       [
+        "t2",
+        400
+       ],
+       [
+        "t3",
+        240
+       ],
+       [
+        "t4",
+        400
+       ],
+       [
+        "t5",
+        400
+       ],
+       [
+        "t6",
+        240
+       ],
+       [
+        "t7",
+        400
+       ]
+      ],
+      "single": 400,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 5 个未完成任务的 auto_resubmit_timeout 同步为 400 秒"
+       ]
+      ]
+     },
+     {
+      "tasks": [
+       [
+        "t0",
+        240
+       ],
+       [
+        "t1",
+        500
+       ],
+       [
+        "t2",
+        500
+       ],
+       [
+        "t3",
+        240
+       ],
+       [
+        "t4",
+        500
+       ],
+       [
+        "t5",
+        500
+       ],
+       [
+        "t6",
+        240
+       ],
+       [
+        "t7",
+        500
+       ]
+      ],
+      "single": 500,
+      "logs": [
+       [
+        "DEBUG",
+        "config_changed 事件已通过 SSE 总线广播"
+       ],
+       [
+        "INFO",
+        "配置变更：已将 5 个未完成任务的 auto_resubmit_timeout 同步为 500 秒"
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "updates": [
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "hello",
+      "options": null,
+      "task_id": null
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "hello",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: None, prompt_len: 5)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "hello",
+      "options": null,
+      "task_id": null
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "hello",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: None, prompt_len: 5)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "hello",
+      "options": [
+       "a",
+       "b"
+      ],
+      "task_id": "t-1"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "hello",
+      "options": [
+       "a",
+       "b"
+      ],
+      "options_defaults": [],
+      "task_id": "t-1",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t-1, prompt_len: 5)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "hello",
+      "options": [
+       "a",
+       "b"
+      ],
+      "task_id": "t-1"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "hello",
+      "options": [
+       "a",
+       "b"
+      ],
+      "options_defaults": [],
+      "task_id": "t-1",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t-1, prompt_len: 5)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "hello",
+      "options": [
+       "a",
+       "b"
+      ],
+      "task_id": "t-1"
+     },
+     {
+      "prompt": "",
+      "options": null,
+      "task_id": null
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "hello",
+      "options": [
+       "a",
+       "b"
+      ],
+      "options_defaults": [],
+      "task_id": "t-1",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t-1, prompt_len: 5)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": false,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已清空，显示无有效内容页面"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "hello",
+      "options": [
+       "a",
+       "b"
+      ],
+      "task_id": "t-1"
+     },
+     {
+      "prompt": "",
+      "options": null,
+      "task_id": null
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "hello",
+      "options": [
+       "a",
+       "b"
+      ],
+      "options_defaults": [],
+      "task_id": "t-1",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t-1, prompt_len: 5)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": false,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已清空，显示无有效内容页面"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "",
+      "options": null,
+      "task_id": null
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": false,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已清空，显示无有效内容页面"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "",
+      "options": null,
+      "task_id": null
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": false,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已清空，显示无有效内容页面"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "",
+      "options": [
+       "a"
+      ],
+      "task_id": "t"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "",
+      "options": [
+       "a"
+      ],
+      "options_defaults": [],
+      "task_id": "t",
+      "has_content": false,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已清空，显示无有效内容页面"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "",
+      "options": [
+       "a"
+      ],
+      "task_id": "t"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "",
+      "options": [
+       "a"
+      ],
+      "options_defaults": [],
+      "task_id": "t",
+      "has_content": false,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已清空，显示无有效内容页面"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "first",
+      "options": [
+       "a"
+      ],
+      "task_id": "t1"
+     },
+     {
+      "prompt": "second",
+      "options": null,
+      "task_id": "t2"
+     },
+     {
+      "prompt": "third",
+      "options": [],
+      "task_id": null
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "first",
+      "options": [
+       "a"
+      ],
+      "options_defaults": [],
+      "task_id": "t1",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t1, prompt_len: 5)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "second",
+      "options": [],
+      "options_defaults": [],
+      "task_id": "t2",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t2, prompt_len: 6)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "third",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: None, prompt_len: 5)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "first",
+      "options": [
+       "a"
+      ],
+      "task_id": "t1"
+     },
+     {
+      "prompt": "second",
+      "options": null,
+      "task_id": "t2"
+     },
+     {
+      "prompt": "third",
+      "options": [],
+      "task_id": null
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "first",
+      "options": [
+       "a"
+      ],
+      "options_defaults": [],
+      "task_id": "t1",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t1, prompt_len: 5)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "second",
+      "options": [],
+      "options_defaults": [],
+      "task_id": "t2",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t2, prompt_len: 6)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "third",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: None, prompt_len: 5)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "中文 😀",
+      "options": [
+       "选项",
+       "😀"
+      ],
+      "task_id": "任务-1"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "中文 😀",
+      "options": [
+       "选项",
+       "😀"
+      ],
+      "options_defaults": [],
+      "task_id": "任务-1",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: 任务-1, prompt_len: 4)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "中文 😀",
+      "options": [
+       "选项",
+       "😀"
+      ],
+      "task_id": "任务-1"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "中文 😀",
+      "options": [
+       "选项",
+       "😀"
+      ],
+      "options_defaults": [],
+      "task_id": "任务-1",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: 任务-1, prompt_len: 4)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "line\nbreak\ttab",
+      "options": [
+       ""
+      ],
+      "task_id": ""
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "line\nbreak\ttab",
+      "options": [
+       ""
+      ],
+      "options_defaults": [],
+      "task_id": "",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: , prompt_len: 14)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "line\nbreak\ttab",
+      "options": [
+       ""
+      ],
+      "task_id": ""
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "line\nbreak\ttab",
+      "options": [
+       ""
+      ],
+      "options_defaults": [],
+      "task_id": "",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: , prompt_len: 14)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "options": [
+       "a|||b"
+      ],
+      "task_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "options": [
+       "a|||b"
+      ],
+      "options_defaults": [],
+      "task_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, prompt_len: 5000)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "options": [
+       "a|||b"
+      ],
+      "task_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "options": [
+       "a|||b"
+      ],
+      "options_defaults": [],
+      "task_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, prompt_len: 5000)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "p",
+      "options": null,
+      "task_id": ""
+     },
+     {
+      "prompt": "p",
+      "options": null,
+      "task_id": ""
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "p",
+      "options": [],
+      "options_defaults": [],
+      "task_id": "",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: , prompt_len: 1)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "p",
+      "options": [],
+      "options_defaults": [],
+      "task_id": "",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: , prompt_len: 1)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "p",
+      "options": null,
+      "task_id": ""
+     },
+     {
+      "prompt": "p",
+      "options": null,
+      "task_id": ""
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "p",
+      "options": [],
+      "options_defaults": [],
+      "task_id": "",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: , prompt_len: 1)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "p",
+      "options": [],
+      "options_defaults": [],
+      "task_id": "",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: , prompt_len: 1)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "task_id": "t"
+     },
+     {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "task_id": "t"
+     },
+     {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "task_id": "t"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "options_defaults": [],
+      "task_id": "t",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t, prompt_len: 4)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "options_defaults": [],
+      "task_id": "t",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t, prompt_len: 4)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "options_defaults": [],
+      "task_id": "t",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t, prompt_len: 4)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "task_id": "t"
+     },
+     {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "task_id": "t"
+     },
+     {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "task_id": "t"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "options_defaults": [],
+      "task_id": "t",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t, prompt_len: 4)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "options_defaults": [],
+      "task_id": "t",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t, prompt_len: 4)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "same",
+      "options": [
+       "a"
+      ],
+      "options_defaults": [],
+      "task_id": "t",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: t, prompt_len: 4)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": " ",
+      "options": null,
+      "task_id": null
+     },
+     {
+      "prompt": "\n",
+      "options": null,
+      "task_id": null
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": " ",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: None, prompt_len: 1)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "\n",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: None, prompt_len: 1)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": " ",
+      "options": null,
+      "task_id": null
+     },
+     {
+      "prompt": "\n",
+      "options": null,
+      "task_id": null
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": " ",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: None, prompt_len: 1)"
+      ]
+     ]
+    },
+    {
+     "fields": {
+      "prompt": "\n",
+      "options": [],
+      "options_defaults": [],
+      "task_id": null,
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: None, prompt_len: 1)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "old prompt",
+     "options": [
+      "x",
+      "y"
+     ]
+    },
+    "steps": [
+     {
+      "prompt": "😀😀😀",
+      "options": null,
+      "task_id": "emoji"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "😀😀😀",
+      "options": [],
+      "options_defaults": [],
+      "task_id": "emoji",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: emoji, prompt_len: 3)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "input": {
+    "initial": {
+     "prompt": "",
+     "options": []
+    },
+    "steps": [
+     {
+      "prompt": "😀😀😀",
+      "options": null,
+      "task_id": "emoji"
+     }
+    ]
+   },
+   "output": [
+    {
+     "fields": {
+      "prompt": "😀😀😀",
+      "options": [],
+      "options_defaults": [],
+      "task_id": "emoji",
+      "has_content": true,
+      "auto_resubmit_timeout": 99,
+      "feedback_result": {
+       "user_input": "kept"
+      }
+     },
+     "logs": [
+      [
+       "INFO",
+       "内容已更新 (task_id: emoji, prompt_len: 3)"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

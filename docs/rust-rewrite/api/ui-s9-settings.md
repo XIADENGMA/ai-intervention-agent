@@ -28,8 +28,10 @@ language hooks of S1 exist. `init` makes the manager, replaces the `SettingsAppl
 language switch and calls `Manager::boot`. `boot` does what `app.js:2494-2500` did at load: `init()`, then
 `applySettings({ syncBackend: false })`, then the gate opens.
 
-S9 owns one seam, `SettingsApplied`. It uses three that others own: `ConfigEcho` (S2), `NotifyControl` (S8) and the
-foundation seams `status`, `translate`, `lang_hooks` (S1). The page keeps no global of its own. The old page left
+S9 owns one seam, `SettingsApplied`. It uses three that others own: `Live::suppress_config_echo` (S2), `NotifyControl`
+(S8) and the foundation seams `status`, `translate`, `lang_hooks` (S1). The first two are real since `ui-join-1`: the
+`live` slot holds the driver of S2 and S8 fills `notify_control`. S9 also registers a `BoardHooks` hook
+(`settings::AppliedHook`) so that S2 can wait for the gate (`BoardHooks::settings_applied`). The page keeps no global of its own. The old page left
 `settingsManager` and `window.__aiiaNotificationSettingsApplied` as globals. Nothing in the Rust page reads either.
 
 ## Rules replayed against the old script
@@ -44,7 +46,7 @@ foundation seams `status`, `translate`, `lang_hooks` (S1). The page keeps no glo
 | JS | Rust | Notes |
 | --- | --- | --- |
 | `_tl(key, fallback)` | `Manager::tl` | The translation, or the fallback when the key has none or the text equals the key. |
-| `_suppressConfigChangedEchoIfAvailable(ms)` | `Manager::suppress_echo`, the seam `ConfigEcho::suppress(ms)` | The old script passes no argument, so the window is 5000 ms: `manager::ECHO_WINDOW_MS`. It runs before each of four requests: `/api/update-notification-config`, `/api/update-language`, `/api/update-feedback-config` and `/api/reset-feedback-config`. The old call looked for `window.suppressLocalConfigChangedEcho` (`multi_task.js:981`) and did nothing when it was missing. The seam default does nothing, which is the same. S2 provides the real one. |
+| `_suppressConfigChangedEchoIfAvailable(ms)` | `Manager::suppress_echo`, the seam `Live::suppress_config_echo(Some(ms))` | The old script passes no argument, so the window is 5000 ms: `manager::ECHO_WINDOW_MS`. It runs before each of four requests: `/api/update-notification-config`, `/api/update-language`, `/api/update-feedback-config` and `/api/reset-feedback-config`. The old call looked for `window.suppressLocalConfigChangedEcho` (`multi_task.js:981`) and did nothing when it was missing. The slot `live` holds the driver of S2, so the call reaches its ignore window. S9 first had a trait `ConfigEcho` of its own for this call. The join `ui-join-1` deleted it. |
 | `BARK_LEVELS`, `BARK_ARCHIVE_MODES` | `bark::LEVELS`, `bark::ARCHIVE_MODES` | |
 | `BARK_VOLUME_MIN`, `BARK_VOLUME_MAX`, `BARK_VOLUME_DEFAULT`, `BARK_TTL_MAX`, `BARK_LINE_MAX`, `BARK_IMAGE_MAX` | `bark::{VOLUME_MIN, VOLUME_MAX, VOLUME_DEFAULT, TTL_MAX, LINE_MAX, IMAGE_MAX}` | |
 | `BARK_TRUE_WORDS`, `BARK_FALSE_WORDS` | `bark::{TRUE_WORDS, FALSE_WORDS}` | |
@@ -164,7 +166,7 @@ failed`. `console.warn` carries the other failed calls and the answers that said
 call is an error or an object that the engine formats. The Rust page prints one string, so the browser test compares the
 level and the first string.
 
-Six differences are known. The first five are accepted. The last is a stopgap.
+Five differences are known, and all are accepted.
 
 - The box `#config-file-path` is filled by S9 when it reads `/api/get-feedback-prompts`
   (`Manager::show_config_path`: `meta.config_file`, and the attribute `data-i18n-value` goes). In the old page that
@@ -182,10 +184,11 @@ Six differences are known. The first five are accepted. The last is a stopgap.
   `"enabled": "yes"`, and the Rust page takes the default for it. The same holds for a reply setting that a server sends
   as the wrong type, such as a countdown of `"7"`. The page never writes such a value, and neither server sends one. The
   note at the top of `settings_rules/mod.rs` has the rule.
-- The fillers `{{name}}` of a message are filled by `Manager::say_args`. The catalog of S1 (`FlatCatalog::render`) is a
-  stopgap that gives back the stored text unchanged, so without this pass a row read `Auto-reply {{number}}`. Rows
-  G-04, G-09 and the line `status.barkTestFailed` need it. The pass finds nothing to fill once the catalog renders
-  the fillers, and then `say_args` can call the seam alone.
+
+The fillers `{{name}}` of a message are rendered by the lookup of the page (`Lookup::render`, see `ui-join-1.md`).
+`Manager::say_args` calls the seam `translate` with the arguments and does nothing else. It used to fill the fillers by hand,
+because the first catalog gave back the stored text. Rows G-04, G-09 and the line `status.barkTestFailed` read the
+filled text.
 
 `showStatus` is S1's. With the dialog open, `success` and `warning` show a toast for 1.8 s, `error` for 6 s, and `info`
 shows none.
@@ -204,13 +207,13 @@ shows none.
 
 | Slice | Call |
 | --- | --- |
-| S2 (live updates) | Implement `ConfigEcho::suppress(ms)` on top of the ignore window of `window.suppressLocalConfigChangedEcho` (`multi_task.js:981`: `_suppressConfigChangedToastUntilMs`, the later end wins, the default is 5000 ms). S9 calls it with 5000 before each of four POSTs. Until then the seam does nothing, so the page shows a toast for a change that it saved itself. Row G-06 needs this and the `config_changed` consumer, and cannot run before S2 lands. |
-| S2 (live updates) and S8 | The announcement of the first task list of a page that the offline page reloaded waits for `ctx.seams().settings_applied.wait()`, for 3000 ms at most (`multi_task.js:2050-2068`, `NOTIFICATION_SETTINGS_WAIT_MS`). `app.js:2494-2503` also starts `notificationManager.init()` after the same gate. |
-| S1 (foundation) | Make `Lookup::render` real (`s1-integration.md`, "Language and ui-composer"). Then replace the body of `Manager::say_args` by the call to the seam alone. |
+| S2 (live updates) | Done in `ui-join-1`. S9 calls `ctx.seams().live.suppress_config_echo(Some(5000.0))` before each of four POSTs, and the driver of S2 keeps the window of `window.suppressLocalConfigChangedEcho` (`multi_task.js:981`: the later end wins, the default is 5000 ms). Row G-06 is in `s2_live.mjs`. |
+| S2 (live updates) and S8 | Done in `ui-join-1`. S2 waits through `BoardHooks::settings_applied`, which S9 registers, for 3000 ms at most (`multi_task.js:2050-2068`, `NOTIFICATION_SETTINGS_WAIT_MS`). S8 starts its manager after `ctx.seams().settings_applied.wait()` (`app.js:2494-2503`), and looks the slot up in the waiting task because it runs before S9 in `registry.rs`. |
+| S1 (foundation) | Done in `ui-join-1`. `Lookup::render` is real and `Manager::say_args` is the call to the seam alone. |
 | The owner of `AppCtx.prompts` | The old page asks for `/api/get-feedback-prompts` three times at load (`multi_task.js:4176`, `settings-manager.js:483`, `multi_task.js:3962`), and S9 asks again at each open of the dialog. S9 keeps both of its calls, because the dialog needs the whole answer. A merged first fetch (`architecture.md`) is for the owner of `AppCtx.prompts`. `Manager::load_feedback_config` is the one place in S9 to change. |
 | S4 (shortcuts) | The dialog handles Escape and Tab itself while it is open. The platform key plus `,` clicks `#settings-btn` (`keyboard-shortcuts.js:232`). Do not bind Escape for the dialog. The old `app.js` also rewrites the hints in `#shortcuts-fold` for macOS (`Cmd+Enter`, `Option+C`). Until S4 does that, the dialog shows the plain `Ctrl` and `Alt` text of the template. The browser test compares the hints after `Cmd+` became `Ctrl+` and `Option+` became `Alt+`. |
 | The owner of `fetchFeedbackPromptsFresh` | Its box write (`multi_task.js:818-826`) is done by `Manager::show_config_path`, so that function can stay dropped. If it is ported with the write, one of the two writers can go. Both write the same value. |
-| S8 (notifications) | Implement `NotifyControl`. The default is `FakeNotifyControl`: supported, permission `Other`, no audio, no custom sound. The dialog reads it at call time, so a slice that replaces the slot in `Seams` is enough. Wait on `settings_applied` before the first notification, as `multi_task.js` did. S8 gets `update_config` from each `applySettings`. |
+| S8 (notifications) | Done in `ui-join-1`. `Notifications` implements `NotifyControl` (`notifications/control.rs`) and fills the slot `notify_control` in its `init`. The dialog reads it at call time. S8 starts its manager after the gate and gets `update_config` from each `applySettings`. |
 | Any slice that reads a Bark or sound setting | Take it from `NotifyControl::update_config` (a `NotificationConfig`), not from the page. |
 | Cutover | Remove the script tag and the variable named under Template notes. |
 

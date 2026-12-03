@@ -1,0 +1,665 @@
+{
+ "python": "3.13.15",
+ "scenarios": [
+  {
+   "name": "r1037: one byte over the limit is refused and the limit is taken",
+   "input": {
+    "name": "r1037: one byte over the limit is refused and the limit is taken",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1037-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "refused",
+      "method": "POST",
+      "path": "/api/tasks/r1037-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "repeat": [
+         "x",
+         500001
+        ]
+       },
+       "\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n[]\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "taken",
+      "method": "POST",
+      "path": "/api/tasks/r1037-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "repeat": [
+         "x",
+         500000
+        ]
+       },
+       "\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n[]\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "refused",
+     "status": 413,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"payload_too_large\",\"message\":\"Request exceeds a server limit (total 101 MB, 488.3 KB per text field, 1000 form parts)\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [
+      [
+       "r1037-task",
+       {
+        "task_id": "r1037-task",
+        "status": "active",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [],
+     "active": "r1037-task",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "taken",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1037-task",
+       {
+        "task_id": "r1037-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": {
+          "len": 500000,
+          "head": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "tail": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "sha": "c7adf6280412b3f9"
+         },
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1037-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1037: the limit is bytes, not characters",
+   "input": {
+    "name": "r1037: the limit is bytes, not characters",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1037-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "refused",
+      "method": "POST",
+      "path": "/api/tasks/r1037-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "repeat": [
+         "é",
+         250001
+        ]
+       },
+       "\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n[]\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     },
+     {
+      "op": "request",
+      "id": "taken",
+      "method": "POST",
+      "path": "/api/tasks/r1037-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "repeat": [
+         "é",
+         250000
+        ]
+       },
+       "\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n[]\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "refused",
+     "status": 413,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"payload_too_large\",\"message\":\"Request exceeds a server limit (total 101 MB, 488.3 KB per text field, 1000 form parts)\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [
+      [
+       "r1037-task",
+       {
+        "task_id": "r1037-task",
+        "status": "active",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [],
+     "active": "r1037-task",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    },
+    {
+     "id": "taken",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1037-task",
+       {
+        "task_id": "r1037-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": {
+          "len": 250000,
+          "head": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+          "tail": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+          "sha": "1e46925b423b39e9"
+         },
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1037-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1037: a browser text of one byte under the limit",
+   "input": {
+    "name": "r1037: a browser text of one byte under the limit",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1037-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1037-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       "first line\r\nsecond line é 中 😀\r\n\r\nlast line",
+       {
+        "repeat": [
+         "x",
+         499951
+        ]
+       },
+       "\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n[]\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1037-task",
+       {
+        "task_id": "r1037-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": {
+          "len": 499990,
+          "head": "first line\nsecond line é 中 😀\n\nlast linexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "tail": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "sha": "4a8db041a6be9308"
+         },
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1037-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1037: a browser text of exactly the limit",
+   "input": {
+    "name": "r1037: a browser text of exactly the limit",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1037-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1037-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       "first line\r\nsecond line é 中 😀\r\n\r\nlast line",
+       {
+        "repeat": [
+         "x",
+         499952
+        ]
+       },
+       "\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n[]\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1037-task",
+       {
+        "task_id": "r1037-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": {
+          "len": 499991,
+          "head": "first line\nsecond line é 中 😀\n\nlast linexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "tail": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "sha": "3b9eeb0d302f74b2"
+         },
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1037-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1037: a browser text of one byte over the limit",
+   "input": {
+    "name": "r1037: a browser text of one byte over the limit",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1037-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1037-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       "first line\r\nsecond line é 中 😀\r\n\r\nlast line",
+       {
+        "repeat": [
+         "x",
+         499953
+        ]
+       },
+       "\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n[]\r\n------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 413,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"error\":\"payload_too_large\",\"message\":\"Request exceeds a server limit (total 101 MB, 488.3 KB per text field, 1000 form parts)\",\"status\":\"error\",\"success\":false}\n",
+     "changed": [
+      [
+       "r1037-task",
+       {
+        "task_id": "r1037-task",
+        "status": "active",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": null,
+        "result": null,
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [],
+     "active": "r1037-task",
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  }
+ ]
+}
