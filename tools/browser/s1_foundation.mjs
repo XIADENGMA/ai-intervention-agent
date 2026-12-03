@@ -31,6 +31,7 @@ import path from "node:path";
 
 import {
   REPO,
+  allowNoise,
   loadPlaywright,
   makeShell,
   openPage,
@@ -825,6 +826,8 @@ async function runEngine(engineName, oracle, site, waitingSite, taskSite) {
     });
 
     // -- the error screen --------------------------------------------------------------------
+    // The page that the broken variant serves cannot start, and it says so once in the console.
+    allowNoise(/The page could not start, because its HTML does not match the code/, "the broken section serves a page that cannot start, on purpose");
     await section("broken", async () => {
       site.state.variant = "broken";
       const { page, logs } = await openPage(context, `${site.base}/`, { waitStarted: false });
