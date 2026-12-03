@@ -15,8 +15,9 @@
 //!   the three `TestSafeDomConstruction` cases read the source form of the old script, its tag in
 //!   the template and the Python file that versions it. The Rust page has none of them. The
 //!   behaviors that the forms stand for are locked elsewhere: the wasm export that opens the
-//!   overlay (browser row D-24), the capture listener (browser row GPA-05) and the text-only
-//!   construction (`the_overlay_is_built_from_text_nodes_only` below).
+//!   overlay (browser row D-24), the capture listener (browser row GPA-08 of
+//!   `tools/browser/g_page_a.mjs`) and the text-only construction
+//!   (`the_overlay_is_built_from_text_nodes_only` below).
 //! - r228 `test_show_help_invokes_send_notification_with_notify_body` reads the console and
 //!   notification fallback of `showHelp`, which runs only when the overlay script is missing. The
 //!   Rust page always has the overlay, and no Rust code reads `shortcuts.notifyBody`.
