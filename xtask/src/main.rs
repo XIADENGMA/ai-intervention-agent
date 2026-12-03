@@ -4,7 +4,7 @@ mod lottie_scan;
 use std::path::PathBuf;
 use std::process::Command;
 
-use aiia_contract::{Layout, coverage, mcp, suite};
+use aiia_contract::{Layout, Source, coverage, mcp, suite};
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
@@ -76,6 +76,14 @@ enum Contract {
     Record {
         /// Only scenarios whose name contains one of these words.
         filter: Vec<String>,
+        /// Record from the Rust server instead. For the answers that the cutover changed on
+        /// purpose, the main page above all. The golden file says `rust server` in
+        /// `recorded_with`.
+        #[arg(long)]
+        rust: bool,
+        /// With `--rust`: use this binary instead of building `ai-intervention-agent`.
+        #[arg(long, env = "AIIA_CANDIDATE_BIN", requires = "rust")]
+        binary: Option<PathBuf>,
     },
     /// Run scenarios against the Rust binary and compare with the golden files.
     Verify {
@@ -120,7 +128,11 @@ enum Contract {
 fn main() -> Result<()> {
     match Args::parse().command {
         Task::Root => println!("{}", Layout::discover()?.root.display()),
-        Task::Contract(Contract::Record { filter }) => record(&filter)?,
+        Task::Contract(Contract::Record {
+            filter,
+            rust,
+            binary,
+        }) => record(&filter, rust, binary)?,
         Task::Contract(Contract::Verify {
             filter,
             verbose,
@@ -148,10 +160,19 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-fn record(filter: &[String]) -> Result<()> {
+fn record(filter: &[String], rust: bool, binary: Option<PathBuf>) -> Result<()> {
     let layout = Layout::discover()?;
     let scenarios = layout.load_scenarios(filter)?;
-    let results = suite::record_all(&layout, &scenarios, suite::default_jobs());
+    let source = if rust {
+        let binary = match binary {
+            Some(binary) => binary,
+            None => build_binary(&layout)?,
+        };
+        Source::Rust { binary }
+    } else {
+        Source::Oracle
+    };
+    let results = suite::record_all(&layout, &scenarios, suite::default_jobs(), &source);
     let mut failed = 0;
     for (name, result) in results {
         match result {

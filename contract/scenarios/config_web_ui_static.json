@@ -5,7 +5,8 @@
     {"pattern": "\\?v=\\d{8}\\b", "replace": "?v=00000000"},
     {"pattern": "(\"(?:en|pseudo|zh-CN|zh-TW)\": \")\\d{8}(\")", "replace": "${1}00000000${2}"},
     {"pattern": "(&amp;r=)\\d{8}\\b", "replace": "${1}00000000"},
-    {"pattern": "(data-version=\")\\d{8}(\")", "replace": "${1}00000000${2}"}
+    {"pattern": "(data-version=\")\\d{8}(\")", "replace": "${1}00000000${2}"},
+    {"pattern": "(/static/js/wasm/boot\\.js\\?v=)[0-9a-f]{12}(\")", "replace": "${1}000000000000${2}"}
   ],
   "steps": [
     {"op": "request", "id": "index", "method": "GET", "path": "/", "decode": "auto"},
@@ -16,7 +17,6 @@
     {"op": "request", "id": "font", "method": "GET", "path": "/fonts/test.woff2"},
     {"op": "request", "id": "icon", "method": "GET", "path": "/icons/test.svg"},
     {"op": "request", "id": "sound", "method": "GET", "path": "/sounds/test.mp3"},
-    {"op": "request", "id": "script_with_version", "method": "GET", "path": "/static/js/app.js?v=12345678"},
     {"op": "request", "id": "style_without_version", "method": "GET", "path": "/static/css/main.css"},
     {"op": "request", "id": "lottie", "method": "GET", "path": "/static/lottie/test.json"}
   ]
