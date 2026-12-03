@@ -244,6 +244,8 @@ pub enum Reply {
     Text(u16, String),
     /// The raw bytes of the body, with a status.
     Bytes(u16, Vec<u8>),
+    /// The head of an answer that promises a body, and a connection that breaks in the body.
+    Broken,
 }
 
 impl Reply {
@@ -267,6 +269,7 @@ impl Reply {
                 bytes.clone(),
             )
                 .into_response(),
+            Self::Broken => broken(),
         }
     }
 }
@@ -313,6 +316,8 @@ pub struct Hit {
     pub at: f64,
     pub method: String,
     pub path: String,
+    /// What follows the question mark, if anything does.
+    pub query: Option<String>,
     pub token: Option<String>,
 }
 
@@ -496,6 +501,15 @@ impl FakeUi {
             .count()
     }
 
+    /// The queries of such requests, in the order they came. A request without one adds `""`.
+    pub fn queries(&self, method: &str, prefix: &str) -> Vec<String> {
+        lock(&self.shared.hits)
+            .iter()
+            .filter(|hit| hit.method == method && hit.path.starts_with(prefix))
+            .map(|hit| hit.query.clone().unwrap_or_default())
+            .collect()
+    }
+
     /// The seconds after the start at which such requests came.
     pub fn hit_times(&self, method: &str, prefix: &str) -> Vec<f64> {
         lock(&self.shared.hits)
@@ -531,6 +545,7 @@ async fn handle(State(shared): State<Arc<Shared>>, request: Request) -> Response
         at: shared.started.elapsed().as_secs_f64(),
         method: method.clone(),
         path: path.clone(),
+        query: parts.uri.query().map(str::to_owned),
         token: parts
             .headers
             .get("x-api-token")
