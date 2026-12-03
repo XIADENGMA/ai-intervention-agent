@@ -10,128 +10,19 @@
 
 扩展宿主由 ``packages/vscode/test/host-first-question.test.js`` 覆盖；本文件测网页和面板，
 并确认面板不再用 ``openTasksOnly`` 仅在断线后排除已完成任务。
+
+After the cutover the page scripts are gone. This file keeps the tests of the VS Code panel, which stays.
 """
 
 from __future__ import annotations
 
 import re
-import shutil
 from pathlib import Path
 
-import pytest
-
 from tests.test_first_question_reaches_a_listening_page_r926 import _panel
-from tests.test_new_task_notification_summary_r831 import (
-    BACK,
-    FRONT,
-    NO_ACTIVE,
-    _flow,
-)
-
-pytestmark = pytest.mark.skipif(
-    shutil.which("node") is None, reason="node runtime unavailable"
-)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 WEBVIEW_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
-
-OLD = "task('task-old', 'an old question')"
-ANSWERED = "{ status: 'completed' }"
-SETUPS = pytest.mark.parametrize(
-    "setup", [FRONT, BACK, NO_ACTIVE], ids=["front", "back", "idle"]
-)
-
-
-def _announced(setup: str, tasks_js: str) -> list[tuple[int, str]]:
-    got = _flow(
-        f"""
-        {setup}
-        currentTasks = [{OLD}];
-        updateTasksList({tasks_js});
-        flush();
-        out();
-        """
-    )
-    return [(event["count"], event["summary"]) for event in got["events"]]
-
-
-class TestThePage:
-    @SETUPS
-    def test_a_request_answered_before_the_page_saw_it_is_not_announced(
-        self, setup: str
-    ) -> None:
-        got = _announced(
-            setup, f"[{OLD}, task('done', 'answered elsewhere', {ANSWERED})]"
-        )
-        assert got == []
-
-    @SETUPS
-    def test_answered_requests_are_not_counted_and_do_not_lend_their_words(
-        self, setup: str
-    ) -> None:
-        got = _announced(
-            setup,
-            f"[{OLD}, task('done-1', 'answered first', {ANSWERED}), "
-            f"task('open', 'still waiting'), "
-            f"task('done-2', 'answered last', {ANSWERED})]",
-        )
-        assert got == [(1, "still waiting")]
-
-    @SETUPS
-    def test_only_the_open_requests_are_counted(self, setup: str) -> None:
-        got = _announced(
-            setup,
-            f"[{OLD}, task('a', 'one'), task('done', 'x', {ANSWERED}), task('b', 'two')]",
-        )
-        assert got == [(2, "")]
-
-    @SETUPS
-    def test_open_requests_alone_are_counted_as_before(self, setup: str) -> None:
-        assert _announced(setup, f"[{OLD}, task('a', 'one'), task('b', 'two')]") == [
-            (2, "")
-        ]
-        assert _announced(setup, f"[{OLD}, task('a', 'one')]") == [(1, "one")]
-
-    @SETUPS
-    def test_a_list_of_answered_requests_only_is_silent(self, setup: str) -> None:
-        got = _announced(
-            setup,
-            f"[{OLD}, task('done-1', 'a', {ANSWERED}), task('done-2', 'b', {ANSWERED})]",
-        )
-        assert got == []
-
-    def test_a_request_is_announced_once_and_not_again_when_it_is_answered(
-        self,
-    ) -> None:
-        got = _flow(
-            f"""
-            {NO_ACTIVE}
-            currentTasks = [{OLD}];
-            updateTasksList([{OLD}, task('a', 'first words')]);
-            updateTasksList([{OLD}, task('a', 'first words', {ANSWERED})]);
-            flush();
-            out();
-            """
-        )
-        assert [(e["count"], e["summary"]) for e in got["events"]] == [
-            (1, "first words")
-        ]
-
-    def test_open_requests_that_come_with_an_answered_one_still_gather_in_one_hint(
-        self,
-    ) -> None:
-        got = _flow(
-            f"""
-            {FRONT}
-            currentTasks = [{OLD}];
-            updateTasksList([{OLD}, task('a', 'one')]);
-            updateTasksList([{OLD}, task('a', 'one'), task('done', 'x', {ANSWERED})]);
-            updateTasksList([{OLD}, task('a', 'one'), task('done', 'x', {ANSWERED}), task('b', 'two')]);
-            flush();
-            out();
-            """
-        )
-        assert [(e["count"], e["summary"]) for e in got["events"]] == [(2, "")]
 
 
 class TestThePanel:

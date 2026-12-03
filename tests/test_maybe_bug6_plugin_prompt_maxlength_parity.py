@@ -1,6 +1,7 @@
 """扩展、Web UI、后端三端 prompt ``maxlength`` 必须一致。
 
-后端 ``PROMPT_MAX_LENGTH`` 为 100_000；Web UI textarea 与之一致。VS Code
+后端 ``PROMPT_TEXT_MAX_LENGTH`` 为 100_000（``config/prompt_switching.rs``，原来是
+``server_config.PROMPT_MAX_LENGTH``）；Web UI textarea 与之一致。VS Code
 webview 曾限 500 字符。本文件静态扫描三端取值并断言相等。
 """
 
@@ -11,7 +12,14 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SERVER_CONFIG_PATH = REPO_ROOT / "src" / "ai_intervention_agent" / "server_config.py"
+PROMPT_SWITCHING_RS = (
+    REPO_ROOT
+    / "crates"
+    / "ai-intervention-agent"
+    / "src"
+    / "config"
+    / "prompt_switching.rs"
+)
 WEB_UI_HTML = REPO_ROOT / "src" / "ai_intervention_agent" / "templates" / "web_ui.html"
 VSCODE_WEBVIEW_TS = REPO_ROOT / "packages" / "vscode" / "webview.ts"
 
@@ -32,9 +40,9 @@ class TestThreeSurfacesAgreeOnPromptMaxLength(unittest.TestCase):
 
     @staticmethod
     def _parse_backend_max() -> int:
-        src = _read(SERVER_CONFIG_PATH)
-        match = re.search(r"PROMPT_MAX_LENGTH\s*=\s*([\d_]+)", src)
-        assert match is not None, "找不到 server_config.PROMPT_MAX_LENGTH"
+        src = _read(PROMPT_SWITCHING_RS)
+        match = re.search(r"pub const PROMPT_TEXT_MAX_LENGTH: usize = ([\d_]+);", src)
+        assert match is not None, "找不到 prompt_switching.rs 的 PROMPT_TEXT_MAX_LENGTH"
         return int(match.group(1).replace("_", ""))
 
     @staticmethod
@@ -83,7 +91,7 @@ class TestThreeSurfacesAgreeOnPromptMaxLength(unittest.TestCase):
         self.assertEqual(
             self.backend_max,
             100_000,
-            "PROMPT_MAX_LENGTH 不再是 100_000，本测试断言需要同步更新",
+            "PROMPT_TEXT_MAX_LENGTH 不再是 100_000，本测试断言需要同步更新",
         )
 
     def test_web_resubmit_matches_backend(self) -> None:
@@ -91,7 +99,7 @@ class TestThreeSurfacesAgreeOnPromptMaxLength(unittest.TestCase):
             self.web_resubmit_max,
             self.backend_max,
             f"Web UI #feedback-resubmit-prompt maxlength={self.web_resubmit_max} "
-            f"必须与后端 PROMPT_MAX_LENGTH={self.backend_max} 一致",
+            f"必须与后端 PROMPT_TEXT_MAX_LENGTH={self.backend_max} 一致",
         )
 
     def test_web_suffix_matches_backend(self) -> None:
@@ -99,7 +107,7 @@ class TestThreeSurfacesAgreeOnPromptMaxLength(unittest.TestCase):
             self.web_suffix_max,
             self.backend_max,
             f"Web UI #feedback-prompt-suffix maxlength={self.web_suffix_max} "
-            f"必须与后端 PROMPT_MAX_LENGTH={self.backend_max} 一致",
+            f"必须与后端 PROMPT_TEXT_MAX_LENGTH={self.backend_max} 一致",
         )
 
     def test_plugin_resubmit_matches_backend(self) -> None:
@@ -107,7 +115,7 @@ class TestThreeSurfacesAgreeOnPromptMaxLength(unittest.TestCase):
             self.plugin_resubmit_max,
             self.backend_max,
             f"VS Code 扩展 #feedbackResubmitPrompt maxlength={self.plugin_resubmit_max} "
-            f"必须与后端 PROMPT_MAX_LENGTH={self.backend_max} 一致（"
+            f"必须与后端 PROMPT_TEXT_MAX_LENGTH={self.backend_max} 一致（"
             "之前是 500，会让用户输入被静默截断）",
         )
 
@@ -116,7 +124,7 @@ class TestThreeSurfacesAgreeOnPromptMaxLength(unittest.TestCase):
             self.plugin_suffix_max,
             self.backend_max,
             f"VS Code 扩展 #feedbackPromptSuffix maxlength={self.plugin_suffix_max} "
-            f"必须与后端 PROMPT_MAX_LENGTH={self.backend_max} 一致",
+            f"必须与后端 PROMPT_TEXT_MAX_LENGTH={self.backend_max} 一致",
         )
 
     def test_plugin_no_legacy_500_anywhere(self) -> None:

@@ -2,6 +2,8 @@
 
 扫描 ``static/js``（非 min）、``web_ui.html`` 的 ``t()``/``tOrFallback``/``data-i18n*``。
 动态 key 跳过。按点路径解析 JSON，缺段或非叶子叶子视为 missing。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay.
 """
 
 from __future__ import annotations
@@ -156,31 +158,6 @@ class TestI18nUsedKeysExist(unittest.TestCase):
                 + "\nFix: add the missing key to static/locales/*.json "
                 "(keep en.json and zh-CN.json in structural parity)."
             )
-
-
-class TestFallbackHelperKeysAreChecked(unittest.TestCase):
-    """``tOrFallback`` keys are checked like other call sites (fallback hides typos on the page)."""
-
-    HELPER_CALL = re.compile(r"""(?<![.\w])tOrFallback\(\s*['"]([\w.-]+)['"]""")
-
-    def test_every_literal_key_of_the_helper_is_collected(self) -> None:
-        path = STATIC_JS_DIR / "notification-manager.js"
-        stripped = _strip_comments(path.read_text(encoding="utf-8"))
-        literal = set(self.HELPER_CALL.findall(stripped))
-        self.assertGreaterEqual(
-            len(literal),
-            5,
-            msg="notification-manager.js no longer calls tOrFallback with literal "
-            "keys; if the helper was renamed, register the new name in every i18n scanner "
-            '(.github/CONTRIBUTING.md, section "i18n wrapper functions") and update this test',
-        )
-        collected = _collect_js_keys()
-        for key in sorted(literal):
-            with self.subTest(key=key):
-                self.assertTrue(
-                    any(ref_path == path for ref_path, _line in collected.get(key, [])),
-                    msg=f"key {key!r} is passed to tOrFallback but this scan does not see it",
-                )
 
 
 if __name__ == "__main__":

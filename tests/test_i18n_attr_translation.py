@@ -1,6 +1,9 @@
 """``ATTR_BINDINGS`` 覆盖 alt、aria-label、value 等属性 i18n。
 
-锁住五种 ``data-i18n-*`` 绑定、property/attribute setter 选择，以及 Web UI 与 VS Code 表一致。
+锁住五种 ``data-i18n-*`` 绑定、property/attribute setter 选择，以及 VS Code 表先声明再遍历。
+
+Web UI 的 ``static/js/i18n.js`` 已被 Rust 页面取代，它的用例和两端一致的用例随它移除；
+VS Code 的 ``packages/vscode/i18n.js`` 仍在，对它的用例留在这里。
 """
 
 from __future__ import annotations
@@ -10,7 +13,6 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-STATIC_I18N = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = REPO_ROOT / "packages" / "vscode" / "i18n.js"
 
 BINDING_RE = re.compile(
@@ -51,12 +53,11 @@ def _parse_bindings(src: str) -> dict[str, tuple[str, str]]:
 
 
 class TestAttributeBindingCoverage(unittest.TestCase):
-    """Both halves MUST declare all five attribute bindings with the
+    """The VS Code half MUST declare all five attribute bindings with the
     right setter strategy."""
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.web_bindings = _parse_bindings(STATIC_I18N.read_text(encoding="utf-8"))
         cls.vsc_bindings = _parse_bindings(VSCODE_I18N.read_text(encoding="utf-8"))
 
     def _assert_covers_expected(
@@ -109,34 +110,11 @@ class TestAttributeBindingCoverage(unittest.TestCase):
                 ),
             )
 
-    def test_web_covers_all_expected_bindings(self) -> None:
-        self._assert_covers_expected(self.web_bindings, "static/js/i18n.js")
-
     def test_vscode_covers_all_expected_bindings(self) -> None:
         self._assert_covers_expected(self.vsc_bindings, "packages/vscode/i18n.js")
 
-    def test_web_uses_correct_setter_strategy(self) -> None:
-        self._assert_setter_strategy(self.web_bindings, "static/js/i18n.js")
-
     def test_vscode_uses_correct_setter_strategy(self) -> None:
         self._assert_setter_strategy(self.vsc_bindings, "packages/vscode/i18n.js")
-
-    def test_binding_tables_match_across_halves(self) -> None:
-        """Defense-in-depth: even if both halves drift in lockstep from
-        the EXPECTED_BINDINGS dict above, they must not drift apart from
-        each other. This catches the case where only one side was updated
-        (e.g. added data-i18n-foo on Web UI but forgot VS Code mirror)."""
-        self.assertEqual(
-            self.web_bindings,
-            self.vsc_bindings,
-            msg=(
-                f"ATTR_BINDINGS drift detected between halves.\n"
-                f"  web = {self.web_bindings}\n"
-                f"  vsc = {self.vsc_bindings}\n"
-                f"Both must stay identical: the Web UI and the VS Code webview "
-                f"translate the same attributes."
-            ),
-        )
 
 
 class TestBindingTableSelfConsistency(unittest.TestCase):
@@ -145,7 +123,6 @@ class TestBindingTableSelfConsistency(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.web_src = STATIC_I18N.read_text(encoding="utf-8")
         cls.vsc_src = VSCODE_I18N.read_text(encoding="utf-8")
 
     def _assert_table_then_loop(self, src: str, label: str) -> None:
@@ -174,9 +151,6 @@ class TestBindingTableSelfConsistency(unittest.TestCase):
                 f"loop starts at index {idx_loop}."
             ),
         )
-
-    def test_web_table_precedes_loop(self) -> None:
-        self._assert_table_then_loop(self.web_src, "static/js/i18n.js")
 
     def test_vscode_table_precedes_loop(self) -> None:
         self._assert_table_then_loop(self.vsc_src, "packages/vscode/i18n.js")

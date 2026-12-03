@@ -7,22 +7,29 @@ For ``AI_INTERVENTION_AGENT_``, ``AIIA_``, and ``AI_AGENT_`` prefixes:
 * both pages list the same names.
 
 Platform vars and WSGI request keys are out of scope.
+
+"The package" is the server crate, ``crates/ai-intervention-agent/src``, since the cutover. A
+name counts when a Rust source spells it as a whole string literal (before the cutover: a Python
+source of ``src/ai_intervention_agent``). The test directories of the crate are left out, as the
+tests of the Python package were.
 """
 
 from __future__ import annotations
 
-import ast
 import re
 from pathlib import Path
 
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
-PACKAGE = REPO / "src" / "ai_intervention_agent"
+PACKAGE = REPO / "crates" / "ai-intervention-agent" / "src"
 PAGES = ("docs/configuration.md", "docs/configuration.zh-CN.md")
 
 #: the prefixes the project owns; a name is the whole literal, so a sentence that mentions one is not one
 NAME = re.compile(r"(?:AI_INTERVENTION_AGENT|AIIA|AI_AGENT)_[A-Z0-9_]*[A-Z0-9]")
+
+#: a name that is a whole string literal of a Rust source: the quotes bound it
+WHOLE_LITERAL = re.compile(rf'"({NAME.pattern})"')
 
 #: a name as it is written in prose: "AI_INTERVENTION_AGENT_WEB_UI_*" is a family, not a variable
 IN_PROSE = re.compile(
@@ -32,21 +39,13 @@ IN_PROSE = re.compile(
 
 def names_in(source: str) -> set[str]:
     """Return the project's environment variable names that ``source`` spells out as whole string literals."""
-    found: set[str] = set()
-    for node in ast.walk(ast.parse(source)):
-        if (
-            isinstance(node, ast.Constant)
-            and isinstance(node.value, str)
-            and NAME.fullmatch(node.value)
-        ):
-            found.add(node.value)
-    return found
+    return set(WHOLE_LITERAL.findall(source))
 
 
 def names_read_by_the_package() -> dict[str, list[str]]:
     """Map each name the package spells out to the files that spell it."""
     where: dict[str, list[str]] = {}
-    for path in sorted(PACKAGE.rglob("*.py")):
+    for path in sorted(PACKAGE.rglob("*.rs")):
         for name in names_in(path.read_text(encoding="utf-8")):
             where.setdefault(name, []).append(str(path.relative_to(REPO)))
     return where
@@ -118,10 +117,9 @@ class TestEveryVariableIsWrittenDown:
 class TestTheScanUnderstandsTheShapes:
     def test_a_name_in_a_call_or_a_constant_counts(self) -> None:
         source = (
-            "import os\n"
-            'ENV = "AIIA_ONE"\n'
-            'x = os.environ.get("AI_AGENT_TWO", "")\n'
-            'y = os.getenv("AI_INTERVENTION_AGENT_THREE")\n'
+            'pub const ENV: &str = "AIIA_ONE";\n'
+            'let x = std::env::var("AI_AGENT_TWO").unwrap_or_default();\n'
+            'let y = env::var_os("AI_INTERVENTION_AGENT_THREE");\n'
         )
         assert names_in(source) == {
             "AIIA_ONE",
@@ -131,13 +129,13 @@ class TestTheScanUnderstandsTheShapes:
 
     def test_a_sentence_that_mentions_a_name_does_not_count(self) -> None:
         source = (
-            '"""Set AIIA_DOCSTRING to 1."""\n'
-            'MSG = "see AIIA_IN_A_SENTENCE for details"\n'
-            'FAMILY = "AI_INTERVENTION_AGENT_WEB_UI_*"\n'
-            'LOWER = "aiia_metric_total"\n'
-            'OTHER = "UVX_PROJECT"\n'
-            'MIXED = "AIIA_x"\n'
-            'BARE = "AIIA_"\n'
+            "/// Set AIIA_DOCSTRING to 1.\n"
+            'const MSG: &str = "see AIIA_IN_A_SENTENCE for details";\n'
+            'const FAMILY: &str = "AI_INTERVENTION_AGENT_WEB_UI_*";\n'
+            'const LOWER: &str = "aiia_metric_total";\n'
+            'const OTHER: &str = "UVX_PROJECT";\n'
+            'const MIXED: &str = "AIIA_x";\n'
+            'const BARE: &str = "AIIA_";\n'
         )
         assert names_in(source) == set()
 
@@ -150,7 +148,7 @@ class TestTheScanUnderstandsTheShapes:
 
 
 class TestTheCheckerFlagsWhatIsWrong:
-    READ_ONE = {"AIIA_ONE": ["src/ai_intervention_agent/a.py"]}
+    READ_ONE = {"AIIA_ONE": ["crates/ai-intervention-agent/src/a.rs"]}
 
     def test_a_variable_the_page_lacks_is_flagged(self) -> None:
         assert undocumented(self.READ_ONE, "no variables here") == ["AIIA_ONE"]

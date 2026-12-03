@@ -3,11 +3,15 @@
 前端 HTML/CSS/locale/JS 与模板版本号不得再出现这两块 UI。
 
 后端须保留：``POST /api/system/notifications/test``、``GET /api/system/health``、
-``GET /api/system/sse-stats``、``GET /api/system/recent-logs`` 及必要 JSON 字段。
+``GET /api/system/sse-stats``、``GET /api/system/recent-logs``。
+
+切换到 Rust 之后：四个路由读 ``contract/routes.json``（原来读 Flask 路由文件）。读 Python 模板
+上下文（``web_ui.py``）的类和读 Flask 响应字段的类随 Python 服务移除。
 """
 
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from pathlib import Path
@@ -15,11 +19,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 WEB_UI_HTML = REPO_ROOT / "src" / "ai_intervention_agent" / "templates" / "web_ui.html"
 MAIN_CSS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "css" / "main.css"
-WEB_UI_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui.py"
-SYSTEM_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "system.py"
-NOTIFICATION_PY = (
-    REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "notification.py"
-)
+ROUTES_JSON = REPO_ROOT / "contract" / "routes.json"
 EN_LOCALE = (
     REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales" / "en.json"
 )
@@ -105,33 +105,6 @@ class TestJsModulesDeleted(unittest.TestCase):
             [],
             f"以下构建产物应被清理：{[p.name for p in stragglers]}",
         )
-
-
-class TestTemplateContextNotRegisteringRemovedVersions(unittest.TestCase):
-    """``_get_template_context`` 不应再注入两个已删模块的 cache-busting 版本号。"""
-
-    def setUp(self) -> None:
-        self.py = _read(WEB_UI_PY)
-
-    def test_notification_test_button_version_not_registered(self) -> None:
-        self.assertNotRegex(
-            self.py,
-            r'"notification_test_button_version"\s*:',
-            "template context 不应再注入 notification_test_button_version",
-        )
-
-    def test_activity_dashboard_version_not_registered(self) -> None:
-        self.assertNotRegex(
-            self.py,
-            r'"activity_dashboard_version"\s*:',
-            "template context 不应再注入 activity_dashboard_version",
-        )
-
-    def test_no_compute_file_version_for_removed_js(self) -> None:
-        """避免遗留 ``_compute_file_version(str(... / "notification_test_button.js"))``
-        这种本身就会 IO 报错的死代码。"""
-        self.assertNotIn("notification_test_button.js", self.py)
-        self.assertNotIn("activity_dashboard.js", self.py)
 
 
 class TestLocalesCleanedUp(unittest.TestCase):
@@ -230,71 +203,38 @@ class TestCssAuxClassesRemoved(unittest.TestCase):
 
 
 class TestBackendApisPreserved(unittest.TestCase):
-    """后端 4 个 API endpoint 必须仍注册 + view function 必须仍定义。"""
+    """后端 4 个 API endpoint 必须仍在录下的路由表里。"""
 
     def setUp(self) -> None:
-        self.src = _read(SYSTEM_PY)
-        self.notif_src = _read(NOTIFICATION_PY)
+        routes = json.loads(_read(ROUTES_JSON))["routes"]
+        self.registered = {(r["path"], m) for r in routes for m in r["methods"]}
 
     def test_notifications_test_route_registered(self) -> None:
-        # 自检 endpoint 在 notification.py（POST，6/min rate limit）。
-        self.assertRegex(
-            self.notif_src,
-            r'@self\.app\.route\(\s*"/api/system/notifications/test"',
+        self.assertIn(
+            ("/api/system/notifications/test", "POST"),
+            self.registered,
             "/api/system/notifications/test 必须保留 —— CI / 烟测脚本仍依赖",
         )
 
     def test_health_route_registered(self) -> None:
-        self.assertRegex(
-            self.src,
-            r'@self\.app\.route\(\s*"/api/system/health"',
+        self.assertIn(
+            ("/api/system/health", "GET"),
+            self.registered,
             "/api/system/health 必须保留 —— Prometheus / k8s probe 仍依赖",
         )
 
     def test_sse_stats_route_registered(self) -> None:
-        self.assertRegex(
-            self.src,
-            r'@self\.app\.route\(\s*"/api/system/sse-stats"',
+        self.assertIn(
+            ("/api/system/sse-stats", "GET"),
+            self.registered,
             "/api/system/sse-stats 必须保留",
         )
 
     def test_recent_logs_route_registered(self) -> None:
-        self.assertRegex(
-            self.src,
-            r'@self\.app\.route\(\s*"/api/system/recent-logs"',
+        self.assertIn(
+            ("/api/system/recent-logs", "GET"),
+            self.registered,
             "/api/system/recent-logs 必须保留",
-        )
-
-
-class TestBackendPayloadFieldsPreserved(unittest.TestCase):
-    """系统 API 响应里的 JSON 字段不得删除。
-
-    ``status``、``entries``、``emit_total``、``stats`` 等。
-    """
-
-    def setUp(self) -> None:
-        self.src = _read(SYSTEM_PY)
-
-    def test_health_status_field_present(self) -> None:
-        # ``"status"`` 字面量出现在 system.py 中（jsonify 或 stats_snapshot）
-        self.assertRegex(
-            self.src,
-            r'"status"\s*:',
-            "/api/system/health 必须仍含 ``status`` 字段",
-        )
-
-    def test_recent_logs_entries_field_present(self) -> None:
-        self.assertIn(
-            '"entries"',
-            self.src,
-            "/api/system/recent-logs 必须仍输出 ``entries`` 数组",
-        )
-
-    def test_sse_stats_emit_total_field_present(self) -> None:
-        self.assertIn(
-            '"emit_total"',
-            self.src,
-            "/api/system/sse-stats 必须仍含 ``emit_total`` 字段",
         )
 
 

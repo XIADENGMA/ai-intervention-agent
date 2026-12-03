@@ -10,6 +10,8 @@ Both surfaces:
   ("Push URL", "Device Key", "Icon URL", "Click action").
 
 Tests parse markup, read locale files, and run real scripts in Node against a fake DOM.
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the page template, the stylesheets, the locales, the guides and the VS Code panel.
 """
 
 from __future__ import annotations
@@ -32,7 +34,6 @@ WEB = ROOT / "src" / "ai_intervention_agent"
 PLUGIN = ROOT / "packages" / "vscode"
 
 WEB_HTML = WEB / "templates" / "web_ui.html"
-WEB_JS = WEB / "static" / "js" / "settings-manager.js"
 WEB_CSS = WEB / "static" / "css" / "main.css"
 WEB_LOCALES = WEB / "static" / "locales"
 PLUGIN_TS = PLUGIN / "webview.ts"
@@ -451,146 +452,6 @@ class TestStyles:
         assert _has(rf"{row}\s+{field}\s*\{{[^}}]*flex:\s*1[^}}]*min-width:\s*0", css)
 
 
-# --------------------------------------------------------------------------- the web script
-
-WEB_HARNESS = r"""
-const fs = require("fs");
-const vm = require("vm");
-const code = fs.readFileSync(__PATH__, "utf8");
-const absent = new Set(__ABSENT__);
-const translate = __TRANSLATE__;
-const elements = new Map();
-const documentListeners = [];
-const elementListeners = [];
-const updates = [];
-
-class FakeElement {
-  constructor(id) {
-    this.id = id;
-    this.hidden = false;
-    this.type = "";
-    this.checked = false;
-    this.value = "";
-    this.textContent = "";
-    this.innerHTML = "";
-    this.disabled = false;
-    this.inert = false;
-    this.files = [];
-    this.children = [];
-    this.dataset = {};
-    this.style = {};
-    this.attributes = {};
-    this.offsetParent = {};
-    this.classList = { add() {}, remove() {}, contains() { return false; }, toggle() {} };
-  }
-  setAttribute(name, value) { this.attributes[name] = String(value); }
-  getAttribute(name) {
-    return Object.prototype.hasOwnProperty.call(this.attributes, name)
-      ? this.attributes[name] : null;
-  }
-  hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name); }
-  removeAttribute(name) { delete this.attributes[name]; }
-  addEventListener(type, handler) { elementListeners.push({ id: this.id, type, handler }); }
-  appendChild() {}
-  blur() {}
-  focus() {}
-  contains(other) { return other === this; }
-  querySelector() { return { textContent: "" }; }
-  querySelectorAll() { return []; }
-}
-
-function getElement(id) {
-  if (!elements.has(id)) elements.set(id, new FakeElement(id));
-  return elements.get(id);
-}
-
-const sandbox = {
-  Array, Boolean, Error, JSON, Map, Math, Number, Object, Promise, RegExp, Set, String,
-  console: { debug() {}, error() {}, info() {}, log() {}, warn() {} },
-  document: {
-    activeElement: null,
-    body: { appendChild() {}, removeChild() {} },
-    addEventListener(type, handler) { documentListeners.push({ type, handler }); },
-    removeEventListener() {},
-    contains() { return false; },
-    createElement() { return new FakeElement("created"); },
-    execCommand() { return true; },
-    getElementById(id) { return absent.has(id) ? null : getElement(id); },
-    querySelector(selector) { return getElement(selector); },
-    querySelectorAll() { return []; },
-  },
-  fetch() {
-    return Promise.resolve({ ok: true, json: () => Promise.resolve({ status: "success", config: {} }) });
-  },
-  localStorage: { getItem() { return null; }, setItem() {} },
-  module: { exports: {} },
-  exports: {},
-  notificationManager: {
-    clearCustomSound() { return Promise.resolve({ success: true }); },
-    getCustomSoundMeta() { return null; },
-    playSound() { return Promise.resolve(); },
-    saveCustomSoundFromFile() { return Promise.resolve({ success: true }); },
-  },
-  setTimeout(fn) { return { fn }; },
-  clearTimeout() {},
-  showStatus() {},
-  t(key) { return key; },
-  window: null,
-};
-sandbox.window = sandbox;
-sandbox.globalThis = sandbox;
-sandbox.addEventListener = () => {};
-if (translate) {
-  sandbox.AIIA_I18N = {
-    t: (key) => "T:" + key,
-    getLang: () => "en",
-  };
-}
-vm.createContext(sandbox);
-vm.runInContext(code, sandbox);
-const { SettingsManager } = sandbox.module.exports;
-
-const fire = (type, target) => {
-  for (const l of documentListeners.filter((x) => x.type === type)) l.handler({ target });
-};
-const press = (id) => {
-  const handlers = elementListeners.filter((x) => x.id === id && x.type === "click");
-  for (const l of handlers) l.handler({ target: getElement(id), preventDefault() {}, stopPropagation() {} });
-  return handlers.length;
-};
-const tick = () => {
-  const fields = getElement("bark-settings-fields");
-  const key = getElement("bark-device-key");
-  const toggle = getElement("bark-device-key-toggle");
-  return {
-    fieldsHidden: fields.hidden,
-    keyType: key.type,
-    state: toggle.getAttribute("data-state"),
-    label: toggle.getAttribute("aria-label"),
-    title: toggle.getAttribute("title"),
-    i18nTitle: toggle.getAttribute("data-i18n-title"),
-    i18nLabel: toggle.getAttribute("data-i18n-aria-label"),
-  };
-};
-const fresh = (barkEnabled) => {
-  // The markup's defaults: a masked key and a toggle that offers to show it.
-  getElement("bark-device-key").type = "password";
-  getElement("bark-device-key-toggle").setAttribute("data-state", "hidden");
-  const manager = new SettingsManager();
-  manager.updateSetting = (name, value) => { updates.push([name, value]); };
-  manager.settings = Object.assign({}, manager.defaultSettings, { barkEnabled });
-  manager.initEventListeners();
-  return manager;
-};
-
-(async () => {
-__CASE__
-})().catch((err) => {
-  console.error(err && err.stack ? err.stack : err);
-  process.exit(1);
-});
-"""
-
 PLUGIN_HARNESS = r"""
 const vm = require("vm");
 const source = __SOURCE__;
@@ -760,16 +621,6 @@ def _run_node(script: str) -> Any:
     return json.loads(proc.stdout)
 
 
-def _web(case: str, *, absent: tuple[str, ...] = (), translate: bool = False) -> Any:
-    script = (
-        WEB_HARNESS.replace("__PATH__", json.dumps(str(WEB_JS)))
-        .replace("__ABSENT__", json.dumps(list(absent)))
-        .replace("__TRANSLATE__", json.dumps(translate))
-        .replace("__CASE__", textwrap.indent(textwrap.dedent(case), "  "))
-    )
-    return _run_node(script)
-
-
 def _plugin(
     case: str,
     *,
@@ -787,131 +638,6 @@ def _plugin(
         .replace("__CASE__", textwrap.indent(textwrap.dedent(case), "  "))
     )
     return _run_node(script)
-
-
-def _frame(**kwargs: Any) -> dict[str, Any]:
-    base: dict[str, Any] = {
-        "fieldsHidden": True,
-        "keyType": "password",
-        "state": "hidden",
-    }
-    base.update(kwargs)
-    return base
-
-
-@needs_node
-class TestWebScript:
-    def test_the_saved_setting_decides_whether_the_group_is_open(self) -> None:
-        out = _web(
-            """
-            const off = fresh(false);
-            getElement("bark-settings-fields").hidden = false;
-            off.updateUI();
-            const closed = tick().fieldsHidden;
-            const on = fresh(true);
-            getElement("bark-settings-fields").hidden = true;
-            on.updateUI();
-            console.log(JSON.stringify({ closed, open: !tick().fieldsHidden }));
-            """
-        )
-        assert out == {"closed": True, "open": True}
-
-    def test_ticking_the_box_opens_the_group_and_unticking_closes_and_masks_it(
-        self,
-    ) -> None:
-        out = _web(
-            """
-            fresh(false).updateUI();
-            const frames = [tick()];
-            fire("change", { id: "bark-notification-enabled", checked: true });
-            frames.push(tick());
-            press("bark-device-key-toggle");
-            frames.push(tick());
-            fire("change", { id: "bark-notification-enabled", checked: false });
-            frames.push(tick());
-            console.log(JSON.stringify({ frames, updates }));
-            """
-        )
-        frames = [
-            {k: f[k] for k in ("fieldsHidden", "keyType", "state")}
-            for f in out["frames"]
-        ]
-        assert frames == [
-            _frame(),
-            _frame(fieldsHidden=False),
-            _frame(fieldsHidden=False, keyType="text", state="shown"),
-            _frame(),
-        ]
-        # The box is still saved as before: once per change, in this order.
-        assert out["updates"] == [["barkEnabled", True], ["barkEnabled", False]]
-
-    def test_the_toggle_reveals_and_masks_and_saves_nothing(self) -> None:
-        out = _web(
-            """
-            fresh(true).updateUI();
-            const wired = press("bark-device-key-toggle") > 0;
-            const shown = tick();
-            press("bark-device-key-toggle");
-            const masked = tick();
-            console.log(JSON.stringify({ wired, shown, masked, updates }));
-            """
-        )
-        assert out["shown"]["keyType"] == "text"
-        assert out["shown"]["state"] == "shown"
-        assert out["shown"]["label"] == "Hide Device Key"
-        assert out["shown"]["title"] == "Hide Device Key"
-        assert out["shown"]["i18nTitle"] == "settings.barkDeviceKeyHide"
-        assert out["shown"]["i18nLabel"] == "settings.barkDeviceKeyHide"
-        assert out["masked"]["keyType"] == "password"
-        assert out["masked"]["state"] == "hidden"
-        assert out["masked"]["label"] == "Show Device Key"
-        assert out["masked"]["i18nTitle"] == "settings.barkDeviceKeyShow"
-        assert out["updates"] == []
-
-    def test_the_toggle_label_is_translated_when_a_translation_exists(self) -> None:
-        out = _web(
-            """
-            fresh(true).updateUI();
-            press("bark-device-key-toggle");
-            console.log(JSON.stringify(tick()));
-            """,
-            translate=True,
-        )
-        assert out["label"] == "T:settings.barkDeviceKeyHide"
-        assert out["title"] == "T:settings.barkDeviceKeyHide"
-
-    def test_a_revealed_key_is_masked_again_when_the_panel_closes(self) -> None:
-        out = _web(
-            """
-            const manager = fresh(true);
-            manager.updateUI();
-            press("bark-device-key-toggle");
-            const open = tick().keyType;
-            manager.hideSettings();
-            console.log(JSON.stringify({ open, closed: tick() }));
-            """
-        )
-        assert out["open"] == "text"
-        assert out["closed"]["keyType"] == "password"
-        assert out["closed"]["state"] == "hidden"
-        assert out["closed"]["fieldsHidden"] is False
-
-    def test_a_page_without_the_group_still_works(self) -> None:
-        out = _web(
-            """
-            const manager = fresh(true);
-            manager.updateUI();
-            fire("change", { id: "bark-notification-enabled", checked: false });
-            manager.hideSettings();
-            console.log(JSON.stringify({ ok: true, updates }));
-            """,
-            absent=(
-                "bark-settings-fields",
-                "bark-device-key",
-                "bark-device-key-toggle",
-            ),
-        )
-        assert out == {"ok": True, "updates": [["barkEnabled", False]]}
 
 
 # ------------------------------------------------------------------------- the extension script

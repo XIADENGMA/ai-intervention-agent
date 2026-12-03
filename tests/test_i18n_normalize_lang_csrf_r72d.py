@@ -2,6 +2,8 @@
 
 已知 ``pseudo`` / ``zh-*`` / ``en-*`` 返回 canonical tag。Node vm 加载 ``i18n.js`` 断言返回值；
 VS Code 镜像须与 static 等价。
+
+After the cutover the Web UI copy of ``i18n.js`` is gone. This file tests the VS Code copy, which stays.
 """
 
 from __future__ import annotations
@@ -13,9 +15,6 @@ import unittest
 from pathlib import Path
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
-_I18N_JS_STATIC = (
-    _PROJECT_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
-)
 _I18N_JS_VSCODE = _PROJECT_ROOT / "packages" / "vscode" / "i18n.js"
 _RUN_NORMALIZE_HARNESS = """
 const fs = require('fs');
@@ -137,24 +136,6 @@ class TestNormalizeLangCsrfHardening(unittest.TestCase):
                     f"{expected!r}, got {got!r}",
                 )
 
-    def test_static_i18n_known_inputs_canonical(self) -> None:
-        self._assert_known_canonical(_I18N_JS_STATIC)
-
-    def test_static_i18n_unknown_inputs_fold_to_default(self) -> None:
-        self._assert_default_lang(_I18N_JS_STATIC)
-
-    def test_static_i18n_path_traversal_blocked(self) -> None:
-        """路径穿越尝试必须不能透传到 fetch URL。"""
-        for traversal in (
-            "../../etc/passwd",
-            "..%2f..%2fpasswd",
-            "x/../y",
-            "//evil.com/x",
-        ):
-            with self.subTest(traversal=traversal):
-                got = _run_normalize(_I18N_JS_STATIC, traversal)
-                self.assertEqual(got, "en")
-
     def test_packages_vscode_i18n_consistency(self) -> None:
         """``packages/vscode/i18n.js`` 须与 static 侧 ``normalizeLang`` 白名单与 DEFAULT_LANG 折叠一致。
 
@@ -198,70 +179,6 @@ class TestNormalizeLangCsrfHardening(unittest.TestCase):
         # 等价 coverage：与 static 侧保持一致的双集合断言。
         self._assert_known_canonical(_I18N_JS_VSCODE)
         self._assert_default_lang(_I18N_JS_VSCODE)
-
-
-@unittest.skipIf(shutil.which("node") is None, "node not on PATH")
-class TestNormalizeLangSourceContract(unittest.TestCase):
-    """源码里 ``normalizeLang`` 不得回退到 ``return s || DEFAULT_LANG``。"""
-
-    def test_old_unsafe_fallback_removed(self) -> None:
-        """老的 ``return s || DEFAULT_LANG`` 必须不能在 normalizeLang 函数体里出现。
-
-        Note：注释/docstring 里可以保留这串字符（用于解释历史漏洞），但
-        函数主体里必须走显式 ``return DEFAULT_LANG``。这里用 multiline
-        regex 限定到 ``function normalizeLang`` 的函数体范围内匹配。
-        """
-        import re
-
-        text = _I18N_JS_STATIC.read_text(encoding="utf-8")
-        match = re.search(
-            r"function\s+normalizeLang\s*\([^)]*\)\s*\{(.*?)\n\s{0,4}\}",
-            text,
-            re.DOTALL,
-        )
-        assert match is not None, "源码必须包含 normalizeLang 函数定义"
-        body = match.group(1)
-        self.assertNotIn(
-            "return s || DEFAULT_LANG",
-            body,
-            "老 fallback ``return s || DEFAULT_LANG`` 必须从函数"
-            "主体里删除（让任意未知 lang 透传到 fetch URL，是 "
-            "client-side-request-forgery）",
-        )
-
-    def test_normalize_lang_returns_default_for_unknown(self) -> None:
-        """函数体里必须出现 ``return DEFAULT_LANG`` 作为 fallback。
-
-        函数体含嵌套 ``if (s.indexOf('zh')...) {
-        if (...) return 'zh-TW'; return 'zh-CN'; }``。老 regex
-        ``\\{[^}]*?return\\s+DEFAULT_LANG`` 在嵌套右大括号处提前结束。
-        改用 brace-counting 切出完整函数体，独立于缩进层级。
-        """
-        text = _I18N_JS_STATIC.read_text(encoding="utf-8")
-        # 找到 ``function normalizeLang(...) {`` 的起点
-        anchor = text.find("function normalizeLang")
-        self.assertNotEqual(anchor, -1, "未找到 normalizeLang 函数定义")
-        # 找到 ``{`` 后的位置，然后用大括号配对扫描到匹配的 ``}``
-        brace_open = text.find("{", anchor)
-        self.assertNotEqual(brace_open, -1, "normalizeLang 函数体应以 ``{`` 开始")
-        depth = 1
-        i = brace_open + 1
-        while i < len(text) and depth > 0:
-            ch = text[i]
-            if ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-                if depth == 0:
-                    break
-            i += 1
-        self.assertEqual(depth, 0, "normalizeLang 函数体大括号未配对")
-        body = text[brace_open + 1 : i]
-        self.assertIn(
-            "return DEFAULT_LANG",
-            body,
-            "normalizeLang 必须显式 fallback 到 DEFAULT_LANG",
-        )
 
 
 if __name__ == "__main__":

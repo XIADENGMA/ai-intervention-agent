@@ -1,6 +1,8 @@
 r"""``debounceSaveFeedback`` 在 800ms 内合并多次字段更新，不能后一次覆盖前一次。
 
 应用 ``Object.assign`` 写入 ``pendingUpdates``，触发时一次 POST。锁定 Web 与 VS Code 两份设置脚本：有 pending 变量、体内含 ``Object.assign``，且须同步维护。
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -10,14 +12,6 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-WEB_FILE = (
-    REPO_ROOT
-    / "src"
-    / "ai_intervention_agent"
-    / "static"
-    / "js"
-    / "settings-manager.js"
-)
 VSCODE_FILE = REPO_ROOT / "packages" / "vscode" / "webview-settings-ui.js"
 
 
@@ -78,27 +72,9 @@ class TestDebounceSaveFeedbackAccumulates(unittest.TestCase):
             f"\n实际函数体（前 600 字符）:\n{body}",
         )
 
-    def test_web_settings_manager_accumulates(self) -> None:
-        self._assert_accumulating_pattern(WEB_FILE, "static/js/settings-manager.js")
-
     def test_vscode_settings_ui_accumulates(self) -> None:
         self._assert_accumulating_pattern(
             VSCODE_FILE, "packages/vscode/webview-settings-ui.js"
-        )
-
-    def test_web_and_vscode_pattern_parity(self) -> None:
-        """Web 与 VS Code 两份 debounce 实现须一致。"""
-        web_body = _extract_debounce_block(WEB_FILE.read_text(encoding="utf-8"))
-        vsc_body = _extract_debounce_block(VSCODE_FILE.read_text(encoding="utf-8"))
-
-        web_has_assign = bool(re.search(r"Object\.assign\s*\(", web_body))
-        vsc_has_assign = bool(re.search(r"Object\.assign\s*\(", vsc_body))
-        self.assertEqual(
-            web_has_assign,
-            vsc_has_assign,
-            "Web 与 VS Code 任一份的 debounceSaveFeedback 用了 Object.assign "
-            "累积、另一份没有——这是 parity drift；必须同步修复，"
-            "否则 web/vscode 行为分歧。",
         )
 
 

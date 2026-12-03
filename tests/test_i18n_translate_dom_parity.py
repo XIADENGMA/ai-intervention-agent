@@ -1,7 +1,10 @@
-"""Web 与 VS Code 的 ``i18n.js`` 须都导出 ``translateDOM``，并扫描相同的 ``data-i18n*`` 属性。
+"""VS Code 的 ``i18n.js`` 须导出 ``translateDOM``，并扫描约定的 ``data-i18n*`` 属性。
 
 panel bootstrap 依赖 ``translateDOM`` 本地化 ``data-i18n`` 节点；行为由 ``test_runtime_behavior.py`` 覆盖，
 此处做静态结构检查。
+
+Web UI 的 ``static/js/i18n.js`` 已被 Rust 页面取代，它的用例和两端一致的用例随它移除；
+VS Code 的 ``packages/vscode/i18n.js`` 仍在，对它的用例留在这里。
 """
 
 from __future__ import annotations
@@ -11,7 +14,6 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-STATIC_I18N = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = REPO_ROOT / "packages" / "vscode" / "i18n.js"
 
 EXPECTED_TRANSLATE_SELECTORS = frozenset(
@@ -69,11 +71,10 @@ def _extract_translate_selectors(src: str) -> set[str]:
 
 
 class TestTranslateDomSymbolParity(unittest.TestCase):
-    """Both i18n.js files MUST expose AIIA_I18N.translateDOM publicly."""
+    """The VS Code i18n.js MUST expose AIIA_I18N.translateDOM publicly."""
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.web_src = _read(STATIC_I18N)
         cls.vsc_src = _read(VSCODE_I18N)
 
     def _assert_api_exposes_translate_dom(self, src: str, label: str) -> None:
@@ -92,40 +93,31 @@ class TestTranslateDomSymbolParity(unittest.TestCase):
             ),
         )
 
-    def test_static_side_exposes_translate_dom(self) -> None:
-        self._assert_api_exposes_translate_dom(self.web_src, "static/js/i18n.js")
-
     def test_vscode_side_exposes_translate_dom(self) -> None:
         self._assert_api_exposes_translate_dom(self.vsc_src, "packages/vscode/i18n.js")
 
-    def test_function_definition_exists_on_both_sides(self) -> None:
+    def test_function_definition_exists(self) -> None:
         """The symbol in the api object must point at a real function.
         detect accidental removal of the function body while leaving
         the api entry stale."""
-        for src, label in (
-            (self.web_src, "static/js/i18n.js"),
-            (self.vsc_src, "packages/vscode/i18n.js"),
-        ):
-            self.assertRegex(
-                src,
-                r"function\s+translateDOM\s*\(",
-                msg=(
-                    f"{label} exposes ``translateDOM`` in its api object but "
-                    f"has no ``function translateDOM(...)`` definition. "
-                    f"The api entry resolves to ``undefined`` at call time."
-                ),
-            )
+        self.assertRegex(
+            self.vsc_src,
+            r"function\s+translateDOM\s*\(",
+            msg=(
+                "packages/vscode/i18n.js exposes ``translateDOM`` in its api "
+                "object but has no ``function translateDOM(...)`` definition. "
+                "The api entry resolves to ``undefined`` at call time."
+            ),
+        )
 
 
 class TestTranslateDomAttributeCoverageParity(unittest.TestCase):
-    """Both ``translateDOM`` implementations MUST scan the same set of
-    ``data-i18n[-variant]`` attributes. Asymmetry here means a language
-    switch leaves stale text on one half (e.g. ``data-i18n-placeholder``
-    updated on Web UI but not on VS Code)."""
+    """The VS Code ``translateDOM`` MUST scan the documented set of
+    ``data-i18n[-variant]`` attributes. A missing one leaves stale text
+    after a language switch (e.g. ``data-i18n-placeholder``)."""
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.web_src = _read(STATIC_I18N)
         cls.vsc_src = _read(VSCODE_I18N)
 
     def _expected_contract(self) -> str:
@@ -133,20 +125,6 @@ class TestTranslateDomAttributeCoverageParity(unittest.TestCase):
             "{data-i18n, data-i18n-title, data-i18n-html, data-i18n-placeholder, "
             "data-i18n-alt, data-i18n-aria-label, data-i18n-value}"
         )
-
-    def test_web_covers_all_expected_selectors(self) -> None:
-        selectors = _extract_translate_selectors(self.web_src)
-        missing = sorted(EXPECTED_TRANSLATE_SELECTORS - selectors)
-        extra = sorted(selectors - EXPECTED_TRANSLATE_SELECTORS)
-        if missing or extra:
-            self.fail(
-                "static/js/i18n.js::translateDOM scans an unexpected "
-                f"selector set.\n  missing = {missing}\n  extra   = {extra}\n"
-                "Fix: align with the documented contract "
-                f"{self._expected_contract()} "
-                "or update EXPECTED_TRANSLATE_SELECTORS + the VS Code mirror "
-                "in lockstep."
-            )
 
     def test_vscode_covers_all_expected_selectors(self) -> None:
         selectors = _extract_translate_selectors(self.vsc_src)
@@ -161,24 +139,6 @@ class TestTranslateDomAttributeCoverageParity(unittest.TestCase):
                 "or update EXPECTED_TRANSLATE_SELECTORS + the Web UI source "
                 "in lockstep."
             )
-
-    def test_selector_sets_match_between_halves(self) -> None:
-        """Belt-and-suspenders symmetry check: even if both sides drift
-        together (e.g. both add ``data-i18n-foo``), the two sets must
-        stay identical so there is no half-migrated state where only
-        one UI responds to language switches."""
-        web_sel = _extract_translate_selectors(self.web_src)
-        vsc_sel = _extract_translate_selectors(self.vsc_src)
-        self.assertEqual(
-            web_sel,
-            vsc_sel,
-            msg=(
-                f"translateDOM selector sets diverged between Web UI "
-                f"({sorted(web_sel)}) and VS Code ({sorted(vsc_sel)}). "
-                f"Both halves must scan the same ``data-i18n[-variant]`` "
-                f"attribute set so language switching is symmetric."
-            ),
-        )
 
 
 if __name__ == "__main__":

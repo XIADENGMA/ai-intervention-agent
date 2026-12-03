@@ -1,18 +1,24 @@
-"""CONTRIBUTING i18n wrapper table matches real definitions and the orphan-key scanner regex.
+"""CONTRIBUTING names the i18n wrappers, and the regex of the orphan-key scanner knows them.
 
-``.github/CONTRIBUTING.md`` (and zh-CN) lists each wrapper, its defining files, and the regex
-``scripts/check_i18n_orphan_keys.py`` must learn. Rows must match code: ``_t``/``t`` are not all in ``i18n.js``,
-and ``_tl`` lives in ``settings-manager.js`` as a no-arg fallback helper.
+``.github/CONTRIBUTING.md`` (and zh-CN) says which helpers of the extension (``packages/vscode/``)
+call ``AIIA_I18N.t``, and which Rust type implements the translate seam of the page. The names
+must match the code: ``_t``/``t`` are not all in ``i18n.js``, and ``tl`` lives in ``webview.ts``.
 
 This module locks:
 
-* each table row names a regex-recognised wrapper defined in every listed file (comments excluded);
-* EN and zh-CN list the same wrappers in the same files;
-* every regex-recognised wrapper that exists in the repo appears in the table;
-* the printed "Regex pattern" block matches the scanner (placeholder name aside);
-* each documented file→name pair refers to a real definition in that file.
+* each helper the page names is recognised by the call-site regex of
+  ``scripts/check_i18n_orphan_keys.py`` and defined in a script of the extension (comments
+  excluded);
+* EN and zh-CN name the same helpers;
+* every regex-recognised wrapper that a script of the repo defines is named on the page;
+* the Rust type and the file the page names for the translate seam exist.
 
 Small samples keep false positives from passing silently.
+
+Before the cutover the page held a table of wrappers with their defining files, a printed copy of
+the scanner regex and many ``file`` -> ``name`` pointers. The rewrite of the guide replaced them
+with two sentences, so the pins that read the table, the regex block and the pointers went with
+them, and these pins read the sentences.
 """
 
 from __future__ import annotations
@@ -24,7 +30,6 @@ from pathlib import Path
 import pytest
 
 from tests.test_documented_commands_and_endpoints_exist_r872 import (
-    living_docs,
     read,
     rel,
 )
@@ -42,46 +47,39 @@ PAGES = {
     "en": REPO / ".github" / "CONTRIBUTING.md",
     "zh-CN": REPO / ".github" / "CONTRIBUTING.zh-CN.md",
 }
-# the table writes ``static/js/...`` for the Web UI package; the other paths start at the repo root
 PACKAGE_ROOT = REPO / "src" / "ai_intervention_agent"
 SCRIPT_DIRS = (PACKAGE_ROOT / "static" / "js", REPO / "packages" / "vscode")
 SCRIPT_SUFFIXES = (".js", ".ts", ".mjs")
-PLACEHOLDER = "|YOUR_NEW_NAME"
-
-# the regex block sits under this marker on each page
-REGEX_MARKERS = {"en": "Regex pattern:", "zh-CN": "正则模式："}
-
-# a ``file`` -> ``name`` pointer: the file defines the name
-POINTER = re.compile(
-    r"`(?P<file>[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+\.(?:py|js|ts|mjs))`\s*(?:→|->)\s*`(?P<name>[A-Za-z_][A-Za-z0-9_]*)`"
-)
+IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
-# --------------------------------------------------------------------------- reading the table
+# --------------------------------------------------------------------------- reading the page
 
 
-def wrapper_rows(text: str) -> list[tuple[str, list[str]]]:
-    """``(wrapper, files)`` for each row of the table that starts with ``| Wrapper |``."""
-    lines = text.splitlines()
-    start = next(i for i, line in enumerate(lines) if line.startswith("| Wrapper |"))
-    rows: list[tuple[str, list[str]]] = []
-    for line in lines[start + 2 :]:  # the header and its separator
-        if not line.startswith("|"):
-            break
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        names = re.findall(r"`([^`]+)`", cells[0])
-        assert len(names) == 1, f"one wrapper per row, got {names!r} in {line!r}"
-        files = [p for p in re.findall(r"`([^`]+)`", cells[1]) if "/" in p]
-        rows.append((names[0], files))
-    return rows
+def paragraph_with(text: str, *needles: str) -> str:
+    """The first paragraph (a run of lines without a blank line) that holds every needle."""
+    for chunk in re.split(r"\n\s*\n", text):
+        if all(needle in chunk for needle in needles):
+            return chunk
+    raise AssertionError(f"no paragraph holds {needles!r}")
 
 
-def source_file(path: str) -> Path:
-    for root in (PACKAGE_ROOT, REPO):
-        candidate = root / path
-        if candidate.is_file():
-            return candidate
-    raise AssertionError(f"{path} is not a file of the Web UI package or of the repo")
+def helper_names(text: str) -> list[str]:
+    """The wrappers the page names for the extension: the backticked plain names (no path, no
+    ``AIIA_I18N.t``) of the paragraph that says they call ``AIIA_I18N.t``."""
+    paragraph = paragraph_with(text, "AIIA_I18N.t", "packages/vscode/")
+    spans = re.findall(r"`([^`]+)`", paragraph)
+    return [span for span in spans if IDENTIFIER.fullmatch(span)]
+
+
+def rust_pointer(text: str) -> tuple[list[str], list[str]]:
+    """``(names, files)`` of the paragraph that tells where the translate seam of the page is."""
+    paragraph = paragraph_with(text, "crates/aiia-ui/src/i18n.rs", "seams.rs")
+    spans = re.findall(r"`([^`]+)`", paragraph)
+    return (
+        [span for span in spans if IDENTIFIER.fullmatch(span)],
+        [span for span in spans if span.endswith(".rs")],
+    )
 
 
 def defines(source: str, name: str) -> bool:
@@ -140,34 +138,32 @@ def script_files() -> list[Path]:
     )
 
 
-def regex_block(text: str, marker: str) -> str:
-    after = text.split(marker, 1)[1]
-    return after.split("```", 2)[1].strip("\n")
-
-
-def pointers(text: str) -> list[tuple[str, str]]:
-    return [(m.group("file"), m.group("name")) for m in POINTER.finditer(text)]
-
-
 # --------------------------------------------------------------------------- the scanners, on samples
 
 
-def test_wrapper_rows_reads_each_row() -> None:
-    table = (
-        "intro\n\n| Wrapper | Where defined | Used for |\n|---|---|---|\n"
-        "| `t` | `static/js/app.js`, `packages/vscode/webview-ui.js` | a thin wrapper |\n"
-        "| `AIIA_I18N.t` | `static/js/i18n.js` (namespace) | the implementation |\n\nafter\n"
+def test_helper_names_reads_the_names_and_not_the_paths() -> None:
+    text = (
+        "intro\n\nIn the extension, the helpers `t`, `_t` and `hostT` in\n"
+        "`packages/vscode/` call `AIIA_I18N.t` of `packages/vscode/i18n.js`.\n\n"
+        "`other` is not in that paragraph.\n"
     )
-    assert wrapper_rows(table) == [
-        ("t", ["static/js/app.js", "packages/vscode/webview-ui.js"]),
-        ("AIIA_I18N.t", ["static/js/i18n.js"]),
-    ]
+    assert helper_names(text) == ["t", "_t", "hostT"]
 
 
-def test_wrapper_rows_refuses_a_row_with_two_wrappers() -> None:
-    table = "| Wrapper | Where | Used |\n|---|---|---|\n| `_t` / `t` | `static/js/a.js` | x |\n"
-    with pytest.raises(AssertionError, match="one wrapper per row"):
-        wrapper_rows(table)
+def test_helper_names_refuses_a_page_without_the_sentence() -> None:
+    with pytest.raises(AssertionError, match="no paragraph holds"):
+        helper_names("`t` calls `AIIA_I18N.t`, but names no extension directory")
+
+
+def test_rust_pointer_reads_the_type_and_the_files() -> None:
+    text = (
+        "`I18n` in `crates/aiia-ui/src/i18n.rs` implements the translate seam of\n"
+        "`crates/aiia-ui/src/seams.rs`.\n"
+    )
+    assert rust_pointer(text) == (
+        ["I18n"],
+        ["crates/aiia-ui/src/i18n.rs", "crates/aiia-ui/src/seams.rs"],
+    )
 
 
 @pytest.mark.parametrize(
@@ -208,24 +204,6 @@ def test_python_defines_reads_a_definition_and_nothing_else(
     assert python_defines(source, name) is expected
 
 
-def test_pointers_find_a_file_and_the_name_it_defines() -> None:
-    text = (
-        "1. `scripts/check_i18n_orphan_keys.py` → `JS_T_CALL_RE`\n"
-        "2. `tests/test_x.py` -> `_NAME`\n"
-        "`minify_assets.py` → `precompress_static.py`\n"
-        "`bump_version.py --check` → `minify_assets.py`\n"
-    )
-    assert pointers(text) == [
-        ("scripts/check_i18n_orphan_keys.py", "JS_T_CALL_RE"),
-        ("tests/test_x.py", "_NAME"),
-    ]
-
-
-def test_regex_block_is_the_first_fence_after_the_marker() -> None:
-    text = "x\n```\nnot this\n```\n\n**Regex pattern**:\n\n```\n(?:a|b)\n```\n\n```\nnor this\n```\n"
-    assert regex_block(text, "**Regex pattern**") == "(?:a|b)"
-
-
 def test_registered_names_expands_the_short_form() -> None:
     names = registered_names()
     assert {"t", "tl", "_t", "_tl", "hostT", "tOrFallback", "AIIA_I18N.t"} <= names
@@ -235,43 +213,34 @@ def test_registered_names_expands_the_short_form() -> None:
 
 
 @pytest.mark.parametrize("lang", sorted(PAGES))
-def test_the_table_has_rows_to_check(lang: str) -> None:
-    rows = wrapper_rows(read(PAGES[lang]))
-    assert len(rows) >= 10, f"{rel(PAGES[lang])}: only {len(rows)} rows read"
-    assert sum(len(files) for _name, files in rows) >= 15
+def test_the_page_names_helpers_to_check(lang: str) -> None:
+    names = helper_names(read(PAGES[lang]))
+    assert len(names) >= 4, f"{rel(PAGES[lang])}: only {names} read"
+    assert len(set(names)) == len(names), f"{rel(PAGES[lang])}: a helper is named twice"
 
 
 @pytest.mark.parametrize("lang", sorted(PAGES))
-def test_every_wrapper_in_the_table_is_registered_and_defined_in_its_files(
+def test_every_helper_the_page_names_is_registered_and_defined_in_the_extension(
     lang: str,
 ) -> None:
     problems: list[str] = []
-    for name, files in wrapper_rows(read(PAGES[lang])):
+    sources = [read(path) for path in script_files()]
+    for name in helper_names(read(PAGES[lang])):
         if not JS_T_CALL_RE.search(f"{name}('a.b')"):
             problems.append(
                 f"`{name}` is not recognised by the call-site regex of check_i18n_orphan_keys.py"
             )
-        if not files:
-            problems.append(f"`{name}` names no file")
-        for path in files:
-            try:
-                source = read(source_file(path))
-            except AssertionError as error:
-                problems.append(f"`{name}`: {error}")
-                continue
-            if not defines(source, name):
-                problems.append(f"`{name}` is not defined in {path}")
+        if not any(defines(source, name) for source in sources):
+            problems.append(f"`{name}` is not defined in a script of the repo")
     assert not problems, f"{rel(PAGES[lang])}:\n  " + "\n  ".join(problems)
 
 
-def test_both_pages_list_the_same_wrappers_in_the_same_files() -> None:
-    en = dict(wrapper_rows(read(PAGES["en"])))
-    zh = dict(wrapper_rows(read(PAGES["zh-CN"])))
-    assert en == zh
+def test_both_pages_name_the_same_helpers() -> None:
+    assert helper_names(read(PAGES["en"])) == helper_names(read(PAGES["zh-CN"]))
 
 
-def test_every_registered_wrapper_that_a_script_defines_is_in_the_table() -> None:
-    listed = {name for name, _files in wrapper_rows(read(PAGES["en"]))}
+def test_every_registered_wrapper_that_a_script_defines_is_named_on_the_page() -> None:
+    listed = {*helper_names(read(PAGES["en"])), "AIIA_I18N.t"}
     sources = {path: read(path) for path in script_files()}
     missing: dict[str, list[str]] = {}
     for name in sorted(registered_names() - listed):
@@ -279,35 +248,24 @@ def test_every_registered_wrapper_that_a_script_defines_is_in_the_table() -> Non
         if homes:
             missing[name] = homes
     assert not missing, (
-        "the regex recognises these wrappers and these files define them, but the "
-        f"wrapper table of CONTRIBUTING does not list them: {missing}"
+        "the regex recognises these wrappers and these files define them, but "
+        f"CONTRIBUTING does not name them: {missing}"
     )
 
 
 @pytest.mark.parametrize("lang", sorted(PAGES))
-def test_the_regex_block_is_the_regex_of_the_scanner(lang: str) -> None:
-    block = regex_block(read(PAGES[lang]), REGEX_MARKERS[lang])
-    assert PLACEHOLDER in block, "the block lost its placeholder name"
-    assert block.replace(PLACEHOLDER, "") == JS_T_CALL_RE.pattern
-
-
-def test_pointers_of_the_living_pages_name_things_their_file_defines() -> None:
-    problems: list[str] = []
-    seen = 0
-    for page in living_docs():
-        for path, name in pointers(read(page)):
-            target = REPO / path
-            if not target.is_file():
-                problems.append(f"{rel(page)}: `{path}` is not a file of the repo")
-                continue
-            seen += 1
-            source = read(target)
-            found = (
-                python_defines(source, name)
-                if target.suffix == ".py"
-                else defines(source, name)
-            )
-            if not found:
-                problems.append(f"{rel(page)}: {path} does not define `{name}`")
-    assert seen >= 10, f"only {seen} pointers read; the scanner stopped seeing them"
-    assert not problems, "\n".join(problems)
+def test_the_rust_type_and_files_the_page_names_exist(lang: str) -> None:
+    names, files = rust_pointer(read(PAGES[lang]))
+    assert names, f"{rel(PAGES[lang])} names no type for the translate seam"
+    sources = []
+    for path in files:
+        target = REPO / path
+        assert target.is_file(), (
+            f"{rel(PAGES[lang])}: `{path}` is not a file of the repo"
+        )
+        sources.append(read(target))
+    for name in names:
+        assert any(
+            re.search(rf"\b(?:struct|enum|trait|type)\s+{re.escape(name)}\b", source)
+            for source in sources
+        ), f"{rel(PAGES[lang])}: no file it names defines `{name}`"

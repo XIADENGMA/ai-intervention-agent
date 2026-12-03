@@ -3,6 +3,8 @@
 JSON-stringify 前须排序 options 的 key，否则同义不同 key 顺序会拆成多条缓存。
 两份 ``i18n.js`` 须一致：递归排序对象 key、数组保序、canonical key 字节相同。
 通过 ``dbg.getIntlCacheSize`` / ``dbg.peekIntlCacheKeys`` 观测，不测私有 ``_intlKey``。
+
+After the cutover the Web UI copy of ``i18n.js`` is gone. This file tests the VS Code copy, which stays.
 """
 
 from __future__ import annotations
@@ -15,7 +17,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-WEBUI_I18N = ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "i18n.js"
 VSCODE_I18N = ROOT / "packages" / "vscode" / "i18n.js"
 
 
@@ -104,40 +105,9 @@ class _StableKeyMixin(unittest.TestCase):
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestStableKeyWebUI(_StableKeyMixin):
-    __test__ = True
-    I18N_PATH = WEBUI_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestStableKeyVSCode(_StableKeyMixin):
     __test__ = True
     I18N_PATH = VSCODE_I18N
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestStableKeyByteParity(unittest.TestCase):
-    """两份 i18n.js 输出同一 canonical key 序列（dashboard/CI snapshot 可 diff）。"""
-
-    def test_canonical_cache_key_bytes_match(self) -> None:
-        body = textwrap.dedent(
-            """
-            dbg.clearIntlCaches();
-            api.formatNumber(1, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
-            api.formatNumber(2, { maximumFractionDigits: 4, minimumIntegerDigits: 1 });
-            api.formatNumber(3, { useGrouping: false, notation: 'compact' });
-            process.stdout.write(JSON.stringify(dbg.peekIntlCacheKeys('NumberFormat')));
-            """
-        ).strip()
-        code_w, out_w, err_w = _run_node(WEBUI_I18N, body)
-        code_v, out_v, err_v = _run_node(VSCODE_I18N, body)
-        self.assertEqual(code_w, 0, err_w)
-        self.assertEqual(code_v, 0, err_v)
-        self.assertEqual(
-            json.loads(out_w),
-            json.loads(out_v),
-            "stable-sorted cache key bytes drifted between Web UI and VS Code i18n.js",
-        )
 
 
 if __name__ == "__main__":

@@ -50,7 +50,7 @@ SECTION_KEYWORDS = [
     (6, "Open the config file in an editor", "用编辑器打开配置文件"),
     (7, "PWA", "PWA"),
     (8, "Tapping a Bark push", "点 Bark 推送"),
-    (9, "CI Gate", "CI Gate"),
+    (9, "A check fails locally", "本地的检查挂了"),
     (10, "Dependency Review", "Dependency Review"),
     (11, "Extension host terminated", "Extension host terminated"),
     (12, "Open VSX publish", "Open VSX 发布"),

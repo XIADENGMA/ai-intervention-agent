@@ -8,6 +8,8 @@ The tests run the real code in Node: the page's ``DOMSecurity`` with ``renderMar
 ``updateDescriptionDisplay``, and the panel's ``renderSimpleMarkdown`` on the real ``marked``.
 The panel also draws task-list items as text (``sanitizePromptHtml`` drops every ``<input>``) and
 needs no inline ``style`` attribute (the panel's CSP refuses them).
+
+After the cutover the Python product and the page scripts are gone. This file keeps the tests that read files that stay: the VS Code panel, the stylesheets, the locales and the guides.
 """
 
 from __future__ import annotations
@@ -17,27 +19,18 @@ import os
 import re
 import shutil
 import subprocess
-import textwrap
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-from tests import test_prompt_markup_untrusted_r767 as shared
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
-STATIC_JS = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
 PANEL = REPO_ROOT / "packages" / "vscode"
-DOM_SECURITY_JS = STATIC_JS / "dom-security.js"
 WEBVIEW_UI_JS = PANEL / "webview-ui.js"
 
 LIMIT = 200_000
 PLAIN_OPEN = '<pre class="aiia-plain-prompt"><code>'
 PLAIN_CLOSE = "</code></pre>"
-
-needs_node = pytest.mark.skipif(
-    shutil.which("node") is None, reason="node runtime unavailable"
-)
 
 
 def extract_function(source: str, name: str) -> str:
@@ -69,297 +62,6 @@ def same(actual: str, expected: str) -> None:
 def holds(html: str, piece: str) -> bool:
     """``piece in html`` as a plain ``bool``: a failed ``not in`` on a long string is diffed by pytest."""
     return piece in html
-
-
-def limit_in(path: Path, pattern: str) -> int:
-    match = re.search(pattern, path.read_text(encoding="utf-8"), re.MULTILINE)
-    assert match, f"no limit in {path.name}"
-    return int(match.group(1))
-
-
-# --------------------------------------------------------------------------------------
-# the limit is one number
-
-
-class TestBothClientsUseTheSameLimit:
-    def test_the_page_and_the_panel_count_the_same_characters(self) -> None:
-        page = limit_in(DOM_SECURITY_JS, r"static MARKDOWN_MAX_CHARS = (\d+)")
-        panel = limit_in(WEBVIEW_UI_JS, r"const MARKDOWN_MAX_CHARS = (\d+)")
-        assert page == panel == LIMIT
-
-    def test_the_minified_page_files_carry_the_limit_and_the_check(self) -> None:
-        dom_security = (STATIC_JS / "dom-security.min.js").read_text(encoding="utf-8")
-        assert re.search(
-            r"MARKDOWN_MAX_CHARS\s*=\s*2e5\b|MARKDOWN_MAX_CHARS\s*=\s*200000",
-            dom_security,
-        )
-        assert "plainTextBlock" in dom_security
-        for name in ("app.min.js", "multi_task.min.js"):
-            minified = (STATIC_JS / name).read_text(encoding="utf-8")
-            assert "exceedsMarkdownLimit" in minified, name
-            assert "plainTextBlock" in minified, name
-
-
-# --------------------------------------------------------------------------------------
-# the page
-
-PAGE_BODY = """
-const LIMIT = %(limit)d;
-const text = %(text)s;
-const scratchDiv = sandbox.document.createElement;
-sandbox.document.createElement = (tag) => {
-  if (tag === 'pre' || tag === 'code') {
-    return {
-      tag, className: '', textContent: '', kids: [],
-      appendChild(child) { this.kids.push(child); return child; },
-    };
-  }
-  return scratchDiv(tag);
-};
-vm.runInContext(%(dom_security)s, sandbox);
-const parsed = [];
-%(marked)s
-%(call)s
-runFrames();
-const blocks = target.childNodes.map((node) => ({
-  tag: node.tag,
-  className: node.className,
-  kids: (node.kids || []).map((kid) => ({
-    tag: kid.tag,
-    holdsTheText: kid.textContent === text,
-    length: kid.textContent.length,
-  })),
-}));
-process.stdout.write(JSON.stringify({
-  parsed, blocks,
-  htmlWrites: writes.filter((w) => w[0] === 'html').map((w) => w[1].length),
-  textWrites: writes.filter((w) => w[0] === 'text').length,
-  tempHtmlLengths: tempHtml.map((h) => h.length),
-  rendered: target.dataset.renderedPrompt === text,
-}));
-"""
-
-ENTRIES = [
-    pytest.param(
-        shared._render_markdown_source,
-        "sandbox.renderMarkdownContent(target, text, true);",
-        id="renderMarkdownContent",
-    ),
-    pytest.param(
-        shared._update_description_source,
-        "await sandbox.updateDescriptionDisplay(text);",
-        id="updateDescriptionDisplay",
-    ),
-]
-
-
-COUNTING_MARKED = (
-    "sandbox.marked = { parse: (input) => { parsed.push(input.length); "
-    "return '<p>parsed</p>'; } };"
-)
-
-
-def run_page(
-    source: Any, call: str, text_js: str, marked_js: str = COUNTING_MARKED
-) -> dict[str, Any]:
-    body = PAGE_BODY % {
-        "limit": LIMIT,
-        "text": text_js,
-        "dom_security": json.dumps(DOM_SECURITY_JS.read_text(encoding="utf-8")),
-        "call": call,
-        "marked": marked_js,
-    }
-    # The shared harness sets up the fake page; this body prints its own result.
-    script = shared._HARNESS.replace("FUNCTION_SOURCE", json.dumps(source())).replace(
-        "HOSTILE_JSON", json.dumps(shared.HOSTILE)
-    )
-    script += "\n(async () => {\n" + textwrap.indent(textwrap.dedent(body), "  ")
-    script += (
-        "\n})().catch((e) => { console.error(e && e.stack || e); process.exit(1); });\n"
-    )
-    return json.loads(shared._run_node(script))
-
-
-@needs_node
-@pytest.mark.parametrize(("source", "call"), ENTRIES)
-class TestThePageStopsAtTheLimit:
-    def test_text_at_the_limit_still_goes_through_marked(
-        self, source: Any, call: str
-    ) -> None:
-        result = run_page(source, call, "'a'.repeat(LIMIT)")
-        assert result["parsed"] == [LIMIT]
-        assert [b for b in result["blocks"] if b.get("tag") == "pre"] == []
-        # the parsed HTML reaches the page: through a scratch element or straight into the view
-        reached = result["tempHtmlLengths"] + result["htmlWrites"]
-        assert len("<p>parsed</p>") in reached, result
-
-    def test_text_over_the_limit_is_one_plain_block_and_marked_is_not_called(
-        self, source: Any, call: str
-    ) -> None:
-        result = run_page(source, call, "'a'.repeat(LIMIT + 1)")
-        assert result["parsed"] == []
-        assert result["blocks"] == [
-            {
-                "tag": "pre",
-                "className": "aiia-plain-prompt",
-                "kids": [{"tag": "code", "holdsTheText": True, "length": LIMIT + 1}],
-            }
-        ]
-
-    def test_the_long_text_is_never_written_as_html_or_through_textcontent_of_the_message(
-        self, source: Any, call: str
-    ) -> None:
-        text_js = (
-            "(() => { const unit = '# t <img src=x onerror=alert(1)>\\n'; "
-            "return unit.repeat(Math.floor(LIMIT / unit.length) + 1); })()"
-        )
-        result = run_page(source, call, text_js)
-        assert result["parsed"] == []
-        assert result["tempHtmlLengths"] == []
-        assert result["textWrites"] == 0
-        # the only ``innerHTML`` write is the empty string that clears the element
-        assert set(result["htmlWrites"]) <= {0}
-        assert result["blocks"][0]["kids"][0]["holdsTheText"] is True
-
-    def test_the_view_records_the_message_so_the_next_poll_does_not_draw_it_again(
-        self, source: Any, call: str
-    ) -> None:
-        result = run_page(source, call, "'a'.repeat(LIMIT + 1)")
-        assert result["rendered"] is True
-
-
-# What the page shows when marked cannot draw a message. Chrome throws "Maximum call stack size
-# exceeded" for 100,000 nested list markers after about three seconds, so this is a real path.
-FAILURES = [
-    pytest.param(
-        "sandbox.marked = { parse() { throw new Error('boom'); } };",
-        id="marked throws",
-    ),
-    pytest.param("", id="marked is missing"),
-    pytest.param(
-        "sandbox.marked = { parse: (text) => '<p>' + text + '</p>' };"
-        " sandbox.window.protectMathDelimiters = (text) => ({ text, segments: ['S'] });"
-        " sandbox.window.restoreMathDelimiters = () => { throw new Error('restore'); };",
-        id="restoring the math throws",
-    ),
-]
-
-
-@needs_node
-@pytest.mark.parametrize(("source", "call"), ENTRIES)
-@pytest.mark.parametrize("marked_js", FAILURES)
-class TestThePageShowsPlainTextWhenMarkdownFails:
-    TEXT = "first line\nsecond line <b>x</b> **y**"
-    TEXT_JS = json.dumps(TEXT)
-
-    def test_the_message_is_one_plain_block_that_keeps_its_line_breaks(
-        self, source: Any, call: str, marked_js: str
-    ) -> None:
-        result = run_page(source, call, self.TEXT_JS, marked_js)
-        assert result["blocks"] == [
-            {
-                "tag": "pre",
-                "className": "aiia-plain-prompt",
-                "kids": [
-                    {"tag": "code", "holdsTheText": True, "length": len(self.TEXT)}
-                ],
-            }
-        ]
-
-    def test_nothing_is_written_as_html_or_as_bare_text(
-        self, source: Any, call: str, marked_js: str
-    ) -> None:
-        result = run_page(source, call, self.TEXT_JS, marked_js)
-        assert result["textWrites"] == 0
-        assert result["tempHtmlLengths"] == []
-        assert set(result["htmlWrites"]) <= {0}
-
-    def test_the_view_records_the_message_so_the_next_poll_does_not_draw_it_again(
-        self, source: Any, call: str, marked_js: str
-    ) -> None:
-        assert run_page(source, call, self.TEXT_JS, marked_js)["rendered"] is True
-
-
-DOM_SECURITY_SCRIPT = """
-const vm = require('vm');
-const fs = require('fs');
-const kept = [];
-const sandbox = vm.createContext({
-  window: {},
-  document: {
-    createElement(tag) {
-      const node = {
-        tag, className: '', textContent: '', kids: [],
-        appendChild(child) { this.kids.push(child); return child; },
-      };
-      kept.push(node);
-      return node;
-    },
-  },
-});
-vm.runInContext(fs.readFileSync(process.argv[1], 'utf8'), sandbox);
-const security = sandbox.window.DOMSecurity;
-const long = 'x'.repeat(%(limit)d + 1);
-const block = security.plainTextBlock('<b>' + 'a');
-process.stdout.write(JSON.stringify({
-  limit: security.MARKDOWN_MAX_CHARS,
-  notText: [undefined, null, 5, {}, []].map((v) => security.exceedsMarkdownLimit(v)),
-  empty: security.exceedsMarkdownLimit(''),
-  atLimit: security.exceedsMarkdownLimit('x'.repeat(%(limit)d)),
-  overLimit: security.exceedsMarkdownLimit(long),
-  emoji: security.exceedsMarkdownLimit('\\u{1F600}'.repeat(%(limit)d / 2 + 1)),
-  block: { tag: block.tag, className: block.className, kids: block.kids.map((k) => [k.tag, k.textContent]) },
-  numbers: security.plainTextBlock(12).kids[0].textContent,
-}));
-"""
-
-
-@needs_node
-class TestDomSecurityHelpers:
-    @pytest.fixture(scope="class")
-    @classmethod
-    def result(cls) -> dict[str, Any]:
-        done = subprocess.run(
-            [
-                "node",
-                "-e",
-                DOM_SECURITY_SCRIPT % {"limit": LIMIT},
-                str(DOM_SECURITY_JS),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=30,
-            check=False,
-        )
-        assert done.returncode == 0, done.stderr
-        return json.loads(done.stdout)
-
-    def test_the_limit(self, result: dict[str, Any]) -> None:
-        assert result["limit"] == LIMIT
-
-    def test_only_a_string_longer_than_the_limit_is_too_long(
-        self, result: dict[str, Any]
-    ) -> None:
-        assert result["notText"] == [False] * 5
-        assert result["empty"] is False
-        assert result["atLimit"] is False
-        assert result["overLimit"] is True
-
-    def test_the_limit_counts_utf16_units_like_the_panel_does(
-        self, result: dict[str, Any]
-    ) -> None:
-        # one emoji is two units: LIMIT / 2 + 1 of them are LIMIT + 2 units
-        assert result["emoji"] is True
-
-    def test_the_block_is_a_pre_with_one_code_that_holds_the_text(
-        self, result: dict[str, Any]
-    ) -> None:
-        assert result["block"] == {
-            "tag": "pre",
-            "className": "aiia-plain-prompt",
-            "kids": [["code", "<b>a"]],
-        }
-        assert result["numbers"] == "12"
 
 
 # --------------------------------------------------------------------------------------
