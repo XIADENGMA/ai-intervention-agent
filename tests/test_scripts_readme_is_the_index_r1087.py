@@ -1,10 +1,10 @@
-"""``scripts/README.md`` 必须列出目录内每个脚本，且与 Makefile、ci_gate、
-周边文档描述一致。
+"""``scripts/README.md`` 必须列出目录内每个脚本，且与 Makefile、``test.yml`` 的
+``tools`` 作业、周边文档描述一致。
 
-核对：README 链接到的脚本文件存在；``ci_gate.py`` 条目所列脚本真实被调用；
-``make help`` / workflow 文案与 Makefile recipe 一致；``check_locales.py``
-不被称作 legacy smoke；品牌色、伪 locale、bump_version 等条目的数字与
-常量/``--dry-run`` 输出一致。抽检用小样本防止空匹配误过。
+核对：README 链接到的脚本文件存在；"CI jobs" 一段所列脚本真实被 ``tools`` 作业调用，
+顺序一致，``make ci`` 调用同一批脚本；``make help`` / workflow 文案与 Makefile recipe
+一致；``check_locales.py`` 不被称作 legacy smoke；品牌色、伪 locale、bump_version 等条目的
+数字与常量/``--dry-run`` 输出一致。抽检用小样本防止空匹配误过。
 """
 
 from __future__ import annotations
@@ -18,12 +18,13 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+import yaml
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "scripts"
 README = SCRIPTS / "README.md"
 MAKEFILE = REPO / "Makefile"
-CI_GATE = SCRIPTS / "ci_gate.py"
+TEST_YML = REPO / ".github" / "workflows" / "test.yml"
 CHECK_LOCALES = SCRIPTS / "check_locales.py"
 WORKFLOW_PAGES = (REPO / "docs" / "workflow.md", REPO / "docs" / "workflow.zh-CN.md")
 
@@ -162,64 +163,36 @@ def make_equivalents(text: str) -> list[tuple[str, str]]:
     return re.findall(r"`make ([a-z-]+)`\s*≡\s*`([^`]+)`", text)
 
 
-class _RunCalls(ast.NodeVisitor):
-    """The ``_run(...)`` calls of ``_main_impl`` in source order, as the script names they run."""
-
-    def __init__(self, tree: ast.Module) -> None:
-        self.functions = {
-            node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
-        }
-        self.assigned: dict[str, list[str]] = {}
-        self.runs: list[str] = []
-
-    @staticmethod
-    def strings(node: ast.AST) -> list[str]:
-        return [
-            part.value
-            for part in ast.walk(node)
-            if isinstance(part, ast.Constant) and isinstance(part.value, str)
-        ]
-
-    def scripts(self, strings: list[str]) -> list[str]:
-        return [
-            match.group(1)
-            for text in strings
-            for match in [re.fullmatch(rf"scripts/({NAME})", text)]
-            if match
-        ]
-
-    def visit_Assign(self, node: ast.Assign) -> None:
-        for target in node.targets:
-            if not isinstance(target, ast.Name):
-                continue
-            if isinstance(node.value, ast.List):
-                self.assigned[target.id] = self.strings(node.value)
-            elif isinstance(node.value, ast.Call) and isinstance(
-                node.value.func, ast.Name
-            ):
-                function = self.functions.get(node.value.func.id)
-                if function is not None:
-                    self.assigned[target.id] = self.strings(function)
-        self.generic_visit(node)
-
-    def visit_Call(self, node: ast.Call) -> None:
-        if isinstance(node.func, ast.Name) and node.func.id == "_run" and node.args:
-            first = node.args[0]
-            if isinstance(first, ast.Name):
-                strings = self.assigned.get(first.id, [])
-            else:
-                strings = self.strings(first)
-            self.runs += self.scripts(strings)
-        self.generic_visit(node)
+def run_steps(workflow: str, job: str) -> list[str]:
+    """The lines of every ``run:`` step of ``job`` in the workflow text, in order."""
+    data = yaml.safe_load(workflow)
+    lines: list[str] = []
+    for step in data["jobs"][job]["steps"]:
+        lines += str(step.get("run", "")).splitlines()
+    return lines
 
 
-def ci_gate_runs(source: str | None = None) -> list[str]:
-    """The scripts ``ci_gate.py`` runs, in the order it runs them (a command held in a variable is
-    looked up where it is assigned, one built by a helper function in that function)."""
-    tree = ast.parse(read(CI_GATE) if source is None else source)
-    visitor = _RunCalls(tree)
-    visitor.visit(visitor.functions["_main_impl"])
-    return visitor.runs
+def scripts_run(lines: list[str]) -> list[str]:
+    """The names of the scripts under ``scripts/`` that command lines run, in order."""
+    return [name for line in lines for name in re.findall(rf"scripts/({NAME})", line)]
+
+
+def tools_job_runs(workflow: str | None = None) -> list[str]:
+    """The scripts the ``tools`` job of ``test.yml`` runs, in the order it runs them."""
+    text = read(TEST_YML) if workflow is None else workflow
+    return scripts_run(run_steps(text, "tools"))
+
+
+def make_ci_runs() -> list[str]:
+    """The scripts the ``ci`` recipe of the Makefile runs, in order."""
+    _, recipes = parse_makefile(read(MAKEFILE))
+    return scripts_run(recipes["ci"])
+
+
+def ci_jobs_paragraph(text: str) -> str:
+    """The part of the README section "CI jobs" that lists what the ``tools`` job runs."""
+    body = section(text, "CI jobs")
+    return body.split("The other workflows")[0]
 
 
 def called_by_main(path: Path) -> set[str]:
@@ -258,16 +231,36 @@ class TestEveryScriptIsInTheIndex:
 
     def test_the_index_is_a_real_index(self) -> None:
         names = script_files()
-        assert len(names) >= 30
-        assert {"ci_gate.py", "check_locales.py", "run_coverage.sh"} <= set(names)
-        assert "red_team_i18n_runtime.mjs" in names
+        assert len(names) >= 28
+        assert {
+            "check_locales.py",
+            "check_i18n_rs_no_cjk.py",
+            "rs_source_scan.py",
+            "red_team_i18n_runtime.mjs",
+        } <= set(names)
         assert len(names_in(read(README))) >= len(names)
 
+    def test_the_scripts_that_served_only_the_python_product_are_gone(self) -> None:
+        gone = {
+            "ci_gate.py",
+            "run_coverage.sh",
+            "generate_docs.py",
+            "silent_failure_audit.py",
+            "perf_e2e_bench.py",
+            "perf_gate.py",
+            "perf_report.py",
+            "manual_test.py",
+            "smoke_test_r50.py",
+            "test_mcp_client.py",
+        }
+        assert gone.isdisjoint(script_files())
+        assert gone.isdisjoint(names_in(read(README)))
 
-class TestWhatCiGateRuns:
-    def test_the_i18n_gates_the_readme_lists_are_run_by_ci_gate(self) -> None:
+
+class TestWhatTheToolsJobRuns:
+    def test_the_i18n_gates_the_readme_lists_are_run_by_the_tools_job(self) -> None:
         body = section(read(README), "i18n static gates")
-        runs = set(ci_gate_runs())
+        runs = set(tools_job_runs())
         listed = bullets_of(body)
         assert len(listed) >= 8
         not_run = [
@@ -276,37 +269,51 @@ class TestWhatCiGateRuns:
             if "not a gate" not in entry and bullet_script(entry) not in runs
         ]
         assert not_run == [], (
-            f"the README lists these as consumed by ci_gate.py, which does not run them: {not_run}"
+            f"the README lists these as run by the tools job, which does not run them: {not_run}"
         )
 
-    def test_the_one_module_in_that_list_is_not_run_by_ci_gate(self) -> None:
+    def test_the_modules_in_that_list_are_not_run_by_the_tools_job(self) -> None:
         body = section(read(README), "i18n static gates")
         modules = [
             bullet_script(entry) for entry in bullets_of(body) if "not a gate" in entry
         ]
-        assert modules == ["js_source_scan.py"]
-        assert modules[0] not in ci_gate_runs()
+        assert modules == ["js_source_scan.py", "rs_source_scan.py"]
+        assert not set(modules) & set(tools_job_runs())
 
-    def test_the_scripts_the_entry_names_are_run_by_ci_gate(self) -> None:
-        entry = bullet(read(README), "ci_gate.py")
-        runs = set(ci_gate_runs())
-        named = sorted(names_in(entry) - {"ci_gate.py"})
-        assert len(named) >= 7
+    def test_the_scripts_the_paragraph_names_are_run_by_the_tools_job(self) -> None:
+        paragraph = ci_jobs_paragraph(read(README))
+        runs = set(tools_job_runs())
+        named = sorted(names_in(paragraph))
+        assert len(named) >= 15
         not_run = [name for name in named if name not in runs]
         assert not_run == [], (
-            f"the ci_gate.py entry names scripts that ci_gate.py does not run: {not_run}"
+            f"the CI jobs paragraph names scripts that the tools job does not run: {not_run}"
         )
 
-    def test_the_entry_gives_them_in_the_order_ci_gate_runs_them(self) -> None:
-        entry = bullet(read(README), "ci_gate.py")
-        runs = ci_gate_runs()
-        named = sorted(names_in(entry) - {"ci_gate.py"})
-        assert len(named) >= 7
-        by_readme = sorted(named, key=lambda name: first_position(entry, name))
+    def test_the_tools_job_runs_every_script_the_paragraph_names_and_no_other(
+        self,
+    ) -> None:
+        paragraph = ci_jobs_paragraph(read(README))
+        assert set(tools_job_runs()) == names_in(paragraph)
+
+    def test_the_paragraph_gives_them_in_the_order_the_job_runs_them(self) -> None:
+        paragraph = ci_jobs_paragraph(read(README))
+        runs = tools_job_runs()
+        named = sorted(names_in(paragraph))
+        assert len(named) >= 15
+        by_readme = sorted(named, key=lambda name: first_position(paragraph, name))
         by_code = sorted(named, key=runs.index)
         assert by_readme == by_code, (
-            f"the README gives {by_readme}; ci_gate.py runs them as {by_code}"
+            f"the README gives {by_readme}; the tools job runs them as {by_code}"
         )
+
+    def test_make_ci_runs_the_same_scripts_in_the_same_order(self) -> None:
+        assert make_ci_runs() == tools_job_runs()
+
+    def test_no_job_runs_a_script_that_is_gone(self) -> None:
+        for job in ("fmt", "clippy", "test", "contract", "ui", "tools"):
+            runs = scripts_run(run_steps(read(TEST_YML), job))
+            assert set(runs) <= set(script_files()), (job, runs)
 
 
 # --------------------------------------------------------------------------- the Makefile
@@ -363,12 +370,12 @@ class TestTheMakefileIsWhatTheTextsSay:
 
 
 class TestCheckLocalesIsDescribedByWhatItDoes:
-    def test_it_covers_the_manifest_strings_and_the_shared_keys_and_ci_gate_runs_it(
+    def test_it_covers_the_manifest_strings_and_the_shared_keys_and_the_tools_job_runs_it(
         self,
     ) -> None:
         calls = called_by_main(CHECK_LOCALES)
         assert {"check_nls_pair", "check_cross_platform_aiia_parity"} <= calls
-        runs = ci_gate_runs()
+        runs = tools_job_runs()
         assert "check_locales.py" in runs
         assert "check_i18n_locale_parity.py" in runs
 
@@ -513,10 +520,10 @@ class TestTheScannersTellTheDifference:
         self,
     ) -> None:
         text = (
-            "[`ci_gate.py`](ci_gate.py) runs scripts/check_x.py and "
+            "[`gate.py`](gate.py) runs scripts/check_x.py and "
             "`tests/test_y.py`, `a/b.py` and web_ui.pyc and run.sh, gate.mjs."
         )
-        assert names_in(text) == {"ci_gate.py", "check_x.py", "run.sh", "gate.mjs"}
+        assert names_in(text) == {"gate.py", "check_x.py", "run.sh", "gate.mjs"}
 
     def test_first_position_matches_whole_names_only(self) -> None:
         assert first_position("a my_gate.py b gate.py", "gate.py") == 15
@@ -548,12 +555,12 @@ class TestTheScannersTellTheDifference:
         }
 
     def test_command_words_keep_a_path_and_its_last_segment(self) -> None:
-        assert command_words(["uv run python scripts/ci_gate.py --ci"]) == {
+        assert command_words(["uv run python scripts/gate.py --ci"]) == {
             "uv",
             "run",
             "python",
-            "scripts/ci_gate.py",
-            "ci_gate.py",
+            "scripts/gate.py",
+            "gate.py",
             "--ci",
         }
 
@@ -569,28 +576,33 @@ class TestTheScannersTellTheDifference:
         assert "g.py" in words
         assert "--with-coverage" not in words
 
-    def test_ci_gate_runs_follow_the_source_through_variables_and_helpers(self) -> None:
-        source = (
-            "def _helper(v):\n"
-            '    return ["node", "scripts/c.mjs"]\n\n'
-            "def _main_impl(argv):\n"
-            '    cmd = ["uv", "run", "python", "scripts/b.py"]\n'
-            '    unused = ["scripts/z.py"]\n'
-            '    _run(["uv", "run", "python", "scripts/a.py", "--check"])\n'
-            '    node_cmd = _helper("x")\n'
-            "    _run(cmd)\n"
-            "    _run(node_cmd)\n"
-            '    _run(["ruff", "check"])\n'
+    def test_the_run_steps_of_a_job_are_read_in_order(self) -> None:
+        workflow = (
+            "jobs:\n"
+            "  other:\n"
+            "    steps:\n"
+            "      - run: uv run python scripts/z.py\n"
+            "  tools:\n"
+            "    steps:\n"
+            "      - uses: actions/checkout@abc\n"
+            "      - run: |\n"
+            "          uv run ruff check .\n"
+            "          uv run python scripts/a.py --check\n"
+            "      - name: node\n"
+            "        run: node scripts/c.mjs --quiet\n"
+            "      - run: uv run python scripts/b.py\n"
         )
-        assert ci_gate_runs(source) == ["a.py", "b.py", "c.mjs"]
+        assert tools_job_runs(workflow) == ["a.py", "c.mjs", "b.py"]
 
     def test_the_real_texts_are_read_with_something_in_them(self) -> None:
         text = read(README)
         assert len(makefile_table(text)) >= 9
-        assert "ci_gate.py" in names_in(bullet(text, "ci_gate.py"))
+        assert len(names_in(ci_jobs_paragraph(text))) >= 15
         assert len(bullets_of(section(text, "i18n static gates"))) >= 8
         assert "check_nls_pair" in called_by_main(CHECK_LOCALES)
-        runs = ci_gate_runs()
+        runs = tools_job_runs()
         assert len(set(runs)) >= 17
         assert runs.index("minify_assets.py") < runs.index("precompress_static.py")
         assert "red_team_i18n_runtime.mjs" in runs
+        assert "check_i18n_rs_no_cjk.py" in runs
+        assert make_ci_runs()
