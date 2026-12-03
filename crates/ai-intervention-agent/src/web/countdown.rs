@@ -50,7 +50,43 @@ fn int_from_text(text: &str) -> Option<i64> {
     Some(i64::try_from(parsed).unwrap_or(if parsed < 0 { i64::MIN } else { i64::MAX }))
 }
 
-/// `_get_default_auto_resubmit_timeout_from_config`: the countdown of a task that names none.
+/// `_get_default_auto_resubmit_timeout_from_config` over a typed snapshot: the countdown of a task
+/// that names none. A handle with a manager reads its own table first, through
+/// `config_sync::default_auto_resubmit_timeout`, and gets the same number from a validated one.
 pub fn default_auto_resubmit_timeout(config: &Config) -> i64 {
     validate_auto_resubmit_timeout(config.feedback.frontend_countdown)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn config_with_countdown(value: i64) -> Config {
+        let mut config = Config::default();
+        config.feedback.frontend_countdown = value;
+        config
+    }
+
+    #[test]
+    fn the_default_countdown_is_off_or_held_between_the_limits() {
+        let cases = [
+            (i64::MIN, 0),
+            (-5, 0),
+            (0, 0),
+            (1, 10),
+            (9, 10),
+            (10, 10),
+            (240, 240),
+            (3600, 3600),
+            (3601, 3600),
+            (i64::MAX, 3600),
+        ];
+        for (setting, want) in cases {
+            assert_eq!(
+                default_auto_resubmit_timeout(&config_with_countdown(setting)),
+                want,
+                "{setting}"
+            );
+        }
+    }
 }

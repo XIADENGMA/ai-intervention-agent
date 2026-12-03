@@ -1,0 +1,55 @@
+{
+  "name": "service_web_lease_exit_on_release",
+  "about": "A Web UI that was started with --exit-when-unused stops, with exit code 0, soon after the last lease is released.",
+  "server_args": [
+    "--exit-when-unused"
+  ],
+  "steps": [
+    {
+      "op": "request",
+      "id": "renew_a",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "request",
+      "id": "renew_b",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "mcp-process-0002"
+      }
+    },
+    {
+      "op": "request",
+      "id": "release_a",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    },
+    {
+      "op": "request",
+      "id": "still_up_with_one_lease",
+      "path": "/api/health"
+    },
+    {
+      "op": "request",
+      "id": "release_b",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "mcp-process-0002"
+      }
+    },
+    {
+      "op": "expect_exit",
+      "id": "exit",
+      "timeout_ms": 15000
+    }
+  ]
+}

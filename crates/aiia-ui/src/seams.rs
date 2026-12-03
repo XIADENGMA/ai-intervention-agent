@@ -117,9 +117,17 @@ pub trait ComposerPort {
     fn remember_unsent(&self, removed: &[TaskId], completed: &[TaskId]);
 }
 
-/// Turn Markdown into the page. Owner: S7. JS: `renderMarkdownContent` (`app.js:604`).
+/// Turn Markdown into the page. Owner: S7. JS: `renderMarkdownContent` (`app.js:604`) and
+/// `updateDescriptionDisplay` (`multi_task.js:2955`).
 pub trait Render {
+    /// `renderMarkdownContent(target, text, true)`. The paint waits for the next frame.
     fn markdown_into(&self, target: &web_sys::Element, text: &str);
+    /// `updateDescriptionDisplay(prompt)`: paint `#description` at once.
+    ///
+    /// Slice S7 added this method. `switchTask` calls it with the prompt of the cached task before
+    /// the details arrive, and `slices.md` lists only the call that waits for the frame. The two
+    /// calls skip on different marks, so one cannot stand in for the other.
+    fn show_prompt(&self, prompt: &str);
 }
 
 /// What the notification manager is told. JS: the objects that `dispatchEvent` of
@@ -220,6 +228,29 @@ pub trait Details {
     fn load(&self, id: &TaskId) -> LocalFuture<()>;
 }
 
+/// A request to focus the feedback box that arrived before the details of the task did. Owner:
+/// S3. JS: `maybeApplyPendingInputFocus` (`multi_task.js:4013`).
+///
+/// Slice S7 added this seam, for the end of `loadTaskDetails`. The old call reads
+/// `window.__aiiaFocusInputRequestAtMs` and clears it, so the owner decides whether the request
+/// is still fresh.
+pub trait FocusRequests {
+    fn apply_pending(&self);
+}
+
+/// The large view of a picture. Owner: S6. JS: `openImageModal(src, alt, undefined, { source:
+/// "prompt" })` and `closeImageModalFromPrompt` (`image-upload.js:1520`, `:1608`).
+///
+/// Slice S7 added this seam. A picture of the agent's message opens in the same viewer as a
+/// picture the user attached, and only the viewer knows which of the two it shows.
+pub trait ImageViewer {
+    /// Open the picture of the message. Gives `false` when the page has no viewer to open.
+    fn open_from_prompt(&self, src: &str, alt: &str) -> bool;
+    /// Close the viewer when it shows a picture of the message, and leave an attached picture
+    /// alone. Gives whether it closed one.
+    fn close_from_prompt(&self) -> bool;
+}
+
 /// The pictures of the composer. Owner: S6. JS: `collectImagesForTask` (`multi_task.js:3575`).
 pub trait Images {
     fn collect(&self, id: &TaskId) -> Vec<ImageItem>;
@@ -271,6 +302,134 @@ pub trait Animations {
     fn retire(&self);
     /// The page leaves the closed state: empty the container and start the sprout again.
     fn reactivate(&self);
+}
+
+/// Keep the page from announcing a change that it made itself. Owner: S2. JS:
+/// `window.suppressLocalConfigChangedEcho(ms)` (`multi_task.js:981`).
+///
+/// The server tells every open page when its configuration changes, and the page that made the
+/// change hears it too. The settings dialog calls this just before each request that changes the
+/// configuration (notification settings, reply settings, language), so that the page ignores the
+/// echo and does not reset a form that the person is still editing.
+pub trait ConfigEcho {
+    /// Ignore `config_changed` events for the next `ms` milliseconds.
+    fn suppress(&self, ms: u32);
+}
+
+/// What `describeTestResult` made of the answers of a test notification.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TestOutcome {
+    /// Something was delivered.
+    pub ok: bool,
+    /// A sentence that says why nothing was shown, when the notification manager has one.
+    pub hint: Option<String>,
+}
+
+/// The custom sound of this browser, as the notification manager keeps it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct CustomSoundMeta {
+    pub name: String,
+    /// In bytes.
+    pub size: f64,
+}
+
+/// A file that the person chose in a file box.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PickedFile {
+    pub name: String,
+    /// In bytes.
+    pub size: f64,
+    /// The MIME type that the browser reports.
+    pub mime: String,
+    /// The file itself. A host test has none.
+    pub file: Option<web_sys::File>,
+}
+
+/// What `saveCustomSoundFromFile` answers.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SoundSave {
+    Saved,
+    /// The code of the failure: `invalid_mime`, `too_large`, `read_failed`, `storage_failed`,
+    /// `decode_failed`, `duration_too_long`, or any other word.
+    Failed(String),
+}
+
+/// The notification manager as the settings dialog uses it. Owner: S8. JS: `notificationManager`
+/// (`notification-manager.js`), the members that `settings-manager.js` calls.
+///
+/// [`Notifier`] is what the rest of the page calls to tell the user about a task. This is the
+/// other direction: the dialog gives the manager its settings, asks what the browser can do, and
+/// runs the two test buttons and the custom sound.
+pub trait NotifyControl {
+    /// `updateConfig`: the settings changed.
+    fn update_config(&self, config: &aiia_ui_core::settings_rules::NotificationConfig);
+    /// `isSupported`.
+    fn is_supported(&self) -> bool;
+    /// `permission`.
+    fn permission(&self) -> aiia_ui_core::settings_rules::status::Permission;
+    /// `audioContext.state`, or `None` when there is no audio context.
+    fn audio_state(&self) -> Option<String>;
+    /// `sendNotification(title, body, { tag: "settings-test", requireInteraction: false })` and
+    /// `describeTestResult` of what it returned. `Err` is the message of an error that was thrown.
+    fn send_test(&self, title: &str, body: &str) -> LocalFuture<Result<TestOutcome, String>>;
+    /// `getCustomSoundMeta`.
+    fn custom_sound(&self) -> Option<CustomSoundMeta>;
+    /// `saveCustomSoundFromFile`. `Err` means the call threw.
+    fn save_custom_sound(&self, file: PickedFile) -> LocalFuture<Result<SoundSave, String>>;
+    /// `playSound("custom")`. A sound that cannot play is not an error for the dialog.
+    fn play_custom_sound(&self) -> LocalFuture<()>;
+    /// `clearCustomSound`.
+    fn clear_custom_sound(&self);
+}
+
+/// Tells when the settings of the page have been read and handed to the notification manager.
+/// Owner: S9. JS: `window.__aiiaNotificationSettingsApplied` (`app.js:2500`), a promise that
+/// always resolves.
+///
+/// S8 starts the notification manager after it, and S2 holds the announcement of tasks that
+/// arrived during an outage until it (`_afterNotificationSettings`, `multi_task.js:2055`), so that
+/// the first notification already follows what the person chose.
+pub trait SettingsApplied {
+    /// The first reading and applying of the settings is over, whether it worked or not.
+    fn is_applied(&self) -> bool;
+    /// Resolves when [`SettingsApplied::is_applied`] turns true. It never fails.
+    fn wait(&self) -> LocalFuture<()>;
+}
+
+/// The option boxes above the answer box and the placeholder of the answer box. Owner: S5. JS:
+/// `updateOptionsDisplay`, `rememberTaskOptionSet`, `showRememberedOptionsOfActiveTask` and
+/// `updateFeedbackPlaceholder` (`multi_task.js:3107`, `:2861`, `:2872`, `:3079`).
+///
+/// The implementation reads the active task, the task list and the saved ticks of the task from
+/// [`crate::AppCtx`] when it runs, and keeps no copy of them.
+pub trait OptionsView {
+    /// Draw the boxes of the active task. The boxes that are on screen for the same options stay,
+    /// with the ticks that the reader made. `defaults` marks the options that the AI recommends.
+    fn show(&self, options: &[String], defaults: &[bool]);
+    /// Keep the options of a task, so that a switch to that task can show its boxes before its
+    /// details arrive. A task that is not in the list, or is completed, is not remembered.
+    fn remember(&self, id: &TaskId, options: &[String], defaults: &[bool]);
+    /// Right after the active task changed: show the options that were remembered for it, or no
+    /// boxes until its details come.
+    fn show_remembered(&self);
+    /// Put the placeholder of the task in the answer box. `None` or a blank text gives the
+    /// translated default, which a change of language translates again.
+    fn placeholder(&self, custom: Option<&str>);
+}
+
+/// The byte counter under the answer box. Owner: S5. JS: `AIIA_FEEDBACK_CHAR_COUNTER.refresh()`
+/// (`multi_task.js:422`).
+pub trait CounterControl {
+    /// Count the answer again. The counter follows the `input` events of the answer box by itself.
+    /// A caller that sets the text without such an event asks for this.
+    fn refresh(&self);
+}
+
+/// "Insert code": read the clipboard and put the text into the answer box as a fenced code block.
+/// Owner: S5. JS: `insertCodeFromClipboard` (`app.js:1341`). The button of the answer box starts it
+/// by itself. The key Alt+C is bound by S4, which starts it through this seam.
+pub trait CodeInsert {
+    fn insert_from_clipboard(&self);
 }
 
 /// How the tabs of one origin share the task stream. JS: `window.multiTaskModule.sseSharedMode`
@@ -450,12 +609,20 @@ pub struct Seams {
     pub tabs: Rc<dyn Tabs>,
     pub new_task_hint: Rc<dyn NewTaskHint>,
     pub details: Rc<dyn Details>,
+    pub focus: Rc<dyn FocusRequests>,
+    pub viewer: Rc<dyn ImageViewer>,
     pub images: Rc<dyn Images>,
     pub countdown: Rc<dyn Countdown>,
     pub shortcuts: Rc<dyn Shortcuts>,
     pub theme: Rc<dyn ThemeControl>,
     pub help: Rc<dyn ShortcutHelp>,
     pub animations: Rc<dyn Animations>,
+    pub config_echo: Rc<dyn ConfigEcho>,
+    pub notify_control: Rc<dyn NotifyControl>,
+    pub settings_applied: Rc<dyn SettingsApplied>,
+    pub options: Rc<dyn OptionsView>,
+    pub counter: Rc<dyn CounterControl>,
+    pub code_insert: Rc<dyn CodeInsert>,
     /// Owner: S2.
     pub live: Rc<dyn Live>,
     /// The hooks of the board. A slice adds its own with [`HookHub::add`].
@@ -475,12 +642,20 @@ impl Seams {
             tabs: Rc::new(doubles::RecordingTabs::default()),
             new_task_hint: Rc::new(doubles::RecordingNewTaskHint::default()),
             details: Rc::new(doubles::RecordingDetails::default()),
+            focus: Rc::new(doubles::RecordingFocus::default()),
+            viewer: Rc::new(doubles::FakeImageViewer::default()),
             images: Rc::new(doubles::FakeImages::default()),
             countdown: Rc::new(doubles::FakeCountdown::default()),
             shortcuts: Rc::new(doubles::RecordingShortcuts::default()),
             theme: Rc::new(doubles::RecordingThemeControl::default()),
             help: Rc::new(doubles::RecordingShortcutHelp::default()),
             animations: Rc::new(doubles::RecordingAnimations::default()),
+            config_echo: Rc::new(doubles::RecordingConfigEcho::default()),
+            notify_control: Rc::new(doubles::FakeNotifyControl::default()),
+            settings_applied: Rc::new(doubles::ReadyApplied),
+            options: Rc::new(doubles::RecordingOptions::default()),
+            counter: Rc::new(doubles::RecordingCounter::default()),
+            code_insert: Rc::new(doubles::RecordingCodeInsert::default()),
             live: Rc::new(doubles::RecordingLive::default()),
             hooks: Rc::new(HookHub::default()),
         }
@@ -699,11 +874,16 @@ pub mod doubles {
     #[derive(Debug, Default)]
     pub struct RecordingRender {
         pub texts: RefCell<Vec<String>>,
+        pub prompts: RefCell<Vec<String>>,
     }
 
     impl Render for RecordingRender {
         fn markdown_into(&self, _target: &web_sys::Element, text: &str) {
             self.texts.borrow_mut().push(text.to_owned());
+        }
+
+        fn show_prompt(&self, prompt: &str) {
+            self.prompts.borrow_mut().push(prompt.to_owned());
         }
     }
 
@@ -860,6 +1040,96 @@ pub mod doubles {
         fn load(&self, id: &TaskId) -> LocalFuture<()> {
             self.loaded.borrow_mut().push(id.clone());
             Box::pin(std::future::ready(()))
+        }
+    }
+
+    /// Records the options and the placeholder that the details of a task showed, in order. The
+    /// other two calls of [`OptionsView`] are not what the details of a task make, so they are
+    /// counted apart.
+    #[derive(Debug, Default)]
+    pub struct ShownOptions {
+        pub shown: RefCell<Vec<(Vec<String>, Vec<bool>)>>,
+        pub placeholders: RefCell<Vec<Option<String>>>,
+        pub remembered: RefCell<Vec<TaskId>>,
+        pub show_remembered_calls: Cell<u32>,
+    }
+
+    impl OptionsView for ShownOptions {
+        fn show(&self, options: &[String], defaults: &[bool]) {
+            self.shown
+                .borrow_mut()
+                .push((options.to_vec(), defaults.to_vec()));
+        }
+
+        fn remember(&self, id: &TaskId, _options: &[String], _defaults: &[bool]) {
+            self.remembered.borrow_mut().push(id.clone());
+        }
+
+        fn show_remembered(&self) {
+            self.show_remembered_calls
+                .set(self.show_remembered_calls.get() + 1);
+        }
+
+        fn placeholder(&self, placeholder: Option<&str>) {
+            self.placeholders
+                .borrow_mut()
+                .push(placeholder.map(str::to_owned));
+        }
+    }
+
+    /// Counts the times that a pending focus request was applied.
+    #[derive(Debug, Default)]
+    pub struct RecordingFocus {
+        pub applied: Cell<u32>,
+    }
+
+    impl FocusRequests for RecordingFocus {
+        fn apply_pending(&self) {
+            self.applied.set(self.applied.get() + 1);
+        }
+    }
+
+    /// A viewer that keeps what it was asked to open. It opens whatever it is given, unless a
+    /// test says the page has no viewer.
+    #[derive(Debug)]
+    pub struct FakeImageViewer {
+        pub opened: RefCell<Vec<(String, String)>>,
+        pub closed: Cell<u32>,
+        /// What `open_from_prompt` answers.
+        pub available: Cell<bool>,
+        /// Whether a picture of the message is on view, which `close_from_prompt` answers.
+        pub showing_prompt: Cell<bool>,
+    }
+
+    impl Default for FakeImageViewer {
+        fn default() -> Self {
+            Self {
+                opened: RefCell::default(),
+                closed: Cell::new(0),
+                available: Cell::new(true),
+                showing_prompt: Cell::new(false),
+            }
+        }
+    }
+
+    impl ImageViewer for FakeImageViewer {
+        fn open_from_prompt(&self, src: &str, alt: &str) -> bool {
+            if !self.available.get() {
+                return false;
+            }
+            self.opened
+                .borrow_mut()
+                .push((src.to_owned(), alt.to_owned()));
+            self.showing_prompt.set(true);
+            true
+        }
+
+        fn close_from_prompt(&self) -> bool {
+            if !self.showing_prompt.replace(false) {
+                return false;
+            }
+            self.closed.set(self.closed.get() + 1);
+            true
         }
     }
 
@@ -1158,6 +1428,165 @@ pub mod doubles {
 
         fn reactivate(&self) {
             self.calls.push("reactivate");
+        }
+    }
+
+    /// Keeps the windows that were asked for, in milliseconds.
+    #[derive(Debug, Default)]
+    pub struct RecordingConfigEcho {
+        pub windows: RefCell<Vec<u32>>,
+    }
+
+    impl ConfigEcho for RecordingConfigEcho {
+        fn suppress(&self, ms: u32) {
+            self.windows.borrow_mut().push(ms);
+        }
+    }
+
+    /// A notification manager that keeps what it is told and answers from what a test put in. It
+    /// starts as a browser that supports notifications and has not been asked for permission, with
+    /// no audio context and no custom sound.
+    pub struct FakeNotifyControl {
+        pub configs: RefCell<Vec<aiia_ui_core::settings_rules::NotificationConfig>>,
+        pub supported: Cell<bool>,
+        pub permission: Cell<aiia_ui_core::settings_rules::status::Permission>,
+        pub audio: RefCell<Option<String>>,
+        pub test_answer: RefCell<Result<TestOutcome, String>>,
+        pub sound: RefCell<Option<CustomSoundMeta>>,
+        pub save_answer: RefCell<Result<SoundSave, String>>,
+        /// `send_test`, `save_custom_sound <name>`, `play_custom_sound` and `clear_custom_sound`,
+        /// in the order that they were called.
+        pub calls: Calls,
+    }
+
+    impl Default for FakeNotifyControl {
+        fn default() -> Self {
+            Self {
+                configs: RefCell::default(),
+                supported: Cell::new(true),
+                permission: Cell::new(aiia_ui_core::settings_rules::status::Permission::Other),
+                audio: RefCell::new(None),
+                test_answer: RefCell::new(Ok(TestOutcome {
+                    ok: true,
+                    hint: None,
+                })),
+                sound: RefCell::new(None),
+                save_answer: RefCell::new(Ok(SoundSave::Saved)),
+                calls: Calls::default(),
+            }
+        }
+    }
+
+    impl NotifyControl for FakeNotifyControl {
+        fn update_config(&self, config: &aiia_ui_core::settings_rules::NotificationConfig) {
+            self.configs.borrow_mut().push(config.clone());
+        }
+
+        fn is_supported(&self) -> bool {
+            self.supported.get()
+        }
+
+        fn permission(&self) -> aiia_ui_core::settings_rules::status::Permission {
+            self.permission.get()
+        }
+
+        fn audio_state(&self) -> Option<String> {
+            self.audio.borrow().clone()
+        }
+
+        fn send_test(&self, _title: &str, _body: &str) -> LocalFuture<Result<TestOutcome, String>> {
+            self.calls.push("send_test");
+            Box::pin(std::future::ready(self.test_answer.borrow().clone()))
+        }
+
+        fn custom_sound(&self) -> Option<CustomSoundMeta> {
+            self.sound.borrow().clone()
+        }
+
+        fn save_custom_sound(&self, file: PickedFile) -> LocalFuture<Result<SoundSave, String>> {
+            self.calls.push(format!("save_custom_sound {}", file.name));
+            let answer = self.save_answer.borrow().clone();
+            if matches!(answer, Ok(SoundSave::Saved)) {
+                *self.sound.borrow_mut() = Some(CustomSoundMeta {
+                    name: file.name,
+                    size: file.size,
+                });
+            }
+            Box::pin(std::future::ready(answer))
+        }
+
+        fn play_custom_sound(&self) -> LocalFuture<()> {
+            self.calls.push("play_custom_sound");
+            Box::pin(std::future::ready(()))
+        }
+
+        fn clear_custom_sound(&self) {
+            self.calls.push("clear_custom_sound");
+            *self.sound.borrow_mut() = None;
+        }
+    }
+
+    /// Says that the settings are applied at once, which is what a page without a settings dialog
+    /// can claim.
+    #[derive(Debug, Default)]
+    pub struct ReadyApplied;
+
+    impl SettingsApplied for ReadyApplied {
+        fn is_applied(&self) -> bool {
+            true
+        }
+
+        fn wait(&self) -> LocalFuture<()> {
+            Box::pin(std::future::ready(()))
+        }
+    }
+
+    /// Records the calls of the option boxes, in order, with their data.
+    #[derive(Debug, Default)]
+    pub struct RecordingOptions {
+        pub calls: Calls,
+    }
+
+    impl OptionsView for RecordingOptions {
+        fn show(&self, options: &[String], defaults: &[bool]) {
+            self.calls.push(format!("show {options:?} {defaults:?}"));
+        }
+
+        fn remember(&self, id: &TaskId, options: &[String], defaults: &[bool]) {
+            self.calls
+                .push(format!("remember {id} {options:?} {defaults:?}"));
+        }
+
+        fn show_remembered(&self) {
+            self.calls.push("show_remembered");
+        }
+
+        fn placeholder(&self, custom: Option<&str>) {
+            self.calls.push(format!("placeholder {custom:?}"));
+        }
+    }
+
+    /// Counts the refreshes of the byte counter.
+    #[derive(Debug, Default)]
+    pub struct RecordingCounter {
+        pub refreshed: Cell<u32>,
+    }
+
+    impl CounterControl for RecordingCounter {
+        fn refresh(&self) {
+            self.refreshed.set(self.refreshed.get() + 1);
+        }
+    }
+
+    /// Counts the requests to insert code from the clipboard.
+    #[derive(Debug, Default)]
+    pub struct RecordingCodeInsert {
+        pub asked: Cell<u32>,
+    }
+
+    impl CodeInsert for RecordingCodeInsert {
+        fn insert_from_clipboard(&self) {
+            self.asked.set(self.asked.get() + 1);
         }
     }
 }
@@ -1464,6 +1893,46 @@ mod tests {
     }
 
     #[test]
+    fn the_options_focus_and_viewer_doubles_record_what_they_get() {
+        let seams = Seams::doubles();
+        seams.options.show(&["a".to_owned()], &[true]);
+        seams.options.placeholder(None);
+        seams.focus.apply_pending();
+        assert!(!seams.viewer.close_from_prompt(), "nothing is open");
+        assert!(seams.viewer.open_from_prompt("/a.png", "alt"));
+
+        let options = ShownOptions::default();
+        options.show(&["x".to_owned(), "y".to_owned()], &[false, true]);
+        options.placeholder(Some("say it"));
+        options.placeholder(None);
+        assert_eq!(
+            *options.shown.borrow(),
+            [(vec!["x".to_owned(), "y".to_owned()], vec![false, true])]
+        );
+        assert_eq!(
+            *options.placeholders.borrow(),
+            [Some("say it".to_owned()), None]
+        );
+
+        let focus = RecordingFocus::default();
+        focus.apply_pending();
+        focus.apply_pending();
+        assert_eq!(focus.applied.get(), 2);
+
+        let viewer = FakeImageViewer::default();
+        assert!(viewer.open_from_prompt("/b.png", ""));
+        assert!(viewer.close_from_prompt());
+        assert!(!viewer.close_from_prompt(), "closed once");
+        viewer.available.set(false);
+        assert!(!viewer.open_from_prompt("/c.png", ""));
+        assert_eq!(
+            *viewer.opened.borrow(),
+            [("/b.png".to_owned(), String::new())]
+        );
+        assert_eq!(viewer.closed.get(), 1);
+    }
+
+    #[test]
     fn the_animation_double_keeps_the_order_of_the_calls() {
         let animations = RecordingAnimations::default();
         animations.retire();
@@ -1475,5 +1944,109 @@ mod tests {
         );
         let seams = Seams::doubles();
         seams.animations.retire();
+    }
+
+    #[test]
+    fn the_echo_double_keeps_the_windows_in_order() {
+        let echo = RecordingConfigEcho::default();
+        echo.suppress(5000);
+        echo.suppress(1);
+        assert_eq!(*echo.windows.borrow(), [5000, 1]);
+        Seams::doubles().config_echo.suppress(5000);
+    }
+
+    #[test]
+    fn the_notification_double_answers_from_what_a_test_set_and_keeps_the_sound() {
+        use futures_util::FutureExt;
+
+        let notify = FakeNotifyControl::default();
+        assert!(notify.is_supported());
+        assert_eq!(notify.audio_state(), None);
+        assert_eq!(notify.custom_sound(), None);
+        assert_eq!(
+            notify.send_test("t", "b").now_or_never(),
+            Some(Ok(TestOutcome {
+                ok: true,
+                hint: None
+            }))
+        );
+        *notify.test_answer.borrow_mut() = Err("boom".into());
+        assert_eq!(
+            notify.send_test("t", "b").now_or_never(),
+            Some(Err("boom".to_owned()))
+        );
+
+        let file = PickedFile {
+            name: "ding.mp3".into(),
+            size: 2048.0,
+            mime: "audio/mpeg".into(),
+            file: None,
+        };
+        assert_eq!(
+            notify.save_custom_sound(file.clone()).now_or_never(),
+            Some(Ok(SoundSave::Saved))
+        );
+        assert_eq!(
+            notify.custom_sound(),
+            Some(CustomSoundMeta {
+                name: "ding.mp3".into(),
+                size: 2048.0
+            })
+        );
+        *notify.save_answer.borrow_mut() = Ok(SoundSave::Failed("too_large".into()));
+        notify.clear_custom_sound();
+        assert!(notify.save_custom_sound(file).now_or_never().is_some());
+        assert_eq!(notify.custom_sound(), None, "a refused file is not kept");
+        assert_eq!(
+            notify.calls.all(),
+            [
+                "send_test",
+                "send_test",
+                "save_custom_sound ding.mp3",
+                "clear_custom_sound",
+                "save_custom_sound ding.mp3"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_page_without_a_settings_dialog_is_applied_from_the_start() {
+        use futures_util::FutureExt;
+
+        let applied = Seams::doubles().settings_applied;
+        assert!(applied.is_applied());
+        assert_eq!(applied.wait().now_or_never(), Some(()));
+    }
+
+    #[test]
+    fn the_composer_doubles_keep_their_calls_in_order() {
+        let options = RecordingOptions::default();
+        options.show(&["a".to_owned(), "b".to_owned()], &[true]);
+        options.remember(&TaskId::from("t1"), &["a".to_owned()], &[]);
+        options.show_remembered();
+        options.placeholder(Some("Say it"));
+        options.placeholder(None);
+        assert_eq!(
+            options.calls.all(),
+            [
+                "show [\"a\", \"b\"] [true]",
+                "remember t1 [\"a\"] []",
+                "show_remembered",
+                "placeholder Some(\"Say it\")",
+                "placeholder None",
+            ]
+        );
+
+        let seams = Seams::doubles();
+        seams.counter.refresh();
+        seams.code_insert.insert_from_clipboard();
+        seams.code_insert.insert_from_clipboard();
+        let counter = RecordingCounter::default();
+        counter.refresh();
+        counter.refresh();
+        assert_eq!(counter.refreshed.get(), 2);
+        let insert = RecordingCodeInsert::default();
+        insert.insert_from_clipboard();
+        assert_eq!(insert.asked.get(), 1);
     }
 }

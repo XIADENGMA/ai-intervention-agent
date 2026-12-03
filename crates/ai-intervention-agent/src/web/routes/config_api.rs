@@ -10,7 +10,7 @@
 //! 4. The queue holds no task: the single question that the process was started for.
 //!
 //! The first request also registers the callback that carries a change of the countdown setting
-//! to the tasks (see `web::single_task`).
+//! to the tasks (see `web::config_sync`).
 
 use std::sync::Arc;
 
@@ -24,10 +24,11 @@ use super::get;
 use crate::clock::Clock;
 use crate::config::Config;
 use crate::tasks::{Task, TaskQueue};
+use crate::web::config_sync::ensure_task_queue_runtime_hooks;
 use crate::web::countdown::default_auto_resubmit_timeout;
 use crate::web::errors;
 use crate::web::limiter::Policy;
-use crate::web::single_task::{SingleTask, SingleTaskState, ensure_task_queue_runtime_hooks};
+use crate::web::single_task::{SingleTask, SingleTaskState};
 use crate::web::state::AppState;
 
 pub fn routes() -> Router<AppState> {
