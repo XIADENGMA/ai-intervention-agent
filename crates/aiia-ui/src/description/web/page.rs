@@ -154,6 +154,12 @@ impl Render for WebRender {
             describer.markdown_into(target, text);
         }
     }
+
+    fn show_prompt(&self, prompt: &str) {
+        if let Some(describer) = self.describer.upgrade() {
+            describer.show_prompt(prompt);
+        }
+    }
 }
 
 /// What `loadTaskDetails` needs besides the seams.

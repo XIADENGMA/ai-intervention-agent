@@ -72,9 +72,17 @@ pub trait ComposerPort {
     fn focus(&self);
 }
 
-/// Turn Markdown into the page. Owner: S7. JS: `renderMarkdownContent` (`app.js:604`).
+/// Turn Markdown into the page. Owner: S7. JS: `renderMarkdownContent` (`app.js:604`) and
+/// `updateDescriptionDisplay` (`multi_task.js:2955`).
 pub trait Render {
+    /// `renderMarkdownContent(target, text, true)`. The paint waits for the next frame.
     fn markdown_into(&self, target: &web_sys::Element, text: &str);
+    /// `updateDescriptionDisplay(prompt)`: paint `#description` at once.
+    ///
+    /// Slice S7 added this method. `switchTask` calls it with the prompt of the cached task before
+    /// the details arrive, and `slices.md` lists only the call that waits for the frame. The two
+    /// calls skip on different marks, so one cannot stand in for the other.
+    fn show_prompt(&self, prompt: &str);
 }
 
 /// What the notification manager is told. JS: the objects that `dispatchEvent` of
@@ -403,11 +411,16 @@ pub mod doubles {
     #[derive(Debug, Default)]
     pub struct RecordingRender {
         pub texts: RefCell<Vec<String>>,
+        pub prompts: RefCell<Vec<String>>,
     }
 
     impl Render for RecordingRender {
         fn markdown_into(&self, _target: &web_sys::Element, text: &str) {
             self.texts.borrow_mut().push(text.to_owned());
+        }
+
+        fn show_prompt(&self, prompt: &str) {
+            self.prompts.borrow_mut().push(prompt.to_owned());
         }
     }
 
