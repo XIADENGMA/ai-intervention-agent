@@ -707,6 +707,70 @@ async fn a_cancelled_call_gets_no_answer_and_its_task_is_closed() {
     assert_eq!(answer["id"], 12);
 }
 
+fn modern_envelope() -> Value {
+    json!({
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {"name": "test", "version": "1"},
+        "io.modelcontextprotocol/clientCapabilities": {},
+    })
+}
+
+fn cancel_of(id: u64) -> Value {
+    json!({
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {"requestId": id, "reason": "user"},
+    })
+}
+
+/// The messages with an id that are left on the output once the server has stopped.
+async fn answers_after_the_end(rig: &mut Rig) -> Vec<Value> {
+    rig.client.close_input();
+    tokio::time::timeout(Duration::from_secs(10), &mut rig.serving)
+        .await
+        .expect("the server stops")
+        .expect("join");
+    let mut left = Vec::new();
+    while let Some(message) = rig.client.read_within(ms(200)).await {
+        if message.get("id").is_some() {
+            left.push(message);
+        }
+    }
+    left
+}
+
+// The three lines go out in one write. The loop has read the cancel before the task of the call
+// can run, so only a call that is in the table when the loop moves on is found by the cancel.
+// A call that the cancel missed would be answered as "Connection closed" at the end.
+#[tokio::test]
+async fn a_cancel_in_the_next_line_finds_the_call_of_the_handshake_era() {
+    let mut rig = rig().await;
+    rig.client.handshake().await;
+    let call = tool_call(11, &json!({"message": "wait"}), None);
+    let ping = json!({"jsonrpc": "2.0", "id": 12, "method": "ping"});
+    let lines = format!("{call}\n{}\n{ping}\n", cancel_of(11));
+    rig.client.send_raw(&lines).await;
+    assert_eq!(rig.client.answer().await["id"], 12);
+    assert_eq!(answers_after_the_end(&mut rig).await, Vec::<Value>::new());
+}
+
+#[tokio::test]
+async fn a_cancel_in_the_next_line_finds_the_call_of_the_modern_era() {
+    let mut rig = rig().await;
+    let mut call = tool_call(11, &json!({"message": "wait"}), None);
+    call["params"]["_meta"] = modern_envelope();
+    let list = json!({
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/list",
+        "params": {"_meta": modern_envelope()},
+    });
+    let lines = format!("{call}\n{}\n{list}\n", cancel_of(11));
+    rig.client.send_raw(&lines).await;
+    assert_eq!(rig.client.answer().await["id"], 12);
+    assert_eq!(answers_after_the_end(&mut rig).await, Vec::<Value>::new());
+}
+
 #[tokio::test]
 async fn the_end_of_the_input_answers_a_running_call_and_closes_its_task() {
     let mut rig = rig().await;

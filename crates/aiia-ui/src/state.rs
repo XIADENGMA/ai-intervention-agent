@@ -1,9 +1,9 @@
 //! The values that the page keeps between events: what the `window.*` globals of
 //! `multi_task.js:2-142` held.
 //!
-//! Some of these types belong to a later slice and exist here only so that [`crate::AppCtx`] can
-//! name them. Each one says which slice owns it. When that slice lands, it replaces the type in
-//! this file with a `pub use` of its own, and no field of `AppCtx` changes.
+//! A type that another crate or module owns is re-exported here with a `pub use`, so that
+//! [`crate::AppCtx`] names every field from one place. The rest are the records that the page
+//! itself keeps.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -81,15 +81,6 @@ pub use aiia_ui_core::theme::Theme;
 /// `aiia-ui-core`. [`crate::AppCtx::settings`] mirrors the copy that the dialog holds.
 pub use aiia_ui_core::settings_rules::Settings;
 
-/// A toast that is waiting or showing. The status line of this crate writes the single
-/// `#_aiia-toast` pill itself, as the old script does, and this list is for slices that want to
-/// show their own.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Toast {
-    pub message: String,
-    pub duration_ms: u32,
-}
-
 /// The text that the unsent bar offers back. Owner: slice S3.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Unsent {
@@ -127,17 +118,11 @@ pub struct OptionSet {
     pub defaults: Vec<bool>,
 }
 
-/// The countdown of a task that is not the one on screen (`taskCountdowns`). Owner: slice S4.
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
-pub struct CountdownRecord {
-    pub remaining: f64,
-    pub timeout: f64,
-}
-
-/// Everything the page keeps for one task. One record replaces the eight maps keyed by task id
-/// in `multi_task.js:2-142`: `taskDeadlines`, `taskCountdowns`, `taskTextareaContents`,
-/// `taskOptionsStates`, `taskOptionSets`, `taskImages`, `autoSubmitAttempted` and
-/// `__aiiaTypingAutoExtendBlocked`.
+/// What the composer parks for one task while another task is on screen: the maps
+/// `taskTextareaContents`, `taskOptionsStates`, `taskOptionSets` and `taskImages` of
+/// `multi_task.js:2-142`. The other four maps (`taskDeadlines`, `taskCountdowns`,
+/// `autoSubmitAttempted` and `__aiiaTypingAutoExtendBlocked`) belong to the countdown of the
+/// board, in `aiia_ui_core::countdown`.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct TaskLocal {
     /// The text of the composer, parked while another task is on screen.
@@ -146,13 +131,6 @@ pub struct TaskLocal {
     pub options_state: Option<Vec<bool>>,
     pub option_set: Option<OptionSet>,
     pub images: Vec<ImageItem>,
-    /// Absolute server time in seconds at which the task times out.
-    pub deadline: Option<f64>,
-    pub countdown: Option<CountdownRecord>,
-    /// The automatic submit has been tried for this task.
-    pub auto_submit_attempted: bool,
-    /// The server refused more typing extensions (422 `extends_limit_reached`).
-    pub extend_blocked: bool,
 }
 
 /// The records of all tasks.
@@ -231,8 +209,6 @@ mod tests {
         let record = TaskLocal::default();
         assert_eq!(record.text, None);
         assert!(record.images.is_empty());
-        assert!(!record.auto_submit_attempted);
-        assert!(!record.extend_blocked);
         assert_eq!(TypingStamp::default().last_typing_task, None);
     }
 }

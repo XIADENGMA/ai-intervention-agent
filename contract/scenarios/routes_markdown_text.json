@@ -1,0 +1,45 @@
+{
+ "name": "routes_markdown_text",
+ "about": "The server sends a message as Markdown text and never as HTML. A task whose prompt has a heading, a checked item, a code fence and raw HTML comes back from GET /api/config unchanged, with prompt_html as an empty string. The html query parameter changes nothing, whatever its value.",
+ "fuzzy": {
+  "$.deadline": "any"
+ },
+ "steps": [
+  {
+   "op": "request",
+   "id": "post_task",
+   "method": "POST",
+   "path": "/api/tasks",
+   "json": {
+    "task_id": "first",
+    "prompt": "# Title\n\n- [x] done\n\n```python\nprint(1)\n```\n\n<b>raw</b>",
+    "auto_resubmit_timeout": 0
+   }
+  },
+  {
+   "op": "request",
+   "id": "config_makes_the_task_active",
+   "path": "/api/config"
+  },
+  {
+   "op": "request",
+   "id": "config_active_task",
+   "path": "/api/config"
+  },
+  {
+   "op": "request",
+   "id": "html_parameter_1",
+   "path": "/api/config?html=1"
+  },
+  {
+   "op": "request",
+   "id": "html_parameter_0",
+   "path": "/api/config?html=0"
+  },
+  {
+   "op": "request",
+   "id": "html_parameter_true",
+   "path": "/api/config?html=true"
+  }
+ ]
+}
