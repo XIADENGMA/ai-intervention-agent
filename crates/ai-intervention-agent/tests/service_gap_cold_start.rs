@@ -120,9 +120,15 @@ impl Setup {
                 })
             })
             .collect();
+        // Python joins each thread for 30 s and then fails with "a
+        // start_web_service call hung". Without a bound a deadlock would
+        // stop the whole test run instead of failing this test.
         let mut results = Vec::new();
         for call in calls {
-            results.push(call.await.expect("the call did not panic"));
+            let finished = tokio::time::timeout(Duration::from_secs(30), call)
+                .await
+                .expect("a start_web_service call hung");
+            results.push(finished.expect("the call did not panic"));
         }
         results
     }
