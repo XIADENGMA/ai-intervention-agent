@@ -1,2 +1,2 @@
 # Slice mcp-modern. Each scenario leaves this list when the Rust server matches its golden file.
-# None are left: the 28 scenarios of the 2026-07-28 era pass.
+# None are left: the 30 scenarios of the 2026-07-28 era pass.
