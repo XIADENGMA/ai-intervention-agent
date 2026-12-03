@@ -776,7 +776,8 @@ fn click_url_from_template(
         } else {
             ""
         };
-        warn!("the rendered bark_url_template is not a link, so it is ignored{hint}");
+        // Python shows what the template came to, which is what a user needs to fix it.
+        warn!(%rendered, "the rendered bark_url_template is not a link, so it is ignored{hint}");
     }
     None
 }
