@@ -876,6 +876,13 @@ impl SettingsPage for FakePage {
             .map(|_| format!("Unexpected token in JSON: {text}"))
     }
 
+    fn response_json_error(&self, text: &str) -> LocalFuture<Option<String>> {
+        let message = self
+            .json_error(text)
+            .map(|message| format!("Failed to execute 'json' on 'Response': {message}"));
+        Box::pin(std::future::ready(message))
+    }
+
     fn warn(&self, message: &str) {
         self.state.borrow_mut().warnings.push(message.to_owned());
     }

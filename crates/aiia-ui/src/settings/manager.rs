@@ -452,7 +452,16 @@ impl Manager {
             .await
         {
             Ok(response) if response.ok() => match self.parse(&response.body) {
-                Ok(value) => server = Some(value),
+                Ok(value) => {
+                    // Reading `status` of `null`, or `enabled` of a missing `config`, throws in
+                    // the old script, and the catch warns the same way as for a failed call.
+                    if let Some(message) = Settings::server_read_error(&value) {
+                        self.page.warn(&format!(
+                            "Load settings from server failed; falling back to localStorage: {message}"
+                        ));
+                    }
+                    server = Some(value);
+                }
                 Err(message) => self.page.warn(&format!(
                     "Load settings from server failed; falling back to localStorage: {message}"
                 )),
@@ -465,7 +474,7 @@ impl Manager {
         let stored = self.ctx.local().get(STORAGE_KEY);
         // The old script reads the saved copy only when the server gave no settings, and a copy
         // that is no JSON is a warning there.
-        let from_server = server.as_ref().and_then(Settings::from_server).is_some();
+        let from_server = server.as_ref().and_then(Settings::from_answer).is_some();
         if !from_server
             && let Some(text) = stored.as_deref().filter(|text| !text.is_empty())
             && let Err(message) = self.parse(text)
@@ -940,6 +949,14 @@ impl Manager {
             }
             Ok(response) => match self.parse(&response.body) {
                 Err(reason) => {
+                    // The old script read the answer with `response.json()`, and the toast shows
+                    // the message of that error. Chrome puts a prefix in front of the message of
+                    // `JSON.parse`, so the page asks the browser for the message of `json()`.
+                    let reason = self
+                        .page
+                        .response_json_error(&response.body)
+                        .await
+                        .unwrap_or(reason);
                     self.page
                         .error(&format!("Bark test notification failed: {reason}"));
                     bark_test_failed(&reason)
@@ -1518,6 +1535,11 @@ impl Manager {
         match self.send(request).await {
             Ok(response) if response.ok() => match self.parse(&response.body) {
                 Ok(body) => {
+                    if body.is_null() {
+                        // `data.status` of null throws, and the catch warns.
+                        self.page
+                            .warn(&format!("Load feedback config failed: {}", null_read(true)));
+                    }
                     self.show_config_path(&body);
                     load_feedback(true, Some(&body))
                 }
@@ -1934,6 +1956,14 @@ impl Manager {
             }
         };
         let body = self.parse(&response.body).ok();
+        if body.as_ref().is_some_and(Value::is_null) {
+            // `data.status` of null throws, and the catch logs it. A refusal reads `data.message`
+            // of null instead, and that throws too. The line on screen is the plain failure.
+            self.page.error(&format!(
+                "Reset feedback config failed: {}",
+                null_read(response.ok())
+            ));
+        }
         let outcome = feedback_reset_outcome(response.ok(), body.as_ref());
         if let FeedbackReset::Done { defaults, .. } = &outcome {
             match defaults {
