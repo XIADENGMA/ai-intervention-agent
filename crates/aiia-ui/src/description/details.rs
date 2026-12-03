@@ -12,7 +12,7 @@
 use std::rc::Rc;
 
 use aiia_types::task::{TaskDetail, TaskDetailResponse};
-use aiia_ui_core::js::encode_uri_component;
+use aiia_ui_core::js::{encode_uri_component, number_to_string};
 use aiia_ui_web::http::HttpRequest;
 use leptos::prelude::*;
 
@@ -170,8 +170,11 @@ async fn load(ctx: AppCtx, page: &dyn DetailsPage, id: &TaskId) {
             seams
                 .countdown
                 .start(&TaskId::from(task.task_id.as_str()), remaining, total);
+            // A number the way a template string writes it, and `undefined` for a missing total.
             page.log_debug(&format!(
-                "First-time countdown start: {id}, remaining {remaining}s / total {total:?}s"
+                "First-time countdown start: {id}, remaining {}s / total {}s",
+                number_to_string(remaining),
+                total.map_or_else(|| "undefined".to_owned(), number_to_string),
             ));
         }
         CountdownStart::Leave => {
@@ -530,6 +533,37 @@ mod tests {
                     .borrow()
                     .contains(&"Countdown already exists; not resetting: t1".to_owned())
             );
+        });
+    }
+
+    #[test]
+    fn the_first_countdown_is_logged_with_the_numbers_as_a_template_string_writes_them() {
+        with_rig(|rig| {
+            rig.ctx.active.set(Some(TaskId::from("t1")));
+            answer(&rig, "t1", FULL);
+            run(&rig, "t1");
+            assert!(
+                rig.page.debug.borrow().contains(
+                    &"First-time countdown start: t1, remaining 119s / total 120s".into()
+                )
+            );
+        });
+    }
+
+    #[test]
+    fn a_countdown_with_no_total_logs_undefined_as_the_old_line_does() {
+        with_rig(|rig| {
+            rig.ctx.active.set(Some(TaskId::from("t1")));
+            answer(
+                &rig,
+                "t1",
+                r#"{"success":true,"task":{"task_id":"t1","prompt":"p","remaining_time":30}}"#,
+            );
+            run(&rig, "t1");
+            assert_eq!(rig.countdown.calls.all(), ["start t1 30 None"]);
+            assert!(rig.page.debug.borrow().contains(
+                &"First-time countdown start: t1, remaining 30s / total undefineds".into()
+            ));
         });
     }
 
