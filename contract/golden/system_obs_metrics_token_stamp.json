@@ -1,0 +1,35 @@
+{
+  "scenario": "system_obs_metrics_token_stamp",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "metrics",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/metrics"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: text/plain; version=0.0.4; charset=utf-8",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 120",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "text",
+          "text": "# HELP aiia_uptime_seconds Process uptime in seconds since the AI Intervention Agent server started.\n# TYPE aiia_uptime_seconds gauge\naiia_uptime_seconds <number>\n# HELP aiia_build_info Static labels carrying build metadata; value is always 1 (info-style gauge).\n# TYPE aiia_build_info gauge\naiia_build_info{version=\"1.9.2\",git_commit=\"unknown\",git_branch=\"unknown\",git_dirty=\"unknown\"} 1\n# HELP aiia_sse_emit_total Total SSE events emitted.\n# TYPE aiia_sse_emit_total counter\naiia_sse_emit_total 0\n# HELP aiia_sse_gap_warnings_total Total gap_warning events sent because the event ID that a client resumed from was older than the history window.\n# TYPE aiia_sse_gap_warnings_total counter\naiia_sse_gap_warnings_total 0\n# HELP aiia_sse_backpressure_discards_total Total times the server dropped a subscriber because its queue was full or its backlog went over the threshold.\n# TYPE aiia_sse_backpressure_discards_total counter\naiia_sse_backpressure_discards_total 0\n# HELP aiia_sse_heartbeat_total Total SSE heartbeat events (\"event: heartbeat\") pushed to subscribers.\n# TYPE aiia_sse_heartbeat_total counter\naiia_sse_heartbeat_total 0\n# HELP aiia_sse_oversize_drops_total Total events dropped because their serialized payload exceeded the per-event size cap.\n# TYPE aiia_sse_oversize_drops_total counter\naiia_sse_oversize_drops_total 0\n# HELP aiia_sse_subscriber_count Current active SSE subscribers (instantaneous).\n# TYPE aiia_sse_subscriber_count gauge\naiia_sse_subscriber_count 0\n# HELP aiia_sse_history_size Number of events now in the SSE history buffer (instantaneous, at most 128).\n# TYPE aiia_sse_history_size gauge\naiia_sse_history_size 0\n# HELP aiia_sse_latest_event_id Monotonically increasing ID of the last SSE event emitted.\n# TYPE aiia_sse_latest_event_id gauge\naiia_sse_latest_event_id 0\n# HELP aiia_task_queue_size Current number of tasks in the task queue (instantaneous). It counts pending, active and completed tasks that the server has not removed yet.\n# TYPE aiia_task_queue_size gauge\naiia_task_queue_size 0\n# HELP aiia_task_queue_max Configured capacity of the task queue (max_tasks) for unanswered tasks. Answered tasks that wait for cleanup do not count.\n# TYPE aiia_task_queue_max gauge\naiia_task_queue_max 10\n# HELP aiia_recent_errors_5min Number of ERROR/CRITICAL log entries in the last 5 minutes (rolling).\n# TYPE aiia_recent_errors_5min gauge\naiia_recent_errors_5min 0\n# HELP aiia_notification_enabled Whether the notification subsystem is enabled (1) or disabled (0).\n# TYPE aiia_notification_enabled gauge\naiia_notification_enabled 1\n# HELP aiia_notification_queue_size Current backlog size of the notification delivery queue.\n# TYPE aiia_notification_queue_size gauge\naiia_notification_queue_size 0\n# HELP aiia_notification_events_finalized_total Total notification events that have reached a terminal state (success or final failure).\n# TYPE aiia_notification_events_finalized_total counter\naiia_notification_events_finalized_total 0\n# HELP aiia_notification_events_in_flight Notification events currently in flight (between submit and terminal state).\n# TYPE aiia_notification_events_in_flight gauge\naiia_notification_events_in_flight 0\n"
+        }
+      }
+    }
+  ]
+}

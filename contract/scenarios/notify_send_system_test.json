@@ -1,0 +1,101 @@
+{
+  "name": "notify_send_system_test",
+  "about": "The self-test of the channels. The system channel is off, so no toast is raised, and a request for it is refused.",
+  "bark": [],
+  "config": {
+    "mdns": {
+      "enabled": false
+    },
+    "web_ui": {
+      "external_base_url": "http://ui.example.test:8080"
+    },
+    "notification": {
+      "enabled": true,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "key-system-test",
+      "retry_count": 0,
+      "web_enabled": true,
+      "sound_enabled": true,
+      "sound_mute": false,
+      "system_enabled": false
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "all_channels",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {},
+      "capture": {
+        "event_all": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "bark_only",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {
+        "provider": " BARK ",
+        "title": "  Custom title  ",
+        "message": "  custom text  "
+      },
+      "capture": {
+        "event_bark": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "web_only",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {
+        "provider": "web",
+        "title": "T",
+        "message": "M"
+      },
+      "capture": {
+        "event_web": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "sound_only",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {
+        "provider": "Sound",
+        "title": "T",
+        "message": "M"
+      },
+      "capture": {
+        "event_sound": "$.event_id"
+      }
+    },
+    {
+      "op": "request",
+      "id": "system_is_off",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {
+        "provider": "system"
+      }
+    },
+    {
+      "op": "request",
+      "id": "provider_is_unknown",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {
+        "provider": "email"
+      }
+    },
+    {
+      "op": "bark_log",
+      "id": "pushes",
+      "requests": 2
+    }
+  ]
+}

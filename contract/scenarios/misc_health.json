@@ -1,0 +1,13 @@
+{
+  "name": "misc_health",
+  "about": "GET /api/health answers with the status and the version. Only GET is allowed, and the query and the language headers change nothing.",
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/health"},
+    {"op": "request", "id": "query_ignored", "path": "/api/health?verbose=1&name=%E4%B8%AD"},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/api/health"},
+    {"op": "request", "id": "options", "method": "OPTIONS", "path": "/api/health"},
+    {"op": "request", "id": "post", "method": "POST", "path": "/api/health", "json": {}},
+    {"op": "request", "id": "accept_html", "path": "/api/health", "headers": {"Accept": "text/html"}},
+    {"op": "request", "id": "language_header", "path": "/api/health", "headers": {"Accept-Language": "zh-CN"}}
+  ]
+}

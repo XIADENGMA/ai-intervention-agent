@@ -2,9 +2,9 @@
 
 This page maps the Python MCP server to its Rust port. Callers in other slices port from it.
 
-- Python: `server.py`, `server_feedback.py`, `server_config.py`, `mcp_tool_call_metrics.py`, `process_meta.py`, `feedback_types.py`, and the part of `local_images.py` that the server calls.
+- Python: `server.py`, `server_feedback.py`, `server_config.py`, `mcp_tool_call_metrics.py`, `process_meta.py` and `feedback_types.py`. The images of a prompt and the request for the roots of the client have their own page, `api/local-images.md`.
 - Rust: `ai_intervention_agent::mcp` in `crates/ai-intervention-agent/src/mcp/`, `ai_intervention_agent::process_meta`, the entry in `src/main.rs`, and the contract harness in `crates/aiia-contract/src/mcp/` with `contract/mcp/`.
-- Out of scope: the Web UI routes, the service manager, the notification providers and the rest of `local_images.py`. This page says where each of them plugs in.
+- Out of scope: the Web UI routes, the service manager and the notification providers. This page says where each of them plugs in.
 
 ## Wiring
 
@@ -49,7 +49,7 @@ let server = assemble(Assembly {
     env, http,
     provider,                         // dyn WebUiProvider
     notifier: Arc::new(NoNotifier),   // dyn NewTaskNotifier
-    images: Arc::new(PassThrough),    // dyn LocalImages
+    images: Arc::new(DiskImages::new()),  // dyn LocalImages; tests pass PassThrough
     ring,
     timings: Timings::default(),
 });
@@ -62,14 +62,12 @@ tokio::select! {
 
 The configuration is not a seam any more. `LiveConfig` owns the manager and the `Arc<ConfigHandle>` that the server reads, and its `Drop` calls `ConfigManager::shutdown`. The end of the input, a signal and an early return all write a change that still waits for its delay and stop the watcher. A test that needs its own file, clock or pace builds a `ConfigManager` with `open_in`, wraps it with `LiveConfig::with_manager`, starts the watcher with `watch_with` and calls `serve_stdio`.
 
-Three seams are stand-ins. A later worker replaces each one in `serve_stdio` and changes nothing else in `mcp/`.
+Two seams are stand-ins. A later worker replaces each one in `serve_stdio` and changes nothing else in `mcp/`. The third seam, `LocalImages`, is real now: `serve_stdio` passes `DiskImages`, and `api/local-images.md` maps it.
 
 | Seam | Now | Replace with | Python it comes from |
 | --- | --- | --- | --- |
 | `WebUiProvider` in `webui.rs` | `AttachOnly`: uses a Web UI that already runs, keeps the lease, never starts one | the service client that starts or replaces the Web UI process and keeps its lease | `service_manager.py`: `start_web_service`, `health_check_service`, `keep_web_ui_lease`, `ServiceManager.cleanup_all` |
 | `NewTaskNotifier` in `notifier.rs` | `NoNotifier` | the notify manager: system, sound and Bark, with the link from `resolve_external_base_url` | `_dispatch_new_task_notification`, `_retract_bark_push`, `_wait_for_bark_retractions`, `_new_request_title` |
-| `LocalImages` in `local_images.rs` | `PassThrough`: the prompt goes out as written | the rest of `local_images.py`, and a real `RpcPeer::client_roots` (see below) | `_prepare_local_images`, `_read_local_images`, `_client_roots` |
-
 What a replacement must keep, because tests pin it:
 
 - `ensure_running` runs at the start of every tool call. It must be cheap when the Web UI is up and must keep the lease. `release_lease` runs last in the exit path, after the tasks were closed.
@@ -77,7 +75,7 @@ What a replacement must keep, because tests pin it:
 - `LocalImages::prepare` may block. The tool gives it 20 s. `has_candidates` and `has_directories` are cheap pre-checks that let the tool skip the call.
 - Two scenarios fail until `WebUiProvider` can start a Web UI: `mcp_call_web_ui_absent` and `mcp_call_web_ui_dies`. They sit in `contract/mcp/pending.txt`. Move them out of the list when they pass.
 
-`RpcPeer::client_roots` returns an empty list. Python asks a client that declares the `roots` capability for `roots/list` (3 s limit) and turns each `file://` URI into a folder with `local_images.file_uri_to_path`. The local images worker adds both.
+`RpcPeer::client_roots` asks a client that declares the `roots` capability for `roots/list`, as Python does, and turns each `file://` address into a folder. The caller waits 3 s for the answer. `rpc.rs` hands every answer to the `BackChannel` of the connection. `api/local-images.md` has the details.
 
 ## What changes for a caller
 
@@ -148,9 +146,9 @@ The two slices wrote the same Python helpers twice. Each pair was compared on bo
 | `_silence_logging_capability_deprecation` | dropped | It silenced a warning of the Python SDK. |
 | `_emit_ctx_info` | `CallContext::info`, `CallPeer::log_info` | A `notifications/message` at level info, if the client's level allows it. |
 | `_PROGRESS_KEEPALIVE_INTERVAL_S`, `_client_keepalive` | `Timings::keepalive`, `FeedbackService::start_keepalive`, `CallPeer::progress` | |
-| `_CLIENT_ROOTS_TIMEOUT_S`, `_client_roots` | `feedback::CLIENT_ROOTS_TIMEOUT` (private), `CallPeer::client_roots` | The Rust peer returns an empty list. See Wiring. |
-| `_LOCAL_IMAGES_TIMEOUT_S`, `_read_local_images`, `_prepare_local_images` | `LOCAL_IMAGES_TIMEOUT` (private), `FeedbackService::prepare_local_images`, `LocalImages` | |
-| `_PROMPT_IMAGES_POST_TIMEOUT_S` | `POST_TIMEOUT_WITH_IMAGES` (private) | 15 s with images, 5 s without. |
+| `_CLIENT_ROOTS_TIMEOUT_S`, `_client_roots` | `Timings::client_roots`, `CallPeer::client_roots`, `roots::list` | 3 s. See `api/local-images.md`. |
+| `_LOCAL_IMAGES_TIMEOUT_S`, `_read_local_images`, `_prepare_local_images` | `Timings::local_images`, `FeedbackService::prepare_local_images` (private), `LocalImages::prepare` | 20 s. |
+| `_PROMPT_IMAGES_POST_TIMEOUT_S` | `Timings::post_with_images`, and `Timings::post` for the literal 5 | 15 s with images, 5 s without. |
 | `_new_request_title`, `_dispatch_new_task_notification` | `NewTaskNotifier::new_task`, `NewTask::web_ui` | The notifier builds the title from the language in `NewTask::web_ui`. |
 | `_retract_bark_push`, `_wait_for_bark_retractions` | `NewTaskNotifier::retract`, `NewTaskNotifier::wait_for_retractions` | |
 | `_POLL_INTERVAL_FAST_S`, `_POLL_INTERVAL_SAFETY_NET_S`, `_FETCH_RETRY_BACKOFF_S` | `Timings::{poll_fast, poll_safety_net, fetch_retry_backoff}` | 2 s, 30 s and 0, 0.1, 0.25, 0.5, 1 s. |
@@ -228,17 +226,19 @@ The two slices wrote the same Python helpers twice. Each pair was compared on bo
 
 ## `feedback_types.py` and `local_images.py`
 
+`api/local-images.md` maps `local_images.py` and the roots request. This table keeps the names that the server code of this page uses.
+
 | Python | Rust | Notes |
 | --- | --- | --- |
 | `FeedbackImage`, `FeedbackResult` | `response::ContentBlock` | The tool returns content blocks. The two classes were typing helpers. |
 | `PromptImage` | `aiia_types::PromptImage` | Ported by the tasks slice. |
-| `PreparedPrompt` | `local_images::PreparedPrompt` | `prompt` and the encoded `images`. Python also keeps `skipped`. Nothing reads it in the server. |
+| `PreparedPrompt` | `local_images::PreparedPrompt` | `prompt`, the encoded `images` and `skipped`. The server logs the counts and reads nothing else. |
 | `has_image_candidates` | `LocalImages::has_candidates` | |
 | `normalize_image_dirs`, `DEFAULT_IMAGE_DIRS` | `LocalImages::has_directories` | The server only asks whether the setting names a folder. |
-| `resolve_allowed_dirs`, `prepare_prompt_images`, `encode_prompt_images` | `LocalImages::prepare` | Not ported. `PassThrough` returns the prompt as written. |
-| `file_uri_to_path`, `image_url`, `sniff_image_mime`, `Reason`, `SkippedImage`, `MAX_IMAGES`, `MAX_IMAGE_BYTES`, `MAX_TOTAL_BYTES` and every private helper | not ported | The local images worker ports them. `parse_prompt_images` belongs to the task routes. |
+| `resolve_allowed_dirs`, `prepare_prompt_images`, `encode_prompt_images` | `LocalImages::prepare` | `DiskImages` does the work. `PassThrough` returns the prompt as written. |
+| `file_uri_to_path`, `image_url`, `sniff_image_mime`, `Reason`, `SkippedImage`, `MAX_IMAGES`, `MAX_IMAGE_BYTES`, `MAX_TOTAL_BYTES` and every private helper | `mcp::local_images` and `crate::images` | `parse_prompt_images` belongs to the task routes. |
 
-A prompt that links local images shows the gap. Python rewrites a link to a Windows path, a drive letter with slashes, a `file:` URI or an `<img>` tag. The scenario `mcp_call_local_image_paths` records the result. The Rust server fails it until the port exists, so it sits in the pending list. A prompt that holds Windows paths and no image syntax stays as written in both servers.
+A prompt that links local images is rewritten as Python rewrites it. The scenario `mcp_call_local_image_paths` links an image by a Windows path, by a drive letter with slashes, by a `file:` address and by an `<img>` tag. No such file exists, so each link becomes a placeholder that names the reason. The Rust server passes the scenario. A prompt that holds Windows paths and no image syntax stays as written in both servers.
 
 ## Behavior worth knowing
 
@@ -268,6 +268,7 @@ Places where Python looks wrong and the port copies it. A caller must not repair
 9. `ping`, `notifications/initialized` and the unhandled methods check their parameters the way the SDK does, including the order of the errors. The `mcp_ping_params` and `mcp_unknown_method` scenarios pin them.
 10. A field of the Web UI answer with the wrong type makes Python raise, and the text of the exception reaches the agent. `response::PyException` keeps the kind and the message.
 11. An option may be a string, an object with `label`, `text` or `value`, or a `[label, default]` pair. Anything else is dropped without a word. A default is true for a number that is not zero and for the words `true`, `1`, `yes`, `y`, `on` and `selected` in any case.
+12. `initialize` checks `capabilities.roots.listChanged` as pydantic reads a boolean in lax mode. `0`, `1`, `true`, `"no"` and `"TRUE"` pass. `2`, `0.5` and `"maybe"` fail with the pydantic text. The scenario `mcp_initialize_roots_flag` and the vector `local_images_roots` pin it. The other members of `capabilities` are not checked. See `api/local-images.md`.
 
 Not copied, on purpose:
 
@@ -285,14 +286,14 @@ Re-record a vector with `PYTHONPATH=src "$AIIA_ORACLE_PYTHON" tools/golden/vecto
 
 | What | Where | What it holds |
 | --- | --- | --- |
-| Scenarios | `contract/mcp/*.json`, goldens in `contract/mcp/golden/` | 64 scripts that the Python server ran, 20 of them `mcp_cli_print_config*`. `tests/mcp_contract.rs` and `mcp-verify` replay them against the binary. |
+| Scenarios | `contract/mcp/*.json`, goldens in `contract/mcp/golden/` | 71 scripts that the Python server ran, 20 of them `mcp_cli_print_config*`. Six `mcp_call_local_images_*` scripts and `mcp_initialize_roots_flag` belong to the local images slice. `tests/mcp_contract.rs` and `mcp-verify` replay them against the binary. |
 | Pending list | `contract/mcp/pending.txt` | Scenarios that Rust fails for a stated reason. A scenario that passes while listed fails the run. |
 | Metrics vector | `mcp_metrics.json.gz`, `tests/vectors_mcp_metrics.rs` | 1162 steps of calls, failures, bucket edges and resets |
 | Other vectors | `mcp_casefold`, `mcp_env_logs`, `mcp_options`, `mcp_prompts`, `mcp_pyerror`, `mcp_pyjson`, `mcp_pyrepr`, `mcp_redact`, `mcp_response`, `mcp_settings`, `mcp_urls`, `process_meta` | one `tests/vectors_*.rs` replay for each. `mcp_pyjson` holds `json.dumps` for every mix of `ensure_ascii` and `indent`. `mcp_env_logs` holds the log lines that the Web UI overrides write. `mcp_pyrepr` also holds the ranges that `isprintable` rejects. |
 | Feedback flow | `tests/mcp_feedback_flow.rs` | the wait with a fake Web UI: events, polling, revive, cancel, refusals, keepalive |
 | Exit path | `tests/mcp_exit_path.rs` | order of closes, retractions and lease; budgets; refused and missing tasks; slow retraction |
 | Exit signals | `tests/mcp_exit_signals.rs` | SIGINT with the input open |
-| Real clients | `tests/mcp_real_client.rs`, `tools/golden/mcp_client_check.py` | the `rmcp` client in all three lifecycle modes against the Rust binary, and the official Python client in legacy and auto mode against both servers |
+| Real clients | `tests/mcp_real_client.rs`, `tools/golden/mcp_client_check.py` | the `rmcp` client in all three lifecycle modes against the Rust binary, and the official Python client in legacy and auto mode against both servers. Two more tests of the same file answer `roots/list` with each client (`tools/golden/mcp_client_roots.py`) |
 | Server | `tests/mcp_server.rs` | the stdio server over in-memory pipes, against a scripted Web UI. `serve_stdio` stops the watcher and writes a change that waits for its delay, at the end of the input and on the stop signal |
 | Loader | `tests/mcp_live_config.rs` | `LiveConfig` on a temp file with a manual timer and a gated pace: an edit shows at the next look, a drop writes the pending change and cancels the timer, and a missing runtime only warns |
 | Checkout | `tests/process_meta_checkout.rs` | `build_info_at` reports a checkout only for the source tree of this project, in temporary trees with real `git` |
@@ -303,6 +304,8 @@ The scenario runner can read a value from the message it waits for. `await_messa
 
 A scenario may also place files in the state directory with `files`: a text is written with mode 0644 and `null` removes the file. `{{state_dir}}` and `{{port}}` fill in the texts, and `{{state_dir}}` fills in the values of `env`. An `inspect` step reads files back after the process ended. The golden holds whether each exists, whether it is a directory, its mode and its text.
 
+A scenario may play a client that declares roots. `client.roots` makes `initialize` declare the capability. `client.roots_answer` says what the client does with `roots/list`: `{"how": "list", "roots": [...]}`, `{"how": "error", "code": N, "message": "..."}`, or silence, which is the default. `{{state_dir}}` fills in the roots. `blobs` writes binary files from base64 into the state directory. `api/local-images.md` lists the scenarios that use them.
+
 Open points that no test covers yet:
 
 - `resolve_external_base_url` and `suggest_lan_base_url` have no Rust code.
@@ -311,5 +314,4 @@ Open points that no test covers yet:
 - `main::data_dir` calls the same search, so it can migrate a legacy macOS folder. `run_web` still uses it for the task snapshot. The service-web worker picks the real data folder.
 - The MCP process has its own `init_tracing` and `LogRing`. The logging slice has the ring and the layer that the Web UI uses. The two are not joined.
 - Other slices keep their own `repr`, `isprintable` or `isalnum` rules on the `unicode-general-category` crate: `tasks/pyvalue.rs`, `logging/event.rs`, `logging/sanitize.rs`, `service/mdns/pyrepr.rs`, `notify/pyrepr.rs`, `notify/providers/bark.rs`, `web/hosts.rs` (`python_repr`) and `pycompat::decimal_digit`. The crate follows Unicode 16 where Python 3.13 follows 15.1, so they differ from Python on the characters that Unicode 16 added. Each owner decides whether to call `config::pyrepr::is_printable` instead.
-- `roots/list` and everything behind `LocalImages`.
-- Windows. `file_uri_to_path` and the drive-letter rules only act on Windows, and the machine that records the vectors is a Mac.
+- Windows. The drive-letter rules of `file_uri_to_path` are tested through a platform argument, but `paths::real_path` for Windows is an approximation that no test ran on Windows. The machine that records the vectors is a Mac. See `api/local-images.md`.

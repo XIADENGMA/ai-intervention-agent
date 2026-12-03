@@ -1,0 +1,24 @@
+{
+  "name": "tasks_read_rate_limit",
+  "about": "The export allows 30 requests per minute per client. A request that fails inside the route still counts, and so does HEAD. The other read routes keep their own counts.",
+  "fuzzy": {
+    "header:content-disposition": "any",
+    "header:retry-after": "any"
+  },
+  "normalize_text": [
+    {"pattern": "Server time: `[0-9.]+`", "replace": "Server time: `<time>`"}
+  ],
+  "steps": [
+    {"op": "align"},
+    {"op": "request", "id": "valid", "path": "/api/tasks/export", "repeat": 20},
+    {"op": "request", "id": "bad_format", "path": "/api/tasks/export?format=xml", "repeat": 5},
+    {"op": "request", "id": "bad_since", "path": "/api/tasks/export?since=nonsense", "repeat": 4},
+    {"op": "request", "id": "head_counts", "method": "HEAD", "path": "/api/tasks/export"},
+    {"op": "request", "id": "over_the_limit", "path": "/api/tasks/export", "repeat": 3},
+    {"op": "request", "id": "markdown_over_the_limit", "path": "/api/tasks/export?format=markdown"},
+    {"op": "request", "id": "list_is_free", "path": "/api/tasks"},
+    {"op": "request", "id": "loops_is_free", "path": "/api/loops"},
+    {"op": "request", "id": "detail_is_free", "path": "/api/tasks/nope"},
+    {"op": "request", "id": "image_is_free", "path": "/api/tasks/nope/images/0"}
+  ]
+}

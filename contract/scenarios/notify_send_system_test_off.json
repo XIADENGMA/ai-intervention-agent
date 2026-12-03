@@ -1,0 +1,60 @@
+{
+  "name": "notify_send_system_test_off",
+  "about": "The global switch is off. Every channel is refused with the same reason, and an unknown provider is still turned away first.",
+  "bark": [],
+  "config": {
+    "mdns": {
+      "enabled": false
+    },
+    "web_ui": {
+      "external_base_url": "http://ui.example.test:8080"
+    },
+    "notification": {
+      "enabled": false,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "key-system-test",
+      "retry_count": 0,
+      "web_enabled": true,
+      "sound_enabled": true,
+      "sound_mute": false,
+      "system_enabled": false
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "all_channels",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "bark_only",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {
+        "provider": "bark"
+      }
+    },
+    {
+      "op": "request",
+      "id": "provider_is_unknown",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {
+        "provider": "email"
+      }
+    },
+    {
+      "op": "sleep",
+      "ms": 300
+    },
+    {
+      "op": "bark_log",
+      "id": "pushes",
+      "requests": 0
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "name": "system_host_token_rotate",
+  "about": "Rotation makes a new token and stores it. The token info shows it afterwards, and the wall takes the new token and refuses the old one at once, with no restart. A second rotation replaces the first.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-old-token-0123456789"
+    },
+    "mdns": {
+      "enabled": false
+    }
+  },
+  "server_args": [
+    "--host",
+    "0.0.0.0"
+  ],
+  "fuzzy": {
+    "$.age_seconds": "any"
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "info_before",
+      "method": "GET",
+      "path": "/api/system/api-token-info"
+    },
+    {
+      "op": "request",
+      "id": "old_before",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.1",
+        "Authorization": "Bearer contract-old-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "rotate",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "capture": {
+        "first": "$.api_token"
+      }
+    },
+    {
+      "op": "request",
+      "id": "info_after",
+      "method": "GET",
+      "path": "/api/system/api-token-info"
+    },
+    {
+      "op": "request",
+      "id": "old_after",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.2",
+        "Authorization": "Bearer contract-old-token-0123456789"
+      }
+    },
+    {
+      "op": "request",
+      "id": "new_bearer",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.3",
+        "Authorization": "Bearer {{first}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "new_x_api_token",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.4",
+        "X-API-Token": "{{first}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "no_token",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.5"
+      }
+    },
+    {
+      "op": "request",
+      "id": "rotate_again",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "capture": {
+        "second": "$.api_token"
+      }
+    },
+    {
+      "op": "request",
+      "id": "first_after_second",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.6",
+        "Authorization": "Bearer {{first}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "second",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "headers": {
+        "X-Forwarded-For": "10.1.2.7",
+        "Authorization": "Bearer {{second}}"
+      }
+    },
+    {
+      "op": "request",
+      "id": "info_last",
+      "method": "GET",
+      "path": "/api/system/api-token-info"
+    }
+  ]
+}

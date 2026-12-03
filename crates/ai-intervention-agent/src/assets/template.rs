@@ -159,6 +159,10 @@ pub struct Index<'a> {
     pub language: &'a str,
     /// `web_ui.ios_a2hs_hint_dismissed`.
     pub ios_a2hs_dismissed: bool,
+    /// The version of the page build when the server serves the WebAssembly page: it makes
+    /// `wasm_ui` true in the template and is the `?v=` of the loader. `None` is the page of the
+    /// Python server, with its project scripts.
+    pub wasm_version: Option<&'a str>,
 }
 
 /// `_compute_file_version`: the last eight digits of the whole seconds of the modification time,
@@ -224,6 +228,11 @@ fn index_context(index: &Index<'_>, versions: Versions<'_>) -> Value {
         ("html_lang", Value::from(html_lang)),
         ("html_dir", Value::from(html_dir)),
         ("ios_a2hs_dismissed", Value::from(index.ios_a2hs_dismissed)),
+        ("wasm_ui", Value::from(index.wasm_version.is_some())),
+        (
+            "wasm_version",
+            Value::from(index.wasm_version.unwrap_or_default()),
+        ),
         (
             "feedback_text_max_bytes",
             Value::from(MAX_TEXT_FIELD_BYTES.to_string()),
@@ -450,6 +459,7 @@ mod tests {
             nonce: "NONCE",
             language,
             ios_a2hs_dismissed: dismissed,
+            wasm_version: None,
         })
         .expect("render")
     }
@@ -502,6 +512,7 @@ mod tests {
                 nonce: "N",
                 language: "en",
                 ios_a2hs_dismissed: false,
+                wasm_version: None,
             },
             &file_version,
         );
@@ -588,6 +599,120 @@ mod tests {
         assert!(odd.contains("<html lang=\"en\" dir=\"ltr\">"));
         assert!(!odd.contains("window._AIIA_INLINE_LOCALE_LANG = "));
         assert!(odd.contains("window.AIIA_CONFIG_LANG = \"zh-cn\";"));
+    }
+
+    /// The page for a context in which the two names of the switch are what the test says. `None`
+    /// leaves a name out, which is what the template sees when a server that knows nothing of the
+    /// switch renders it.
+    fn page_with(wasm_ui: Option<bool>, wasm_version: Option<&str>) -> String {
+        let context = index_context(
+            &Index {
+                nonce: "NONCE",
+                language: "en",
+                ios_a2hs_dismissed: false,
+                wasm_version: None,
+            },
+            &file_version,
+        );
+        let mut pairs: Vec<(String, Value)> = context
+            .try_iter()
+            .expect("the context is a map")
+            .filter(|key| !matches!(key.as_str(), Some("wasm_ui" | "wasm_version")))
+            .map(|key| {
+                let value = context.get_item(&key).expect("a value");
+                (key.as_str().expect("a name").to_owned(), value)
+            })
+            .collect();
+        if let Some(on) = wasm_ui {
+            pairs.push(("wasm_ui".to_owned(), Value::from(on)));
+        }
+        if let Some(version) = wasm_version {
+            pairs.push(("wasm_version".to_owned(), Value::from(version)));
+        }
+        environment()
+            .get_template("web_ui.html")
+            .expect("template")
+            .render(Value::from_pairs(pairs))
+            .expect("render")
+    }
+
+    fn page_on(version: &str) -> String {
+        render_index(&Index {
+            nonce: "NONCE",
+            language: "en",
+            ios_a2hs_dismissed: false,
+            wasm_version: Some(version),
+        })
+        .expect("render")
+    }
+
+    /// What the page of the project scripts loads and the WebAssembly page does not.
+    const REMOVED: [&str; 9] = [
+        "/static/js/app.js",
+        "/static/js/i18n.js",
+        "/static/js/state.js",
+        "/static/js/multi_task.js",
+        "/static/js/settings-manager.js",
+        "/static/js/slash-commands.js",
+        "/static/js/tri-state-panel-loader.js",
+        "/static/js/tri-state-panel-bootstrap.js",
+        "@aiia/tri-state-panel",
+    ];
+
+    /// What both pages keep: the libraries and the inline globals that the page reads.
+    const KEPT: [&str; 5] = [
+        "/static/js/marked.js",
+        "/static/js/prism.min.js",
+        "/static/js/mathjax-loader.js",
+        "window.AIIA_CONFIG_LANG",
+        "window.AIIA_LOCALE_VERSIONS",
+    ];
+
+    #[test]
+    fn a_switch_that_is_unset_or_false_leaves_the_page_of_the_project_scripts() {
+        let unset = page_with(None, None);
+        let off = page_with(Some(false), Some(""));
+        assert_eq!(unset, off, "an undefined name is as false as a false one");
+        assert_eq!(
+            unset,
+            index("en", false),
+            "the context of the server has it off"
+        );
+        assert!(!unset.contains("/static/js/wasm/"));
+        for script in REMOVED {
+            assert!(unset.contains(script), "{script}");
+        }
+    }
+
+    #[test]
+    fn a_switch_that_is_on_has_one_loader_with_the_nonce_and_the_version() {
+        let on = page_with(Some(true), Some("0123456789ab"));
+        assert_eq!(on, page_on("0123456789ab"));
+        let loader = "<script type=\"module\" src=\"/static/js/wasm/boot.js?v=0123456789ab\" \
+                      nonce=\"NONCE\"></script>";
+        assert_eq!(on.matches(loader).count(), 1);
+        assert_eq!(on.matches("/static/js/wasm/").count(), 1);
+        for script in REMOVED {
+            assert!(!on.contains(script), "{script}");
+        }
+        for kept in KEPT {
+            assert!(on.contains(kept), "{kept}");
+        }
+    }
+
+    #[test]
+    fn the_loader_takes_the_version_of_the_build_and_the_nonce_of_the_request() {
+        assert!(page_on("ffffffffffff").contains("/static/js/wasm/boot.js?v=ffffffffffff\""));
+        let page = render_index(&Index {
+            nonce: "other-nonce",
+            language: "zh-CN",
+            ios_a2hs_dismissed: true,
+            wasm_version: Some("0123456789ab"),
+        })
+        .expect("render");
+        assert!(page.contains("boot.js?v=0123456789ab\" nonce=\"other-nonce\"></script>"));
+        assert!(page.contains("window._AIIA_INLINE_LOCALE_LANG = \"zh-CN\";"));
+        assert!(page.contains("window.AIIA_IOS_A2HS_DISMISSED = true;"));
     }
 
     #[test]

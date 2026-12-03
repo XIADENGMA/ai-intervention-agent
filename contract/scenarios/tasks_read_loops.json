@@ -1,0 +1,41 @@
+{
+  "name": "tasks_read_loops",
+  "about": "The loop ledger after tasks with loop fields were made and one was answered: the rounds of a loop in order, and the loop fields on the list.",
+  "fuzzy": {
+    "header:content-disposition": "any",
+    "$.tasks[0].deadline": "any",
+    "$.tasks[1].deadline": "any",
+    "$.tasks[2].deadline": "any",
+    "$.tasks[3].deadline": "any"
+  },
+  "steps": [
+    {"op": "request", "id": "no_loops_yet", "path": "/api/loops"},
+    {
+      "op": "request", "id": "create_l1_first", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "l1-1", "prompt": "round one", "loop_id": "L1", "loop_objective": "First goal", "loop_phase": "investigate", "success_criteria": "done", "iteration_label": "iter-1", "header_label": "R1", "auto_resubmit_timeout": 0}
+    },
+    {
+      "op": "request", "id": "create_l2_first", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "l2-1", "prompt": "other loop", "loop_id": "L2", "loop_objective": "Second goal", "iteration_label": "iter-1", "auto_resubmit_timeout": 0}
+    },
+    {
+      "op": "request", "id": "create_without_loop", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "solo", "prompt": "no loop", "auto_resubmit_timeout": 0}
+    },
+    {"op": "request", "id": "loops_while_open", "path": "/api/loops"},
+    {
+      "op": "request", "id": "answer_l1_first", "method": "POST", "path": "/api/tasks/l1-1/submit",
+      "multipart": [
+        {"name": "feedback_text", "value": "round one is fine"},
+        {"name": "selected_options", "value": "[]"}
+      ]
+    },
+    {
+      "op": "request", "id": "create_l1_second", "method": "POST", "path": "/api/tasks",
+      "json": {"task_id": "l1-2", "prompt": "round two", "loop_id": "L1", "loop_phase": "verify", "iteration_label": "iter-2", "auto_resubmit_timeout": 0}
+    },
+    {"op": "request", "id": "loops_with_two_rounds", "path": "/api/loops"},
+    {"op": "request", "id": "head_loops", "method": "HEAD", "path": "/api/loops"},
+    {"op": "request", "id": "list", "path": "/api/tasks"}
+  ]
+}

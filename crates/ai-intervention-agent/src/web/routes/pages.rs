@@ -20,7 +20,8 @@ pub fn routes() -> Router<AppState> {
         .route("/offline.html", file_route(Policy::Exempt))
 }
 
-/// `index()`: `web_ui.html` with the language and the banner state from the settings.
+/// `index()`: `web_ui.html` with the language and the banner state from the settings. A server
+/// that serves the WebAssembly page also gives the template the version of the build.
 pub(super) fn index(state: &AppState, nonce: &str, ask: &Ask) -> Result<Sent, SendError> {
     let config = state.config.snapshot();
     page(
@@ -28,6 +29,7 @@ pub(super) fn index(state: &AppState, nonce: &str, ask: &Ask) -> Result<Sent, Se
             nonce,
             language: &config.web_ui.language,
             ios_a2hs_dismissed: config.web_ui.ios_a2hs_hint_dismissed,
+            wasm_version: state.settings.wasm_ui.version(),
         }),
         ask,
     )

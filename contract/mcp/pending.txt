@@ -1,14 +1,5 @@
-# Scenarios that the Rust server fails until the lead adds a process manager that starts the
-# Web UI. The server attaches to a Web UI that already runs and never starts one, so it answers
-# with an error where the Python server starts its own Web UI and carries on.
-mcp_call_web_ui_absent
-mcp_call_web_ui_dies
 # The Python server also speaks the 2026-07-28 protocol: requests that carry the version in
 # `_meta` need no handshake, and `server/discover` answers with the server description. The Rust
 # server speaks the handshake era only. A client that probes with `server/discover` falls back to
 # `initialize` and works. A client that insists on discovery fails. See api/mcp.md.
 mcp_modern_discover
-# The Python server rewrites a prompt that links local images, also by Windows path, drive
-# letter with slashes, `file:` URI and `<img>` tag. The Rust server sends the prompt as written
-# until the local images worker replaces `PassThrough`. See api/mcp.md.
-mcp_call_local_image_paths

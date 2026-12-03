@@ -1,0 +1,31 @@
+{
+  "name": "sse_lazy_registration",
+  "about": "The bus listens to the task queue only after the first stream has opened. HEAD does not count. A task that is created before that never becomes an event, and the first event has id 1.",
+  "fuzzy": {
+    "$.latency_ms.p50_ms": "any",
+    "$.latency_ms.p95_ms": "any"
+  },
+  "steps": [
+    { "op": "request", "id": "head", "method": "HEAD", "path": "/api/events" },
+    {
+      "op": "request",
+      "id": "create_early",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": { "Content-Type": "application/json" },
+      "json": { "task_id": "sse-early", "prompt": "created before any stream" }
+    },
+    { "op": "request", "id": "stats_early", "path": "/api/system/sse-stats" },
+    { "op": "sse_open", "id": "open", "path": "/api/events" },
+    {
+      "op": "request",
+      "id": "create_late",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": { "Content-Type": "application/json" },
+      "json": { "task_id": "sse-late", "prompt": "created after the first stream" }
+    },
+    { "op": "sse_collect", "id": "event_late", "stream": "open", "events": 1 },
+    { "op": "request", "id": "stats_late", "path": "/api/system/sse-stats" }
+  ]
+}

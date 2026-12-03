@@ -113,6 +113,8 @@ Rules for scenarios:
 - Cover each branch of the route: every success shape, every validation error, every status code the Python code can return.
 - The rate limiter counts requests per second per client. A scenario that sends more than 10 requests in one second gets 429. Add `sleep` steps, or make that the point of the scenario.
 - The harness drops `date`, `server` and `content-length`. Every other header must match exactly, except `etag`, `last-modified` and the rate-limit counters, where presence is enough.
+- A scenario that the Rust server may still fail goes into a pending list. The harness reads `contract/pending.txt` and every `*.txt` file in `contract/pending.d/` (for MCP scenarios: `contract/mcp/pending.txt` and `contract/mcp/pending.d/`). A slice writes its own file, `contract/pending.d/<slice>.txt`, with a comment line above each name that gives the reason, and does not edit `pending.txt`. Branches then merge without a conflict. A pending scenario that passes must leave its list, and the verify run prints `UNLIST` until it does.
+- The harness claims each server port with a file in `/private/tmp/aiia-contract-ports/`, so two harnesses on one machine never hand out the same port. Do not delete that folder while a run is going.
 
 ### Time
 

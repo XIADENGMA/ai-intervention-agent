@@ -1,8 +1,11 @@
 # Dev server and browser test helpers for the Rust page
 
-The Rust page (`crates/aiia-ui`, built to WebAssembly) is not served by the Rust server yet. Until it is, these tools put it in front of the Python oracle. The oracle answers the API. A proxy serves a copy of the oracle's HTML shell with the WebAssembly loader in place of the old scripts. Everything else goes through to the oracle.
+The Rust page (`crates/aiia-ui`, built to WebAssembly) reaches a browser in two ways:
 
-You get two addresses that show the same server:
+- From the Rust server, when it starts with `AIIA_WASM_UI=1` (slice S1b). It answers `/` with the loader of the page and serves the three files. It answers only the routes that are ported, so use the oracle when a page needs another one.
+- Through a proxy in front of the Python oracle. The oracle answers the API. A proxy serves a copy of the oracle's HTML shell with the WebAssembly loader in place of the old scripts. Everything else goes through to the oracle.
+
+With the proxy you get two addresses that show the same server:
 
 - the Rust page, from the proxy;
 - the old page, from the oracle itself, with the old scripts.
@@ -20,9 +23,10 @@ Open both and compare what a row of `docs/rust-rewrite/frontend/parity-checklist
 ```text
 node tools/ui-dev/serve.mjs [--lang auto|en|zh-CN|zh-TW] [--work DIR] [--prompt TEXT] [--options "A|||B"]
 node tools/ui-dev/example.mjs [--engine chromium|webkit|chromium,webkit]
+node tools/browser/s1b_server.mjs [--engine chromium|webkit|chromium,webkit] [--binary PATH] [--out FILE]
 ```
 
-`serve.mjs` keeps running until Ctrl-C. Use it to look at the page by hand, or to point `ego-browser` at it. `example.mjs` is a model for a slice test: copy it to `tools/browser/<slice>.mjs` and replace the body of `main`. `tools/browser/s1_foundation.mjs` is a large real one.
+`serve.mjs` keeps running until Ctrl-C. Use it to look at the page by hand, or to point `ego-browser` at it. `example.mjs` is a model for a slice test: copy it to `tools/browser/<slice>.mjs` and replace the body of `main`. `tools/browser/s1_foundation.mjs` is a large real one. `tools/browser/s1b_server.mjs` tests the Rust server that sends the page: it needs the binary (see "The Rust server" below).
 
 ## What `lib.mjs` gives you
 
@@ -36,6 +40,8 @@ node tools/ui-dev/example.mjs [--engine chromium|webkit|chromium,webkit]
 | `startSite({ work, lang, prompt, options, env })` | The three above, ready for a page. Returns `{ oracle, site, version, stop() }`. |
 | `openPage(context, url, { waitStarted, timeoutMs })` | Opens a page and waits for the console line `[aiia] started`. Returns `{ page, logs }`. `logs` holds the console messages, the page errors and the failed requests. |
 | `wasmManifest()` | The build of the page: `{ version, ... }`. |
+| `rustBinary()` | The path of the Rust binary: `AIIA_RUST_BINARY`, else the debug binary of `CARGO_TARGET_DIR` (default `target`). |
+| `startRust({ work, binary, prompt, options, language, env })` | Starts the Rust Web UI with `AIIA_WASM_UI=1`. Returns `{ port, base, state, configPath, log(), stop() }`. See "The Rust server". |
 
 The proxy:
 
@@ -52,6 +58,24 @@ The proxy:
 - The oracle runs with an isolated `HOME`. It never reads your real config or tasks.
 - Create more tasks through the API of the oracle (`POST /api/tasks`). Read `docs/rust-rewrite/frontend/api-usage.md` for the shape of every request.
 
-## After the Rust server serves the page
+## The Rust server
 
-The server integration (slice S1b) makes the Rust binary serve the page itself when `AIIA_WASM_UI=1`. A test then starts the binary and passes `{ serveWasm: false }` to `startProxy`, so that the proxy only holds and patches. The helper for that lands with S1b.
+The binary embeds the folder `crates/ai-intervention-agent/assets/wasm/` when it is built, so a new build of the page needs a new build of the binary:
+
+```text
+cargo xtask build-ui
+cargo build -p ai-intervention-agent
+```
+
+`startRust({ work })` then starts `web --host 127.0.0.1 --port <free>` with `AIIA_WASM_UI=1`. The process gets a clean environment, an isolated `HOME` and a config file that is a copy of `config.toml.default`, so it never reads yours. `language` writes `web_ui.language` into that file before the start. `env` adds variables, and a value there wins over `AIIA_WASM_UI`. The call waits for `/api/health` and fails with the log of the server if the process stops. A binary that holds no build stops at start with the line `run cargo xtask build-ui`.
+
+It returns `{ port, base, state, configPath, log(), stop() }`. `log()` is the text that the server printed. There is no `render(lang)` as for the oracle: the Rust server reads the config file once, when it starts, so a test that needs another language starts another server.
+
+To hold or patch an answer in front of the Rust server, pass it to the proxy and let the proxy leave the files alone:
+
+```js
+const rust = await startRust({ work });
+const proxy = await startProxy(rust, { serveWasm: false });
+```
+
+The rate limit of the Rust server is the one of the Python server: one client may ask `/` ten times a second and 60 times a minute. The files of the page are exempt.
