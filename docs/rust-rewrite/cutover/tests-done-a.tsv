@@ -52,7 +52,7 @@ tests/test_bark_settings_display_r852.py	split	kept 4 of 5 top-level tests or cl
 tests/test_bark_test_page_says_it_opened_r1030.py	split	kept 1 of 4 top-level tests or classes that read files that stay (TestTheWordsAreInTheLanguageFiles); removed the rest: they read the removed Python product or page scripts	3
 tests/test_bark_url_template_never_drops_a_push_r906.py	removed	covered: vector:notify_template, vector:notify_manager, vector:notify_providers	0
 tests/test_bark_url_whitespace_r823.py	removed	covered: rust:crates/ai-intervention-agent/tests/gap_notify_bark_url.rs, rust:crates/ai-intervention-agent/tests/gap_notify_test_bark_route.rs, vector:notify_bark_pure, vector:notify_urls, vector:notify_bark_wire	0
-tests/test_bind_interface_defaults_to_loopback_r918.py	open	split done; 2 of 10 cases fail: configuration.md and configuration.zh-CN.md no longer carry the bullet the test looks for (docs drift, docs job)	10
+tests/test_bind_interface_defaults_to_loopback_r918.py	split	kept 1 of 7 top-level tests or classes that read files that stay (TestTheGuidesSayTheNewDefault); removed the rest: they read the removed Python product or page scripts; then retargeted the two bullet prefixes of the host-selection rule to the current wording of configuration.md and configuration.zh-CN.md; all 10 cases pass	10
 tests/test_blank_bark_url_means_the_default_on_both_pages_r1093.py	open	plan row is partial (31 cases): fails at collection on the removed page script and on the settings harness of a half B file; needs a new target in the Rust page	0
 tests/test_blank_message_is_a_parameter_error_r1044.py	removed	covered: mcp:mcp_call_blank_message, vector:mcp_pyerror	0
 tests/test_block_code_has_no_inline_code_chrome_r807.py	kept		7
@@ -117,7 +117,7 @@ tests/test_conftest_isolation_r762.py	removed	n/a: conftest points the config at
 tests/test_connection_pill_says_what_is_wrong_r1023.py	split	kept 5 of 6 top-level tests or classes that read files that stay (TestTheShortStringsExist, TestTheDotAndTheWordsTakeTheColourOfThePill, TestTheWordsCanBeRead...); removed the rest: they read the removed Python product or page scripts	50
 tests/test_container_published_port_note_r921.py	split	kept 2 of 3 top-level tests or classes that read files that stay (TestTheGuidesHaveTheContainerExample, TestTheProjectShipsNoContainerImage); removed the rest: they read the removed Python product or page scripts	9
 tests/test_content_type_names_each_parameter_once_r861.py	removed	covered: scenario:tasks_read_export_options, rust:crates/ai-intervention-agent/tests/tasks_gap_headers.rs	0
-tests/test_contributing_names_the_i18n_wrappers_r1090.py	open	fails at collection on a removed product module; CONTRIBUTING must name the new wrappers; needs a Rust-side registry to compare with	30
+tests/test_contributing_names_the_i18n_wrappers_r1090.py	rewritten	rewritten for the new CONTRIBUTING: the wrapper table, the printed regex block and the file-to-name pointers are gone from the page, so the pins that read them are replaced by pins that read the two sentences that remain (the helpers t, _t, tl, hostT and __ncT of packages/vscode, and the Rust type I18n with its files): each helper is recognised by the scanner regex and defined in a script, both languages name the same helpers, no registered wrapper that a script defines is left out, and the Rust files exist and define the type; the scanner self-tests stay; all 28 cases pass	28
 tests/test_copy_button_feedback_timer_r744.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestVsCodeCopyButton); removed the rest: they read the removed Python product or page scripts	3
 tests/test_copy_button_label_i18n_r773.py	split	kept 1 of 4 top-level tests or classes that read files that stay (TestTheKeysTheButtonUsesExist); removed the rest: they read the removed Python product or page scripts	1
 tests/test_copy_buttons_one_clipboard_path_r810.py	split	kept 2 of 4 top-level tests or classes that read files that stay (TestEachBundleHasOneSelectionCopy, TestVsCodeLanUrlButton); removed the rest: they read the removed Python product or page scripts	7
@@ -134,7 +134,7 @@ tests/test_cross_process_perf_r20_14c.py	split	kept 1 of 8 top-level tests or cl
 tests/test_csp_allows_importmap_nonce.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestCspAllowsImportMapNonceVscode); removed the rest: they read the removed Python product or page scripts	4
 tests/test_csp_nonce_has_request_context_binding_r656.py	removed	n/a: Flask context helper form	0
 tests/test_csp_template_precompute_r23_5.py	removed	covered: vector:web_headers, scenario:webcore_headers	0
-tests/test_css_orphan_selectors_r743.py	open	2 of 8 fail: the page scripts that used the selectors are gone; needs the class set of the Rust page	8
+tests/test_css_orphan_selectors_r743.py	rewritten	retargeted: the haystack of the Web UI stylesheet reads crates/*/src/**/*.rs instead of the Python modules and the page scripts; a class built with a Rust format! placeholder (status-{}) counts like a JS template (status-${}), with a self-test sample; the anchor class WebFeedbackUI became struct I18n; the orphan classes fell from 62 to 0; all 8 cases pass	8
 tests/test_css_quote_consistency_r174.py	kept		29
 tests/test_custom_sound_takes_m4a_as_browsers_report_it_r963.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestTheTextsNameTheSameFormats); removed the rest: they read the removed Python product or page scripts	1
 tests/test_custom_sound_works_under_the_pages_csp_r1022.py	removed	covered: vector:ui_gap_page_b, vector:web_headers	0
@@ -158,7 +158,7 @@ tests/test_dialogs_leave_ime_keys_alone_r1042.py	removed	covered: vector:ui_sett
 tests/test_docs_links_no_rot.py	kept		6
 tests/test_docs_match_tool_surface_r804.py	rewritten	retargeted: the tool schema is the inputSchema of mcp/handshake/tool.json and the routes are contract/routes.json (was: the FastMCP object and the Flask URL map); the doc scan skips docs/rust-rewrite/, which names the old state on purpose; all 26 cases pass	26
 tests/test_docs_module_classification_parity.py	removed	removed before this job; plan fate drop-with-python/n/a	0
-tests/test_docs_name_what_the_repo_has_r1076.py	open	1 of 28 fails: the Makefile targets the guide names differ from the Makefile (docs or Makefile drift)	28
+tests/test_docs_name_what_the_repo_has_r1076.py	rewritten	retargeted: the sanity set of make targets that the scan must see names lint where it named docs-check, which left the Makefile; all 28 cases pass	28
 tests/test_docs_say_what_the_code_does.py	open	92 of 223 fail: 68 read removed code, 19 are docs mismatches, 5 other; needs a split per fact against the Rust server	215
 tests/test_documented_commands_and_endpoints_exist_r872.py	rewritten	retargeted: the route table is contract/routes.json read into the same werkzeug Map (was the Flask URL map); the code corpus reads crates/ and xtask/ with .rs files and skips tests and target directories; the corpus anchors moved (web_ui.py to the Rust main.rs, app.js to crates/aiia-ui/src/lib.rs, the front-end switch AIIA_DEBUG to AIIA_I18N); all 41 cases pass, so every switch, route, npm script and localStorage key the docs name exists	41
 tests/test_dropping_more_pictures_than_fit_adds_what_fits_r1064.py	removed	covered: vector:ui_image_rules	0
@@ -168,7 +168,7 @@ tests/test_empty_and_offline_pages_reach_aa_r995.py	kept		5
 tests/test_enhanced_logger_rendered_message_r764.py	removed	covered: vector:logging_pipeline, vector:logging_ring	0
 tests/test_enhanced_logging.py	removed	covered: vector:logging_pipeline, vector:logging_dedup, vector:logging_sanitize, vector:logging_level, vector:logging_event	0
 tests/test_enter_shortcut_stays_out_of_dialogs_r1033.py	removed	covered: vector:ui_shortcuts, vector:ui_submit_mode, rust:crates/aiia-ui-core/tests/gap_page_a_keys.rs, rust:crates/aiia-ui/src/shortcuts_ui.rs, rust:tools/browser/g_page_a.mjs	0
-tests/test_every_env_var_the_package_reads_is_documented_r1091.py	open	4 of 12 fail: the guides name variables that no string of the package spells now (docs/package drift)	12
+tests/test_every_env_var_the_package_reads_is_documented_r1091.py	rewritten	retargeted: the package is the server crate crates/ai-intervention-agent/src and a name counts when a .rs file spells it as a whole string literal (was: a Python AST over src/ai_intervention_agent); the self-test samples are Rust now; all 12 cases pass, so the configuration pages name exactly the 11 variables the server reads	12
 tests/test_every_key_a_route_reads_is_documented_r1092.py	removed	n/a: OpenAPI docstrings against route code	0
 tests/test_exceptions.py	removed	n/a: Python exception hierarchy; wire errors are in the webcore scenarios; guess	0
 tests/test_exit_leaves_an_unchanged_file_alone_r1005.py	split	kept 1 of 5 top-level tests or classes that read files that stay (TestTheDocsSayIt); removed the rest: they read the removed Python product or page scripts	2
@@ -289,7 +289,7 @@ tests/test_feat_perf_cycle22_countdown_dom_cache_r266.py	removed	n/a: DOM refere
 tests/test_feat_post_request_body_field_consumption_r378.py	removed	n/a: OpenAPI parameters against handler source	0
 tests/test_feat_pydantic_numeric_field_validator_coverage_r380.py	removed	n/a: pydantic validator presence scan	0
 tests/test_feat_readme_agent_glass_mode_section_r288.py	kept		14
-tests/test_feat_readme_architecture_overview_r300.py	open	4 of 16 fail: architecture.md and architecture.zh-CN.md no longer say Flask web server or name test_feat_sse_cross_language_schema_r297 (docs rewritten)	16
+tests/test_feat_readme_architecture_overview_r300.py	rewritten	retargeted: the backend node label Flask web server became Web UI server, as the rewritten architecture pages say; removed the two cases that asked the pages to name test_feat_sse_cross_language_schema_r297 and test_feat_perf_baseline_const_r296, which are no longer in the repository; 14 cases pass	14
 tests/test_feat_readme_bilingual_parity_r340.py	kept		5
 tests/test_feat_readme_failure_recovery_sequence_r311.py	kept		16
 tests/test_feat_remove_download_button.py	removed	n/a: absence check of the removed export button	0
@@ -318,7 +318,7 @@ tests/test_feat_task_pydantic_clamp_validator_coverage_r384.py	removed	n/a: pyda
 tests/test_feat_task_queue_perf_baseline_r315.py	removed	n/a: constants of the Python task queue	0
 tests/test_feat_test_env_cycle23_uv_path_robustness_r270.py	removed	n/a: README fact helper that probes uv	0
 tests/test_feat_toml_section_models_validator_coverage_r402.py	removed	n/a: pydantic validator presence scan	0
-tests/test_feat_troubleshooting_bilingual_parity_r303.py	open	1 of 8 fails: the troubleshooting guide has no section 9 CI Gate in either language (docs rewritten)	8
+tests/test_feat_troubleshooting_bilingual_parity_r303.py	rewritten	retargeted: the keywords of section 9 follow the retitled heading (CI Gate became A check fails locally and the zh-CN title); all 8 cases pass	8
 tests/test_feat_troubleshooting_bilingual_parity_r335.py	kept		5
 tests/test_feat_ux_cycle22_unify_help_entrypoints_r267.py	removed	covered: vector:ui_shortcut_help, rust:crates/aiia-ui-core/tests/gap_page_a_static.rs, rust:tools/browser/s10_theme.mjs, rust:tools/browser/g_page_a.mjs	0
 tests/test_feat_version_quintet_sync_invariant_r416.py	kept		9
@@ -451,7 +451,7 @@ tests/test_image_upload_paste_clipboard_one_pass_r557.py	removed	n/a: one-pass f
 tests/test_image_upload_remove_lazy_r553.py	removed	n/a: allocation form of a JS file	0
 tests/test_image_upload_shows_progress_and_failure_reasons_r1019.py	split	kept 2 of 4 top-level tests or classes that read files that stay (TestTheMessageExistsInEveryLanguage, TestThePlaceholderCanBeSeenInBothThemes); removed the rest: they read the removed Python product or page scripts	11
 tests/test_import_config_single_snapshot_r675.py	removed	n/a: one-snapshot form of Python import_config	0
-tests/test_importmap_bare_specifiers.py	open	3 of 7 fail: the rewritten web_ui.html has no importmap block (page template changed for the WASM page)	7
+tests/test_importmap_bare_specifiers.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestVscodeWebviewImportMap); removed the rest: they read the removed Python product or page scripts; the Web UI half (TestWebUiImportMap, 3 failing cases) is gone because the rewritten page template has no import map; the VS Code half stays and passes	4
 tests/test_inert_helper_dry_invariant_r241.py	removed	n/a: helper copies in two JS files	0
 tests/test_init_parallel_fetch_r22_3.py	removed	n/a: Promise.all form of the page init	0
 tests/test_installed_copies_are_not_stale_r1111.py	removed	covered: vector:assets_http	0
@@ -491,7 +491,7 @@ tests/test_legacy_config_advice_is_quoted_r1051.py	removed	covered: rust:crates/
 tests/test_light_mode_button_text_color_r64.py	kept		6
 tests/test_light_mode_ios_blue_leakage_r65.py	kept		11
 tests/test_links_into_the_repo_resolve_r1091.py	rewritten	imports cut: the Flask client, the task queue and the web module are gone, and the file list helper of a half B file is inlined; removed the class that fetched the served /apidocs/ page (2 tests, the page is crates/ai-intervention-agent/src/web/routes/apidocs.html now and the repo scan reads it); the scan guard asks for a .rs source where it asked for a .py one; all 12 cases pass and every link in the repository resolves	12
-tests/test_listen_address_guidance_r855.py	open	split done; failing subtests: the guides name web_ui.host in a third place (line 178, the health endpoint field) (docs drift, docs job)	8
+tests/test_listen_address_guidance_r855.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestNothingSendsPeopleToTheDeadKey); removed the rest: they read the removed Python product or page scripts; then replaced the two outdated allowed sentences (web_ui.host is only a fallback; setting it alone changes nothing) by the sentence the guides carry now (the server never reads web_ui.host for this); all 8 cases pass	8
 tests/test_local_image_code_spans_stay_linear_r1122.py	removed	covered: vector:images_code_spans, rust:crates/ai-intervention-agent/tests/images_code_spans.rs	0
 tests/test_local_images_config_r726.py	removed	covered: vector:config_prompts, rust:crates/ai-intervention-agent/tests/local_images_setting.rs, rust:crates/ai-intervention-agent/tests/vectors_config_prompts.rs	0
 tests/test_local_images_mcp_r726.py	removed	covered: mcp:mcp_images_remote_only, mcp:mcp_images_all_refused, mcp:mcp_images_modern_roots, mcp:mcp_call_local_images_roots, mcp:mcp_call_local_images_roots_silent, mcp:mcp_call_local_images_roots_error, mcp:mcp_call_local_images_no_roots, mcp:mcp_call_local_images_input_closed, mcp:mcp_call_local_images_temp, mcp:mcp_tools_list, vector:local_images_roots, rust:crates/ai-intervention-agent/tests/mcp_local_images_flow.rs, rust:crates/ai-intervention-agent/tests/local_images_disk.rs, rust:crates/ai-intervention-agent/tests/mcp_real_client.rs, rust:crates/ai-intervention-agent/tests/vectors_local_images_roots.rs, rust:crates/ai-intervention-agent/tests/local_images_setting.rs	0
