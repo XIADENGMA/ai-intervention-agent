@@ -23,7 +23,6 @@ use aiia_ui_core::task_diff::is_open;
 use leptos::prelude::*;
 
 use crate::app_ctx::AppCtx;
-use crate::host::Host;
 use crate::seams::ComposerPort;
 use crate::state::{ComposerSnapshot, ImageItem, TaskId};
 use crate::unsent_bar::UnsentBar;
@@ -95,7 +94,6 @@ fn load(ctx: &AppCtx, next: Option<&TaskId>, previous: Option<&TaskId>) {
 pub struct WebComposer {
     ctx: AppCtx,
     view: Rc<dyn ComposerView>,
-    host: Rc<dyn Host>,
     unsent: Rc<UnsentBar>,
     /// `window.__aiiaFocusInputRequestAtMs`: when a request for the focus was made, or 0.
     focus_requested_at: Cell<f64>,
@@ -103,16 +101,10 @@ pub struct WebComposer {
 }
 
 impl WebComposer {
-    pub fn new(
-        ctx: &AppCtx,
-        view: Rc<dyn ComposerView>,
-        host: Rc<dyn Host>,
-        unsent: Rc<UnsentBar>,
-    ) -> Rc<Self> {
+    pub fn new(ctx: &AppCtx, view: Rc<dyn ComposerView>, unsent: Rc<UnsentBar>) -> Rc<Self> {
         Rc::new(Self {
             ctx: *ctx,
             view,
-            host,
             unsent,
             focus_requested_at: Cell::new(0.0),
             loaded: RefCell::new(Vec::new()),
@@ -120,8 +112,9 @@ impl WebComposer {
     }
 
     /// `handleRealtimeTextareaAutosave`: a key went into the answer box. The time and the task go
-    /// into the stamp that the typing extension reads, even when no task is active, and the text
-    /// goes into the record of the active task.
+    /// into the stamp that the typing extension reads, even when no task is active, and the live
+    /// updates hear of the key through `Live::typed`. The text goes into the record of the
+    /// active task.
     pub fn on_text_input(&self) {
         let now = self.ctx.clock().now_ms();
         let active = self.ctx.active.get_untracked();
@@ -129,7 +122,7 @@ impl WebComposer {
             stamp.last_typing_at_ms = now;
             stamp.last_typing_task = active.clone();
         });
-        self.host.typed();
+        self.ctx.seams().live.typed();
         let Some(task) = active else {
             return;
         };
@@ -222,5 +215,38 @@ impl ComposerPort for WebComposer {
 
     fn remember_unsent(&self, removed: &[TaskId], completed: &[TaskId]) {
         self.unsent.remember(removed, completed);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use leptos::reactive::owner::Owner;
+
+    use super::*;
+    use crate::seams::doubles::RecordingLive;
+    use crate::unsent_bar::doubles::FakeUnsentView;
+
+    #[test]
+    fn every_key_in_the_box_tells_the_live_updates_with_or_without_an_active_task() {
+        let owner = Owner::new();
+        owner.with(|| {
+            let (ctx, _handles) = AppCtx::for_tests();
+            let live = Rc::new(RecordingLive::default());
+            ctx.update_seams(|seams| seams.live = live.clone());
+            let view = Rc::new(view::doubles::FakeComposerView::default());
+            let unsent = Rc::new(UnsentBar::new(
+                &ctx,
+                Rc::new(FakeUnsentView::default()),
+                view.clone(),
+            ));
+            let composer = WebComposer::new(&ctx, view, unsent);
+
+            composer.on_text_input();
+            ctx.active.set(Some(TaskId::from("t-a")));
+            composer.on_text_input();
+
+            assert_eq!(live.calls.all(), ["typed", "typed"]);
+        });
+        owner.cleanup();
     }
 }

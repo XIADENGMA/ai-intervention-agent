@@ -4,12 +4,16 @@
 //! owns no timer and hands back what the page must do. This file does it: it starts and stops the
 //! two timers of a switch, tells `window` that a switch began and ended, asks the server to make
 //! the task the active one, and reads the task list once more when the server refused.
+//!
+//! The live updates own the lock that holds back the reads of the list. This file tells them
+//! through the `Live` seam when a switch begins and when its lock opens.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
 use aiia_ui_core::js::{encode_uri_component, truthy};
+use aiia_ui_core::live::ReadReason;
 use aiia_ui_core::status::StatusKind;
 use aiia_ui_core::switch_lock::{
     ACTIVATE_TIMEOUT_MS, Effect, MAX_LOCK_MS, MIN_LOCK_MS, RECOVER_READ_DELAY_MS, SwitchLock,
@@ -19,7 +23,6 @@ use leptos::prelude::*;
 use serde_json::Value;
 
 use crate::app_ctx::AppCtx;
-use crate::host::Host;
 use crate::one_shots::{OneShots, Shot};
 use crate::state::TaskId;
 
@@ -44,7 +47,6 @@ pub trait SwitchPage {
 
 struct Inner {
     ctx: AppCtx,
-    host: Rc<dyn Host>,
     page: Rc<dyn SwitchPage>,
     lock: RefCell<SwitchLock>,
     shots: OneShots,
@@ -60,11 +62,10 @@ pub struct Switcher {
 }
 
 impl Switcher {
-    pub fn new(ctx: &AppCtx, host: Rc<dyn Host>, page: Rc<dyn SwitchPage>) -> Self {
+    pub fn new(ctx: &AppCtx, page: Rc<dyn SwitchPage>) -> Self {
         Self {
             inner: Rc::new(Inner {
                 ctx: *ctx,
-                host,
                 page,
                 lock: RefCell::new(SwitchLock::new()),
                 shots: OneShots::new(ctx),
@@ -79,10 +80,13 @@ impl Switcher {
         self.inner.lock.borrow().is_switching()
     }
 
-    /// `switchTask(id)`. The host makes the task the active one, as `Host::switch_began` says.
-    /// `show` then draws the tab bar for it, and gets the task that was active before.
+    /// `switchTask(id)`. The live updates make the task the active one when they hear
+    /// `Live::switch_began`: the board asks the `Tabs` seam to park and load the composer before
+    /// the call returns, so this file does not. `show` then draws the tab bar for it, and gets the
+    /// task that was active before.
     pub fn switch(&self, id: &TaskId, show: impl FnOnce(Option<&TaskId>)) {
         let inner = &self.inner;
+        let seams = inner.ctx.seams();
         let (seq, effects) = inner.lock.borrow_mut().begin(id.as_str());
         // The lock closes, the cap starts and `taskSwitchStart` goes out. The switch itself
         // follows, and the 200 ms timer starts last, after the work, as in the old code.
@@ -94,7 +98,7 @@ impl Switcher {
         inner.apply(before);
 
         let previous = inner.ctx.active.get_untracked();
-        inner.host.switch_began(id);
+        seams.live.switch_began(id);
         show(previous.as_ref());
 
         let cached = inner.ctx.tasks.with_untracked(|tasks| {
@@ -104,9 +108,9 @@ impl Switcher {
                 .cloned()
         });
         if let Some(task) = cached.filter(|task| !task.prompt.is_empty()) {
-            inner.host.show_cached(&task);
+            seams.hooks.each(|hooks| hooks.show_cached(&task));
         }
-        inner.host.show_remembered_options();
+        seams.hooks.each(|hooks| hooks.show_remembered_options());
 
         inner.send_activation(seq, id);
         inner.load_details(id);
@@ -157,7 +161,7 @@ impl Inner {
                 Effect::Started { task_id } => self.page.announce("taskSwitchStart", task_id),
                 Effect::Completed { task_id } => {
                     self.page.announce("taskSwitchComplete", task_id);
-                    self.host.switch_settled();
+                    self.ctx.seams().live.switch_settled();
                 }
                 Effect::SwitchFailed => {
                     let seams = self.ctx.seams();
@@ -165,9 +169,9 @@ impl Inner {
                     seams.status.status(&message, StatusKind::Error);
                 }
                 Effect::RecoverRead => {
-                    let host = Rc::clone(&self.host);
+                    let ctx = self.ctx;
                     self.shots.after(RECOVER_READ_DELAY_MS, move || {
-                        host.read_after_failed_switch()
+                        ctx.seams().live.read(ReadReason::ActivateFailed);
                     });
                 }
             }
@@ -222,17 +226,24 @@ impl Inner {
     }
 
     /// `loadTaskDetails(id)`: the prompt of the cache is on screen already, so a failure only
-    /// leaves what the cache showed.
+    /// leaves what the cache showed. The live updates run the request and tell the hooks.
     fn load_details(&self, id: &TaskId) {
-        let load = self.ctx.seams().details.load(id);
-        self.ctx.spawner().spawn(Box::pin(load));
+        let load = self.ctx.seams().live.load_details(id);
+        self.ctx.spawner().spawn(load);
     }
 }
 
-/// A page that records what a switch tells it.
+/// A page that records what a switch tells it, and a `Live` for the tests of the tabs.
 pub mod doubles {
+    use aiia_ui_core::live::ReadReason;
+    use aiia_ui_core::task_diff::Countdown;
+
     use super::SwitchPage;
-    use crate::seams::doubles::Calls;
+    use crate::app_ctx::AppCtx;
+    use crate::composer_port::set_active_task;
+    use crate::seams::doubles::{Calls, RecordingLive};
+    use crate::seams::{Live, LocalFuture, SharedMode};
+    use crate::state::TaskId;
 
     #[derive(Default)]
     pub struct RecordingPage {
@@ -250,6 +261,78 @@ pub mod doubles {
             self.errors.push(text);
         }
     }
+
+    /// The recording double of S2, plus what the driver does when a switch begins: the board
+    /// makes the task the active one, and the `Tabs` seam parks and loads the composer. The
+    /// tests that run the real driver do not need this.
+    pub struct SwitchingLive {
+        ctx: AppCtx,
+        pub recorded: RecordingLive,
+    }
+
+    impl SwitchingLive {
+        pub fn new(ctx: &AppCtx) -> Self {
+            Self {
+                ctx: *ctx,
+                recorded: RecordingLive::default(),
+            }
+        }
+    }
+
+    impl Live for SwitchingLive {
+        fn refresh(&self) -> LocalFuture<()> {
+            self.recorded.refresh()
+        }
+
+        fn read(&self, reason: ReadReason) {
+            self.recorded.read(reason);
+        }
+
+        fn load_details(&self, id: &TaskId) -> LocalFuture<()> {
+            self.recorded.load_details(id)
+        }
+
+        fn typed(&self) {
+            self.recorded.typed();
+        }
+
+        fn switch_began(&self, id: &TaskId) {
+            self.recorded.switch_began(id);
+            set_active_task(&self.ctx, Some(id.clone()));
+        }
+
+        fn switch_settled(&self) {
+            self.recorded.switch_settled();
+        }
+
+        fn clear_countdown(&self, id: &TaskId) {
+            self.recorded.clear_countdown(id);
+        }
+
+        fn suppress_config_echo(&self, ms: Option<f64>) {
+            self.recorded.suppress_config_echo(ms);
+        }
+
+        fn countdown(&self, id: &TaskId) -> Option<Countdown> {
+            self.recorded.countdown(id)
+        }
+
+        fn is_switching(&self) -> bool {
+            self.recorded.is_switching()
+        }
+
+        fn sse_connected(&self) -> bool {
+            self.recorded.sse_connected()
+        }
+
+        fn shared_mode(&self) -> SharedMode {
+            self.recorded.shared_mode()
+        }
+
+        fn refresh_page(&self) {
+            self.recorded.refresh_page();
+        }
+    }
 }
 
 #[cfg(test)]
@@ -257,20 +340,20 @@ mod tests {
     use aiia_types::TaskStatus;
     use leptos::reactive::owner::Owner;
 
-    use super::doubles::RecordingPage;
+    use super::doubles::{RecordingPage, SwitchingLive};
     use super::*;
     use crate::app_ctx::Handles;
-    use crate::host::doubles::RecordingHost;
-    use crate::seams::doubles::{RecordingDetails, RecordingStatus};
+    use crate::seams::BoardHooks;
+    use crate::seams::doubles::{RecordingHooks, RecordingStatus};
     use crate::state::Task;
 
     struct Rig {
         ctx: AppCtx,
         handles: Handles,
-        host: Rc<RecordingHost>,
+        live: Rc<SwitchingLive>,
+        hooks: Rc<RecordingHooks>,
         page: Rc<RecordingPage>,
         status: Rc<RecordingStatus>,
-        details: Rc<RecordingDetails>,
         switcher: Switcher,
     }
 
@@ -278,28 +361,33 @@ mod tests {
         let owner = Owner::new();
         owner.with(|| {
             let (ctx, handles) = AppCtx::for_tests();
-            let host = Rc::new(RecordingHost::activating(&ctx));
+            let live = Rc::new(SwitchingLive::new(&ctx));
+            let hooks = Rc::new(RecordingHooks::default());
             let page = Rc::new(RecordingPage::default());
             let status = Rc::new(RecordingStatus::default());
-            let details = Rc::new(RecordingDetails::default());
             ctx.update_seams(|seams| {
                 seams.status = status.clone();
-                seams.details = details.clone();
+                seams.live = live.clone();
             });
-            let switcher = Switcher::new(&ctx, host.clone(), page.clone());
+            ctx.seams().hooks.add(hooks.clone());
+            let switcher = Switcher::new(&ctx, page.clone());
             ctx.tasks
                 .set(vec![task("a", ""), task("b", "the prompt of b")]);
             work(Rig {
                 ctx,
                 handles,
-                host,
+                live,
+                hooks,
                 page,
                 status,
-                details,
                 switcher,
             });
         });
         owner.cleanup();
+    }
+
+    fn live_calls(rig: &Rig) -> Vec<String> {
+        rig.live.recorded.calls.all()
     }
 
     fn task(id: &str, prompt: &str) -> Task {
@@ -334,7 +422,7 @@ mod tests {
                 rig.page.events.all(),
                 ["taskSwitchStart b", "taskSwitchComplete b"]
             );
-            assert!(rig.host.calls.all().contains(&"switch_settled".to_owned()));
+            assert!(live_calls(&rig).contains(&"switch_settled".to_owned()));
         });
     }
 
@@ -381,28 +469,17 @@ mod tests {
                 *rig.status.messages.borrow(),
                 [("status.switchFailed".to_owned(), StatusKind::Error)]
             );
-            assert!(
-                !rig.host
-                    .calls
-                    .all()
-                    .contains(&"read_after_failed_switch".to_owned())
-            );
+            let reads = |rig: &Rig| {
+                live_calls(rig)
+                    .iter()
+                    .filter(|call| *call == "read ActivateFailed")
+                    .count()
+            };
+            assert_eq!(reads(&rig), 0);
             rig.handles.advance(249);
-            assert!(
-                !rig.host
-                    .calls
-                    .all()
-                    .contains(&"read_after_failed_switch".to_owned())
-            );
+            assert_eq!(reads(&rig), 0);
             rig.handles.advance(1);
-            let reads = rig
-                .host
-                .calls
-                .all()
-                .iter()
-                .filter(|call| *call == "read_after_failed_switch")
-                .count();
-            assert_eq!(reads, 1);
+            assert_eq!(reads(&rig), 1);
             assert_eq!(rig.page.errors.all(), ["Activate task failed: no"]);
         });
     }
@@ -465,22 +542,64 @@ mod tests {
         with_rig(|rig| {
             click(&rig, "a");
             click(&rig, "b");
-            let calls = rig.host.calls.all();
             assert_eq!(
-                calls,
+                rig.hooks.calls.all(),
                 [
-                    "switch_began a",
                     "show_remembered_options",
-                    "switch_began b",
                     "show_cached b",
                     "show_remembered_options",
+                ],
+                "task a has no prompt in the list, so only task b shows one"
+            );
+        });
+    }
+
+    /// Writes down which task was active when each display was asked for.
+    struct Watch {
+        ctx: AppCtx,
+        seen: RefCell<Vec<String>>,
+    }
+
+    impl Watch {
+        fn note(&self, what: &str) {
+            let active = self.ctx.active.get_untracked().map(|id| id.to_string());
+            self.seen
+                .borrow_mut()
+                .push(format!("{what} while {active:?} is active"));
+        }
+    }
+
+    impl BoardHooks for Watch {
+        fn show_cached(&self, task: &Task) {
+            self.note(&format!("show_cached {}", task.task_id));
+        }
+
+        fn show_remembered_options(&self) {
+            self.note("show_remembered_options");
+        }
+    }
+
+    #[test]
+    fn the_displays_come_after_the_live_updates_made_the_task_active() {
+        with_rig(|rig| {
+            let watch = Rc::new(Watch {
+                ctx: rig.ctx,
+                seen: RefCell::new(Vec::new()),
+            });
+            rig.ctx.seams().hooks.add(watch.clone());
+            click(&rig, "b");
+            assert_eq!(
+                *watch.seen.borrow(),
+                [
+                    "show_cached b while Some(\"b\") is active",
+                    "show_remembered_options while Some(\"b\") is active"
                 ]
             );
         });
     }
 
     #[test]
-    fn the_bar_is_drawn_after_the_host_made_the_task_active_and_hears_which_task_it_left() {
+    fn the_bar_is_drawn_after_the_live_updates_made_the_task_active_and_hears_which_task_it_left() {
         with_rig(|rig| {
             let mut seen = None;
             rig.switcher.switch(&TaskId::from("b"), |previous| {
@@ -506,7 +625,13 @@ mod tests {
             click(&rig, "b");
             rig.handles.settle();
             assert_eq!(rig.handles.http.count("/api/tasks/b/activate"), 1);
-            assert_eq!(*rig.details.loaded.borrow(), [TaskId::from("b")]);
+            assert_eq!(
+                live_calls(&rig)
+                    .iter()
+                    .filter(|call| call.starts_with("load_details"))
+                    .collect::<Vec<_>>(),
+                ["load_details b"]
+            );
         });
     }
 

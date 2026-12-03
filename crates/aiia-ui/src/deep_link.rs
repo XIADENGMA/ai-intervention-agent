@@ -1,26 +1,19 @@
 //! The address of the page: what it asks for when it opens, and the link that a tab copies.
 //!
 //! The choice between the query names, the length limit and the Bark test flag are in
-//! `aiia_ui_core::deep_link`. This file reads the address with the browser's own parser, so the
-//! decoding of `%20` and `+` is the browser's, as it was in the old script.
+//! `aiia_ui_core::deep_link`, and the live updates use the same rule through `from_params`. This
+//! file reads the address with the browser's own parser (`aiia_ui_web::env`), so the decoding of
+//! `%20` and `+` is the browser's, as it was in the old script.
 
 use aiia_ui_core::deep_link::{Linked, read};
-use aiia_ui_web::dom;
-use web_sys::{Url, UrlSearchParams};
+use aiia_ui_web::{dom, env};
+use web_sys::Url;
 
 /// `getDeepLinkedTaskIdFromUrl`: what the address of the page asks for. An address that cannot be
 /// read asks for nothing.
 pub fn read_location() -> Linked {
-    let Ok(window) = dom::window() else {
-        return Linked::default();
-    };
-    let Ok(search) = window.location().search() else {
-        return Linked::default();
-    };
-    let Ok(params) = UrlSearchParams::new_with_str(&search) else {
-        return Linked::default();
-    };
-    read(&search, &|name| params.get(name))
+    let search = env::location_search();
+    read(&search, &|name| env::query_param(&search, name))
 }
 
 /// `buildTaskDeepLink`: the address of the page with `task_id` set to `id`. Every other part of

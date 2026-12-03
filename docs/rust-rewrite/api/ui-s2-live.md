@@ -147,7 +147,7 @@ The page switch and the config load sat in the first wave and nothing used them 
 | `showNoContentPage`, `showContentPage`, `enableSubmitButton` | `Driver::show_no_content_page`, `show_content_page`, `Page::enable_inputs` | |
 | `initializeApp`, the config part (`app.js:2460-2486`) | `Driver::begin`, `Driver::boot` | The config is asked for first. A failed config runs multi-task support 3 s later (`BOOT_RETRY_MS`). |
 | `initMultiTaskSupport`, the live part | `Driver::init_multi_task_support` | The prompts and the first list in parallel, then polling and the health check. The unsent bar and the autosave are S3. |
-| `getDeepLinkedTaskIdFromUrl` | `facts::deep_link_id`, `Browser::query_param` | ported until S3 takes it over. `task_id`, `taskId`, `tid` in that order, at most 200 UTF-16 units. `aiia_test` makes it empty. Replay: 539 cases of `ui_s2_live`. |
+| `getDeepLinkedTaskIdFromUrl` | `facts::deep_link_id`, `Browser::query_param` | ported. S3 took the rule over: `deep_link_id` calls `aiia_ui_core::deep_link::from_params`. `task_id`, `taskId`, `tid` in that order, at most 200 UTF-16 units. `aiia_test` makes it empty. Replay: 539 cases of `ui_s2_live` through that one rule, and 732 cases of the old function in `aiia-ui-core`. |
 
 ## What S3 needs from S2
 

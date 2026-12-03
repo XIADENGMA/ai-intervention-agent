@@ -33,6 +33,7 @@ for (const search of [
   "?task_id=%F0%9F%98%80", "?task_id=%ED%A0%80", "?task_id=%C0%80", "?task_id=a&task_id=b", "?task_id=a=b", "?task_id", "?=x&task_id=z",
   "?&&task_id=a&&", "?task_id=%20", "?task_id=%C2%A0a%C2%A0", "?task_id=%EF%BB%BFbom", "?task_id=%E2%80%A8x", "?task_id=%C2%85nel",
   "?TASK_ID=a", "?Task_Id=a", "?task%5Fid=a", "?task_id%00=a", "?task_id=a#frag",
+  "?task=a", "?id=a", "?taskid=a", "?task-id=a", "?taskID=a", "?TaskId=a", "?TID=a", "?Tid=a", "?task=a&tid=b", "?id=a&task_id=b",
   "?aiia_test=1", "?aiia_test=true", "?aiia_test=TRUE", "?aiia_test=Yes", "?aiia_test=YES&task_id=a", "?aiia_test=%20yes%20", "?aiia_test=1&tid=z",
   "?aiia_test=0&tid=z", "?aiia_test=&task_id=q", "?aiia_test=1x&task_id=q", "?aiia_test=on", "?aiia_test=%C4%B0", "?aiia_test=%E2%84%AA",
   "?aiia_test=%C5%BFes", "?aiia_test=%E2%80%A8true%E2%80%A8", "?task_id=a&aiia_test=true", "?aiia_test=true&aiia_test=0", "?aiia_test=0&aiia_test=true",

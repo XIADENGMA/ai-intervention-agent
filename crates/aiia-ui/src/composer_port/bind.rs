@@ -15,7 +15,6 @@ use web_sys::{Event, EventTarget, HtmlInputElement, console};
 use super::drafts::Drafts;
 use super::{WebComposer, WebComposerView};
 use crate::app_ctx::AppCtx;
-use crate::host::Host;
 use crate::unsent_bar::{UnsentBar, WebUnsentView};
 
 fn keep(ctx: &AppCtx, what: &str, listener: Result<Listener, WebError>) {
@@ -29,7 +28,7 @@ fn keep(ctx: &AppCtx, what: &str, listener: Result<Listener, WebError>) {
 }
 
 /// Make the composer, put it into the `ComposerPort` slot and bind it to the page.
-pub fn init(ctx: &AppCtx, host: Rc<dyn Host>) -> Rc<WebComposer> {
+pub fn init(ctx: &AppCtx) -> Rc<WebComposer> {
     let els = ctx.els();
     let view = Rc::new(WebComposerView::new(Rc::clone(&els)));
     let unsent = Rc::new(UnsentBar::new(
@@ -37,7 +36,7 @@ pub fn init(ctx: &AppCtx, host: Rc<dyn Host>) -> Rc<WebComposer> {
         Rc::new(WebUnsentView::new(Rc::clone(&els))),
         view.clone(),
     ));
-    let composer = WebComposer::new(ctx, view.clone(), host, Rc::clone(&unsent));
+    let composer = WebComposer::new(ctx, view.clone(), Rc::clone(&unsent));
     ctx.update_seams(|seams| seams.composer = composer.clone());
 
     let drafts = Drafts::new(ctx, view);

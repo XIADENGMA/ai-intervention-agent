@@ -364,6 +364,11 @@ pub trait BoardHooks {
     /// `ShowDetails`: show the prompt, the options and the placeholder of the task whose details
     /// came (`updateDescriptionDisplay`, `updateOptionsDisplay`, `updateFeedbackPlaceholder`).
     fn show_details(&self, _id: &TaskId, _task: &TaskDetail) {}
+    /// Not an effect of the board. `switchTask` of S3 calls it when the task that the reader
+    /// chose has a prompt in the list, so the prompt and the placeholder show before the details
+    /// come (`updateDescriptionDisplay`, `updateFeedbackPlaceholder`). The options stay as they
+    /// are.
+    fn show_cached(&self, _task: &Task) {}
     /// `ApplyPendingFocus` (`maybeApplyPendingInputFocus`).
     fn apply_pending_focus(&self) {}
     /// `SwitchTask`: a link asked for this task, so switch to it (`switchTask(id)`).
@@ -1045,6 +1050,10 @@ pub mod doubles {
         fn show_details(&self, id: &TaskId, task: &TaskDetail) {
             self.calls
                 .push(format!("show_details {id} {}", task.prompt));
+        }
+
+        fn show_cached(&self, task: &Task) {
+            self.calls.push(format!("show_cached {}", task.task_id));
         }
 
         fn apply_pending_focus(&self) {
