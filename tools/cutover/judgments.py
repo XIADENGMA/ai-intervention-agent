@@ -49,6 +49,33 @@ def load(path: Path) -> dict[str, dict[str, str]]:
     return out
 
 
+def overlay_files(folder: Path) -> list[Path]:
+    """The overlay files of a folder, in name order. A folder that does not exist has none."""
+    if not folder.is_dir():
+        return []
+    return sorted(folder.glob("*.tsv"))
+
+
+def load_all(main: Path, folder: Path) -> dict[str, dict[str, str]]:
+    """Read the main table and lay the overlay files over it.
+
+    A worker that closes gaps writes its rows to `judgments.d/<slice>.tsv`, so that parallel
+    branches never edit the same lines of the main table. A row of an overlay replaces the row
+    of the main table that has the same file. Two overlay files that judge the same test file
+    are an error. `run.py fold` moves the overlay into the main table.
+    """
+    out = load(main)
+    taken: dict[str, str] = {}
+    for path in overlay_files(folder):
+        for row in read_table(path):
+            key = row["file"]
+            if key in taken:
+                raise ValueError(f"{path}: {key} is also judged in {taken[key]}")
+            taken[key] = path.name
+            out[key] = row
+    return out
+
+
 def problems(
     judgments: dict[str, dict[str, str]], classes: tuple[str, ...]
 ) -> list[str]:

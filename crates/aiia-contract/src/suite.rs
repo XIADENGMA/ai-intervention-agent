@@ -78,7 +78,7 @@ impl Report {
             if show {
                 match &e.outcome {
                     Outcome::Pass if e.pending => {
-                        out.push_str("    passes now: remove it from contract/pending.txt\n")
+                        out.push_str("    passes now: remove it from contract/pending.txt or contract/pending.d\n")
                     }
                     Outcome::Pass => {}
                     Outcome::Differs(list) => {
