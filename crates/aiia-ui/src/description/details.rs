@@ -230,14 +230,14 @@ mod tests {
     use super::doubles::RecordingPage;
     use super::*;
     use crate::app_ctx::Handles;
-    use crate::seams::doubles::{FakeCountdown, RecordingFocus, RecordingOptions};
+    use crate::seams::doubles::{FakeCountdown, RecordingFocus, ShownOptions};
     use crate::state::{CountdownRecord, Task};
 
     struct Rig {
         ctx: AppCtx,
         handles: Handles,
         page: Rc<RecordingPage>,
-        options: Rc<RecordingOptions>,
+        options: Rc<ShownOptions>,
         countdown: Rc<FakeCountdown>,
         focus: Rc<RecordingFocus>,
         loader: DetailsLoader,
@@ -248,7 +248,7 @@ mod tests {
         owner.with(|| {
             let (ctx, handles) = AppCtx::for_tests();
             let page = Rc::new(RecordingPage::default());
-            let options = Rc::new(RecordingOptions::default());
+            let options = Rc::new(ShownOptions::default());
             let countdown = Rc::new(FakeCountdown::default());
             let focus = Rc::new(RecordingFocus::default());
             ctx.update_seams(|seams| {

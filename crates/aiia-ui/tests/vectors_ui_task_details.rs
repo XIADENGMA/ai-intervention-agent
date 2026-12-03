@@ -14,7 +14,7 @@ use std::rc::Rc;
 use aiia_contract::vectors::{Replay, load};
 use aiia_ui::app_ctx::AppCtx;
 use aiia_ui::description::details::{DetailsLoader, DetailsPage};
-use aiia_ui::seams::{Countdown, Details, FocusRequests, Options};
+use aiia_ui::seams::{Countdown, Details, FocusRequests, OptionsView};
 use aiia_ui::state::{CountdownRecord, Task, TaskId};
 use aiia_ui_web::http::HttpError;
 use aiia_ui_web::spawn::Spawner;
@@ -53,12 +53,16 @@ impl DetailsPage for Page {
 
 struct Boxes(Log);
 
-impl Options for Boxes {
+impl OptionsView for Boxes {
     fn show(&self, options: &[String], defaults: &[bool]) {
         self.0
             .borrow_mut()
             .push(json!(["options", options, defaults]));
     }
+
+    fn remember(&self, _id: &TaskId, _options: &[String], _defaults: &[bool]) {}
+
+    fn show_remembered(&self) {}
 
     fn placeholder(&self, placeholder: Option<&str>) {
         self.0
