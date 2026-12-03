@@ -53,7 +53,7 @@ tests/test_bark_test_page_says_it_opened_r1030.py	split	kept 1 of 4 top-level te
 tests/test_bark_url_template_never_drops_a_push_r906.py	removed	covered: vector:notify_template, vector:notify_manager, vector:notify_providers	0
 tests/test_bark_url_whitespace_r823.py	removed	covered: rust:crates/ai-intervention-agent/tests/gap_notify_bark_url.rs, rust:crates/ai-intervention-agent/tests/gap_notify_test_bark_route.rs, vector:notify_bark_pure, vector:notify_urls, vector:notify_bark_wire	0
 tests/test_bind_interface_defaults_to_loopback_r918.py	split	kept 1 of 7 top-level tests or classes that read files that stay (TestTheGuidesSayTheNewDefault); removed the rest: they read the removed Python product or page scripts; then retargeted the two bullet prefixes of the host-selection rule to the current wording of configuration.md and configuration.zh-CN.md; all 10 cases pass	10
-tests/test_blank_bark_url_means_the_default_on_both_pages_r1093.py	open	plan row is partial (31 cases): fails at collection on the removed page script and on the settings harness of a half B file; needs a new target in the Rust page	0
+tests/test_blank_bark_url_means_the_default_on_both_pages_r1093.py	split	kept 1 of 8 top-level tests or classes that read files that stay (TestThePanelUsesTheDefaultsWhenABoxIsBlank); removed the rest: they read the removed Python product or page scripts; kept the 4 cases that run the script of the VS Code panel (the plan row says they stay as JS) and inlined the two Node helpers of a half B file that the plan removes; the other 27 cases are in the Rust tests that the plan row names (page 12, server 4, spelling and documentation 11) or run the removed page script and the Flask routes; the case that compared page and panel is gone with the page script. Still imports _settings_harness of test_vscode_settings_autosave_controller_lifecycle_r452 (half B, plan: keep)	4
 tests/test_blank_message_is_a_parameter_error_r1044.py	removed	covered: mcp:mcp_call_blank_message, vector:mcp_pyerror	0
 tests/test_block_code_has_no_inline_code_chrome_r807.py	kept		7
 tests/test_brand_color_consistency_r66.py	kept		44
@@ -96,9 +96,9 @@ tests/test_code_highlight_limits.py	split	kept 6 of 7 top-level tests or classes
 tests/test_compute_age_seconds_from_iso_r208.py	removed	covered: vector:gap_system_age, rust:crates/ai-intervention-agent/tests/vectors_gap_system_age.rs, scenario:gap_system_token_stamp_int, scenario:gap_system_token_stamp_table, vector:system_obs_common, scenario:system_host_token_info_stamped, scenario:system_host_token_info_future	0
 tests/test_config_changed_sse_r48.py	split	kept 1 of 5 top-level tests or classes that read files that stay (TestFrontendListenersExist); removed the rest: they read the removed Python product or page scripts	2
 tests/test_config_defaults_consistency.py	removed	covered: vector:config_manager	0
-tests/test_config_docs_inline_parity.py	open	fails at collection on the removed config module; the docs inline values must match the Rust defaults	0
+tests/test_config_docs_inline_parity.py	open	fails at collection on the removed config module (pydantic models of the Python package). Needs the clamp bounds and defaults of the Rust model: contract/vectors/config_sections.json.gz holds, per field, probe cases (-1 and a huge input give the lower and the upper bound), but the allow-zero fields need a rule, so the retarget is a design step that is not done	0
 tests/test_config_docs_parity.py	kept		5
-tests/test_config_docs_range_parity.py	open	fails at collection on the removed config module; the docs ranges must match the Rust limits	0
+tests/test_config_docs_range_parity.py	open	fails at collection on the removed config module (pydantic models of the Python package). Needs the clamp bounds of the Rust model; contract/vectors/config_sections.json.gz holds per-field probe cases that give them, but the allow-zero fields need a rule, so the retarget is not done	0
 tests/test_config_docs_string_default_roundtrip.py	kept		2
 tests/test_config_file_override_unusable_r793.py	removed	covered: vector:config_paths, rust:crates/ai-intervention-agent/tests/config_file_override.rs	0
 tests/test_config_invalid_values_r791.py	removed	covered: vector:config_sections, vector:config_manager	0
@@ -142,7 +142,7 @@ tests/test_cut_option_can_be_ticked_r858.py	removed	covered: vector:submit_optio
 tests/test_debounce_save_feedback_accumulates.py	split	kept 1 of 1 top-level tests or classes that read files that stay (TestDebounceSaveFeedbackAccumulates); removed the rest: they read the removed Python product or page scripts	1
 tests/test_declared_dependencies_match_imports_r870.py	open	8 of 47 fail: pyproject.toml still declares the Python dependencies that nothing imports now (pyproject cleanup is the lead)	47
 tests/test_decorative_svgs_aria_hidden_invariant_r230.py	kept		4
-tests/test_default_config_range_parity.py	open	fails at collection on the removed config module; config.toml.default ranges must match the Rust limits	0
+tests/test_default_config_range_parity.py	open	fails at collection on the removed config module and on test_config_docs_range_parity. The comments of config.toml.default must match the Rust clamp bounds; same source as test_config_docs_range_parity (contract/vectors/config_sections.json.gz); not done	0
 tests/test_delete_key_edits_the_text_r944.py	removed	both cases run the removed page script and fail on a missing file; behavior is in the recorded UI vectors named in the plan; covered: vector:ui_shortcuts	0
 tests/test_dependabot_review_before_merge_r839.py	kept		12
 tests/test_dependabot_review_requests_from_codeowners_r842.py	kept		10
@@ -150,7 +150,7 @@ tests/test_dependency_audit_r454.py	kept		29
 tests/test_deployment_guide_proxy_snippets_r866.py	split	kept 2 of 4 top-level tests or classes that read files that stay (TestTheNginxSnippets, TestTheValidationChecklist); removed the rest: they read the removed Python product or page scripts; one retarget: the English checklist heading now reads Validation checklist, as the guide does	17
 tests/test_dev_commands_keep_the_lock_r1119.py	kept		13
 tests/test_diagnostic_event_log_r40.py	removed	covered: vector:logging_event, rust:crates/ai-intervention-agent/tests/gap_mcp_events.rs, mcp:mcp_resources_read_info	0
-tests/test_diagnostics_docs_say_what_exists_r1085.py	open	fails at collection on the removed server module; docs and MCP text must match the Rust server answer; plan says the idea stays	0
+tests/test_diagnostics_docs_say_what_exists_r1085.py	open	fails at collection on the removed server module and the Flask client. The key tables of docs/mcp_tools must match the answer of aiia://server/info: the recorded answer is contract/mcp/golden/mcp_resources_read_info.json (replace its <number> placeholders before json.loads) and the resource description is in mcp_resources_list.json; the callers scan and the OpenAPI text check need Rust targets; not done	0
 tests/test_dialog_aria_compliance_invariant_r237.py	kept		4
 tests/test_dialog_light_theme_in_stylesheet_r815.py	split	kept 2 of 2 top-level tests or classes that read files that stay (TestTheLightDialogLivesInTheStylesheet, TestNothingBuildsAStylesheetAtRunTime); removed the rest: they read the removed Python product or page scripts	25
 tests/test_dialog_not_in_inert_subtree_invariant_r245.py	removed	covered: rust:tools/browser/g_page_a.mjs	0
@@ -409,7 +409,7 @@ tests/test_i18n_missing_key_handler.py	split	kept 1 of 2 top-level tests or clas
 tests/test_i18n_no_cjk_path_drift_r101.py	kept		6
 tests/test_i18n_non_string_resolve_warn.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestNonStringResolveVSCode); removed the rest: they read the removed Python product or page scripts	7
 tests/test_i18n_normalize_lang_csrf_r72d.py	split	kept 1 of 2 top-level tests or classes that read files that stay (TestNormalizeLangCsrfHardening); removed the rest: they read the removed Python product or page scripts	1
-tests/test_i18n_orphan_keys.py	open	1 of 18 fails: the strict orphan-key run exits 1 now that the page scripts are gone (drift of the locale files against the VS Code and Rust texts)	27
+tests/test_i18n_orphan_keys.py	open	1 of 18 fails: the strict run of scripts/check_i18n_orphan_keys.py exits 1 because 6 web locale keys have no user in code or Rust (settings.resetCancelled, settings.resetFeedbackCancelled, shortcuts.notifyBody, shortcuts.notifyTitle, shortcuts.submitFeedback, status.waiting); the locale files are pinned by the vectors, so the owner of the script decides: an allowlist or a change of the vectors	27
 tests/test_i18n_param_signatures.py	kept		77
 tests/test_i18n_pseudo_inflation.py	kept		12
 tests/test_i18n_pseudo_locale.py	kept		15
