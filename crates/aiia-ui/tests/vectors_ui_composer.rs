@@ -16,7 +16,6 @@ use aiia_types::TaskStatus;
 use aiia_ui::AppCtx;
 use aiia_ui::composer_port::doubles::FakeComposerView;
 use aiia_ui::composer_port::{ComposerView, WebComposer, set_active_task};
-use aiia_ui::host::doubles::RecordingHost;
 use aiia_ui::seams::doubles::FakeImages;
 use aiia_ui::seams::{ComposerPort, Images};
 use aiia_ui::state::{ImageItem, Task, TaskId};
@@ -65,12 +64,7 @@ fn rig() -> Rig {
         Rc::new(FakeUnsentView::default()),
         view.clone(),
     ));
-    let composer = WebComposer::new(
-        &ctx,
-        view.clone(),
-        Rc::new(RecordingHost::default()),
-        unsent,
-    );
+    let composer = WebComposer::new(&ctx, view.clone(), unsent);
     ctx.update_seams(|seams| seams.composer = composer.clone());
     let loads = Rc::new(Cell::new(0));
     let counter = loads.clone();

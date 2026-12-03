@@ -4,14 +4,17 @@
 //! id or a link, the in-page hint for new tasks and the toast of a Bark test. The decisions are
 //! in `aiia_ui_core::task_diff` (which tabs to make, keep or remove) and
 //! `aiia_ui_core::switch_lock` (when the live updates may read again). [`view`] draws, [`switch`]
-//! runs the timers and requests of a switch, [`copy`] copies, [`hint`] shows the card, and
-//! [`init`] binds all of it to the page.
+//! runs the timers and requests of a switch, [`copy`] copies, [`hint`] shows the card,
+//! [`hooks`] answers the board of the live updates, and [`init`] binds all of it to the page.
 
 mod bind;
 pub mod copy;
 pub mod hint;
+pub mod hooks;
 pub mod switch;
 pub mod view;
+#[cfg(test)]
+mod with_live;
 
 use std::cell::Cell;
 use std::rc::{Rc, Weak};
@@ -26,7 +29,6 @@ use serde_json::Value;
 use crate::app_ctx::AppCtx;
 use crate::composer_port;
 use crate::deep_link::read_location;
-use crate::host::{Host, page_host};
 use crate::one_shots::OneShots;
 use crate::seams::{Args, Tabs};
 use crate::state::{Task, TaskId};
@@ -56,7 +58,6 @@ pub struct WebTabs {
     me: Weak<WebTabs>,
     ctx: AppCtx,
     view: Rc<dyn TabsView>,
-    host: Rc<dyn Host>,
     switcher: Switcher,
     shots: OneShots,
     copy_ports: CopyPorts,
@@ -68,7 +69,6 @@ impl WebTabs {
     pub fn new(
         ctx: &AppCtx,
         view: Rc<dyn TabsView>,
-        host: Rc<dyn Host>,
         page: Rc<dyn SwitchPage>,
         copy_ports: CopyPorts,
     ) -> Rc<Self> {
@@ -76,8 +76,7 @@ impl WebTabs {
             me: me.clone(),
             ctx: *ctx,
             view,
-            switcher: Switcher::new(ctx, Rc::clone(&host), page),
-            host,
+            switcher: Switcher::new(ctx, page),
             shots: OneShots::new(ctx),
             copy_ports,
             bark_pending: Cell::new(false),
@@ -162,11 +161,11 @@ impl Tabs for WebTabs {
         let tasks = self.ctx.tasks.get_untracked();
         let active = self.ctx.active.get_untracked();
         let shown = self.view.shown();
-        let host = Rc::clone(&self.host);
+        let live = self.ctx.seams().live;
         let plan = tabs_plan(
             &tasks,
             &shown,
-            &|id| host.countdown(&TaskId::from(id)),
+            &|id| live.countdown(&TaskId::from(id)),
             active.as_ref().map(TaskId::as_str),
         );
         if plan.hide {
@@ -239,14 +238,12 @@ impl Tabs for WebTabs {
 
 /// Start the tabs and the composer on the page. Called from the registry.
 pub fn init(ctx: &AppCtx) {
-    let host = page_host(ctx);
-    composer_port::init(ctx, Rc::clone(&host));
+    composer_port::init(ctx);
 
     let view = WebTabsView::new(ctx.els());
     let tabs = WebTabs::new(
         ctx,
         view.clone(),
-        host,
         Rc::new(bind::WebSwitchPage),
         CopyPorts::web(),
     );
@@ -256,6 +253,7 @@ pub fn init(ctx: &AppCtx) {
         seams.tabs = tabs.clone();
         seams.new_task_hint = hint;
     });
+    ctx.seams().hooks.add(Rc::new(hooks::TabHooks::new(ctx)));
     bind::bind(ctx, &tabs, &view);
     tabs.apply_deep_link();
 }
@@ -272,11 +270,10 @@ mod tests {
     use aiia_ui_web::clipboard::PendingCopy;
     use leptos::reactive::owner::Owner;
 
-    use super::switch::doubles::RecordingPage;
+    use super::switch::doubles::{RecordingPage, SwitchingLive};
     use super::view::doubles::FakeTabsView;
     use super::*;
     use crate::app_ctx::Handles;
-    use crate::host::doubles::RecordingHost;
     use crate::seams::Translate;
     use crate::seams::doubles::{EchoTranslate, RecordingStatus};
 
@@ -284,7 +281,7 @@ mod tests {
         ctx: AppCtx,
         handles: Handles,
         view: Rc<FakeTabsView>,
-        host: Rc<RecordingHost>,
+        live: Rc<SwitchingLive>,
         page: Rc<RecordingPage>,
         status: Rc<RecordingStatus>,
         translate: Rc<EchoTranslate>,
@@ -298,13 +295,14 @@ mod tests {
         owner.with(|| {
             let (ctx, handles) = AppCtx::for_tests();
             let view = Rc::new(FakeTabsView::default());
-            let host = Rc::new(RecordingHost::activating(&ctx));
+            let live = Rc::new(SwitchingLive::new(&ctx));
             let page = Rc::new(RecordingPage::default());
             let status = Rc::new(RecordingStatus::default());
             let translate = Rc::new(EchoTranslate::default());
             ctx.update_seams(|seams| {
                 seams.status = status.clone();
                 seams.translate = translate.clone();
+                seams.live = live.clone();
             });
             let written = Rc::new(RefCell::new(Vec::new()));
             let clipboard_accepts = Rc::new(Cell::new(true));
@@ -318,12 +316,12 @@ mod tests {
                     (!id.is_empty()).then(|| format!("https://page.test/?task_id={id}"))
                 }),
             };
-            let tabs = WebTabs::new(&ctx, view.clone(), host.clone(), page.clone(), ports);
+            let tabs = WebTabs::new(&ctx, view.clone(), page.clone(), ports);
             work(Rig {
                 ctx,
                 handles,
                 view,
-                host,
+                live,
                 page,
                 status,
                 translate,
@@ -546,7 +544,7 @@ mod tests {
 
             let spy = Rc::new(Spy::default());
             rig.ctx.update_seams(|seams| seams.translate = spy.clone());
-            rig.host.countdowns.borrow_mut().insert(
+            rig.live.recorded.countdowns.borrow_mut().insert(
                 TaskId::from("t-b"),
                 Countdown {
                     remaining: 30.0,

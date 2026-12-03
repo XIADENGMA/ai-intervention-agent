@@ -15,7 +15,6 @@ pub mod boot;
 pub mod composer_port;
 pub mod deep_link;
 pub mod foundation;
-pub mod host;
 pub mod i18n;
 pub mod ios_hint;
 pub mod notifications;

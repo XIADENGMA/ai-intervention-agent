@@ -1,7 +1,7 @@
 # API map: ui-s3-tabs (slice S3)
 
 JavaScript sources of S3 (`slices.md` section 2): `multi_task.js:153-263`, `:388-528`, `:615-807`, `:2316-2860`, `:3843-4178`, and all of `feedback_drafts.js`.
-Rust: `aiia-ui::{tabs, composer_port, unsent_bar, deep_link, host, one_shots}` on `aiia-ui-core::{drafts, unsent, deep_link, switch_lock, focus_request, tab_overflow, task_diff}`.
+Rust: `aiia-ui::{tabs, composer_port, unsent_bar, deep_link, one_shots}` on `aiia-ui-core::{drafts, unsent, deep_link, switch_lock, focus_request, tab_overflow, task_diff}`. The slice runs on the live updates of S2 (`docs/rust-rewrite/api/ui-s2-live.md`) and keeps no copy of them.
 
 Every observable name of those ranges has a row. The Notes column says what the row is:
 
@@ -14,68 +14,37 @@ Every observable name of those ranges has a row. The Notes column says what the 
 
 | Need | Rust |
 | --- | --- |
-| Start | One `Init { name: "tabs", run: tabs::init }` line in `registry::INITS`. It binds the composer, draws the tabs, fills three seams and shows the Bark toast of a test link. |
+| Start | One `Init { name: "tabs", run: tabs::init }` line in `registry::INITS`. It binds the composer, draws the tabs, fills three seams, adds `tabs::hooks::TabHooks` to the board and shows the Bark toast of a test link. |
 | Seam `Tabs` | `WebTabs`: `render`, `ring_colors`, `clear_local`, `set_active`, `apply_deep_link`, `switch`. S2's board calls it. |
 | Seam `ComposerPort` | `WebComposer`: `snapshot`, `restore`, `clear`, `focus`, `request_focus`, `apply_pending_focus`, `on_loaded`, `loaded`, `remember_unsent`. |
 | Seam `NewTaskHint` | `WebNewTaskHint`: `show` hands the tasks to the `Notifier` seam, `visual` draws the in-page card. |
-| What S3 asks of the page | One trait, `host::Host`. `Standalone` is the stopgap that `page_host` returns. The lead replaces that one line, see "Glue for the lead". |
-| Test without a browser | `Rig` style tests in each module: a fake `TabsView`, `ComposerView`, `UnsentView`, `HintView` and `SwitchPage`, a `RecordingHost`, and the doubles of `seams::doubles`. |
+| Hooks of the board | `TabHooks` implements `BoardHooks::{remember_unsent, apply_pending_focus, switch_task}` and forwards them to `ComposerPort::remember_unsent`, `ComposerPort::apply_pending_focus` and `Tabs::switch`. It looks the seams up at each call. |
+| What S3 asks of S2 | `ctx.seams().live`: `typed`, `switch_began`, `switch_settled`, `read(ReadReason::ActivateFailed)`, `countdown`, `load_details`. |
+| What S3 asks of S7 | `BoardHooks::show_cached(&Task)` and `BoardHooks::show_remembered_options()`, called on every registered object. S7 implements both in the hooks object that it adds. |
+| Test without a browser | `Rig` style tests in each module: a fake `TabsView`, `ComposerView`, `UnsentView`, `HintView` and `SwitchPage`, `tabs::switch::doubles::SwitchingLive` and the doubles of `seams::doubles`. `tabs/with_live.rs` runs the real driver of S2 on its `World`, with the real `WebTabs`, `WebComposer` and `TabHooks`. |
 
-## Glue for the lead
+## What replaced the stand-ins
 
-The tree of S3 alone has no S2, S7 or S8, so three things are stand-ins. A scratch tree that merges S2 and adds them runs the browser test (`tools/browser/ui_s3_tabs.mjs`).
+This slice was written before S2 landed, with a `host::Host` trait, a `Standalone` host and a few rules of its own. When the branch joined `rust-rewrite` they went, and the S2 types took their place. Nothing of S2 was copied.
 
-1. `host::page_host` returns `Standalone`. Return a host that sends `typed`, `switch_began`, `switch_settled` and the failed-switch read to `ctx.seams().live` (S2's `Live`), `countdown` to `Live::countdown`, and `show_cached` and `show_remembered_options` to S7. `switch_began` makes the task active through the board and the `Tabs::set_active` seam, so `Switcher` does not do it twice.
-2. S2's `BoardHooks` need a forwarder for `remember_unsent` (to `ComposerPort::remember_unsent`), `apply_pending_focus` (to `ComposerPort::apply_pending_focus`) and `switch_task` (to `Tabs::switch`). S2's `Details` seam goes to `Live::load_details`.
-3. S2's `tasks_sync::facts::deep_link_id` and S3's `deep_link::read_location` both read the address. Keep one: `aiia_ui_core::deep_link::read` is the rule that is recorded from the old script. S2's `TabsProbe` double needs `fn switch(&self, _id: &TaskId) {}` since the seam has a sixth method now.
-4. `FlatCatalog::render` of the foundation returns the raw text (`s1-integration.md`). The hint says `Received {count, plural, one {# new question} other {# new questions}}` until a catalog runs the ICU pass. B-14 passes in the scratch tree with a catalog that calls `aiia_ui_core::i18n::render_message`.
+| Stand-in | Now |
+| --- | --- |
+| `host::Host::typed`, `switch_began`, `switch_settled` | `Live::typed`, `Live::switch_began`, `Live::switch_settled` |
+| `Host::read_after_failed_switch` | `Live::read(ReadReason::ActivateFailed)` |
+| `Host::countdown` and the countdown view of the tabs | `Live::countdown`, which gives S2's `task_diff::Countdown` |
+| `Host::show_remembered_options` | `BoardHooks::show_remembered_options` |
+| `Host::show_cached` | `BoardHooks::show_cached`, a method that this slice added to S2's trait with an empty default. The board never calls it. `Switcher` calls it on every hooks object |
+| The `Details` seam in `Switcher` | `Live::load_details`. S2's map says `Details::load` may forward to it, and only `Switcher` used it |
+| `host::Standalone`, `host::page_host`, `RecordingHost` | Removed, with `crates/aiia-ui/src/host.rs`. The tests use `SwitchingLive`, which wraps S2's `RecordingLive` and makes the task active when a switch begins, as the board does |
+| The forwarders of S2's hooks that the lead had to write | `tabs::hooks::TabHooks` |
+| `deep_link::read_location` with its own `UrlSearchParams` | `aiia_ui_web::env::{location_search, query_param}`, the reader of S2's `WebBrowser` |
+| `tasks_sync::facts::deep_link_id`, a second copy of the rule | A call of `aiia_ui_core::deep_link::from_params`. S2 kept its vectors and tests, and they now pin the one rule |
 
-The two pieces that the scratch tree uses, as the lead can write them:
+The tests that went with the stand-ins stayed. The order checks of `switch.rs` now read S2's recording double, and one more test, `the_displays_come_after_the_live_updates_made_the_task_active`, watches which task is active when each display is asked for.
 
-```rust
-pub struct LiveHost {
-    pub ctx: AppCtx,
-}
+## Still open
 
-impl Host for LiveHost {
-    fn typed(&self) {
-        self.ctx.seams().live.typed();
-    }
-    fn switch_began(&self, id: &TaskId) {
-        self.ctx.seams().live.switch_began(id);
-    }
-    fn switch_settled(&self) {
-        self.ctx.seams().live.switch_settled();
-    }
-    fn read_after_failed_switch(&self) {
-        self.ctx.seams().live.read(ReadReason::ActivateFailed);
-    }
-    fn countdown(&self, id: &TaskId) -> Option<Countdown> {
-        self.ctx.seams().live.countdown(id)
-    }
-    fn show_cached(&self, task: &Task) {
-        // S7: the prompt and the placeholder of the cached task.
-    }
-    fn show_remembered_options(&self) {
-        // S7: the boxes of the active task from `per_task`.
-    }
-}
-
-struct Forward(AppCtx);
-
-impl BoardHooks for Forward {
-    fn remember_unsent(&self, removed: &[TaskId], completed: &[TaskId]) {
-        self.0.seams().composer.remember_unsent(removed, completed);
-    }
-    fn apply_pending_focus(&self) {
-        self.0.seams().composer.apply_pending_focus();
-    }
-    fn switch_task(&self, id: &TaskId) {
-        self.0.seams().tabs.switch(id);
-    }
-    // `show_remembered_options` and `show_details` are S7's.
-}
-```
+- `FlatCatalog::render` of the foundation returns the raw text (`s1-integration.md`). The hint shows `Received {count, plural, one {# new question} other {# new questions}}`, and the ring titles show `{{seconds}}`, until a catalog runs the ICU pass and the `{{name}}` pass of `aiia_ui_core::i18n::render_message`. That is a change of S1 (an `Intl` backed `PluralRules` and `NumberFormat` in `aiia-ui-web`), not of this slice.
 
 ## multi_task.js:153-263 (copy of the id and the link)
 
@@ -99,7 +68,7 @@ The old page has one answer box. The text, the ticked options and the pictures o
 | `refreshFeedbackCharCounter` | `ComposerPort::loaded` runs the handlers added by `on_loaded` | seam. S5's counter adds a handler. The handlers run after every load, also when nothing was restored. |
 | `saveComposerState` | `composer_port::park`, seam `ComposerPort::snapshot` | ported. The options count only when the options on screen belong to the task (`data-rendered-task-id`). |
 | `clearComposerInputs` | seam `ComposerPort::clear` | ported. Empties the box and the picture strip. The strip goes through the `Images` seam (S6). |
-| `restoreComposerInputs` | seam `ComposerPort::restore(text, images)` | ported for the text and the pictures. The options are not restored here. The old script draws them again from `taskOptionsStates` in `updateOptionsDisplay`, which is S7's (`Host::show_remembered_options`). |
+| `restoreComposerInputs` | seam `ComposerPort::restore(text, images)` | ported for the text and the pictures. The options are not restored here. The old script draws them again from `taskOptionsStates` in `updateOptionsDisplay`, which is S7's (`BoardHooks::show_remembered_options`). |
 | `parkComposerOf` | `composer_port::park` guarded by `is_task_open` | ported. A task that is not in the open list is not parked. |
 | `loadComposerOf` | `composer_port::load` | ported. |
 
@@ -115,7 +84,7 @@ The old page has one answer box. The text, the ticked options and the pictures o
 | `restoreUnsentText` | `UnsentBar::restore`, rule `unsent::restored` | ported. Appends after a blank line to text that is there. Focuses the box, puts the caret at the end, sends an `input` event. |
 | `dismissUnsentText` | `UnsentBar::dismiss` | ported. |
 | `bindUnsentTextBar` | `composer_port::init` | ported. The old script binds after the first list. The Rust page binds at start. Nothing can click the buttons before the first list, since the bar is hidden. |
-| `getDeepLinkedTaskIdFromUrl` | `aiia_ui_core::deep_link::read`, `deep_link::read_location` | ported. Keys `task_id`, `taskId`, `tid` in that order. An id of more than 200 UTF-16 units is ignored. `aiia_test` with `1`, `true` or `yes` returns no id and sets the Bark flag. There is no hash form. |
+| `getDeepLinkedTaskIdFromUrl` | `aiia_ui_core::deep_link::{read, from_params}`, `deep_link::read_location` | ported. Keys `task_id`, `taskId`, `tid` in that order. An id of more than 200 UTF-16 units is ignored. `aiia_test` with `1`, `true` or `yes` returns no id and sets the Bark flag. There is no hash form. This is the one copy of the rule: S2's `tasks_sync::facts::deep_link_id` calls `from_params`, and the page reads the address with `aiia_ui_web::env`. |
 | `BARK_TEST_TOAST_MS` | `tabs::BARK_TEST_TOAST_MS` | ported. 4000 ms. |
 | `announceBarkTestOpened` | `WebTabs::announce_bark_test`, seam `Tabs::apply_deep_link` | ported. Once per page. The toast waits for the language table: the Rust code polls every 100 ms for up to 5 s, then writes the English text. |
 | `tryApplyDeepLinkedTask` | S2: `Board::try_deep_link`, then `BoardHooks::switch_task`, then seam `Tabs::switch` | S2. S2 never calls `Tabs::apply_deep_link`, so `tabs::init` calls it once. |
@@ -133,8 +102,8 @@ The old page has one answer box. The text, the ticked options and the pictures o
 | `refreshTaskTabTooltips` | `WebTabs::refresh_tooltips`, run on `aiia:langchange` | ported. |
 | `clampTabHeaderLabel` | `task_diff::clamp_header_label` | ported. 16 code points after the trim. |
 | `createTaskTab` | `WebTabsView::build` | ported. `role=tab`, `aria-selected`, `tabindex` 0 or -1, `data-task-id`, label with `title`, `data-copy-hint-suffix`, `data-copyable-task-id` and a pointer cursor, `.task-tab-iter` badge, `.countdown-ring` with the SVG and the number. The click and double-click handlers are not set per tab but by delegation (`tabs::bind`): a click on any part of the tab switches, also on a tab that is fading out; a double-click on the label copies the id, with Shift the link, and stops the event. |
-| `switchTask` | `tabs::switch::Switcher::switch`, seam `Tabs::switch` | ported. Order: lock begin and cap, `taskSwitchStart` on `window`, make the task active through the host, draw tabs and ring colors, show the cached prompt when it has text, the remembered options, `POST /api/tasks/{id}/activate` (10 s), the details, the 200 ms minimum lock, `taskSwitchComplete`. The success is read from the JSON `success` field whatever the HTTP status. The Rust call returns at once and the rest runs on the spawner. A switch to the task that is already active posts again, as before. The lock is `switch_lock::SwitchLock`. |
-| `_recoverFromFailedActivate` | `Switcher` failure branch, `Host::read_after_failed_switch` | ported. Shows `status.switchFailed`, and when the task is still active reads the list once after 250 ms. |
+| `switchTask` | `tabs::switch::Switcher::switch`, seam `Tabs::switch` | ported. Order: lock begin and cap, `taskSwitchStart` on `window`, make the task active through `Live::switch_began` (the board asks `Tabs::set_active` to park and load the composer), draw tabs and ring colors, show the cached prompt when it has text (`BoardHooks::show_cached`), the remembered options (`BoardHooks::show_remembered_options`), `POST /api/tasks/{id}/activate` (10 s), the details (`Live::load_details`), the 200 ms minimum lock, `taskSwitchComplete`, and `Live::switch_settled` when the lock opens. The success is read from the JSON `success` field whatever the HTTP status. The Rust call returns at once and the rest runs on the spawner. A switch to the task that is already active posts again, as before. The lock is `switch_lock::SwitchLock`. |
+| `_recoverFromFailedActivate` | `Switcher` failure branch, `Live::read(ReadReason::ActivateFailed)` | ported. Shows `status.switchFailed`, and when the task is still active reads the list once after 250 ms. |
 | `updateCountdownRingColors` | `WebTabs::ring_colors`, `TabsView::set_ring_stroke` | ported. White stroke on the active tab, orange on the others. |
 | `window.taskSwitchStart`, `taskSwitchComplete` events | `aiia_ui_web::events::dispatch_custom(window, ...)` | ported. Dispatched on `window` and never on `document`. The detail is `{ taskId }`. |
 
@@ -149,7 +118,7 @@ The old page has one answer box. The text, the ticked options and the pictures o
 | `__aiiaFocusInputRequestAtMs`, `FOCUS_REQUEST_FRESH_MS` | `WebComposer::focus_requested_at`, `focus_request::FRESH_MS` | ported. 8000 ms. The window flag is dropped: only this script and `app.js` write it, and `app.js` calls the seam. |
 | `requestFeedbackInputFocus` | seam `ComposerPort::request_focus` | seam. S4 calls it after a submit. |
 | `maybeApplyPendingInputFocus` | seam `ComposerPort::apply_pending_focus`, rule `focus_request::apply` | ported. The request is spent when it is fresh and the page is visible, or when it is stale. |
-| `handleRealtimeTextareaAutosave` | `WebComposer::on_text_input` | ported. Stamps `lastFeedbackTypingAtMs` and `lastFeedbackTypingTaskId` (`ctx.typing`), and tells the host (`Host::typed`) so that S2 can extend a countdown that waits. The text goes into the record of the active task. |
+| `handleRealtimeTextareaAutosave` | `WebComposer::on_text_input` | ported. Stamps `lastFeedbackTypingAtMs` and `lastFeedbackTypingTaskId` (`ctx.typing`), and tells the live updates (`Live::typed`) so that S2 can extend a countdown that waits. The text goes into the record of the active task. |
 | `window.lastFeedbackTypingAtMs`, `window.lastFeedbackTypingTaskId` | `ctx.typing` | S4 reads it. The window properties are dropped. |
 | `handleRealtimeOptionsAutosave` | `WebComposer::on_option_change` | ported. The boxes go into the record of the task they were drawn for (`data-rendered-task-id`), not of the active one, as in the old script. The old script keeps an array after a switch and an object keyed by `option-N` after a tick. The Rust record keeps one shape, a `Vec<bool>` in box order. S7 reads it. |
 | `bindRealtimeTextareaAutosave`, `bindRealtimeOptionsAutosave`, `setupRealtimeAutosaveListeners` | `composer_port::init` | ported. The `input` listener on `#feedback-text` and the `change` listener on `#options-container` (checkboxes only). Both are kept by `ctx.keep`. The old script rebinds when the element changes. The elements of the Rust page never change. |
@@ -185,9 +154,9 @@ The rules live in `aiia_ui_core::drafts` (recorded from the old file by the ui-c
 | Slice | Needs from S3 | Gives to S3 |
 | --- | --- | --- |
 | S2 | `Tabs`, `ComposerPort::remember_unsent`, `NewTaskHint` | `Live::{typed, switch_began, switch_settled, read, countdown, load_details}` |
-| S4 | `Tabs::{switch, ring_colors, clear_local}` after a submit, `ComposerPort::{request_focus, apply_pending_focus}`, `ctx.typing`, `ctx.active`. The shortcut `[` and `]` click `.task-tab:not(.hidden)`, which the delegated handler takes. | `Host::countdown` |
+| S4 | `Tabs::{switch, ring_colors, clear_local}` after a submit, `ComposerPort::{request_focus, apply_pending_focus}`, `ctx.typing`, `ctx.active`. The shortcut `[` and `]` click `.task-tab:not(.hidden)`, which the delegated handler takes. | |
 | S5 | `ComposerPort::on_loaded` for the character counter after a load | |
 | S6 | | `Images::{current, replace}`. Pictures of a task come back through `ComposerPort::restore`. The image part of B-19 is covered by unit tests only. |
-| S7 | `Host::show_cached`, `Host::show_remembered_options`, `BoardHooks::show_details` | The prompt, the options and the `data-rendered-task-id` mark on `#options-container` |
+| S7 | `BoardHooks::show_cached`, `BoardHooks::show_remembered_options`, `BoardHooks::show_details` | The prompt, the options and the `data-rendered-task-id` mark on `#options-container` |
 | S8 | `NewTaskHint::visual(count)` | The notifier that decides when the card shows |
 | S9, S10 | nothing | |

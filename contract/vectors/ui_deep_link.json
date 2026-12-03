@@ -176,6 +176,56 @@
    "bark_test": false
   },
   {
+   "search": "?task=a",
+   "task_id": "",
+   "bark_test": false
+  },
+  {
+   "search": "?id=a",
+   "task_id": "",
+   "bark_test": false
+  },
+  {
+   "search": "?taskid=a",
+   "task_id": "",
+   "bark_test": false
+  },
+  {
+   "search": "?task-id=a",
+   "task_id": "",
+   "bark_test": false
+  },
+  {
+   "search": "?taskID=a",
+   "task_id": "",
+   "bark_test": false
+  },
+  {
+   "search": "?TaskId=a",
+   "task_id": "",
+   "bark_test": false
+  },
+  {
+   "search": "?TID=a",
+   "task_id": "",
+   "bark_test": false
+  },
+  {
+   "search": "?Tid=a",
+   "task_id": "",
+   "bark_test": false
+  },
+  {
+   "search": "?task=a&tid=b",
+   "task_id": "b",
+   "bark_test": false
+  },
+  {
+   "search": "?id=a&task_id=b",
+   "task_id": "b",
+   "bark_test": false
+  },
+  {
    "search": "?aiia_test=1",
    "task_id": "",
    "bark_test": true

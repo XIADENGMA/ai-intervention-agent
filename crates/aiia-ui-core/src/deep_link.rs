@@ -33,6 +33,13 @@ pub fn read(search: &str, get: &dyn Fn(&str) -> Option<String>) -> Linked {
     if search.is_empty() {
         return Linked::default();
     }
+    from_params(get)
+}
+
+/// The same rule for a caller that holds the lookup and not the query string. The driver of the
+/// live updates reads the address this way when it starts. A lookup that finds nothing asks for
+/// nothing, as an empty query does.
+pub fn from_params(get: &dyn Fn(&str) -> Option<String>) -> Linked {
     let test = to_lower_case(trim(&get(TEST_PARAM).unwrap_or_default()));
     if matches!(test.as_str(), "1" | "true" | "yes") {
         return Linked {
@@ -113,5 +120,20 @@ mod tests {
     fn no_query_asks_for_nothing() {
         let get = params(&[("task_id", "a"), ("aiia_test", "1")]);
         assert_eq!(read("", &get), Linked::default());
+    }
+
+    #[test]
+    fn from_params_is_the_rule_of_read_without_the_query_string() {
+        let sets: [&[(&str, &str)]; 5] = [
+            &[],
+            &[("task_id", "a")],
+            &[("task_id", ""), ("tid", " c ")],
+            &[("aiia_test", "True"), ("task_id", "a")],
+            &[("aiia_test", "0"), ("taskId", "b")],
+        ];
+        for pairs in sets {
+            let get = params(pairs);
+            assert_eq!(from_params(&get), read("?x", &get), "{pairs:?}");
+        }
     }
 }
