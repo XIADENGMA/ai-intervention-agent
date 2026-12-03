@@ -77,15 +77,9 @@ impl From<aiia_ui_core::backoff::SseStatus> for ConnState {
 /// that also holds a stored text that is none of the three words.
 pub use aiia_ui_core::theme::Theme;
 
-/// What `settings-manager.js` keeps. The page holds the server's answers and its own local
-/// values apart, as raw JSON, until slice S9 types them.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct Settings {
-    /// Answers of `GET /api/get-notification-config` and `GET /api/get-feedback-prompts`.
-    pub server: Option<serde_json::Value>,
-    /// The `ai-intervention-agent-settings` entry of `localStorage`.
-    pub local: Option<serde_json::Value>,
-}
+/// The notification settings of `settings-manager.js`. Owner: slice S9, which made it a type of
+/// `aiia-ui-core`. [`crate::AppCtx::settings`] mirrors the copy that the dialog holds.
+pub use aiia_ui_core::settings_rules::Settings;
 
 /// A toast that is waiting or showing. The status line of this crate writes the single
 /// `#_aiia-toast` pill itself, as the old script does, and this list is for slices that want to
@@ -110,18 +104,9 @@ pub struct NewTaskHintState {
     pub summary: String,
 }
 
-/// An image the user picked. Owner: slice S6, which adds the file handle and the preview state.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct ImageItem {
-    pub id: String,
-    pub name: String,
-    pub size: u64,
-    pub original_size: u64,
-    /// The picture as a data URL, once it is read and shrunk.
-    pub base64: Option<String>,
-    pub timestamp: f64,
-    pub last_modified: f64,
-}
+/// A picture of the composer: the file that the browser holds, the preview and the sizes. Owner:
+/// slice S6, which wrote the type and the code that uses it.
+pub use crate::images::ImageItem;
 
 /// What the composer holds for a task that is not on screen. Owner: slice S3.
 #[derive(Debug, Clone, PartialEq, Default)]

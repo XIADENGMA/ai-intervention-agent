@@ -29,14 +29,30 @@ pub const INITS: &[Init] = &[
         run: crate::submit::init,
     },
     // S5 composer widgets
+    Init {
+        name: "composer-widgets",
+        run: crate::composer_widgets::init,
+    },
     // S6 images
+    Init {
+        name: "images",
+        run: crate::images::init,
+    },
     // S7 rendering and task details
+    Init {
+        name: "description",
+        run: crate::description::init,
+    },
     // S8 notifications and iOS hint
     Init {
         name: "notifications",
         run: crate::notifications::init,
     },
     // S9 settings dialog
+    Init {
+        name: "settings",
+        run: crate::settings::init,
+    },
     // S10 theme, Lottie, tri-state, help
     Init {
         name: "theme",
