@@ -4,12 +4,12 @@
 
 ## 支持的版本
 
-只有 `main` 上的**最新 minor**会收到安全修复。新 minor 发布到 PyPI / Open VSX 后，旧 minor 即 EOL。
+只有 `main` 上的**最新 minor**会收到安全修复。新 minor 发布后，旧 minor 即 EOL。
 
-| 版本                           | 状态        |
-| ------------------------------ | ----------- |
-| PyPI / Open VSX 上的最新 minor | ✅ 支持     |
-| 所有更旧的 minor               | ❌ EOL      |
+| 版本             | 状态    |
+| ---------------- | ------- |
+| 最新 minor       | ✅ 支持 |
+| 所有更旧的 minor | ❌ EOL  |
 
 需要向旧线回移补丁时先开 discussion，我们按 CVSS 与暴露面逐例决定。
 
@@ -29,11 +29,11 @@ GitHub 不可用时，通过 `@xiadengma` 主页所列邮箱联系维护者，�
 
 - 确认收到：**72 小时**内。
 - 定级与修复 ETA：确认后 **7 天**内给出。
-- 协同披露：补丁上线（PyPI / Open VSX）后发布 GitHub Security Advisory；除非要求匿名，会在 advisory 中致谢。
+- 协同披露：补丁发布后公开 GitHub Security Advisory；除非要求匿名，会在 advisory 中致谢。
 
 ## 非回环部署加固
 
-默认（`uvx ai-intervention-agent`）将 Web UI 绑在 `127.0.0.1`。若设置
+默认情况下，服务端把 Web UI 绑在 `127.0.0.1`。若设置
 `AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0`，下列端点对局域网可达，返回的是你的私人数据：
 
 - `GET /api/get-notification-config`：完整的 `notification` 配置，含凭证 `bark_device_key`。

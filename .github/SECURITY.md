@@ -4,12 +4,12 @@
 
 ## Supported versions
 
-Only the **latest minor** on `main` gets security fixes. Older minors are end-of-life when a new minor ships on PyPI and Open VSX.
+Only the **latest minor** on `main` gets security fixes. Older minors are end-of-life when a new minor is released.
 
-| Version                             | Status         |
-| ----------------------------------- | -------------- |
-| Latest minor on PyPI / Open VSX     | ✅ Supported   |
-| Every older minor                   | ❌ End-of-life |
+| Version           | Status         |
+| ----------------- | -------------- |
+| Latest minor      | ✅ Supported   |
+| Every older minor | ❌ End-of-life |
 
 For a backport to an older line, open a discussion first. We decide case by case from CVSS and exposure.
 
@@ -29,11 +29,11 @@ If GitHub is unavailable, email the maintainer from the address on `@xiadengma`'
 
 - Acknowledgement: within **72 hours**.
 - Triage and fix ETA: within **7 days** of acknowledgement.
-- Coordinated disclosure: GitHub Security Advisory after the fix ships (PyPI / Open VSX). Reporters are credited unless they ask to stay anonymous.
+- Coordinated disclosure: GitHub Security Advisory after the fix is released. Reporters are credited unless they ask to stay anonymous.
 
 ## Hardening for non-loopback deployments
 
-Default (`uvx ai-intervention-agent`) binds the Web UI to `127.0.0.1`. If you set
+By default the server binds the Web UI to `127.0.0.1`. If you set
 `AI_INTERVENTION_AGENT_WEB_UI_HOST=0.0.0.0`, these endpoints are reachable on your LAN and return
 your private data:
 
