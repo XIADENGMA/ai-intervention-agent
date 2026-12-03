@@ -124,8 +124,8 @@
         "config.toml": {
           "exists": true,
           "mode": "0600",
-          "bytes": 26627,
-          "text": "<string of 21527 characters, sha256 6ae88c948f73db091610d35a92187b1ec0d7fa2d05383e556ad95f512964d46b>"
+          "bytes": 26623,
+          "text": "<string of 21523 characters, sha256 40745f3738eb2957a6deca1c7ac61490851e850b786fc0de1efca0ebb27d3305>"
         }
       }
     }

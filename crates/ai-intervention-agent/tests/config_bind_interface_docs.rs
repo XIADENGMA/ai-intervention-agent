@@ -89,12 +89,12 @@ fn the_host_selection_rule_and_the_rows_give_it() {
     for (name, rule_start, default_words) in [
         (
             "docs/configuration.md",
-            "- The Web UI listens on the env var",
+            "- The MCP server starts the Web UI on the env var",
             "(default `127.0.0.1`",
         ),
         (
             "docs/configuration.zh-CN.md",
-            "- Web UI 监听的地址：",
+            "- MCP 服务端启动 Web UI 时的监听地址：",
             "（默认 `127.0.0.1`",
         ),
     ] {

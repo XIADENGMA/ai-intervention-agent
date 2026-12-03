@@ -16,7 +16,7 @@ auto_request_permission = true
 web_icon = "default"
 # Web 通知显示时长（毫秒）/ Web notification display duration (ms) - range [1, 600000]
 web_timeout = 5000
-# 桌面系统通知 / Desktop system notification (via plyer; macOS also needs pyobjus; off by default to avoid unexpected popups)
+# 桌面系统通知 / Desktop system notification (through the OS notification service; off by default to avoid unexpected popups)
 system_enabled = false
 # macOS 通知横幅 / macOS notification banner (shown by the VS Code / Cursor extension; the backend only stores it)
 macos_native_enabled = true
@@ -105,7 +105,7 @@ host = "127.0.0.1"
 port = 8080
 # 调试模式 / Debug mode
 # 目前未生效 / Currently has no effect: the value is validated, but nothing reads it. The Web UI
-# never runs in Flask debug mode, whatever this is set to; for more logs raise log_level below.
+# never runs in a debug mode, whatever this is set to; for more logs raise log_level below.
 # (The notification module has its own debug key in [notification].)
 debug = false
 # HTTP 请求超时(秒) / HTTP request timeout (seconds) - range [1, 600]

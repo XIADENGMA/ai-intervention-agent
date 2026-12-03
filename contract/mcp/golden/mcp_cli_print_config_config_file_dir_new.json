@@ -106,8 +106,8 @@
         "newdir/config.toml": {
           "exists": true,
           "mode": "0600",
-          "bytes": 26546,
-          "text": "<string of 21446 characters, sha256 21b007f513152e0ff8bce496b13ae3f9c3266ce270a375ff1f8c32ba738aa186>"
+          "bytes": 26542,
+          "text": "<string of 21442 characters, sha256 844934a703c70fcafede34f86e81d06d5ebca1333e10fdd5eb26ffa0e7e19e2c>"
         }
       }
     }

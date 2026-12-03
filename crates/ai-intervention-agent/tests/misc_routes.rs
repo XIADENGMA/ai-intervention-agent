@@ -729,7 +729,7 @@ async fn both_api_docs_paths_answer_the_fixed_page() {
                 .body
                 .starts_with("<!DOCTYPE html>\n<html lang=\"en\">")
         );
-        assert!(reply.body.contains("API docs are disabled by default"));
+        assert!(reply.body.contains("API docs are not available"));
     }
     assert_eq!(page.body, slash.body);
 }
