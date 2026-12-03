@@ -1,6 +1,6 @@
 # Dependency security audit
 
-`scripts/dependency_audit.py` is the one entry point for dependency security checks on a developer machine, in a pull request, and at release time.
+`scripts/dependency_audit.py` is the one entry point for the npm dependency security check on a developer machine, in a pull request, and at release time. It audits the npm lockfile only. It does not audit the Rust crates or the Python tools. See [What the gate does not audit](#what-the-gate-does-not-audit).
 
 ```bash
 uv run python scripts/dependency_audit.py --gate local
@@ -8,48 +8,23 @@ uv run python scripts/dependency_audit.py --gate pr
 uv run python scripts/dependency_audit.py --gate release
 ```
 
-`make dependency-audit` runs the local form.
+`make dependency-audit` runs the local form. The `tools` job of `.github/workflows/test.yml` runs the `pr` form. Every run ends with this note, so that nobody reads a pass as a result for the Rust crates:
+
+```text
+[dependency-audit] gate=local
+[dependency-audit] PASS: npm audit has no unaccepted findings
+[dependency-audit] NOTE: Rust crates (Cargo.lock) are not audited: cargo-audit is not set up. A pass here says nothing about them. See the docstring of scripts/dependency_audit.py.
+```
 
 ## Gate levels
 
 | Context | Command | Result |
 | --- | --- | --- |
-| Local development | `--gate local` | Fails on Python vulnerabilities and on npm findings that are not accepted. Accepted npm dev-tool findings print a warning. |
+| Local development | `--gate local` | Fails on npm findings that are not accepted. Accepted npm dev-tool findings print a warning. |
 | Pull request | `--gate pr`, plus GitHub Dependency Review | Fails on findings that are not accepted. Dependency Review also blocks new moderate-or-higher vulnerable dependencies that the PR adds. |
-| Release | `--gate release` | Fails on Python vulnerabilities and on npm findings that are not accepted, before any artifact is published. Accepted npm dev-tool findings must stay documented here and must not appear in the VS Code package dry-run. |
+| Release | `--gate release` | Fails on npm findings that are not accepted, before any artifact is published. Accepted npm dev-tool findings must stay documented here and must not appear in the VS Code package dry-run. |
 
 The three levels run the same checks. The `--gate` value only labels the output. When the script accepts an npm finding, every level prints a warning and checks the package dry-run.
-
-## Python audit
-
-The script exports the locked third-party requirements with all dependency groups and extras:
-
-```bash
-uv export --format requirements-txt --all-groups --all-extras --no-emit-project --no-hashes --frozen
-```
-
-`--frozen` reads `uv.lock` as committed. Without it, `uv export` locks again first: the audit would cover a lock that nobody committed.
-
-It audits the exported file without resolving dependencies:
-
-```bash
-uvx pip-audit -r <exported-requirements> --format json --no-deps --disable-pip
-```
-
-Any `pip-audit` finding fails every gate level. The script leaves out the local editable project, because it is not a third-party dependency.
-
-### Declared floors
-
-The lock holds the versions the tests run on. It does not cover the oldest release that `pyproject.toml` allows. An install into an environment that already holds an older release keeps it, because `pip` does not upgrade a package that still satisfies the range. The script audits that set too:
-
-```bash
-uv pip compile pyproject.toml --resolution lowest-direct --no-header --no-annotate
-uvx pip-audit -r <compiled-requirements> --format json --no-deps --disable-pip
-```
-
-`lowest-direct` takes the declared floor of every direct dependency and the newest release of everything else. A floor that admits a release with a published advisory fails every gate level.
-
-To fix it, raise the floor to the first patched release, name the advisories in a comment next to the floor in `pyproject.toml`, and run `make lock`.
 
 ## npm audit
 
@@ -87,7 +62,19 @@ The valve exists because a tree-wide `brace-expansion` 5.x override broke the 1.
 
 ### Runtime exposure
 
-None. Every affected copy lives in the `packages/vscode` dev toolchain (ESLint, Mocha, c8, the VS Code test runner). The Python wheel ships no `node_modules`. The VSIX is built from an explicit file list with `vsce package --no-dependencies` (`scripts/package_vscode_vsix.mjs`), so no `node_modules` path can reach it.
+None. Every affected copy lives in the `packages/vscode` dev toolchain (ESLint, Mocha, c8, the VS Code test runner). The Rust binary embeds no `node_modules`. The VSIX is built from an explicit file list with `vsce package --no-dependencies` (`scripts/package_vscode_vsix.mjs`), so no `node_modules` path can reach it.
+
+## What the gate does not audit
+
+### Rust crates
+
+Nothing audits `Cargo.lock` against the RustSec advisory database. No workflow or hook runs `cargo audit` or `cargo deny`. The script prints the note above instead of a result. Dependabot opens monthly update pull requests for the `cargo` ecosystem, and GitHub Dependency Review checks the dependencies that a pull request adds. Neither one replaces an audit of the lockfile.
+
+The docstring of `scripts/dependency_audit.py` lists the steps that close the gap.
+
+### Python tools
+
+The Python packages in `uv.lock` are development tools: `ruff`, `ty`, `pytest` and their plugins. They ship to nobody, because the Rust binary replaces the Python package. The gate does not audit them.
 
 ## Checks to run after a change
 
@@ -97,3 +84,5 @@ npm ls glob minimatch
 gh api /advisories/<GHSA-id>
 uv run python scripts/dependency_audit.py --gate pr
 ```
+
+`npm ls` lists nothing until `npm ci` has installed the packages. `gh` needs a login.
