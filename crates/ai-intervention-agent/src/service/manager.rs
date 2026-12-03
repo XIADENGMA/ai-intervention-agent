@@ -207,6 +207,8 @@ struct Inner {
     config: Arc<ConfigHandle>,
     env: EnvLookup,
     http: WebClient,
+    /// The release that a Web UI on the port is compared with (`_own_version`).
+    own_version: String,
     notes: HealthNotes,
     lease: LeaseKeeper,
     command: WebUiCommand,
@@ -227,12 +229,22 @@ struct Inner {
 }
 
 impl ManagedWebUi {
+    /// A provider that compares the Web UI on the port with the release of this build.
     pub fn new(parts: Parts) -> Self {
+        Self::with_version(parts, own_version())
+    }
+
+    /// A provider that compares the Web UI on the port with `own_version`. Python reads its
+    /// release from the metadata of the package, and its tests replace that function. Here the
+    /// release is a dependency like the others, so a test can play a Web UI that is older or
+    /// newer than the process without a second build.
+    pub fn with_version(parts: Parts, own_version: &str) -> Self {
         Self {
             inner: Arc::new(Inner {
                 config: parts.config,
                 env: parts.env,
                 http: parts.http,
+                own_version: own_version.to_owned(),
                 notes: HealthNotes::new(),
                 lease: parts.lease,
                 command: parts.command,
@@ -277,6 +289,33 @@ impl ManagedWebUi {
             env,
             http,
         }))
+    }
+
+    /// `_replace_older_web_ui`: stop the Web UI at `target` when it is older than this process and
+    /// nobody uses it. `theirs` is the release that it reported. Never fails.
+    pub async fn replace_older_web_ui(&self, target: &Target, theirs: &str) -> Replacement {
+        self.inner.replace_older_web_ui(target, theirs).await
+    }
+
+    /// `start_web_service`: start the Web UI that `settings` name and wait until it answers, one
+    /// start at a time in this process and among the MCP processes of the user.
+    ///
+    /// `ensure_running` calls it when no Web UI of ours answers, and shows the message of its error
+    /// alone. This entry keeps the error as it is, with the kind and the code that Python's
+    /// exception has (`process_exited`, `start_timeout`, `port_in_use`).
+    pub async fn start_web_service(
+        &self,
+        settings: &WebUiSettings,
+        target: &Target,
+    ) -> Result<(), ServiceError> {
+        self.inner.start_web_service(settings, target).await
+    }
+
+    /// `health_check_service`: is the Web UI at `target` this service and healthy? The notes that
+    /// it writes share their memory with `ensure_running`, so a program that is not a Web UI, or
+    /// a Web UI of another release, is noted once however it is looked at.
+    pub async fn health_check_service(&self, target: &Target) -> bool {
+        self.inner.checks().health_check_service(target).await
     }
 
     /// `ServiceManager.is_process_running`.
@@ -380,7 +419,7 @@ impl Inner {
         Checks {
             http: &self.http,
             notes: &self.notes,
-            own_version: own_version(),
+            own_version: &self.own_version,
         }
     }
 
@@ -421,7 +460,7 @@ impl Inner {
         }
         let theirs = reported_version(&reply);
         let mut outcome = Replacement::Kept;
-        match is_older_than(own_version(), &theirs) {
+        match is_older_than(&self.own_version, &theirs) {
             Err(error) => {
                 tracing::debug!(
                     target: MANAGER_LOGGER,
@@ -456,7 +495,7 @@ impl Inner {
     /// `_replace_older_web_ui`: stop the Web UI on the port when it is older than this process and
     /// nobody uses it. Never fails.
     async fn replace_older_web_ui(&self, target: &Target, theirs: &str) -> Replacement {
-        match is_older_than(own_version(), &json!(theirs)) {
+        match is_older_than(&self.own_version, &json!(theirs)) {
             Ok(true) => {}
             Ok(false) => return Replacement::Kept,
             Err(error) => return Self::replace_failed(&error.to_string()),
@@ -486,7 +525,7 @@ impl Inner {
             target: MANAGER_LOGGER,
             "端口 {} 上的 Web UI 是 {theirs} 版，比本 MCP 服务的 {} 版旧，也没有任务在用它：停掉它，换成当前版本",
             target.port,
-            own_version()
+            self.own_version
         );
         let closed = match self
             .http

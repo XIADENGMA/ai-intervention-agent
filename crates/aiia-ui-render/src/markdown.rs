@@ -6,13 +6,18 @@
 //! text, so two steps do it. The pre-pass (see `prepass`) keeps a line that starts with a tag
 //! out of the HTML blocks of CommonMark. The tree pass here turns every tag that `comrak` found
 //! into text, and `<br>` into a line break.
+//!
+//! The page does not run this module. It brings `marked` (see `render_using`), which has these
+//! rules as settings. The host build runs it, so that the rules around the parser test against
+//! the recorded output of the old page.
 
 use std::cell::RefCell;
 
 use comrak::nodes::{Ast, AstNode, NodeValue};
 use comrak::{Arena, Options, format_html, parse_document};
 
-use crate::{jstext, prepass};
+use crate::prepass;
+use crate::raw_html::is_line_break;
 
 /// Parse `text` and write the markup of the page. Raw HTML in `text` comes out as text.
 pub(crate) fn to_html(text: &str) -> String {
@@ -192,20 +197,4 @@ fn without(text: &str, marker: Option<char>) -> String {
 
 fn new_node<'a>(arena: &'a Arena<'a>, value: NodeValue) -> &'a AstNode<'a> {
     arena.alloc(AstNode::new(RefCell::new(Ast::new(value, (0, 0).into()))))
-}
-
-/// `<br>`, `<br/>` and `<br />` in any case: the pattern `^<br\s*\/?>$` of the old page, whose
-/// `\s` is the space set of JavaScript.
-fn is_line_break(tag: &str) -> bool {
-    if !tag
-        .get(..3)
-        .is_some_and(|head| head.eq_ignore_ascii_case("<br"))
-    {
-        return false;
-    }
-    let Some(inner) = tag.get(3..).and_then(|rest| rest.strip_suffix('>')) else {
-        return false;
-    };
-    let inner = inner.strip_suffix('/').unwrap_or(inner);
-    inner.chars().all(jstext::is_space)
 }

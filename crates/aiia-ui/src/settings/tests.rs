@@ -967,6 +967,100 @@ fn escape_during_composition_and_key_code_229_are_left_to_the_input_method() {
     assert!(!rig.page.panel_open());
 }
 
+/// The three marks that a browser puts on a key that belongs to an input method, as
+/// `test_dialogs_leave_ime_keys_alone_r1042.py` lists them: `(name, isComposing, keyCode)`.
+const IME_MARKS: [(&str, bool, u32); 3] = [
+    ("inside the composition", true, 229),
+    ("composition flag only", true, 0),
+    ("Safari: key code 229 after compositionend", false, 229),
+];
+
+fn marked(name: &str, is_composing: bool, key_code: u32) -> KeyInfo {
+    KeyInfo {
+        is_composing,
+        key_code,
+        ..key(name)
+    }
+}
+
+fn two_controls(rig: &Rig) {
+    let shown = Focusable {
+        rendered: true,
+        aria_hidden: false,
+    };
+    rig.page
+        .set_ring(&[("settings-close-btn", shown), ("reset-settings-btn", shown)]);
+}
+
+// `test_settings_panel_stays_open_while_an_ime_composes_r1042` (one case for each mark): Escape
+// cancels the composition and Tab moves among the candidates, even on the last control. The log of
+// the Python test stays empty: no hide, no cancelled key, no focus move.
+#[test]
+fn every_mark_of_an_input_method_key_leaves_escape_and_tab_to_the_input_method() {
+    for (mark, is_composing, key_code) in IME_MARKS {
+        let rig = Rig::booted();
+        two_controls(&rig);
+        rig.open();
+        rig.page.focus_on(Some("reset-settings-btn"));
+        let before = rig.page.log().len();
+        for name in ["Escape", "Tab"] {
+            assert!(
+                !rig.page.press(&marked(name, is_composing, key_code)),
+                "{mark}: {name} is not cancelled"
+            );
+        }
+        assert!(rig.page.panel_open(), "{mark}: the panel stays open");
+        assert_eq!(rig.page.log().len(), before, "{mark}: nothing happened");
+        assert_eq!(
+            rig.page.active().as_deref(),
+            Some("reset-settings-btn"),
+            "{mark}: the focus stays on the last control"
+        );
+    }
+}
+
+// `test_settings_panel_closes_and_traps_for_ordinary_keys_r1042`: with no mark, Escape closes, a
+// letter does nothing and Tab on the last control wraps to the first and is cancelled. The old
+// handler stays attached when its `hideSettings` is a stub, so the Python log has all three
+// steps. Here the dialog stops listening when it closes, so the steps need two openings.
+#[test]
+fn ordinary_keys_close_and_trap_the_panel() {
+    let rig = Rig::booted();
+    two_controls(&rig);
+    rig.open();
+    assert!(!rig.page.press(&marked("Escape", false, 27)));
+    assert!(!rig.page.panel_open());
+
+    rig.open();
+    rig.page.focus_on(Some("reset-settings-btn"));
+    let before = rig.page.log().len();
+    assert!(!rig.page.press(&marked("a", false, 65)));
+    assert_eq!(rig.page.log().len(), before, "a letter is not the dialog's");
+    assert!(
+        rig.page.press(&marked("Tab", false, 9)),
+        "the wrap is cancelled"
+    );
+    assert_eq!(rig.page.active().as_deref(), Some("settings-close-btn"));
+}
+
+// `test_settings_panel_closes_on_the_next_escape_once_the_composition_is_over_r1042`: a marked
+// Escape and a marked Tab are left alone, and the next plain Escape and plain Tab work.
+#[test]
+fn the_next_plain_keys_work_once_the_composition_is_over() {
+    let rig = Rig::booted();
+    two_controls(&rig);
+    rig.open();
+    rig.page.focus_on(Some("reset-settings-btn"));
+    assert!(!rig.page.press(&marked("Escape", true, 229)));
+    assert!(rig.page.panel_open());
+    assert!(!rig.page.press(&marked("Tab", true, 229)));
+    assert_eq!(rig.page.active().as_deref(), Some("reset-settings-btn"));
+    assert!(rig.page.press(&marked("Tab", false, 9)));
+    assert_eq!(rig.page.active().as_deref(), Some("settings-close-btn"));
+    assert!(!rig.page.press(&marked("Escape", false, 27)));
+    assert!(!rig.page.panel_open());
+}
+
 #[test]
 fn tab_wraps_from_the_last_control_to_the_first_and_back() {
     let rig = Rig::booted();
@@ -1395,6 +1489,44 @@ fn a_refused_sound_shows_the_message_of_its_code() {
     assert_eq!(
         rig.page.text_of("custom-sound-status"),
         "settings.customSound.errors.generic"
+    );
+}
+
+// `test_custom_sound_upload_resets_file_input_when_save_rejects_r452` and `..._when_save_throws_r452`.
+// A rejected promise and a thrown error are one case here: the seam gives `Err` for both. The
+// change handler does not let the error out, saves once, says the generic message and empties the
+// file box so that the same file can be picked again.
+#[test]
+fn a_save_that_fails_still_empties_the_file_box_and_says_generic() {
+    let rig = Rig::booted();
+    *rig.notify.save_answer.borrow_mut() = Err("boom".to_owned());
+    rig.page
+        .set_value("custom-sound-input", "/fake/path/bad.wav");
+    rig.page.pick_file(
+        "custom-sound-input",
+        Some(PickedFile {
+            name: "bad.wav".to_owned(),
+            size: 128.0,
+            mime: "audio/wav".to_owned(),
+            file: None,
+        }),
+    );
+    rig.handles.settle();
+    assert_eq!(rig.notify.calls.all(), ["save_custom_sound bad.wav"]);
+    assert_eq!(rig.page.value_of("custom-sound-input"), "");
+    assert_eq!(
+        rig.page.text_of("custom-sound-status"),
+        "settings.customSound.errors.generic"
+    );
+    assert_eq!(
+        rig.page
+            .attr_of("custom-sound-status", "data-status")
+            .as_deref(),
+        Some("error")
+    );
+    assert!(
+        rig.page.errors().is_empty(),
+        "nothing is logged as an error"
     );
 }
 

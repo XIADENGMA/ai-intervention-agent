@@ -1,0 +1,72 @@
+{
+ "cases": [
+  {
+   "host": "127.0.0.1",
+   "template": "端口 127.0.0.1:{port} 已被占用（health-check 未识别为本服务）。常见解决方案：(1) 临时换端口：export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>；(2) 永久换端口：编辑 config.toml [web_ui] port=<新端口>；(3) 查看占用进程：lsof -nP -iTCP:{port} -sTCP:LISTEN；详见 docs/troubleshooting.md（Web UI does not start 一节）。",
+   "code": "port_in_use",
+   "class": "ServiceUnavailableError",
+   "args": 1,
+   "ports_checked": [
+    1,
+    80,
+    8080,
+    8443,
+    12345,
+    18080,
+    18181,
+    65535
+   ]
+  },
+  {
+   "host": "0.0.0.0",
+   "template": "端口 0.0.0.0:{port} 已被占用（health-check 未识别为本服务）。常见解决方案：(1) 临时换端口：export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>；(2) 永久换端口：编辑 config.toml [web_ui] port=<新端口>；(3) 查看占用进程：lsof -nP -iTCP:{port} -sTCP:LISTEN；详见 docs/troubleshooting.md（Web UI does not start 一节）。",
+   "code": "port_in_use",
+   "class": "ServiceUnavailableError",
+   "args": 1,
+   "ports_checked": [
+    1,
+    80,
+    8080,
+    8443,
+    12345,
+    18080,
+    18181,
+    65535
+   ]
+  },
+  {
+   "host": "::",
+   "template": "端口 :::{port} 已被占用（health-check 未识别为本服务）。常见解决方案：(1) 临时换端口：export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>；(2) 永久换端口：编辑 config.toml [web_ui] port=<新端口>；(3) 查看占用进程：lsof -nP -iTCP:{port} -sTCP:LISTEN；详见 docs/troubleshooting.md（Web UI does not start 一节）。",
+   "code": "port_in_use",
+   "class": "ServiceUnavailableError",
+   "args": 1,
+   "ports_checked": [
+    1,
+    80,
+    8080,
+    8443,
+    12345,
+    18080,
+    18181,
+    65535
+   ]
+  },
+  {
+   "host": "::1",
+   "template": "端口 ::1:{port} 已被占用（health-check 未识别为本服务）。常见解决方案：(1) 临时换端口：export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>；(2) 永久换端口：编辑 config.toml [web_ui] port=<新端口>；(3) 查看占用进程：lsof -nP -iTCP:{port} -sTCP:LISTEN；详见 docs/troubleshooting.md（Web UI does not start 一节）。",
+   "code": "port_in_use",
+   "class": "ServiceUnavailableError",
+   "args": 1,
+   "ports_checked": [
+    1,
+    80,
+    8080,
+    8443,
+    12345,
+    18080,
+    18181,
+    65535
+   ]
+  }
+ ]
+}

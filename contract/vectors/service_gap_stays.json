@@ -1,0 +1,295 @@
+{
+ "answers": [
+  {
+   "in": {
+    "status": "ok",
+    "leases": 1,
+    "exiting": false
+   },
+   "out": true
+  },
+  {
+   "in": {
+    "status": "ok",
+    "leases": 3,
+    "exiting": false
+   },
+   "out": true
+  },
+  {
+   "in": {
+    "leases": 2
+   },
+   "out": true
+  },
+  {
+   "in": {
+    "leases": 1,
+    "exiting": true
+   },
+   "out": true
+  },
+  {
+   "in": {
+    "status": "ok",
+    "leases": 0,
+    "exiting": false
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "status": "ok",
+    "leases": 0,
+    "exiting": true
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": -1
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": true
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": false
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": "2"
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": 2.0
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": null
+   },
+   "out": false
+  },
+  {
+   "in": {},
+   "out": false
+  },
+  {
+   "in": null,
+   "out": false
+  },
+  {
+   "in": {
+    "leases": true
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": "2"
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": -1
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": null
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": 2.5
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": 0
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": 1
+   },
+   "out": true
+  },
+  {
+   "in": {
+    "leases": 1000000
+   },
+   "out": true
+  },
+  {
+   "in": {
+    "leases": 9223372036854775807
+   },
+   "out": true
+  },
+  {
+   "in": {
+    "leases": 1.0
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": 0.0
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": -0.0
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": "1"
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": "0"
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": ""
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": []
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": [
+     1
+    ]
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "leases": {
+     "n": 1
+    }
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "lease": 3
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "Leases": 3
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "status": "ok"
+   },
+   "out": false
+  },
+  {
+   "in": {
+    "status": "ok",
+    "leases": 2
+   },
+   "out": true
+  },
+  {
+   "in": {
+    "status": "error",
+    "leases": 2
+   },
+   "out": true
+  },
+  {
+   "in": {
+    "leases": 2,
+    "exiting": true,
+    "extra": [
+     1,
+     2,
+     3
+    ]
+   },
+   "out": true
+  },
+  {
+   "in": [],
+   "out": false
+  },
+  {
+   "in": [
+    1
+   ],
+   "out": false
+  },
+  {
+   "in": [
+    {
+     "leases": 2
+    }
+   ],
+   "out": false
+  },
+  {
+   "in": "leases",
+   "out": false
+  },
+  {
+   "in": "",
+   "out": false
+  },
+  {
+   "in": 0,
+   "out": false
+  },
+  {
+   "in": 5,
+   "out": false
+  },
+  {
+   "in": 1.5,
+   "out": false
+  },
+  {
+   "in": true,
+   "out": false
+  },
+  {
+   "in": false,
+   "out": false
+  }
+ ]
+}

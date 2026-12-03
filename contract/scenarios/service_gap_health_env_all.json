@@ -1,0 +1,12 @@
+{
+  "name": "service_gap_health_env_all",
+  "about": "Health for this computer when the host, the port and the language are all set by environment variables, the port with spaces around it. The field holds the three names with their values, without the spaces.",
+  "env": {
+    "AI_INTERVENTION_AGENT_WEB_UI_HOST": "0.0.0.0",
+    "AI_INTERVENTION_AGENT_WEB_UI_PORT": "  9000  ",
+    "AI_INTERVENTION_AGENT_WEB_UI_LANGUAGE": "zh-CN",
+    "GIT_DIR": "/nonexistent-git-dir"
+  },
+  "fuzzy": { "$.ts_unix": "any", "$.uptime_seconds": "any" },
+  "steps": [{ "op": "request", "id": "local", "path": "/api/system/health" }]
+}
