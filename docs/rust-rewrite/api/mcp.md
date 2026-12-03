@@ -5,6 +5,7 @@ This page maps the Python MCP server to its Rust port. Callers in other slices p
 - Python: `server.py`, `server_feedback.py`, `server_config.py`, `mcp_tool_call_metrics.py`, `process_meta.py` and `feedback_types.py`. The images of a prompt and the request for the roots of the client have their own page, `api/local-images.md`.
 - Rust: `ai_intervention_agent::mcp` in `crates/ai-intervention-agent/src/mcp/`, `ai_intervention_agent::process_meta`, the entry in `src/main.rs`, and the contract harness in `crates/aiia-contract/src/mcp/` with `contract/mcp/`.
 - Out of scope: the Web UI routes, the service manager and the notification providers. This page says where each of them plugs in.
+- The 2026-07-28 protocol era is served beside the handshake era on the same pipe, and the first request of a connection picks which one. Its map is `api/mcp-modern.md`.
 
 ## Wiring
 
@@ -278,7 +279,6 @@ Not copied, on purpose:
 - The moment of the watcher. Python starts it at the first `get_config()`. Rust starts it when the server boots, so an edit is seen before the first tool call.
 - The default file for `--version` and `--help`. Python creates it when it imports `config_manager`, before it reads the arguments. clap answers those two flags first, so Rust creates nothing.
 - The `python=` part of the boot line, and the log lines of the timing and logging middleware.
-- The 2026-07-28 protocol era. Python answers `server/discover` and requests that carry the version in `_meta`. Rust speaks the handshake era. A client in auto mode falls back to `initialize`. A client that insists on discovery fails. The scenario `mcp_modern_discover` pins the difference and sits in the pending list.
 
 ## Tests and vectors
 
@@ -286,14 +286,14 @@ Re-record a vector with `PYTHONPATH=src "$AIIA_ORACLE_PYTHON" tools/golden/vecto
 
 | What | Where | What it holds |
 | --- | --- | --- |
-| Scenarios | `contract/mcp/*.json`, goldens in `contract/mcp/golden/` | 71 scripts that the Python server ran, 20 of them `mcp_cli_print_config*`. Six `mcp_call_local_images_*` scripts and `mcp_initialize_roots_flag` belong to the local images slice. `tests/mcp_contract.rs` and `mcp-verify` replay them against the binary. |
-| Pending list | `contract/mcp/pending.txt` | Scenarios that Rust fails for a stated reason. A scenario that passes while listed fails the run. |
+| Scenarios | `contract/mcp/*.json`, goldens in `contract/mcp/golden/` | 115 scripts that the Python server ran. 28 of them are `mcp_modern_*` (`api/mcp-modern.md`) and 20 are `mcp_cli_print_config*`. Six `mcp_call_local_images_*` scripts and `mcp_initialize_roots_flag` belong to the local images slice. `tests/mcp_contract.rs` and `mcp-verify` replay them against the binary. |
+| Pending list | `contract/mcp/pending.txt`, `contract/mcp/pending.d/<slice>.txt` | Scenarios that Rust fails for a stated reason. A scenario that passes while listed fails the run. No scenario is listed now. |
 | Metrics vector | `mcp_metrics.json.gz`, `tests/vectors_mcp_metrics.rs` | 1162 steps of calls, failures, bucket edges and resets |
 | Other vectors | `mcp_casefold`, `mcp_env_logs`, `mcp_options`, `mcp_prompts`, `mcp_pyerror`, `mcp_pyjson`, `mcp_pyrepr`, `mcp_redact`, `mcp_response`, `mcp_settings`, `mcp_urls`, `process_meta` | one `tests/vectors_*.rs` replay for each. `mcp_pyjson` holds `json.dumps` for every mix of `ensure_ascii` and `indent`. `mcp_env_logs` holds the log lines that the Web UI overrides write. `mcp_pyrepr` also holds the ranges that `isprintable` rejects. |
 | Feedback flow | `tests/mcp_feedback_flow.rs` | the wait with a fake Web UI: events, polling, revive, cancel, refusals, keepalive |
 | Exit path | `tests/mcp_exit_path.rs` | order of closes, retractions and lease; budgets; refused and missing tasks; slow retraction |
 | Exit signals | `tests/mcp_exit_signals.rs` | SIGINT with the input open |
-| Real clients | `tests/mcp_real_client.rs`, `tools/golden/mcp_client_check.py` | the `rmcp` client in all three lifecycle modes against the Rust binary, and the official Python client in legacy and auto mode against both servers. Two more tests of the same file answer `roots/list` with each client (`tools/golden/mcp_client_roots.py`) |
+| Real clients | `tests/mcp_real_client.rs`, `tools/golden/mcp_client_check.py` | the `rmcp` client in all three lifecycle modes against the Rust binary (`initialize` ends on 2025-11-25, auto and discover on 2026-07-28), and the official Python client in legacy and auto mode against both servers, with equal reports. Two more tests of the same file answer `roots/list` with each client (`tools/golden/mcp_client_roots.py`) |
 | Server | `tests/mcp_server.rs` | the stdio server over in-memory pipes, against a scripted Web UI. `serve_stdio` stops the watcher and writes a change that waits for its delay, at the end of the input and on the stop signal |
 | Loader | `tests/mcp_live_config.rs` | `LiveConfig` on a temp file with a manual timer and a gated pace: an edit shows at the next look, a drop writes the pending change and cancels the timer, and a missing runtime only warns |
 | Checkout | `tests/process_meta_checkout.rs` | `build_info_at` reports a checkout only for the source tree of this project, in temporary trees with real `git` |
