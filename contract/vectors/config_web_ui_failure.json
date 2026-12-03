@@ -1,0 +1,38 @@
+{
+ "page_config": [
+  {
+   "raises": "RuntimeError('boom')",
+   "status": 500,
+   "content_type": "application/json",
+   "body": {
+    "auto_resubmit_timeout": 0,
+    "has_content": false,
+    "initial_empty": true,
+    "language": "auto",
+    "persistent": true,
+    "predefined_options": [],
+    "predefined_options_defaults": [],
+    "prompt": "",
+    "prompt_html": "",
+    "task_id": null
+   }
+  },
+  {
+   "raises": "ValueError('secret path /Users/someone/x')",
+   "status": 500,
+   "content_type": "application/json",
+   "body": {
+    "auto_resubmit_timeout": 0,
+    "has_content": false,
+    "initial_empty": true,
+    "language": "auto",
+    "persistent": true,
+    "predefined_options": [],
+    "predefined_options_defaults": [],
+    "prompt": "",
+    "prompt_html": "",
+    "task_id": null
+   }
+  }
+ ]
+}
