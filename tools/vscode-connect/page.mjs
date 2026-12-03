@@ -17,7 +17,6 @@ import {
   loadPlaywright,
   oracleMissing,
   parseArgs,
-  scaled,
   scrub,
   startFakeBark,
   startServer,
@@ -30,8 +29,6 @@ const TEST = "tools/vscode-connect/page.mjs";
 // A 1 by 1 PNG, the same bytes for every story.
 const PNG_BASE64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
 const PNG = Buffer.from(PNG_BASE64, "base64");
-
-const CLOCK_KEYS = ["server_time", "deadline", "remaining_time", "created_at", "completed_at", "timestamp"];
 
 const CHECKS = [
   ["P01", "the panel loads, says ready and shows the server as connected"],
@@ -117,7 +114,7 @@ const taskOf = async (ctx, id) => (await api(ctx.server.base, "GET", `/api/tasks
 function answered(ctx, method, route, { from = 0, ms = 30000, where = () => true } = {}) {
   return ctx.story.waitFor(
     `the answer to ${method} ${route}`,
-    () => ctx.panel.proxy.exchanges.slice(from).find((entry) => entry.method === method && entry.path === route && entry.status !== null && where(entry)),
+    () => ctx.panel.proxy.exchanges.slice(from).find((entry) => entry.method === method && entry.path === route && typeof entry.status === "number" && where(entry)),
     { ms },
   );
 }
@@ -372,7 +369,7 @@ const CHECK_FUNCTIONS = {
     await page.locator("#feedbackText").fill("");
     await page.locator("#feedbackText").pressSequentially("/");
     const call = await ctx.story.waitFor("the skills request", () => ctx.panel.proxy.exchanges.slice(before).find((entry) => entry.path.startsWith("/api/skills")), { ms: 20000 });
-    await ctx.story.waitFor("the skills answer", () => call.status !== null);
+    await ctx.story.waitFor("the skills answer", () => typeof call.status === "number");
     return { status: call.status, acao: call.response["access-control-allow-origin"], type: call.response["content-type"] };
   },
 
@@ -398,12 +395,26 @@ const CHECK_FUNCTIONS = {
 };
 
 // The two summaries run last. They read what the proxy and the page recorded for the whole story.
-function summarizeExchanges(ctx) {
+export async function summarizeExchanges(ctx, { ms = 20000 } = {}) {
   const normalize = normalizer(ctx);
   const template = (route) => route.replace(/\/api\/tasks\/[^/?]+/, "/api/tasks/<id>").split("?")[0];
+  // The page polls the server. A poll may be on its way at this moment: the proxy holds the
+  // request and no answer yet, and a row for it would say that the server sent no CORS header.
+  // Wait until every request has an answer or was dropped by the browser. A server that never
+  // answers fails here, and the error names the request.
+  await ctx.story.waitFor(
+    "every request of the panel to have an answer",
+    () => {
+      const open = ctx.panel.proxy.exchanges.filter((entry) => entry.swapped && entry.status === null);
+      if (open.length > 0) throw new Error(`still waiting for the answer to ${open.map((entry) => `${entry.method} ${entry.path}`).join(", ")}`);
+      return true;
+    },
+    { ms },
+  );
   const rows = new Set();
   for (const entry of ctx.panel.proxy.exchanges) {
-    if (!entry.swapped) continue;
+    // A request that the browser dropped before the server answered has no answer to judge.
+    if (!entry.swapped || entry.status === "abandoned") continue;
     const response = entry.response || {};
     const pick = (name) => response[name] ?? "-";
     rows.add(
@@ -466,7 +477,7 @@ async function pageStory({ engine, target, playwright, buildDir, rec }) {
     for (const [id, title] of CHECKS) {
       if (id === "P15") {
         await rec.check(id, title, async () => {
-          const rows = summarizeExchanges(ctx);
+          const rows = await summarizeExchanges(ctx);
           assert.ok(rows.length > 0, "the proxy recorded no request of the panel");
           const bad = rows.filter((row) => !row.includes(`acao=${WEBVIEW_ORIGIN}`) && !row.includes("/images/"));
           assert.deepEqual(bad, [], "a request of the panel did not get the panel origin back");
@@ -517,7 +528,6 @@ export async function main(argv = process.argv.slice(2)) {
     }
   }
   await Promise.all(running);
-  void scaled;
   return recorders.reduce((sum, rec) => sum + rec.counts.fail, 0);
 }
 
