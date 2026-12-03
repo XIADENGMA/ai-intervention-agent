@@ -1,0 +1,171 @@
+{
+  "scenario": "mcp_modern_call_progress",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "call",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Slow reply"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": "p1",
+            "io.modelcontextprotocol/logLevel": "info"
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "message_len": 10,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "answer",
+      "method": "POST",
+      "path": "/api/tasks/<var:task_id>/submit",
+      "body": {
+        "feedback_text": "late"
+      },
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "message": "Reply sent",
+          "success": true
+        }
+      }
+    },
+    {
+      "kind": "recv",
+      "step": "result",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/progress",
+          "params": {
+            "progressToken": "p1",
+            "progress": 0,
+            "message": "Waiting for human feedback (20 s)"
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Received human feedback for task <var:task_id> (took <n> ms)",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "duration_ms": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {
+            "content": [
+              {
+                "text": "用户输入: late\n请积极调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false,
+            "resultType": "complete",
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "AI Intervention Agent MCP",
+                "version": "1.9.2",
+                "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+                "icons": [
+                  {
+                    "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "32x32"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "192x192"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "512x512"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                    "mimeType": "image/svg+xml",
+                    "sizes": [
+                      "any"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

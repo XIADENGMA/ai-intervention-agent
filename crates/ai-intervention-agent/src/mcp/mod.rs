@@ -11,6 +11,7 @@ pub mod live_config;
 pub mod local_images;
 pub mod logring;
 pub mod metrics;
+pub mod modern;
 pub mod notifier;
 pub mod options;
 pub mod print_config;

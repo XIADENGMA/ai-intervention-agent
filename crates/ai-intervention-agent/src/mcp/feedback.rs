@@ -735,9 +735,12 @@ impl FeedbackService {
             Posted::Cancelled => return Err(Interrupt::Cancelled),
         }
 
-        let feedback = self.feedback_settings();
-        let backend_timeout =
-            calculate_backend_timeout(auto_resubmit_timeout, 0, false, feedback.timeout);
+        let backend_timeout = calculate_backend_timeout(
+            auto_resubmit_timeout,
+            0,
+            false,
+            self.feedback_settings().timeout,
+        );
         tracing::info!(
             target: LOGGER,
             "后端等待时间: {backend_timeout}秒 (前端倒计时: {auto_resubmit_timeout}秒)"
@@ -750,6 +753,9 @@ impl FeedbackService {
         let _ = keepalive.await;
         let result = waited?;
 
+        // Python reads the settings again when the answer is here, so an edit of the config while
+        // the task waited counts for the suffix and for the sentence to resubmit.
+        let feedback = self.feedback_settings();
         let has_error = result_has_error(&result)?;
         if has_error {
             let error = result_error_text(&result)?;

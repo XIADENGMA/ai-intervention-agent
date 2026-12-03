@@ -1,12 +1,18 @@
 //! The list of `init` functions that start the page, in the order that they run.
 //!
-//! Each slice adds one line of its own and changes nothing else in this file. Put the line where
-//! the comment of the slice stands, so that two slices never edit the same line. A slice that
-//! needs a seam of an earlier one asks the context for it when it runs a handler, not in `init`,
-//! so the order below matters only for start-up work that touches the page.
-//!
 //! All the `init` functions run in one pass, and the work they start (reads, timers, waits) runs
-//! after it. Two orders are kept on purpose:
+//! after it. A slice that needs a seam of another asks the context for it when it runs a handler,
+//! not in `init`. The one thing that an `init` reads from another slice while it runs is what
+//! `foundation` fills: `tabs` (S3) reads the `translate` and `status` seams for the toast of a
+//! deep link, and `submit` (S4) reads no seam. `foundation` runs first, so that is enough, and the
+//! order of the others does not matter for them.
+//!
+//! The hooks of the board (`seams.hooks`) are called in the order of this list. No method of
+//! `BoardHooks` has two objects, so that order changes no result. `tools/ui-dev/seam-audit.py
+//! --check` fails when a slot holds a double, a method has no object, or an object is never
+//! added.
+//!
+//! Two orders are kept on purpose:
 //!
 //! * S8 (`notifications`) runs before S9 (`settings`). S8 fills the `notify_control` slot and the
 //!   dialog hands its settings to that slot as soon as its first reading ends. S9 would find the
@@ -14,10 +20,6 @@
 //! * S9 fills the `settings_applied` slot and registers its hook, and S8 starts its manager after
 //!   that gate opens. S8 looks the slot up in the task that waits, not in `init`, because S9
 //!   replaces the slot after S8 has run.
-//!
-//! ```text
-//! Init { name: "live", run: crate::tasks_sync::init },
-//! ```
 
 use crate::boot::Init;
 use crate::foundation;

@@ -1,0 +1,81 @@
+{
+  "scenario": "mcp_call_cancel_at_once",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "level",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "error"
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 9,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "call",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Cancel me"
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "cancel",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {
+          "requestId": 10,
+          "reason": "user"
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "quiet",
+      "replies": []
+    },
+    {
+      "kind": "rpc",
+      "step": "ping",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "ping"
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": {}
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

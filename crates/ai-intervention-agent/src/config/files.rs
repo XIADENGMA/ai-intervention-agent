@@ -8,6 +8,7 @@
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::Path;
+use std::time::Duration;
 
 /// The mode of a file that may hold a secret.
 pub const OWNER_ONLY_FILE_MODE: u32 = 0o600;
@@ -15,6 +16,54 @@ pub const OWNER_ONLY_FILE_MODE: u32 = 0o600;
 /// The pauses before a rename is tried again when Windows says that another program has the
 /// target open. Antivirus tools and file indexers do that for a few milliseconds after a write.
 const REPLACE_RETRY_DELAYS_SECONDS: [f64; 5] = [0.01, 0.02, 0.05, 0.1, 0.2];
+
+/// The calls that a write makes, in the order that it makes them. A [`Probe`] hears each one
+/// before it happens.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Step {
+    /// The temporary file takes the mode of the file that it replaces.
+    CopyMode,
+    /// The open file is narrowed to its owner.
+    TightenOpenFile,
+    /// The text goes into the file.
+    Write,
+    /// The text is flushed to the disk.
+    Sync,
+    /// The temporary file is renamed over the target. Each try of a busy target is one step.
+    Replace,
+    /// The file is narrowed to its owner by its path, after the write.
+    TightenPath,
+}
+
+/// A way for a test to look at the files between two steps of a write, to make a step fail, and
+/// to wait without waiting. The program passes none.
+pub trait Probe: std::fmt::Debug {
+    /// Called before `step`, with the file that the step works on: the temporary file for the
+    /// steps of [`atomic_write_text`], the file itself for [`write_text_owner_only`]. An error
+    /// stops the write at that step, as if the call itself had failed.
+    ///
+    /// # Errors
+    ///
+    /// The error that the step is to fail with.
+    fn before(&self, step: Step, file: &Path) -> io::Result<()> {
+        let _ = (step, file);
+        Ok(())
+    }
+
+    /// Wait before the next try of a busy rename.
+    fn pause(&self, delay: Duration) {
+        std::thread::sleep(delay);
+    }
+
+    /// Whether the rename rules of Windows apply.
+    fn windows(&self) -> bool {
+        cfg!(windows)
+    }
+}
+
+fn hear(probe: Option<&dyn Probe>, step: Step, file: &Path) -> io::Result<()> {
+    probe.map_or(Ok(()), |probe| probe.before(step, file))
+}
 
 /// What a text read can fail on.
 #[derive(Debug, thiserror::Error)]
@@ -100,20 +149,14 @@ fn set_owner_only(path: &Path) -> io::Result<()> {
 }
 
 #[cfg(unix)]
-fn restrict_descriptor_to_owner(file: &File) -> bool {
+fn restrict_descriptor_to_owner(file: &File) -> io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
-    match file.set_permissions(fs::Permissions::from_mode(OWNER_ONLY_FILE_MODE)) {
-        Ok(()) => true,
-        Err(error) => {
-            tracing::debug!("cannot restrict the open file to its owner: {error}");
-            false
-        }
-    }
+    file.set_permissions(fs::Permissions::from_mode(OWNER_ONLY_FILE_MODE))
 }
 
 #[cfg(not(unix))]
-fn restrict_descriptor_to_owner(_file: &File) -> bool {
-    false
+fn restrict_descriptor_to_owner(_file: &File) -> io::Result<()> {
+    Err(io::Error::from(io::ErrorKind::Unsupported))
 }
 
 #[cfg(unix)]
@@ -146,16 +189,42 @@ fn open_for_secret(path: &Path) -> io::Result<File> {
 /// 0600 on the open descriptor before the first byte is written, and by path after the write
 /// where the descriptor cannot do it.
 pub fn write_text_owner_only(path: &Path, text: &str, tighten_existing: bool) -> io::Result<()> {
+    write_text_owner_only_probed(path, text, tighten_existing, None)
+}
+
+/// [`write_text_owner_only`] with a [`Probe`] that hears each step.
+///
+/// # Errors
+///
+/// The error of the open, of a [`Probe`] that fails a step, or of the write.
+pub fn write_text_owner_only_probed(
+    path: &Path,
+    text: &str,
+    tighten_existing: bool,
+    probe: Option<&dyn Probe>,
+) -> io::Result<()> {
     let mut file = open_for_secret(path)?;
     let tightened = if tighten_existing {
-        restrict_descriptor_to_owner(&file)
+        let narrowed = hear(probe, Step::TightenOpenFile, path)
+            .and_then(|()| restrict_descriptor_to_owner(&file));
+        if let Err(error) = &narrowed {
+            tracing::debug!("cannot restrict the open file to its owner: {error}");
+        }
+        narrowed.is_ok()
     } else {
         true
     };
+    hear(probe, Step::Write, path)?;
     file.write_all(native_newlines(text).as_bytes())?;
     drop(file);
     if !tightened {
-        restrict_to_owner(path);
+        // The descriptor could not do it, so the path does, after the write.
+        match hear(probe, Step::TightenPath, path) {
+            Ok(()) => restrict_to_owner(path),
+            Err(error) => {
+                tracing::debug!("cannot restrict {} to its owner: {error}", path.display());
+            }
+        }
     }
     Ok(())
 }
@@ -168,11 +237,14 @@ pub struct AtomicWrite<'a> {
     pub keep_existing_mode: bool,
     /// The start of the name of the temporary file.
     pub temp_prefix: &'a str,
+    /// A test that looks at the files between two steps or makes a step fail. The program
+    /// leaves it empty.
+    pub probe: Option<&'a dyn Probe>,
 }
 
 /// Windows says 5, 32 or 33 when another program holds the file for a moment.
-fn windows_file_busy(error: &io::Error) -> bool {
-    cfg!(windows) && matches!(error.raw_os_error(), Some(5 | 32 | 33))
+fn windows_file_busy(error: &io::Error, windows: bool) -> bool {
+    windows && matches!(error.raw_os_error(), Some(5 | 32 | 33))
 }
 
 #[cfg(unix)]
@@ -217,30 +289,44 @@ pub fn atomic_write_text(path: &Path, text: &str, options: AtomicWrite<'_>) -> i
         Some(parent) if !parent.as_os_str().is_empty() => parent,
         _ => Path::new("."),
     };
+    let probe = options.probe;
     let mut temp = tempfile::Builder::new()
         .prefix(options.temp_prefix)
         .suffix(".tmp")
         .tempfile_in(directory)?;
     if let Some(mode) = original_mode {
+        hear(probe, Step::CopyMode, temp.path())?;
         copy_mode(temp.as_file(), mode)?;
     }
+    hear(probe, Step::Write, temp.path())?;
     temp.write_all(native_newlines(text).as_bytes())?;
     temp.flush()?;
+    hear(probe, Step::Sync, temp.path())?;
     temp.as_file().sync_all()?;
+    let windows = probe.map_or(cfg!(windows), |probe| probe.windows());
     let mut delays = REPLACE_RETRY_DELAYS_SECONDS.iter();
     loop {
-        match temp.persist(path) {
-            Ok(_) => return Ok(()),
-            Err(failed) => {
-                let busy = windows_file_busy(&failed.error);
-                match delays.next() {
-                    Some(delay) if busy => {
-                        temp = failed.file;
-                        std::thread::sleep(std::time::Duration::from_secs_f64(*delay));
-                    }
-                    _ => return Err(failed.error),
+        // An error here is handled as a failed rename, so a test can make a busy target.
+        let error = match hear(probe, Step::Replace, temp.path()) {
+            Ok(()) => match temp.persist(path) {
+                Ok(_) => return Ok(()),
+                Err(failed) => {
+                    temp = failed.file;
+                    failed.error
+                }
+            },
+            Err(error) => error,
+        };
+        match delays.next() {
+            Some(delay) if windows_file_busy(&error, windows) => {
+                let delay = Duration::from_secs_f64(*delay);
+                match probe {
+                    Some(probe) => probe.pause(delay),
+                    None => std::thread::sleep(delay),
                 }
             }
+            // Dropping the temporary file removes it, on an error and on a panic alike.
+            _ => return Err(error),
         }
     }
 }
