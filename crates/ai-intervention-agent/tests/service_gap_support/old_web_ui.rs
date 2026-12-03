@@ -11,13 +11,15 @@
 //! exact: the port is closed when `stop` returns, and a handler may call `stop` before it writes.
 
 use std::collections::VecDeque;
-use std::io::{ErrorKind, Read, Write};
+use std::io::ErrorKind;
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use serde_json::{Value, json};
+
+use super::http;
 
 /// How often the accept loop looks at its stop flag.
 const ACCEPT_POLL: Duration = Duration::from_millis(2);
@@ -230,66 +232,13 @@ fn accept_loop(listener: TcpListener, shared: &Arc<Shared>) {
     signal.notify_all();
 }
 
-/// One request: its method, its path and its body.
-struct Request {
-    method: String,
-    path: String,
-}
-
-/// Read the head of a request and drain its body. `None` for a connection that sent nothing,
-/// such as the port check of the manager.
-fn read_request(stream: &mut TcpStream) -> Option<Request> {
-    let mut bytes = Vec::new();
-    let mut chunk = [0_u8; 2048];
-    let head_end = loop {
-        if let Some(at) = bytes.windows(4).position(|window| window == b"\r\n\r\n") {
-            break at + 4;
-        }
-        match stream.read(&mut chunk) {
-            Ok(0) | Err(_) => return None,
-            Ok(n) => bytes.extend_from_slice(&chunk[..n]),
-        }
-        if bytes.len() > 64 * 1024 {
-            return None;
-        }
-    };
-    let head = String::from_utf8_lossy(&bytes[..head_end]).into_owned();
-    let mut lines = head.split("\r\n");
-    let mut first = lines.next()?.split(' ');
-    let method = first.next()?.to_owned();
-    let path = first.next()?.to_owned();
-    let length = lines
-        .filter_map(|line| line.split_once(':'))
-        .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
-        .and_then(|(_, value)| value.trim().parse::<usize>().ok())
-        .unwrap_or(0);
-    let mut have = bytes.len() - head_end;
-    while have < length {
-        match stream.read(&mut chunk) {
-            Ok(0) | Err(_) => break,
-            Ok(n) => have += n,
-        }
-    }
-    Some(Request { method, path })
-}
-
+/// Every answer of the stand-in is JSON.
 fn reply(stream: &mut TcpStream, status: u16, body: &[u8]) {
-    let head = format!(
-        "HTTP/1.1 {status} X\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-        body.len()
-    );
-    // A caller that gave up has closed the connection, and that is not an error here.
-    let _ = stream.write_all(head.as_bytes());
-    let _ = stream.write_all(body);
-    let _ = stream.flush();
-    let _ = stream.shutdown(Shutdown::Both);
+    http::reply(stream, status, Some("application/json"), body);
 }
 
 fn handle(mut stream: TcpStream, shared: &Arc<Shared>) {
-    // The accepted socket may inherit the mode of the listening one.
-    let _ = stream.set_nonblocking(false);
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-    let Some(request) = read_request(&mut stream) else {
+    let Some(request) = http::read_request(&mut stream) else {
         return;
     };
     let method = request.method.as_str();

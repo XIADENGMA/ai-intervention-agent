@@ -297,6 +297,13 @@ impl ManagedWebUi {
         self.inner.replace_older_web_ui(target, theirs).await
     }
 
+    /// `health_check_service`: is the Web UI at `target` this service and healthy? The notes that
+    /// it writes share their memory with `ensure_running`, so a program that is not a Web UI, or
+    /// a Web UI of another release, is noted once however it is looked at.
+    pub async fn health_check_service(&self, target: &Target) -> bool {
+        self.inner.checks().health_check_service(target).await
+    }
+
     /// `ServiceManager.is_process_running`.
     pub async fn is_process_running(&self, name: &str) -> bool {
         self.inner.is_process_running(name).await

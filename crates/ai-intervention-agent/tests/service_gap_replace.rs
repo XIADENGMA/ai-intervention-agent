@@ -24,12 +24,11 @@ use ai_intervention_agent::config::Config;
 use ai_intervention_agent::mcp::web_client::Target;
 use ai_intervention_agent::service::manager::Replacement;
 use ai_intervention_agent::tasks::NewTask;
-use ai_intervention_agent::web::{self, AppState};
 use serde_json::{Value, json};
 use service_gap_support::old_web_ui::{Close, OLD, OWN, OldWebUi, task_list};
+use service_gap_support::real_web_ui::RealWebUi;
 use service_gap_support::{Problems, Rig, config_for, eventually, settled, target_on, wait_until};
 use service_support::world::{FakeSpawner, Script, free_port};
-use tokio::net::TcpListener;
 
 const LOCAL: &str = "127.0.0.1";
 const ZEROS: &str = r#"{"total": 0, "pending": 0, "active": 0, "completed": 0}"#;
@@ -136,12 +135,18 @@ async fn the_new_web_ui_takes_the_port_and_is_not_touched_again() {
     let old = OldWebUi::start();
     let rig = rig_for(&old, true);
 
+    // The keeper merges two `keep` calls that come while one renewal runs. The test lets each
+    // renewal land before the next call, so that a lease call is a `keep`.
     rig.ensure().await;
+    let replacement = Arc::clone(&rig.spawner.webs()[0]);
+    wait_until("the first lease call", || {
+        replacement.count("POST /api/lease") >= 1
+    })
+    .await;
     rig.ensure().await;
 
     let webs = rig.spawner.webs();
     assert_eq!(webs.len(), 1);
-    let replacement = Arc::clone(&webs[0]);
     assert_eq!(replacement.port, old.port);
     let asked: Vec<String> = replacement
         .requests()
@@ -474,8 +479,13 @@ async fn a_refused_stop_is_reported_and_not_repeated() {
         let old = OldWebUi::start().with_close(Close::Answer(status));
         let rig = rig_for(&old, true);
 
-        for _ in 0..3 {
+        for keeps in 1..=3 {
             rig.ensure().await;
+            problems.expect(
+                eventually(|| old.lease_calls() >= keeps).await,
+                &case,
+                "a lease call did not arrive",
+            );
         }
 
         problems.same(&case, "closes asked", &old.closes_asked(), &1);
@@ -517,8 +527,10 @@ async fn a_web_ui_that_does_not_go_away_is_reported_and_not_asked_again() {
         timing.replace_exit_wait = Duration::from_millis(600);
     });
 
-    rig.ensure().await;
-    rig.ensure().await;
+    for keeps in 1..=2 {
+        rig.ensure().await;
+        wait_until("the lease call", || old.lease_calls() >= keeps).await;
+    }
 
     assert_eq!(old.closes_asked(), 1);
     assert!(old.listening());
@@ -773,8 +785,9 @@ async fn the_warning_comes_once_however_often_the_tools_are_called() {
     let old = OldWebUi::start();
     let rig = rig_for(&old, false);
 
-    for _ in 0..4 {
+    for keeps in 1..=4 {
         rig.ensure().await;
+        wait_until("the lease call", || old.lease_calls() >= keeps).await;
     }
 
     assert_eq!(rig.said().warnings().len(), 1);
@@ -872,45 +885,6 @@ async fn an_idle_older_web_ui_is_replaced_without_any_setting() {
 }
 
 // ------------------------------------------------------------- the real routes of the Web UI
-
-/// The Web UI of this crate on a real port, with a queue of its own. Python serves the Flask app
-/// with `make_server`, and `/api/close` stops that server and not the test process.
-struct RealWebUi {
-    port: u16,
-    state: AppState,
-    server: tokio::task::JoinHandle<anyhow::Result<()>>,
-}
-
-impl RealWebUi {
-    async fn start() -> Self {
-        let listener = TcpListener::bind((LOCAL, 0)).await.expect("bind");
-        let port = listener.local_addr().expect("address").port();
-        let state = AppState::for_tests_on(LOCAL, port, Config::default());
-        let server = tokio::spawn(web::serve(state.clone(), listener));
-        Self {
-            port,
-            state,
-            server,
-        }
-    }
-
-    /// Does the server still run? The port says nothing here: the Web UI that replaces this one
-    /// takes the same port.
-    fn listening(&self) -> bool {
-        !self.server.is_finished()
-    }
-
-    /// The server needs a moment to end after it answered `/api/close`. Python stops its server
-    /// inside the request, so there the end is immediate.
-    async fn ended(&self) -> bool {
-        eventually(|| self.server.is_finished()).await
-    }
-
-    async fn finish(self) {
-        self.state.shutdown_server();
-        let _ = tokio::time::timeout(Duration::from_secs(10), self.server).await;
-    }
-}
 
 /// A provider of release `99.0.0` on the real Web UI, which reports the release of this build.
 fn rig_for_real(real: &RealWebUi) -> Rig {

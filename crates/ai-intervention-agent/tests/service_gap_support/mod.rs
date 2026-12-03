@@ -7,7 +7,10 @@
 // Every test crate compiles this file on its own and uses a part of it.
 #![allow(dead_code)]
 
+pub mod http;
 pub mod old_web_ui;
+pub mod program;
+pub mod real_web_ui;
 
 use std::ffi::OsString;
 use std::path::PathBuf;
