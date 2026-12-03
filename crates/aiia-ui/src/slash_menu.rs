@@ -400,7 +400,7 @@ impl SlashMenu {
             scroll_top,
             f64::from(popup.client_height()),
         );
-        if let Some(top) = target.filter(|_| false) {
+        if let Some(top) = target {
             let _ = Reflect::set(
                 popup,
                 &JsValue::from_str("scrollTop"),
