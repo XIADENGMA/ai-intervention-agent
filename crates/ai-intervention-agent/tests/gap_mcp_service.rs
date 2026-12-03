@@ -783,6 +783,27 @@ async fn a_process_that_started_a_web_ui_has_the_channels_and_one_that_attached_
     fake.webs()[0].stop(0);
 }
 
+#[tokio::test]
+async fn the_end_of_a_run_closes_the_channels_and_a_second_end_does_nothing() {
+    // TestServiceManagerDeep::test_cleanup_all_shutdown_notification_manager and
+    // test_cleanup_all_shutdown_notification_manager_failure. Python's `cleanup_all` shuts the
+    // notification manager down, and a `shutdown` that raises does not stop the cleanup. Rust
+    // does it once at the end of the server, in `mcp/server.rs`, with `ManagerNotifier::shutdown`
+    // (`api/mcp-notifier.md`). That call returns nothing, so it cannot raise. The nearest case
+    // is a second end, which must leave the closed manager alone.
+    let (_lines, _guard) = capture_lines(&[MANAGER]);
+    let handle = Arc::new(ConfigHandle::new(Config::default()));
+    let notifier = notifier_of(&handle);
+    notifier.register_channels();
+    assert!(!providers(&notifier).is_empty());
+
+    notifier.shutdown().await;
+    assert!(providers(&notifier).is_empty());
+
+    notifier.shutdown().await;
+    assert!(providers(&notifier).is_empty());
+}
+
 // ---------------------------------------------------------------------------------------------
 // The settings that the manager reads at each call
 // ---------------------------------------------------------------------------------------------
