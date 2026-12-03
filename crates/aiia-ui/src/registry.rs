@@ -22,6 +22,10 @@ pub const INITS: &[Init] = &[
     // S4 countdown, submit and shortcuts
     // S5 composer widgets
     // S6 images
+    Init {
+        name: "images",
+        run: crate::images::init,
+    },
     // S7 rendering and task details
     // S8 notifications and iOS hint
     // S9 settings dialog
