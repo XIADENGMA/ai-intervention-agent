@@ -13,18 +13,12 @@ import functools
 import json
 import re
 import shutil
+import subprocess
 import textwrap
 from pathlib import Path
 from typing import Any
 
 import pytest
-
-from tests.test_http_error_body_classification_r725 import (
-    FLASK_403_PAGE,
-    PROXY_PAGE,
-    _extract_function,
-    _run_node,
-)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WEBVIEW_UI_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
@@ -33,6 +27,47 @@ PANEL_LOCALES = REPO_ROOT / "packages" / "vscode" / "locales"
 needs_node = pytest.mark.skipif(
     shutil.which("node") is None, reason="node runtime unavailable"
 )
+
+# The two bodies that a failed request can carry when something in front of the server answers.
+FLASK_403_PAGE = (
+    "<!doctype html>\n<html lang=en>\n<title>403 Forbidden</title>\n"
+    "<h1>Forbidden</h1>\n<p>You don&#39;t have the permission to access the "
+    "requested resource.</p>\n"
+)
+PROXY_PAGE = "<html><body><h1>Bad Gateway</h1></body></html>"
+
+
+def _extract_function(source: str, name: str, *, async_function: bool = False) -> str:
+    """The text of one function of a script, from its head to the brace that closes it."""
+    marker = f"{'async ' if async_function else ''}function {name}("
+    start = source.index(marker)
+    brace = source.index("{", start)
+    depth = 0
+    for index in range(brace, len(source)):
+        char = source[index]
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start : index + 1]
+    raise AssertionError(f"Could not extract {name}()")
+
+
+def _run_node(script: str) -> dict[str, Any]:
+    proc = subprocess.run(
+        ["node", "-e", script],
+        capture_output=True,
+        check=False,
+        text=True,
+        timeout=30,
+    )
+    if proc.returncode != 0:
+        raise AssertionError(
+            f"node exited {proc.returncode}\nstdout={proc.stdout!r}\nstderr={proc.stderr!r}"
+        )
+    return json.loads(proc.stdout)
+
 
 ALREADY = "This question was already answered. Your reply was not sent."
 TOO_LARGE = "The request is too large"

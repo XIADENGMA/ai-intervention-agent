@@ -463,7 +463,7 @@ class TestPrivateNamesNamedAreUsed:
         defined = defined_in_tests()
         assert {
             "_isolate_config_and_notification_singletons",
-            "_make_manager",
+            "_importable",
             "_JS_T_CALL_RE",
         } <= defined
         # a name that is only called, or only mentioned in a string, is not defined
