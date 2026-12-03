@@ -7,10 +7,11 @@ The requests are the ones of `tests/test_first_answer_wins_r851.py`
 headers, the body, the tasks, the status changes that the queue sent and the page. A refusal that
 touched the task, told the queue or left an answer on the page therefore shows.
 
-Two tests of r846 patch `TaskQueue.complete_task` on the live queue so that it removes the task and
-says no. A script cannot do that to the Rust queue, and Python does not need it: the task goes away
-when the handler first reads the form (`remove_when_read`), which is what the cleanup does to a
-task while a slow client is still sending. The task route looks the task up before it reads the
+The three legacy tests of r846 patch `TaskQueue.complete_task` on the live queue so that it removes
+the task and says no. A script cannot do that to the Rust queue, and Python does not need it: the
+task goes away when the handler first reads the form (`remove_when_read`), which is what the
+cleanup does to a task while a slow client is still sending. The three task route tests that
+remove a task use that same hook on the body. The task route looks the task up before it reads the
 form, so there `complete_task` is what refuses. The legacy route reads the form first, so there the
 lookup refuses and `complete_task` is not called. Both answer 404 and leave nothing behind. The
 scripts of the legacy route also record the cases where the task is not named, and what the wire
