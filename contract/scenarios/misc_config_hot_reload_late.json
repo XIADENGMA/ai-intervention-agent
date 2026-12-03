@@ -1,0 +1,15 @@
+{
+  "name": "misc_config_hot_reload_late",
+  "about": "A change that comes before the first GET /api/config is not applied to the tasks that exist. The watch starts with that request, and only later changes reach the tasks.",
+  "fuzzy": {
+    "$.deadline": "any",
+    "$.remaining_time": "any"
+  },
+  "steps": [
+    {"op": "request", "id": "create_default", "method": "POST", "path": "/api/tasks", "json": {"task_id": "late-1", "prompt": "default countdown"}},
+    {"op": "request", "id": "change_before_watch", "method": "POST", "path": "/api/update-feedback-config", "json": {"frontend_countdown": 60}},
+    {"op": "request", "id": "first_read_starts_the_watch", "path": "/api/config"},
+    {"op": "request", "id": "change_after_watch", "method": "POST", "path": "/api/update-feedback-config", "json": {"frontend_countdown": 90}},
+    {"op": "request", "id": "task_follows_the_change", "path": "/api/config"}
+  ]
+}

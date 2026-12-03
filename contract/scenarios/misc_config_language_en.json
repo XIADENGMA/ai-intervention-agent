@@ -1,0 +1,9 @@
+{
+  "name": "misc_config_language_en",
+  "about": "The language field of GET /api/config shows the setting {\"language\": \"en\"}.",
+  "config": {"web_ui": {"language": "en"}},
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/config"},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/api/config"}
+  ]
+}

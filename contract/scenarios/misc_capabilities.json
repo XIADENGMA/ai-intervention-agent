@@ -1,0 +1,12 @@
+{
+  "name": "misc_capabilities",
+  "about": "GET /api/capabilities lists the protocol version, the server version, an empty build id and the five features. Only GET is allowed.",
+  "steps": [
+    {"op": "request", "id": "get", "path": "/api/capabilities"},
+    {"op": "request", "id": "query_ignored", "path": "/api/capabilities?features=none"},
+    {"op": "request", "id": "head", "method": "HEAD", "path": "/api/capabilities"},
+    {"op": "request", "id": "options", "method": "OPTIONS", "path": "/api/capabilities"},
+    {"op": "request", "id": "post", "method": "POST", "path": "/api/capabilities", "json": {}},
+    {"op": "request", "id": "language_header", "path": "/api/capabilities", "headers": {"Accept-Language": "zh-TW"}}
+  ]
+}

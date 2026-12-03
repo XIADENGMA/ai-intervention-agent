@@ -1,0 +1,8 @@
+{
+  "name": "misc_close_header_beats_config",
+  "about": "A language header wins over the language in the settings for the stop message.",
+  "config": {"web_ui": {"language": "zh-TW"}},
+  "steps": [
+    {"op": "request", "id": "close", "method": "POST", "path": "/api/close", "headers": {"Accept-Language": "en"}}
+  ]
+}
