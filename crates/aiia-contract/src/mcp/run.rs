@@ -34,7 +34,8 @@ use super::scenario::{
 };
 use super::transcript::{FileState, McpContext, McpExchange, McpTranscript};
 use crate::exec::{classify, json_path};
-use crate::scenario::{Part, Scenario};
+use crate::fake_bark::{Rig, Seen};
+use crate::scenario::{BarkLog, Part, Scenario};
 use crate::server::{Server, Target, write_config};
 use crate::{Layout, source_revision};
 
@@ -82,6 +83,8 @@ struct Run {
     session: Session,
     web: Option<Server>,
     foreign: Option<Foreign>,
+    /// The fake Bark server of the scenario, when it has one. Both programs push to it.
+    bark: Option<Rig>,
     /// Removed at the end of the run. Kept when `AIIA_CONTRACT_KEEP` is set.
     state: Option<TempDir>,
     state_path: PathBuf,
@@ -95,6 +98,22 @@ struct Run {
 
 impl Run {
     fn start(layout: &Layout, target: &Target, scenario: &McpScenario) -> Result<Self> {
+        // The fake Bark server comes first: the Web UI and the MCP server read its address from
+        // the configuration.
+        let bark = scenario
+            .bark
+            .clone()
+            .map(Rig::start)
+            .transpose()
+            .context("start the fake Bark server")?;
+        let filled;
+        let scenario = match &bark {
+            Some(rig) => {
+                filled = scenario.with_start_vars(rig.vars());
+                &filled
+            }
+            None => scenario,
+        };
         let oracle = layout.oracle()?;
         let template = layout.config_template();
 
@@ -148,15 +167,20 @@ impl Run {
             .user_agent("aiia-contract/1")
             .timeout(Duration::from_secs(30))
             .build()?;
+        let vars = bark
+            .as_ref()
+            .map(|rig| rig.vars().clone())
+            .unwrap_or_default();
         Ok(Self {
             session,
             web,
             foreign,
+            bark,
             state: Some(state),
             state_path,
             port,
             http,
-            vars: BTreeMap::new(),
+            vars,
             exchanges: Vec::new(),
             placeholder: Regex::new(r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")?,
             exited: false,
@@ -251,6 +275,7 @@ impl Run {
         self.session.kill();
         self.web = None;
         self.foreign = None;
+        self.bark = None;
         if let Some(state) = self.state.take()
             && std::env::var_os("AIIA_CONTRACT_KEEP").is_some()
         {
@@ -267,6 +292,7 @@ impl Run {
             Step::Settle(s) => self.settle(s),
             Step::AwaitMessage(s) => self.await_message(s),
             Step::Http(s) => self.http_step(s),
+            Step::BarkLog(s) => self.bark_log(s),
             Step::Burst(s) => self.burst(s),
             Step::KillWeb(_) => {
                 let web = self
@@ -546,6 +572,17 @@ impl Run {
         Ok(())
     }
 
+    fn bark_log(&mut self, step: &BarkLog) -> Result<()> {
+        let rig = self.bark.as_ref().with_context(|| {
+            format!("step {}: the scenario starts no fake Bark server", step.id)
+        })?;
+        let seen = rig
+            .server()
+            .wait_for(step.requests, Duration::from_millis(step.timeout_ms));
+        self.exchanges.push(bark_record(step, &seen));
+        Ok(())
+    }
+
     fn http_step(&mut self, step: &HttpStep) -> Result<()> {
         let deadline = step
             .until
@@ -762,6 +799,37 @@ fn place_files(files: &BTreeMap<String, Option<String>>, state: &Path, port: u16
         }
     }
     Ok(())
+}
+
+/// A look into the log of the fake Bark server, written as the scenarios of the Web UI write it:
+/// an exchange with the method `BARK`, whose JSON answer lists every request in the order of
+/// arrival and says whether fewer than the awaited number had come when the wait ended. A body
+/// that is JSON is shown as JSON, which a person can read. White space is lost that way, but the
+/// logged `content-length` still says how long the text was.
+fn bark_record(step: &BarkLog, seen: &[Seen]) -> McpExchange {
+    let requests: Vec<Value> = seen
+        .iter()
+        .map(|push| {
+            let mut entry = push.to_value();
+            if let Ok(parsed) = serde_json::from_str::<Value>(&push.body) {
+                entry["body"] = parsed;
+            }
+            entry
+        })
+        .collect();
+    McpExchange::Http {
+        step: step.id.clone(),
+        method: "BARK".to_owned(),
+        path: String::new(),
+        body: None,
+        status: 200,
+        response: crate::transcript::Body::Json {
+            value: json!({
+                "requests": requests,
+                "timed_out": seen.len() < step.requests,
+            }),
+        },
+    }
 }
 
 /// Write the files that hold bytes. A path was checked to lie below the state directory, and the
@@ -1212,6 +1280,71 @@ mod tests {
         assert_eq!(
             written,
             format!("{{\"port\": 4242, \"at\": \"{}\"}}", dir.path().display())
+        );
+    }
+
+    fn push(body: &str) -> Seen {
+        Seen {
+            method: "POST".to_owned(),
+            path: "/push".to_owned(),
+            headers: vec![("host".to_owned(), "127.0.0.1:9".to_owned())],
+            body: body.to_owned(),
+        }
+    }
+
+    fn log(requests: usize) -> BarkLog {
+        BarkLog {
+            id: "pushes".to_owned(),
+            requests,
+            timeout_ms: 10,
+        }
+    }
+
+    fn answer(exchange: McpExchange) -> Value {
+        let McpExchange::Http {
+            step,
+            method,
+            path,
+            body,
+            status,
+            response: crate::transcript::Body::Json { value },
+        } = exchange
+        else {
+            panic!("not an HTTP exchange with a JSON answer");
+        };
+        assert_eq!(step, "pushes");
+        assert_eq!((method.as_str(), path.as_str(), status), ("BARK", "", 200));
+        assert!(body.is_none());
+        value
+    }
+
+    #[test]
+    fn a_look_into_the_bark_log_is_an_exchange_with_the_method_bark() {
+        let value = answer(bark_record(
+            &log(2),
+            &[push(r#"{"id":"a","delete":"1"}"#), push("not json")],
+        ));
+        assert_eq!(value["timed_out"], false);
+        let requests = value["requests"].as_array().expect("a list");
+        assert_eq!(requests.len(), 2);
+        assert_eq!(requests[0]["method"], "POST");
+        assert_eq!(requests[0]["headers"]["host"], "127.0.0.1:9");
+        // A body that is JSON is shown as JSON, any other body as the text it is.
+        assert_eq!(requests[0]["body"], json!({"id": "a", "delete": "1"}));
+        assert_eq!(requests[1]["body"], "not json");
+    }
+
+    #[test]
+    fn a_bark_log_says_when_fewer_pushes_came_than_awaited() {
+        assert_eq!(
+            answer(bark_record(&log(2), &[push("{}")]))["timed_out"],
+            true
+        );
+        assert_eq!(answer(bark_record(&log(0), &[]))["timed_out"], false);
+        assert_eq!(
+            answer(bark_record(&log(1), &[push("{}"), push("{}")]))["timed_out"],
+            false,
+            "a push too many is in the list, and the golden shows it"
         );
     }
 

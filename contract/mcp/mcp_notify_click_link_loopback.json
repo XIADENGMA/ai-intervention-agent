@@ -1,0 +1,81 @@
+{
+  "name": "mcp_notify_click_link_loopback",
+  "about": "bark_action is url, but the Web UI is reachable on a loopback address only and no external_base_url is set. The server hands no base_url to the channel, so the push has no link.",
+  "bark": [],
+  "config": {
+    "notification": {
+      "enabled": true,
+      "web_enabled": false,
+      "sound_enabled": false,
+      "system_enabled": false,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "device-key-1",
+      "bark_timeout": 5,
+      "bark_retract": true,
+      "retry_count": 0,
+      "bark_action": "url"
+    }
+  },
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "No link from a loopback address"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_task",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "bark_log",
+      "id": "push",
+      "requests": 1
+    },
+    {
+      "op": "http",
+      "id": "answer",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "Seen."
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result",
+      "response_to": 10,
+      "timeout_ms": 20000
+    },
+    {
+      "op": "bark_log",
+      "id": "retraction",
+      "requests": 2
+    }
+  ]
+}

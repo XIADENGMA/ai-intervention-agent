@@ -17,18 +17,37 @@
 //! a suffix), and the caller turns it into text with its `t`.
 
 mod compress;
+mod drag;
 mod intake;
+mod list;
+mod modal;
+mod paste;
+mod tile;
 mod urls;
 
 pub use compress::{
     Begin, Blob, Compressor, EncodeRequest, LARGE_FILE_BYTES, MAX_ATTEMPTS, MAX_RETURN_BYTES,
     Outcome, Step, UNDECODABLE_KEY, canvas_has_alpha, compresses,
 };
+pub use drag::{
+    Drag, DragEvent, DragHost, Dropped, ENTER_THROTTLE_MS, HIDE_DELAY_MS, LEAVE_THROTTLE_MS,
+    Listen, OVER_THROTTLE_MS, OVERLAY_HIDDEN, Role, TEXTAREA_DRAG_OVER, Transfer, WIRING,
+    says_limit_again,
+};
 pub use intake::{
     BATCH_PAUSE_MS, Level, ListedImage, MAX_BATCH_FAILURE_REASONS, MAX_CONCURRENT_UPLOADS,
     PickedFile, Refusal, Status, admit, batch_chunks, batch_start_status, failure_reason,
     failure_reasons, progress_status, summary_status,
 };
+pub use list::{
+    CREATE_URL_FAILED, Composer, Entry, Item, ListHost, Parked, Processed, Wait, with_file,
+};
+pub use modal::{Modal, ModalHost, Open, Pixels, Source};
+pub use paste::{
+    ClipFile, ClipItem, Clipboard, Decoded, MAX_DATA_URI_CHARS, Pasted, Plan, atob,
+    clipboard_status, plan,
+};
+pub use tile::{Click, Node, OpenArguments, Words, open_arguments, tile, tile_id};
 pub use urls::{OBJECT_URL_CLEANUP_INTERVAL_MS, OBJECT_URL_MAX_AGE_MS, UrlHost, UrlRegistry};
 
 use crate::i18n::Params;
