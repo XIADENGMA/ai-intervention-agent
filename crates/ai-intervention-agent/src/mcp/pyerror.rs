@@ -27,6 +27,10 @@ pub enum ErrorType {
     IntParsing,
     IntFromFloat,
     IntParsingSize,
+    /// A boolean field that got a list, a dictionary, a fraction, or a number beyond 64 bits.
+    BoolType,
+    /// A boolean field that got a string, or a whole number, that no boolean is read from.
+    BoolParsing,
     UnexpectedKeywordArgument,
     Missing,
     /// A model field that got something other than a dictionary. The name is the model.
@@ -45,6 +49,8 @@ impl ErrorType {
             Self::IntParsing => "int_parsing",
             Self::IntFromFloat => "int_from_float",
             Self::IntParsingSize => "int_parsing_size",
+            Self::BoolType => "bool_type",
+            Self::BoolParsing => "bool_parsing",
             Self::UnexpectedKeywordArgument => "unexpected_keyword_argument",
             Self::Missing => "missing",
             Self::ModelType(_) => "model_type",
@@ -67,6 +73,8 @@ impl ErrorType {
             Self::IntParsingSize => {
                 "Unable to parse input string as an integer, exceeded maximum size"
             }
+            Self::BoolType => "Input should be a valid boolean",
+            Self::BoolParsing => "Input should be a valid boolean, unable to interpret input",
             Self::UnexpectedKeywordArgument => "Unexpected keyword argument",
             Self::Missing => "Field required",
             Self::ModelType(model) => {
@@ -197,4 +205,131 @@ fn is_int_literal(text: &str) -> bool {
         }
     }
     count <= INT_DIGITS_MAX
+}
+
+/// The check that pydantic's lax mode applies to a `bool` field. A field that may also be null
+/// is checked by the caller, which lets `null` pass.
+///
+/// A bool passes. So do the integers 0 and 1, the floats 0.0 and 1.0, and these strings in any
+/// ASCII case: `0 f n no off false` and `1 t y on yes true`. Another whole number, and any other
+/// string, is a `bool_parsing` error. A list, a dictionary, a fraction, and a number that does not
+/// fit in 64 bits are a `bool_type` error. Python reads the text of a number beyond 64 bits as an
+/// integer and this port reads it as a float. Both fail with the same type, and only the input
+/// that the message prints differs.
+pub fn check_lax_bool(value: &Value) -> Result<(), ErrorType> {
+    match value {
+        Value::Bool(_) => Ok(()),
+        Value::String(text) => {
+            let is = |names: &[&str]| names.iter().any(|name| text.eq_ignore_ascii_case(name));
+            if is(&["0", "f", "n", "no", "off", "false"])
+                || is(&["1", "t", "y", "on", "yes", "true"])
+            {
+                Ok(())
+            } else {
+                Err(ErrorType::BoolParsing)
+            }
+        }
+        Value::Number(number) => {
+            if let Some(whole) = number.as_i64() {
+                return whole_as_bool(whole);
+            }
+            if number.is_u64() {
+                return Err(ErrorType::BoolType);
+            }
+            let float = number.as_f64().unwrap_or(f64::NAN);
+            // Both ends are excluded, and `i64::MAX as f64` is 2^63.
+            const LIMIT: f64 = 9_223_372_036_854_775_808.0;
+            if float.fract() == 0.0 && -LIMIT < float && float < LIMIT {
+                // The cast is exact: the float is a whole number inside the range.
+                return whole_as_bool(float as i64);
+            }
+            Err(ErrorType::BoolType)
+        }
+        _ => Err(ErrorType::BoolType),
+    }
+}
+
+fn whole_as_bool(whole: i64) -> Result<(), ErrorType> {
+    if whole == 0 || whole == 1 {
+        Ok(())
+    } else {
+        Err(ErrorType::BoolParsing)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn a_boolean_is_read_the_way_pydantic_reads_it_in_lax_mode() {
+        let fine = [
+            json!(true),
+            json!(false),
+            json!(0),
+            json!(1),
+            json!(0.0),
+            json!(1.0),
+            json!(-0.0),
+            json!("0"),
+            json!("1"),
+            json!("T"),
+            json!("f"),
+            json!("Y"),
+            json!("n"),
+            json!("YES"),
+            json!("No"),
+            json!("oN"),
+            json!("OFF"),
+            json!("tRuE"),
+            json!("False"),
+        ];
+        for value in fine {
+            assert_eq!(check_lax_bool(&value), Ok(()), "{value}");
+        }
+        let unreadable = [
+            json!(2),
+            json!(-1),
+            json!(-9_223_372_036_854_775_808_i64),
+            json!(2.0),
+            json!(-1.0),
+            json!(1e18),
+            json!(9.223_372_036_854_774e18),
+            json!(""),
+            json!(" "),
+            json!(" true"),
+            json!("true "),
+            json!("2"),
+            json!("1.0"),
+            json!("maybe"),
+            json!("\u{ff54}\u{ff52}\u{ff55}\u{ff45}"),
+        ];
+        for value in unreadable {
+            assert_eq!(
+                check_lax_bool(&value),
+                Err(ErrorType::BoolParsing),
+                "{value}"
+            );
+        }
+        let not_a_boolean = [
+            json!(9_223_372_036_854_775_808_u64),
+            json!(18_446_744_073_709_551_615_u64),
+            json!(0.5),
+            json!(-0.5),
+            json!(1.000_000_000_000_000_2),
+            json!(9.223_372_036_854_776e18),
+            json!(-9.223_372_036_854_776e18),
+            json!(1e20),
+            json!(1.5e300),
+            json!([]),
+            json!([1]),
+            json!({}),
+            json!({"a": 1}),
+        ];
+        for value in not_a_boolean {
+            assert_eq!(check_lax_bool(&value), Err(ErrorType::BoolType), "{value}");
+        }
+    }
 }

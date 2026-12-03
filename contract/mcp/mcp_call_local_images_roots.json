@@ -1,0 +1,84 @@
+{
+  "name": "mcp_call_local_images_roots",
+  "about": "A client that declares roots and lists a workspace folder makes relative references resolve inside it. The server asks with roots/list before it creates the task. A listed folder that does not exist is dropped. A reference that no folder holds becomes a placeholder.",
+  "blobs": {
+    "workspace/aiia-roots-pic.png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNg+M8AAAICAQB7CYF4AAAAAElFTkSuQmCC",
+    "workspace/sub/aiia-roots-deep.gif": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+  },
+  "client": {
+    "roots": true,
+    "roots_answer": {
+      "how": "list",
+      "roots": [
+        {
+          "uri": "file://{{state_dir}}/workspace",
+          "name": "workspace"
+        },
+        {
+          "uri": "file://{{state_dir}}/absent"
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Workspace: ![pic](aiia-roots-pic.png) and ![deep](sub/aiia-roots-deep.gif) and ![gone](aiia-roots-missing.png)."
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback",
+      "capture": {
+        "task_id": "$.params.data.extra.task_id"
+      }
+    },
+    {
+      "op": "http",
+      "id": "task",
+      "path": "/api/tasks/{{task_id}}"
+    },
+    {
+      "op": "http",
+      "id": "image_0",
+      "path": "/api/tasks/{{task_id}}/images/0"
+    },
+    {
+      "op": "http",
+      "id": "image_1",
+      "path": "/api/tasks/{{task_id}}/images/1"
+    },
+    {
+      "op": "http",
+      "id": "image_2",
+      "path": "/api/tasks/{{task_id}}/images/2"
+    },
+    {
+      "op": "http",
+      "id": "answer",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "seen"
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result",
+      "response_to": 10,
+      "timeout_ms": 20000
+    }
+  ]
+}
