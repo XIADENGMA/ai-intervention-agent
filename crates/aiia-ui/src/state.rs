@@ -37,23 +37,10 @@ impl From<&str> for TaskId {
     }
 }
 
-/// A task as the list read gives it, limited to the fields that the page reads
-/// (`api-usage.md`, request 2). Owner: `ui-live`, which replaces this struct with the type of
-/// `aiia-types`.
-#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Task {
-    pub task_id: String,
-    pub status: String,
-    /// Absolute server time in seconds.
-    pub deadline: Option<f64>,
-    pub auto_resubmit_timeout: Option<f64>,
-    pub remaining_time: Option<f64>,
-    pub prompt: String,
-    pub feedback_placeholder: Option<String>,
-    pub header_label: Option<String>,
-    pub iteration_label: Option<String>,
-}
+/// A task as the list read gives it. Slice S2 replaced the stand-in of the foundation with the
+/// wire type, so every slice reads the fields that the server writes, with their real types: a
+/// countdown is whole seconds, the status is an enum.
+pub use aiia_types::Task;
 
 /// The state of the task stream, as the status dot shows it. Owner: `ui-live`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -75,19 +62,24 @@ impl ConnState {
     }
 }
 
+impl From<aiia_ui_core::backoff::SseStatus> for ConnState {
+    fn from(status: aiia_ui_core::backoff::SseStatus) -> Self {
+        use aiia_ui_core::backoff::SseStatus;
+        match status {
+            SseStatus::Connected => Self::Connected,
+            SseStatus::Reconnecting => Self::Reconnecting,
+            SseStatus::Disconnected => Self::Disconnected,
+        }
+    }
+}
+
 /// The theme setting of `theme.js`. Owner: slice S10, which made it a type of `aiia-ui-core`
 /// that also holds a stored text that is none of the three words.
 pub use aiia_ui_core::theme::Theme;
 
-/// What `settings-manager.js` keeps. The page holds the server's answers and its own local
-/// values apart, as raw JSON, until slice S9 types them.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct Settings {
-    /// Answers of `GET /api/get-notification-config` and `GET /api/get-feedback-prompts`.
-    pub server: Option<serde_json::Value>,
-    /// The `ai-intervention-agent-settings` entry of `localStorage`.
-    pub local: Option<serde_json::Value>,
-}
+/// The notification settings of `settings-manager.js`. Owner: slice S9, which made it a type of
+/// `aiia-ui-core`. [`crate::AppCtx::settings`] mirrors the copy that the dialog holds.
+pub use aiia_ui_core::settings_rules::Settings;
 
 /// A toast that is waiting or showing. The status line of this crate writes the single
 /// `#_aiia-toast` pill itself, as the old script does, and this list is for slices that want to
@@ -112,18 +104,9 @@ pub struct NewTaskHintState {
     pub summary: String,
 }
 
-/// An image the user picked. Owner: slice S6, which adds the file handle and the preview state.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct ImageItem {
-    pub id: String,
-    pub name: String,
-    pub size: u64,
-    pub original_size: u64,
-    /// The picture as a data URL, once it is read and shrunk.
-    pub base64: Option<String>,
-    pub timestamp: f64,
-    pub last_modified: f64,
-}
+/// A picture of the composer: the file that the browser holds, the preview and the sizes. Owner:
+/// slice S6, which wrote the type and the code that uses it.
+pub use crate::images::ImageItem;
 
 /// What the composer holds for a task that is not on screen. Owner: slice S3.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -221,6 +204,23 @@ mod tests {
         assert_eq!(Theme::default().as_str(), "auto");
         assert_eq!(Theme::Dark.as_str(), "dark");
         assert_eq!(Theme::Light.as_str(), "light");
+    }
+
+    #[test]
+    fn the_state_of_the_machine_maps_to_the_state_of_the_pill_word_for_word() {
+        use aiia_ui_core::backoff::SseStatus;
+        for (status, word) in [
+            (SseStatus::Connected, "connected"),
+            (SseStatus::Reconnecting, "reconnecting"),
+            (SseStatus::Disconnected, "disconnected"),
+        ] {
+            assert_eq!(ConnState::from(status).as_str(), word);
+            assert_eq!(
+                serde_json::to_value(status).ok(),
+                Some(serde_json::Value::from(word)),
+                "the machine writes the same word"
+            );
+        }
     }
 
     #[test]
