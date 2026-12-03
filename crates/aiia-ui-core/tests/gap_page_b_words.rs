@@ -28,14 +28,14 @@ fn locale(name: &str) -> Value {
 
 fn word<'a>(table: &'a Value, path: &str) -> &'a str {
     path.split('.')
-        .fold(Some(table), |node, key| node.and_then(|node| node.get(key)))
+        .try_fold(table, |node, key| node.get(key))
         .and_then(Value::as_str)
         .unwrap_or_else(|| panic!("no text at {path}"))
 }
 
 fn has_word(table: &Value, path: &str) -> bool {
     path.split('.')
-        .fold(Some(table), |node, key| node.and_then(|node| node.get(key)))
+        .try_fold(table, |node, key| node.get(key))
         .is_some_and(Value::is_string)
 }
 
