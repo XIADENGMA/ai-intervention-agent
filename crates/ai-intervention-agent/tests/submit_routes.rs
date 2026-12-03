@@ -24,3 +24,14 @@ async fn the_routes_take_the_requests_that_hold_an_answer_like_the_flask_app() {
 async fn the_legacy_route_reads_json_bodies_and_lone_surrogates_like_the_flask_app() {
     replay("submit_json").await;
 }
+
+/// The route cases of `tests/test_submit_selected_options_unreadable_r799.py`,
+/// `tests/test_cut_option_can_be_ticked_r858.py` and
+/// `tests/test_submit_selected_options_validation.py`: a `selected_options` text that cannot be
+/// read selects nothing on the legacy route and is a 400 on the task route, an option that the
+/// server cut comes back whole, one that nobody stored is dropped, and the shapes of the field
+/// are cleaned.
+#[tokio::test]
+async fn the_routes_read_the_ticked_options_like_the_flask_app() {
+    replay("submit_options").await;
+}
