@@ -21,7 +21,9 @@
 //   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
 //   - `npm i playwright@1.64.0` in `PLAYWRIGHT_DIR` (default `/private/tmp/aiia-pw`). The
 //     browsers come from `~/Library/Caches/ms-playwright`.
-//   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline.
+//   - `AIIA_ORACLE_ROOT` names a worktree of the tag `python-oracle-final`, and
+//     `AIIA_ORACLE_PYTHON` names the Python that can import the baseline. Without the
+//     worktree the script prints `skipped` and exits with status 0.
 //
 // Usage:
 //   node tools/browser/s1_foundation.mjs [--engine chromium|webkit] [--out FILE] [--only NAME]
@@ -34,11 +36,16 @@ import {
   loadPlaywright,
   makeShell,
   openPage,
+  skipWithoutOracle,
   sleep,
   startOracle as startOracleIn,
   startProxy,
   wasmManifest,
 } from "../ui-dev/lib.mjs";
+
+// The Python oracle is the backend of this script or its reference. Without it the script says so
+// and exits with status 0.
+skipWithoutOracle();
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-foundation-browser";
 

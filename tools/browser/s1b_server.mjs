@@ -25,7 +25,9 @@
 //     `cargo build -p ai-intervention-agent` has made a binary that holds it. The binary is
 //     `AIIA_RUST_BINARY`, `--binary`, or the debug binary of `CARGO_TARGET_DIR`.
 //   - `npm i playwright@1.64.0` in `PLAYWRIGHT_DIR` (default `/private/tmp/aiia-pw`).
-//   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline.
+//   - `AIIA_ORACLE_ROOT` names a worktree of the tag `python-oracle-final`, and
+//     `AIIA_ORACLE_PYTHON` names the Python that can import the baseline. Without the
+//     worktree the script prints `skipped` and exits with status 0.
 //
 // Usage:
 //   node tools/browser/s1b_server.mjs [--engine chromium,webkit] [--binary PATH] [--out FILE]
@@ -42,12 +44,17 @@ import {
   makeShell,
   openPage,
   rustBinary,
+  skipWithoutOracle,
   sleep,
   startOracle,
   startProxy,
   startRust,
   wasmManifest,
 } from "../ui-dev/lib.mjs";
+
+// The Python oracle is the backend of this script or its reference. Without it the script says so
+// and exits with status 0.
+skipWithoutOracle();
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-s1b-browser";
 

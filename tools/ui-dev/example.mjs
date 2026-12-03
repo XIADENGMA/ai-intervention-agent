@@ -9,7 +9,10 @@
 
 import path from "node:path";
 
-import { loadPlaywright, openPage, sleep, startSite } from "./lib.mjs";
+import { loadPlaywright, openPage, skipWithoutOracle, sleep, startSite } from "./lib.mjs";
+
+// The old page and the API come from the Python oracle. Without it the script says so and exits with status 0.
+skipWithoutOracle();
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--engine");

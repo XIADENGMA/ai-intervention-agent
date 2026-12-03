@@ -19,7 +19,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-import { REPO, freePort, loadPlaywright, rustBinary, sleep } from "../ui-dev/lib.mjs";
+import { REPO, freePort, loadPlaywright, oraclePython, oracleRoot, oracleUnavailable, rustBinary, sleep } from "../ui-dev/lib.mjs";
 
 export { REPO, freePort, loadPlaywright, sleep };
 
@@ -173,8 +173,7 @@ function cleanEnv(home, tmp, extra) {
 //         log. The state dir comes from `name`, so a restart gives the same name.
 // Returns { kind, base, port, state, home, tmp, configPath, tasksFile, log(), editConfig(fn),
 //           stop(), exited() }.
-// The Rust server runs with `AIIA_WASM_UI=0`, because the extension serves its own page and the
-// server never sends one here.
+// The oracle runs in the folder that `AIIA_ORACLE_ROOT` names, with `PYTHONPATH` set to its `src`.
 export async function startServer(kind, { story, name = kind, prompt = "", options = "", config, env = {}, deadlineMs = 90000, port: fixedPort = null, append = false }) {
   const root = path.join(story.dir, name);
   const state = path.join(root, "state");
@@ -191,22 +190,27 @@ export async function startServer(kind, { story, name = kind, prompt = "", optio
   let command;
   let args;
   let childEnv;
+  let cwd = REPO;
   if (kind === "rust") {
     const binary = rustBinary();
     if (!fs.existsSync(binary)) throw new Error(`no binary at ${binary}: run \`cargo build -p ai-intervention-agent\``);
     command = binary;
     args = ["web", "--host", "127.0.0.1", "--port", String(port), "--prompt", prompt, "--predefined-options", options];
-    childEnv = cleanEnv(home, tmp, { AI_INTERVENTION_AGENT_CONFIG_FILE: configPath, AIIA_WASM_UI: "0", ...env });
+    childEnv = cleanEnv(home, tmp, { AI_INTERVENTION_AGENT_CONFIG_FILE: configPath, ...env });
   } else if (kind === "oracle") {
-    const python = process.env.AIIA_ORACLE_PYTHON;
-    if (!python) throw new Error("AIIA_ORACLE_PYTHON is not set");
-    command = python;
+    cwd = oracleRoot();
+    command = oraclePython(cwd);
     args = ["tools/golden/serve.py", state, "--prompt", prompt, "--predefined-options", options, "--port", String(port)];
-    childEnv = cleanEnv(home, tmp, { PYTHONPATH: "src", PYTHONUNBUFFERED: "1", ...env });
+    childEnv = cleanEnv(home, tmp, {
+      PYTHONPATH: path.join(cwd, "src"),
+      PYTHONUNBUFFERED: "1",
+      PYTHONDONTWRITEBYTECODE: "1",
+      ...env,
+    });
   } else {
     throw new Error(`unknown server kind ${kind}`);
   }
-  const child = spawn(command, args, { cwd: REPO, env: childEnv, stdio: ["ignore", log, log] });
+  const child = spawn(command, args, { cwd, env: childEnv, stdio: ["ignore", log, log] });
   fs.closeSync(log);
   live.add(child);
   let exitCode = null;
@@ -266,10 +270,7 @@ export async function startServer(kind, { story, name = kind, prompt = "", optio
 // Why the oracle cannot run, or null when it can. A check that cannot run is recorded as skipped.
 // The report counts the skips and never counts one as a pass.
 export function oracleMissing() {
-  const python = process.env.AIIA_ORACLE_PYTHON;
-  if (!python) return "AIIA_ORACLE_PYTHON is not set, so the Python Web UI cannot start";
-  if (!fs.existsSync(python)) return `AIIA_ORACLE_PYTHON points to ${python}, which does not exist`;
-  return null;
+  return oracleUnavailable();
 }
 
 // A Bark server that takes every push and answers 200. It stands in for api.day.app so that a test
