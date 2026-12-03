@@ -8,6 +8,7 @@ use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
 mod ui;
+mod wasm_report;
 
 /// Build and verification tasks.
 #[derive(Debug, Parser)]
@@ -38,6 +39,19 @@ enum Task {
         /// The budget for all the files together, in kilobytes of 1000 bytes.
         #[arg(long, default_value_t = ui::BUDGET_KB)]
         budget_kb: u64,
+    },
+    /// Build the page again with its name section kept and print where the bytes of the module
+    /// go: code and data by section, code by crate and by module, the biggest functions.
+    ///
+    /// It writes into a folder of the target directory, never into the files of `build-ui`, and
+    /// checks no budget.
+    SizeReport {
+        /// How many functions, modules and data segments each list shows.
+        #[arg(long, short = 'n', default_value_t = 25)]
+        top: usize,
+        /// Read this module, which needs its name section, instead of building one.
+        #[arg(long)]
+        module: Option<PathBuf>,
     },
     /// Read the Lottie files and fail on anything the page's player does not draw.
     LottieScan {
@@ -113,6 +127,9 @@ fn main() -> Result<()> {
         Task::BuildUi { out_dir } => ui::build_ui(&Layout::discover()?.root, out_dir)?,
         Task::SizeGate { dir, budget_kb } => {
             ui::size_gate(&Layout::discover()?.root, dir, budget_kb)?;
+        }
+        Task::SizeReport { top, module } => {
+            ui::size_report(&Layout::discover()?.root, top, module)?;
         }
         Task::LottieScan { files } => lottie_scan::run(&Layout::discover()?, &files)?,
     }
