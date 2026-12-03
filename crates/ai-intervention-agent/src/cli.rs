@@ -7,10 +7,14 @@
 use std::path::PathBuf;
 
 use clap::builder::{OsStringValueParser, TypedValueParser};
-use clap::{Args, Parser, Subcommand};
+use clap::error::{ContextKind, ContextValue, ErrorKind};
+use clap::{Args, CommandFactory, Parser, Subcommand};
 
 use crate::config::pyint::parse_int;
 use crate::constants::AUTO_RESUBMIT_TIMEOUT_DEFAULT;
+
+/// The exit status of a command line that does not parse, as argparse ends such a run.
+const USAGE_ERROR_STATUS: i32 = 2;
 
 /// `type=int` of argparse, which is Python's `int(text)`: white space around the number, and
 /// underscores between digits, are allowed. A number beyond `i64` stops at the limit, which the
@@ -18,6 +22,44 @@ use crate::constants::AUTO_RESUBMIT_TIMEOUT_DEFAULT;
 fn python_int(text: &str) -> Result<i64, String> {
     let number = parse_int(text).ok_or_else(|| format!("invalid int value: '{text}'"))?;
     Ok(i64::try_from(number).unwrap_or(if number < 0 { i64::MIN } else { i64::MAX }))
+}
+
+/// What argparse says about an argument that the program does not know: `unrecognized
+/// arguments: ...`. A test of Python looks for the word `unrecognized`, and a script may look for
+/// it too. Clap says `unexpected argument ... found` for a flag and `unrecognized subcommand` for
+/// a word, so both are put in the words of argparse. Any other error keeps the words of clap.
+/// Clap stops at the first argument it does not know, and argparse names all of them.
+pub fn unrecognized_arguments(error: &clap::Error) -> Option<String> {
+    let kind = match error.kind() {
+        ErrorKind::UnknownArgument => ContextKind::InvalidArg,
+        ErrorKind::InvalidSubcommand => ContextKind::InvalidSubcommand,
+        _ => return None,
+    };
+    match error.get(kind) {
+        Some(ContextValue::String(text)) => Some(format!("unrecognized arguments: {text}")),
+        _ => None,
+    }
+}
+
+/// Parse the arguments of this process. A command line that is wrong ends the process with
+/// status 2 and writes to stderr: the usage line, then `ai-intervention-agent: error: ...`, as
+/// argparse does. Help and version are written to stdout, and the status is 0.
+pub fn parse() -> Cli {
+    match Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(error) => match unrecognized_arguments(&error) {
+            Some(message) => {
+                let command = Cli::command();
+                eprintln!(
+                    "{}\n{}: error: {message}",
+                    command.clone().render_usage(),
+                    command.get_name()
+                );
+                std::process::exit(USAGE_ERROR_STATUS);
+            }
+            None => error.exit(),
+        },
+    }
 }
 
 /// MCP server with a Web UI.

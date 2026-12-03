@@ -307,6 +307,8 @@ pub enum Get {
     Slow(Duration),
     /// Send the head of the answer and break off the body, as a process that dies midway.
     Broken,
+    /// Answer with this and not with the task.
+    Reply(Reply),
 }
 
 /// One request that the Web UI got.
@@ -318,7 +320,9 @@ pub struct Hit {
     pub path: String,
     /// What follows the question mark, if anything does.
     pub query: Option<String>,
+    /// The `X-API-Token` header, as it came.
     pub token: Option<String>,
+    pub content_type: Option<String>,
 }
 
 pub struct Shared {
@@ -327,6 +331,8 @@ pub struct Shared {
     pub tasks: Mutex<HashMap<String, Value>>,
     pub hits: Mutex<Vec<Hit>>,
     pub overrides: Mutex<Vec<(String, String, Reply)>>,
+    /// The token that the wall of this stand-in asks for, if it has a wall.
+    pub wall: Mutex<Option<String>>,
     pub mode: Mutex<Tasks>,
     pub events: Mutex<Events>,
     pub subscribers: Mutex<Vec<mpsc::UnboundedSender<String>>>,
@@ -374,6 +380,7 @@ impl FakeUi {
             tasks: Mutex::new(HashMap::new()),
             hits: Mutex::new(Vec::new()),
             overrides: Mutex::new(Vec::new()),
+            wall: Mutex::new(None),
             mode: Mutex::new(Tasks::Posted),
             events: Mutex::new(Events::Hang),
             subscribers: Mutex::new(Vec::new()),
@@ -460,6 +467,27 @@ impl FakeUi {
 
     pub fn forget_answers(&self) {
         lock(&self.shared.overrides).clear();
+    }
+
+    /// Put a token wall in front of every route but `/api/health`, as a Web UI that listens
+    /// beyond this computer has. No token is a `401` with `token_required`, and another token
+    /// is a `401` with `invalid_token`. An empty text takes the wall away.
+    pub fn wall(&self, token: &str) {
+        *lock(&self.shared.wall) = (!token.is_empty()).then(|| token.to_owned());
+    }
+
+    /// The `X-API-Token` headers of such requests, in the order they came.
+    pub fn tokens(&self, method: &str, prefix: &str) -> Vec<Option<String>> {
+        lock(&self.shared.hits)
+            .iter()
+            .filter(|hit| hit.method == method && hit.path.starts_with(prefix))
+            .map(|hit| hit.token.clone())
+            .collect()
+    }
+
+    /// Every request that came, in the order they came.
+    pub fn all_hits(&self) -> Vec<Hit> {
+        lock(&self.shared.hits).clone()
     }
 
     pub fn reply_to_post(&self, status: u16, body: Value) {
@@ -551,7 +579,36 @@ async fn handle(State(shared): State<Arc<Shared>>, request: Request) -> Response
             .get("x-api-token")
             .and_then(|value| value.to_str().ok())
             .map(str::to_owned),
+        content_type: parts
+            .headers
+            .get(header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_owned),
     });
+
+    let wall = lock(&shared.wall).clone();
+    if let Some(wanted) = wall
+        && path != "/api/health"
+    {
+        let sent = parts
+            .headers
+            .get("x-api-token")
+            .and_then(|v| v.to_str().ok());
+        match sent {
+            Some(sent) if sent == wanted => {}
+            Some(_) => {
+                return close(
+                    Reply::Json(401, json!({"success": false, "error": "invalid_token"})).respond(),
+                );
+            }
+            None => {
+                return close(
+                    Reply::Json(401, json!({"success": false, "error": "token_required"}))
+                        .respond(),
+                );
+            }
+        }
+    }
 
     let delay = *lock(&shared.post_delay);
     if method == "POST" && path == "/api/tasks" && !delay.is_zero() {
@@ -604,6 +661,7 @@ async fn handle(State(shared): State<Arc<Shared>>, request: Request) -> Response
             match step {
                 Some(Get::Slow(pause)) => tokio::time::sleep(pause).await,
                 Some(Get::Broken) => return close(broken()),
+                Some(Get::Reply(reply)) => return close(reply.respond()),
                 None => {}
             }
             task(&shared, id, nth)
