@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// Red-team checks of the VS Code extension runtime, packages/vscode/i18n.js.
+// The page no longer has a JS runtime: its i18n is Rust (crates/aiia-ui-core/src/i18n),
+// tested by cargo test. This script loads the extension file into a sandbox and checks
+// its output against fixed expectations. It exits 1 when a case fails.
 
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -8,7 +12,6 @@ import vm from 'node:vm'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
 
-const WEB = path.join(ROOT, 'src', 'ai_intervention_agent', 'static', 'js', 'i18n.js')
 const VSC = path.join(ROOT, 'packages', 'vscode', 'i18n.js')
 const FAKE_NOW = 1_704_164_645_000
 
@@ -74,20 +77,19 @@ function check(label, actual, expected) {
   if (!ok) failures.push({ label, actual, expected })
 }
 
-function checkPair(label, out, expected) {
-  const ok = out.web === expected && out.vsc === expected
+function checkOne(label, out, expected) {
+  const ok = out.vsc === expected
   log(
     ok ? 'PASS' : 'FAIL',
     label,
-    `web=${JSON.stringify(out.web)} vsc=${JSON.stringify(out.vsc)} expect=${JSON.stringify(expected)}`,
+    `vsc=${JSON.stringify(out.vsc)} expect=${JSON.stringify(expected)}`,
   )
-  if (!ok) failures.push({ label, web: out.web, vsc: out.vsc, expected })
+  if (!ok) failures.push({ label, vsc: out.vsc, expected })
 }
 
-function runBoth(lang, locale, key, params) {
-  const w = loadI18n(WEB, lang, locale).api
+function runVsc(lang, locale, key, params) {
   const v = loadI18n(VSC, lang, locale).api
-  return { web: w.t(key, params), vsc: v.t(key, params) }
+  return { vsc: v.t(key, params) }
 }
 
 console.log('\n=== E1-E4 formatRelativeFromNow ===')
@@ -105,27 +107,16 @@ console.log('\n=== E1-E4 formatRelativeFromNow ===')
     ['E3 MAX_SAFE delta', Number.MAX_SAFE_INTEGER, null],
     ['E4 Infinity delta handled', Infinity, null],
   ]
-  const webApi = loadI18n(WEB, 'en').api
   const vscApi = loadI18n(VSC, 'en').api
   for (const [label, delta, expected] of cases) {
     const target = delta === Infinity ? Number.POSITIVE_INFINITY : FAKE_NOW + delta
-    const w = webApi.formatRelativeFromNow(target)
     const v = vscApi.formatRelativeFromNow(target)
     if (expected === null) {
-      const ok =
-        typeof w === 'string' &&
-        typeof v === 'string' &&
-        w.length > 0 &&
-        v.length > 0 &&
-        w === v
-      log(
-        ok ? 'PASS' : 'FAIL',
-        label,
-        `web=${JSON.stringify(w)} vsc=${JSON.stringify(v)}`,
-      )
-      if (!ok) failures.push({ label, w, v })
+      const ok = typeof v === 'string' && v.length > 0
+      log(ok ? 'PASS' : 'FAIL', label, `vsc=${JSON.stringify(v)}`)
+      if (!ok) failures.push({ label, v })
     } else {
-      checkPair(label, { web: w, vsc: v }, expected)
+      checkOne(label, { vsc: v }, expected)
     }
   }
 }
@@ -147,7 +138,7 @@ console.log('\n=== E5 apostrophe (DOUBLE_OPTIONAL) rules ===')
     ['E5g unclosed quote eats rest', { msg: "before '{abc" }, {}, 'before {abc'],
   ]
   for (const [label, locale, params, expected] of table) {
-    checkPair(label, runBoth('en', locale, 'msg', params), expected)
+    checkOne(label, runVsc('en', locale, 'msg', params), expected)
   }
 }
 
@@ -163,22 +154,22 @@ console.log('\n=== E6 nested ICU (3-level # scoping) ===')
       '}} ' +
       'other {# items}}',
   }
-  checkPair(
+  checkOne(
     'E6a items=1 status=new',
-    runBoth('en', locale, 'msg', { items: 1, status: 'new' }),
+    runVsc('en', locale, 'msg', { items: 1, status: 'new' }),
     'just added',
   )
-  checkPair(
+  checkOne(
     'E6b items=1 status=other count=3',
-    runBoth('en', locale, 'msg', { items: 1, status: 'other', count: 3 }),
+    runVsc('en', locale, 'msg', { items: 1, status: 'other', count: 3 }),
     '3 steps',
   )
-  checkPair('E6c items=5', runBoth('en', locale, 'msg', { items: 5 }), '5 items')
+  checkOne('E6c items=5', runVsc('en', locale, 'msg', { items: 5 }), '5 items')
 }
 
 console.log('\n=== E7 LRU hard cap + partition ===')
 {
-  const { api, dbg } = loadI18n(WEB, 'en')
+  const { api, dbg } = loadI18n(VSC, 'en')
   dbg.clearIntlCaches()
   for (let i = 0; i < 100; i++) api.formatNumber(i, { maximumFractionDigits: i })
   check(
@@ -192,7 +183,7 @@ console.log('\n=== E7 LRU hard cap + partition ===')
 
 console.log('\n=== E8 LRU eviction order ===')
 {
-  const { api, dbg } = loadI18n(WEB, 'en')
+  const { api, dbg } = loadI18n(VSC, 'en')
   dbg.clearIntlCaches()
   for (let i = 0; i < 50; i++) api.formatNumber(0, { maximumFractionDigits: i })
   api.formatNumber(0, { maximumFractionDigits: 0 })
@@ -207,10 +198,7 @@ console.log('\n=== E8 LRU eviction order ===')
 
 console.log('\n=== E9 missing-key observability ===')
 {
-  for (const [tag, libPath] of [
-    ['WEB', WEB],
-    ['VSC', VSC],
-  ]) {
+  for (const [tag, libPath] of [['VSC', VSC]]) {
     const warnLog = []
     const captureConsole = {
       ...console,
@@ -237,7 +225,7 @@ console.log('\n=== E10 prototype pollution ===')
     ['greet_ctor', {}, 'E10b mustache constructor preserved'],
     ['greet_toString', {}, 'E10c mustache toString preserved'],
   ]) {
-    const out = runBoth(
+    const out = runVsc(
       'en',
       {
         greet: 'hi {{__proto__}}',
@@ -252,18 +240,12 @@ console.log('\n=== E10 prototype pollution ===')
       greet_ctor: 'hi {{constructor}}',
       greet_toString: 'hi {{toString}}',
     }[key]
-    checkPair(label, out, expected)
+    checkOne(label, out, expected)
   }
 
-  const web = loadI18n(WEB, 'en', { ui: { btn: { save: 'Save' } } }).api
   const vsc = loadI18n(VSC, 'en', { ui: { btn: { save: 'Save' } } }).api
   check(
-    'E10d resolve proto-chain lookup returns raw key (web)',
-    web.t('ui.__proto__.toString'),
-    'ui.__proto__.toString',
-  )
-  check(
-    'E10e resolve proto-chain lookup returns raw key (vsc)',
+    'E10d resolve proto-chain lookup returns raw key',
     vsc.t('ui.__proto__.toString'),
     'ui.__proto__.toString',
   )
@@ -271,7 +253,7 @@ console.log('\n=== E10 prototype pollution ===')
 
 console.log('\n=== E11 Intl cache stable-sorted key ===')
 {
-  const { api, dbg } = loadI18n(WEB, 'en')
+  const { api, dbg } = loadI18n(VSC, 'en')
   dbg.clearIntlCaches()
   api.formatNumber(1, { style: 'currency', currency: 'USD', maximumFractionDigits: 2 })
   api.formatNumber(2, { maximumFractionDigits: 2, style: 'currency', currency: 'USD' })
@@ -289,21 +271,21 @@ console.log('\n=== R5 apostrophe + plural mix ===')
     msg:
       "You have {count, plural, one {# task (don''t forget!)} other {# tasks: '{#total}' = #}}",
   }
-  checkPair(
+  checkOne(
     'R5a count=1 apostrophe in one',
-    runBoth('en', locale, 'msg', { count: 1 }),
+    runVsc('en', locale, 'msg', { count: 1 }),
     "You have 1 task (don't forget!)",
   )
-  checkPair(
+  checkOne(
     'R5b count=5 quoted #total literal + trailing # expands',
-    runBoth('en', locale, 'msg', { count: 5 }),
+    runVsc('en', locale, 'msg', { count: 5 }),
     'You have 5 tasks: {#total} = 5',
   )
 }
 
 console.log('\n=== R6 PluralRules LRU ===')
 {
-  const { api, dbg } = loadI18n(WEB, 'en')
+  const { api, dbg } = loadI18n(VSC, 'en')
   dbg.clearIntlCaches()
   const tags = []
   for (let i = 0; i < 30; i++) tags.push('en-' + i.toString(36).toUpperCase())
@@ -341,21 +323,21 @@ console.log('\n=== E12 selectordinal ===')
     [121, '121st'],
   ]
   for (const [n, expected] of cases) {
-    checkPair(`E12a en n=${n}`, runBoth('en', ordinalLocale, 'msg', { n }), expected)
+    checkOne(`E12a en n=${n}`, runVsc('en', ordinalLocale, 'msg', { n }), expected)
   }
 
   for (const n of [1, 2, 3, 21, 101]) {
-    checkPair(`E12b zh-CN n=${n}`, runBoth('zh-CN', ordinalLocale, 'msg', { n }), `${n}th`)
+    checkOne(`E12b zh-CN n=${n}`, runVsc('zh-CN', ordinalLocale, 'msg', { n }), `${n}th`)
   }
 
   const exactLocale = {
     msg: '{n, selectordinal, =0 {first-ever} one {#st} other {#th}}',
   }
-  checkPair('E12c exact =0 beats other', runBoth('en', exactLocale, 'msg', { n: 0 }), 'first-ever')
-  checkPair('E12d exact =0 non-match falls through', runBoth('en', exactLocale, 'msg', { n: 1 }), '1st')
+  checkOne('E12c exact =0 beats other', runVsc('en', exactLocale, 'msg', { n: 0 }), 'first-ever')
+  checkOne('E12d exact =0 non-match falls through', runVsc('en', exactLocale, 'msg', { n: 1 }), '1st')
 
   const cardinalLocale = { msg: '{n, plural, one {# item} other {# items}}' }
-  const { api: api12, dbg: dbg12 } = loadI18n(WEB, 'en', ordinalLocale)
+  const { api: api12, dbg: dbg12 } = loadI18n(VSC, 'en', ordinalLocale)
   dbg12.clearIntlCaches()
   api12.t('msg', { n: 1 })
   api12.registerLocale('en', cardinalLocale)
@@ -366,7 +348,7 @@ console.log('\n=== E12 selectordinal ===')
 
 console.log('\n=== E13 cycle-safe cache key ===')
 {
-  const { api, dbg } = loadI18n(WEB, 'en')
+  const { api, dbg } = loadI18n(VSC, 'en')
   dbg.clearIntlCaches()
 
   const a = { style: 'decimal', context: null }
@@ -406,10 +388,7 @@ console.log('\n=== E13 cycle-safe cache key ===')
 
 console.log('\n=== E14 non-string resolve warn-once ===')
 {
-  for (const [tag, libPath] of [
-    ['WEB', WEB],
-    ['VSC', VSC],
-  ]) {
+  for (const [tag, libPath] of [['VSC', VSC]]) {
     const warnLog = []
     const captureConsole = {
       ...console,
@@ -465,10 +444,7 @@ console.log('\n=== E16 wrapBidi FSI/PDI ===')
 {
   const FSI = '\u2068'
   const PDI = '\u2069'
-  for (const [tag, libPath] of [
-    ['WEB', WEB],
-    ['VSC', VSC],
-  ]) {
+  for (const [tag, libPath] of [['VSC', VSC]]) {
     const { api } = loadI18n(libPath, 'en', {})
     check(`E16 ${tag} wraps plain string`, api.wrapBidi('Ada'), FSI + 'Ada' + PDI)
     check(`E16 ${tag} null → empty`, api.wrapBidi(null), '')
@@ -483,25 +459,11 @@ console.log('\n=== E16 wrapBidi FSI/PDI ===')
       FSI + 'עברית' + PDI,
     )
   }
-
-  const samples = ['Ada', '', 'עברית', 'abc مرحبا', '42', FSI + 'pre' + PDI, 'صَفر']
-  const webApi = loadI18n(WEB, 'en').api
-  const vscApi = loadI18n(VSC, 'en').api
-  for (const s of samples) {
-    const w = webApi.wrapBidi(s)
-    const v = vscApi.wrapBidi(s)
-    const ok = w === v
-    log(ok ? 'PASS' : 'FAIL', `E16 parity wrapBidi(${JSON.stringify(s)})`, `web=${JSON.stringify(w)} vsc=${JSON.stringify(v)}`)
-    if (!ok) failures.push({ label: 'E16 parity', input: s, web: w, vsc: v })
-  }
 }
 
 console.log('\n=== E17 ICU AST compile cache ===')
 {
-  for (const [tag, libPath] of [
-    ['WEB', WEB],
-    ['VSC', VSC],
-  ]) {
+  for (const [tag, libPath] of [['VSC', VSC]]) {
     const { api, dbg } = loadI18n(libPath, 'en', {
       msg: '{n, plural, one {# item} other {# items}}',
       hello: 'Hello {{name}}',
@@ -536,17 +498,6 @@ console.log('\n=== E17 ICU AST compile cache ===')
     for (let i = 0; i < 400; i++) {
       bundle['k' + i] = 'row ' + i + ' — {n, plural, one {# a-' + i + '} other {# b-' + i + '}}'
     }
-    const { api, dbg } = loadI18n(WEB, 'en', bundle)
-    for (let j = 0; j < 400; j++) api.t('k' + j, { n: 1 })
-    const sizeWeb = dbg.getIcuCompileCacheSize()
-    log(
-      sizeWeb <= 256 && sizeWeb >= 200 ? 'PASS' : 'FAIL',
-      'E17 WEB LRU cap 256 enforced',
-      `size=${sizeWeb}`,
-    )
-    if (sizeWeb > 256 || sizeWeb < 200) {
-      failures.push({ label: 'E17 WEB LRU cap', actual: sizeWeb, expected: '<=256, >=200' })
-    }
     const vsc = loadI18n(VSC, 'en', bundle)
     for (let j = 0; j < 400; j++) vsc.api.t('k' + j, { n: 1 })
     const sizeVsc = vsc.dbg.getIcuCompileCacheSize()
@@ -558,7 +509,6 @@ console.log('\n=== E17 ICU AST compile cache ===')
     if (sizeVsc > 256 || sizeVsc < 200) {
       failures.push({ label: 'E17 VSC LRU cap', actual: sizeVsc, expected: '<=256, >=200' })
     }
-    check('E17 parity: both halves report same cache geometry', sizeWeb, sizeVsc)
   }
 }
 
@@ -592,24 +542,21 @@ console.log('\n=== E18 smoke fuzz ===')
     ['just a literal', {}, 'just a literal'],
   ]
   for (const [tpl, params, expected] of mines) {
-    const webApi = loadI18n(WEB, 'en', { k: tpl }).api
     const vscApi = loadI18n(VSC, 'en', { k: tpl }).api
-    const w = webApi.t('k', params)
     const v = vscApi.t('k', params)
-    const parityOk = w === v
-    const valueOk = w === expected
+    const valueOk = v === expected
     log(
-      parityOk && valueOk ? 'PASS' : 'FAIL',
+      valueOk ? 'PASS' : 'FAIL',
       `E18 ${tpl.slice(0, 38).replace(/\n/g, ' ')}…`,
-      `web=${JSON.stringify(w)} vsc=${JSON.stringify(v)} expect=${JSON.stringify(expected)}`,
+      `vsc=${JSON.stringify(v)} expect=${JSON.stringify(expected)}`,
     )
-    if (!parityOk || !valueOk) {
-      failures.push({ label: 'E18 fuzz mine', tpl, params, web: w, vsc: v, expected })
+    if (!valueOk) {
+      failures.push({ label: 'E18 fuzz mine', tpl, params, vsc: v, expected })
     }
   }
 }
 
-console.log('\n=== BP byte-parity sanity ===')
+console.log('\n=== BP output sanity ===')
 {
   const locale = {
     greet: 'Hello, {{name}}!',
@@ -617,20 +564,13 @@ console.log('\n=== BP byte-parity sanity ===')
     nested:
       '{items, plural, one {{status, select, other {{count, plural, one {1 step} other {# steps}}}}} other {# items}}',
   }
-  for (const [key, params, label] of [
-    ['greet', { name: 'Ada' }, 'BP greet'],
-    ['apos', {}, 'BP apos'],
-    ['nested', { items: 1, status: 'other', count: 4 }, 'BP nested one'],
-    ['nested', { items: 7 }, 'BP nested other'],
+  for (const [key, params, label, expected] of [
+    ['greet', { name: 'Ada' }, 'BP greet', 'Hello, Ada!'],
+    ['apos', {}, 'BP apos', "Don't forget: render {literal}"],
+    ['nested', { items: 1, status: 'other', count: 4 }, 'BP nested one', '4 steps'],
+    ['nested', { items: 7 }, 'BP nested other', '7 items'],
   ]) {
-    const out = runBoth('en', locale, key, params)
-    const ok = out.web === out.vsc
-    log(
-      ok ? 'PASS' : 'FAIL',
-      label,
-      `web=${JSON.stringify(out.web)} vsc=${JSON.stringify(out.vsc)}`,
-    )
-    if (!ok) failures.push({ label, ...out })
+    checkOne(label, runVsc('en', locale, key, params), expected)
   }
 }
 

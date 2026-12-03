@@ -206,11 +206,16 @@ mod tests {
         }
     }
 
-    #[tokio::test]
+    #[tokio::test(start_paused = true)]
     async fn no_request_leaves_when_the_client_declared_no_roots() {
         let back = BackChannel::default();
         let (out, mut sent) = mpsc::unbounded_channel();
-        assert!(list(&back, &out).await.is_empty());
+        // A client that declared nothing is never asked. If that rule broke, `list` would wait for
+        // an answer that never comes, and the deadline turns the hang into a failure.
+        let roots = tokio::time::timeout(std::time::Duration::from_secs(60), list(&back, &out))
+            .await
+            .expect("the list ends at once");
+        assert!(roots.is_empty());
         assert!(sent.try_recv().is_err());
     }
 

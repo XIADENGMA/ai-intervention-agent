@@ -34,6 +34,8 @@ bump = _load_bump_version()
 
 #: The files ``bump_version.py`` reads and writes, plus the changelog it reads.
 RELEASE_FILES = (
+    "Cargo.toml",
+    "Cargo.lock",
     "pyproject.toml",
     "uv.lock",
     "package.json",
@@ -476,7 +478,11 @@ class TestCitationDateWarning:
 
 
 def _copy_real_release_files(destination: Path) -> None:
-    for relative in RELEASE_FILES:
+    members = [
+        manifest.relative_to(REPO).as_posix()
+        for manifest in bump._workspace_manifests(REPO)
+    ]
+    for relative in (*RELEASE_FILES, *members):
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(REPO / relative, target)

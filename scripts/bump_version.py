@@ -5,8 +5,8 @@ import datetime
 import json
 import os
 import re
-import subprocess
 import sys
+import tomllib
 from collections.abc import Callable
 from pathlib import Path
 from typing import cast
@@ -181,6 +181,173 @@ def _extract_uv_lock_version(text: str) -> str | None:
             if ver_m:
                 return ver_m.group(1)
     return None
+
+
+def _section_bounds(lines: list[str], header: str) -> tuple[int, int] | None:
+    """``[header]`` 区段在 ``lines`` 里的 ``(首行下标, 末行下标 + 1)``；没有这个区段返回 ``None``。"""
+    start = None
+    for i, line in enumerate(lines):
+        if line.strip() == header:
+            start = i
+            break
+    if start is None:
+        return None
+    end = len(lines)
+    for i in range(start + 1, len(lines)):
+        if lines[i].startswith("[") and lines[i].strip().endswith("]"):
+            end = i
+            break
+    return (start, end)
+
+
+def _extract_workspace_version(text: str) -> str | None:
+    """根 ``Cargo.toml`` 里 ``[workspace.package]`` 的 ``version``；没有返回 ``None``。"""
+    lines = text.splitlines()
+    bounds = _section_bounds(lines, "[workspace.package]")
+    if bounds is None:
+        return None
+    for i in range(bounds[0] + 1, bounds[1]):
+        m = re.match(r'^\s*version\s*=\s*"([^"]+)"\s*$', lines[i])
+        if m:
+            return m.group(1)
+    return None
+
+
+def _update_workspace_version(text: str, new_version: str) -> str:
+    """改写 ``[workspace.package]`` 的 ``version``，其余字节不动。"""
+    lines = text.splitlines(keepends=True)
+    bounds = _section_bounds(
+        [line.rstrip("\r\n") for line in lines], "[workspace.package]"
+    )
+    if bounds is None:
+        raise ValueError("Cargo.toml: missing [workspace.package] section")
+    for i in range(bounds[0] + 1, bounds[1]):
+        line = lines[i]
+        ending = line[len(line.rstrip("\r\n")) :]
+        m = re.match(r'^(\s*version\s*=\s*)"(.*)"([ \t]*)$', line.rstrip("\r\n"))
+        if m:
+            prefix, _old, suffix = m.groups()
+            lines[i] = f'{prefix}"{new_version}"{suffix}{ending}'
+            return "".join(lines)
+    raise ValueError('Cargo.toml: missing version = "..." under [workspace.package]')
+
+
+def _workspace_manifests(root: Path) -> list[Path]:
+    """工作区成员的 ``Cargo.toml``，按路径排序。
+
+    取根 ``Cargo.toml`` 的 ``members``（含 ``crates/*`` 这类通配），再并上 ``crates/*/Cargo.toml``，
+    这样没写进 ``members`` 的 crate 也会被检查。读不到根清单时只用 ``crates/*``。
+    """
+    found: set[Path] = set(root.glob("crates/*/Cargo.toml"))
+    try:
+        data = tomllib.loads(_read_text(root / "Cargo.toml"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return sorted(found)
+    members = data.get("workspace", {}).get("members", [])
+    for member in members if isinstance(members, list) else []:
+        if not isinstance(member, str):
+            continue
+        for directory in root.glob(member):
+            if (directory / "Cargo.toml").is_file():
+                found.add(directory / "Cargo.toml")
+    return sorted(found)
+
+
+def _manifest_package(path: Path) -> tuple[str | None, str | None]:
+    """成员清单的 ``(name, 问题说明)``；``version.workspace = true`` 才算没问题（问题说明为 ``None``）。"""
+    try:
+        data = tomllib.loads(_read_text(path))
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        return None, f"无法读取或解析：{e}"
+    package = data.get("package")
+    if not isinstance(package, dict):
+        return None, "缺少 [package] 表"
+    name = package.get("name")
+    name = name if isinstance(name, str) else None
+    version = package.get("version")
+    if version == {"workspace": True}:
+        return name, None
+    if isinstance(version, str):
+        return name, f'version = "{version}"，应写 version.workspace = true'
+    return name, "没有 version.workspace = true，会用不上工作区版本"
+
+
+def _workspace_problems(root: Path) -> list[str]:
+    """每个成员 crate 是否都取工作区版本；返回问题清单，空表示没问题。"""
+    problems: list[str] = []
+    for path in _workspace_manifests(root):
+        _name, problem = _manifest_package(path)
+        if problem is not None:
+            problems.append(f"{path.relative_to(root).as_posix()}: {problem}")
+    return problems
+
+
+def _workspace_package_names(root: Path) -> list[str]:
+    """成员 crate 的包名，按清单路径排序；``Cargo.lock`` 里这些包的版本要跟着工作区版本走。"""
+    names: list[str] = []
+    for path in _workspace_manifests(root):
+        name, _problem = _manifest_package(path)
+        if name is not None:
+            names.append(name)
+    return names
+
+
+def _cargo_lock_blocks(text: str) -> list[tuple[int, int]]:
+    """``Cargo.lock`` 里每个 ``[[package]]`` 块的 ``(首行下标, 末行下标 + 1)``。"""
+    lines = text.splitlines()
+    starts = [i for i, line in enumerate(lines) if line.strip() == "[[package]]"]
+    return [
+        (start, starts[n + 1] if n + 1 < len(starts) else len(lines))
+        for n, start in enumerate(starts)
+    ]
+
+
+def _cargo_lock_version_lines(
+    text: str, names: list[str]
+) -> dict[str, tuple[int, str]]:
+    """成员 crate 在 ``Cargo.lock`` 里的 ``name -> (version 行下标, 版本)``。
+
+    只认没有 ``source`` 行的块：来自 registry 的同名包不是这个仓库的 crate。
+    """
+    lines = text.splitlines()
+    found: dict[str, tuple[int, str]] = {}
+    for start, end in _cargo_lock_blocks(text):
+        block = lines[start:end]
+        name_m = next(
+            (m for line in block if (m := re.match(r'^name = "([^"]+)"$', line))), None
+        )
+        if name_m is None or name_m.group(1) not in names:
+            continue
+        if any(line.startswith("source = ") for line in block):
+            continue
+        for offset, line in enumerate(block):
+            ver_m = re.match(r'^version = "([^"]+)"$', line)
+            if ver_m:
+                found[name_m.group(1)] = (start + offset, ver_m.group(1))
+                break
+    return found
+
+
+def _extract_cargo_lock_versions(text: str, names: list[str]) -> dict[str, str | None]:
+    """成员 crate 在 ``Cargo.lock`` 里的版本；锁里没有这个包时值为 ``None``。"""
+    found = _cargo_lock_version_lines(text, names)
+    return {name: (found[name][1] if name in found else None) for name in names}
+
+
+def _update_cargo_lock_versions(text: str, names: list[str], new_version: str) -> str:
+    """把成员 crate 在 ``Cargo.lock`` 里的版本改成 ``new_version``，其余字节不动。
+
+    不改的话，下一次 ``cargo build`` 会自己改写锁文件；``--locked`` 的构建会直接失败。
+    """
+    found = _cargo_lock_version_lines(text, names)
+    missing = [name for name in names if name not in found]
+    if missing:
+        raise ValueError(f"Cargo.lock: missing package entries for {missing}")
+    lines = text.splitlines(keepends=True)
+    for index, _old in found.values():
+        ending = lines[index][len(lines[index].rstrip("\r\n")) :]
+        lines[index] = f'version = "{new_version}"{ending}'
+    return "".join(lines)
 
 
 def _update_json_version_text(text: str, new_version: str, *, label: str) -> str:
@@ -370,23 +537,9 @@ def _unreleased_section_is_empty(text: str) -> bool:
     return re.search(r"^\s*[-*]\s+\S", section, re.MULTILINE) is None
 
 
-def _run(cmd: list[str], *, env: dict[str, str] | None = None) -> None:
-    subprocess.run(cmd, cwd=_repo_root(), check=True, env=env)
-
-
-def _maybe_run_ci_gate(*, include_vscode: bool) -> None:
-    # 本机若把 PyPI 镜像设成默认索引，不冻结的 ``uv run`` 会把整份 uv.lock 改写成镜像地址，
-    # 而版本同步刚改过这份文件。``--frozen`` 管不到 ci_gate.py 里再起的 ``uv`` 子进程，
-    # 环境变量可以。
-    cmd = ["uv", "run", "--frozen", "python", "scripts/ci_gate.py"]
-    if include_vscode:
-        cmd.append("--with-vscode")
-    _run(cmd, env={**os.environ, "UV_FROZEN": "1"})
-
-
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="一键同步项目版本号（Python + Node + VS Code 扩展）。建议使用：uv run --frozen python scripts/bump_version.py X.Y.Z",
+        description="一键同步项目版本号（Rust 工作区 + Python + Node + VS Code 扩展）。建议使用：uv run --frozen python scripts/bump_version.py X.Y.Z",
     )
     parser.add_argument(
         "version",
@@ -407,19 +560,9 @@ def main(argv: list[str]) -> int:
         action="store_true",
         help=(
             "按真正 bump 的流程校验并计算，只打印将修改的文件列表"
-            "（不写文件，也不执行 --ci-gate）。版本号不合法、文件缺失、更新失败时"
+            "（不写文件）。版本号不合法、文件缺失、更新失败时"
             "与真正 bump 一样报错退出，警告也一样打印。不能与 --check 同用。"
         ),
-    )
-    parser.add_argument(
-        "--ci-gate",
-        action="store_true",
-        help="在版本同步完成后运行 scripts/ci_gate.py（本地模式：会修格式并重新生成压缩资源，不是只检查；uv 只读 uv.lock，不改写它）。可配合 --with-vscode",
-    )
-    parser.add_argument(
-        "--with-vscode",
-        action="store_true",
-        help="配合 --ci-gate：包含 npm run vscode:check（默认不包含）",
     )
     parser.add_argument(
         "--warn-empty-unreleased",
@@ -478,7 +621,13 @@ def main(argv: list[str]) -> int:
         else _changelog_release_date(changelog_text, new_version)
     )
 
+    package_names = _workspace_package_names(root)
     targets: list[tuple[Path, Callable[[str], str]]] = [
+        (root / "Cargo.toml", lambda t: _update_workspace_version(t, new_version)),
+        (
+            root / "Cargo.lock",
+            lambda t: _update_cargo_lock_versions(t, package_names, new_version),
+        ),
         (root / "pyproject.toml", lambda t: _update_pyproject_version(t, new_version)),
         (root / "uv.lock", lambda t: _update_uv_lock_version(t, new_version)),
         (
@@ -507,6 +656,48 @@ def main(argv: list[str]) -> int:
 
     if args.check:
         bad = False
+
+        cargo_text = _read_text_or_none(root / "Cargo.toml", label="Cargo.toml")
+        if cargo_text is None:
+            bad = True
+        else:
+            cur = _extract_workspace_version(cargo_text)
+            if cur is None:
+                bad = True
+                print(
+                    'Cargo.toml: 无法解析 [workspace.package].version（期望存在 version = "..."）',
+                    file=sys.stderr,
+                )
+            elif cur != new_version:
+                bad = True
+                print(
+                    f"版本不一致：Cargo.toml [workspace.package]（当前: {cur}，期望: {new_version}）",
+                    file=sys.stderr,
+                )
+
+        for problem in _workspace_problems(root):
+            bad = True
+            print(f"成员 crate 没有取工作区版本：{problem}", file=sys.stderr)
+
+        cargo_lock_text = _read_text_or_none(root / "Cargo.lock", label="Cargo.lock")
+        if cargo_lock_text is None:
+            bad = True
+        else:
+            for name, cur in _extract_cargo_lock_versions(
+                cargo_lock_text, package_names
+            ).items():
+                if cur is None:
+                    bad = True
+                    print(
+                        f"Cargo.lock: 找不到 crate {name} 的条目（先跑一次 cargo build 更新锁文件）",
+                        file=sys.stderr,
+                    )
+                elif cur != new_version:
+                    bad = True
+                    print(
+                        f"版本不一致：Cargo.lock 里的 {name}（当前: {cur}，期望: {new_version}）",
+                        file=sys.stderr,
+                    )
 
         pyproject_text = _read_text_or_none(
             root / "pyproject.toml", label="pyproject.toml"
@@ -735,6 +926,13 @@ def main(argv: list[str]) -> int:
     if date_warning is not None:
         print(date_warning, file=sys.stderr)
 
+    # 成员 crate 自己写了版本号时，bump 只会改工作区版本，成员会悄悄落后；先拒绝。
+    member_problems = _workspace_problems(root)
+    if member_problems:
+        for problem in member_problems:
+            print(f"成员 crate 没有取工作区版本：{problem}", file=sys.stderr)
+        return 1
+
     pending_writes: list[tuple[Path, str]] = []
     for path, transformer in targets:
         if not path.exists():
@@ -767,9 +965,6 @@ def main(argv: list[str]) -> int:
         _write_text_atomic(path, content)
 
     print(f"已同步版本号到：{new_version}")
-
-    if args.ci_gate:
-        _maybe_run_ci_gate(include_vscode=bool(args.with_vscode))
 
     return 0
 
