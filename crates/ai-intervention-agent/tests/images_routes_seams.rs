@@ -1,6 +1,6 @@
 //! The tests of `tests/test_local_images_routes_r726.py` that the scenarios `images_routes_*`
-//! cannot play: a limit that Python lowers for the test, a queue that writes its snapshot, and
-//! what a task shows when it is printed.
+//! cannot play: the order of the directives of a header, a limit that Python lowers for the test,
+//! a queue that writes its snapshot, and what a task shows when it is dumped or printed.
 //!
 //! The scenarios hold the answers of the routes to Python, request by request. These tests hold
 //! the rest of the file.
@@ -13,7 +13,7 @@ use ai_intervention_agent::config::{Config, ConfigHandle};
 use ai_intervention_agent::images::MAX_IMAGE_BYTES;
 use ai_intervention_agent::notify::manager::NotificationManager;
 use ai_intervention_agent::notify::settings::SettingsHandle;
-use ai_intervention_agent::tasks::{NewTask, TaskQueue};
+use ai_intervention_agent::tasks::{NewTask, Task, TaskQueue};
 use ai_intervention_agent::web::hosts::FixedCards;
 use ai_intervention_agent::web::state::WebSettings;
 use ai_intervention_agent::web::{self, AppState};
@@ -21,7 +21,7 @@ use aiia_types::PromptImage;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::ConnectInfo;
-use axum::http::{Request, StatusCode};
+use axum::http::{HeaderMap, Request, StatusCode};
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use serde_json::json;
@@ -66,6 +66,16 @@ async fn send(
     path: &str,
     body: Option<Vec<u8>>,
 ) -> (StatusCode, Vec<u8>) {
+    let (status, _, bytes) = send_with_headers(app, method, path, body).await;
+    (status, bytes)
+}
+
+async fn send_with_headers(
+    app: &Router,
+    method: &str,
+    path: &str,
+    body: Option<Vec<u8>>,
+) -> (StatusCode, HeaderMap, Vec<u8>) {
     let mut builder = Request::builder()
         .method(method)
         .uri(path)
@@ -86,11 +96,45 @@ async fn send(
     let response = app.clone().oneshot(request).await.expect("served");
     let (parts, body) = response.into_parts();
     let bytes = to_bytes(body, 1 << 24).await.expect("body");
-    (parts.status, bytes.to_vec())
+    (parts.status, parts.headers, bytes.to_vec())
 }
 
 fn clock() -> Arc<dyn Clock> {
     Arc::new(SystemClock::new())
+}
+
+/// `test_the_response_is_cacheable_inline_and_not_sniffable`. The scenario `images_routes_serve`
+/// holds the headers of each answer, but the harness reads `cache-control` as a set whose order
+/// does not matter. Python writes the directives in one order and the test compares the text, so
+/// the order is held here.
+#[tokio::test]
+async fn the_response_is_cacheable_inline_and_not_sniffable() {
+    let queue = Arc::new(TaskQueue::new(10, None, clock()));
+    let app = app_over(&queue);
+    let body = json!({
+        "task_id": "t-headers",
+        "prompt": "see the picture",
+        "prompt_images": [{"data": b64(PNG)}],
+    });
+    let (status, _) = send(
+        &app,
+        "POST",
+        "/api/tasks",
+        Some(serde_json::to_vec(&body).expect("json")),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+
+    let (status, headers, bytes) =
+        send_with_headers(&app, "GET", "/api/tasks/t-headers/images/0", None).await;
+
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(bytes, PNG);
+    let header = |name: &str| headers.get(name).and_then(|value| value.to_str().ok());
+    assert_eq!(header("cache-control"), Some("private, max-age=3600"));
+    assert_eq!(header("content-disposition"), Some("inline"));
+    assert_eq!(header("x-content-type-options"), Some("nosniff"));
+    assert_eq!(header("content-type"), Some("image/png"));
 }
 
 /// `test_an_oversize_image_is_refused_but_the_task_survives`. Python lowers the limit of one
@@ -153,12 +197,27 @@ fn the_bytes_are_never_written_to_the_persisted_snapshot() {
     assert!(task.prompt_images.is_empty());
 }
 
-/// `test_the_model_keeps_the_bytes_out_of_dumps_and_reprs`. The model of Python is a pydantic
-/// class. Its dumps have no twin, because the `Task` of Rust has no `Serialize` and the routes
-/// that show a task are the dumps. `images_routes_hidden` holds those. The repr is left. Python
-/// leaves the field out of it. Rust prints the field with the size of each image and not its
-/// bytes, which keeps a log line short all the same. The place of an entry that failed
-/// validation is kept.
+/// `test_the_model_keeps_the_bytes_out_of_dumps_and_reprs`, the dumps. The model of Python is a
+/// pydantic class, and `model_dump` and `model_dump_json` leave the images out. The `Task` of
+/// Rust has no `Serialize`, so it has no dump to leave them out of. The routes that show a task
+/// build their JSON field by field, and `images_routes_hidden` holds those. What is left to hold
+/// is that no one derives `Serialize` for a task or an image: the call below does not compile
+/// for a type that has it.
+#[test]
+fn a_task_and_its_images_cannot_be_serialized() {
+    trait AmbiguousIfSerialize<A> {
+        fn check() {}
+    }
+    impl<T: ?Sized> AmbiguousIfSerialize<()> for T {}
+    impl<T: ?Sized + serde::Serialize> AmbiguousIfSerialize<u8> for T {}
+
+    <Task as AmbiguousIfSerialize<_>>::check();
+    <PromptImage as AmbiguousIfSerialize<_>>::check();
+}
+
+/// `test_the_model_keeps_the_bytes_out_of_dumps_and_reprs`, the repr. Python leaves the field
+/// out of it. Rust prints the field with the size of each image and not its bytes, which keeps a
+/// log line short all the same. The place of an entry that failed validation is kept.
 #[test]
 fn a_task_prints_the_size_of_its_images_and_not_their_bytes() {
     let queue = TaskQueue::new(5, None, clock());
