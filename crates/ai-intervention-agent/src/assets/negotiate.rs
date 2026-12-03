@@ -172,8 +172,8 @@ mod tests {
             "main.min.css"
         );
         assert_eq!(
-            get_minified_file(Root::Static, "js", "app.js", ".js"),
-            "app.min.js"
+            get_minified_file(Root::Static, "js", "code-highlight.js", ".js"),
+            "code-highlight.min.js"
         );
     }
 

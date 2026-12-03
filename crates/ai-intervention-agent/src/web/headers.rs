@@ -324,7 +324,7 @@ mod tests {
     #[test]
     fn static_paths_get_a_cache_policy_and_an_error_gets_none() {
         let mut ok = response(StatusCode::OK);
-        add_security_headers(&mut ok, "n", &view("/static/js/app.js?v=3"));
+        add_security_headers(&mut ok, "n", &view("/static/js/code-highlight.js?v=3"));
         assert_eq!(
             text(&ok, "cache-control"),
             Some("public, max-age=31536000, immutable")

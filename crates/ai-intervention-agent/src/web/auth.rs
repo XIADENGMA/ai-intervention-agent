@@ -361,7 +361,7 @@ mod tests {
     fn public_paths_are_exact_or_under_a_prefix() {
         assert!(is_public_path("/api/health"));
         assert!(is_public_path("/api/session"));
-        assert!(is_public_path("/static/js/app.js"));
+        assert!(is_public_path("/static/js/code-highlight.js"));
         assert!(!is_public_path("/api/health/"));
         assert!(!is_public_path("/static/js"));
         assert!(!is_public_path("/api/tasks"));
