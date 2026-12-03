@@ -23,7 +23,7 @@ use super::fake::{DIALOG_IDS, FakePage};
 use super::manager::{
     BASE_LOOPBACK, BASE_OK, BASE_SUGGEST_LAN, BASE_SUGGEST_NO_LAN, BASE_UNREACHABLE,
     ECHO_WINDOW_MS, FEEDBACK_DEBOUNCE_MS, Manager, NO_EDITOR_AVAILABLE, NO_SUPPORTED_EDITOR,
-    OPEN_FAILED, OPENED_WITH, OPENING, REMOTE_BLOCKED, RESET_CONFIRM, RESET_FEEDBACK_CONFIRM,
+    OPEN_FAILED, OPENING, REMOTE_BLOCKED, RESET_CONFIRM, RESET_FEEDBACK_CONFIRM,
 };
 use super::page::{BINDINGS, BoxField, KeyInfo, SettingsPage, Where};
 use crate::app_ctx::{AppCtx, Handles};
@@ -35,10 +35,6 @@ use crate::seams::{CustomSoundMeta, PickedFile, SoundSave, TestOutcome};
 
 mod gap_page_c;
 mod gap_page_c_language;
-
-/// The old script, which the fallback sentences must match.
-const OLD_SCRIPT: &str =
-    include_str!("../../../../src/ai_intervention_agent/static/js/settings-manager.js");
 
 const NOTIFY_GET: &str = "/api/get-notification-config";
 const NOTIFY_SET: &str = "/api/update-notification-config";
@@ -256,35 +252,6 @@ fn every_listener_of_the_table_sits_on_an_element_of_the_dialog() {
                 "{id} is not an element of the dialog"
             );
         }
-    }
-}
-
-#[test]
-fn every_fallback_sentence_is_in_the_old_script_word_for_word() {
-    for sentence in [
-        RESET_CONFIRM,
-        RESET_FEEDBACK_CONFIRM,
-        REMOTE_BLOCKED,
-        NO_EDITOR_AVAILABLE,
-        NO_SUPPORTED_EDITOR,
-        OPENING,
-        OPEN_FAILED,
-        OPENED_WITH,
-        BASE_OK,
-        BASE_LOOPBACK,
-        BASE_UNREACHABLE,
-        BASE_SUGGEST_LAN,
-        BASE_SUGGEST_NO_LAN,
-        "Hide Device Key",
-        "Show Device Key",
-        "Copied",
-        "Copy failed",
-        "Copy LAN address",
-    ] {
-        assert!(
-            OLD_SCRIPT.contains(&format!("\"{sentence}\"")),
-            "{sentence} is not in settings-manager.js"
-        );
     }
 }
 
@@ -2566,15 +2533,11 @@ fn a_reset_drops_the_save_that_is_waiting_and_waits_for_the_one_on_its_way() {
 
 #[test]
 fn the_waits_are_those_of_the_old_script() {
+    // The old script `settings-manager.js` took 5000 ms for the echo window when it got no
+    // number, and 800 ms for the feedback debounce. The tests above spell out the 50 ms focus
+    // delay and the 1500 ms label delay of the copy button.
     assert_eq!(ECHO_WINDOW_MS, 5000);
     assert_eq!(FEEDBACK_DEBOUNCE_MS, 800);
-    // The echo helper takes 5000 when it gets no number, and no caller of it passes one.
-    assert!(OLD_SCRIPT.contains("typeof ms === \"number\" ? ms : 5000"));
-    assert!(!OLD_SCRIPT.contains("_suppressConfigChangedEchoIfAvailable(5"));
-    assert!(OLD_SCRIPT.contains("}, 800);"));
-    // The focus delay and the label delay of the copy button, which the tests above spell out.
-    assert!(OLD_SCRIPT.contains("}, 50);"));
-    assert!(OLD_SCRIPT.contains("}, 1500);"));
 }
 
 // --- language

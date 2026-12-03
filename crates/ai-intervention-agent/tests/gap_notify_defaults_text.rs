@@ -1,6 +1,7 @@
 //! The cases of `tests/test_blank_bark_url_means_the_default_on_both_pages_r1093.py` that read
 //! files which stay in the repository: the locale texts, the configuration pages, and the
-//! spelling of the two defaults in the scripts, locales, template and docs.
+//! spelling of the two defaults in the page, locales, template and docs. The page is Rust now, so
+//! its spelling is read from `settings_rules/settings.rs` and not from `settings-manager.js`.
 //!
 //! The Python scan also reads three Python files (the notification route, the manager and the
 //! shared types). The Rust defaults are typed values, and the route tests in
@@ -33,11 +34,12 @@ fn read(relative: &str) -> String {
 }
 
 const STATIC: &str = "src/ai_intervention_agent/static";
+const PAGE: &str = "crates/aiia-ui-core/src/settings_rules/settings.rs";
 const VSCODE: &str = "packages/vscode";
 
 /// The files of the scan that stay: the Python files of the Python list are not here.
 const SCANNED: [&str; 13] = [
-    "src/ai_intervention_agent/static/js/settings-manager.js",
+    "crates/aiia-ui-core/src/settings_rules/settings.rs",
     "src/ai_intervention_agent/static/locales/en.json",
     "src/ai_intervention_agent/static/locales/zh-CN.json",
     "src/ai_intervention_agent/static/locales/zh-TW.json",
@@ -116,9 +118,11 @@ fn every_spelling_of_the_default_template_is_the_same_text() {
 /// panel and the notify core of the extension.
 #[test]
 fn each_surface_spells_the_defaults_it_applies() {
-    let page = read(&format!("{STATIC}/js/settings-manager.js"));
-    assert!(page.contains(&format!("barkUrl: \"{DEFAULT_URL}\"")));
-    assert!(page.contains(&format!("barkUrlTemplate: \"{DEFAULT_TEMPLATE}\"")));
+    let page = read(PAGE);
+    assert!(page.contains(&format!("DEFAULT_BARK_URL: &str = \"{DEFAULT_URL}\";")));
+    assert!(page.contains(&format!(
+        "DEFAULT_BARK_URL_TEMPLATE: &str = \"{DEFAULT_TEMPLATE}\";"
+    )));
     let panel = read(&format!("{VSCODE}/webview-settings-ui.js"));
     assert!(panel.contains(&format!("|| \"{DEFAULT_URL}\"")));
     assert!(panel.contains(DEFAULT_TEMPLATE));

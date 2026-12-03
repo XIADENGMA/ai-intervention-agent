@@ -51,7 +51,6 @@ use std::fs::{self, Permissions};
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 
-use ai_intervention_agent::assets::embedded::Root;
 use ai_intervention_agent::config::Config;
 use ai_intervention_agent::config::netsec::validate_network_security;
 use ai_intervention_agent::config::paths::DEFAULT_CONFIG_TEMPLATE;
@@ -761,98 +760,7 @@ fn the_default_config_documents_the_flag() {
     );
 }
 
-/// The text without any white space, so that the readable script and its minified copy can be
-/// asked the same question.
-fn squeezed(source: &str) -> String {
-    source.split_whitespace().collect()
-}
-
-/// The readable script of the package, as the binary holds it. Python reads the same file.
-fn readable_script() -> String {
-    Root::Static
-        .get("js/ios_a2hs_hint.js")
-        .expect("the readable script is embedded")
-        .text()
-        .expect("the script is UTF-8")
-        .to_owned()
-}
-
-/// The script that a page loads. The server sends the minified copy.
-async fn served_script() -> String {
-    let rig = Setup::default().build();
-    let served = rig.local("GET", "/static/js/ios_a2hs_hint.js", "").await;
-    assert_eq!(served.status, 200);
-    served.body
-}
-
-/// `_isDismissed` in the squeezed text of a script. It ends where `_persistDismissToServer`
-/// begins, in the readable file and in the minified one.
-fn the_injected_flag_wins(script: &str) {
-    let script = squeezed(script);
-    let start = script
-        .find("function_isDismissed(){")
-        .expect("the function _isDismissed");
-    let rest = &script[start..];
-    let end = rest
-        .find("function_persistDismissToServer")
-        .expect("the function after _isDismissed");
-    let body = &rest[..end];
-    let injected = body
-        .find("window.AIIA_IOS_A2HS_DISMISSED===true")
-        .expect("the function must check the flag that the server injected");
-    let storage = body
-        .find("localStorage.getItem")
-        .expect("the function reads localStorage");
-    assert!(
-        injected < storage,
-        "the injected value must win over localStorage"
-    );
-}
-
-fn the_dismissal_is_posted(script: &str) {
-    let script = squeezed(script);
-    assert!(script.contains("fetch(\"/api/system/ios-a2hs-dismiss\",{method:\"POST\""));
-    assert!(script.contains("window.AIIA_IOS_A2HS_DISMISSED=true"));
-}
-
-#[tokio::test]
-async fn the_script_checks_the_injected_flag_first() {
-    // r707 `test_is_dismissed_checks_injected_flag_first`. Python reads the readable file of
-    // the package, with the pattern `function _isDismissed\(\)\s*\{(.*?)\n  \}`. The binary
-    // holds the same bytes. A page loads the minified copy, so that gets the same check. The
-    // behavior is locked as well, by the vector `ui_ios_banner` (the scenario `no/flag_true`).
-    let source = readable_script();
-    let start = source
-        .find("function _isDismissed() {")
-        .expect("the function _isDismissed");
-    let rest = &source[start..];
-    let end = rest.find("\n  }").expect("the end of the function");
-    let body = &rest[..end];
-    let injected = body
-        .find("window.AIIA_IOS_A2HS_DISMISSED === true")
-        .expect("the function must check the flag that the server injected");
-    let storage = body
-        .find("localStorage.getItem")
-        .expect("the function reads localStorage");
-    assert!(
-        injected < storage,
-        "the injected value must win over localStorage"
-    );
-
-    the_injected_flag_wins(&source);
-    the_injected_flag_wins(&served_script().await);
-}
-
-#[tokio::test]
-async fn the_script_posts_the_dismissal_to_the_server() {
-    // r707 `test_set_dismissed_posts_to_server`, on the readable file and on the copy that a
-    // page loads. The behavior is locked as well, by the vector `ui_ios_banner` (the scenario
-    // `dismiss/after_it_shows`).
-    let source = readable_script();
-    assert!(source.contains("fetch(\"/api/system/ios-a2hs-dismiss\""));
-    assert!(source.contains("method: \"POST\""));
-    assert!(source.contains("window.AIIA_IOS_A2HS_DISMISSED = true"));
-
-    the_dismissal_is_posted(&source);
-    the_dismissal_is_posted(&served_script().await);
-}
+// Not kept: r707 `test_is_dismissed_checks_injected_flag_first` and `test_set_dismissed_posts_to_server`
+// read the text of `ios_a2hs_hint.js` and of its minified copy. The script is gone. The behavior
+// is locked by the vector `ui_ios_banner` (the scenarios `no/flag_true` and
+// `dismiss/after_it_shows`), which the tests of `aiia-ui` replay.
