@@ -12,6 +12,11 @@
 //      S1: A-02, A-04, A-10, A-11, the language switch, the teardown, and the error screen.
 //   4. Loads the old page and compares the translated page with the Rust page, element by element.
 //
+// The page is the whole page now, so it reads the config and the task list, and live updates
+// choose between the task page and the waiting page. The script no longer fakes the choice by
+// writing `display` on `#no-content-container`. It starts the oracle with a prompt for the task
+// page, and a second one without a prompt for the waiting page.
+//
 // Prerequisites:
 //   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
 //   - `npm i playwright@1.64.0` in `PLAYWRIGHT_DIR` (default `/private/tmp/aiia-pw`). The
@@ -171,15 +176,25 @@ const VERSION = manifest.version;
 
 const appUrl = `/static/js/wasm/app.js?v=${VERSION}`;
 
-// Put the page in the state that the old script would have chosen.
-async function setPage(page, { display, settingsOpen = false, pasteOpen = false }) {
+// Wait until the page has chosen between the task page and the waiting page. The choice is the
+// `display` of `#no-content-container`: `none` for the task page, `flex` for the waiting page.
+async function waitForPage(page, which) {
+  const display = which === "task" ? "none" : "flex";
+  await page.waitForFunction((display) => document.getElementById("no-content-container").style.display === display, display, { timeout: 8000 });
+  // The first list read may still be on its way. A moment later the choice has to be the same.
+  await sleep(300);
+  const now = await page.evaluate(() => document.getElementById("no-content-container").style.display);
+  if (now !== display) throw new Error(`the page chose ${now}, not ${display}`);
+}
+
+// Open the dialogs the way the old tests did: the classes decide which statuses are toasts.
+async function setDialogs(page, { settingsOpen = false, pasteOpen = false }) {
   await page.evaluate(
-    ({ display, settingsOpen, pasteOpen }) => {
-      document.getElementById("no-content-container").style.display = display;
+    ({ settingsOpen, pasteOpen }) => {
       document.getElementById("settings-panel").classList.toggle("hidden", !settingsOpen);
       document.getElementById("code-paste-panel").classList.toggle("hidden", !pasteOpen);
     },
-    { display, settingsOpen, pasteOpen },
+    { settingsOpen, pasteOpen },
   );
 }
 
@@ -352,7 +367,23 @@ function notBound() {
   return [...block.matchAll(/\(\s*"([^"]+)",\s*"([^"]+)",?\s*\)/g)].map((match) => ({ id: match[1], reason: match[2] }));
 }
 
-async function runEngine(engineName, oracle, site) {
+// The calls that the page may make: the request table of `api-usage.md`, as method and a pattern
+// for the path (`{id}` stands for one segment). The page may use no other API path.
+function documentedCalls() {
+  const text = fs.readFileSync(path.join(REPO, "docs/rust-rewrite/frontend/api-usage.md"), "utf8");
+  const escape = (piece) => piece.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const calls = [];
+  for (const row of text.matchAll(/^\|\s*\d+\s*\|\s*`([A-Z]+) (\/api\/[^`\s?]*)[^`]*`/gm)) {
+    const pattern = row[2]
+      .split("{id}")
+      .map(escape)
+      .join("[^/]+");
+    calls.push({ method: row[1], route: row[2], pattern: new RegExp(`^${pattern}$`) });
+  }
+  return calls;
+}
+
+async function runEngine(engineName, oracle, site, waitingSite) {
   const engine = playwright[engineName];
   const browser = await engine.launch();
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
@@ -410,7 +441,10 @@ async function runEngine(engineName, oracle, site) {
       const sameVersion = versions.length === 3 && versions.every((item) => item.endsWith(`?v=${VERSION}`));
       check(E, "S1-loader", "boot.js, app.js and app_bg.wasm come with the same ?v=", sameVersion, versions.join(" "));
       const apiCalls = requests.filter((request) => request.path.startsWith("/api/"));
-      check(E, "S1-net", "the page makes no API call in S1", apiCalls.length === 0, apiCalls.map((request) => request.path).join(" "));
+      const documented = documentedCalls();
+      const strays = apiCalls.filter((request) => !documented.some((call) => call.method === request.method && call.pattern.test(request.path)));
+      check(E, "S1-net", "the page calls only the paths of api-usage.md", documented.length >= 20 && apiCalls.length > 0 && strays.length === 0,
+        `${documented.length} documented calls, ${apiCalls.length} made, strays: ${strays.map((request) => `${request.method} ${request.path}`).join(" ") || "none"}`);
       const locales = requests.filter((request) => request.path.startsWith("/static/locales/"));
       check(E, "S1-net", "boot fetches the English table once and nothing else", locales.length === 1 && locales[0].path === "/static/locales/en.json",
         locales.map((request) => `${request.path}${request.search}`).join(" "));
@@ -430,13 +464,16 @@ async function runEngine(engineName, oracle, site) {
     });
 
     // -- toast and inline statuses -----------------------------------------------------------
+    // The page chooses by itself between the task page and the waiting page: the oracle with a
+    // prompt gives the task page, and the oracle without one gives the waiting page. The checks
+    // wait for the choice and do not write it.
     await section("status", async () => {
       site.state.variant = "auto";
       const { page, logs } = await openPage(context, `${site.base}/`);
       await page.bringToFront();
+      await waitForPage(page, "task");
 
       // A-10, task page: success is a toast of 1.8 s.
-      await setPage(page, { display: "none" });
       let run = await watchStatus(page, { message: "Saved", kind: "success", ms: 2600 });
       let samples = run.samples;
       const shownAt = firstAt(samples, (s) => s.toast && s.toast.opacity === "1");
@@ -471,24 +508,8 @@ async function runEngine(engineName, oracle, site) {
         within(taskShown, 0, 150) && within(taskHidden, 9950, 10500) && run.samples[1].task.className === "status-message status-error" && run.samples[1].task.text === "Broke",
         `shown ${taskShown} hidden ${taskHidden} class ${run.samples[1].task.className}`);
 
-      // waiting page: 3 s, 5 s, 10 s, info stays.
-      await setPage(page, { display: "flex" });
-      for (const [kind, low, high] of [["success", 2950, 3500], ["warning", 4950, 5500]]) {
-        run = await watchStatus(page, { message: `W ${kind}`, kind, ms: high + 200, step: 100 });
-        const hidden = firstAt(run.samples, (s) => s.waiting.display === "none", 100);
-        check(E, "A-10", `waiting page, ${kind}: inline in #no-content-status-message with the class of the kind`,
-          run.samples[1].waiting.display === "block" && run.samples[1].waiting.className === `status-message status-${kind}` && run.samples[1].waiting.text === `W ${kind}`,
-          `class ${run.samples[1].waiting.className}`);
-        check(E, "A-10", `waiting page, ${kind}: hides after ${low + 50} ms or so`, within(hidden, low, high), `hidden at ${hidden}`);
-      }
-      run = await watchStatus(page, { message: "Waiting error", kind: "error", ms: 10600, step: 100 });
-      const waitHidden = firstAt(run.samples, (s) => s.waiting.display === "none", 100);
-      check(E, "A-10", "waiting page, error: hides after 10 s", within(waitHidden, 9950, 10500), `hidden at ${waitHidden}`);
-      run = await watchStatus(page, { message: "A note", kind: "info", ms: 3600, step: 200 });
-      check(E, "A-10", "waiting page, info: stays", run.samples.at(-1).waiting.display === "block" && run.samples.at(-1).waiting.text === "A note");
-
       // A-11: a dialog is open, so statuses are toasts. Success 1.8 s, error 6 s.
-      await setPage(page, { display: "none", settingsOpen: true });
+      await setDialogs(page, { settingsOpen: true });
       run = await watchStatus(page, { message: "Over dialog", kind: "success", ms: 2500 });
       const overHidden = firstAt(run.samples, (s) => s.toast && s.toast.opacity === "0", 300);
       check(E, "A-11", "settings open, success: toast, hides after 1.8 s", run.samples.some((s) => s.toast && s.toast.opacity === "1") && within(overHidden, 1750, 2300), `hidden at ${overHidden}`);
@@ -496,15 +517,39 @@ async function runEngine(engineName, oracle, site) {
       run = await watchStatus(page, { message: "Over dialog error", kind: "error", ms: 6800, step: 100 });
       const errHidden = firstAt(run.samples, (s) => s.toast && s.toast.opacity === "0", 300);
       check(E, "A-11", "settings open, error: toast, hides after 6 s", run.samples.some((s) => s.toast && s.toast.opacity === "1") && within(errHidden, 5950, 6500) && run.samples.every((s) => s.task.display !== "block"), `hidden at ${errHidden}`);
-      await sleep(400);
-      await setPage(page, { display: "flex", pasteOpen: true });
-      run = await watchStatus(page, { message: "Paste open", kind: "warning", ms: 2400 });
+      const taskLogs = logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
+      check(E, "A-04", "no console error or warning while the statuses ran on the task page", taskLogs.length === 0 && logs.errors.length === 0, JSON.stringify(taskLogs));
+      await page.close();
+
+      // The waiting page: 3 s, 5 s, 10 s, info stays.
+      waitingSite.state.variant = "auto";
+      const waiting = await openPage(context, `${waitingSite.base}/`);
+      const wait = waiting.page;
+      await wait.bringToFront();
+      await waitForPage(wait, "waiting");
+      for (const [kind, low, high] of [["success", 2950, 3500], ["warning", 4950, 5500]]) {
+        run = await watchStatus(wait, { message: `W ${kind}`, kind, ms: high + 200, step: 100 });
+        const hidden = firstAt(run.samples, (s) => s.waiting.display === "none", 100);
+        check(E, "A-10", `waiting page, ${kind}: inline in #no-content-status-message with the class of the kind`,
+          run.samples[1].waiting.display === "block" && run.samples[1].waiting.className === `status-message status-${kind}` && run.samples[1].waiting.text === `W ${kind}`,
+          `class ${run.samples[1].waiting.className}`);
+        check(E, "A-10", `waiting page, ${kind}: hides after ${low + 50} ms or so`, within(hidden, low, high), `hidden at ${hidden}`);
+      }
+      run = await watchStatus(wait, { message: "Waiting error", kind: "error", ms: 10600, step: 100 });
+      const waitHidden = firstAt(run.samples, (s) => s.waiting.display === "none", 100);
+      check(E, "A-10", "waiting page, error: hides after 10 s", within(waitHidden, 9950, 10500), `hidden at ${waitHidden}`);
+      run = await watchStatus(wait, { message: "A note", kind: "info", ms: 3600, step: 200 });
+      check(E, "A-10", "waiting page, info: stays", run.samples.at(-1).waiting.display === "block" && run.samples.at(-1).waiting.text === "A note");
+
+      // A-11, paste dialog open on the waiting page.
+      await setDialogs(wait, { pasteOpen: true });
+      run = await watchStatus(wait, { message: "Paste open", kind: "warning", ms: 2400 });
       // The info message of the earlier step is still in the waiting box. The new warning must not replace it.
       check(E, "A-11", "paste dialog open on the waiting page, warning: toast, not inline",
         run.samples.some((s) => s.toast && s.toast.text === "Paste open" && s.toast.opacity === "1") && run.samples.every((s) => s.waiting.text === "A note"));
-      const after = logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
-      check(E, "A-04", "no console error or warning while the statuses ran", after.length === 0 && logs.errors.length === 0, JSON.stringify(after));
-      await page.close();
+      const after = waiting.logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
+      check(E, "A-04", "no console error or warning while the statuses ran on the waiting page", after.length === 0 && waiting.logs.errors.length === 0, JSON.stringify(after));
+      await wait.close();
     });
 
     // -- language ----------------------------------------------------------------------------
@@ -584,8 +629,7 @@ async function runEngine(engineName, oracle, site) {
     await section("teardown", async () => {
       site.state.variant = "auto";
       const { page, logs } = await openPage(context, `${site.base}/`);
-      await sleep(400);
-      await setPage(page, { display: "none" });
+      await waitForPage(page, "task");
       const outcome = await page.evaluate(async ({ appUrl }) => {
         const glue = await import(appUrl);
         glue.show_status("Pending", "success");
@@ -730,8 +774,13 @@ async function main() {
   fs.mkdirSync(WORK, { recursive: true });
   const oracle = await startOracle();
   const site = await startServer(oracle);
+  // The oracle without a prompt has no task, so its page is the waiting page.
+  const waitingOracle = await startOracleIn({ work: path.join(WORK, "waiting"), prompt: "" });
+  const waitingSite = await startServer(waitingOracle);
   const reports = [];
   try {
+    const waitingShell = await waitingOracle.render("auto");
+    waitingSite.state.shells.set("auto", makeShell(waitingShell.html, waitingShell.csp, VERSION));
     for (const lang of ["auto", "en", "zh-CN", "zh-TW"]) {
       const { html, csp } = await oracle.render(lang);
       site.state.shells.set(lang, makeShell(html, csp, VERSION));
@@ -745,7 +794,7 @@ async function main() {
     }
     console.log(`oracle on ${oracle.base}, static copy on ${site.base}, wasm version ${VERSION}`);
     for (const engineName of ENGINES) {
-      const report = ONLY === "old" ? { engine: engineName } : await runEngine(engineName, oracle, site);
+      const report = ONLY === "old" ? { engine: engineName } : await runEngine(engineName, oracle, site, waitingSite);
       if (ONLY === "old") {
         report.old = await collectOldPage(engineName, oracle);
         console.log(`[${engineName}] the old page switched through ${Object.keys(report.old).join(", ")}`);
@@ -776,6 +825,8 @@ async function main() {
   } finally {
     site.close();
     oracle.stop();
+    waitingSite.close();
+    waitingOracle.stop();
   }
   fs.writeFileSync(OUT, JSON.stringify({ version: VERSION, results, reports }, null, 2));
   const failed = results.filter((item) => !item.pass);

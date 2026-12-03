@@ -1,8 +1,9 @@
 //! The notification manager: system notifications, the sound, vibration and the fallbacks.
 //!
 //! Replaces `static/js/notification-manager.js` and `testNotification` of `app.js`. The other
-//! slices reach it through the [`Notifier`] seam: S3 reports new tasks, S4 and S9 send test
-//! notifications, S9 changes the settings and keeps the custom sound.
+//! slices reach it through the [`Notifier`] seam: S3 reports new tasks and S4 sends test
+//! notifications. The settings dialog (S9) reaches it through [`crate::seams::NotifyControl`], which
+//! `control` implements: it applies the settings and keeps the custom sound.
 //!
 //! The manager reaches the browser through four hosts ([`Hosts`]): the page, the notification
 //! machinery, the audio and the in-page card. Tests give it doubles that write one trace, which
@@ -12,6 +13,7 @@
 //! `AudioContext.resume()` work only when a gesture handler calls them. A method that ends in one
 //! of them starts its work when it is called ([`wait::start`]), so a handler may call it.
 
+mod control;
 mod deliver;
 pub mod hooks;
 pub mod notice;
@@ -573,19 +575,42 @@ impl Notifier for Notifications {
     }
 }
 
-/// The entry of the slice in [`crate::registry`]. It starts the notification manager and hands it
-/// to the other slices through the [`Notifier`] seam, and it starts the iOS hint.
+/// The entry of the slice in [`crate::registry`]. It makes the notification manager and hands it
+/// to the other slices through the [`Notifier`] seam and, for the settings dialog, through the
+/// [`crate::seams::NotifyControl`] seam. It starts the iOS hint.
 ///
-/// It does not run the `init` of the manager: the settings dialog does that after it applies the
-/// stored settings, because `init` binds the listeners that ask for permission, and they must
-/// know whether the person turned that off.
+/// The manager starts when the settings are applied, as `app.js` has it:
+/// `settingsApplied.then(() => notificationManager.init())`. `init` binds the listeners that ask
+/// for permission, and they must know whether the person turned that off. The gate that tells it
+/// is in the `settings_applied` seam of slice S9, whose `init` runs after this one. So the task
+/// that waits looks the seam up when it runs, not now.
 pub fn init(ctx: &AppCtx) {
     let manager = Notifications::new(*ctx, Hosts::web());
     ctx.keep(manager.shutdown_guard());
     hooks::set_running(Some(manager.clone()));
-    let seam = manager.clone();
-    ctx.update_seams(|seams| seams.notifier = Rc::new(seam));
+    let (notifier, control) = (manager.clone(), manager.clone());
+    ctx.update_seams(|seams| {
+        seams.notifier = Rc::new(notifier);
+        seams.notify_control = Rc::new(control);
+    });
+    start_after_settings(ctx, &manager);
     crate::ios_hint::init(ctx);
+}
+
+/// Wait for the settings to be applied, and then start the manager. The gate opens whether the
+/// first reading worked or not, so the manager starts in both cases.
+fn start_after_settings(ctx: &AppCtx, manager: &Notifications) {
+    let (ctx, inner) = (*ctx, Rc::clone(&manager.inner));
+    let _ = start(&*manager.inner.spawner, async move {
+        if !inner.live() {
+            return;
+        }
+        let applied = ctx.seams().settings_applied.wait();
+        applied.await;
+        if inner.live() {
+            let _ = inner.init();
+        }
+    });
 }
 
 /// Doubles for the browser, and a manager that runs on them.

@@ -35,6 +35,7 @@ pub mod tasks_sync;
 pub mod textarea_height;
 pub mod theme;
 pub mod tri_state;
+pub mod web_intl;
 
 pub use app_ctx::{AppCtx, Env, Handles};
 

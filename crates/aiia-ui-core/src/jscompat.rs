@@ -675,6 +675,19 @@ mod tests {
     }
 
     #[test]
+    fn uri_components_keep_the_unreserved_set_and_escape_the_rest_in_upper_case_hex() {
+        assert_eq!(encode_uri_component("AZaz09-_.!~*'()"), "AZaz09-_.!~*'()");
+        assert_eq!(
+            encode_uri_component("a b/c?d=e&f#g"),
+            "a%20b%2Fc%3Fd%3De%26f%23g"
+        );
+        assert_eq!(encode_uri_component("中"), "%E4%B8%AD");
+        assert_eq!(encode_uri_component("é😀"), "%C3%A9%F0%9F%98%80");
+        assert_eq!(encode_uri_component(""), "");
+        assert_eq!(encode_uri_component("%"), "%25");
+    }
+
+    #[test]
     fn to_fixed_rounds_a_tie_up() {
         assert_eq!(to_fixed(0.5, 0), "1");
         assert_eq!(to_fixed(2.5, 0), "3");
