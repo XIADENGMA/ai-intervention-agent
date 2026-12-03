@@ -153,6 +153,30 @@ mod boot {
     }
 
     #[test]
+    fn a_config_with_null_option_lists_loads_like_one_without_options() {
+        in_page(|| {
+            // The oracle answers `null` for the options of a task made without any.
+            let list = list_body(&[task_json("t1", "active", 100)]);
+            let world = World::with(|setup| {
+                setup.browser.set_channel(ChannelSupport::None);
+                setup.http.answer(TASKS_URL, 200, &list);
+                setup.http.answer(
+                    CONFIG_URL,
+                    200,
+                    r#"{"has_content": true, "prompt": "Pick one", "predefined_options": null, "predefined_options_defaults": null}"#,
+                );
+            });
+            world.settle();
+            world.advance(1);
+            assert_eq!(world.page.display(Part::Content), "block");
+            assert_eq!(world.page.prompts(), ["Pick one"]);
+            assert!(world.browser.warnings().is_empty());
+            assert!(world.status.messages.borrow().is_empty());
+            assert!(world.hook_calls().contains(&"show_options 0 0".to_owned()));
+        });
+    }
+
+    #[test]
     fn the_waiting_buttons_stay_hidden_while_the_closed_card_is_up() {
         in_page(|| {
             let world = World::with(|_| {});

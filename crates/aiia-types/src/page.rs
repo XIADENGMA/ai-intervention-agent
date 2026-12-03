@@ -8,6 +8,17 @@
 
 use serde::{Deserialize, Serialize};
 
+/// A list that the server writes as `null` when the task has none. `GET /api/config` answers
+/// `"predefined_options": null` for a task made without options, and the old page reads that as an
+/// empty list. A plain `Vec` would refuse the answer and the page would say that the load failed.
+fn null_as_empty<'de, D, T>(deserializer: D) -> Result<Vec<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Ok(Option::<Vec<T>>::deserialize(deserializer)?.unwrap_or_default())
+}
+
 /// `GET /api/config`. The server fills the first group in every shape. The task fields exist
 /// only when the answer describes a queued task, and `remaining_time` only when a countdown runs.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -16,9 +27,9 @@ pub struct ConfigResponse {
     pub prompt: String,
     #[serde(default)]
     pub prompt_html: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_empty")]
     pub predefined_options: Vec<String>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "null_as_empty")]
     pub predefined_options_defaults: Vec<bool>,
     #[serde(default)]
     pub task_id: Option<String>,
@@ -531,6 +542,24 @@ mod tests {
         assert_eq!(parsed.sound_volume, 10);
         assert_eq!(parsed.web_timeout, 5000);
         assert_eq!(parsed.bark_url_template, "{base_url}/?task_id={task_id}");
+    }
+
+    #[test]
+    fn a_config_answer_with_null_option_lists_reads_them_as_empty() {
+        // The oracle writes exactly this for a task that was made without options.
+        let parsed: ConfigResponse = serde_json::from_str(
+            r#"{"has_content": true, "prompt": "p", "predefined_options": null, "predefined_options_defaults": null}"#,
+        )
+        .unwrap();
+        assert!(parsed.has_content);
+        assert!(parsed.predefined_options.is_empty());
+        assert!(parsed.predefined_options_defaults.is_empty());
+        let kept: ConfigResponse = serde_json::from_str(
+            r#"{"predefined_options": ["a"], "predefined_options_defaults": [true]}"#,
+        )
+        .unwrap();
+        assert_eq!(kept.predefined_options, ["a"]);
+        assert_eq!(kept.predefined_options_defaults, [true]);
     }
 
     #[test]
