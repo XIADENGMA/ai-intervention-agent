@@ -373,6 +373,10 @@ impl McpScenario {
                     if bodies.iter().filter(|b| **b).count() > 1 {
                         bail!("step {:?} sets more than one body kind", h.id);
                     }
+                    for part in h.multipart.iter().flatten() {
+                        part.validate()
+                            .with_context(|| format!("step {:?}", h.id))?;
+                    }
                 }
                 Step::Signal(s) if !matches!(s.signal.as_str(), "TERM" | "INT") => {
                     bail!(

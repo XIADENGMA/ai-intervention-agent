@@ -1,0 +1,30 @@
+{
+  "name": "tasks_write_rate_limits",
+  "about": "The limits of the write routes by name: 60 creates, 10 extends, 10 freezes, 60 activations, 30 closes, 60 task answers and 60 answers of /api/submit in a minute. A request that fails inside the route counts, the next one answers 429 with Retry-After, and the routes keep separate counts. The scenario waits for the start of a minute so that all of it falls into one window.",
+  "fuzzy": {"header:retry-after": "any"},
+  "steps": [
+    {"op": "align", "period_ms": 60000},
+    {"op": "request", "id": "create", "method": "POST", "path": "/api/tasks", "repeat": 60, "json": {}},
+    {"op": "request", "id": "create_over_the_limit", "method": "POST", "path": "/api/tasks", "repeat": 2, "json": {}},
+    {"op": "request", "id": "extend", "method": "POST", "path": "/api/tasks/nope/extend", "repeat": 10, "json": {"seconds": 30}},
+    {"op": "request", "id": "extend_over_the_limit", "method": "POST", "path": "/api/tasks/nope/extend", "repeat": 2, "json": {"seconds": 30}},
+    {"op": "request", "id": "freeze", "method": "POST", "path": "/api/tasks/nope/freeze", "repeat": 10},
+    {"op": "request", "id": "freeze_over_the_limit", "method": "POST", "path": "/api/tasks/nope/freeze", "repeat": 2},
+    {"op": "request", "id": "activate", "method": "POST", "path": "/api/tasks/nope/activate", "repeat": 60},
+    {"op": "request", "id": "activate_over_the_limit", "method": "POST", "path": "/api/tasks/nope/activate", "repeat": 2},
+    {"op": "request", "id": "close", "method": "POST", "path": "/api/tasks/nope/close", "repeat": 30},
+    {"op": "request", "id": "close_over_the_limit", "method": "POST", "path": "/api/tasks/nope/close", "repeat": 2},
+    {"op": "request", "id": "task_submit", "method": "POST", "path": "/api/tasks/nope/submit", "form": {"feedback_text": "x"}, "repeat": 60},
+    {"op": "request", "id": "task_submit_over_the_limit", "method": "POST", "path": "/api/tasks/nope/submit", "form": {"feedback_text": "x"}, "repeat": 2},
+    {"op": "request", "id": "api_submit", "method": "POST", "path": "/api/submit", "repeat": 60, "json": {}},
+    {"op": "request", "id": "api_submit_over_the_limit", "method": "POST", "path": "/api/submit", "repeat": 2, "json": {}},
+    {"op": "request", "id": "list_is_free", "method": "GET", "path": "/api/tasks"},
+    {"op": "request", "id": "detail_is_free", "method": "GET", "path": "/api/tasks/nope"},
+    {"op": "request", "id": "update_is_free", "method": "POST", "path": "/api/update", "json": {"prompt": "p"}},
+    {"op": "request", "id": "feedback_is_free", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "extend_of_another_task_is_limited_too", "method": "POST", "path": "/api/tasks/other/extend", "json": {"seconds": 30}},
+    {"op": "request", "id": "close_is_limited_per_route_not_per_task", "method": "POST", "path": "/api/tasks/other/close"},
+    {"op": "request", "id": "create_still_limited", "method": "POST", "path": "/api/tasks", "json": {"task_id": "t", "prompt": "p"}},
+    {"op": "request", "id": "options_on_a_limited_route", "method": "OPTIONS", "path": "/api/tasks"}
+  ]
+}
