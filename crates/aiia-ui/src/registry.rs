@@ -23,6 +23,10 @@ pub const INITS: &[Init] = &[
     // S5 composer widgets
     // S6 images
     // S7 rendering and task details
+    Init {
+        name: "description",
+        run: crate::description::init,
+    },
     // S8 notifications and iOS hint
     // S9 settings dialog
     // S10 theme, Lottie, tri-state, help
