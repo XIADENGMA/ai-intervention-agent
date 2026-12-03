@@ -112,18 +112,9 @@ pub struct NewTaskHintState {
     pub summary: String,
 }
 
-/// An image the user picked. Owner: slice S6, which adds the file handle and the preview state.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct ImageItem {
-    pub id: String,
-    pub name: String,
-    pub size: u64,
-    pub original_size: u64,
-    /// The picture as a data URL, once it is read and shrunk.
-    pub base64: Option<String>,
-    pub timestamp: f64,
-    pub last_modified: f64,
-}
+/// A picture of the composer: the file that the browser holds, the preview and the sizes. Owner:
+/// slice S6, which wrote the type and the code that uses it.
+pub use crate::images::ImageItem;
 
 /// What the composer holds for a task that is not on screen. Owner: slice S3.
 #[derive(Debug, Clone, PartialEq, Default)]
