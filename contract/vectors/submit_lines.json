@@ -1,0 +1,2525 @@
+{
+ "python": "3.13.15",
+ "scenarios": [
+  {
+   "name": "r1020: the task route, the crlf of a browser, multipart",
+   "input": {
+    "name": "r1020: the task route, the crlf of a browser, multipart",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "bGluZSBvbmUNCmxpbmUgdHdv"
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "line one\nline two",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, the crlf of a browser, urlencoded",
+   "input": {
+    "name": "r1020: the task route, the crlf of a browser, urlencoded",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "feedback_text=line+one%0D%0Aline+two&selected_options=%5B%5D"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "line one\nline two",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, a lone cr",
+   "input": {
+    "name": "r1020: the task route, a lone cr",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "b25lDXR3bw=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "one\ntwo",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, all three kinds in one text",
+   "input": {
+    "name": "r1020: the task route, all three kinds in one text",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "Y3JsZg0KbG9uZSBjcg1sZgplbmQ="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "crlf\nlone cr\nlf\nend",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, blank lines stay as many as they were",
+   "input": {
+    "name": "r1020: the task route, blank lines stay as many as they were",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "YQ0KDQoNCmI="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "a\n\n\nb",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, a cr in front of a crlf",
+   "input": {
+    "name": "r1020: the task route, a cr in front of a crlf",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "YQ0NCmI="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "a\n\nb",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, line breaks only",
+   "input": {
+    "name": "r1020: the task route, line breaks only",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "DQoNCg=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "\n\n",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, the breaks at the ends are not trimmed",
+   "input": {
+    "name": "r1020: the task route, the breaks at the ends are not trimmed",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "DQogIGhpICANCg=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "\n  hi  \n",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, control: the text is not trimmed",
+   "input": {
+    "name": "r1020: the task route, control: the text is not trimmed",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "CiAgaGkgIAo="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "\n  hi  \n",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, control: a text with no cr",
+   "input": {
+    "name": "r1020: the task route, control: a text with no cr",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "dGFiCWhlcmUKbGYgb25seSwg8J+YgCwg5Lit5paHLCAgdHdvIHNwYWNlcyAg"
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "tab\there\nlf only, 😀, 中文,  two spaces  ",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, control: the other line separators",
+   "input": {
+    "name": "r1020: the task route, control: the other line separators",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "YeKAqGLigKljwoVkC2UMZg=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "a b cd\u000be\ff",
+         "selected_options": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, control: the picture and the ticks",
+   "input": {
+    "name": "r1020: the task route, control: the picture and the ticks",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "c2VlCnRoZSBwaWN0dXJl"
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "WyJhIiwgImIiXQ=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"image_0\"; filename=\"shot.png\"\r\nContent-Type: image/png\r\n\r\n",
+       {
+        "b64": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "see\nthe picture",
+         "selected_options": [
+          "a",
+          "b"
+         ],
+         "images": [
+          {
+           "filename": "shot.png",
+           "data": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+           "content_type": "image/png",
+           "size": 72
+          }
+         ]
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the task route, the text next to a picture",
+   "input": {
+    "name": "r1020: the task route, the text next to a picture",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/tasks/r1020-task/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "c2VlDQp0aGUgcGljdHVyZQ=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"selected_options\"\r\n\r\n",
+       {
+        "b64": "W10="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"image_0\"; filename=\"shot.png\"\r\nContent-Type: image/png\r\n\r\n",
+       {
+        "b64": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"message\":\"Reply sent\",\"success\":true}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "see\nthe picture",
+         "selected_options": [],
+         "images": [
+          {
+           "filename": "shot.png",
+           "data": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+           "content_type": "image/png",
+           "size": 72
+          }
+         ]
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the legacy route, a form with a file",
+   "input": {
+    "name": "r1020: the legacy route, a form with a file",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"task_id\"\r\n\r\n",
+       {
+        "b64": "cjEwMjAtdGFzaw=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "ICBvbmUNCnR3bw10aHJlZQpmb3VyICANCg=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"image_0\"; filename=\"shot.png\"\r\nContent-Type: image/png\r\n\r\n",
+       {
+        "b64": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "one\ntwo\nthree\nfour",
+         "selected_options": [],
+         "images": [
+          {
+           "filename": "shot.png",
+           "data": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+           "content_type": "image/png",
+           "size": 72,
+           "safe_filename": "<id>.png",
+           "file_hash": "8c6806d8d6093084",
+           "validated_type": "PNG图片",
+           "validation_warnings": []
+          }
+         ]
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "one\ntwo\nthree\nfour",
+       "selected_options": [],
+       "images": [
+        {
+         "filename": "shot.png",
+         "data": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+         "content_type": "image/png",
+         "size": 72,
+         "safe_filename": "<id>.png",
+         "file_hash": "8c6806d8d6093084",
+         "validated_type": "PNG图片",
+         "validation_warnings": []
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the legacy route, a form without a file, multipart",
+   "input": {
+    "name": "r1020: the legacy route, a form without a file, multipart",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"task_id\"\r\n\r\n",
+       {
+        "b64": "cjEwMjAtdGFzaw=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "ICBvbmUNCnR3bw10aHJlZQpmb3VyICANCg=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "one\ntwo\nthree\nfour",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "one\ntwo\nthree\nfour",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the legacy route, a form without a file, urlencoded",
+   "input": {
+    "name": "r1020: the legacy route, a form without a file, urlencoded",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=r1020-task&feedback_text=++one%0D%0Atwo%0Dthree%0Afour++%0D%0A"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "one\ntwo\nthree\nfour",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "one\ntwo\nthree\nfour",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the legacy route, a json object",
+   "input": {
+    "name": "r1020: the legacy route, a json object",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"r1020-task\",\"feedback_text\":\"  one\\r\\ntwo\\rthree\\nfour  \\r\\n\"}"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "one\ntwo\nthree\nfour",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "one\ntwo\nthree\nfour",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the legacy route, a json object that uses the old name",
+   "input": {
+    "name": "r1020: the legacy route, a json object that uses the old name",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"r1020-task\",\"user_input\":\"  one\\r\\ntwo\\rthree\\nfour  \\r\\n\"}"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "one\ntwo\nthree\nfour",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "one\ntwo\nthree\nfour",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the legacy route, control: a text with no cr, form with a file",
+   "input": {
+    "name": "r1020: the legacy route, control: a text with no cr, form with a file",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "multipart/form-data; boundary=----aiiaWriteBoundary7MA4YWxkTrZu0gW"
+      },
+      "body": [
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"task_id\"\r\n\r\n",
+       {
+        "b64": "cjEwMjAtdGFzaw=="
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"feedback_text\"\r\n\r\n",
+       {
+        "b64": "IHRhYgloZXJlCmxmIG9ubHksIPCfmIAsIOS4reaWhywgIHR3byBzcGFjZXMg"
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW\r\nContent-Disposition: form-data; name=\"image_0\"; filename=\"shot.png\"\r\nContent-Type: image/png\r\n\r\n",
+       {
+        "b64": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+       },
+       "\r\n",
+       "------aiiaWriteBoundary7MA4YWxkTrZu0gW--\r\n"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "tab\there\nlf only, 😀, 中文,  two spaces",
+         "selected_options": [],
+         "images": [
+          {
+           "filename": "shot.png",
+           "data": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+           "content_type": "image/png",
+           "size": 72,
+           "safe_filename": "<id>.png",
+           "file_hash": "8c6806d8d6093084",
+           "validated_type": "PNG图片",
+           "validation_warnings": []
+          }
+         ]
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "tab\there\nlf only, 😀, 中文,  two spaces",
+       "selected_options": [],
+       "images": [
+        {
+         "filename": "shot.png",
+         "data": "iVBORw0KGgoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+         "content_type": "image/png",
+         "size": 72,
+         "safe_filename": "<id>.png",
+         "file_hash": "8c6806d8d6093084",
+         "validated_type": "PNG图片",
+         "validation_warnings": []
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the legacy route, control: a text with no cr, form",
+   "input": {
+    "name": "r1020: the legacy route, control: a text with no cr, form",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/x-www-form-urlencoded"
+      },
+      "body": [
+       "task_id=r1020-task&feedback_text=+tab%09here%0Alf+only%2C+%F0%9F%98%80%2C+%E4%B8%AD%E6%96%87%2C++two+spaces+"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "tab\there\nlf only, 😀, 中文,  two spaces",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "tab\there\nlf only, 😀, 中文,  two spaces",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the legacy route, control: a text with no cr, json",
+   "input": {
+    "name": "r1020: the legacy route, control: a text with no cr, json",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"r1020-task\",\"feedback_text\":\" tab\\there\\nlf only, \\ud83d\\ude00, \\u4e2d\\u6587,  two spaces \"}"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "tab\there\nlf only, 😀, 中文,  two spaces",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "tab\there\nlf only, 😀, 中文,  two spaces",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the legacy route, control: a text with no cr, json with the old name",
+   "input": {
+    "name": "r1020: the legacy route, control: a text with no cr, json with the old name",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"r1020-task\",\"user_input\":\" tab\\there\\nlf only, \\ud83d\\ude00, \\u4e2d\\u6587,  two spaces \"}"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "tab\there\nlf only, 😀, 中文,  two spaces",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "tab\there\nlf only, 😀, 中文,  two spaces",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the legacy route, control: the other line separators",
+   "input": {
+    "name": "r1020: the legacy route, control: the other line separators",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"r1020-task\",\"feedback_text\":\"a\\u2028b\\u2029c\\u0085d\"}"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "a b cd",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "a b cd",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "r1020: the legacy route, the answer on the page object",
+   "input": {
+    "name": "r1020: the legacy route, the answer on the page object",
+    "start": 1700000000.25,
+    "max_tasks": 100,
+    "steps": [
+     {
+      "op": "add",
+      "task_id": "r1020-task",
+      "prompt": "p",
+      "timeout": 0
+     },
+     {
+      "op": "request",
+      "id": "post",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+       "Accept-Language": "en",
+       "Content-Type": "application/json"
+      },
+      "body": [
+       "{\"task_id\":\"r1020-task\",\"feedback_text\":\"one\\r\\ntwo\"}"
+      ]
+     }
+    ]
+   },
+   "output": [
+    {
+     "id": "post",
+     "status": 200,
+     "headers": {
+      "content-type": "application/json"
+     },
+     "body": "{\"clear_content\":true,\"message\":\"Reply sent\",\"persistent\":true,\"status\":\"success\"}\n",
+     "changed": [
+      [
+       "r1020-task",
+       {
+        "task_id": "r1020-task",
+        "status": "completed",
+        "prompt": "p",
+        "created_at": "2023-11-14T22:13:20.250000+00:00",
+        "created_at_monotonic": 0.0,
+        "auto_resubmit_timeout": 0,
+        "explicit": false,
+        "remaining_time": 0,
+        "expired": false,
+        "deadline_monotonic": null,
+        "extends_used": 0,
+        "typing_extends_used": 0,
+        "predefined_options": null,
+        "predefined_options_defaults": null,
+        "feedback_placeholder": null,
+        "header_label": null,
+        "loop_id": null,
+        "loop_objective": null,
+        "loop_phase": null,
+        "success_criteria": null,
+        "iteration_label": null,
+        "completed_at": "2023-11-14T22:13:20.250000+00:00",
+        "result": {
+         "user_input": "one\ntwo",
+         "selected_options": [],
+         "images": []
+        },
+        "images": []
+       }
+      ]
+     ],
+     "removed": [],
+     "events": [
+      [
+       "r1020-task",
+       "active",
+       "completed"
+      ]
+     ],
+     "active": null,
+     "page": {
+      "prompt": "",
+      "options": [],
+      "defaults": [],
+      "task_id": null,
+      "timeout": 240,
+      "explicit": false,
+      "has_content": false,
+      "initial_empty": true,
+      "feedback": {
+       "user_input": "one\ntwo",
+       "selected_options": [],
+       "images": []
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

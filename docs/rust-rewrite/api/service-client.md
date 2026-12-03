@@ -144,8 +144,8 @@ Neither Python file calls it. `crate::process_meta` stays as the MCP worker made
 - A Web UI that started and then exited while another Web UI answers on the port counts as a success. The exited entry stays in the registry until cleanup.
 - `_SWITCH_OFF_WORDS` lists `disabled`, but the config loader treats `"disabled"` as no switch at all. The value stays on, as in Python.
 - A start lock that cannot be taken in 20 seconds does not stop the start. The manager goes on without it.
-- A Web UI without a lease route (the Rust Web UI today) makes the keeper log that it will not end by itself. The manager then ends the process that it started.
+- A Web UI without a lease route (an older release) makes the keeper log that it will not end by itself. The manager then ends the process that it started. The Rust Web UI has the routes, and a release that leaves no lease makes it end by itself.
 
 ## Not done here
 
-The Rust Web UI process does not take new tasks (`POST /api/tasks` answers 405), has no lease routes, no `/api/close` and does not honour `--exit-when-unused`. That is the Web UI slice. Until then the scenario `mcp_call_web_ui_absent` stays pending and the leases are proven against the Python Web UI.
+Nothing is left. The Rust Web UI process takes tasks, keeps leases, answers `/api/close` and honours `--exit-when-unused` (slices tasks-write and service-web). The scenario `mcp_call_web_ui_absent` passes. The leases are proven against the Python Web UI in `tests/service_python_peer.rs` and against the Rust one in `tests/service_real.rs` and in the replacement test of `tests/service_python_peer.rs`.

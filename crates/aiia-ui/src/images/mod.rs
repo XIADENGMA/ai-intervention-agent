@@ -33,12 +33,13 @@ use aiia_ui_core::jscompat;
 use aiia_ui_core::status::StatusKind;
 use aiia_ui_web::els::Els;
 use aiia_ui_web::events::Listener;
+use aiia_ui_web::http::FilePart;
 use aiia_ui_web::timers::TimerToken;
 use leptos::prelude::{GetUntracked, UpdateValue, WithValue};
 use web_sys::{File, HtmlElement};
 
 use crate::app_ctx::AppCtx;
-use crate::seams::Images;
+use crate::seams::{Images, LocalFuture};
 use crate::state::TaskId;
 use pool::{Notify, Pool};
 use words::PageWords;
@@ -302,6 +303,42 @@ impl Images for ImagePage {
 
     fn count(&self) -> usize {
         self.composer.borrow().len()
+    }
+
+    // The two calls of the Submit button (S4). The answer waits for the shrinking, so the future
+    // holds the page and not a borrow of it. A page that was torn down meanwhile sends no files.
+    fn composer_files(&self) -> LocalFuture<Vec<Option<FilePart>>> {
+        let me = self.me.clone();
+        Box::pin(async move {
+            let Some(page) = ImagePage::live(&me) else {
+                return Vec::new();
+            };
+            let files = page.composer_files().await;
+            files
+                .into_iter()
+                .map(|file| file.map(FilePart::Browser))
+                .collect()
+        })
+    }
+
+    fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<FilePart>> {
+        let me = self.me.clone();
+        let id = id.clone();
+        Box::pin(async move {
+            let Some(page) = ImagePage::live(&me) else {
+                return Vec::new();
+            };
+            let files = page.task_files(&id).await;
+            files.into_iter().map(FilePart::Browser).collect()
+        })
+    }
+
+    fn current(&self) -> Vec<ImageItem> {
+        ImagePage::current(self)
+    }
+
+    fn replace(&self, images: &[ImageItem]) {
+        ImagePage::replace(self, images);
     }
 }
 
