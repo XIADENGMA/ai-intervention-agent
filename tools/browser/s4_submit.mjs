@@ -739,6 +739,38 @@ async function closeSection(E, browser, running) {
     await open.close();
   }
 
+  // A-12, language: a switch while the card is up translates the card, and a switch back gives the
+  // English card again. The copy of the card keeps `data-i18n` pointed at the closed text, so the
+  // new language writes its own words (tests/test_closed_card_goes_away_when_the_service_is_back.py,
+  // TestTheCopyOfTheCard). It has a pair of its own, because the grace above is five seconds long.
+  const lang = await openBoth(E, browser, running, { noTasks: true });
+  try {
+    for (const kind of Object.keys(lang.pages)) await showNoContent(lang.pages[kind]);
+    await bothPages(lang, async (_kind, page, rec) => {
+      await reset(page, rec);
+      await page.click("#close-btn");
+      await settle(900);
+    });
+    const switchTo = (language) =>
+      bothPages(lang, async (_kind, page) => {
+        await page.evaluate((value) => {
+          const select = document.getElementById("language-select");
+          select.value = value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        }, language);
+        await settle(1100);
+        return card(page);
+      });
+    const chinese = await switchTo("zh-CN");
+    same(E, "A-12", "a language switch translates the card on both pages", chinese.fresh, chinese.old);
+    check(E, "A-12", "the card is in Chinese and is still the card", /[\u4e00-\u9fff]/.test(chinese.fresh.title) && chinese.fresh.buttons === "none", JSON.stringify(chinese.fresh));
+    const english = await switchTo("en");
+    same(E, "A-12", "a switch back gives the same English card on both pages", english.fresh, english.old);
+    check(E, "A-12", "the English card is the card of a stopped service again", english.fresh.title === "Service stopped" && english.fresh.buttons === "none", JSON.stringify(english.fresh));
+  } finally {
+    await lang.close();
+  }
+
   // A-14: a 500 on /api/close shows an error and reloads the page after two seconds.
   const failing = await openBoth(E, browser, running, { noTasks: true });
   try {
