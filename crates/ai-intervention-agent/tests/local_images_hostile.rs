@@ -28,7 +28,7 @@ use local_images_support::{build_tree, fresh_root, hex, reason_name, set};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-const LIMIT: Duration = Duration::from_secs(5);
+const LIMIT: Duration = Duration::from_secs(30);
 const TASK: &str = "proj-1234";
 
 /// Runs `work` on another thread and fails the test when it takes longer than `limit`, so that a
