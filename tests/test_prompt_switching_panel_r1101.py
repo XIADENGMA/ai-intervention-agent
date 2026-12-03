@@ -1,9 +1,8 @@
-r"""VS Code settings panel edits follow-up sentences and per-task suffixes like the Web UI.
+r"""VS Code settings panel edits follow-up sentences and per-task suffixes.
 
-The extension Feedback group has the same two folds as the browser settings page: follow-up
-sentence list plus mode, and suffix lines by task kind. Tests cover readers, panel script
-behaviour, markup, locales, and agreement with ``prompt_switching.py`` and
-``settings-manager.js``.
+The extension Feedback group has two folds: the follow-up sentence list plus mode, and the suffix
+lines by task kind. Tests cover the panel script behaviour, the markup, the locales, the style and the
+documents.
 
 What this module runs and reads:
 
@@ -11,17 +10,15 @@ What this module runs and reads:
   tests share one copy) and ``webview-settings-ui.js`` in Node, with a stand-in for the elements of the panel
   that can hold children, attributes, listeners and focus, and a server stand-in that records every request;
 * the real markup in ``webview.ts``, ``webview.css`` and the locales, read as the webview would;
-* the Python readers of ``prompt_switching.py`` and the real ``settings-manager.js`` of the Web UI, which the
-  panel has to agree with.
+* the vector ``gap_page_c_prompts`` (the sample tables and the numbers of the server, recorded from the
+  Python reader), which the panel has to agree with.
 
 What it pins:
 
-* (A) The readers.  The three readers of the panel do what ``prompt_switching.py`` does, sample by sample and
-  for every code point of the basic plane (the white space is that of Python's ``strip()``, which JavaScript's
-  ``\s`` is not); a limit counts code points, not UTF-16 units; what a reader returns is always something the
-  server accepts, so one box can never make the server refuse a save (a refused value is a 400 for the whole
-  save, and the panel saves by itself, so one wrong box would stop every other setting from being saved); and
-  the panel and the page of the Web UI answer alike for every sample.
+* (A) The readers.  The three readers of the panel answer every sample of the recorded tables as the readers
+  of the server did (the vector ``gap_page_c_prompts``), and the white space they strip is that of Python's
+  ``strip()`` for every code point of the basic plane (JavaScript's ``\s`` is not); a limit counts code points,
+  not UTF-16 units; the limits are those of the server; what a reader has read is read again as it is.
 * (B) The script.  Loading reads the three keys through the readers (an old server, a hand-written file and a
   failing server give the defaults or leave the editor closed).  The editor is closed until the server has
   answered once: a row added to a list that was never read would replace the server's list with that one row
@@ -41,10 +38,17 @@ What it pins:
   every class the markup and the script use has a rule; both configuration pages and both READMEs name the
   folds the way the panel does.
 
+The Rust cutover removed the Python code that this file tested. The readers of the panel were compared
+with ``prompt_switching.py`` and with the page script. The recorded answers of the vector replace the
+module, and the page comparison is gone with the page. One test is gone: that what the panel reads is never
+refused by the server, which called the module on arbitrary values. The record is
+docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
 
+import functools
+import gzip
 import json
 import re
 import subprocess
@@ -53,26 +57,18 @@ from typing import Any
 
 import pytest
 
-from ai_intervention_agent import prompt_switching, task_constants
-from tests.test_prompt_switching_page_r1100 import (
-    FOLLOWUP_SAMPLES,
-    MODE_SAMPLES,
-    PAGE_PRESETS,
-    PRESET_SAMPLES,
-    resolve,
-    run_page,
-)
-from tests.test_settings_manager_backend_sync_queue_r452 import _node_available
 from tests.test_vscode_settings_autosave_controller_lifecycle_r452 import (
+    _node_available,
     _settings_harness,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 VSCODE = REPO_ROOT / "packages" / "vscode"
+VECTORS = REPO_ROOT / "contract" / "vectors"
 WEBVIEW_TS = VSCODE / "webview.ts"
 WEBVIEW_CSS = VSCODE / "webview.css"
-HELPERS_JS = VSCODE / "webview-helpers.js"
 SETTINGS_UI_JS = VSCODE / "webview-settings-ui.js"
+HELPERS_JS = VSCODE / "webview-helpers.js"
 I18N_TYPES = VSCODE / "i18n-keys.d.ts"
 PANEL_LOCALES = VSCODE / "locales"
 WEB_LOCALES = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
@@ -83,6 +79,27 @@ CONFIGURATION_DOCS = (
 READMES = (VSCODE / "README.md", VSCODE / "README.zh-CN.md")
 LANGUAGES = ("en", "zh-CN", "zh-TW")
 CJK = re.compile(r"[\u4e00-\u9fff]")
+
+
+@functools.cache
+def _vector() -> dict[str, Any]:
+    """The recorded sample tables of the prompt-switching tests and what the server's readers made of them."""
+    with gzip.open(VECTORS / "gap_page_c_prompts.json.gz") as stream:
+        data: dict[str, Any] = json.load(stream)
+    return data
+
+
+CONSTANTS = _vector()["constants"]
+PROMPT_TEXT_MAX_LENGTH = CONSTANTS["text_max"]
+LOOP_LABEL_MAX_LENGTH = CONSTANTS["phase_max"]
+HEADER_LABEL_MAX_LENGTH = CONSTANTS["label_max"]
+RESUBMIT_MODES = tuple(CONSTANTS["modes"])
+
+PAGE_PRESETS = [
+    {"phase": "review", "label": "", "suffix": "\nCheck the diff"},
+    {"phase": "", "label": "Auth", "suffix": ""},
+    {"phase": "plan", "label": "Auth", "suffix": "Plan first"},
+]
 
 needs_node = pytest.mark.skipif(
     not _node_available(), reason="node runtime unavailable"
@@ -142,10 +159,6 @@ IDS = {
     },
 }
 MODE_BOX = "feedbackResubmitMode"
-
-# --------------------------------------------------------------------------------------------------
-# Running the real scripts
-# --------------------------------------------------------------------------------------------------
 
 
 def _run_script(script: str) -> str:
@@ -376,47 +389,51 @@ def run_panel(
 
 
 # --------------------------------------------------------------------------------------------------
-# (A) The readers of the panel
+# (A) The readers
 # --------------------------------------------------------------------------------------------------
 
 
-@needs_node
-class TestTheReadersAgreeWithPython:
+def _members(ranges: list[list[int]]) -> set[int]:
+    """The code points that ``[first, last]`` ranges name."""
+    return {code for first, last in ranges for code in range(first, last + 1)}
+
+
+def _samples(name: str) -> list[Any]:
+    return [row["in"] for row in _vector()[name]]
+
+
+class TestTheReadersAgreeWithTheRecordedAnswers:
+    """The vector ``gap_page_c_prompts`` holds what the readers of the server answer to the sample tables."""
+
     def test_the_followups_agree_sample_by_sample(self) -> None:
         answer = run_helpers(
             f"""
-            const samples = {json.dumps(FOLLOWUP_SAMPLES)}.map(resolve);
+            const samples = {json.dumps(_samples("followups"))}.map(resolve);
             out(samples.map((sample) => helpers.readResubmitFollowups(sample)));
             """
         )
-        for sample, panel in zip(FOLLOWUP_SAMPLES, answer, strict=True):
-            assert panel == prompt_switching.normalize_resubmit_followups(
-                resolve(sample)
-            ), repr(sample)[:60]
+        for row, panel in zip(_vector()["followups"], answer, strict=True):
+            assert panel == row["out"], repr(row["in"])[:60]
 
     def test_the_presets_agree_sample_by_sample(self) -> None:
         answer = run_helpers(
             f"""
-            const samples = {json.dumps(PRESET_SAMPLES)}.map(resolve);
+            const samples = {json.dumps(_samples("presets"))}.map(resolve);
             out(samples.map((sample) => helpers.readSuffixPresets(sample)));
             """
         )
-        for sample, panel in zip(PRESET_SAMPLES, answer, strict=True):
-            assert panel == prompt_switching.normalize_suffix_presets(
-                resolve(sample)
-            ), repr(sample)[:60]
+        for row, panel in zip(_vector()["presets"], answer, strict=True):
+            assert panel == row["out"], repr(row["in"])[:60]
 
     def test_the_mode_agrees_sample_by_sample(self) -> None:
         answer = run_helpers(
             f"""
-            const samples = {json.dumps(MODE_SAMPLES)};
+            const samples = {json.dumps(_samples("mode"))};
             out(samples.map((sample) => helpers.readResubmitMode(sample)));
             """
         )
-        for sample, panel in zip(MODE_SAMPLES, answer, strict=True):
-            assert panel == prompt_switching.normalize_resubmit_mode(sample), repr(
-                sample
-            )
+        for row, panel in zip(_vector()["mode"], answer, strict=True):
+            assert panel == row["out"], repr(row["in"])
 
     def test_the_white_space_is_the_white_space_of_python_for_every_code_point(
         self,
@@ -436,32 +453,28 @@ class TestTheReadersAgreeWithPython:
             out({ blank, trimmed, modes });
             """
         )
-        blank = [
-            code
-            for code in range(0x10000)
-            if not prompt_switching.normalize_resubmit_followups([chr(code)])
-        ]
-        assert answer["blank"] == blank
+        sweep = _vector()["sweep"]
+        blank, first, mode = (
+            _members(sweep["followups_blank"]),
+            _members(sweep["phase_first"]),
+            _members(sweep["mode_first"]),
+        )
+        everything = range(0x10000)
+        assert answer["blank"] == [code for code in everything if code in blank]
         assert 0x20 in blank and 0xA0 in blank and 0x3000 in blank
         assert 0xFEFF not in blank and 0x200B not in blank
-        trimmed = []
-        for code in range(0x10000):
-            kept = prompt_switching.normalize_suffix_presets(
-                [{"phase": chr(code) + "x"}]
-            )
-            trimmed.append(len(kept[0]["phase"]) if kept else -1)
-        assert answer["trimmed"] == trimmed
+        assert answer["trimmed"] == [1 if code in first else 2 for code in everything]
         assert answer["modes"] == [
-            prompt_switching.normalize_resubmit_mode(chr(code) + "rotate")
-            for code in range(0x10000)
+            "rotate" if code in mode else CONSTANTS["mode_default"]
+            for code in everything
         ]
 
     def test_a_limit_counts_code_points_and_not_utf16_units(self) -> None:
         answer = run_helpers(
             f"""
-            const sentence = '😀'.repeat({prompt_switching.PROMPT_TEXT_MAX_LENGTH + 3});
-            const phase = '😀'.repeat({task_constants.LOOP_LABEL_MAX_LENGTH + 3});
-            const label = '😀'.repeat({task_constants.HEADER_LABEL_MAX_LENGTH + 3});
+            const sentence = '😀'.repeat({PROMPT_TEXT_MAX_LENGTH + 3});
+            const phase = '😀'.repeat({LOOP_LABEL_MAX_LENGTH + 3});
+            const label = '😀'.repeat({HEADER_LABEL_MAX_LENGTH + 3});
             const followups = helpers.readResubmitFollowups([sentence]);
             const presets = helpers.readSuffixPresets([{{ phase, label, suffix: sentence }}]);
             out({{
@@ -479,14 +492,11 @@ class TestTheReadersAgreeWithPython:
             """
         )
         assert answer == {
-            "sentence": prompt_switching.PROMPT_TEXT_MAX_LENGTH,
-            "phase": task_constants.LOOP_LABEL_MAX_LENGTH,
-            "label": task_constants.HEADER_LABEL_MAX_LENGTH,
-            "suffix": prompt_switching.PROMPT_TEXT_MAX_LENGTH,
-            "condition": [
-                task_constants.LOOP_LABEL_MAX_LENGTH,
-                task_constants.HEADER_LABEL_MAX_LENGTH,
-            ],
+            "sentence": PROMPT_TEXT_MAX_LENGTH,
+            "phase": LOOP_LABEL_MAX_LENGTH,
+            "label": HEADER_LABEL_MAX_LENGTH,
+            "suffix": PROMPT_TEXT_MAX_LENGTH,
+            "condition": [LOOP_LABEL_MAX_LENGTH, HEADER_LABEL_MAX_LENGTH],
             "broken": False,
         }
 
@@ -504,12 +514,12 @@ class TestTheReadersAgreeWithPython:
             """
         )
         assert answer == {
-            "modes": list(prompt_switching.RESUBMIT_MODES),
-            "followups": prompt_switching.RESUBMIT_FOLLOWUPS_MAX,
-            "presets": prompt_switching.SUFFIX_PRESETS_MAX,
-            "text": prompt_switching.PROMPT_TEXT_MAX_LENGTH,
-            "phase": task_constants.LOOP_LABEL_MAX_LENGTH,
-            "label": task_constants.HEADER_LABEL_MAX_LENGTH,
+            "modes": list(RESUBMIT_MODES),
+            "followups": CONSTANTS["followups_max"],
+            "presets": CONSTANTS["presets_max"],
+            "text": PROMPT_TEXT_MAX_LENGTH,
+            "phase": LOOP_LABEL_MAX_LENGTH,
+            "label": HEADER_LABEL_MAX_LENGTH,
         }
 
     def test_the_table_of_the_two_lists_is_the_one_the_script_needs(self) -> None:
@@ -523,13 +533,13 @@ class TestTheReadersAgreeWithPython:
         assert answer == {
             "followups": {
                 "key": "resubmit_followups",
-                "max": prompt_switching.RESUBMIT_FOLLOWUPS_MAX,
+                "max": CONSTANTS["followups_max"],
                 "first": 2,
                 "read": "function",
             },
             "presets": {
                 "key": "prompt_suffix_presets",
-                "max": prompt_switching.SUFFIX_PRESETS_MAX,
+                "max": CONSTANTS["presets_max"],
                 "first": 1,
                 "read": "function",
             },
@@ -554,30 +564,11 @@ class TestTheReadersAgreeWithPython:
         assert answer["presets"] == [{"phase": "p", "label": "", "suffix": "s"}]
         assert answer["sameFollowups"] and answer["samePresets"]
 
-    def test_what_the_panel_reads_is_never_refused_by_the_server(self) -> None:
-        answer = run_helpers(
-            f"""
-            out({{
-              followups: {json.dumps(FOLLOWUP_SAMPLES)}.map(resolve).map((s) => helpers.readResubmitFollowups(s)),
-              presets: {json.dumps(PRESET_SAMPLES)}.map(resolve).map((s) => helpers.readSuffixPresets(s)),
-              modes: {json.dumps(MODE_SAMPLES)}.map((s) => helpers.readResubmitMode(s)),
-            }});
-            """
-        )
-        for value in answer["followups"]:
-            assert prompt_switching.unusable_fields({"resubmit_followups": value}) == []
-        for value in answer["presets"]:
-            assert (
-                prompt_switching.unusable_fields({"prompt_suffix_presets": value}) == []
-            )
-        for value in answer["modes"]:
-            assert prompt_switching.unusable_fields({"resubmit_mode": value}) == []
-
     def test_a_reader_leaves_what_it_has_read_as_it_is(self) -> None:
         answer = run_helpers(
             f"""
-            const followups = {json.dumps(FOLLOWUP_SAMPLES)}.map(resolve).map((s) => helpers.readResubmitFollowups(s));
-            const presets = {json.dumps(PRESET_SAMPLES)}.map(resolve).map((s) => helpers.readSuffixPresets(s));
+            const followups = {json.dumps(_samples("followups"))}.map(resolve).map((s) => helpers.readResubmitFollowups(s));
+            const presets = {json.dumps(_samples("presets"))}.map(resolve).map((s) => helpers.readSuffixPresets(s));
             out({{
               followups: followups.map((v) => JSON.stringify(helpers.readResubmitFollowups(v)) === JSON.stringify(v)),
               presets: presets.map((v) => JSON.stringify(helpers.readSuffixPresets(v)) === JSON.stringify(v)),
@@ -598,27 +589,6 @@ class TestTheReadersAgreeWithPython:
             """
         )
         assert answer is True
-
-    def test_the_panel_and_the_page_answer_alike_for_every_sample(self) -> None:
-        panel = run_helpers(
-            f"""
-            out({{
-              followups: {json.dumps(FOLLOWUP_SAMPLES)}.map(resolve).map((s) => helpers.readResubmitFollowups(s)),
-              presets: {json.dumps(PRESET_SAMPLES)}.map(resolve).map((s) => helpers.readSuffixPresets(s)),
-              modes: {json.dumps(MODE_SAMPLES)}.map((s) => helpers.readResubmitMode(s)),
-            }});
-            """
-        )
-        page = run_page(
-            f"""
-            out({{
-              followups: {json.dumps(FOLLOWUP_SAMPLES)}.map(resolve).map((s) => exported._promptFollowups(s)),
-              presets: {json.dumps(PRESET_SAMPLES)}.map(resolve).map((s) => exported._promptPresets(s)),
-              modes: {json.dumps(MODE_SAMPLES)}.map((s) => exported._promptMode(s)),
-            }});
-            """
-        )
-        assert panel == page
 
 
 # --------------------------------------------------------------------------------------------------
@@ -1287,7 +1257,7 @@ class TestTheBoxes:
             out(boxesOf(rowsOf('followups')[0]).text.attributes);
             """
         )
-        assert attributes["maxlength"] == str(prompt_switching.PROMPT_TEXT_MAX_LENGTH)
+        assert attributes["maxlength"] == str(PROMPT_TEXT_MAX_LENGTH)
         assert attributes["rows"] == "2"
         assert attributes["aria-describedby"] == "settingsFollowupsIntro"
         assert "type" not in attributes
@@ -1300,15 +1270,9 @@ class TestTheBoxes:
             out({ phase: boxes.phase.attributes, label: boxes.label.attributes, suffix: boxes.suffix.attributes });
             """
         )
-        assert attributes["phase"]["maxlength"] == str(
-            task_constants.LOOP_LABEL_MAX_LENGTH
-        )
-        assert attributes["label"]["maxlength"] == str(
-            task_constants.HEADER_LABEL_MAX_LENGTH
-        )
-        assert attributes["suffix"]["maxlength"] == str(
-            prompt_switching.PROMPT_TEXT_MAX_LENGTH
-        )
+        assert attributes["phase"]["maxlength"] == str(LOOP_LABEL_MAX_LENGTH)
+        assert attributes["label"]["maxlength"] == str(HEADER_LABEL_MAX_LENGTH)
+        assert attributes["suffix"]["maxlength"] == str(PROMPT_TEXT_MAX_LENGTH)
         assert attributes["suffix"]["rows"] == "2"
         for name in ("phase", "label", "suffix"):
             assert attributes[name]["aria-describedby"] == "settingsPresetsIntro"
@@ -1432,8 +1396,8 @@ class TestEditing:
             {"phase": "p", "label": "l", "suffix": "s"},
         )
         assert shown == {
-            "phase": task_constants.LOOP_LABEL_MAX_LENGTH,
-            "label": task_constants.HEADER_LABEL_MAX_LENGTH,
+            "phase": LOOP_LABEL_MAX_LENGTH,
+            "label": HEADER_LABEL_MAX_LENGTH,
         }
 
     def test_a_child_of_the_list_that_is_not_a_row_of_ours_is_left_out_of_the_save(
@@ -2255,7 +2219,7 @@ class TestTheMarkup:
         )
         assert select is not None
         options = re.findall(r'<option value="([^"]*)"([^>]*)>', select.group(1))
-        assert [value for value, _ in options] == list(prompt_switching.RESUBMIT_MODES)
+        assert [value for value, _ in options] == list(RESUBMIT_MODES)
         assert 'for="feedbackResubmitMode"' in markup, "the select has a label"
 
     def test_a_text_of_the_markup_and_its_translation_key_agree(

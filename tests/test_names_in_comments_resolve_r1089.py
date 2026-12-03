@@ -7,6 +7,8 @@
 
 ``tests/``, changelogs, dated records and generated pages are excluded. Scanner tests use samples so an
 empty pin cannot pass.
+
+The Rust cutover removed the Python code that this file tested. Only the checks over files that stay remain. The checks of routes and files of the removed package are gone. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -18,27 +20,16 @@ import inspect
 import io
 import re
 import tokenize
-from collections import defaultdict
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import pytest
-from werkzeug.routing import Map
 
-from ai_intervention_agent.web_ui import WebFeedbackUI
-from ai_intervention_agent.web_ui_routes import system as system_routes
-from tests.test_documented_commands_and_endpoints_exist_r872 import (
-    concrete,
-    is_served,
-    living_docs,
-    read,
-    rel,
-    served_first_segments,
-)
 from tests.test_references_into_the_code_resolve_r1088 import (
-    commented_files,
     is_ours,
     line_of,
+    read,
+    rel,
     repo_files,
     unfenced,
 )
@@ -47,7 +38,6 @@ REPO = Path(__file__).resolve().parents[1]
 
 Mention = tuple[int, str]
 
-# --------------------------------------------------------------------------- (A) routes
 
 #: ``<id>``, ``<int:index>``, ``{task_id}``: a segment of any kind.
 _PLACEHOLDER = r"<[A-Za-z_][\w:]*>|\{[A-Za-z_]\w*\}"
@@ -80,109 +70,10 @@ def route_mentions(text: str, pattern: re.Pattern[str]) -> list[Mention]:
     return found
 
 
-def rule_starts_with(url_map: Map, start: str) -> bool:
-    """Whether some rule of the app begins with ``start`` (placeholders filled)."""
-    return any(
-        concrete(rule.rule).startswith(concrete(start)) for rule in url_map.iter_rules()
-    )
-
-
-def route_is_served(url_map: Map, route: str) -> bool:
-    """Whether ``route`` is served: as it is (``is_served``: placeholders filled, a trailing ``/``
-    a prefix); written as a family (``/api/system/<endpoint>``), as a prefix of some rule; or with a
-    ``*`` in it (``/static/js/*``, ``/api/te*``), when what comes before the star is served or the
-    start of some rule."""
-    if "*" in route:
-        start = route.split("*", 1)[0]
-        return is_served(url_map, start) or rule_starts_with(url_map, start)
-    family = re.fullmatch(rf"(.*/)(?:{_PLACEHOLDER})/?", route)
-    if family and rule_starts_with(url_map, family.group(1)):
-        return True
-    return is_served(url_map, route)
-
-
-@pytest.fixture(scope="module")
-def url_map() -> Map:
-    ui = WebFeedbackUI(
-        prompt="r1089", task_id="r1089-ui", auto_resubmit_timeout=0, port=19089
-    )
-    return ui.app.url_map
-
-
-@functools.cache
-def page_texts() -> dict[str, str]:
-    """The living pages (``living_docs``) by file name."""
-    return {rel(path): read(path) for path in living_docs()}
-
-
-@functools.cache
-def corpus_texts() -> dict[str, str]:
-    """The whole text of every file whose routes are read: the code, its configuration and the pages."""
-    return {rel(path): read(path) for path in commented_files()} | page_texts()
-
-
-def named_routes(url_map: Map, texts: dict[str, str]) -> list[tuple[str, int, str]]:
-    """Each route that ``texts`` (by file name) write, as ``(file, line, route)``."""
-    pattern = route_pattern(served_first_segments(url_map))
-    return [
-        (name, line, route)
-        for name, text in texts.items()
-        for line, route in route_mentions(text, pattern)
-    ]
-
-
-def unserved_routes(url_map: Map, texts: dict[str, str]) -> list[str]:
-    """``file:line: route`` for each route the app does not serve."""
-    return [
-        f"{name}:{line}: {route}"
-        for name, line, route in named_routes(url_map, texts)
-        if not route_is_served(url_map, route)
-    ]
-
-
-#: The folders of the package that the app serves files from, by the first segment of the route:
-#: ``/static/js/app.js`` is the file ``static/js/app.js`` (``/static/<path:filename>`` answers for
-#: any name, so the URL map cannot say that a file is gone).
-ASSET_FOLDERS = ("static", "icons", "sounds", "fonts")
-PACKAGE = REPO / "src" / "ai_intervention_agent"
-FILE_NAME = re.compile(r"\.[A-Za-z0-9]+$")
-
-
-def named_assets(url_map: Map, texts: dict[str, str]) -> list[tuple[str, int, str]]:
-    """Each route of ``named_routes`` that is one file under a folder of ``ASSET_FOLDERS`` (it ends
-    in an extension and has no placeholder or star)."""
-    return [
-        (name, line, route)
-        for name, line, route in named_routes(url_map, texts)
-        if route.split("/")[1] in ASSET_FOLDERS
-        and FILE_NAME.search(route)
-        and not re.search(r"[<>{}*]", route)
-    ]
-
-
-def missing_assets(url_map: Map, texts: dict[str, str]) -> list[str]:
-    """``file:line: route`` for each file that ``named_assets`` finds and the package does not have."""
-    return [
-        f"{name}:{line}: {route}"
-        for name, line, route in named_assets(url_map, texts)
-        if not (PACKAGE / route.lstrip("/")).is_file()
-    ]
-
-
-# --------------------------------------------------------------------------- (B) private names
-
 #: ``_name``, ``Class._name`` or ``self._name``, with or without ``()``, between backticks.
 PRIVATE_NAME = re.compile(
     r"(?<!`)(`{1,2})(?:[A-Za-z_]\w*\.)*(?P<name>_[A-Za-z][A-Za-z0-9_]{2,})(?:\(\))?\1(?!`)"
 )
-
-#: Names a comment or a page may use although no code of the repo has them, and why.
-NOT_OURS: dict[str, str] = {
-    "_adjust_thread_count": "a private method of the standard library's ThreadPoolExecutor, that a comment says not to override",
-    "_shutdown": "``threading._shutdown`` and the flag ``ThreadPoolExecutor._shutdown``, standard-library names a comment explains",
-}
-
-PY = ".py"
 
 
 def python_parts(text: str) -> tuple[set[str], list[Mention]]:
@@ -249,30 +140,6 @@ def hash_parts(text: str) -> tuple[set[str], list[Mention]]:
     return set(re.findall(r"[A-Za-z_]\w*", "\n".join(code))), prose
 
 
-def parts_of(path: Path) -> tuple[set[str], list[Mention]]:
-    text = read(path)
-    if path.suffix == PY:
-        return python_parts(text)
-    if path.suffix in {".js", ".mjs", ".cjs", ".ts", ".css", ".html"}:
-        return script_parts(text)
-    if path.suffix == ".json":
-        return set(re.findall(r"[A-Za-z_]\w*", text)), []
-    return hash_parts(text)
-
-
-@functools.cache
-def code_names_and_prose() -> tuple[frozenset[str], dict[str, list[Mention]]]:
-    """The names used by the code of the repo (``commented_files``), and the prose in it by file."""
-    names: set[str] = set()
-    prose: dict[str, list[Mention]] = {}
-    for path in commented_files():
-        used, comments = parts_of(path)
-        names |= used
-        if comments:
-            prose[rel(path)] = comments
-    return frozenset(names), prose
-
-
 DEFINITION = re.compile(
     r"^[ \t]*(?:async[ \t]+)?(?:def|class)[ \t]+(_\w+)|^(_\w+)[ \t]*[:=]", re.M
 )
@@ -290,21 +157,10 @@ def defined_in_tests() -> frozenset[str]:
     return frozenset(defined)
 
 
-def known_private_names() -> frozenset[str]:
-    """Every private name a comment may name: used by the code, defined by the tests, or left out."""
-    names, _prose = code_names_and_prose()
-    return names | defined_in_tests() | frozenset(NOT_OURS)
-
-
 def private_names(text: str) -> list[Mention]:
     return [
         (line_of(text, m.start()), m.group("name")) for m in PRIVATE_NAME.finditer(text)
     ]
-
-
-def code_prose() -> dict[str, list[Mention]]:
-    """The comments and docstrings of the code of the repo, as ``(line, text)`` by file."""
-    return code_names_and_prose()[1]
 
 
 def mentioned(
@@ -341,13 +197,6 @@ def unused_private_names(
     ]
 
 
-@functools.cache
-def written_text() -> str:
-    """Everything the comments, the docstrings and the pages say, in one string."""
-    comments = (text for found in code_prose().values() for _line, text in found)
-    return "\n".join([*comments, *page_texts().values()])
-
-
 def stale_exceptions(
     reasons: Mapping[str, str], in_repo: Callable[[str], bool], written: str
 ) -> list[str]:
@@ -363,8 +212,6 @@ def stale_exceptions(
             problems.append(f"{name} has no reason")
     return problems
 
-
-# --------------------------------------------------------------------------- (C) identifiers
 
 _IDENT = r"[A-Za-z_]\w*"
 #: ``task_changed``, ``AUTO_RESUBMIT_TIMEOUT_DEFAULT``, ``TaskQueue``, ``wrapBidi``
@@ -431,6 +278,11 @@ def _source_says(module: str, word: str) -> Callable[[], bool]:
     return lambda: word in inspect.getsource(importlib.import_module(module))
 
 
+def _rust_says(path: str, word: str) -> Callable[[], bool]:
+    """Whether the Rust source file at ``path`` (from the repository root) contains ``word``."""
+    return lambda: word in (REPO / path).read_text(encoding="utf-8")
+
+
 def _annotation_wire_name(name: str) -> Callable[[], bool]:
     def check() -> bool:
         types = importlib.import_module("mcp.types")
@@ -444,18 +296,6 @@ def _gone_from(path: str) -> Callable[[], bool]:
     """Whether ``path`` can no longer be reached by import and attribute access, as a page says."""
     reachable = _importable(path)
     return lambda: not reachable()
-
-
-def _file_is_gone(name: str) -> Callable[[], bool]:
-    return lambda: not (REPO / name).exists()
-
-
-def _fastmcp_lacks_parameter(name: str) -> Callable[[], bool]:
-    def check() -> bool:
-        fastmcp = importlib.import_module("fastmcp")
-        return name not in inspect.signature(fastmcp.FastMCP.__init__).parameters
-
-    return check
 
 
 def _pydantic_error_says_input_value() -> bool:
@@ -551,21 +391,12 @@ EXTERNAL: dict[str, tuple[str, Callable[[], bool] | None]] = {
     "backend_wait": (
         "the name the configuration template and pages give to the first wait of a call, which "
         "``calculate_backend_timeout`` computes",
-        _importable("ai_intervention_agent.server_config.calculate_backend_timeout"),
+        _rust_says(
+            "crates/ai-intervention-agent/src/mcp/settings.rs",
+            "pub fn calculate_backend_timeout(",
+        ),
     ),
 }
-
-
-def python_names(text: str) -> set[str]:
-    """The names of a Python file: its name tokens, and nothing a string or a comment says."""
-    try:
-        return {
-            token.string
-            for token in tokenize.generate_tokens(io.StringIO(text).readline)
-            if token.type == tokenize.NAME
-        }
-    except (tokenize.TokenError, SyntaxError):
-        return set(re.findall(r"[A-Za-z_]\w*", text))
 
 
 def data_files() -> list[Path]:
@@ -587,36 +418,6 @@ def data_words(path: Path) -> set[str]:
     if path.suffix in {".json", ".webmanifest"}:
         return set(re.findall(r"[A-Za-z_]\w*", read(path)))
     return hash_parts(read(path))[0]
-
-
-def composed_metric_names() -> frozenset[str]:
-    """The metrics ``/metrics`` builds from a prefix and the suffixes of the notification providers."""
-    return frozenset(
-        f"aiia_notification_{suffix}"
-        for suffix, *_rest in system_routes._NOTIFICATION_PROVIDER_FIELD_SPECS
-    )
-
-
-@functools.cache
-def known_words() -> frozenset[str]:
-    """Every name a page or a comment may use: the names the code uses (and the words of its strings),
-    the names the tests use (a test named by a page, a helper named by a comment; not what their
-    strings and docstrings say, which is where the stale names of the past are kept), the words of the
-    data files (the configuration template, the manifests, the workflows, the locales, the dashboards
-    next to the pages; not their comments), the stem of each file (``check_changelog_freshness`` is a
-    script, ``test_runtime_behavior`` a test module), and the metric names ``/metrics`` builds from a
-    prefix and a suffix."""
-    names, _prose = code_names_and_prose()
-    words: set[str] = set(names)
-    for name in repo_files():
-        stem = (REPO / name).name.split(".")[0]
-        if stem:
-            words.add(stem)
-    for path in data_files():
-        words |= data_words(path)
-    for path in sorted((REPO / "tests").rglob("*.py")):
-        words |= python_names(read(path))
-    return frozenset(words | composed_metric_names())
 
 
 def identifier_mentions(text: str) -> list[Mention]:
@@ -657,72 +458,7 @@ def unresolved_identifiers(
 # --------------------------------------------------------------------------- the checks
 
 
-class TestRoutesNamedAreServed:
-    def test_every_route_a_comment_or_a_page_names_is_served(
-        self, url_map: Map
-    ) -> None:
-        assert unserved_routes(url_map, corpus_texts()) == []
-
-    def test_every_file_a_comment_or_a_page_names_under_a_served_folder_is_in_the_package(
-        self, url_map: Map
-    ) -> None:
-        assert missing_assets(url_map, corpus_texts()) == []
-
-    def test_the_check_reaches_enough_of_the_repo(self, url_map: Map) -> None:
-        kinds: dict[str, set[str]] = defaultdict(set)
-        for name, _line, route in named_routes(url_map, corpus_texts()):
-            kinds[Path(name).suffix].add(route)
-        assert len(kinds[".py"]) >= 20
-        assert len(kinds[".js"]) >= 10
-        assert len(kinds[".md"]) >= 20
-        assert "/api/test-bark" in kinds[".py"]
-        assert "/static/locales/" in {r for rs in kinds.values() for r in rs}
-
-    def test_the_files_it_looks_for_are_many_and_of_several_kinds(
-        self, url_map: Map
-    ) -> None:
-        routes = {route for _n, _l, route in named_assets(url_map, corpus_texts())}
-        assert len(routes) >= 30
-        assert {Path(route).suffix for route in routes} >= {
-            ".js",
-            ".css",
-            ".png",
-            ".json",
-            ".wav",
-            ".svg",
-        }
-        assert {route.split("/")[1] for route in routes} >= {
-            "static",
-            "icons",
-            "sounds",
-        }
-
-
 class TestPrivateNamesNamedAreUsed:
-    def test_every_private_name_a_comment_or_a_page_puts_in_backticks_is_used(
-        self,
-    ) -> None:
-        unused = unused_private_names(known_private_names(), code_prose(), page_texts())
-        assert unused == []
-
-    def test_every_name_left_out_is_still_named_and_still_unused(self) -> None:
-        names, _prose = code_names_and_prose()
-        looked_at: list[str] = []
-
-        def in_repo(name: str) -> bool:
-            looked_at.append(name)
-            return name in names
-
-        problems = stale_exceptions(NOT_OURS, in_repo, written_text())
-        assert problems == []
-        assert sorted(looked_at) == sorted(NOT_OURS)  # every one of them was looked at
-
-    def test_the_check_reaches_enough_of_the_repo(self) -> None:
-        found = mentioned(private_names, code_prose(), page_texts())
-        in_pages = [name for name, _line, _private in found if name in page_texts()]
-        assert len(found) - len(in_pages) >= 150
-        assert len(in_pages) >= 25
-
     def test_the_names_of_the_tests_are_those_they_define(self) -> None:
         defined = defined_in_tests()
         assert {
@@ -735,31 +471,6 @@ class TestPrivateNamesNamedAreUsed:
 
 
 class TestIdentifiersNamedExist:
-    def test_every_identifier_a_comment_a_docstring_or_a_page_puts_in_backticks_is_a_name_in_the_repo(
-        self,
-    ) -> None:
-        unresolved = unresolved_identifiers(known_words(), code_prose(), page_texts())
-        assert unresolved == []
-
-    def test_the_check_reaches_enough_of_the_repo(self) -> None:
-        found = mentioned(identifier_mentions, code_prose(), page_texts())
-        in_pages = [name for name, _line, _name in found if name in page_texts()]
-        assert len(found) - len(in_pages) >= 600
-        assert len(in_pages) >= 700
-
-    def test_every_external_name_is_still_named_and_still_unknown(self) -> None:
-        known = known_words()
-        looked_at: list[str] = []
-
-        def in_repo(name: str) -> bool:
-            looked_at.append(name)
-            return parts_are_known(name, known)
-
-        reasons = {name: reason for name, (reason, _check) in EXTERNAL.items()}
-        problems = stale_exceptions(reasons, in_repo, written_text())
-        assert problems == []
-        assert sorted(looked_at) == sorted(EXTERNAL)  # every one of them was looked at
-
     @pytest.mark.parametrize(
         "name", [name for name, (_reason, check) in EXTERNAL.items() if check]
     )
@@ -769,29 +480,6 @@ class TestIdentifiersNamedExist:
         check = EXTERNAL[name][1]
         assert check is not None
         assert check() is True
-
-    def test_the_names_the_check_knows_are_those_of_the_code_and_the_tests(
-        self,
-    ) -> None:
-        known = known_words()
-        assert {
-            "task_changed",
-            "AUTO_RESUBMIT_TIMEOUT_DEFAULT",
-            "TaskQueue",
-            "wrapBidi",
-            "start_url",  # a key of the manifest
-            "check_changelog_freshness",  # a script
-            "test_runtime_behavior",  # a test module
-        } <= known
-        # a prefix and a suffix of /metrics: these two are written nowhere else
-        assert {
-            "aiia_notification_success_total",
-            "aiia_notification_failure_total",
-        } <= composed_metric_names()
-        assert composed_metric_names() <= known
-        # what a page says about a name does not make it one
-        assert "task_status_change" not in known
-        assert "formatWithBidiIsolate" not in known
 
     def test_the_data_files_it_reads_are_those_of_the_repo(self) -> None:
         names = {rel(path) for path in data_files()}
@@ -867,71 +555,6 @@ def test_text_that_is_not_a_route_of_the_app_is_left_alone(text: str) -> None:
 def test_the_line_of_a_route_is_reported() -> None:
     pattern = route_pattern(SEGMENTS)
     assert route_mentions("a\nb `/api/x` c\n", pattern) == [(2, "/api/x")]
-
-
-@pytest.mark.parametrize(
-    ("route", "expected"),
-    [
-        ("/api/test-bark", True),
-        ("/api/notification/test-bark", False),
-        ("/static/locales/zh-CN.json", True),
-        ("/static/locales/", True),
-        ("/api/locales/", False),
-        ("/api/locales/zh-CN.json", False),
-        ("/static/js/*", True),
-        ("/static/js/ap*", True),
-        ("/api/te*", True),  # the start of /api/test-bark
-        ("/api/zz*", False),
-        ("/api/nothing/*", False),
-        ("/api/tasks/<task_id>", True),
-        ("/api/tasks/{task_id}/submit", True),
-        ("/api/tasks/", True),
-        ("/api/system/<endpoint>", True),
-        ("/api/nothing/<endpoint>", False),
-        ("/api/feedback-config", False),
-        ("/fonts/<filename>", True),
-        ("/apidocs", True),
-    ],
-)
-def test_a_route_is_judged_by_the_url_map(
-    url_map: Map, route: str, expected: bool
-) -> None:
-    assert route_is_served(url_map, route) is expected
-
-
-def test_a_route_that_is_not_served_is_reported(url_map: Map) -> None:
-    texts = {
-        "a.md": "See `/api/nothing`.\n```\ncurl localhost:8080/api/health\n```\n",
-        "b.js": "// POST /api/nothing/here",
-        "c.py": "# GET /api/health and /static/js/*",
-    }
-    assert unserved_routes(url_map, texts) == [
-        "a.md:1: /api/nothing",
-        "b.js:1: /api/nothing/here",
-    ]
-
-
-def test_a_file_that_the_package_does_not_have_is_reported(url_map: Map) -> None:
-    texts = {
-        "a.md": (
-            "`/static/js/app.js`, `/static/js/nothing.js`, `/icons/nothing.png`,\n"
-            "`/sounds/nothing.wav` and `/fonts/nothing.woff2`"
-        )
-    }
-    assert missing_assets(url_map, texts) == [
-        "a.md:1: /static/js/nothing.js",
-        "a.md:1: /icons/nothing.png",
-        "a.md:2: /sounds/nothing.wav",
-        "a.md:2: /fonts/nothing.woff2",
-    ]
-
-
-def test_only_a_file_under_a_folder_the_app_serves_is_an_asset(url_map: Map) -> None:
-    texts = {
-        "a.md": "`/api/health.json` `/static/js/` `/static/js/<name>.js` `/static/js/*.js` `/static/js/app.js`"
-    }
-    routes = [route for _name, _line, route in named_assets(url_map, texts)]
-    assert routes == ["/static/js/app.js"]
 
 
 @pytest.mark.parametrize(
@@ -1077,15 +700,6 @@ def test_hash_names_and_prose_are_told_apart() -> None:
     assert {line for line, _t in prose} == {1, 2}
 
 
-def test_the_corpus_is_what_the_check_is_about() -> None:
-    names, prose = code_names_and_prose()
-    assert len(prose) >= 100
-    assert {"_send_single_notification", "_persist", "_watched_write_lock"} <= names
-    assert "src/ai_intervention_agent/web_ui_routes/static.py" in prose
-    assert "pyproject.toml" in prose
-    assert any(name.endswith(".js") for name in prose)
-
-
 @pytest.mark.parametrize(
     ("text", "names"),
     [
@@ -1141,23 +755,3 @@ def test_an_identifier_that_nothing_has_is_reported() -> None:
         "a.py:6: stale_gone_name",
         "b.md:1: TaskQueue.add_stale_task",
     ]
-
-
-@pytest.mark.parametrize(
-    ("name", "resolved"),
-    [
-        ("task_changed", True),
-        ("task_status_change", False),
-        ("TaskQueue.add_task", True),
-        ("TaskQueue.add_stale_task", False),
-        ("self._no_such_private_part", True),  # a private part is read by (B)
-        ("mcp_auth", True),  # external
-        ("ServerSession.list_roots", True),  # external, dotted
-        ("ServerSession.disable_roots", False),
-        ("formatWithBidiIsolate", False),
-    ],
-)
-def test_a_name_is_resolved_by_the_words_of_the_repo_or_the_external_list(
-    name: str, resolved: bool
-) -> None:
-    assert is_resolved(name, known_words()) is resolved

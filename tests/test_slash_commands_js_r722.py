@@ -14,6 +14,11 @@ catalogue request fails, and whether listeners leak after a reload.
 The wiring tests pin the places where forgetting one file silently ships a
 half-working feature (template tag, webview tag, packaging lists, locale keys,
 CSS for both hosts).
+
+The Rust cutover removed the Python code that this file tested. The page no longer loads the script
+through a template tag, and the Python route that computed its cache-busting version is gone, so the
+two wiring checks of the script tag went. The marker on the textarea stays. The record is
+docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -35,7 +40,6 @@ WEB_JS = STATIC_DIR / "js" / "slash-commands.js"
 PLUGIN_DIR = REPO_ROOT / "packages" / "vscode"
 PLUGIN_JS = PLUGIN_DIR / "slash-commands.js"
 TEMPLATE = REPO_ROOT / "src" / "ai_intervention_agent" / "templates" / "web_ui.html"
-WEB_UI_PY = REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui.py"
 WEB_CSS = STATIC_DIR / "css" / "main.css"
 PLUGIN_CSS = PLUGIN_DIR / "webview.css"
 WEBVIEW_TS = PLUGIN_DIR / "webview.ts"
@@ -1839,30 +1843,12 @@ class TestSharedFileParity(unittest.TestCase):
 
 
 class TestWebUiWiring(unittest.TestCase):
-    def test_template_marks_the_textarea_and_loads_the_script_with_a_nonce(
-        self,
-    ) -> None:
+    def test_template_marks_the_textarea(self) -> None:
         html = TEMPLATE.read_text(encoding="utf-8")
         textarea = re.search(r"<textarea[^>]*id=\"feedback-text\"[^>]*>", html, re.S)
         self.assertIsNotNone(textarea)
         assert textarea is not None
         self.assertIn("data-aiia-slash-commands", textarea.group(0))
-        script = re.search(
-            r"<script\s[^>]*src=\"/static/js/slash-commands\.js\?v=\{\{ slash_commands_version \}\}\"[^>]*>",
-            html,
-            re.S,
-        )
-        self.assertIsNotNone(script, "slash-commands.js script tag missing")
-        assert script is not None
-        self.assertIn("defer", script.group(0))
-        self.assertIn('nonce="{{ csp_nonce }}"', script.group(0))
-
-    def test_template_context_exposes_the_cache_busting_version(self) -> None:
-        source = WEB_UI_PY.read_text(encoding="utf-8")
-        self.assertRegex(
-            source,
-            r'"slash_commands_version":\s*_compute_file_version\(\s*str\(static_dir / "js" / "slash-commands\.js"\)\s*\)',
-        )
 
     def test_stylesheet_defines_the_popup_and_wins_over_light_theme_span_rule(
         self,

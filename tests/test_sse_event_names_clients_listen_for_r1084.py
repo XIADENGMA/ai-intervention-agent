@@ -5,8 +5,13 @@ Pins:
 * VS Code panel (``webview-ui.js``) and extension host (``extension.ts``) listen only for
   registered events, ``heartbeat``, ``gap_warning``, or (host) legacy unnamed ``message``;
 * Events no client handles are exactly ``log_level_changed`` and ``oversize_drop``, matching
-  ``EVENT_SCHEMAS``; page coverage is in ``test_feat_sse_cross_language_schema_r297.py``;
+  the registry in ``crates/ai-intervention-agent/src/tasks/schemas.rs``; the page is the Rust page,
+  whose event names ``aiia-ui-core`` tests;
 * Event-name scanners are checked on synthetic input.
+
+The Rust cutover removed the Python code that this file tested. The page and the Python registry are gone;
+the panel and the host stay, and the registry is read from the Rust source. The record is
+docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -16,12 +21,21 @@ from pathlib import Path
 
 import pytest
 
-from ai_intervention_agent.sse_event_schemas import EVENT_SCHEMAS
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PAGE = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "multi_task.js"
+SCHEMAS_RS = (
+    REPO_ROOT / "crates" / "ai-intervention-agent" / "src" / "tasks" / "schemas.rs"
+)
 PANEL = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
 HOST = REPO_ROOT / "packages" / "vscode" / "extension.ts"
+
+# The registered events: the ``name`` of every ``EventSchema`` in the Rust registry.
+EVENT_SCHEMAS = frozenset(
+    re.findall(
+        r'^\s*name: "([a-z_]+)",',
+        SCHEMAS_RS.read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+)
 
 # The bus sends these without going through ``emit()`` (so they are not registered), and the old protocol's
 # unnamed events arrive as ``message``.
@@ -47,7 +61,6 @@ def host_events(text: str) -> set[str]:
 
 def handled_by(client: str) -> set[str]:
     path, scan = {
-        "page": (PAGE, listeners),
         "panel": (PANEL, listeners),
         "host": (HOST, host_events),
     }[client]
@@ -76,15 +89,24 @@ class TestEveryNameIsOneTheServerCanSend:
         )
 
 
+class TestTheRegistryIsFound:
+    def test_the_registry_holds_the_four_events(self) -> None:
+        assert {
+            "task_changed",
+            "config_changed",
+            "log_level_changed",
+            "oversize_drop",
+        } == EVENT_SCHEMAS
+
+
 class TestTheEventsNobodyHandlesAreTheServerOnlyOnes:
     def test_the_registered_events_that_no_client_handles(self) -> None:
-        handled = handled_by("page") | handled_by("panel") | handled_by("host")
+        handled = handled_by("panel") | handled_by("host")
         unhandled = set(EVENT_SCHEMAS) - handled
         assert unhandled == SERVER_ONLY, (
             f"the registered events that no client handles are {sorted(unhandled)}, "
-            f"not {sorted(SERVER_ONLY)}: update their descriptions in sse_event_schemas.py (they say who "
-            "handles the event and who does not), _SERVER_ONLY_EVENTS in "
-            "test_feat_sse_cross_language_schema_r297.py, and this test"
+            f"not {sorted(SERVER_ONLY)}: update their descriptions in tasks/schemas.rs (they say who "
+            "handles the event and who does not) and this test"
         )
 
 

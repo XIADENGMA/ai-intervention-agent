@@ -3,6 +3,8 @@
 启用规则用了 CSS ``!important`` 渐变时，inline 背景色无法表达禁用。
 须有深/浅主题的 ``:disabled`` 规则（含 ``!important``）；
 ``enableSubmitButton`` 不得写 inline 颜色，但仍切换 ``disabled`` 属性。
+
+The Rust cutover removed the Python code that this file tested. The tests that read the removed page script are gone. The stylesheet checks stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -13,7 +15,6 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 CSS_PATH = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "css" / "main.css"
-APP_JS_PATH = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "app.js"
 
 
 def _read(path: Path) -> str:
@@ -90,108 +91,6 @@ class TestCssDisabledRuleHasOverride(unittest.TestCase):
         assert match is not None
         block = match.group(1)
         self.assertIn("!important", block)
-
-
-class TestJsDoesNotInlineColorForButtons(unittest.TestCase):
-    """app.js 不再给 #submit-btn / #insert-code-btn 写 inline background/color/cursor。"""
-
-    def _function_body(self, name: str) -> str:
-        js = _read(APP_JS_PATH)
-        match = re.search(
-            rf"function {re.escape(name)}\(\)\s*\{{(.*?)\n\}}",
-            js,
-            re.DOTALL,
-        )
-        assert match is not None, f"无法在 app.js 找到函数 {name}"
-        return match.group(1)
-
-    def test_enable_does_not_set_submit_btn_inline_color(self) -> None:
-        body = self._function_body("enableSubmitButton")
-        forbidden_patterns = [
-            r"submitBtn\.style\.backgroundColor",
-            r"submitBtn\.style\.color",
-            r"submitBtn\.style\.cursor",
-        ]
-        for pat in forbidden_patterns:
-            self.assertNotRegex(
-                body,
-                pat,
-                msg=(
-                    f"enableSubmitButton 不能再写 inline {pat}——"
-                    "CSS :disabled 规则已接管禁用视觉，inline non-important 在 CSS "
-                    "!important 面前永远输，这里写了也只是死代码，但读起来误导后人 "
-                    "(让人以为 JS 才是禁用降级的真相)。"
-                ),
-            )
-
-    def test_enable_does_not_set_insert_btn_inline_color(self) -> None:
-        body = self._function_body("enableSubmitButton")
-        forbidden_patterns = [
-            r"insertBtn\.style\.backgroundColor",
-            r"insertBtn\.style\.color",
-            r"insertBtn\.style\.cursor",
-        ]
-        for pat in forbidden_patterns:
-            self.assertNotRegex(body, pat)
-
-
-class TestJsStillTogglesDisabledAttribute(unittest.TestCase):
-    """删 inline color 时不能顺手删掉 .disabled 切换，否则按钮仍能被点击。"""
-
-    def _function_body(self, name: str) -> str:
-        js = _read(APP_JS_PATH)
-        match = re.search(
-            rf"function {re.escape(name)}\(\)\s*\{{(.*?)\n\}}",
-            js,
-            re.DOTALL,
-        )
-        assert match is not None
-        return match.group(1)
-
-    def test_enable_sets_submit_disabled_false(self) -> None:
-        body = self._function_body("enableSubmitButton")
-        self.assertRegex(body, r"submitBtn\.disabled\s*=\s*false")
-
-    def test_enable_sets_insert_disabled_false(self) -> None:
-        body = self._function_body("enableSubmitButton")
-        self.assertRegex(body, r"insertBtn\.disabled\s*=\s*false")
-
-
-class TestFeedbackTextareaInlineStyleRemoved(unittest.TestCase):
-    """``feedback-text`` 禁用样式在 CSS；JS 不得再写 textarea inline 颜色。"""
-
-    def _function_body(self, name: str) -> str:
-        js = _read(APP_JS_PATH)
-        match = re.search(
-            rf"function {re.escape(name)}\(\)\s*\{{(.*?)\n\}}",
-            js,
-            re.DOTALL,
-        )
-        assert match is not None
-        return match.group(1)
-
-    def test_enable_does_not_inline_feedback_text_color(self) -> None:
-        body = self._function_body("enableSubmitButton")
-        forbidden = [
-            r"feedbackText\.style\.backgroundColor",
-            r"feedbackText\.style\.color",
-            r"feedbackText\.style\.cursor",
-        ]
-        for pat in forbidden:
-            self.assertNotRegex(
-                body,
-                pat,
-                msg=(
-                    f"enableSubmitButton 不能再写 inline {pat}；"
-                    "禁用视觉应在 CSS .feedback-textarea:disabled（深+浅两套）。"
-                    "inline 写法会在浅色主题引入 dark-theme-only hex 导致错位，"
-                    "与 submit 按钮同类 bug 相同。"
-                ),
-            )
-
-    def test_enable_still_sets_disabled_false(self) -> None:
-        body = self._function_body("enableSubmitButton")
-        self.assertRegex(body, r"feedbackText\.disabled\s*=\s*false")
 
 
 if __name__ == "__main__":

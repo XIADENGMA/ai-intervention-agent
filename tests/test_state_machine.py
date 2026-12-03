@@ -1,8 +1,11 @@
-"""``state_machine.py`` 单元测试与前端 JS 常量同步。
+"""前端状态机 JS 与 Rust 常量同步。
 
-1. 常量表：状态集合与迁移表形态、自检
-2. ``StateMachine``：合法/非法迁移、订阅
-3. ``static/js/state.js`` 与 ``packages/vscode/webview-state.js`` 内容一致，常量与 Python 对齐
+``static/js/state.js`` 与 ``packages/vscode/webview-state.js`` 内容一致，常量与
+``crates/aiia-ui-core/src/state_machine.rs`` 对齐。
+
+The Rust cutover removed the Python code that this file tested. The behavior tests of
+``state_machine.py`` are recorded in the vector ``tasks_gap_state_machine`` and replayed in Rust.
+The sync check now reads the Rust source. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -11,128 +14,12 @@ import re
 import unittest
 from pathlib import Path
 
-from ai_intervention_agent.state_machine import (
-    ConnectionStatus,
-    ContentStatus,
-    InteractionPhase,
-    InvalidTransition,
-    StateMachine,
-    flatten_targets,
-    list_all_states,
-    list_transitions,
-    validate_transition_table,
-)
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 WEB_STATE_JS = (
     REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js" / "state.js"
 )
 VSCODE_STATE_JS = REPO_ROOT / "packages" / "vscode" / "webview-state.js"
-
-
-# ---------------------------------------------------------------------------
-# 常量表 / 表结构
-# ---------------------------------------------------------------------------
-class TestConstants(unittest.TestCase):
-    def test_connection_values_are_lowercase_words(self):
-        for s in ConnectionStatus.ALL:
-            self.assertRegex(s, r"^[a-z_]+$", f"{s!r} 应为小写下划线字符串")
-
-    def test_content_values_are_lowercase_words(self):
-        for s in ContentStatus.ALL:
-            self.assertRegex(s, r"^[a-z_]+$")
-
-    def test_interaction_values_are_lowercase_words(self):
-        for s in InteractionPhase.ALL:
-            self.assertRegex(s, r"^[a-z_]+$")
-
-    def test_all_values_are_unique_inside_each_kind(self):
-        for kind, values in list_all_states().items():
-            self.assertEqual(len(values), len(set(values)), f"{kind}: 存在重复状态值")
-
-    def test_module_level_validation_passes(self):
-        validate_transition_table()
-
-    def test_no_isolated_target_states(self):
-        """每个作为 target 的状态都必须是该种的合法状态（已被 validate 覆盖，
-        但在这里独立断言一次，作为 spec 可读文档）。"""
-        all_states = list_all_states()
-        for kind, targets in {k: flatten_targets(k) for k in all_states}.items():
-            self.assertTrue(
-                targets.issubset(set(all_states[kind])),
-                f"{kind}: 目标集 {targets} 不是合法状态子集",
-            )
-
-
-# ---------------------------------------------------------------------------
-# StateMachine 行为
-# ---------------------------------------------------------------------------
-class TestStateMachineBehavior(unittest.TestCase):
-    def test_legal_transition_fires_listener(self):
-        sm = StateMachine("connection", initial=ConnectionStatus.IDLE)
-        seen: list[tuple[str, str]] = []
-        sm.on_change(lambda p, n: seen.append((p, n)))
-        sm.transition(ConnectionStatus.CONNECTING)
-        sm.transition(ConnectionStatus.CONNECTED)
-        self.assertEqual(
-            seen,
-            [
-                (ConnectionStatus.IDLE, ConnectionStatus.CONNECTING),
-                (ConnectionStatus.CONNECTING, ConnectionStatus.CONNECTED),
-            ],
-        )
-        self.assertEqual(sm.status, ConnectionStatus.CONNECTED)
-
-    def test_noop_transition_does_not_fire_listener(self):
-        sm = StateMachine("connection", initial=ConnectionStatus.IDLE)
-        fired = 0
-
-        def cb(_p: str, _n: str) -> None:
-            nonlocal fired
-            fired += 1
-
-        sm.on_change(cb)
-        sm.transition(ConnectionStatus.IDLE)
-        self.assertEqual(fired, 0)
-
-    def test_illegal_transition_raises(self):
-        sm = StateMachine("connection", initial=ConnectionStatus.IDLE)
-        with self.assertRaises(InvalidTransition):
-            sm.transition(ConnectionStatus.CONNECTED)
-
-    def test_unsubscribe_stops_listener(self):
-        sm = StateMachine("content", initial=ContentStatus.SKELETON)
-        calls = []
-        unsub = sm.on_change(lambda p, n: calls.append((p, n)))
-        sm.transition(ContentStatus.LOADING)
-        unsub()
-        sm.transition(ContentStatus.READY)
-        self.assertEqual(len(calls), 1)
-
-    def test_listener_exception_does_not_break_state(self):
-        sm = StateMachine("interaction", initial=InteractionPhase.VIEWING)
-
-        def boom(_p: str, _n: str) -> None:
-            raise RuntimeError("boom")
-
-        sm.on_change(boom)
-        sm.transition(InteractionPhase.COMPOSING)
-        self.assertEqual(sm.status, InteractionPhase.COMPOSING)
-
-    def test_reset_ignores_transition_rules(self):
-        sm = StateMachine("connection", initial=ConnectionStatus.IDLE)
-        sm.transition(ConnectionStatus.CONNECTING)
-        sm.transition(ConnectionStatus.CONNECTED)
-        sm.reset(ConnectionStatus.IDLE)
-        self.assertEqual(sm.status, ConnectionStatus.IDLE)
-
-    def test_unknown_kind_raises(self):
-        with self.assertRaises(ValueError):
-            StateMachine("unknown", initial="x")
-
-    def test_illegal_initial_raises(self):
-        with self.assertRaises(ValueError):
-            StateMachine("connection", initial="ghost")
+RUST_STATE = REPO_ROOT / "crates" / "aiia-ui-core" / "src" / "state_machine.rs"
 
 
 # ---------------------------------------------------------------------------
@@ -164,12 +51,37 @@ def _parse_js_const_block(js: str, name: str) -> dict[str, str]:
     return dict(_JS_KV_RE.findall(body))
 
 
+def _rust_constants(rust: str, module: str) -> dict[str, str]:
+    """``{'IDLE': 'idle', ...}`` from ``pub mod <module> { pub const IDLE: &str = "idle"; ... }``。"""
+    block = re.search(
+        r"pub mod " + re.escape(module) + r" \{([^}]*)\}", rust, re.DOTALL
+    )
+    if not block:
+        return {}
+    return dict(re.findall(r'pub const ([A-Z_]+): &str = "([a-z_]+)";', block.group(1)))
+
+
+def _rust_table(rust: str, name: str) -> dict[str, list[str]]:
+    """``const <NAME>: Table = &[("idle", &["connecting", ...]), ...];`` 的起点与终点。"""
+    block = re.search(r"const " + name + r": Table = &\[(.*?)\n\];", rust, re.DOTALL)
+    if not block:
+        return {}
+    return {
+        state: re.findall(r'"([a-z_]+)"', targets)
+        for state, targets in re.findall(
+            r'\("([a-z_]+)", &\[([^\]]*)\]\)', block.group(1)
+        )
+    }
+
+
 class TestJsSync(unittest.TestCase):
     def setUp(self) -> None:
         self.assertTrue(WEB_STATE_JS.exists(), f"缺少文件: {WEB_STATE_JS}")
         self.assertTrue(VSCODE_STATE_JS.exists(), f"缺少文件: {VSCODE_STATE_JS}")
+        self.assertTrue(RUST_STATE.exists(), f"缺少文件: {RUST_STATE}")
         self.web_src = WEB_STATE_JS.read_text(encoding="utf-8")
         self.vsc_src = VSCODE_STATE_JS.read_text(encoding="utf-8")
+        self.rust_src = RUST_STATE.read_text(encoding="utf-8")
 
     def test_two_js_files_are_byte_identical(self):
         self.assertEqual(
@@ -178,53 +90,40 @@ class TestJsSync(unittest.TestCase):
             "state.js 两端内容必须完全一致；如需差异请重新同步或重构为共享构建产物",
         )
 
-    def test_connection_status_constants_match_python(self):
+    def test_the_rust_constants_are_found(self):
+        self.assertEqual(len(_rust_constants(self.rust_src, "connection_status")), 6)
+        self.assertEqual(len(_rust_constants(self.rust_src, "content_status")), 5)
+        self.assertEqual(len(_rust_constants(self.rust_src, "interaction_phase")), 4)
+        for name in ("CONNECTION", "CONTENT", "INTERACTION"):
+            self.assertTrue(_rust_table(self.rust_src, name), name)
+
+    def test_connection_status_constants_match_rust(self):
         js_map = _parse_js_const_block(self.web_src, "ConnectionStatus")
-        py_map = {
-            "IDLE": ConnectionStatus.IDLE,
-            "CONNECTING": ConnectionStatus.CONNECTING,
-            "CONNECTED": ConnectionStatus.CONNECTED,
-            "DISCONNECTED": ConnectionStatus.DISCONNECTED,
-            "RETRYING": ConnectionStatus.RETRYING,
-            "CLOSED": ConnectionStatus.CLOSED,
-        }
-        self.assertEqual(js_map, py_map, "JS ConnectionStatus 与 Python 不一致")
+        rust_map = _rust_constants(self.rust_src, "connection_status")
+        self.assertEqual(js_map, rust_map, "JS ConnectionStatus 与 Rust 不一致")
 
-    def test_content_status_constants_match_python(self):
+    def test_content_status_constants_match_rust(self):
         js_map = _parse_js_const_block(self.web_src, "ContentStatus")
-        py_map = {
-            "SKELETON": ContentStatus.SKELETON,
-            "LOADING": ContentStatus.LOADING,
-            "READY": ContentStatus.READY,
-            "EMPTY": ContentStatus.EMPTY,
-            "ERROR": ContentStatus.ERROR,
-        }
-        self.assertEqual(js_map, py_map, "JS ContentStatus 与 Python 不一致")
+        rust_map = _rust_constants(self.rust_src, "content_status")
+        self.assertEqual(js_map, rust_map, "JS ContentStatus 与 Rust 不一致")
 
-    def test_interaction_phase_constants_match_python(self):
+    def test_interaction_phase_constants_match_rust(self):
         js_map = _parse_js_const_block(self.web_src, "InteractionPhase")
-        py_map = {
-            "VIEWING": InteractionPhase.VIEWING,
-            "COMPOSING": InteractionPhase.COMPOSING,
-            "SUBMITTING": InteractionPhase.SUBMITTING,
-            "COOLDOWN": InteractionPhase.COOLDOWN,
-        }
-        self.assertEqual(js_map, py_map, "JS InteractionPhase 与 Python 不一致")
+        rust_map = _rust_constants(self.rust_src, "interaction_phase")
+        self.assertEqual(js_map, rust_map, "JS InteractionPhase 与 Rust 不一致")
 
-    def test_transitions_table_keys_match_python(self):
-        """JS 文件 TRANSITIONS 块应与 Python 的迁移起点集一致。
+    def test_transitions_table_keys_match_rust(self):
+        """JS 文件 TRANSITIONS 块应与 Rust 的迁移起点集一致。
 
         仅对 keys 做断言（JS 数组 value 里的字符串列表在 minify 后可能被
         写成多行，这里不强行解析，避免脆弱）。
         """
-        py_trans = list_transitions()
-        for kind in py_trans:
-            expected_states = set(py_trans[kind].keys())
-            for state in expected_states:
+        for name in ("CONNECTION", "CONTENT", "INTERACTION"):
+            for state in _rust_table(self.rust_src, name):
                 self.assertIn(
                     f"{state}:",
                     self.web_src,
-                    f"state.js 的 TRANSITIONS.{kind} 块缺少起点 {state!r}",
+                    f"state.js 的 TRANSITIONS.{name.lower()} 块缺少起点 {state!r}",
                 )
 
     def test_iife_attaches_global_AIIAState(self):

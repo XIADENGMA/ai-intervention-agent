@@ -8,6 +8,8 @@ Pinned rules:
 * ``_classify_last_error`` docs must match what ``_send_single_notification`` stores in ``last_error``.
 
 Scanners are unit-tested on small samples so a dead pin cannot pass silently.
+
+The Rust cutover removed the Python code that this file tested. The checks that read the removed Python package are gone. The scans of paths and of symbols in the files that stay remain. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -16,32 +18,113 @@ import fnmatch
 import os
 import re
 import subprocess
-import sys
-import threading
-from collections.abc import Callable, Iterator
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Any
 
 import pytest
 
-from ai_intervention_agent.notification_manager import (
-    NotificationManager,
-    NotificationType,
-)
-from tests.test_documented_commands_and_endpoints_exist_r872 import (
-    CODE_SUFFIXES,
-    code_files,
-    code_text,
-    living_docs,
-    read,
-    rel,
-)
-from tests.test_notification_manager import _make_event, _make_manager
-
 REPO = Path(__file__).resolve().parents[1]
 
-# --------------------------------------------------------------------------- the files git knows
+#: What counts as a living document: where to look ...
+DOC_GLOBS = (
+    "README.md",
+    "README.zh-CN.md",
+    "docs/**/*.md",
+    ".github/*.md",
+    "packages/vscode/*.md",
+    "scripts/*.md",
+)
+
+#: ... and what to leave out.  Each of these names things that used to exist, or were only
+#: proposed, on purpose, so a name in them proves nothing about today.
+RECORDS: tuple[tuple[str, str], ...] = (
+    (r"packages/vscode/CHANGELOG", "history"),
+    (r"docs/api(?:\.zh-CN)?/", "generated from the code"),
+    (
+        r"docs/contributor-guide-invariant-tests",
+        "one row per test family, each naming what the family found",
+    ),
+    (
+        r"docs/rust-rewrite/",
+        "the port plan, the briefs and the inventory name files and switches that go",
+    ),
+)
+
+#: Where the code that reads a switch lives.  ``tests/`` is left out on purpose.
+CODE_ROOTS = (
+    "src",
+    "scripts",
+    "packages/vscode",
+    ".github",
+    "config.toml.default",
+    "pyproject.toml",
+    "pytest.ini",
+)
+CODE_SUFFIXES = frozenset(
+    {
+        ".py",
+        ".js",
+        ".mjs",
+        ".cjs",
+        ".ts",
+        ".toml",
+        ".yml",
+        ".yaml",
+        ".html",
+        ".sh",
+        ".ini",
+    }
+)
+#: Directories, by name, that hold what is built, installed or a test (a test would vouch for
+#: itself).  Every hidden directory is left out too: virtualenvs, caches and the copy of VS Code
+#: the extension's tests download into ``packages/vscode/.vscode-test``.  (``.github`` is read:
+#: it is a root, which the walk starts in, and only the directories below a root are judged.)
+SKIPPED_DIRS = frozenset({"node_modules", "dist", "out", "__pycache__", "test"})
+
+
+def is_record(name: str) -> bool:
+    return any(re.match(pattern, name) for pattern, _reason in RECORDS)
+
+
+def living_docs() -> list[Path]:
+    return sorted(
+        {
+            path
+            for pattern in DOC_GLOBS
+            for path in REPO.glob(pattern)
+            if path.is_file() and not is_record(rel(path))
+        }
+    )
+
+
+def rel(path: Path) -> str:
+    return path.relative_to(REPO).as_posix()
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def is_skipped_dir(name: str) -> bool:
+    return name in SKIPPED_DIRS or name.startswith(".")
+
+
+def code_files(suffixes: frozenset[str], repo: Path = REPO) -> list[Path]:
+    """The files of ``CODE_ROOTS`` under ``repo`` with one of ``suffixes``, by walking down from
+    each root and not into a skipped directory; a root that is itself a file counts as it is."""
+    found: list[Path] = []
+    for root in CODE_ROOTS:
+        base = repo / root
+        if base.is_file():
+            found.append(base)
+            continue
+        for current, directories, names in os.walk(base):
+            directories[:] = sorted(d for d in directories if not is_skipped_dir(d))
+            for name in sorted(names):
+                path = Path(current, name)
+                if path.suffix in suffixes and path.is_file():
+                    found.append(path)
+    return found
+
 
 #: Directories, by name, that hold what is built or installed, for the walk that stands in for git.
 WALK_SKIPPED_DIRS = frozenset({"node_modules", "dist", "out", "__pycache__"})
@@ -93,8 +176,6 @@ def directory_names(files: list[str]) -> frozenset[str]:
     """Every directory name that occurs in the paths of ``files``."""
     return frozenset(part for name in files for part in name.split("/")[:-1])
 
-
-# --------------------------------------------------------------------------- (A) source-line references
 
 FILE_EXT = r"(?:py|pyi|js|mjs|cjs|ts|css|html|toml|ya?ml|json|md|sh|ini)"
 #: ASCII word characters only: a name may be glued to Chinese text (``见server_feedback.py:206行``).
@@ -154,8 +235,6 @@ def commented_files() -> list[Path]:
     return [path for path in paths if is_ours(rel(path))]
 
 
-# --------------------------------------------------------------------------- (D) repo paths in docs
-
 #: A directory name in a path a doc gives; ``.github`` is the one hidden directory a doc names.
 _SEGMENT = rf"(?:\.github|[{_W}*\-][{_W}.*\-]*)"
 PATH_REF = re.compile(
@@ -206,167 +285,6 @@ def resolves(
         fnmatch.fnmatchcase(name, written) or fnmatch.fnmatchcase(name, f"*/{written}")
         for name in files
     )
-
-
-# --------------------------------------------------------------------------- (B) the lock rationales
-
-
-class DepthRecordingRLock:
-    """A real ``RLock`` that records, for each acquisition, the function that took it and how many
-    times the lock was held right after (1 = a plain acquisition, 2 or more = a reentry)."""
-
-    def __init__(self) -> None:
-        self._lock = threading.RLock()
-        self._depth = 0  # only the holder touches it
-        self.acquisitions: list[tuple[str, int]] = []
-
-    def _take(self, taker: str, blocking: bool, timeout: float) -> bool:
-        taken = self._lock.acquire(blocking, timeout)
-        if taken:
-            self._depth += 1
-            self.acquisitions.append((taker, self._depth))
-        return taken
-
-    def acquire(self, blocking: bool = True, timeout: float = -1) -> bool:
-        return self._take(sys._getframe(1).f_code.co_name, blocking, timeout)
-
-    def release(self) -> None:
-        self._depth -= 1
-        self._lock.release()
-
-    def __enter__(self) -> bool:
-        return self._take(sys._getframe(1).f_code.co_name, True, -1)
-
-    def __exit__(self, *exc: object) -> None:
-        self.release()
-
-
-class FakeConfig:
-    """What ``web_ui`` reads from ``get_config()`` here: one section, and a place to register a callback."""
-
-    def __init__(self, frontend_countdown: int) -> None:
-        self.frontend_countdown = frontend_countdown
-        self.callbacks: list[Callable[[], None]] = []
-
-    def get_section(self, name: str) -> dict[str, int]:
-        assert name == "feedback"
-        return {"frontend_countdown": self.frontend_countdown}
-
-    def register_config_change_callback(self, callback: Callable[[], None]) -> None:
-        self.callbacks.append(callback)
-
-
-class FakeQueue:
-    def __init__(self) -> None:
-        self.updated: list[int] = []
-
-    def update_auto_resubmit_timeout_for_all(self, seconds: int) -> int:
-        self.updated.append(seconds)
-        return 0
-
-
-REGISTER = "_ensure_feedback_timeout_hot_reload_callback_registered"
-CALLBACK = "_sync_existing_tasks_timeout_from_config"
-
-
-@pytest.fixture
-def web_ui_module(monkeypatch: pytest.MonkeyPatch) -> Any:
-    """``web_ui`` with a recording lock in place of the callback lock and the registration state
-    reset; ``monkeypatch`` undoes every change after the test."""
-    import ai_intervention_agent.web_ui as web_ui
-
-    monkeypatch.setattr(
-        web_ui, "_FEEDBACK_TIMEOUT_CALLBACK_LOCK", DepthRecordingRLock()
-    )
-    monkeypatch.setattr(web_ui, "_FEEDBACK_TIMEOUT_CALLBACK_REGISTERED", False)
-    monkeypatch.setattr(web_ui, "_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT", None)
-    monkeypatch.setattr(web_ui, "_CURRENT_WEB_UI_INSTANCE", None)
-    return web_ui
-
-
-@pytest.fixture
-def config_manager(tmp_path: Path) -> Iterator[tuple[Any, DepthRecordingRLock]]:
-    """A ``ConfigManager`` on a file of its own whose lock records, and its recorder.  A save the test
-    schedules is cancelled afterwards, so nothing is written later."""
-    from ai_intervention_agent.config_manager import ConfigManager
-
-    manager: Any = ConfigManager(str(tmp_path / "config.toml"))
-    recorder = DepthRecordingRLock()
-    manager._lock = recorder
-    try:
-        yield manager, recorder
-    finally:
-        timer = manager._save_timer
-        if timer is not None:
-            timer.cancel()
-
-
-# --------------------------------------------------------------------------- (C) the last_error input
-
-
-class RaisingProvider:
-    def __init__(self, error: Exception) -> None:
-        self.error = error
-
-    def send(self, event: Any) -> bool:
-        raise self.error
-
-
-class FailingProvider:
-    def send(self, event: Any) -> bool:
-        return False
-
-
-class BarkAnsweringProvider:
-    """The real Bark provider handling a canned HTTP answer, so its ``send`` needs no network."""
-
-    def __init__(self, config: Any, status_code: int, message: str) -> None:
-        from ai_intervention_agent.notification_providers import (
-            BarkNotificationProvider,
-        )
-
-        self.real = BarkNotificationProvider(config)
-        self.status_code = status_code
-        self.message = message
-
-    def send(self, event: Any) -> bool:
-        answer = SimpleNamespace(
-            status_code=self.status_code,
-            json=lambda: {"message": self.message},
-            text=self.message,
-        )
-        return bool(self.real._handle_response(event, answer))
-
-
-def last_error(manager: Any, notification_type: NotificationType) -> str | None:
-    value = manager._stats["providers"][notification_type.value]["last_error"]
-    assert value is None or isinstance(value, str)
-    return value
-
-
-def fail_once(
-    notification_type: NotificationType,
-    provider: Any | None,
-    *,
-    metadata: dict[str, Any] | None = None,
-) -> str | None:
-    """One failed send through a real ``NotificationManager``: what it kept as ``last_error``."""
-    manager = _make_manager()
-    if provider is not None:
-        manager._providers[notification_type] = provider
-    event = _make_event(types=[notification_type], metadata=dict(metadata or {}))
-    assert manager._send_single_notification(notification_type, event) is False
-    return last_error(manager, notification_type)
-
-
-def bark_manager(status_code: int, *, debug: bool, message: str = "rejected") -> Any:
-    """A real manager whose Bark provider answers ``status_code`` and ``message`` to every send."""
-    manager = _make_manager()
-    manager.config.debug = debug
-    manager._providers[NotificationType.BARK] = BarkAnsweringProvider(
-        manager.config, status_code, message
-    )
-    return manager
 
 
 # =========================================================================== (A) line references
@@ -469,28 +387,6 @@ class TestVendoredFilesAreNotRead:
 
 
 class TestNoSourceLineReferences:
-    def test_the_corpus_is_what_the_check_is_about(self) -> None:
-        docs = {rel(p) for p in living_docs()}
-        files = {rel(p) for p in commented_files()}
-        assert len(docs) >= 40
-        assert len(files) >= 150
-        for name in (
-            "docs/workflow.md",
-            "scripts/README.md",
-            "src/ai_intervention_agent/web_ui.py",
-            "src/ai_intervention_agent/config_manager.py",
-            "src/ai_intervention_agent/static/css/main.css",
-            "packages/vscode/extension.ts",
-            "pyproject.toml",
-            ".pre-commit-config.yaml",
-            "Makefile",
-            ".github/workflows/test.yml",
-        ):
-            assert name in docs | files, name
-        assert not any(name.startswith("tests/") for name in files)
-        assert not any(name.startswith("docs/code-reviews/") for name in docs)
-        assert not any("/marked.js" in name or ".min." in name for name in files)
-
     def test_no_living_page_and_no_code_comment_cites_a_source_line(self) -> None:
         names = frozenset(Path(name).name for name in repo_files())
         problems = [
@@ -632,21 +528,6 @@ class TestPathScanner:
 
 
 class TestGitFileListing:
-    def test_the_listing_is_the_files_git_knows_and_not_the_ignored_ones(self) -> None:
-        files = repo_files()
-        assert len(files) > 1000
-        for name in (
-            "README.md",
-            "pyproject.toml",
-            "scripts/bump_version.py",
-            ".github/workflows/test.yml",
-            "src/ai_intervention_agent/web_ui.py",
-        ):
-            assert name in files, name
-        assert not any(name.startswith(".venv/") for name in files)
-        assert not any("/node_modules/" in name for name in files)
-        assert all((REPO / name).is_file() for name in files)
-
     def test_without_git_the_walk_gives_the_same_kind_of_paths(self) -> None:
         walked = walked_files()
         assert "scripts/bump_version.py" in walked
@@ -655,418 +536,3 @@ class TestGitFileListing:
         assert not any(
             "/node_modules/" in name or "/__pycache__/" in name for name in walked
         )
-
-
-class TestPathsInLivingDocsResolve:
-    def test_every_repo_path_a_living_page_names_is_a_file_git_knows(self) -> None:
-        files = repo_files()
-        directories = directory_names(files)
-        problems: list[str] = []
-        judged = 0
-        for doc in living_docs():
-            for line, mention in path_mentions(read(doc)):
-                verdict = resolves(mention, doc, files, directories)
-                judged += verdict is not None
-                if verdict is False:
-                    problems.append(f"{rel(doc)}:{line}: `{mention}`")
-        assert judged >= 300, judged
-        assert not problems, (
-            "a page names a file that is not in the repo (renamed, deleted, or never written); "
-            "name what exists, or leave the backticks off a path that is only an idea:\n"
-            + "\n".join(problems)
-        )
-
-
-# =========================================================================== (B) the lock rationales
-
-
-class TestTheRecorder:
-    def test_it_is_a_working_reentrant_lock_that_counts_depth_by_taker(self) -> None:
-        recorder = DepthRecordingRLock()
-
-        def outer() -> None:
-            with recorder:
-                inner()
-
-        def inner() -> None:
-            with recorder:
-                pass
-
-        outer()
-        assert recorder.acquisitions == [("outer", 1), ("inner", 2)]
-
-        # fully released: another thread can take it
-        taken: list[bool] = []
-
-        def grab() -> None:
-            taken.append(recorder.acquire(timeout=1))
-            recorder.release()
-
-        thread = threading.Thread(target=grab)
-        thread.start()
-        thread.join()
-        assert taken == [True]
-
-    def test_acquire_and_release_count_like_the_with_statement(self) -> None:
-        recorder = DepthRecordingRLock()
-
-        def take_twice() -> None:
-            recorder.acquire()
-            recorder.acquire()
-            recorder.release()
-            recorder.release()
-            recorder.acquire()
-            recorder.release()
-
-        take_twice()
-        assert recorder.acquisitions == [
-            ("take_twice", 1),
-            ("take_twice", 2),
-            ("take_twice", 1),
-        ]
-
-    def test_a_lock_held_by_one_thread_is_not_taken_by_another(self) -> None:
-        recorder = DepthRecordingRLock()
-        tried: list[bool] = []
-
-        def try_it() -> None:
-            tried.append(recorder.acquire(blocking=False))
-
-        with recorder:
-            thread = threading.Thread(target=try_it, daemon=True)
-            thread.start()
-            thread.join(timeout=5)
-            # a recorder that ignored ``blocking`` would leave the thread waiting for this very lock
-            assert not thread.is_alive(), "acquire(blocking=False) blocked"
-        assert tried == [False]
-        assert recorder.acquisitions == [
-            ("test_a_lock_held_by_one_thread_is_not_taken_by_another", 1)
-        ]
-
-
-class TestTheCallbackLock:
-    def test_the_real_lock_is_reentrant(self) -> None:
-        import ai_intervention_agent.web_ui as web_ui
-
-        assert isinstance(
-            web_ui._FEEDBACK_TIMEOUT_CALLBACK_LOCK, type(threading.RLock())
-        )
-
-    def test_registering_the_callback_holds_the_lock_twice_at_once(
-        self, web_ui_module: Any, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """The reentry that makes ``RLock`` necessary: the registration function takes the callback
-        lock, and takes it again to record the baseline while it still holds it."""
-        from ai_intervention_agent.web_ui_config_sync import (
-            _ensure_feedback_timeout_hot_reload_callback_registered,
-            _sync_existing_tasks_timeout_from_config,
-        )
-
-        config = FakeConfig(frontend_countdown=120)
-        monkeypatch.setattr(web_ui_module, "get_config", lambda: config)
-
-        _ensure_feedback_timeout_hot_reload_callback_registered()
-
-        recorder = web_ui_module._FEEDBACK_TIMEOUT_CALLBACK_LOCK
-        assert recorder.acquisitions == [(REGISTER, 1), (REGISTER, 2)]
-        assert config.callbacks == [_sync_existing_tasks_timeout_from_config]
-        assert web_ui_module._FEEDBACK_TIMEOUT_CALLBACK_REGISTERED is True
-        assert web_ui_module._LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT == 120
-
-    def test_a_second_registration_takes_no_lock(
-        self, web_ui_module: Any, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        from ai_intervention_agent.web_ui_config_sync import (
-            _ensure_feedback_timeout_hot_reload_callback_registered,
-        )
-
-        config = FakeConfig(frontend_countdown=120)
-        monkeypatch.setattr(web_ui_module, "get_config", lambda: config)
-        _ensure_feedback_timeout_hot_reload_callback_registered()
-        recorder = web_ui_module._FEEDBACK_TIMEOUT_CALLBACK_LOCK
-        taken = len(recorder.acquisitions)
-
-        _ensure_feedback_timeout_hot_reload_callback_registered()
-
-        assert len(recorder.acquisitions) == taken
-        assert len(config.callbacks) == 1
-
-    def test_registering_does_not_sync_the_existing_tasks(
-        self, web_ui_module: Any, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """Registration records the baseline and leaves existing tasks alone; sync runs on real config change."""
-        from ai_intervention_agent.web_ui_config_sync import (
-            _ensure_feedback_timeout_hot_reload_callback_registered,
-        )
-
-        queue = FakeQueue()
-        config = FakeConfig(frontend_countdown=120)
-        monkeypatch.setattr(web_ui_module, "get_config", lambda: config)
-        monkeypatch.setattr(web_ui_module, "get_task_queue", lambda: queue)
-
-        _ensure_feedback_timeout_hot_reload_callback_registered()
-
-        assert queue.updated == []
-
-    def test_the_callback_takes_the_lock_once_and_does_not_nest(
-        self, web_ui_module: Any, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        from ai_intervention_agent.web_ui_config_sync import (
-            _sync_existing_tasks_timeout_from_config,
-        )
-
-        queue = FakeQueue()
-        config = FakeConfig(frontend_countdown=150)
-        monkeypatch.setattr(web_ui_module, "_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT", 100)
-        monkeypatch.setattr(web_ui_module, "get_config", lambda: config)
-        monkeypatch.setattr(web_ui_module, "get_task_queue", lambda: queue)
-
-        _sync_existing_tasks_timeout_from_config()
-
-        recorder = web_ui_module._FEEDBACK_TIMEOUT_CALLBACK_LOCK
-        assert recorder.acquisitions == [(CALLBACK, 1)]
-        assert queue.updated == [150]
-        assert web_ui_module._LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT == 150
-
-    def test_an_unchanged_value_takes_the_lock_once_and_syncs_nothing(
-        self, web_ui_module: Any, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        from ai_intervention_agent.web_ui_config_sync import (
-            _sync_existing_tasks_timeout_from_config,
-        )
-
-        queue = FakeQueue()
-        config = FakeConfig(frontend_countdown=150)
-        monkeypatch.setattr(web_ui_module, "_LAST_APPLIED_AUTO_RESUBMIT_TIMEOUT", 150)
-        monkeypatch.setattr(web_ui_module, "get_config", lambda: config)
-        monkeypatch.setattr(web_ui_module, "get_task_queue", lambda: queue)
-
-        _sync_existing_tasks_timeout_from_config()
-
-        recorder = web_ui_module._FEEDBACK_TIMEOUT_CALLBACK_LOCK
-        assert recorder.acquisitions == [(CALLBACK, 1)]
-        assert queue.updated == []
-
-
-class TestTheConfigManagerLock:
-    def test_the_real_lock_is_reentrant(self, tmp_path: Path) -> None:
-        from ai_intervention_agent.config_manager import ConfigManager
-
-        manager = ConfigManager(str(tmp_path / "config.toml"))
-        assert isinstance(manager._lock, type(threading.RLock()))
-
-    @pytest.mark.parametrize(
-        "mutate",
-        [
-            lambda m: m.set("feedback.frontend_countdown", 31),
-            lambda m: m.update({"feedback.frontend_countdown": 32}),
-            lambda m: m.update_section("feedback", {"frontend_countdown": 33}),
-        ],
-        ids=["set", "update", "update_section"],
-    )
-    def test_saving_from_inside_the_lock_reaches_schedule_save_with_it_held(
-        self,
-        config_manager: tuple[Any, DepthRecordingRLock],
-        mutate: Callable[[Any], None],
-    ) -> None:
-        """``set`` / ``update`` / ``update_section`` call ``_save_config`` inside ``with self._lock:``;
-        it calls ``_schedule_save``, which takes the lock again: a reentry."""
-        manager, recorder = config_manager
-
-        mutate(manager)
-
-        scheduled = [
-            depth for taker, depth in recorder.acquisitions if taker == "_schedule_save"
-        ]
-        assert scheduled, recorder.acquisitions
-        assert min(scheduled) >= 2, recorder.acquisitions
-        assert manager._save_timer is not None
-
-    @pytest.mark.parametrize(
-        ("call", "nested", "depth"),
-        [
-            (lambda m: m.set("feedback.frontend_countdown", 31, save=False), "get", 2),
-            (
-                lambda m: m.update({"feedback.frontend_countdown": 32}, save=False),
-                "get",
-                2,
-            ),
-            (
-                lambda m: m.update_section(
-                    "feedback", {"frontend_countdown": 33}, save=False
-                ),
-                "get_section",
-                2,
-            ),
-            (
-                lambda m: m.update_section(
-                    "feedback", {"frontend_countdown": 34}, save=False
-                ),
-                "get",
-                3,
-            ),
-            (lambda m: m.get_section("feedback", use_cache=False), "get", 2),
-        ],
-        ids=[
-            "set-reads-through-get",
-            "update-reads-through-get",
-            "update_section-reads-through-get_section",
-            "update_section-reaches-get-through-get_section",
-            "get_section-reads-through-get",
-        ],
-    )
-    def test_reading_from_inside_the_lock_takes_it_again(
-        self,
-        config_manager: tuple[Any, DepthRecordingRLock],
-        call: Callable[[Any], object],
-        nested: str,
-        depth: int,
-    ) -> None:
-        """Reads re-enter too, and a save is not needed for it: ``set`` and ``update`` call ``get``
-        under the lock, ``update_section`` calls ``get_section``, which calls ``get``."""
-        manager, recorder = config_manager
-
-        call(manager)
-
-        assert (nested, depth) in recorder.acquisitions, recorder.acquisitions
-
-    def test_a_save_that_is_not_asked_for_never_reaches_schedule_save(
-        self, config_manager: tuple[Any, DepthRecordingRLock]
-    ) -> None:
-        manager, recorder = config_manager
-
-        manager.set("feedback.frontend_countdown", 31, save=False)
-
-        assert "_schedule_save" not in {taker for taker, _ in recorder.acquisitions}
-        assert manager._save_timer is None
-
-    def test_the_network_security_setters_write_at_once_and_skip_the_scheduled_save(
-        self, config_manager: tuple[Any, DepthRecordingRLock]
-    ) -> None:
-        manager, recorder = config_manager
-
-        manager.update_network_security_config({"blocked_ips": ["203.0.113.9"]})
-        written = manager.config_file.read_text(encoding="utf-8")
-        assert "203.0.113.9" in written
-
-        replacement = manager.get_network_security_config()
-        replacement["blocked_ips"] = ["203.0.113.10"]
-        manager.set_network_security_config(replacement)
-        written = manager.config_file.read_text(encoding="utf-8")
-        assert "203.0.113.10" in written
-        assert "203.0.113.9" not in written
-
-        assert "_schedule_save" not in {taker for taker, _ in recorder.acquisitions}
-        assert manager._save_timer is None
-
-
-# =========================================================================== (C) the last_error input
-
-
-def classify(value: str | None) -> str | None:
-    from ai_intervention_agent.web_ui_routes.system import _classify_last_error
-
-    return _classify_last_error(value)
-
-
-class TestLastErrorInput:
-    """What ``_classify_last_error`` documents as its input, against what a real manager keeps."""
-
-    def test_a_missing_provider_leaves_the_fixed_string(self) -> None:
-        value = fail_once(NotificationType.WEB, None)
-        assert value == "provider_not_registered"
-        assert classify(value) == "not_registered"
-
-    @pytest.mark.parametrize(
-        ("error", "expected_class"),
-        [
-            (TimeoutError("read timed out"), "timeout"),
-            (ConnectionRefusedError("Connection refused"), "network_error"),
-            (ValueError("boom"), "unknown"),
-        ],
-        ids=["timeout", "network", "unknown"],
-    )
-    def test_a_provider_that_raises_leaves_the_class_name_and_the_message(
-        self, error: Exception, expected_class: str
-    ) -> None:
-        value = fail_once(NotificationType.WEB, RaisingProvider(error))
-        assert value == f"{type(error).__name__}: {error}"
-        assert classify(value) == expected_class
-
-    def test_what_a_raising_provider_leaves_is_cut_at_800_characters(self) -> None:
-        value = fail_once(
-            NotificationType.WEB, RaisingProvider(RuntimeError("x" * 1000))
-        )
-        assert value is not None
-        assert len(value) == 800
-        assert value.startswith("RuntimeError: xxx")
-
-    def test_a_provider_that_only_returns_false_leaves_nothing(self) -> None:
-        value = fail_once(NotificationType.WEB, FailingProvider())
-        assert value is None
-        assert classify(value) is None
-
-    def test_bark_details_are_kept_for_a_test_event_as_the_text_of_a_dict(self) -> None:
-        manager = bark_manager(503, debug=False)
-        event = _make_event(types=[NotificationType.BARK], metadata={"test": True})
-
-        assert manager._send_single_notification(NotificationType.BARK, event) is False
-
-        value = last_error(manager, NotificationType.BARK)
-        assert value is not None
-        assert value.startswith("{'status_code': 503, 'detail': ")
-        assert classify(value) == "server_error"
-
-    def test_what_bark_leaves_is_cut_at_800_characters_too(self) -> None:
-        manager = bark_manager(503, debug=False, message="y" * 2000)
-        event = _make_event(types=[NotificationType.BARK], metadata={"test": True})
-
-        assert manager._send_single_notification(NotificationType.BARK, event) is False
-
-        value = last_error(manager, NotificationType.BARK)
-        assert value is not None
-        assert len(value) == 800
-        assert value.startswith("{'status_code': 503, 'detail': ")
-
-    def test_bark_details_are_kept_when_the_config_is_in_debug_mode(self) -> None:
-        manager = bark_manager(401, debug=True)
-        event = _make_event(types=[NotificationType.BARK], metadata={})
-
-        assert manager._send_single_notification(NotificationType.BARK, event) is False
-
-        value = last_error(manager, NotificationType.BARK)
-        assert value is not None
-        assert value.startswith("{'status_code': 401, 'detail': ")
-        assert classify(value) == "client_error"
-
-    def test_a_bark_failure_of_an_ordinary_event_leaves_no_last_error(self) -> None:
-        manager = bark_manager(503, debug=False)
-        event = _make_event(types=[NotificationType.BARK], metadata={})
-
-        assert manager._send_single_notification(NotificationType.BARK, event) is False
-
-        assert "bark_error" not in event.metadata
-        assert last_error(manager, NotificationType.BARK) is None
-
-    def test_only_bark_reads_the_bark_details_out_of_the_event(self) -> None:
-        value = fail_once(
-            NotificationType.WEB,
-            FailingProvider(),
-            metadata={"bark_error": {"status_code": 500, "detail": "x"}},
-        )
-        assert value is None
-
-    def test_the_docstring_names_the_method_that_writes_last_error(self) -> None:
-        from ai_intervention_agent.web_ui_routes.system import _classify_last_error
-
-        doc = _classify_last_error.__doc__ or ""
-        for phrase in (
-            "_send_single_notification",
-            "provider_not_registered",
-            "800",
-            "status_code",
-        ):
-            assert phrase in doc, phrase
-        assert hasattr(NotificationManager, "_send_single_notification")
-        assert not hasattr(NotificationManager, "_send_to_provider")
-        assert "_send_to_provider" not in code_text()

@@ -7,6 +7,8 @@ VS Code panel listens for ``window-focus`` from the host.
 Source-text tests cover ``app.js``, ``webview-ui.js``, CSS, and ``webview.ts``.
 Known gap: a Web page loaded while already behind may animate until the first
 focus event; the panel gets state on ``ready``.
+
+The Rust cutover removed the Python code that this file tested. The tests that ran the removed page script are gone. The tests of the panel and the style sheets stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -19,19 +21,14 @@ from typing import Any
 
 import pytest
 
-from tests.test_app_toast_runtime_r452 import _app_harness, _node_available, _run_node
-from tests.test_lottie_canvas_lifecycle_r727 import PRELUDE
+from tests.test_app_toast_runtime_r452 import _node_available, _run_node
 from tests.test_options_unpin_r901 import PANEL_RULES, WEB_RULES, _merged, _specificity
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = REPO_ROOT / "src" / "ai_intervention_agent"
-WEB_JS = PACKAGE / "static" / "js" / "app.js"
-WEB_MIN_JS = PACKAGE / "static" / "js" / "app.min.js"
-WEB_CSS = PACKAGE / "static" / "css" / "main.css"
 WEB_MIN_CSS = PACKAGE / "static" / "css" / "main.min.css"
 VSCODE = REPO_ROOT / "packages" / "vscode"
 PANEL_JS = VSCODE / "webview-ui.js"
-PANEL_CSS = VSCODE / "webview.css"
 PANEL_TS = VSCODE / "webview.ts"
 
 CLASS_NAME = "aiia-ambient-paused"
@@ -40,508 +37,6 @@ PAUSE_ONLY = {"animation-play-state": "paused"}
 needs_node = pytest.mark.skipif(
     not _node_available(), reason="node runtime unavailable"
 )
-
-
-# ================================================================================================ the Web page
-WEB_PRELUDE = (
-    PRELUDE
-    + r"""
-const PAUSED = 'aiia-ambient-paused';
-const stopped = () => sandbox.document.documentElement.classList.contains(PAUSED);
-const counts = (a) => ({
-  play: a.calls.play, pause: a.calls.pause, resize: a.calls.resize, destroy: a.calls.destroy,
-  seeks: a.calls.goToAndStop.length, isPaused: a.isPaused,
-});
-const blur = () => windowEvent('blur');
-const focus = () => windowEvent('focus');
-async function start(theme = 'light') {
-  const lottieLog = installLottie();
-  const fetched = installFetch();
-  setTheme(theme);
-  const container = makeContainer();
-  run('initHourglassAnimation()');
-  await flush();
-  return { lottieLog, fetched, container, a: lottieLog.animations[0] };
-}
-"""
-)
-
-
-def _running(counts: dict[str, Any]) -> dict[str, Any]:
-    """What was done to start, move or end an animation. ``pause()`` repeats harmlessly, so it is not part of it."""
-    return {
-        name: counts[name]
-        for name in ("play", "resize", "destroy", "seeks", "isPaused")
-    }
-
-
-def _web(case_js: str) -> dict[str, Any]:
-    out: dict[str, Any] = json.loads(_run_node(_app_harness(WEB_PRELUDE + case_js)))
-    return out
-
-
-@needs_node
-class TestWebPage:
-    def test_a_page_nobody_told_anything_keeps_animating(self) -> None:
-        out = _web(
-            """
-            const { a } = await start();
-            done({ stopped: stopped(), counts: counts(a), warnings, errors });
-            """
-        )
-        assert out["stopped"] is False
-        assert out["counts"] == {
-            "play": 1,
-            "pause": 0,
-            "resize": 1,
-            "destroy": 0,
-            "seeks": 0,
-            "isPaused": False,
-        }
-        assert out["warnings"] == [] and out["errors"] == []
-
-    def test_losing_the_window_focus_freezes_the_sprout_and_the_css_loops(
-        self,
-    ) -> None:
-        out = _web(
-            """
-            const { a, lottieLog } = await start();
-            const before = counts(a);
-            blur();
-            done({
-              stopped: stopped(), before, after: counts(a),
-              loads: lottieLog.animations.length,
-            });
-            """
-        )
-        assert out["stopped"] is True
-        assert out["after"]["isPaused"] is True
-        assert out["after"]["pause"] == out["before"]["pause"] + 1
-        assert out["after"]["destroy"] == 0 and out["loads"] == 1, (
-            "freezing must keep the animation, not rebuild it"
-        )
-
-    def test_getting_the_focus_back_goes_on_from_the_same_frame(self) -> None:
-        out = _web(
-            """
-            const { a, lottieLog, fetched } = await start();
-            a.currentFrame = 37;
-            blur();
-            const frozen = counts(a);
-            focus();
-            done({
-              stopped: stopped(), frozen, resumed: counts(a), frame: a.currentFrame,
-              loads: lottieLog.animations.length, urls: fetched.urls.length,
-            });
-            """
-        )
-        assert out["stopped"] is False
-        assert out["resumed"]["isPaused"] is False
-        assert out["resumed"]["play"] == out["frozen"]["play"] + 1
-        assert out["resumed"]["resize"] == out["frozen"]["resize"] + 1, (
-            "a canvas the system reclaimed while it was out of sight must be redrawn"
-        )
-        assert out["resumed"]["seeks"] == 0 and out["frame"] == 37, (
-            "resuming must not seek, or the sprout would start over"
-        )
-        assert out["resumed"]["destroy"] == 0 and out["loads"] == 1
-        assert out["urls"] == 1, "the animation data is fetched once"
-
-    def test_repeated_events_do_nothing_more(self) -> None:
-        out = _web(
-            """
-            const { a } = await start();
-            const before = counts(a);
-            blur(); blur(); blur();
-            const frozen = counts(a);
-            focus(); focus();
-            done({ before, frozen, resumed: counts(a) });
-            """
-        )
-        assert out["frozen"]["pause"] == out["before"]["pause"] + 1
-        assert out["resumed"]["play"] == out["before"]["play"] + 1
-        assert out["resumed"]["resize"] == out["before"]["resize"] + 1
-
-    def test_a_hidden_page_that_is_shown_again_does_not_wait_for_the_focus_event(
-        self,
-    ) -> None:
-        # Chrome: blur -> visibilitychange(hidden); and on the way back visibilitychange(visible) -> focus, with
-        # document.hasFocus() still false when the page becomes visible.
-        out = _web(
-            """
-            const { a } = await start();
-            const before = counts(a);
-            blur();
-            setHidden(true);
-            const hidden = { stopped: stopped(), counts: counts(a) };
-            setHidden(false);
-            const shown = { stopped: stopped(), counts: counts(a) };
-            focus();
-            done({ before, hidden, shown, afterFocus: counts(a), warnings, errors });
-            """
-        )
-        assert out["hidden"]["stopped"] is True
-        assert out["hidden"]["counts"]["isPaused"] is True
-        assert out["hidden"]["counts"]["play"] == out["before"]["play"]
-        assert out["shown"]["stopped"] is False
-        assert out["shown"]["counts"]["isPaused"] is False
-        assert out["shown"]["counts"]["play"] == out["before"]["play"] + 1
-        assert out["afterFocus"] == out["shown"]["counts"], (
-            "the focus event that follows must not play a second time"
-        )
-        assert out["warnings"] == [] and out["errors"] == []
-
-    def test_a_tab_switched_to_while_the_address_bar_has_the_focus_ends_frozen(
-        self,
-    ) -> None:
-        # What a real Chrome 156 delivered when a tab was shown again by activating it: visibilitychange(visible),
-        # focus, and about 370 ms later blur (the address bar took the focus back).  Visible, but not focused: still.
-        out = _web(
-            """
-            const { a } = await start();
-            blur();
-            setHidden(true);
-            setHidden(false);
-            focus();
-            const moving = { stopped: stopped(), counts: counts(a) };
-            blur();
-            done({ moving, ended: { stopped: stopped(), counts: counts(a) }, warnings, errors });
-            """
-        )
-        assert out["moving"]["stopped"] is False
-        assert out["moving"]["counts"]["isPaused"] is False
-        assert out["ended"]["stopped"] is True
-        assert out["ended"]["counts"]["isPaused"] is True
-        assert out["warnings"] == [] and out["errors"] == []
-
-    def test_a_page_that_loads_hidden_is_frozen_from_the_start(self) -> None:
-        # A tab opened in the background: the dots must not run for as long as nobody looks at it.
-        out = _web(
-            """
-            installLottie();
-            installFetch();
-            setTheme('light');
-            makeContainer();
-            sandbox.document.hidden = true;
-            run('initHourglassAnimation()');
-            const whileHidden = stopped();
-            setHidden(false);
-            done({ whileHidden, shown: stopped() });
-            """
-        )
-        assert out == {"whileHidden": True, "shown": False}
-
-    def test_a_page_hidden_while_in_front_is_frozen_and_comes_back(self) -> None:
-        out = _web(
-            """
-            const { a, lottieLog } = await start();
-            const before = counts(a);
-            setHidden(true);
-            const hidden = { stopped: stopped(), counts: counts(a) };
-            setHidden(false);
-            done({ before, hidden, shown: { stopped: stopped(), counts: counts(a) }, loads: lottieLog.animations.length });
-            """
-        )
-        assert out["hidden"]["stopped"] is True
-        assert out["hidden"]["counts"]["isPaused"] is True
-        assert out["shown"]["stopped"] is False
-        assert out["shown"]["counts"]["isPaused"] is False
-        assert out["loads"] == 1
-
-    def test_a_focus_event_in_a_hidden_page_starts_nothing(self) -> None:
-        out = _web(
-            """
-            const { a } = await start();
-            blur();
-            setHidden(true);
-            const hidden = counts(a);
-            focus();
-            windowEvent('pointerdown');
-            windowEvent('keydown');
-            const stillHidden = { stopped: stopped(), counts: counts(a) };
-            setHidden(false);
-            done({ hidden, stillHidden, shown: { stopped: stopped(), counts: counts(a) } });
-            """
-        )
-        assert out["stillHidden"]["stopped"] is True
-        assert _running(out["stillHidden"]["counts"]) == _running(out["hidden"]), (
-            "nothing is served by a loop in a page nobody can see"
-        )
-        assert out["shown"]["stopped"] is False
-        assert out["shown"]["counts"]["isPaused"] is False
-
-    @pytest.mark.parametrize("kind", ["pointerdown", "keydown"])
-    def test_using_the_page_proves_the_window_is_in_front(self, kind: str) -> None:
-        # A blur nobody answered with a focus (a window brought to the front by a script, a touch screen) must not
-        # leave a page that is being used frozen.
-        out = _web(
-            f"""
-            const {{ a }} = await start();
-            const before = counts(a);
-            blur();
-            const frozen = {{ stopped: stopped(), counts: counts(a) }};
-            windowEvent({kind!r});
-            const used = {{ stopped: stopped(), counts: counts(a) }};
-            windowEvent({kind!r});
-            done({{ before, frozen, used, again: counts(a) }});
-            """
-        )
-        assert out["frozen"]["stopped"] is True
-        assert out["used"]["stopped"] is False
-        assert out["used"]["counts"]["isPaused"] is False
-        assert out["used"]["counts"]["play"] == out["before"]["play"] + 1
-        assert out["again"] == out["used"]["counts"], "using the page twice plays once"
-
-    def test_the_listeners_see_everything_before_a_page_script_can_stop_it(
-        self,
-    ) -> None:
-        out = _web(
-            """
-            const registered = [];
-            const original = sandbox.addEventListener;
-            sandbox.addEventListener = function (type, handler, options) {
-              registered.push({ type, options: options === undefined ? null : options });
-              return original.call(this, type, handler, options);
-            };
-            installLottie();
-            installFetch();
-            setTheme('light');
-            makeContainer();
-            run('initHourglassAnimation()');
-            await flush();
-            done({ registered });
-            """
-        )
-        by_type = {entry["type"]: entry["options"] for entry in out["registered"]}
-        for kind in ("pointerdown", "keydown"):
-            assert by_type[kind] == {"capture": True, "passive": True}, (
-                f"{kind}: capturing, so a handler that stops propagation cannot hide it; "
-                "passive, so the page never waits for it"
-            )
-        assert "blur" in by_type and "focus" in by_type
-
-    def test_an_animation_created_while_out_of_focus_comes_up_paused(self) -> None:
-        out = _web(
-            """
-            const lottieLog = installLottie();
-            const deferred = installDeferredFetch();
-            setTheme('light');
-            makeContainer();
-            run('initHourglassAnimation()');
-            blur();
-            deferred.release();
-            await flush();
-            const a = lottieLog.animations[0];
-            const created = { stopped: stopped(), counts: counts(a) };
-            a.listeners.DOMLoaded.forEach((handler) => handler());
-            done({ created, afterDomLoaded: counts(a) });
-            """
-        )
-        assert out["created"]["stopped"] is True
-        assert out["created"]["counts"]["isPaused"] is True
-        assert out["created"]["counts"]["play"] == 0
-        assert out["afterDomLoaded"]["isPaused"] is True
-        assert out["afterDomLoaded"]["play"] == 0, (
-            "DOMLoaded runs the same sync: it must not start a sprout that was created out of focus"
-        )
-
-    def test_a_theme_switch_while_out_of_focus_rebuilds_a_paused_sprout(self) -> None:
-        out = _web(
-            """
-            const { lottieLog } = await start('dark');
-            blur();
-            setTheme('light');
-            themeChanged();
-            const second = lottieLog.animations[1];
-            const rebuilt = { stopped: stopped(), counts: counts(second) };
-            focus();
-            done({ animations: lottieLog.animations.length, rebuilt, resumed: counts(second) });
-            """
-        )
-        assert out["animations"] == 2
-        assert out["rebuilt"]["stopped"] is True
-        assert out["rebuilt"]["counts"]["isPaused"] is True
-        assert out["rebuilt"]["counts"]["play"] == 0, (
-            "a rebuilt sprout must not start while the window is out of focus"
-        )
-        assert out["resumed"]["isPaused"] is False
-
-    def test_showing_pages_and_resizing_never_start_a_frozen_sprout(self) -> None:
-        out = _web(
-            """
-            const instances = installResizeObserver();
-            const lottieLog = installLottie();
-            installFetch();
-            setTheme('light');
-            const container = makeContainer(0, 0);
-            run('initHourglassAnimation()');
-            await flush();
-            const a = lottieLog.animations[0];
-            blur();
-            const frozen = counts(a);
-            setSize(container, 120, 120);
-            run('showNoContentPage()');
-            instances[0].callback([]);
-            a.listeners.DOMLoaded.forEach((handler) => handler());
-            run('showContentPage()');
-            run('showNoContentPage()');
-            const afterShow = counts(a);
-            focus();
-            done({ frozen, afterShow, resumed: counts(a) });
-            """
-        )
-        assert _running(out["afterShow"]) == _running(out["frozen"]), (
-            "a sprout that got a box (page switch, ResizeObserver, DOMLoaded) must stay frozen "
-            "until the window is back"
-        )
-        assert out["resumed"]["isPaused"] is False
-        assert out["resumed"]["play"] == out["frozen"]["play"] + 1
-
-    def test_a_page_restored_from_the_back_forward_cache_is_in_front(self) -> None:
-        out = _web(
-            """
-            const { lottieLog } = await start();
-            blur();
-            windowEvent('pagehide', { persisted: true });
-            windowEvent('pageshow', { persisted: true });
-            await flush();
-            const second = lottieLog.animations[1];
-            done({
-              stopped: stopped(), animations: lottieLog.animations.length,
-              playing: !!second && second.isPaused === false,
-            });
-            """
-        )
-        assert out == {"stopped": False, "animations": 2, "playing": True}
-
-    def test_a_pageshow_that_is_not_a_restore_changes_nothing(self) -> None:
-        out = _web(
-            """
-            const { a } = await start();
-            blur();
-            const frozen = counts(a);
-            windowEvent('pageshow', { persisted: false });
-            done({ stopped: stopped(), frozen, after: counts(a) });
-            """
-        )
-        assert out["stopped"] is True
-        assert out["after"] == out["frozen"]
-
-    def test_the_listeners_are_installed_once(self) -> None:
-        out = _web(
-            """
-            installLottie();
-            installFetch();
-            setTheme('light');
-            makeContainer();
-            for (let i = 0; i < 4; i++) run('initHourglassAnimation()');
-            await flush();
-            const w = sandbox.__windowListeners;
-            const d = sandbox.__documentListeners;
-            const n = (bucket, type) => (bucket[type] || []).length;
-            done({
-              blur: n(w, 'blur'), focus: n(w, 'focus'), pointerdown: n(w, 'pointerdown'), keydown: n(w, 'keydown'),
-              pageshow: n(w, 'pageshow'), visibilitychange: n(d, 'visibilitychange'),
-            });
-            """
-        )
-        assert out == {
-            "blur": 1,
-            "focus": 1,
-            "pointerdown": 1,
-            "keydown": 1,
-            "pageshow": 1,
-            "visibilitychange": 1,
-        }
-
-    def test_the_document_is_never_asked_whether_it_has_focus(self) -> None:
-        # document.hasFocus() is false for good in views that never take focus (an embedded browser, a webview):
-        # asking would freeze the sprout there for ever.
-        out = _web(
-            """
-            let asked = 0;
-            sandbox.document.hasFocus = () => { asked += 1; return false; };
-            const { a } = await start();
-            setHidden(true);
-            setHidden(false);
-            blur();
-            focus();
-            done({ asked, stopped: stopped(), counts: counts(a) });
-            """
-        )
-        assert out["asked"] == 0
-        assert out["stopped"] is False
-        assert out["counts"]["isPaused"] is False
-
-    def test_a_class_list_that_throws_does_not_keep_the_sprout_running(self) -> None:
-        out = _web(
-            """
-            const { a } = await start();
-            const list = sandbox.document.documentElement.classList;
-            list.add = () => { throw new Error('classList.add'); };
-            list.remove = () => { throw new Error('classList.remove'); };
-            blur();
-            const frozen = counts(a);
-            focus();
-            done({ frozen, resumed: counts(a), warnings, errors });
-            """
-        )
-        assert out["frozen"]["isPaused"] is True
-        assert out["resumed"]["isPaused"] is False
-        assert out["errors"] == []
-
-    def test_without_the_animation_the_css_loops_still_stand_still(self) -> None:
-        # The sprout drawn in place of the animation moves with CSS only.
-        out = _web(
-            """
-            installLottie();
-            installFetch('reject');
-            setTheme('light');
-            makeContainer();
-            run('initHourglassAnimation()');
-            await flush();
-            const noAnimation = run('hourglassAnimation');
-            blur();
-            const frozen = stopped();
-            focus();
-            done({ noAnimation, frozen, resumed: !stopped(), errors });
-            """
-        )
-        assert out["noAnimation"] is None
-        assert out["frozen"] is True and out["resumed"] is True
-        assert out["errors"] == []
-
-    def test_a_retired_animation_stays_retired(self) -> None:
-        out = _web(
-            """
-            const { lottieLog, a } = await start();
-            run('retireHourglassAnimation()');
-            const retired = counts(a);
-            blur(); focus(); windowEvent('pointerdown'); windowEvent('keydown');
-            setHidden(true); setHidden(false);
-            windowEvent('pageshow', { persisted: true });
-            await flush();
-            done({ retired, after: counts(a), animations: lottieLog.animations.length });
-            """
-        )
-        assert out["after"] == out["retired"]
-        assert out["animations"] == 1
-
-    def test_a_whole_round_trip_leaves_no_warning_or_error(self) -> None:
-        out = _web(
-            """
-            const { a } = await start();
-            for (let i = 0; i < 20; i++) {
-              blur(); setHidden(true); setHidden(false); focus();
-              blur(); windowEvent('pointerdown'); blur(); windowEvent('keydown'); focus();
-            }
-            done({ warnings, errors, stopped: stopped(), counts: counts(a) });
-            """
-        )
-        assert out["warnings"] == [] and out["errors"] == []
-        assert out["stopped"] is False
-        assert out["counts"]["isPaused"] is False
-        assert out["counts"]["destroy"] == 0
 
 
 # ================================================================================================ the VS Code panel
@@ -830,24 +325,22 @@ class TestPanelWiring:
 
 # ================================================================================================ the stylesheets
 SHEETS = [
-    pytest.param(WEB_RULES, "#no-content-container", WEB_JS, id="web"),
-    pytest.param(PANEL_RULES, "#noContentState", PANEL_JS, id="panel"),
+    pytest.param(WEB_RULES, "#no-content-container", id="web"),
+    pytest.param(PANEL_RULES, "#noContentState", id="panel"),
 ]
 
 
 class TestStylesheets:
-    @pytest.mark.parametrize(("rules", "scope", "script"), SHEETS)
+    @pytest.mark.parametrize(("rules", "scope"), SHEETS)
     def test_everything_that_moves_in_the_no_task_state_can_be_frozen(
-        self, rules: list[Any], scope: str, script: Path
+        self, rules: list[Any], scope: str
     ) -> None:
         for suffix in ("", " *", " *::before", " *::after"):
             selector = f".{CLASS_NAME} {scope}{suffix}"
             assert _merged(rules, selector) == PAUSE_ONLY, selector
 
-    @pytest.mark.parametrize(("rules", "scope", "script"), SHEETS)
-    def test_the_rule_only_ever_freezes(
-        self, rules: list[Any], scope: str, script: Path
-    ) -> None:
+    @pytest.mark.parametrize(("rules", "scope"), SHEETS)
+    def test_the_rule_only_ever_freezes(self, rules: list[Any], scope: str) -> None:
         for context, selector, declarations in rules:
             state = declarations.get("animation-play-state")
             if state is None:
@@ -855,9 +348,9 @@ class TestStylesheets:
             assert selector.startswith(f".{CLASS_NAME} "), selector
             assert state == "paused" and context == "", (context, selector, state)
 
-    @pytest.mark.parametrize(("rules", "scope", "script"), SHEETS)
+    @pytest.mark.parametrize(("rules", "scope"), SHEETS)
     def test_no_animation_is_declared_with_an_id_that_would_beat_the_freeze(
-        self, rules: list[Any], scope: str, script: Path
+        self, rules: list[Any], scope: str
     ) -> None:
         freeze = _specificity(f".{CLASS_NAME} {scope} *")
         assert freeze[0] == 1
@@ -870,10 +363,8 @@ class TestStylesheets:
                 f"{selector!r} animates with a specificity that beats the freeze rule"
             )
 
-    @pytest.mark.parametrize(("rules", "scope", "script"), SHEETS)
-    def test_the_class_name_is_the_one_the_script_sets(
-        self, rules: list[Any], scope: str, script: Path
-    ) -> None:
+    def test_the_class_name_is_the_one_the_script_sets(self) -> None:
+        rules, scope, script = PANEL_RULES, "#noContentState", PANEL_JS
         source = script.read_text(encoding="utf-8")
         match = re.search(r"AMBIENT_PAUSED_CLASS = [\"']([\w-]+)[\"']", source)
         assert match is not None and match.group(1) == CLASS_NAME
@@ -887,22 +378,6 @@ class TestStylesheets:
         minified = WEB_MIN_CSS.read_text(encoding="utf-8")
         assert f".{CLASS_NAME} #no-content-container" in minified
         assert "animation-play-state:paused" in minified.replace(" ", "")
-
-    def test_the_script_the_page_loads_has_the_logic_too(self) -> None:
-        minified = WEB_MIN_JS.read_text(encoding="utf-8")
-        assert re.search(
-            rf"AMBIENT_PAUSED_CLASS\s*=\s*[\"']{CLASS_NAME}[\"']", minified
-        )
-        assert re.search(
-            r"AMBIENT_INTERACTION_EVENTS\s*=\s*\[\s*[\"']pointerdown[\"']\s*,\s*[\"']keydown[\"']\s*\]",
-            minified,
-        )
-        for event, state in (("blur", "false"), ("focus", "true")):
-            assert re.search(
-                rf"addEventListener\(\s*[\"']{event}[\"']\s*,\s*function\s*\(\)\s*\{{\s*"
-                rf"_setAmbientWindowFocused\({state}\)",
-                minified,
-            ), event
 
 
 # ================================================================================================ the extension host

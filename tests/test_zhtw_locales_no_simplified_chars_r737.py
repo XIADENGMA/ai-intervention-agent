@@ -1,6 +1,8 @@
 """Shipped zh-TW strings must not contain Simplified-only characters.
 
 Uses ``big5`` encode failures, a supplement list, phrase list, and doubled-character checks. Covers Web UI, VS Code nls, server messages, and the offline page.
+
+The Rust cutover removed the Python code that this file tested. The server messages are now read from the Rust catalog ``catalog.rs``. One test shows that the tables are read in full. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -12,12 +14,13 @@ from pathlib import Path
 
 import pytest
 
-from ai_intervention_agent import i18n
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WEB_LOCALES = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
 VSCODE_DIR = REPO_ROOT / "packages" / "vscode"
 VSCODE_LOCALES = VSCODE_DIR / "locales"
+CATALOG_RS = (
+    REPO_ROOT / "crates" / "ai-intervention-agent" / "src" / "i18n" / "catalog.rs"
+)
 OFFLINE_PAGE = (
     REPO_ROOT / "src" / "ai_intervention_agent" / "templates" / "offline.html"
 )
@@ -118,6 +121,21 @@ def _load_leaves(path: Path) -> dict[str, str]:
     return dict(_leaves(json.loads(path.read_text(encoding="utf-8"))))
 
 
+def _rust_table(name: str) -> dict[str, str]:
+    """The ``(key, text)`` pairs of ``const NAME: &[(&str, &str)]`` in the Rust message catalog."""
+    source = CATALOG_RS.read_text(encoding="utf-8")
+    block = re.search(
+        rf"const {name}: &\[\(&str, &str\)\] = &\[(.*?)\n\];", source, re.DOTALL
+    )
+    assert block, f"catalog.rs has no table {name}"
+    pairs = re.findall(r'\(\s*"([^"]+)",\s*"((?:[^"\\]|\\.)*)",?\s*\)', block.group(1))
+    assert pairs, f"catalog.rs table {name} holds no message"
+    return {
+        key: re.sub(r"\\(.)", lambda m: "\n" if m.group(1) == "n" else m.group(1), text)
+        for key, text in pairs
+    }
+
+
 def _offline_page_block(language: str) -> str:
     """The inline ``"<language>": { ... }`` message block of the offline page."""
     page = OFFLINE_PAGE.read_text(encoding="utf-8")
@@ -151,8 +169,8 @@ def _paired_sources() -> list[tuple[str, dict[str, str], dict[str, str]]]:
         ),
         (
             "server messages",
-            dict(i18n._MESSAGES["zh-TW"]),
-            dict(i18n._MESSAGES["zh-CN"]),
+            _rust_table("ZH_TW"),
+            _rust_table("ZH_CN"),
         ),
     ]
 
@@ -295,3 +313,10 @@ def test_characters_valid_in_both_scripts_are_never_flagged() -> None:
         char for char in VALID_IN_BOTH_SCRIPTS if find_simplified_only(char)
     )
     assert flagged == [], flagged
+
+
+def test_the_rust_catalog_tables_are_read_in_full() -> None:
+    traditional, simplified = _rust_table("ZH_TW"), _rust_table("ZH_CN")
+
+    assert len(traditional) > 30
+    assert set(traditional) == set(simplified)

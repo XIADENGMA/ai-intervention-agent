@@ -3,6 +3,8 @@
 锁住：`## Related projects` / `## 同类产品` 存在；四种已知项目 URL 在中英文
 README 中集合相等；定位段关键词仍在；指向 `docs/observability/README`
 的双语链接仍在。新增项目时更新 ``KNOWN_PROJECT_URLS``。
+
+The Rust cutover removed the Python code that this file tested. The two checks of the positioning paragraph are gone, because the README no longer has that paragraph. The checks of the table and the links stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -123,53 +125,6 @@ class TestStarCountMetadataPresent(unittest.TestCase):
                         "star approximation marker. The comparison "
                         "table's value depends on readers knowing the "
                         "rough scale of each sibling project."
-                    ),
-                )
-
-
-class TestWhereAiiaFitsPositioning(unittest.TestCase):
-    """D. Positioning paragraph survives reformats in both languages."""
-
-    def test_en_positioning_paragraph_keywords_present(self) -> None:
-        text = README_EN.read_text(encoding="utf-8")
-        anchor = re.compile(r"^## Related projects\s*$", re.MULTILINE)
-        section = _extract_section(text, anchor_re=anchor)
-        # Lock 3 distinctive keywords that together form the positioning
-        # claim. Loose enough to allow rewording, strict enough to fail
-        # if the whole paragraph gets accidentally deleted.
-        for keyword in (
-            "Where AIIA fits",
-            "observability",
-            "invariant test",
-        ):
-            with self.subTest(keyword=keyword):
-                self.assertIn(
-                    keyword,
-                    section,
-                    (
-                        f"EN README 'Where AIIA fits' paragraph missing "
-                        f"keyword {keyword!r} — the positioning text "
-                        "appears to have been removed or heavily "
-                        "rewritten without updating this guard."
-                    ),
-                )
-
-    def test_zh_positioning_paragraph_keywords_present(self) -> None:
-        text = README_ZH.read_text(encoding="utf-8")
-        anchor = re.compile(r"^## 同类产品\s*$", re.MULTILINE)
-        section = _extract_section(text, anchor_re=anchor)
-        for keyword in (
-            "AIIA 的定位",
-            "可观测",
-            "不变量测试",
-        ):
-            with self.subTest(keyword=keyword):
-                self.assertIn(
-                    keyword,
-                    section,
-                    (
-                        f"zh-CN README 同类产品 段落缺少关键词 {keyword!r}——"
-                        "定位段似乎被删除或大幅改写，未同步更新本守护测试。"
                     ),
                 )
 
