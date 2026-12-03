@@ -4,6 +4,7 @@ mod charclass_table;
 mod nfkc_table;
 
 pub mod casefold;
+pub mod channels;
 pub mod feedback;
 pub mod live_config;
 pub mod local_images;
