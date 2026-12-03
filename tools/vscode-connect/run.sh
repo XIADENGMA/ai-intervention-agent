@@ -3,7 +3,7 @@
 # Python oracle. It runs steps 2 to 4 of docs/rust-rewrite/briefs/w26-vscode-connect.md and prints
 # one line for each check, with the answer of each server side by side.
 #
-#   tools/vscode-connect/run.sh [--out DIR] [--only host|page|cors]... [--engine chromium|webkit]... [--serial]
+#   tools/vscode-connect/run.sh [--out DIR] [--only host|page|cors]... [--engine chromium|webkit]... [--serial] [--runs N]
 #
 #   --out DIR       where the logs and the NDJSON files go (default: a new directory in
 #                   /private/tmp/aiia-vscode-connect)
@@ -11,6 +11,9 @@
 #                   (the CORS answer of every route). Repeat it for more than one.
 #   --engine NAME   limit the page step to one engine. Repeat it for more than one.
 #   --serial        run the steps one after the other (the default is side by side)
+#   --runs N        run everything N times in a row, each run in DIR/run-1, DIR/run-2, and so on.
+#                   At the end the report names every row that changed from one run to the next.
+#                   Such a row is a flake and the exit code is 1.
 #
 # What it needs:
 #   - node 20 or newer;
@@ -35,12 +38,16 @@ out=""
 steps=()
 engines=()
 serial=0
+runs=1
+# What a repeated run hands to each single run.
+passthrough=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --out) out="${2:?--out needs a directory}"; shift 2 ;;
-    --only) steps+=("${2:?--only needs host, page or cors}"); shift 2 ;;
-    --engine) engines+=("${2:?--engine needs chromium or webkit}"); shift 2 ;;
-    --serial) serial=1; shift ;;
+    --only) steps+=("${2:?--only needs host, page or cors}"); passthrough+=(--only "$2"); shift 2 ;;
+    --engine) engines+=("${2:?--engine needs chromium or webkit}"); passthrough+=(--engine "$2"); shift 2 ;;
+    --serial) serial=1; passthrough+=(--serial); shift ;;
+    --runs) runs="${2:?--runs needs a number}"; shift 2 ;;
     -h | --help) awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
@@ -49,11 +56,27 @@ if [ "${#steps[@]}" -eq 0 ]; then steps=(host page cors); fi
 for step in "${steps[@]}"; do
   case "$step" in host | page | cors) ;; *) echo "unknown step: $step" >&2; exit 2 ;; esac
 done
+case "$runs" in '' | *[!0-9]* | 0) echo "--runs needs a number of 1 or more" >&2; exit 2 ;; esac
 
 parent="${AIIA_VSC_WORK:-/private/tmp/aiia-vscode-connect}"
 export AIIA_VSC_WORK="$parent"
 if [ -z "$out" ]; then out="$parent/out-$(date +%Y%m%d-%H%M%S)-$$"; fi
 mkdir -p "$out"
+
+# Several runs in a row: each one is a whole new run of this script, with its own directory, state
+# and ports. The report at the end sets the rows of the runs side by side.
+if [ "$runs" -gt 1 ]; then
+  status=0
+  dirs=()
+  for number in $(seq 1 "$runs"); do
+    echo "=== run $number of $runs ==="
+    dirs+=("$out/run-$number")
+    "${BASH_SOURCE[0]}" --out "$out/run-$number" ${passthrough[@]+"${passthrough[@]}"} || status=1
+  done
+  echo "=== the $runs runs side by side ==="
+  node tools/vscode-connect/report.mjs --compare "${dirs[@]}" || status=1
+  exit "$status"
+fi
 
 # The Rust binary must exist. A binary older than the source is a trap, so say so.
 binary="$(node --input-type=module -e 'import { rustBinary } from "./tools/ui-dev/lib.mjs"; console.log(rustBinary());')"
