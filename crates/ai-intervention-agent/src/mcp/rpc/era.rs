@@ -324,7 +324,8 @@ mod tests {
     #[test]
     fn a_stream_takes_one_of_1024_places_and_gives_it_back() {
         let streams = Streams::default();
-        for _ in 0..Streams::MAX {
+        // The number is the limit of the SDK, so the test does not read it from the constant.
+        for _ in 0..1024 {
             assert!(streams.open());
         }
         assert!(!streams.open());
