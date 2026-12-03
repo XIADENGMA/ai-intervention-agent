@@ -18,7 +18,7 @@
 //
 // Usage:
 //   node tools/browser/s5_composer.mjs [--engine chromium|webkit] [--only NAME] [--out FILE]
-// Sections: dock, options, height, counter.
+// Sections: dock, options, height, counter, code, slash, teardown.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -1114,12 +1114,1021 @@ async function codeSection(E, browser) {
   });
 }
 
+// ---- the slash list ------------------------------------------------------------------------
+
+// The catalogue that both pages are given. Five entries are not valid and the page drops them: a
+// name with a space, a slash in the token, an empty token, a token that is not a text, and
+// entries that are not objects.
+const SKILLS = [
+  { name: "Code Review", insert: "review", description: "Review a change", kind: "command", source: "builtin" },
+  { insert: "release-notes", description: "Write the notes of a release", source: "~/.skills/release-notes" },
+  { name: "Deploy", insert: "deploy", description: "Ship it" },
+  { insert: "debug-session", description: "Find a bug", kind: "command" },
+  { insert: "alpha" },
+  { name: "Beta test", insert: "beta", description: "Try beta things" },
+  { insert: "bad name" },
+  { insert: "a/b" },
+  { insert: "" },
+  { insert: 42 },
+  "not an object",
+  null,
+  { insert: "  spaced  ", name: "Trimmed", description: "The token is trimmed" },
+  { insert: "x".repeat(70) },
+  ...Array.from({ length: 40 }, (_, at) => ({ insert: `item-${String(at + 1).padStart(2, "0")}`, description: `Bulk item ${at + 1}` })),
+];
+const VALID_SKILLS = 6 + 1 + 1 + 40;
+
+// What every page of this section gets before its scripts run: a clock that a step can move
+// forward (the wasm glue and the old script both read `Date.now()` when they need the time), and a
+// `visualViewport` that a step can resize. A real keyboard of a phone shrinks the visual viewport
+// and not the window, and a test browser has no keyboard, so a stand-in object takes its place.
+const slashInit = () => {
+  const realNow = Date.now.bind(Date);
+  let skew = 0;
+  Date.now = () => realNow() + skew;
+  window.__skew = (ms) => {
+    skew += ms;
+  };
+  const real = window.visualViewport;
+  const fake = new EventTarget();
+  let held = null;
+  for (const name of ["offsetLeft", "offsetTop", "width", "height", "scale", "pageLeft", "pageTop"]) {
+    Object.defineProperty(fake, name, { get: () => (held && name in held ? held[name] : real ? real[name] : 0), enumerable: true });
+  }
+  if (real) {
+    for (const kind of ["resize", "scroll"]) real.addEventListener(kind, () => fake.dispatchEvent(new Event(kind)));
+  }
+  Object.defineProperty(window, "visualViewport", { value: fake, configurable: true });
+  window.__viewport = (next, kind = "resize") => {
+    held = next;
+    fake.dispatchEvent(new Event(kind));
+  };
+};
+
+const skillsRoute = (state) => async (route) => {
+  state.calls += 1;
+  state.urls.push(route.request().url().replace(/^(https?:\/\/)[^/]+/, "$1HOST"));
+  const answer = (status, body, type = "application/json") => route.fulfill({ status, contentType: type, body });
+  try {
+    if (state.mode === "fail") return await answer(500, JSON.stringify({ status: "error" }));
+    if (state.mode === "garbage") return await answer(200, "this is not json", "text/plain");
+    if (state.mode === "empty") return await answer(200, JSON.stringify({ skills: [] }));
+    if (state.mode === "null") return await answer(200, "null");
+    if (state.mode === "noskills") return await answer(200, JSON.stringify({ status: "success" }));
+    if (state.mode === "slow") {
+      await sleep(state.delay);
+      return await answer(200, JSON.stringify({ skills: SKILLS }));
+    }
+    return await answer(200, JSON.stringify({ skills: SKILLS, status: "success", truncated: false }));
+  } catch {
+    // The page gave up on the request, so there is nobody to answer.
+    return undefined;
+  }
+};
+
+const installSlashProbes = (page) =>
+  page.evaluate(() => {
+    window.__inputs = [];
+    document.addEventListener("input", (event) => window.__inputs.push(`${event.target.id}:${event.constructor.name}:${event.inputType || ""}`), true);
+    window.__keys = [];
+    document.addEventListener("keydown", (event) => window.__keys.push({ key: event.key, prevented: event.defaultPrevented }), false);
+  });
+
+const slashSnapshot = (page) =>
+  page.evaluate(() => {
+    const popup = document.getElementById("aiia-slash-listbox");
+    const box = document.getElementById("feedback-text");
+    const text = (row, selector) => {
+      const part = row.querySelector(selector);
+      return part ? part.textContent : null;
+    };
+    const rows = popup
+      ? [...popup.children].map((row) => ({
+          id: row.id,
+          role: row.getAttribute("role"),
+          selected: row.getAttribute("aria-selected"),
+          index: row.getAttribute("data-index"),
+          title: row.getAttribute("title"),
+          token: text(row, ".aiia-slash-token"),
+          label: text(row, ".aiia-slash-label"),
+          kind: text(row, ".aiia-slash-kind"),
+          desc: text(row, ".aiia-slash-desc"),
+        }))
+      : [];
+    const active = document.activeElement;
+    return {
+      exists: Boolean(popup),
+      hidden: popup ? popup.hidden : null,
+      parent: popup && popup.parentElement ? popup.parentElement.tagName : null,
+      className: popup ? popup.className : null,
+      role: popup ? popup.getAttribute("role") : null,
+      label: popup ? popup.getAttribute("aria-label") : null,
+      rows,
+      selected: rows.findIndex((row) => row.selected === "true"),
+      style: popup ? { left: popup.style.left, width: popup.style.width, maxHeight: popup.style.maxHeight, top: popup.style.top, bottom: popup.style.bottom } : null,
+      scrollTop: popup ? popup.scrollTop : null,
+      aria: { controls: box.getAttribute("aria-controls"), active: box.getAttribute("aria-activedescendant"), autocomplete: box.getAttribute("aria-autocomplete") },
+      value: box.value,
+      caret: [box.selectionStart, box.selectionEnd],
+      focus: active ? active.id || active.tagName : null,
+      inputs: window.__inputs.length,
+    };
+  });
+
+const slashSummary = (state) => `${state.hidden === false ? "open" : "closed"}, ${state.rows.length} rows, selected ${state.selected}, ${JSON.stringify(state.value)} caret ${state.caret[0]}-${state.caret[1]}`;
+
+async function slashSection(E, browser) {
+  let running = null;
+  let served = null;
+  let sites = 0;
+  // The oracle lets one client make 60 requests a minute, and one load of the old page makes 45.
+  // So every pair of pages gets an oracle of its own.
+  const freshSite = async () => {
+    if (running) running.stop();
+    running = null;
+    sites += 1;
+    running = await startSite({ work: path.join(WORK, `${E}-slash-${sites}`), lang: "en" });
+    await createTask(running.oracle.base, TEXT_TASK);
+    served = await servedTask(running.oracle.base, TEXT_TASK.task_id);
+  };
+  // The old page registers a service worker for its notifications. In WebKit a page that a service
+  // worker controls is not routed by the test, so the workers are blocked to let the test answer
+  // `/api/skills` and `/api/tasks/<id>/submit`.
+  const desktop = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", serviceWorkers: "block" });
+  await desktop.addInitScript(slashInit);
+  const contexts = [desktop];
+  try {
+    // The Rust page does not draw the text of the task yet (S3 does), so its answer box sits higher
+    // than in the old page. A spacer of the missing height puts the box at the same place, and the
+    // list then gets the same rectangle in both pages.
+    const alignBoxes = async (pair) => {
+      const top = (page) => page.evaluate(() => document.getElementById("feedback-text").getBoundingClientRect().top);
+      const missing = (await top(pair.pages.old)) - (await top(pair.pages.new));
+      await pair.pages.new.evaluate((missing) => {
+        let spacer = document.getElementById("s5-test-spacer");
+        if (!spacer) {
+          spacer = document.createElement("div");
+          spacer.id = "s5-test-spacer";
+          const container = document.getElementById("content-container");
+          container.insertBefore(spacer, container.firstChild);
+        }
+        spacer.style.height = `${Math.max(0, (parseFloat(spacer.style.height) || 0) + missing)}px`;
+      }, missing);
+    };
+    const openPair = async (context) => {
+      await freshSite();
+      const states = { old: { calls: 0, urls: [], mode: "ok", delay: 0 }, new: { calls: 0, urls: [], mode: "ok", delay: 0 } };
+      const old = await openOld(context, running.oracle.base, { options: 2 });
+      const fresh = await openNew(context, running.site.base, served);
+      const pages = { old: old.page, new: fresh.page };
+      for (const kind of KINDS) {
+        await pages[kind].route("**/api/skills", skillsRoute(states[kind]));
+        await installSlashProbes(pages[kind]);
+      }
+      const pair = { pages, states, logs: { old: old.logs, new: fresh.logs } };
+      pair.both = async (work) => {
+        const seen = {};
+        for (const kind of KINDS) seen[kind] = await work(kind, pages[kind]);
+        return seen;
+      };
+      pair.snap = async (wait = 120) => {
+        await settle(wait);
+        const seen = await pair.both((kind, page) => slashSnapshot(page));
+        for (const kind of KINDS) seen[kind].calls = states[kind].calls;
+        return seen;
+      };
+      pair.close = async () => {
+        await old.page.close();
+        await fresh.page.close();
+      };
+      await alignBoxes(pair);
+      return pair;
+    };
+    const compare = (row, name, seen, good = true) => {
+      const equal = same(seen.old, seen.new);
+      check(E, row, name, equal && good, equal ? slashSummary(seen.new) : firstDiff(JSON.stringify(seen.old), JSON.stringify(seen.new)));
+    };
+    const mod = async (pair) => pair.pages.new.evaluate(() => (/mac/i.test(navigator.platform) ? "Meta" : "Control"));
+    const prepare = (pair, value, caret = value.length) =>
+      pair.both((kind, page) =>
+        page.evaluate(({ value, caret }) => {
+          const box = document.getElementById("feedback-text");
+          box.value = value;
+          box.focus();
+          box.setSelectionRange(caret, caret);
+          window.__inputs.length = 0;
+          window.__keys.length = 0;
+        }, { value, caret }),
+      );
+    const type = (pair, text) => pair.both((kind, page) => page.keyboard.type(text));
+    const press = (pair, key) => pair.both((kind, page) => page.keyboard.press(key));
+    const close = async (pair) => {
+      await pair.both((kind, page) => page.evaluate(() => {
+        const box = document.getElementById("feedback-text");
+        box.value = "";
+        box.blur();
+      }));
+      await settle(60);
+    };
+
+    // ---- D-25: open, filter, move, accept ----
+    let pair = await openPair(desktop);
+    await prepare(pair, "");
+    await type(pair, "/re");
+    let seen = await pair.snap(500);
+    compare("D-25", "typing /re before the catalogue is in: one request, then the list for /re", seen, seen.new.hidden === false && seen.new.calls === 1 && seen.new.rows.length >= 2 && seen.old.calls === 1);
+    const open = seen.new;
+    check(E, "D-25", "the rows hold the valid entries only, in the order of the scores", open.rows[0].token === "/review" && open.rows.some((row) => row.token === "/release-notes") && !open.rows.some((row) => /bad|a\/b|42/.test(row.token)), JSON.stringify(open.rows.map((row) => row.token)));
+    check(E, "D-25", "the box carries aria-autocomplete, aria-controls and aria-activedescendant", open.aria.autocomplete === "list" && open.aria.controls === "aiia-slash-listbox" && open.aria.active === "aiia-slash-option-0", JSON.stringify(open.aria));
+    check(E, "D-25", "the list is a listbox in the body with the label of the list and rows with a badge for a command", open.role === "listbox" && open.parent === "BODY" && open.label !== null && open.rows[0].kind !== null && open.rows[1].kind === null && open.rows[0].title === "builtin", JSON.stringify([open.role, open.parent, open.label, open.rows[0]]));
+
+    await type(pair, "s");
+    seen = await pair.snap();
+    compare("D-25", "a longer word filters again", seen, seen.new.rows.length >= 0);
+    await press(pair, "Backspace");
+    for (const key of ["ArrowDown", "ArrowDown", "ArrowUp", "ArrowUp", "ArrowUp"]) {
+      await press(pair, key);
+      seen = await pair.snap(60);
+      compare("D-25", `${key} moves the highlight, and wraps at the top`, seen, seen.new.selected >= 0 && seen.new.hidden === false);
+    }
+    check(E, "D-25", "after two Down and three Up the highlight wrapped to the last row", seen.new.selected === seen.new.rows.length - 1, `${seen.new.selected} of ${seen.new.rows.length}`);
+    await press(pair, "ArrowDown");
+    seen = await pair.snap(60);
+    compare("D-25", "Down on the last row wraps to the first", seen, seen.new.selected === 0);
+    await press(pair, "Shift+ArrowDown");
+    seen = await pair.snap(60);
+    compare("D-25", "Shift+Down is not the list's key: the highlight stays or the list closes as in the old page", seen);
+
+    await prepare(pair, "");
+    await type(pair, "/re");
+    await pair.snap(200);
+    await press(pair, "Enter");
+    seen = await pair.snap();
+    compare("D-25", "Enter accepts the highlighted row: the word becomes /review and a space", seen, seen.new.value === "/review " && seen.new.hidden === true && seen.new.caret[0] === 8 && seen.new.aria.controls === null && seen.new.aria.autocomplete === null && seen.new.aria.active === null);
+    check(E, "D-25", "the edit is one input event, as execCommand makes it", seen.new.inputs === seen.old.inputs && seen.new.inputs >= 1, `${seen.old.inputs} and ${seen.new.inputs}`);
+    await press(pair, `${await mod(pair)}+z`);
+    seen = await pair.snap();
+    compare("D-25", "undo after an accepted row puts the typed word back, as in the old page", seen);
+
+    await prepare(pair, "");
+    await type(pair, "/de");
+    await pair.snap(200);
+    await press(pair, "ArrowDown");
+    await press(pair, "Tab");
+    seen = await pair.snap();
+    compare("D-25", "Tab accepts the second row", seen, seen.new.hidden === true && seen.new.value.startsWith("/") && seen.new.value.endsWith(" "));
+
+    await prepare(pair, "hi /r there", 5);
+    await type(pair, "e");
+    await pair.snap(200);
+    await press(pair, "Enter");
+    seen = await pair.snap();
+    compare("D-25", "a word inside a text: accepting replaces it and the space after it", seen, seen.new.value === "hi /review there" && seen.new.caret[0] === 11);
+
+    await prepare(pair, "tail /r", 7);
+    await type(pair, "e");
+    await pair.snap(200);
+    await press(pair, "Enter");
+    seen = await pair.snap();
+    compare("D-25", "a word at the end of the text keeps no extra space", seen, seen.new.value === "tail /review ");
+
+    await prepare(pair, "");
+    await type(pair, "/re");
+    await pair.snap(200);
+    await press(pair, "Escape");
+    seen = await pair.snap();
+    compare("D-25", "Escape closes the list", seen, seen.new.hidden === true && seen.new.value === "/re");
+    await press(pair, "ArrowLeft");
+    await press(pair, "ArrowRight");
+    seen = await pair.snap();
+    compare("D-25", "after Escape the same word does not open the list again by moving the caret", seen, seen.new.hidden === true);
+    await type(pair, "v");
+    seen = await pair.snap();
+    compare("D-25", "another letter lifts the dismissal and the list opens", seen, seen.new.hidden === false && seen.new.value === "/rev");
+    await press(pair, "Backspace");
+    seen = await pair.snap();
+    compare("D-25", "a shorter word still shows the list", seen, seen.new.hidden === false);
+
+    // Keys the list leaves to the page.
+    for (const key of ["Shift+Enter", "Alt+Enter", "Shift+Tab", "ArrowLeft", "ArrowRight", "Home", "End", "x"]) {
+      await prepare(pair, "");
+      await type(pair, "/re");
+      await pair.snap(150);
+      await press(pair, key);
+      seen = await pair.snap(100);
+      compare("D-25", `${key} with the list open does what it does in the old page`, seen);
+    }
+    for (const key of ["Home", "End"]) {
+      await prepare(pair, "");
+      await type(pair, "/re");
+      await pair.snap(120);
+      // End selects only when the caret is not at the end already.
+      if (key === "End") await press(pair, "ArrowLeft");
+      await press(pair, `Shift+${key}`);
+      seen = await pair.snap(100);
+      compare("D-25", `a selection (Shift+${key}) closes the list`, seen, seen.new.hidden === true);
+    }
+
+    // Paths and long words are not triggers.
+    for (const [name, prefix, typed, opens] of [
+      ["a path", "", "/a/b", false],
+      ["a word with a slash inside", "", "abc/de", false],
+      ["a slash with no query", "", "/", true],
+      ["a query of 64 letters that fits a token", "", `/${"x".repeat(64)}`, true],
+      ["a query of 65 letters", "", `/${"x".repeat(65)}`, false],
+      ["a slash after a line break", "line\n/r", "e", true],
+      ["a slash after a tab", "x\t/r", "e", true],
+    ]) {
+      await prepare(pair, prefix);
+      await type(pair, typed);
+      seen = await pair.snap(250);
+      compare("D-25", `${name}: the list ${opens ? "opens" : "stays closed"}`, seen, opens ? seen.new.hidden === false : seen.new.hidden !== false);
+    }
+    await close(pair);
+
+    // The mouse: hover moves the highlight, a click accepts a row, a click elsewhere closes.
+    await prepare(pair, "");
+    await type(pair, "/re");
+    await pair.snap(200);
+    await pair.both((kind, page) => page.hover(".aiia-slash-item[data-index='1']"));
+    seen = await pair.snap(100);
+    compare("D-25", "hovering a row highlights it", seen, seen.new.selected === 1);
+    await pair.both((kind, page) => page.click(".aiia-slash-item[data-index='1']"));
+    seen = await pair.snap(200);
+    compare("D-25", "a click on a row accepts it and keeps the focus in the box", seen, seen.new.hidden === true && seen.new.focus === "feedback-text" && seen.new.value.startsWith("/") && seen.new.value.endsWith(" "));
+    await prepare(pair, "");
+    await type(pair, "/re");
+    await pair.snap(200);
+    await pair.both((kind, page) => page.mouse.click(4, 4));
+    seen = await pair.snap(150);
+    compare("D-25", "a press outside the list and the box closes the list", seen, seen.new.hidden === true);
+    await prepare(pair, "");
+    await type(pair, "/re");
+    await pair.snap(200);
+    await pair.both((kind, page) => page.click("#feedback-text"));
+    seen = await pair.snap(150);
+    compare("D-25", "a click in the box keeps the list open", seen, seen.new.hidden === false);
+    await pair.both((kind, page) => page.evaluate(() => document.getElementById("feedback-text").blur()));
+    seen = await pair.snap(150);
+    compare("D-25", "the box losing the focus closes the list", seen, seen.new.hidden === true);
+    await prepare(pair, "");
+    await type(pair, "/re");
+    await pair.snap(200);
+    await pair.both((kind, page) =>
+      page.evaluate(() => {
+        Object.defineProperty(document, "visibilityState", { get: () => "hidden", configurable: true });
+        Object.defineProperty(document, "hidden", { get: () => true, configurable: true });
+        document.dispatchEvent(new Event("visibilitychange"));
+        delete document.visibilityState;
+        delete document.hidden;
+      }),
+    );
+    seen = await pair.snap(100);
+    compare("D-25", "the page going to the background closes the list", seen, seen.new.hidden === true);
+    await prepare(pair, "");
+    await type(pair, "/re");
+    await pair.snap(200);
+    await pair.both((kind, page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))));
+    seen = await pair.snap(100);
+    compare("D-25", "a visibility change while the page is visible leaves the list open", seen, seen.new.hidden === false);
+    await close(pair);
+
+    // The list has to scroll the highlighted row into view.
+    await prepare(pair, "");
+    await type(pair, "/item");
+    await pair.snap(250);
+    for (let step = 0; step < 14; step += 1) await press(pair, "ArrowDown");
+    seen = await pair.snap(120);
+    compare("D-25", "14 Down keys scroll the list with the highlight", seen, seen.new.scrollTop > 0 && seen.new.selected === 14);
+    await press(pair, "ArrowUp");
+    await press(pair, "ArrowUp");
+    seen = await pair.snap(80);
+    compare("D-25", "Up keys keep the row in view", seen, seen.new.selected === 12);
+    for (let step = 0; step < 12; step += 1) await press(pair, "ArrowUp");
+    seen = await pair.snap(80);
+    compare("D-25", "Up to the first row scrolls back to the top (the padding of the list may stay)", seen, seen.new.selected === 0 && seen.new.scrollTop < 12);
+    await press(pair, "ArrowUp");
+    seen = await pair.snap(80);
+    compare("D-25", "Up on the first row wraps to the last and scrolls to it", seen, seen.new.selected === seen.new.rows.length - 1 && seen.new.scrollTop > 0);
+    await close(pair);
+
+    // The rows that go in are what the old page puts in, up to the cap of 300, the trimmed token.
+    await prepare(pair, "");
+    await type(pair, "/");
+    seen = await pair.snap(300);
+    compare("D-25", "a bare slash lists every valid entry in the order of the catalogue", seen, seen.new.rows.length === VALID_SKILLS && seen.new.rows.some((row) => row.token === "/spaced" && row.label === "Trimmed"));
+    await close(pair);
+    await pair.close();
+
+    // ---- D-25: the request ----
+    pair = await openPair(desktop);
+    await prepare(pair, "");
+    await pair.both((kind, page) =>
+      page.evaluate(() => {
+        const config = document.createElement("div");
+        config.id = "aiia-config";
+        config.setAttribute("data-server-url", `${location.origin}///`);
+        document.body.appendChild(config);
+      }),
+    );
+    await type(pair, "/");
+    seen = await pair.snap(300);
+    const urls = { old: pair.states.old.urls, new: pair.states.new.urls };
+    check(E, "D-25", "the address is the data-server-url of aiia-config without trailing slashes, then /api/skills", same(urls.old, urls.new) && urls.new.length === 1 && urls.new[0] === "http://HOST/api/skills", JSON.stringify(urls));
+    await pair.both((kind, page) => page.evaluate(() => document.getElementById("aiia-config").remove()));
+    await close(pair);
+    await pair.close();
+
+    pair = await openPair(desktop);
+    for (const kind of KINDS) pair.states[kind].mode = "fail";
+    await prepare(pair, "");
+    await type(pair, "/");
+    seen = await pair.snap(400);
+    compare("D-25", "a catalogue that answers 500: no list, one request", seen, seen.new.hidden !== false && seen.new.calls === 1);
+    await type(pair, "r");
+    seen = await pair.snap(300);
+    compare("D-25", "inside the 15 s back-off a new letter makes no new request", seen, seen.new.hidden !== false && seen.new.calls === 1);
+    for (const kind of KINDS) pair.states[kind].mode = "ok";
+    await pair.both((kind, page) => page.evaluate(() => window.__skew(16000)));
+    await type(pair, "e");
+    seen = await pair.snap(500);
+    compare("D-25", "after the back-off the next letter asks again and the list opens", seen, seen.new.hidden === false && seen.new.calls === 2);
+    await pair.both((kind, page) => page.evaluate(() => window.__skew(30000)));
+    await type(pair, "v");
+    seen = await pair.snap(300);
+    compare("D-25", "a catalogue that is 30 s old is still fresh: no new request", seen, seen.new.calls === 2 && seen.new.hidden === false);
+    await pair.both((kind, page) => page.evaluate(() => window.__skew(40000)));
+    await type(pair, "i");
+    seen = await pair.snap(500);
+    compare("D-25", "a catalogue that is 70 s old is refreshed in the background and the list stays", seen, seen.new.calls === 3 && seen.new.hidden === false);
+    await close(pair);
+    await pair.close();
+
+    for (const mode of ["garbage", "null", "empty", "noskills"]) {
+      pair = await openPair(desktop);
+      for (const kind of KINDS) pair.states[kind].mode = mode;
+      await prepare(pair, "");
+      await type(pair, "/");
+      seen = await pair.snap(400);
+      compare("D-25", `an answer of kind ${mode}: no list`, seen, seen.new.hidden !== false && seen.new.calls === 1);
+      await type(pair, "r");
+      seen = await pair.snap(300);
+      compare("D-25", `an answer of kind ${mode}: a new letter makes no new request at once`, seen, seen.new.calls === 1);
+      // A text that is not JSON is a failure (15 s of back-off). The other three answers are a
+      // success, so the catalogue counts as loaded, and it is fresh for 60 s.
+      const wait = mode === "garbage" ? 16 : 61;
+      await pair.both((kind, page) => page.evaluate((ms) => window.__skew(ms), wait * 1000));
+      await type(pair, "e");
+      seen = await pair.snap(400);
+      compare("D-25", `an answer of kind ${mode}: after ${wait} s it asks again`, seen, seen.new.calls === 2);
+      await pair.close();
+    }
+
+    pair = await openPair(desktop);
+    for (const kind of KINDS) {
+      pair.states[kind].mode = "slow";
+      pair.states[kind].delay = 5800;
+    }
+    await prepare(pair, "");
+    await type(pair, "/");
+    seen = await pair.snap(2000);
+    compare("D-25", "a slow catalogue: after 2 s there is no list yet", seen, seen.new.hidden !== false && seen.new.calls === 1);
+    await type(pair, "r");
+    seen = await pair.snap(4600);
+    compare("D-25", "a catalogue that takes more than 5 s is given up: no list and no second request", seen, seen.new.hidden !== false && seen.new.calls === 1);
+    await type(pair, "e");
+    seen = await pair.snap(300);
+    compare("D-25", "after the time-out the page is in the back-off", seen, seen.new.hidden !== false && seen.new.calls === 1);
+    await pair.close();
+
+    // ---- D-26: an input method ----
+    pair = await openPair(desktop);
+    await prepare(pair, "");
+    await type(pair, "/");
+    await pair.snap(300);
+    await close(pair);
+    await prepare(pair, "");
+    await pair.both((kind, page) =>
+      page.evaluate(() => {
+        const box = document.getElementById("feedback-text");
+        box.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true, data: "" }));
+        box.value = "/de";
+        box.setSelectionRange(3, 3);
+        box.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertCompositionText", data: "/de", isComposing: true }));
+      }),
+    );
+    seen = await pair.snap(200);
+    compare("D-26", "a composition that reads /de opens and filters the list: the input handler does not ask whether the box is composing", seen, seen.new.hidden === false && seen.new.rows.length >= 2 && seen.new.value === "/de");
+    await pair.both((kind, page) =>
+      page.evaluate(() => {
+        const box = document.getElementById("feedback-text");
+        for (const key of ["Enter", "Tab", "ArrowDown", "Escape"]) {
+          box.dispatchEvent(new KeyboardEvent("keydown", { key, isComposing: true, bubbles: true, cancelable: true }));
+        }
+        for (const key of ["Enter", "Tab", "ArrowDown", "Escape"]) {
+          box.dispatchEvent(new KeyboardEvent("keydown", { key, keyCode: 229, bubbles: true, cancelable: true }));
+        }
+      }),
+    );
+    seen = await pair.snap(100);
+    compare("D-26", "keys that the input method has (isComposing, or the key code 229) neither move, accept nor close", seen, seen.new.hidden === false && seen.new.selected === 0 && seen.new.value === "/de");
+    await pair.both((kind, page) =>
+      page.evaluate(() => {
+        const box = document.getElementById("feedback-text");
+        box.value = "/dep";
+        box.setSelectionRange(4, 4);
+        box.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertCompositionText", data: "/dep", isComposing: true }));
+      }),
+    );
+    seen = await pair.snap(100);
+    compare("D-26", "the list filters again while the composition goes on", seen, seen.new.hidden === false && seen.new.rows.length >= 1);
+    await pair.both((kind, page) =>
+      page.evaluate(() => {
+        const box = document.getElementById("feedback-text");
+        box.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "/dep" }));
+      }),
+    );
+    seen = await pair.snap(100);
+    compare("D-26", "the end of the composition looks at the box again", seen, seen.new.hidden === false);
+    await press(pair, "Enter");
+    seen = await pair.snap(200);
+    compare("D-26", "Enter after the composition ended accepts the row", seen, seen.new.hidden === true && seen.new.value === "/deploy ");
+    if (E === "chromium") {
+      for (const kind of KINDS) {
+        const session = await desktop.newCDPSession(pair.pages[kind]);
+        pair.pages[kind].__cdp = session;
+      }
+      await prepare(pair, "");
+      await pair.both((kind, page) => page.evaluate(() => document.getElementById("feedback-text").focus()));
+      await pair.both((kind, page) => page.__cdp.send("Input.imeSetComposition", { text: "/de", selectionStart: 3, selectionEnd: 3 }));
+      seen = await pair.snap(300);
+      compare("D-26", "(Chromium, Input.imeSetComposition) a composition of /de opens and filters the list", seen, seen.new.hidden === false && seen.new.rows.length >= 2);
+      await press(pair, "Enter");
+      seen = await pair.snap(200);
+      compare("D-26", "(Chromium) Enter during a real composition inserts no item", seen, !/\/(review|deploy|debug-session|release-notes) /.test(seen.new.value));
+      await pair.both((kind, page) => page.__cdp.send("Input.imeSetComposition", { text: "/deb", selectionStart: 4, selectionEnd: 4 }));
+      seen = await pair.snap(200);
+      compare("D-26", "(Chromium) the list filters again as the composition changes", seen, seen.new.hidden === false);
+      await pair.both((kind, page) => page.__cdp.send("Input.insertText", { text: "/debug-session" }));
+      seen = await pair.snap(300);
+      compare("D-26", "(Chromium) committing the composition", seen);
+      await close(pair);
+    }
+    await pair.close();
+
+    // ---- D-27: the platform key and Enter ----
+    pair = await openPair(desktop);
+    await prepare(pair, "");
+    await type(pair, "/re");
+    await pair.snap(300);
+    // S4 stops the default action of the key in the old page. The Rust page has no S4 yet, so the
+    // test does the same for it, to keep the comparison to the list.
+    await pair.both((kind, page) =>
+      page.evaluate(() => {
+        document.addEventListener("keydown", (event) => {
+          if ((event.metaKey || event.ctrlKey) && event.key === "Enter") event.preventDefault();
+        });
+      }),
+    );
+    // The old page sends the answer for real. The test refuses the request, so that the page keeps
+    // the text, and counts it.
+    const submits = { old: 0, new: 0 };
+    for (const kind of KINDS) {
+      await pair.pages[kind].route(/\/api\/(tasks\/[^/]+\/)?submit$/, (route) => {
+        submits[kind] += 1;
+        return route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ status: "error", message: "refused by the test" }) });
+      });
+    }
+    const platformKey = await mod(pair);
+    await press(pair, `${platformKey}+Enter`);
+    seen = await pair.snap(300);
+    const reached = await pair.both((kind, page) => page.evaluate(() => window.__keys.filter((entry) => entry.key === "Enter").length));
+    compare("D-27", `${platformKey}+Enter with the list open closes it and does not take the key`, seen, seen.new.hidden === true && reached.new === 1 && reached.old === 1 && seen.new.value === "/re");
+    check(E, "D-27", "the old page sends the answer with that key (the Rust page has no S4 yet, so it sends none)", submits.old === 1 && submits.new === 0, JSON.stringify(submits));
+    await pair.close();
+
+    // ---- D-05 and D-28: the place of the list, the window and the visual viewport ----
+    const boxRect = (page) =>
+      page.evaluate(() => {
+        const rect = document.getElementById("feedback-text").getBoundingClientRect();
+        return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height };
+      });
+    // A visual viewport that shows the box and `extra` pixels below it.
+    const around = (rect, extra, shift = {}) => ({
+      offsetLeft: shift.left || 0,
+      offsetTop: shift.top || 0,
+      width: Math.round(rect.left + Math.min(rect.width, 400)) - (shift.left || 0),
+      height: Math.round(rect.bottom + extra) - (shift.top || 0),
+    });
+    const setViewport = (pair, rect, extra, shift, kind = "resize") =>
+      pair.both((which, page) => page.evaluate(({ next, kind }) => window.__viewport(next, kind), { next: around(rect, extra, shift), kind }));
+    pair = await openPair(desktop);
+    await prepare(pair, "");
+    await type(pair, "/re");
+    seen = await pair.snap(400);
+    compare("D-28", "the place of the list on a desktop view", seen, seen.new.hidden === false && seen.new.style.left !== "");
+    for (const [width, height] of [[800, 600], [1100, 760], [500, 420], [1280, 300], [1280, 900]]) {
+      await pair.both((kind, page) => page.setViewportSize({ width, height }));
+      await settle(150);
+      await alignBoxes(pair);
+      await pair.both((kind, page) => page.evaluate(() => window.dispatchEvent(new Event("resize"))));
+      seen = await pair.snap(300);
+      compare("D-28", `the list follows a window of ${width} by ${height}`, seen);
+    }
+    // The sizes above closed the list at the end (the box was out of view), so it is opened again.
+    await prepare(pair, "");
+    await type(pair, "/re");
+    seen = await pair.snap(300);
+    compare("D-28", "the list opens again after the window is back at its size", seen, seen.new.hidden === false);
+    const rect = await boxRect(pair.pages.new);
+    await setViewport(pair, rect, 30);
+    seen = await pair.snap(200);
+    compare("D-28", "a visual viewport that ends 30 px under the box (a phone with its keyboard up): the list is placed inside it", seen, seen.new.hidden === false && parseInt(seen.new.style.width, 10) <= around(rect, 30).width - 16 + 1 && seen.new.style.top === "auto");
+    const shrunk = seen.new.style;
+    await setViewport(pair, rect, 600);
+    seen = await pair.snap(200);
+    compare("D-28", "the keyboard going down (the visual viewport grows) moves the list", seen, seen.new.hidden === false && JSON.stringify(seen.new.style) !== JSON.stringify(shrunk));
+    await setViewport(pair, rect, 300, { left: 20, top: 10 }, "scroll");
+    seen = await pair.snap(200);
+    compare("D-28", "a scroll of the visual viewport moves the list", seen, seen.new.hidden === false && parseInt(seen.new.style.left, 10) >= 20 + 8 - 1);
+    await setViewport(pair, rect, 300, { left: 0, top: Math.round(rect.bottom) + 500 }, "scroll");
+    seen = await pair.snap(200);
+    compare("D-28", "a visual viewport that does not show the box closes the list", seen, seen.new.hidden === true);
+    await pair.both((kind, page) => page.evaluate(() => window.__viewport(null)));
+    await pair.close();
+
+    // The same on an emulated phone: a view of 390 by 700 that has touch.
+    const phone = await browser.newContext({ viewport: { width: 390, height: 700 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3, locale: "en-US", serviceWorkers: "block" });
+    await phone.addInitScript(slashInit);
+    contexts.push(phone);
+    pair = await openPair(phone);
+    await prepare(pair, "");
+    await type(pair, "/re");
+    seen = await pair.snap(500);
+    compare("D-28", "(a phone view) the list opens inside the view", seen, seen.new.hidden === false && parseInt(seen.new.style.width, 10) <= 390 - 16);
+    const phoneRect = await boxRect(pair.pages.new);
+    await setViewport(pair, phoneRect, 20);
+    seen = await pair.snap(200);
+    compare("D-28", "(a phone view) the keyboard comes up: the list is placed in what is left", seen, seen.new.hidden === false);
+    const phoneStyle = seen.new.style;
+    await setViewport(pair, phoneRect, 400);
+    seen = await pair.snap(200);
+    compare("D-28", "(a phone view) the keyboard goes down: the list moves back", seen, seen.new.hidden === false && JSON.stringify(seen.new.style) !== JSON.stringify(phoneStyle));
+    await press(pair, "ArrowDown");
+    await press(pair, "Enter");
+    seen = await pair.snap(200);
+    compare("D-28", "(a phone view) a row can be accepted", seen, seen.new.hidden === true);
+    await pair.both((kind, page) => page.evaluate(() => window.__viewport(null)));
+    await pair.close();
+
+    pair = await openPair(desktop);
+    const noisy = noise(pair.logs.new).filter((entry) => !/Failed to load resource/.test(entry.text));
+    check(E, "D-25", "the Rust page logs no error or warning", noisy.length === 0 && pair.logs.new.errors.length === 0, JSON.stringify([noisy, pair.logs.new.errors]));
+    await pair.close();
+  } finally {
+    for (const context of contexts) await context.close();
+    if (running) running.stop();
+  }
+}
+
+// ---- the teardown --------------------------------------------------------------------------
+
+// Runs before every script of the page. It counts the listeners, the timers and the resize
+// observers that the glue of the Rust page (`app.js`) adds, by the stack of the call. It is the
+// method of `s1_foundation.mjs`, with the observers added.
+function installSpy() {
+  const fromGlue = () => String(new Error().stack || "").includes("/static/js/wasm/app.js");
+  const active = new Map();
+  const ids = new WeakMap();
+  let nextId = 1;
+  const idOf = (target) => {
+    let id = ids.get(target);
+    if (!id) {
+      id = nextId;
+      nextId += 1;
+      ids.set(target, id);
+    }
+    return id;
+  };
+  const addListener = EventTarget.prototype.addEventListener;
+  const removeListener = EventTarget.prototype.removeEventListener;
+  EventTarget.prototype.addEventListener = function (type, listener, options) {
+    if (listener) {
+      const capture = typeof options === "boolean" ? options : Boolean(options && options.capture);
+      const key = `${idOf(this)}|${type}|${capture}`;
+      if (!active.has(key)) active.set(key, new Map());
+      const set = active.get(key);
+      if (!set.has(listener)) set.set(listener, { glue: fromGlue(), type });
+    }
+    return addListener.call(this, type, listener, options);
+  };
+  EventTarget.prototype.removeEventListener = function (type, listener, options) {
+    const capture = typeof options === "boolean" ? options : Boolean(options && options.capture);
+    const set = active.get(`${idOf(this)}|${type}|${capture}`);
+    if (set) set.delete(listener);
+    return removeListener.call(this, type, listener, options);
+  };
+
+  const timers = new Map();
+  const wrap = (name, cancelName, once) => {
+    const original = window[name];
+    const cancel = window[cancelName];
+    window[name] = function (callback, ...rest) {
+      const glue = fromGlue();
+      let id = 0;
+      const run =
+        once && typeof callback === "function"
+          ? function (...argv) {
+              timers.delete(`${name}:${id}`);
+              return callback.apply(this, argv);
+            }
+          : callback;
+      id = original.call(window, run, ...rest);
+      timers.set(`${name}:${id}`, { glue, name });
+      return id;
+    };
+    window[cancelName] = function (id) {
+      timers.delete(`${name}:${id}`);
+      return cancel.call(window, id);
+    };
+  };
+  wrap("setTimeout", "clearTimeout", true);
+  wrap("setInterval", "clearInterval", false);
+  wrap("requestAnimationFrame", "cancelAnimationFrame", true);
+
+  const observers = new Set();
+  const RealObserver = window.ResizeObserver;
+  if (RealObserver) {
+    window.ResizeObserver = class extends RealObserver {
+      constructor(callback) {
+        super(callback);
+        this.glue = fromGlue();
+      }
+
+      observe(target, options) {
+        observers.add(this);
+        return super.observe(target, options);
+      }
+
+      disconnect() {
+        observers.delete(this);
+        return super.disconnect();
+      }
+    };
+  }
+
+  window.__spy = {
+    listeners() {
+      let total = 0;
+      let glue = 0;
+      const byType = {};
+      for (const set of active.values()) {
+        for (const meta of set.values()) {
+          total += 1;
+          if (meta.glue) {
+            glue += 1;
+            byType[meta.type] = (byType[meta.type] || 0) + 1;
+          }
+        }
+      }
+      return { total, glue, byType };
+    },
+    timers() {
+      let glue = 0;
+      for (const meta of timers.values()) if (meta.glue) glue += 1;
+      return { total: timers.size, glue };
+    },
+    observers() {
+      let glue = 0;
+      for (const observer of observers) if (observer.glue) glue += 1;
+      return { total: observers.size, glue };
+    },
+  };
+}
+
+async function teardownSection(E, browser) {
+  await withSite(E, "teardown", async (running) => {
+    // The task of the dock section: 24 options, so that the grip has room to move.
+    await createTask(running.oracle.base, DOCK_TASK);
+    const served = await servedTask(running.oracle.base, DOCK_TASK.task_id);
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", serviceWorkers: "block" });
+    await context.addInitScript(installSpy);
+    const row = "S5-teardown";
+    try {
+      // What the page keeps, read in one call.
+      const snap = (page) =>
+        page.evaluate(() => {
+          const handle = document.getElementById("options-resize-handle");
+          const popup = document.getElementById("aiia-slash-listbox");
+          const panel = document.getElementById("code-paste-panel");
+          return {
+            grip: [handle.getAttribute("aria-valuenow"), handle.getAttribute("aria-valuemax")],
+            heightVar: document.documentElement.style.getPropertyValue("--aiia-options-height"),
+            unpinned: document.getElementById("options-dock").classList.contains("is-unpinned"),
+            counter: document.getElementById("feedback-char-counter").textContent,
+            popup: popup ? !popup.hidden : null,
+            dialog: panel.classList.contains("show"),
+            answer: document.getElementById("feedback-text").value,
+            writes: window.__writes.length,
+            listeners: window.__spy.listeners(),
+            timers: window.__spy.timers(),
+            observers: window.__spy.observers(),
+          };
+        });
+      // A page of the Rust build that counts its storage writes and gives the test the end of
+      // its clipboard read.
+      const open = async () => {
+        const opened = await openNew(context, running.site.base, served);
+        const calls = { skills: 0 };
+        await opened.page.route("**/api/skills", (route) => {
+          calls.skills += 1;
+          return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ skills: SKILLS }) });
+        });
+        await opened.page.evaluate(() => {
+          window.__writes = [];
+          const original = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (key, value) {
+            window.__writes.push(String(key));
+            return original.call(this, key, value);
+          };
+          Object.defineProperty(navigator, "clipboard", {
+            value: {
+              readText: () =>
+                new Promise((resolve) => {
+                  window.__endRead = resolve;
+                }),
+            },
+            configurable: true,
+          });
+        });
+        return { ...opened, calls };
+      };
+      const clickInsert = (page) => page.evaluate(() => document.getElementById("insert-code-btn").click());
+
+      // A page that is left running: a clipboard read that does not end opens the dialog after 1.5 s.
+      const control = await open();
+      await clickInsert(control.page);
+      await settle(1900);
+      const waited = await snap(control.page);
+      check(E, row, "a page that is not torn down opens the dialog when a clipboard read is still waiting after 1.5 s", waited.dialog === true, JSON.stringify({ dialog: waited.dialog }));
+      await control.page.close();
+
+      const { page, logs, calls } = await open();
+      const first = await snap(page);
+      check(E, row, "before the teardown the page holds listeners and resize observers of its own", first.listeners.glue > 5 && first.observers.glue >= 1, JSON.stringify({ listeners: first.listeners, observers: first.observers }));
+
+      // The widgets work before the teardown.
+      await page.focus("#options-resize-handle");
+      await page.keyboard.press("ArrowUp");
+      let seen = await snap(page);
+      check(E, row, "a key on the grip of the dock moves the dock and stores the height", seen.heightVar !== first.heightVar && seen.writes > first.writes, JSON.stringify({ before: first.heightVar, after: seen.heightVar, writes: seen.writes - first.writes }));
+      let before = seen;
+      await page.click("#options-pin-btn");
+      seen = await snap(page);
+      check(E, row, "the pin button unpins the dock and stores the choice", seen.unpinned === true && seen.writes > before.writes, JSON.stringify({ unpinned: seen.unpinned, writes: seen.writes - before.writes }));
+      before = seen;
+      await page.setViewportSize({ width: 1280, height: 500 });
+      await settle(400);
+      seen = await snap(page);
+      check(E, row, "a smaller window changes the upper limit of the grip", seen.grip[1] !== before.grip[1], JSON.stringify({ before: before.grip, after: seen.grip }));
+      const small = seen;
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await settle(300);
+      before = await snap(page);
+      await page.evaluate(() => {
+        document.getElementById("feedback-text").style.height = "300px";
+      });
+      await settle(500);
+      seen = await snap(page);
+      check(E, row, "a new height of the answer box is stored", seen.writes > before.writes, JSON.stringify({ writes: seen.writes - before.writes }));
+      before = seen;
+      await page.evaluate(() => {
+        const box = document.getElementById("feedback-text");
+        box.value = "abc";
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      seen = await snap(page);
+      check(E, row, "typing in the answer box changes the byte counter", seen.counter !== before.counter, JSON.stringify({ before: before.counter, after: seen.counter }));
+      await page.evaluate(() => {
+        const box = document.getElementById("feedback-text");
+        box.value = "";
+        box.focus();
+      });
+      await page.keyboard.type("/re");
+      await settle(600);
+      seen = await snap(page);
+      check(E, row, "a slash in the answer box opens the list", seen.popup === true && calls.skills === 1, JSON.stringify({ popup: seen.popup, requests: calls.skills }));
+      // A read of the clipboard that is waiting, and the list still open.
+      await clickInsert(page);
+      const live = await snap(page);
+
+      // The teardown.
+      await call(page, "teardown");
+      const after = await snap(page);
+      check(E, row, "after the teardown the page holds no listener, no timer and no resize observer", after.listeners.glue === 0 && after.timers.glue === 0 && after.observers.glue === 0, JSON.stringify({ listeners: after.listeners, timers: after.timers, observers: after.observers }));
+      check(E, row, "the teardown removes exactly the listeners that the page added", after.listeners.total === live.listeners.total - live.listeners.glue, `${live.listeners.total} before, ${after.listeners.total} after, ${live.listeners.glue} from the page`);
+      check(E, row, "the teardown removes the slash list that was open", after.popup === null, JSON.stringify({ popup: after.popup }));
+
+      // Nothing answers any more.
+      await page.focus("#options-resize-handle");
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("Home");
+      await page.keyboard.press("Enter");
+      await page.evaluate(() => document.getElementById("options-resize-handle").dispatchEvent(new MouseEvent("dblclick", { bubbles: true })));
+      await page.click("#options-pin-btn");
+      seen = await snap(page);
+      check(E, row, "after the teardown the grip and the pin button of the dock do nothing and store nothing", seen.heightVar === after.heightVar && seen.unpinned === after.unpinned && seen.grip[0] === after.grip[0] && seen.writes === after.writes, JSON.stringify({ heightVar: [after.heightVar, seen.heightVar], unpinned: [after.unpinned, seen.unpinned], grip: [after.grip, seen.grip], writes: seen.writes - after.writes }));
+      await page.setViewportSize({ width: 1280, height: 500 });
+      await settle(400);
+      await page.setViewportSize({ width: 1280, height: 700 });
+      await settle(400);
+      seen = await snap(page);
+      check(E, row, "after the teardown a new window size does not reach the dock", seen.grip[1] === after.grip[1] && seen.heightVar === after.heightVar && seen.writes === after.writes && small.grip[1] !== after.grip[1], JSON.stringify({ grip: [after.grip, seen.grip], kept: small.grip }));
+      await page.evaluate(() => {
+        document.getElementById("feedback-text").style.height = "420px";
+      });
+      await settle(500);
+      seen = await snap(page);
+      check(E, row, "after the teardown a new height of the answer box is not stored", seen.writes === after.writes, JSON.stringify({ writes: seen.writes - after.writes }));
+      await page.evaluate(() => {
+        const box = document.getElementById("feedback-text");
+        box.value = "a longer answer";
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      seen = await snap(page);
+      check(E, row, "after the teardown the byte counter does not change", seen.counter === after.counter, JSON.stringify({ before: after.counter, after: seen.counter }));
+      await page.evaluate(() => {
+        const box = document.getElementById("feedback-text");
+        box.value = "";
+        box.focus();
+      });
+      await page.keyboard.type("/re");
+      await settle(600);
+      seen = await snap(page);
+      check(E, row, "after the teardown a slash opens no list and asks for no catalogue", seen.popup === null && calls.skills === 1, JSON.stringify({ popup: seen.popup, requests: calls.skills }));
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Enter");
+      await clickInsert(page);
+      await settle(300);
+      seen = await snap(page);
+      check(E, row, "after the teardown the insert button opens no dialog", seen.dialog === false, JSON.stringify({ dialog: seen.dialog }));
+      // The read that was waiting when the page was torn down ends late, and its time-out passes.
+      await page.evaluate(() => {
+        document.getElementById("feedback-text").value = "";
+        if (window.__endRead) window.__endRead("late text");
+      });
+      await settle(2200);
+      seen = await snap(page);
+      check(E, row, "a clipboard read that ends after the teardown inserts nothing and opens no dialog", seen.answer === "" && seen.dialog === false, JSON.stringify({ answer: seen.answer, dialog: seen.dialog }));
+      const noisy = noise(logs).filter((entry) => !/Failed to load resource/.test(entry.text));
+      check(E, row, "the Rust page logs no error or warning, and raises no exception, in all this", noisy.length === 0 && logs.errors.length === 0, JSON.stringify([noisy, logs.errors]));
+      await page.close();
+
+      // A request for the catalogue that is under way when the page is torn down, and answered later.
+      const late = await open();
+      await late.page.unroute("**/api/skills");
+      let release = () => {};
+      const gate = new Promise((resolve) => {
+        release = resolve;
+      });
+      await late.page.route("**/api/skills", async (route) => {
+        late.calls.skills += 1;
+        await gate;
+        try {
+          await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ skills: SKILLS }) });
+        } catch {
+          // The page may be gone.
+        }
+      });
+      await late.page.evaluate(() => {
+        const box = document.getElementById("feedback-text");
+        box.value = "";
+        box.focus();
+      });
+      await late.page.keyboard.type("/re");
+      await settle(300);
+      const waiting = late.calls.skills;
+      await call(late.page, "teardown");
+      release();
+      await settle(900);
+      const end = await snap(late.page);
+      const lateNoise = noise(late.logs).filter((entry) => !/Failed to load resource/.test(entry.text));
+      check(E, row, "a catalogue that arrives after the teardown opens no list and raises no error", waiting === 1 && end.popup === null && lateNoise.length === 0 && late.logs.errors.length === 0, JSON.stringify({ requests: waiting, popup: end.popup, noise: lateNoise, errors: late.logs.errors }));
+      await late.page.close();
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 const SECTIONS = {
   dock: dockSection,
   options: optionsSection,
   height: heightSection,
   counter: counterSection,
   code: codeSection,
+  slash: slashSection,
+  teardown: teardownSection,
 };
 
 async function main() {

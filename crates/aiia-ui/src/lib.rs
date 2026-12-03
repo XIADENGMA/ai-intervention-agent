@@ -23,6 +23,7 @@ pub mod options_view;
 pub mod registry;
 pub mod seams;
 pub mod shortcut_help;
+pub mod slash_menu;
 pub mod state;
 pub mod status;
 pub mod textarea_height;
