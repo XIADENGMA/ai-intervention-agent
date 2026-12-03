@@ -1,0 +1,21 @@
+{
+  "scenario": "mcp_modern_first_frames_eof",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "initialized",
+      "sent": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "replies": []
+    },
+    {
+      "kind": "exit",
+      "step": "close",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

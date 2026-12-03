@@ -1,0 +1,99 @@
+{
+  "name": "gap_system_cross_origin_live_setting",
+  "about": "A web_ui.external_base_url in the config file, with no command-line value, makes its origin one that may write. Another scheme, port or host of the same name does not.",
+  "config": {
+    "web_ui": {
+      "external_base_url": "https://agent.example.com"
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "setting_origin",
+      "method": "POST",
+      "path": "/api/session",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://agent.example.com"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "setting_origin_default_port",
+      "method": "POST",
+      "path": "/api/session",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://agent.example.com:443"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "setting_origin_upper",
+      "method": "POST",
+      "path": "/api/session",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://AGENT.example.com"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "setting_origin_other_scheme",
+      "method": "POST",
+      "path": "/api/session",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://agent.example.com"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "setting_origin_other_port",
+      "method": "POST",
+      "path": "/api/session",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://agent.example.com:8443"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "setting_origin_other_host",
+      "method": "POST",
+      "path": "/api/session",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://other.example.com"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "evil",
+      "method": "POST",
+      "path": "/api/session",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "https://evil.example"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "same_origin",
+      "method": "POST",
+      "path": "/api/session",
+      "headers": {
+        "Content-Type": "application/json",
+        "Origin": "http://127.0.0.1:{{port}}"
+      },
+      "json": {}
+    }
+  ]
+}

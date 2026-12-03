@@ -3,11 +3,13 @@
 Usage: mcp_client_check.py WEB_URL STATE_DIR CONFIG_FILE COMMAND [ARGS...]
 
 COMMAND starts a stdio MCP server. The script connects to it once in each connection mode of
-the `mcp` package: `legacy` (the initialize handshake) and `auto` (try `server/discover`, fall
-back to initialize). Each connection runs initialize, tools/list, resources/read and one
-tools/call of `interactive_feedback`. The script plays the user: it finds the task on the Web
-UI at WEB_URL and answers it over HTTP. It prints one JSON object that holds what the client
-saw, so a test can compare the Rust binary with the Python server.
+the `mcp` package: `legacy` (the initialize handshake, protocol 2025-11-25) and `auto` (probe
+with `server/discover`, and fall back to initialize when the server does not answer it). A
+server that answers the probe keeps the client in the 2026-07-28 era, and `protocol_version` in
+the report says which era each connection ended in. Each connection lists the tools, reads the
+info resource and makes one tools/call of `interactive_feedback`. The script plays the user: it
+finds the task on the Web UI at WEB_URL and answers it over HTTP. It prints one JSON object that
+holds what the client saw, so a test can compare the Rust binary with the Python server.
 
 STATE_DIR holds the home directory of the server, and CONFIG_FILE is its configuration. The
 server runs with a clean environment, as the contract harness starts it.

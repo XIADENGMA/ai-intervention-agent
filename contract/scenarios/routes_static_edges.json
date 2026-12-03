@@ -1,0 +1,18 @@
+{
+  "name": "routes_static_edges",
+  "about": "The requests of TestStaticRoutesEdge and TestFaviconRoute in test_web_ui_routes.py, with the paths of the Python tests: a lottie file that is not JSON, the sound whitelist with four refused names and one name in capitals, the empty folder names, the service worker headers, a versioned stylesheet, the favicon and the manifest.",
+  "steps": [
+    {"op": "request", "id": "lottie_non_json", "path": "/static/lottie/animation.txt"},
+    {"op": "request", "id": "lottie_empty_filename", "path": "/static/lottie/"},
+    {"op": "request", "id": "sounds_config_json", "path": "/sounds/config.json"},
+    {"op": "request", "id": "sounds_readme_txt", "path": "/sounds/README.txt"},
+    {"op": "request", "id": "sounds_secret_env", "path": "/sounds/secret.env"},
+    {"op": "request", "id": "sounds_weird_exe", "path": "/sounds/weird.exe"},
+    {"op": "request", "id": "sounds_uppercase_extension", "path": "/sounds/Foo.MP3"},
+    {"op": "request", "id": "sounds_empty_filename", "path": "/sounds/"},
+    {"op": "request", "id": "service_worker_headers", "path": "/notification-service-worker.js", "decode": "auto"},
+    {"op": "request", "id": "css_with_version_param", "path": "/static/css/main.css?v=abc123", "decode": "auto"},
+    {"op": "request", "id": "favicon", "path": "/favicon.ico", "decode": "auto"},
+    {"op": "request", "id": "pwa_manifest", "path": "/manifest.webmanifest", "decode": "auto"}
+  ]
+}

@@ -1,0 +1,1681 @@
+{
+ "shapes": [
+  {
+   "name": "no-body-no-content-type",
+   "content_type": null,
+   "b64": ""
+  },
+  {
+   "name": "empty-json-body",
+   "content_type": "application/json",
+   "b64": ""
+  },
+  {
+   "name": "truncated",
+   "content_type": "application/json",
+   "b64": "ew=="
+  },
+  {
+   "name": "plain-text",
+   "content_type": "text/plain",
+   "b64": "aGVsbG8="
+  },
+  {
+   "name": "json-sent-as-text",
+   "content_type": "text/plain",
+   "b64": "eyJsYW5ndWFnZSI6ICJlbiJ9"
+  },
+  {
+   "name": "utf16-bytes",
+   "content_type": "application/json",
+   "b64": "//4A"
+  },
+  {
+   "name": "over-nested",
+   "content_type": "application/json",
+   "repeat": [
+    "[",
+    100000,
+    "]",
+    100000
+   ]
+  },
+  {
+   "name": "string",
+   "content_type": "application/json",
+   "b64": "InMi"
+  },
+  {
+   "name": "number",
+   "content_type": "application/json",
+   "b64": "MTIz"
+  },
+  {
+   "name": "boolean",
+   "content_type": "application/json",
+   "b64": "dHJ1ZQ=="
+  },
+  {
+   "name": "null",
+   "content_type": "application/json",
+   "b64": "bnVsbA=="
+  },
+  {
+   "name": "array",
+   "content_type": "application/json",
+   "b64": "WzFd"
+  }
+ ],
+ "calls": [
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "no-body-no-content-type"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "empty-json-body"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "truncated"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "plain-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "json-sent-as-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "utf16-bytes"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "over-nested"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "string"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "number"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "boolean"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "null"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-language",
+    "shape": "array"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "no-body-no-content-type"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "empty-json-body"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "truncated"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "plain-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "json-sent-as-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "utf16-bytes"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "over-nested"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "string"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "number"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "boolean"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "null"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "shape": "array"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "no-body-no-content-type"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "empty-json-body"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "truncated"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "plain-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "json-sent-as-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "utf16-bytes"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "over-nested"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "string"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "number"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "boolean"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "null"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "shape": "array"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "no-body-no-content-type"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "empty-json-body"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "truncated"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "plain-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "json-sent-as-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "utf16-bytes"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "over-nested"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "string"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "number"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "boolean"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "null"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "shape": "array"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "no-body-no-content-type"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "empty-json-body"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "truncated"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "plain-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "json-sent-as-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "utf16-bytes"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "over-nested"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "string"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "number"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "boolean"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "null"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "shape": "array"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "no-body-no-content-type"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "empty-json-body"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "truncated"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "plain-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "json-sent-as-text"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "utf16-bytes"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "over-nested"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "string"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "number"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "boolean"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "null"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "shape": "array"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "no-body-no-content-type"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "empty-json-body"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "truncated"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "plain-text"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "json-sent-as-text"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "utf16-bytes"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "over-nested"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "string"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "number"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "boolean"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "null"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/open-config-file",
+    "shape": "array"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"editor\":\"cursor\",\"path\":\"<config>\",\"success\":true}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "no-body-no-content-type"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "empty-json-body"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "truncated"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "plain-text"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "json-sent-as-text"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "utf16-bytes"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "over-nested"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "string"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "number"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "boolean"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "null"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "shape": "array"
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "no-body-no-content-type"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "empty-json-body"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "truncated"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "plain-text"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "json-sent-as-text"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "utf16-bytes"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "over-nested"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "string"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "number"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "boolean"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "null"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "shape": "array"
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  }
+ ],
+ "sequence": [
+  {
+   "in": {
+    "label": "object without language is auto",
+    "b64": "e30=",
+    "content_type": "application/json",
+    "accept_language": null
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"language\":\"auto\",\"status\":\"success\"}\n",
+    "changed": false,
+    "language": "auto"
+   }
+  },
+  {
+   "in": {
+    "label": "language outside the list",
+    "b64": "eyJsYW5ndWFnZSI6ICJmciJ9",
+    "content_type": "application/json",
+    "accept_language": null
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"message\":\"\\u4e0d\\u652f\\u6301\\u7684\\u8bed\\u8a00: fr\",\"status\":\"error\"}\n",
+    "changed": false,
+    "language": "auto"
+   }
+  },
+  {
+   "in": {
+    "label": "null leaves the language alone",
+    "b64": "bnVsbA==",
+    "content_type": "application/json",
+    "accept_language": null
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false,
+    "language": "auto"
+   }
+  },
+  {
+   "in": {
+    "label": "a list leaves the language alone",
+    "b64": "WzFd",
+    "content_type": "application/json",
+    "accept_language": null
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n",
+    "changed": false,
+    "language": "auto"
+   }
+  },
+  {
+   "in": {
+    "label": "over-nested body",
+    "repeat": [
+     "[",
+     100000,
+     "]",
+     100000
+    ],
+    "content_type": "application/json",
+    "accept_language": null
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false,
+    "language": "auto"
+   }
+  },
+  {
+   "in": {
+    "label": "the next request is served",
+    "b64": "eyJsYW5ndWFnZSI6ICJlbiJ9",
+    "content_type": "application/json",
+    "accept_language": null
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"language\":\"en\",\"status\":\"success\"}\n",
+    "changed": true,
+    "language": "en"
+   }
+  },
+  {
+   "in": {
+    "label": "a refused body in Chinese",
+    "b64": "WzFd",
+    "content_type": "application/json",
+    "accept_language": "zh-CN"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"\\u8bf7\\u6c42\\u4f53\\u5fc5\\u987b\\u662f JSON \\u5bf9\\u8c61\\uff0c\\u4e0d\\u80fd\\u662f\\u6570\\u7ec4\\u6216\\u5355\\u4e2a\\u503c\",\"status\":\"error\"}\n",
+    "changed": false,
+    "language": "en"
+   }
+  },
+  {
+   "in": {
+    "label": "a refused body in Traditional Chinese",
+    "b64": "bnVsbA==",
+    "content_type": "application/json",
+    "accept_language": "zh-TW"
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_body\",\"message\":\"\\u8acb\\u6c42\\u4e3b\\u9ad4\\u5fc5\\u9808\\u662f JSON \\u7269\\u4ef6\\uff0c\\u4e0d\\u80fd\\u662f\\u9663\\u5217\\u6216\\u55ae\\u4e00\\u503c\",\"status\":\"error\"}\n",
+    "changed": false,
+    "language": "en"
+   }
+  },
+  {
+   "in": {
+    "label": "a refused body after a choice",
+    "b64": "aGVsbG8=",
+    "content_type": "text/plain",
+    "accept_language": null
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n",
+    "changed": false,
+    "language": "en"
+   }
+  },
+  {
+   "in": {
+    "label": "the language comes back",
+    "b64": "eyJsYW5ndWFnZSI6ICJ6aC1UVyJ9",
+    "content_type": "application/json",
+    "accept_language": null
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"language\":\"zh-TW\",\"status\":\"success\"}\n",
+    "changed": true,
+    "language": "zh-TW"
+   }
+  },
+  {
+   "in": {
+    "label": "the language is auto again",
+    "b64": "eyJsYW5ndWFnZSI6ICJhdXRvIn0=",
+    "content_type": "application/json",
+    "accept_language": null
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"language\":\"auto\",\"status\":\"success\"}\n",
+    "changed": true,
+    "language": "auto"
+   }
+  }
+ ],
+ "objects": [
+  {
+   "in": {
+    "route": "/api/update-notification-config",
+    "body": {}
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"message\":\"No notification config fields to update were found in the request\",\"status\":\"success\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/update-feedback-config",
+    "body": {}
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"message\":\"\\u65e0\\u53ef\\u8bc6\\u522b\\u7684\\u66f4\\u65b0\\u5b57\\u6bb5\",\"status\":\"success\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/notify-new-tasks",
+    "body": {}
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"message\":\"count=0, ignored\",\"status\":\"skipped\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "body": {}
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"message\":\"Device Key cannot be empty\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/test-bark",
+    "body": {
+     "bark_device_key": ""
+    }
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"message\":\"Device Key cannot be empty\",\"status\":\"error\"}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/log-level",
+    "body": {}
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"missing or non-string `level` field\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "body": {}
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "body": {
+     "provider": "bark"
+    }
+   },
+   "out": {
+    "status": 200,
+    "type": "application/json",
+    "text": "{\"event_id\":\"\",\"message\":\"\\u901a\\u77e5\\u529f\\u80fd\\u5728 config \\u4e2d\\u88ab\\u7981\\u7528\\uff08notification.enabled=false\\uff09\",\"providers_dispatched\":[],\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/system/notifications/test",
+    "body": {
+     "provider": "nope"
+    }
+   },
+   "out": {
+    "status": 400,
+    "type": "application/json",
+    "text": "{\"error\":\"invalid_provider\",\"message\":\"provider \\u5fc5\\u987b\\u662f ['all', 'bark', 'sound', 'system', 'web'] \\u4e4b\\u4e00\\uff0c\\u5f53\\u524d\\u4f20\\u5165 'nope'\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "body": {}
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  },
+  {
+   "in": {
+    "route": "/api/tasks/r789-task/extend",
+    "body": {
+     "seconds": 60
+    }
+   },
+   "out": {
+    "status": 404,
+    "type": "application/json",
+    "text": "{\"error\":\"\\u4efb\\u52a1\\u4e0d\\u5b58\\u5728\",\"success\":false}\n",
+    "changed": false
+   }
+  }
+ ]
+}
