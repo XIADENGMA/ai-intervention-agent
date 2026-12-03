@@ -336,12 +336,45 @@ export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true } = {
 
 // ---- the page ------------------------------------------------------------------------------
 
+// K-02: what the Rust pages of this process printed. `openPage` keeps the logs of each page it
+// opens. A page that printed a line that starts with `[aiia]` is a Rust page, since the old page
+// prints none. When the process ends, one line says how many console errors, console warnings and
+// page errors of the Rust pages no check allowed, and `tools/browser/run-all.sh` shows it under
+// the result of the script. A check that allows a line (a failure that the test injects, a line
+// that the old page prints too) calls `allowNoise`, which takes the line out of that count.
+const OPENED = [];
+const ALLOWED_NOISE = [];
+
+export function allowNoise(pattern, reason) {
+  ALLOWED_NOISE.push({ pattern, reason });
+}
+
+process.on("exit", () => {
+  const rustPages = OPENED.filter((logs) => logs.console.some((entry) => entry.text.startsWith("[aiia]")));
+  if (rustPages.length === 0) return;
+  let errors = 0;
+  let warnings = 0;
+  let allowed = 0;
+  let pageErrors = 0;
+  for (const logs of rustPages) {
+    for (const entry of logs.console) {
+      if (entry.type !== "error" && entry.type !== "warning") continue;
+      if (ALLOWED_NOISE.some((item) => item.pattern.test(entry.text))) allowed += 1;
+      else if (entry.type === "error") errors += 1;
+      else warnings += 1;
+    }
+    pageErrors += logs.errors.length;
+  }
+  console.log(`K-02 Rust-page console: ${errors} errors, ${warnings} warnings and ${pageErrors} page errors that no check allowed; ${allowed} lines allowed; ${rustPages.length} Rust pages`);
+});
+
 // Open `url` in a new page of `context`. Returns { page, logs } where `logs` collects the console
 // messages, the page errors and the failed requests. Unless `waitStarted` is false, the call
 // waits up to `timeoutMs` for the console line `[aiia] started` and fails without it.
 export async function openPage(context, url, { waitStarted = true, timeoutMs = 20000 } = {}) {
   const page = await context.newPage();
   const logs = { console: [], errors: [], failed: [] };
+  OPENED.push(logs);
   let markStarted;
   const started = new Promise((resolve) => {
     markStarted = resolve;
