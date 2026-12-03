@@ -96,7 +96,7 @@ fn paragraph_breaks(segment: &[char]) -> Vec<(usize, usize)> {
 /// A span opens at a run of backticks and closes at the next run of the same length. A run with
 /// no partner is plain text. Each run learns its partner in one pass from the end, so a long
 /// paragraph of runs of every length does not make every opener read the rest again.
-fn inline_code_spans(paragraph: &[char], offset: usize) -> Vec<(usize, usize)> {
+pub fn inline_code_spans(paragraph: &[char], offset: usize) -> Vec<(usize, usize)> {
     if !paragraph.contains(&'`') {
         return Vec::new();
     }

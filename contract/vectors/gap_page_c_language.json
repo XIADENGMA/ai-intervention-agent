@@ -1,0 +1,9964 @@
+{
+ "copies": [
+  "settings-manager.js",
+  "settings-manager.min.js"
+ ],
+ "single": [
+  {
+   "name": "not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":true}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "null field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":null}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "zero field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":0}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "text false",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":\"false\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "empty object",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "null body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "empty list",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "[]"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "text body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "\"not written\""
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "false body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "false"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "zero body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "0"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "a body that is not json",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "not json"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "an empty body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": ""
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "an answer with no json method",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "no_json": true
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 1,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "refused with the flag",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 1,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "refused with a bad request",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 400,
+     "text": "{\"status\":\"error\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 1,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 1,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "nothing is said before the answer",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "look",
+     "label": "before"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-CN",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "before",
+      "statuses": 0,
+      "requests": 1
+     },
+     {
+      "label": "after",
+      "statuses": 1,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "the same choice twice is two requests",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  }
+ ],
+ "route": [
+  {
+   "name": "route answer 200 {\"language\":\"auto\",\"persisted\":false,\"status\":\"success\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"language\":\"auto\",\"persisted\":false,\"status\":\"success\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 200 {\"language\":\"en\",\"persisted\":false,\"status\":\"success\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"language\":\"en\",\"persisted\":false,\"status\":\"success\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 200 {\"language\":\"zh-CN\",\"persisted\":false,\"status\":\"success\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"language\":\"zh-CN\",\"persisted\":false,\"status\":\"success\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 200 {\"language\":\"zh-TW\",\"persisted\":false,\"status\":\"success\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"language\":\"zh-TW\",\"persisted\":false,\"status\":\"success\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 200 {\"language\":\"auto\",\"status\":\"success\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"language\":\"auto\",\"status\":\"success\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 200 {\"language\":\"en\",\"status\":\"success\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"language\":\"en\",\"status\":\"success\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 200 {\"language\":\"zh-CN\",\"status\":\"success\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"language\":\"zh-CN\",\"status\":\"success\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 200 {\"language\":\"zh-TW\",\"status\":\"success\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"language\":\"zh-TW\",\"status\":\"success\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 0,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 400 {\"message\":\"\\u4e0d\\u652f\\u6301\\u7684\\u8bed\\u8a00: fr\",\"status\":\"error\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 400,
+     "text": "{\"message\":\"\\u4e0d\\u652f\\u6301\\u7684\\u8bed\\u8a00: fr\",\"status\":\"error\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 1,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 400 {\"message\":\"\\u4e0d\\u652f\\u6301\\u7684\\u8bed\\u8a00: \",\"status\":\"error\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 400,
+     "text": "{\"message\":\"\\u4e0d\\u652f\\u6301\\u7684\\u8bed\\u8a00: \",\"status\":\"error\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 1,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 400 {\"message\":\"\\u4e0d\\u652f\\u6301\\u7684\\u8bed\\u8a00: zh-cn\",\"status\":\"error\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 400,
+     "text": "{\"message\":\"\\u4e0d\\u652f\\u6301\\u7684\\u8bed\\u8a00: zh-cn\",\"status\":\"error\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 1,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 400 {\"message\":\"\\u4e0d\\u652f\\u6301\\u7684\\u8bed\\u8a00: EN\",\"status\":\"error\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 400,
+     "text": "{\"message\":\"\\u4e0d\\u652f\\u6301\\u7684\\u8bed\\u8a00: EN\",\"status\":\"error\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 1,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 400 {\"message\":\"\\u4e0d\\u652f\\u6301\\u7684\\u8bed\\u8a00: zh_CN\",\"status\":\"error\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 400,
+     "text": "{\"message\":\"\\u4e0d\\u652f\\u6301\\u7684\\u8bed\\u8a00: zh_CN\",\"status\":\"error\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 1,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 400 {\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 400,
+     "text": "{\"error\":\"invalid_body\",\"message\":\"Request body must be a JSON object, not an array or a single value\",\"status\":\"error\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 1,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "route answer 400 {\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 400,
+     "text": "{\"error\":\"invalid_json\",\"message\":\"Request body must be valid JSON, sent with Content-Type: application/json\",\"status\":\"error\"}\n"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     }
+    ],
+    "statuses": [],
+    "held": "en",
+    "warned": 1,
+    "looks": [],
+    "probe": {
+     "requests": 2,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  }
+ ],
+ "pairs": [
+  {
+   "name": "two choices: not written, then not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-CN",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: not written, then no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: not written, then refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: not written, then never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: not written, then null body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: no field, then not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-CN",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: no field, then no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: no field, then refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: no field, then never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: no field, then null body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: refused, then not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: refused, then no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: refused, then refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: refused, then never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: refused, then null body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: never arrived, then not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: never arrived, then no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: never arrived, then refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: never arrived, then never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: never arrived, then null body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: null body, then not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-CN",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: null body, then no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: null body, then refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: null body, then never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two choices: null body, then null body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the first answer"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-CN",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first answer",
+      "statuses": 0,
+      "requests": 2
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  }
+ ],
+ "triples": [
+  {
+   "name": "three choices: not written, not written, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, not written, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, not written, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, not written, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, no field, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, no field, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, no field, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, no field, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, refused, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, refused, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, refused, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, refused, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, never arrived, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, never arrived, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, never arrived, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: not written, never arrived, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, not written, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, not written, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, not written, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, not written, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, no field, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, no field, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, no field, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, no field, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, refused, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, refused, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, refused, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, refused, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, never arrived, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, never arrived, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, never arrived, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: no field, never arrived, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, not written, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, not written, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, not written, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, not written, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, no field, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, no field, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, no field, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, no field, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, refused, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, refused, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, refused, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 3,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, refused, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 3,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, never arrived, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, never arrived, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, never arrived, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 3,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: refused, never arrived, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 3,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, not written, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, not written, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, not written, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, not written, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, no field, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, no field, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, no field, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, no field, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, refused, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, refused, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, refused, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 3,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, refused, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 3,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, never arrived, not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, never arrived, no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, never arrived, refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "answer",
+     "call": 2,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 3,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "three choices: never arrived, never arrived, never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "choose",
+     "language": "zh-CN"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "flush"
+    },
+    {
+     "op": "look",
+     "label": "after the second answer"
+    },
+    {
+     "op": "reject",
+     "call": 2
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-CN"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 3,
+    "looks": [
+     {
+      "label": "after the second answer",
+      "statuses": 0,
+      "requests": 3
+     }
+    ],
+    "probe": {
+     "requests": 4,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  }
+ ],
+ "rounds": [
+  {
+   "name": "two runs: not written, then not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ],
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 1,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: not written, then no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 1,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: not written, then refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 1,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: not written, then never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 1,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: not written, then null body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 1,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: no field, then not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: no field, then no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: no field, then refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: no field, then never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: no field, then null body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: refused, then not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: refused, then no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: refused, then refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: refused, then never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: refused, then null body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: never arrived, then not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: never arrived, then no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: never arrived, then refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: never arrived, then never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 2,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: never arrived, then null body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "reject",
+     "call": 0
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: null body, then not written",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\",\"persisted\":false}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [
+     [
+      "settings.configNotPersisted",
+      "error"
+     ]
+    ],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: null body, then no field",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "{\"status\":\"success\",\"language\":\"en\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: null body, then refused",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 500,
+     "text": "{\"status\":\"error\",\"message\":\"no\"}"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: null body, then never arrived",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "reject",
+     "call": 1
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 1,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  },
+  {
+   "name": "two runs: null body, then null body",
+   "steps": [
+    {
+     "op": "choose",
+     "language": "en"
+    },
+    {
+     "op": "answer",
+     "call": 0,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    },
+    {
+     "op": "look",
+     "label": "after the first run"
+    },
+    {
+     "op": "choose",
+     "language": "zh-TW"
+    },
+    {
+     "op": "answer",
+     "call": 1,
+     "status": 200,
+     "text": "null"
+    },
+    {
+     "op": "drain"
+    }
+   ],
+   "out": {
+    "urls": [
+     "/api/update-language",
+     "/api/update-language"
+    ],
+    "bodies": [
+     {
+      "language": "en"
+     },
+     {
+      "language": "zh-TW"
+     }
+    ],
+    "statuses": [],
+    "held": "zh-TW",
+    "warned": 0,
+    "looks": [
+     {
+      "label": "after the first run",
+      "statuses": 0,
+      "requests": 1
+     }
+    ],
+    "probe": {
+     "requests": 3,
+     "body": {
+      "language": "zh-TW"
+     }
+    }
+   }
+  }
+ ]
+}

@@ -5,8 +5,8 @@
 #                                 [--skip s1b_server] [--work DIR]
 #
 # For each engine, in the order given (Chromium first, then WebKit), it runs each script
-# `tools/browser/s*.mjs` in the order of its slice number, then each `tools/browser/g_*.mjs` in the
-# order of its name. A script gets its own work folder
+# `tools/browser/s*.mjs` in the order of its slice number, then each script `tools/browser/g_*.mjs`
+# of the gap slices in the order of its name. A script gets its own work folder
 # (`AIIA_BROWSER_WORK=<work>/<engine>/<script>`), so no two runs share a state directory.
 # The scripts never run at the same time: the oracle answers 429 to a client that asks too fast.
 #
@@ -15,9 +15,10 @@
 # check failed or a script stopped without its summary line, and 0 when every check passed.
 #
 # Prerequisites are in `tools/ui-dev/README.md`: `cargo xtask build-ui`, Playwright 1.64.0 in
-# `/private/tmp/aiia-pw` and `AIIA_ORACLE_PYTHON`. The scripts `s1b_server.mjs`, `s8_notify.mjs`
-# and `s11_story.mjs` also start the Rust server, so run `cargo build -p ai-intervention-agent`
-# after the build of the page. `s11_story.mjs` starts no oracle.
+# `/private/tmp/aiia-pw` and `AIIA_ORACLE_PYTHON`. The scripts `s1b_server.mjs`, `s8_notify.mjs`,
+# `s11_story.mjs` and `g_page_c.mjs` also start the Rust server, so run
+# `cargo build -p ai-intervention-agent` after the build of the page. `s11_story.mjs` starts no
+# oracle.
 
 set -u
 
@@ -55,13 +56,11 @@ while IFS= read -r file; do
   scripts+=("$name")
 done < <(
   # The slice number first (s2 before s10), then the name (s1_foundation before s1b_server).
-  # The scripts of the gap jobs (`g_*.mjs`) follow the slices, in the order of their names.
-  {
-    ls "$repo"/tools/browser/s*.mjs |
-      awk -F/ '{ match($NF, /^s[0-9]+/); printf "%05d %s\n", substr($NF, 2, RLENGTH - 1), $0 }' |
-      LC_ALL=C sort | cut -d' ' -f2-
-    ls "$repo"/tools/browser/g_*.mjs 2>/dev/null | LC_ALL=C sort
-  }
+  ls "$repo"/tools/browser/s*.mjs |
+    awk -F/ '{ match($NF, /^s[0-9]+/); printf "%05d %s\n", substr($NF, 2, RLENGTH - 1), $0 }' |
+    LC_ALL=C sort | cut -d' ' -f2-
+  # The scripts of the gap slices follow, by name.
+  ls "$repo"/tools/browser/g_*.mjs 2>/dev/null | LC_ALL=C sort
 )
 
 if [ "${#scripts[@]}" -eq 0 ]; then

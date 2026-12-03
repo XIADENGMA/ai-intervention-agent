@@ -37,8 +37,8 @@ const FAILURE_REASON_MAX_CHARS: usize = 400;
 const TOKEN_WALL_HINT: &str = "Web UI 开着令牌墙，这个 MCP 服务没有被放行。请检查 network_security.api_token，设好后约 2 秒生效。";
 
 /// Refused connections in a row that count as a dead Web UI, and revivals per wait.
-const WEB_UI_LOST_PROBES: u32 = 3;
-const WEB_UI_REVIVE_MAX: u32 = 3;
+pub const WEB_UI_LOST_PROBES: u32 = 3;
+pub const WEB_UI_REVIVE_MAX: u32 = 3;
 /// How often the wait looks whether the user stretched the countdown.
 const DEADLINE_EXTENSION_PROBE_MAX: i32 = 50;
 
@@ -441,23 +441,32 @@ impl Event {
 
 /// Counts refused connections to decide when the Web UI is gone.
 #[derive(Debug, Default)]
-struct LossWatch {
-    refused: u32,
-    revives: u32,
+pub struct LossWatch {
+    /// Refused connections in a row.
+    pub refused: u32,
+    /// Restarts asked for since the Web UI last answered.
+    pub revives: u32,
+}
+
+/// Only a refused connection says that the process is gone. A timeout, a broken answer or any
+/// other error says that something is there, and a restart would only get in its way.
+pub fn counts_as_refusal(error: &HttpError) -> bool {
+    error.kind == HttpErrorKind::Connect
 }
 
 impl LossWatch {
-    fn answered(&mut self) {
+    /// The Web UI answered, with any status: the next outage starts with a full budget.
+    pub fn answered(&mut self) {
         self.refused = 0;
         self.revives = 0;
     }
 
-    fn refusal(&mut self) {
+    pub fn refusal(&mut self) {
         self.refused += 1;
     }
 
     /// Whether to restart the Web UI now. The attempt is counted when the answer is yes.
-    fn revive_due(&mut self) -> bool {
+    pub fn revive_due(&mut self) -> bool {
         if self.revives >= WEB_UI_REVIVE_MAX {
             return false;
         }
@@ -760,6 +769,14 @@ impl FeedbackService {
         if has_error {
             let error = result_error_text(&result)?;
             tracing::error!(target: LOGGER, "任务执行失败: {error}, 任务 ID: {task_id}");
+            crate::event!(
+                target: LOGGER,
+                "task.failed",
+                task_id = task_id,
+                stage = "wait",
+                reason = error.chars().take(80).collect::<String>(),
+                duration_ms = elapsed_ms(started),
+            );
             self.bump_failed();
             return Ok(self
                 .failed_call_response(&format!("等待用户答复时出错：{}", one_line(&error, 200))));
@@ -769,6 +786,14 @@ impl FeedbackService {
             && map.len() == 1
             && let Some(Value::String(text)) = map.get("text")
         {
+            crate::event!(
+                target: LOGGER,
+                "task.failed",
+                task_id = task_id,
+                stage = "wait",
+                reason = "timeout_or_task_lost",
+                duration_ms = elapsed_ms(started),
+            );
             self.bump_failed();
             self.failure_streak.clear();
             let resubmit = feedback.pick_resubmit_text(text, self.unanswered_streak.hit());
@@ -780,7 +805,7 @@ impl FeedbackService {
         }
 
         tracing::info!(target: LOGGER, "反馈请求处理完成");
-        let duration_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
+        let duration_ms = elapsed_ms(started);
         tracing::info!(target: LOGGER, "event=task.completed task_id={task_id} duration_ms={duration_ms}");
         self.counters.completed.fetch_add(1, Ordering::Relaxed);
         self.failure_streak.clear();
@@ -1365,7 +1390,7 @@ impl WaitRun {
                     }
                 }
             }
-            Err(error) if error.kind == HttpErrorKind::Connect => {
+            Err(error) if counts_as_refusal(&error) => {
                 let refused = self.shared.with_watch(|watch| {
                     watch.refusal();
                     watch.refused
@@ -1660,6 +1685,11 @@ fn log_ignored_compat_fields(arguments: &Map<String, Value>) {
 }
 
 /// `"error" in result`, as Python evaluates it for whatever the Web UI stored.
+/// Milliseconds since `started`, as the `duration_ms` of an event.
+fn elapsed_ms(started: Instant) -> u64 {
+    u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX)
+}
+
 fn result_has_error(result: &Value) -> Result<bool, Failure> {
     match result {
         Value::Object(map) => Ok(map.contains_key("error")),
