@@ -89,12 +89,16 @@ function makeWorld() {
       log.push(["requestAnimationFrame"]);
       return state.frameSeq++;
     },
-    handleFileUpload: (files) => {
+    __upload: (files) => {
       log.push(["upload", files.map((file) => file.name)]);
       return new Promise((resolve) => uploads.push({ files, resolve }));
     },
   };
   const { run } = loadScripts(sandbox, [VALIDATION, UPLOAD]);
+  // The script declares its own `handleFileUpload`, and a declaration replaces what the context
+  // had under that name. The stub goes in after the load, so that a drop calls the stub and the
+  // vectors hold the drop alone, not the upload that the other recorders cover.
+  run("handleFileUpload = __upload");
   const started = run("initializeDragAndDrop()");
   return { log, state, timers, frames, uploads, listeners, textareaClasses, overlayClasses, sandbox, run, started };
 }
