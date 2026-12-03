@@ -48,7 +48,7 @@ fn text_or(value: Option<&Value>, default: &str) -> String {
 /// The channel the caller asked for: `all` when the key is missing or false, else the text
 /// lower-cased. `Err` holds the 400 message for a name that is none of the channels.
 pub fn read_provider(data: &Map<String, Value>) -> Result<String, String> {
-    let provider = text_or(data.get("provider"), "all");
+    let provider = text_or(data.get("provider"), "all").to_lowercase();
     if provider == "all" || CHANNELS.iter().any(|(name, _)| *name == provider) {
         Ok(provider)
     } else {
