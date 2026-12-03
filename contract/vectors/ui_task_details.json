@@ -1,0 +1,10841 @@
+{
+ "source": "multi_task.js loadTaskDetails",
+ "scenarios": [
+  {
+   "name": "full / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "full / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "full / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "full / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "full / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "full / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "full / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "full / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "full / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "null_fields / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "null_fields",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": null,
+      "predefined_options_defaults": null,
+      "auto_resubmit_timeout": 120,
+      "remaining_time": null,
+      "feedback_placeholder": null
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "countdown",
+      "t1",
+      120,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 120s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "null_fields / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "null_fields",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": null,
+      "predefined_options_defaults": null,
+      "auto_resubmit_timeout": 120,
+      "remaining_time": null,
+      "feedback_placeholder": null
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "countdown",
+      "t1",
+      120,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 120s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "null_fields / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "null_fields",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": null,
+      "predefined_options_defaults": null,
+      "auto_resubmit_timeout": 120,
+      "remaining_time": null,
+      "feedback_placeholder": null
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "countdown",
+      "t1",
+      120,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 120s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "null_fields / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "null_fields",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": null,
+      "predefined_options_defaults": null,
+      "auto_resubmit_timeout": 120,
+      "remaining_time": null,
+      "feedback_placeholder": null
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "null_fields / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "null_fields",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": null,
+      "predefined_options_defaults": null,
+      "auto_resubmit_timeout": 120,
+      "remaining_time": null,
+      "feedback_placeholder": null
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "null_fields / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "null_fields",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": null,
+      "predefined_options_defaults": null,
+      "auto_resubmit_timeout": 120,
+      "remaining_time": null,
+      "feedback_placeholder": null
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "null_fields / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "null_fields",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": null,
+      "predefined_options_defaults": null,
+      "auto_resubmit_timeout": 120,
+      "remaining_time": null,
+      "feedback_placeholder": null
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "null_fields / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "null_fields",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": null,
+      "predefined_options_defaults": null,
+      "auto_resubmit_timeout": 120,
+      "remaining_time": null,
+      "feedback_placeholder": null
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "null_fields / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "null_fields",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": null,
+      "predefined_options_defaults": null,
+      "auto_resubmit_timeout": 120,
+      "remaining_time": null,
+      "feedback_placeholder": null
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "blank_placeholder / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "blank_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "   "
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "   "
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "blank_placeholder / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "blank_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "   "
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "   "
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "blank_placeholder / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "blank_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "   "
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "   "
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "blank_placeholder / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "blank_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "   "
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "blank_placeholder / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "blank_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "   "
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "blank_placeholder / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "blank_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "   "
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "blank_placeholder / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "blank_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "   "
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "blank_placeholder / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "blank_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "   "
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "blank_placeholder / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "blank_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "   "
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "options_without_defaults / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "options_without_defaults",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      []
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": []
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "options_without_defaults / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "options_without_defaults",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      []
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "options_without_defaults / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "options_without_defaults",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      []
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "options_without_defaults / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "options_without_defaults",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": []
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "options_without_defaults / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "options_without_defaults",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "options_without_defaults / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "options_without_defaults",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "options_without_defaults / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "options_without_defaults",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": []
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "options_without_defaults / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "options_without_defaults",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "options_without_defaults / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "options_without_defaults",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_zero / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 0,
+      "remaining_time": 30,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "timeout_zero / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 0,
+      "remaining_time": 30,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "timeout_zero / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 0,
+      "remaining_time": 30,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "timeout_zero / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 0,
+      "remaining_time": 30,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_zero / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 0,
+      "remaining_time": 30,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_zero / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 0,
+      "remaining_time": 30,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_zero / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 0,
+      "remaining_time": 30,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_zero / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 0,
+      "remaining_time": 30,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_zero / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 0,
+      "remaining_time": 30,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_negative / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_negative",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": -1,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "timeout_negative / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_negative",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": -1,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "timeout_negative / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_negative",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": -1,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "timeout_negative / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_negative",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": -1,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_negative / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_negative",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": -1,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_negative / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_negative",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": -1,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_negative / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_negative",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": -1,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_negative / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_negative",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": -1,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "timeout_negative / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "timeout_negative",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": -1,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_remaining / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      60,
+      60
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 60s / total 60s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_remaining / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      60,
+      60
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 60s / total 60s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_remaining / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      60,
+      60
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 60s / total 60s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_remaining / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_remaining / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_remaining / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_remaining / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_remaining / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_remaining / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "remaining_zero / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "remaining_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "remaining_time": 0,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      0,
+      60
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 0s / total 60s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "remaining_zero / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "remaining_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "remaining_time": 0,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      0,
+      60
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 0s / total 60s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "remaining_zero / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "remaining_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "remaining_time": 0,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      0,
+      60
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 0s / total 60s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "remaining_zero / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "remaining_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "remaining_time": 0,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "remaining_zero / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "remaining_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "remaining_time": 0,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "remaining_zero / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "remaining_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "remaining_time": 0,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "remaining_zero / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "remaining_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "remaining_time": 0,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "remaining_zero / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "remaining_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "remaining_time": 0,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "remaining_zero / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "remaining_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "remaining_time": 0,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_timeout_with_remaining / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_timeout_with_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "remaining_time": 45,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      45,
+      null
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 45s / total undefineds"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_timeout_with_remaining / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_timeout_with_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "remaining_time": 45,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      45,
+      null
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 45s / total undefineds"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_timeout_with_remaining / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_timeout_with_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "remaining_time": 45,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      45,
+      null
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 45s / total undefineds"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_timeout_with_remaining / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_timeout_with_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "remaining_time": 45,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_timeout_with_remaining / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_timeout_with_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "remaining_time": 45,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_timeout_with_remaining / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_timeout_with_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "remaining_time": 45,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_timeout_with_remaining / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_timeout_with_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "remaining_time": 45,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_timeout_with_remaining / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_timeout_with_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "remaining_time": 45,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_timeout_with_remaining / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_timeout_with_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "remaining_time": 45,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_time / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_time",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      null,
+      null
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining undefineds / total undefineds"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_time / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_time",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      null,
+      null
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining undefineds / total undefineds"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_time / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_time",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      null,
+      null
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining undefineds / total undefineds"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_time / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_time",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_time / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_time",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_time / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_time",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_time / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_time",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_time / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "no_time",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "no_time / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "no_time",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "empty_prompt / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "empty_prompt",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      ""
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "empty_prompt / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "empty_prompt",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      ""
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "empty_prompt / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "empty_prompt",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      ""
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "empty_prompt / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "empty_prompt",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "empty_prompt / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "empty_prompt",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "empty_prompt / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "empty_prompt",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "empty_prompt / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "empty_prompt",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "empty_prompt / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "empty_prompt",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "empty_prompt / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "empty_prompt",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "answer_names_another_task / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "answer_names_another_task",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1-other",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1-other",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "answer_names_another_task / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "answer_names_another_task",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1-other",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1-other",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "answer_names_another_task / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "answer_names_another_task",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1-other",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1-other",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": null,
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "answer_names_another_task / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "answer_names_another_task",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1-other",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "answer_names_another_task / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "answer_names_another_task",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1-other",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "answer_names_another_task / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "answer_names_another_task",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1-other",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "answer_names_another_task / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "answer_names_another_task",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1-other",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": null
+   }
+  },
+  {
+   "name": "answer_names_another_task / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "answer_names_another_task",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1-other",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "answer_names_another_task / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "answer_names_another_task",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1-other",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_error / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "task not found"
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "task not found"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_error / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "task not found"
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "task not found"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_error / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "task not found"
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "task not found"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_error / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "task not found"
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_error / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "task not found"
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_error / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "task not found"
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_error / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "task not found"
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_error / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "task not found"
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_error / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "task not found"
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_without_error / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_without_error",
+    "kind": "body",
+    "body": {
+     "success": false
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "undefined"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_without_error / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_without_error",
+    "kind": "body",
+    "body": {
+     "success": false
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "undefined"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_without_error / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_without_error",
+    "kind": "body",
+    "body": {
+     "success": false
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "undefined"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_without_error / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_without_error",
+    "kind": "body",
+    "body": {
+     "success": false
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_without_error / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_without_error",
+    "kind": "body",
+    "body": {
+     "success": false
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_without_error / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_without_error",
+    "kind": "body",
+    "body": {
+     "success": false
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_without_error / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_without_error",
+    "kind": "body",
+    "body": {
+     "success": false
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_without_error / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_without_error",
+    "kind": "body",
+    "body": {
+     "success": false
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_without_error / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_without_error",
+    "kind": "body",
+    "body": {
+     "success": false
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_empty_error / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_empty_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": ""
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": ""
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_empty_error / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_empty_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": ""
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": ""
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_empty_error / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_empty_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": ""
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": ""
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_empty_error / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_empty_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": ""
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_empty_error / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_empty_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": ""
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_empty_error / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_empty_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": ""
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_empty_error / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_empty_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": ""
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_empty_error / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_empty_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": ""
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_empty_error / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_empty_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": ""
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_task / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_task",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "no",
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "no"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_task / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_task",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "no",
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "no"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_task / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_task",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "no",
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "no"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_task / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_task",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "no",
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_task / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_task",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "no",
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_task / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_task",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "no",
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_task / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_task",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "no",
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_task / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_task",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "no",
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_task / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "refused_with_task",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "no",
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "success_without_task / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "success_without_task",
+    "kind": "body",
+    "body": {
+     "success": true
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "success_without_task / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "success_without_task",
+    "kind": "body",
+    "body": {
+     "success": true
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "success_without_task / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "success_without_task",
+    "kind": "body",
+    "body": {
+     "success": true
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "success_without_task / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "success_without_task",
+    "kind": "body",
+    "body": {
+     "success": true
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "success_without_task / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "success_without_task",
+    "kind": "body",
+    "body": {
+     "success": true
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "success_without_task / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "success_without_task",
+    "kind": "body",
+    "body": {
+     "success": true
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: t2)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "success_without_task / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "success_without_task",
+    "kind": "body",
+    "body": {
+     "success": true
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "success_without_task / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "success_without_task",
+    "kind": "body",
+    "body": {
+     "success": true
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "success_without_task / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "success_without_task",
+    "kind": "body",
+    "body": {
+     "success": true
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "debug",
+      "Skipping stale task details: t1 (active: null)"
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "request_fails / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "request_fails",
+    "kind": "fetch_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "request_fails / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "request_fails",
+    "kind": "fetch_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "request_fails / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "request_fails",
+    "kind": "fetch_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "request_fails / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "request_fails",
+    "kind": "fetch_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "request_fails / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "request_fails",
+    "kind": "fetch_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "request_fails / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "request_fails",
+    "kind": "fetch_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "request_fails / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "request_fails",
+    "kind": "fetch_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "request_fails / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "request_fails",
+    "kind": "fetch_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "request_fails / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "request_fails",
+    "kind": "fetch_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "body_is_not_json / active same / open",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "body_is_not_json",
+    "kind": "json_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "body_is_not_json / active same / completed",
+   "id": "t1",
+   "active": "t1",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "body_is_not_json",
+    "kind": "json_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "body_is_not_json / active same / absent",
+   "id": "t1",
+   "active": "t1",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "body_is_not_json",
+    "kind": "json_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "body_is_not_json / active other / open",
+   "id": "t1",
+   "active": "t2",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "body_is_not_json",
+    "kind": "json_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "body_is_not_json / active other / completed",
+   "id": "t1",
+   "active": "t2",
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "body_is_not_json",
+    "kind": "json_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "body_is_not_json / active other / absent",
+   "id": "t1",
+   "active": "t2",
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "body_is_not_json",
+    "kind": "json_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "body_is_not_json / active none / open",
+   "id": "t1",
+   "active": null,
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "body_is_not_json",
+    "kind": "json_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "body_is_not_json / active none / completed",
+   "id": "t1",
+   "active": null,
+   "listed": "completed",
+   "countdown": null,
+   "answer": {
+    "name": "body_is_not_json",
+    "kind": "json_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "body_is_not_json / active none / absent",
+   "id": "t1",
+   "active": null,
+   "listed": "absent",
+   "countdown": null,
+   "answer": {
+    "name": "body_is_not_json",
+    "kind": "json_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "full / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "null_fields / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "null_fields",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": null,
+      "predefined_options_defaults": null,
+      "auto_resubmit_timeout": 120,
+      "remaining_time": null,
+      "feedback_placeholder": null
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "blank_placeholder / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "blank_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "   "
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "   "
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "options_without_defaults / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "options_without_defaults",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      []
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": []
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "timeout_zero / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "timeout_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 0,
+      "remaining_time": 30,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "timeout_negative / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "timeout_negative",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": -1,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_remaining / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "no_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "remaining_zero / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "remaining_zero",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 60,
+      "remaining_time": 0,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_timeout_with_remaining / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "no_timeout_with_remaining",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "remaining_time": 45,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "no_time / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "no_time",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "empty_prompt / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "empty_prompt",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      ""
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "refused_with_error / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "refused_with_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "task not found"
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "task not found"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_without_error / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "refused_without_error",
+    "kind": "body",
+    "body": {
+     "success": false
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "undefined"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_empty_error / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "refused_with_empty_error",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": ""
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": ""
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "refused_with_task / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "refused_with_task",
+    "kind": "body",
+    "body": {
+     "success": false,
+     "error": "no",
+     "task": {
+      "task_id": "t1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "text": "no"
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "success_without_task / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "success_without_task",
+    "kind": "body",
+    "body": {
+     "success": true
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "request_fails / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "request_fails",
+    "kind": "fetch_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "body_is_not_json / countdown runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "body_is_not_json",
+    "kind": "json_error"
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "error",
+      "Load task details failed:",
+      {
+       "thrown": true
+      }
+     ]
+    ],
+    "remembered": null,
+    "details_task": null
+   }
+  },
+  {
+   "name": "answer_names_another_task / countdown of the other task runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1-other",
+   "answer": {
+    "name": "answer_names_another_task",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1-other",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "debug",
+      "Countdown already exists; not resetting: t1"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "answer_names_another_task / countdown of the asked task runs",
+   "id": "t1",
+   "active": "t1",
+   "listed": "open",
+   "countdown": "t1",
+   "answer": {
+    "name": "answer_names_another_task",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "t1-other",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/t1",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "t1-other",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: t1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: t1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "t1"
+   }
+  },
+  {
+   "name": "full / id a b/c?d=1&e",
+   "id": "a b/c?d=1&e",
+   "active": "a b/c?d=1&e",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "a b/c?d=1&e",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/a%20b%2Fc%3Fd%3D1%26e",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "a b/c?d=1&e",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: a b/c?d=1&e, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: a b/c?d=1&e"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "a b/c?d=1&e"
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / id a b/c?d=1&e",
+   "id": "a b/c?d=1&e",
+   "active": "a b/c?d=1&e",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "a b/c?d=1&e",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/a%20b%2Fc%3Fd%3D1%26e",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "countdown",
+      "a b/c?d=1&e",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: a b/c?d=1&e, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: a b/c?d=1&e"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": "a b/c?d=1&e"
+   }
+  },
+  {
+   "name": "full / id 任务 1",
+   "id": "任务 1",
+   "active": "任务 1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "任务 1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/%E4%BB%BB%E5%8A%A1%201",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "任务 1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: 任务 1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: 任务 1"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "任务 1"
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / id 任务 1",
+   "id": "任务 1",
+   "active": "任务 1",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "任务 1",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/%E4%BB%BB%E5%8A%A1%201",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "countdown",
+      "任务 1",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: 任务 1, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: 任务 1"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": "任务 1"
+   }
+  },
+  {
+   "name": "full / id 50%",
+   "id": "50%",
+   "active": "50%",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "50%",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/50%25",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "50%",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: 50%, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: 50%"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "50%"
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / id 50%",
+   "id": "50%",
+   "active": "50%",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "50%",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/50%25",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "countdown",
+      "50%",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: 50%, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: 50%"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": "50%"
+   }
+  },
+  {
+   "name": "full / id x#y",
+   "id": "x#y",
+   "active": "x#y",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "full",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "x#y",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "predefined_options": [
+       "yes",
+       "no"
+      ],
+      "predefined_options_defaults": [
+       true,
+       false
+      ],
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119,
+      "feedback_placeholder": "Say it"
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/x%23y",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [
+       "yes",
+       "no"
+      ],
+      [
+       true,
+       false
+      ]
+     ],
+     [
+      "placeholder",
+      "Say it"
+     ],
+     [
+      "countdown",
+      "x#y",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: x#y, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: x#y"
+     ]
+    ],
+    "remembered": {
+     "options": [
+      "yes",
+      "no"
+     ],
+     "defaults": [
+      true,
+      false
+     ]
+    },
+    "details_task": "x#y"
+   }
+  },
+  {
+   "name": "no_options_no_placeholder / id x#y",
+   "id": "x#y",
+   "active": "x#y",
+   "listed": "open",
+   "countdown": null,
+   "answer": {
+    "name": "no_options_no_placeholder",
+    "kind": "body",
+    "body": {
+     "success": true,
+     "server_time": 1.5,
+     "task": {
+      "task_id": "x#y",
+      "status": "active",
+      "prompt": "# Title\n\nbody",
+      "auto_resubmit_timeout": 120,
+      "remaining_time": 119
+     }
+    }
+   },
+   "expect": {
+    "calls": [
+     [
+      "fetch",
+      "/api/tasks/x%23y",
+      "undefined",
+      10000
+     ],
+     [
+      "description",
+      "# Title\n\nbody"
+     ],
+     [
+      "options",
+      [],
+      []
+     ],
+     [
+      "placeholder",
+      null
+     ],
+     [
+      "countdown",
+      "x#y",
+      119,
+      120
+     ],
+     [
+      "debug",
+      "First-time countdown start: x#y, remaining 119s / total 120s"
+     ],
+     [
+      "focus"
+     ],
+     [
+      "debug",
+      "Task details loaded: x#y"
+     ]
+    ],
+    "remembered": {
+     "options": [],
+     "defaults": []
+    },
+    "details_task": "x#y"
+   }
+  }
+ ]
+}
