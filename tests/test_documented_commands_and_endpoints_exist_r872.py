@@ -43,6 +43,10 @@ RECORDS: tuple[tuple[str, str], ...] = (
         r"docs/contributor-guide-invariant-tests",
         "one row per test family, each naming what the family found",
     ),
+    (
+        r"docs/rust-rewrite/",
+        "the port plan, the briefs and the inventory name files and switches that go",
+    ),
 )
 
 #: Names a reader expects any HTTP service to answer, whether or not this one does.
