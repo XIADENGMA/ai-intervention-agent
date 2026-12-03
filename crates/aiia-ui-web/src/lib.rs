@@ -26,6 +26,7 @@ pub mod focus;
 pub mod http;
 pub mod notify;
 pub mod number_format;
+pub mod plural_rules;
 pub mod resize_watch;
 pub mod spawn;
 pub mod sse;

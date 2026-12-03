@@ -46,9 +46,9 @@ pub async fn fetch_text(http: &dyn Http, url: &str) -> Result<String, FetchError
 }
 
 /// Run one of the calls of [`Animations`] by name on the page that is running. The browser test
-/// uses it, because the slices that show the no-task, content and closed states come later. Gives
-/// `false` when no page is running or the name is not one of `sync_playback`, `retire` and
-/// `reactivate`.
+/// uses it to run each call alone. Of the three, only `sync_playback` has a caller in the page
+/// before the closed state lands: the `page_switched` hook of S2. Gives `false` when no page is
+/// running or the name is not one of `sync_playback`, `retire` and `reactivate`.
 #[wasm_bindgen]
 pub fn animation_call(name: &str) -> bool {
     let Some(ctx) = boot::running_ctx() else {
@@ -86,7 +86,7 @@ mod web {
 
     use super::fetch_text;
     use crate::app_ctx::AppCtx;
-    use crate::seams::Animations;
+    use crate::seams::{Animations, BoardHooks};
 
     /// The player, in the slot that the fetch task reaches it by.
     struct Sprout {
@@ -112,6 +112,17 @@ mod web {
 
         fn reactivate(&self) {
             self.with(WebPlayer::reactivate);
+        }
+    }
+
+    /// What the board of S2 asks of the sprout: the page switched between the task page and the
+    /// waiting page, so the sprout plays or stops (`_syncHourglassPlayback`, which `showContentPage`
+    /// and `showNoContentPage` call).
+    struct PageSwitched(Rc<Sprout>);
+
+    impl BoardHooks for PageSwitched {
+        fn page_switched(&self) {
+            self.0.sync_playback();
         }
     }
 
@@ -158,6 +169,9 @@ mod web {
         let sprout = Rc::new(Sprout { slot });
         sprout.with(WebPlayer::init);
         ctx.update_seams(|seams| seams.animations = sprout.clone());
+        ctx.seams()
+            .hooks
+            .add(Rc::new(PageSwitched(Rc::clone(&sprout))));
         ctx.keep(sprout);
     }
 }

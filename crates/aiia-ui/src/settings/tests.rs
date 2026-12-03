@@ -28,8 +28,10 @@ use super::manager::{
 use super::page::{BINDINGS, BoxField, KeyInfo, SettingsPage, Where};
 use crate::app_ctx::{AppCtx, Handles};
 use crate::i18n::SwitchEvent;
-use crate::seams::doubles::{EchoTranslate, FakeNotifyControl, RecordingStatus};
-use crate::seams::{ConfigEcho, CustomSoundMeta, PickedFile, SoundSave, TestOutcome};
+use crate::seams::doubles::{
+    EchoProbe, EchoTranslate, FakeNotifyControl, RecordingLive, RecordingStatus,
+};
+use crate::seams::{CustomSoundMeta, PickedFile, SoundSave, TestOutcome};
 
 /// The old script, which the fallback sentences must match.
 const OLD_SCRIPT: &str =
@@ -87,22 +89,19 @@ fn default_feedback() -> Value {
     })
 }
 
-/// Records the number of requests that had been sent when the echo was suppressed.
-#[derive(Default)]
-struct OrderedEcho {
-    http: RefCell<Option<Rc<RoutedHttp>>>,
-    seen: RefCell<Vec<(u32, usize)>>,
-}
+/// The windows of the config echo that the dialog asked of the live seam, each with the number of
+/// requests that had been sent by then.
+type Windows = Rc<RefCell<Vec<(Option<f64>, usize)>>>;
 
-impl ConfigEcho for OrderedEcho {
-    fn suppress(&self, ms: u32) {
-        let sent = self
-            .http
-            .borrow()
-            .as_ref()
-            .map_or(0, |http| http.requests().len());
-        self.seen.borrow_mut().push((ms, sent));
-    }
+/// A live seam that writes down how many requests had been sent when the echo was suppressed.
+fn live_that_counts(http: Rc<RoutedHttp>) -> (Rc<RecordingLive>, Windows) {
+    let seen: Windows = Rc::default();
+    let sink = Rc::clone(&seen);
+    let live = Rc::new(RecordingLive::default());
+    *live.on_echo.borrow_mut() = Some(EchoProbe(Box::new(move |ms| {
+        sink.borrow_mut().push((ms, http.requests().len()));
+    })));
+    (live, seen)
 }
 
 struct Rig {
@@ -113,7 +112,7 @@ struct Rig {
     manager: Rc<Manager>,
     status: Rc<RecordingStatus>,
     notify: Rc<FakeNotifyControl>,
-    echo: Rc<OrderedEcho>,
+    echo: Windows,
     text: Rc<EchoTranslate>,
 }
 
@@ -123,13 +122,12 @@ impl Rig {
         let (ctx, handles) = owner.with(AppCtx::for_tests);
         let status = Rc::new(RecordingStatus::default());
         let notify = Rc::new(FakeNotifyControl::default());
-        let echo = Rc::new(OrderedEcho::default());
-        *echo.http.borrow_mut() = Some(Rc::clone(&handles.http));
+        let (live, echo) = live_that_counts(Rc::clone(&handles.http));
         let text = Rc::new(EchoTranslate::default());
         ctx.update_seams(|seams| {
             seams.status = status.clone();
             seams.notify_control = notify.clone();
-            seams.config_echo = echo.clone();
+            seams.live = live.clone();
             seams.translate = text.clone();
         });
         handles
@@ -546,9 +544,9 @@ fn a_change_is_saved_applied_and_sent_with_the_echo_suppressed_before_the_reques
     assert_eq!(posts.len(), 1);
     assert_eq!(posts[0]["soundMute"], json!(true));
     // The echo window is asked for once, with the five seconds, before the request is sent.
-    let seen = rig.echo.seen.borrow().clone();
+    let seen = rig.echo.borrow().clone();
     assert_eq!(seen.len(), 1);
-    assert_eq!(seen[0].0, ECHO_WINDOW_MS);
+    assert_eq!(seen[0].0, Some(f64::from(ECHO_WINDOW_MS)));
     assert_eq!(seen[0].1, rig.handles.http.requests().len() - 1);
     // A save that went well says nothing.
     assert!(rig.statuses().is_empty());
@@ -595,7 +593,7 @@ fn changes_made_while_a_save_is_on_its_way_are_sent_once_more_as_the_newest() {
     assert_eq!(posts[1]["soundEnabled"], json!(false));
     assert_eq!(posts[1]["enabled"], json!(false));
     // The echo is suppressed before each of the two requests.
-    assert_eq!(rig.echo.seen.borrow().len(), 2);
+    assert_eq!(rig.echo.borrow().len(), 2);
 }
 
 #[test]
@@ -1862,7 +1860,7 @@ fn typing_in_the_reply_boxes_is_saved_after_a_quiet_moment_as_one_request() {
         ))
     );
     assert_eq!(rig.manager.feedback_config().resubmit_prompt, "ab");
-    assert_eq!(rig.echo.seen.borrow().len(), 1);
+    assert_eq!(rig.echo.borrow().len(), 1);
 }
 
 #[test]
@@ -2005,7 +2003,7 @@ fn the_lists_are_drawn_from_the_server_and_numbered() {
 }
 
 #[test]
-fn a_catalog_that_leaves_its_fillers_gets_them_filled() {
+fn the_fillers_of_a_message_reach_the_page_filled() {
     let rig = Rig::booted();
     {
         let mut texts = rig.text.texts.borrow_mut();
@@ -2244,7 +2242,7 @@ fn a_reply_reset_takes_the_defaults_of_the_server_and_redraws() {
             StatusKind::Success
         ))
     );
-    assert_eq!(rig.echo.seen.borrow().len(), 1);
+    assert_eq!(rig.echo.borrow().len(), 1);
 }
 
 #[test]
@@ -2413,7 +2411,7 @@ fn a_language_switch_keeps_the_preference_on_the_page_and_sends_it_with_the_echo
     rig.handles.settle();
     assert_eq!(rig.page.config_lang().as_deref(), Some("zh-CN"));
     assert_eq!(rig.posts(LANGUAGE), [json!({ "language": "zh-CN" })]);
-    assert_eq!(rig.echo.seen.borrow().len(), 1);
+    assert_eq!(rig.echo.borrow().len(), 1);
     assert!(rig.statuses().is_empty());
 }
 
