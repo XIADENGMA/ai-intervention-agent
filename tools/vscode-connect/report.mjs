@@ -12,6 +12,9 @@
 //
 // Usage: node tools/vscode-connect/report.mjs FILE... [--verbose]
 //        node tools/vscode-connect/report.mjs --compare DIR DIR... [--verbose]
+//        node tools/vscode-connect/report.mjs --markdown DIR
+//
+// `--markdown` prints the lines of one run (DIR holds its NDJSON files) as a Markdown table.
 //
 // `--compare` reads the files of several runs (each DIR holds host.ndjson, page.ndjson and
 // cors.ndjson) and says which row changed from one run to the next. A row that changes is a flake.
@@ -141,6 +144,17 @@ export function exitCode({ totals }) {
   return totals.fail.rust + totals.fail.oracle + totals.diff > 0 ? 1 : 0;
 }
 
+// The same lines as a Markdown table, for a page of documentation. A `<` would start a tag in the
+// rendered page, and a `|` would end the cell.
+export function renderMarkdown({ lines }) {
+  const cell = (text) => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("|", "\\|");
+  const out = ["| Check | Engine | Rust | Oracle | Result | What it proves |", "| --- | --- | --- | --- | --- | --- |"];
+  for (const { group, verdict } of lines) {
+    out.push(`| ${group.id} | ${group.engine} | ${label(group.rust)} | ${label(group.oracle)} | ${verdict} | ${cell(group.title)} |`);
+  }
+  return out.join("\n");
+}
+
 // What one row stands for when two runs are compared: its status, and for a pass its facts. A
 // failure or a skip counts by its first line of text, because the rest may hold timings.
 function signature(row) {
@@ -198,8 +212,15 @@ function stepFiles(dir) {
 export function main(argv = process.argv.slice(2)) {
   const verbose = argv.includes("--verbose");
   const compare = argv.includes("--compare");
+  const markdown = argv.includes("--markdown");
   const args = argv.filter((arg) => !arg.startsWith("--"));
   const known = readKnown();
+  if (markdown) {
+    // One run: the directory of its NDJSON files.
+    const result = build(readRows(args.length === 1 && fs.statSync(args[0]).isDirectory() ? stepFiles(args[0]) : args), known);
+    console.log(renderMarkdown(result));
+    return exitCode(result);
+  }
   if (compare) {
     // One directory for each run. Each run is reported by its own totals line first.
     const perRun = args.map((dir) => readRows(stepFiles(dir)));
