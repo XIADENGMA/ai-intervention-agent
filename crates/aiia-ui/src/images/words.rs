@@ -3,9 +3,9 @@
 use aiia_ui_core::image_rules::{Level, Status, Words};
 use aiia_ui_core::jscompat::{self, JsValue as Plain};
 use aiia_ui_core::status::StatusKind;
+use aiia_ui_web::number_format;
 use leptos::prelude::GetUntracked;
 use serde_json::{Map, Value};
-use wasm_bindgen::JsCast;
 
 use crate::app_ctx::AppCtx;
 use crate::seams::Args;
@@ -82,31 +82,8 @@ impl Words for PageWords {
 /// `AIIA_I18N.formatNumber(value, { maximumFractionDigits })`: `new Intl.NumberFormat(lang,
 /// options).format(value)`, and `String(value)` when `Intl` is missing or throws.
 pub(super) fn format_number(lang: &str, value: f64, max_fraction_digits: u32) -> String {
-    try_format_number(lang, value, max_fraction_digits)
+    number_format::format_with_fraction_digits(lang, value, max_fraction_digits)
         .unwrap_or_else(|| jscompat::number_to_string(value))
-}
-
-fn try_format_number(lang: &str, value: f64, max_fraction_digits: u32) -> Option<String> {
-    let global = js_sys::global();
-    let intl = js_sys::Reflect::get(&global, &"Intl".into()).ok()?;
-    let constructor: js_sys::Function = js_sys::Reflect::get(&intl, &"NumberFormat".into())
-        .ok()?
-        .dyn_into()
-        .ok()?;
-    let options = js_sys::Object::new();
-    js_sys::Reflect::set(
-        &options,
-        &"maximumFractionDigits".into(),
-        &f64::from(max_fraction_digits).into(),
-    )
-    .ok()?;
-    let args = js_sys::Array::of2(&lang.into(), &options);
-    let format = js_sys::Reflect::construct(&constructor, &args).ok()?;
-    let method: js_sys::Function = js_sys::Reflect::get(&format, &"format".into())
-        .ok()?
-        .dyn_into()
-        .ok()?;
-    method.call1(&format, &value.into()).ok()?.as_string()
 }
 
 #[cfg(test)]

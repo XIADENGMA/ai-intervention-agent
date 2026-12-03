@@ -5,12 +5,23 @@
 //! needs a seam of an earlier one asks the context for it when it runs a handler, not in `init`,
 //! so the order below matters only for start-up work that touches the page.
 //!
+//! All the `init` functions run in one pass, and the work they start (reads, timers, waits) runs
+//! after it. Two orders are kept on purpose:
+//!
+//! * S8 (`notifications`) runs before S9 (`settings`). S8 fills the `notify_control` slot and the
+//!   dialog hands its settings to that slot as soon as its first reading ends. S9 would find the
+//!   recording double there if it ran first.
+//! * S9 fills the `settings_applied` slot and registers its hook, and S8 starts its manager after
+//!   that gate opens. S8 looks the slot up in the task that waits, not in `init`, because S9
+//!   replaces the slot after S8 has run.
+//!
 //! ```text
 //! Init { name: "live", run: crate::tasks_sync::init },
 //! ```
 
 use crate::boot::Init;
 use crate::foundation;
+use crate::tabs;
 
 pub const INITS: &[Init] = &[
     Init {
@@ -23,7 +34,15 @@ pub const INITS: &[Init] = &[
         run: crate::tasks_sync::init,
     },
     // S3 tabs and composer parking
+    Init {
+        name: "tabs",
+        run: tabs::init,
+    },
     // S4 countdown, submit and shortcuts
+    Init {
+        name: "submit",
+        run: crate::submit::init,
+    },
     // S5 composer widgets
     Init {
         name: "composer-widgets",
