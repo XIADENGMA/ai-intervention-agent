@@ -80,6 +80,8 @@ pub trait Browser {
     fn reload(&self);
     /// `console.warn`: a thing that failed and that the page carries on without.
     fn warn(&self, message: &str);
+    /// `console.error(what, detail)`: a load that failed, with the reason as a second argument.
+    fn error(&self, what: &str, detail: &str);
 }
 
 /// The names that the page listens for on the task stream. The browser gives `open` and `error`
@@ -251,5 +253,9 @@ impl Browser for WebBrowser {
 
     fn warn(&self, message: &str) {
         web_sys::console::warn_1(&JsValue::from_str(message));
+    }
+
+    fn error(&self, what: &str, detail: &str) {
+        web_sys::console::error_2(&JsValue::from_str(what), &JsValue::from_str(detail));
     }
 }
