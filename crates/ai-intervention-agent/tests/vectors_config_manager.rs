@@ -41,24 +41,6 @@ use sha2::{Digest, Sha256};
 
 const ENV_NAME: &str = "AI_INTERVENTION_AGENT_CONFIG_FILE";
 
-/// Scenarios where the file Rust writes says what the file of Python says, but where a table
-/// stands in another place or has other empty lines around it. A table that replaces a plain
-/// value goes in front of the first table at or after the old slot in tomlkit, so a second one
-/// goes in front of the first. `toml_edit` has no such insert. These scenarios may differ in the
-/// bytes of the file, never in what it says. Every other scenario must write the same bytes.
-const LAYOUT_ONLY: &[&str] = &[
-    "sections_set_notification_wrong",
-    "sections_update_notification_wrong",
-    "sections_update_section_notification_wrong",
-    "sections_set_web_ui_wrong",
-    "sections_update_web_ui_wrong",
-    "sections_update_section_web_ui_wrong",
-    "sections_update_feedback_wrong",
-    "sections_update_section_feedback_wrong",
-    "io_import_scalar_over_table",
-    "random_011",
-];
-
 type Calls = Arc<Mutex<Vec<String>>>;
 
 /// A watcher that never looks again. The recorder starts the watcher with a thread that does
@@ -561,14 +543,12 @@ fn explained() -> Option<(String, usize)> {
     Some((name.to_owned(), step.parse().ok()?))
 }
 
-/// Replay one scenario. Returns the first step that differs, with the fields that differ. A
-/// scenario of `LAYOUT_ONLY` may differ in the bytes of the file when the file says the same,
-/// and then it is noted in `laid_out`.
+/// Replay one scenario. Returns the first step that differs, with the fields that differ. The
+/// file must have the bytes of the file of Python, not only the same meaning.
 fn replay_scenario(
     corpus: &Map<String, Value>,
     scenario: &Value,
     replay: &mut Replay,
-    laid_out: &mut Vec<String>,
 ) -> Option<(usize, Vec<String>)> {
     let id = text(scenario, "id");
     let steps = scenario["steps"].as_array().expect("steps");
@@ -588,16 +568,6 @@ fn replay_scenario(
         for (field, expected) in want.as_object().expect("a record") {
             let what = format!("{id} step {index} {field}");
             if serde_json::to_string(&got[field]).ok() != serde_json::to_string(expected).ok() {
-                // The file may differ in its bytes, and the config that was read back from it in
-                // the order of its keys, when both say the same.
-                let same_meaning = got["data"] == want["data"]
-                    && !want["data"].is_null()
-                    && got["all_sorted"] == want["all_sorted"];
-                if (field == "file" || field == "all") && LAYOUT_ONLY.contains(&id) && same_meaning
-                {
-                    laid_out.push(id.to_owned());
-                    continue;
-                }
                 differing.push(field.clone());
             }
             replay.check(&what, &input, &got[field], expected);
@@ -627,7 +597,6 @@ fn manager_matches_python() {
     let _inside = runtime.enter();
     let mut replay = Replay::new();
     let mut failed = Vec::new();
-    let mut laid_out = Vec::new();
     let only = std::env::var("AIIA_ONLY").ok();
     for scenario in data["scenarios"].as_array().expect("scenarios") {
         if only
@@ -636,8 +605,7 @@ fn manager_matches_python() {
         {
             continue;
         }
-        if let Some((index, fields)) = replay_scenario(corpus, scenario, &mut replay, &mut laid_out)
-        {
+        if let Some((index, fields)) = replay_scenario(corpus, scenario, &mut replay) {
             failed.push(format!(
                 "{} step {index}: {}",
                 text(scenario, "id"),
@@ -649,14 +617,4 @@ fn manager_matches_python() {
         eprintln!("{} scenarios differ:\n{}", failed.len(), failed.join("\n"));
     }
     replay.finish("config_manager");
-    if only.is_none() {
-        let stale: Vec<&&str> = LAYOUT_ONLY
-            .iter()
-            .filter(|id| !laid_out.iter().any(|seen| seen == **id))
-            .collect();
-        assert!(
-            stale.is_empty(),
-            "these scenarios write the same bytes as Python now, take them off LAYOUT_ONLY: {stale:?}"
-        );
-    }
 }
