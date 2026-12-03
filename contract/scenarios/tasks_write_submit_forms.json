@@ -1,0 +1,26 @@
+{
+  "name": "tasks_write_submit_forms",
+  "about": "POST /api/submit with forms: padded text with CRLF, a field that is sent twice, percent and plus coding, bad UTF-8 in the text, a form with only options, fields that the route ignores, and the charset of the content type. Each answer is read back once.",
+  "steps": [
+    {"op": "request", "id": "form_padded", "method": "POST", "path": "/api/submit", "form": {"feedback_text": "  padded  \r\nsecond line \r\n\r\n"}},
+    {"op": "request", "id": "read_form_padded", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "multipart_padded", "method": "POST", "path": "/api/submit", "multipart": [{"name": "feedback_text", "value": "  padded  \r\nsecond line \r\n\r\n"}, {"name": "selected_options", "value": "[\" a \", \"a\"]"}]},
+    {"op": "request", "id": "read_multipart_padded", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "repeated_urlencoded", "method": "POST", "path": "/api/submit", "text": "feedback_text=first&feedback_text=second&selected_options=%5B%22a%22%5D&selected_options=%5B%22b%22%5D", "headers": {"Content-Type": "application/x-www-form-urlencoded"}},
+    {"op": "request", "id": "read_repeated_urlencoded", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "repeated_multipart", "method": "POST", "path": "/api/submit", "multipart": [{"name": "feedback_text", "value": "first"}, {"name": "feedback_text", "value": "second"}, {"name": "selected_options", "value": "[\"a\"]"}, {"name": "selected_options", "value": "[\"b\"]"}]},
+    {"op": "request", "id": "read_repeated_multipart", "method": "GET", "path": "/api/feedback"},
+    {"op": "align"},
+    {"op": "request", "id": "plus_and_percent", "method": "POST", "path": "/api/submit", "text": "feedback_text=a+b%20c%E4%B8%AD%zz%25%", "headers": {"Content-Type": "application/x-www-form-urlencoded"}},
+    {"op": "request", "id": "read_plus_and_percent", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "bad_utf8_percent", "method": "POST", "path": "/api/submit", "text": "feedback_text=ok%FF%FEend", "headers": {"Content-Type": "application/x-www-form-urlencoded"}},
+    {"op": "request", "id": "read_bad_utf8_percent", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "only_options", "method": "POST", "path": "/api/submit", "form": {"selected_options": "[\"x\", \"y\"]"}},
+    {"op": "request", "id": "read_only_options", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "unknown_fields", "method": "POST", "path": "/api/submit", "form": {"feedback_text": "kept", "task_id": "   ", "foo": "bar", "image_0": "not a file"}},
+    {"op": "request", "id": "read_unknown_fields", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "charset_in_the_type", "method": "POST", "path": "/api/submit", "text": "feedback_text=%E4%B8%AD", "headers": {"Content-Type": "application/x-www-form-urlencoded; charset=iso-8859-1"}},
+    {"op": "request", "id": "read_charset_in_the_type", "method": "GET", "path": "/api/feedback"},
+    {"op": "request", "id": "nothing_left", "method": "GET", "path": "/api/feedback"}
+  ]
+}

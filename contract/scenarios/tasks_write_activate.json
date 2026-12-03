@@ -1,0 +1,26 @@
+{
+  "name": "tasks_write_activate",
+  "about": "POST /api/tasks/<id>/activate: the page switches to a task. Switching to the active task again is fine. A task that does not exist and one that is answered both fail the same way. The body is never read.",
+  "fuzzy": {"$.tasks[0].deadline": "any", "$.tasks[1].deadline": "any", "$.tasks[2].deadline": "any", "$.tasks[3].deadline": "any", "$.tasks[4].deadline": "any", "$.tasks[5].deadline": "any", "$.tasks[6].deadline": "any", "$.tasks[7].deadline": "any", "$.tasks[8].deadline": "any", "$.tasks[9].deadline": "any", "$.tasks[10].deadline": "any", "$.tasks[11].deadline": "any", "$.tasks[0].remaining_time": "any", "$.tasks[1].remaining_time": "any", "$.tasks[2].remaining_time": "any", "$.tasks[3].remaining_time": "any", "$.tasks[4].remaining_time": "any", "$.tasks[5].remaining_time": "any", "$.tasks[6].remaining_time": "any", "$.tasks[7].remaining_time": "any", "$.tasks[8].remaining_time": "any", "$.tasks[9].remaining_time": "any", "$.tasks[10].remaining_time": "any", "$.tasks[11].remaining_time": "any", "$.task.deadline": "any", "$.task.remaining_time": "any"},
+  "steps": [
+    {"op": "request", "id": "make_a", "method": "POST", "path": "/api/tasks", "json": {"task_id": "a", "prompt": "a question", "auto_resubmit_timeout": 0}},
+    {"op": "request", "id": "make_b", "method": "POST", "path": "/api/tasks", "json": {"task_id": "b", "prompt": "a question", "auto_resubmit_timeout": 0}},
+    {"op": "request", "id": "make_c", "method": "POST", "path": "/api/tasks", "json": {"task_id": "c", "prompt": "a question", "auto_resubmit_timeout": 0}},
+    {"op": "request", "id": "make_unicode", "method": "POST", "path": "/api/tasks", "json": {"task_id": "\u4efb\u52a1 1", "prompt": "a question", "auto_resubmit_timeout": 0}},
+    {"op": "request", "id": "make_answered", "method": "POST", "path": "/api/tasks", "json": {"task_id": "done", "prompt": "a question", "auto_resubmit_timeout": 0}},
+    {"op": "request", "id": "answer_it", "method": "POST", "path": "/api/tasks/done/submit", "form": {"feedback_text": "done"}},
+    {"op": "request", "id": "list_before", "method": "GET", "path": "/api/tasks"},
+    {"op": "request", "id": "activate_b", "method": "POST", "path": "/api/tasks/b/activate"},
+    {"op": "request", "id": "list_after_b", "method": "GET", "path": "/api/tasks"},
+    {"op": "request", "id": "activate_b_again", "method": "POST", "path": "/api/tasks/b/activate"},
+    {"op": "request", "id": "activate_c", "method": "POST", "path": "/api/tasks/c/activate"},
+    {"op": "request", "id": "activate_unicode", "method": "POST", "path": "/api/tasks/%E4%BB%BB%E5%8A%A1%201/activate"},
+    {"op": "request", "id": "unknown_task", "method": "POST", "path": "/api/tasks/nope/activate"},
+    {"op": "request", "id": "answered_task", "method": "POST", "path": "/api/tasks/done/activate"},
+    {"op": "request", "id": "body_is_ignored", "method": "POST", "path": "/api/tasks/a/activate", "json": {"anything": [1, 2]}},
+    {"op": "request", "id": "broken_body_is_ignored", "method": "POST", "path": "/api/tasks/a/activate", "text": "{{{", "headers": {"Content-Type": "application/json"}},
+    {"op": "request", "id": "list_after", "method": "GET", "path": "/api/tasks"},
+    {"op": "request", "id": "detail_a", "method": "GET", "path": "/api/tasks/a"},
+    {"op": "request", "id": "detail_c", "method": "GET", "path": "/api/tasks/c"}
+  ]
+}

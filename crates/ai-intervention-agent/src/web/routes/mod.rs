@@ -2,7 +2,9 @@
 
 mod auth;
 mod events;
+mod feedback;
 mod health;
+mod json_body;
 pub mod notify;
 mod pages;
 mod sse_stats;
@@ -24,6 +26,7 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .merge(auth::routes())
         .merge(events::routes())
+        .merge(feedback::router())
         .merge(health::routes())
         .merge(notify::sending_router())
         .merge(notify::settings_router())
