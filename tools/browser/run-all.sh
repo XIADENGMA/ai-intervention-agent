@@ -5,7 +5,8 @@
 #                                 [--skip s1b_server] [--work DIR]
 #
 # For each engine, in the order given (Chromium first, then WebKit), it runs each script
-# `tools/browser/s*.mjs` in the order of its slice number. A script gets its own work folder
+# `tools/browser/s*.mjs` in the order of its slice number, then each script `tools/browser/g_*.mjs`
+# (the ones that close test gaps) in the order of its name. A script gets its own work folder
 # (`AIIA_BROWSER_WORK=<work>/<engine>/<script>`), so no two runs share a state directory.
 # The scripts never run at the same time: the oracle answers 429 to a client that asks too fast.
 #
@@ -57,6 +58,8 @@ done < <(
   ls "$repo"/tools/browser/s*.mjs |
     awk -F/ '{ match($NF, /^s[0-9]+/); printf "%05d %s\n", substr($NF, 2, RLENGTH - 1), $0 }' |
     LC_ALL=C sort | cut -d' ' -f2-
+  # The scripts of the gap slices come last, by name.
+  ls "$repo"/tools/browser/g_*.mjs 2>/dev/null
 )
 
 if [ "${#scripts[@]}" -eq 0 ]; then
