@@ -273,4 +273,12 @@ Locks: `ui_board`, `ui_answer` and the rows D-16 of `s4_submit.mjs`. The new row
 
 - `tools/cutover/evidence.py` does not index `tools/browser/*.mjs`. Fourteen rows name a script and are listed as stale for that reason.
 - The eight mixed files keep their panel cases. They stay `port-to-rust` in the table and need a split when the old tests go.
-- WebKit rows for the new zoom keys, the closed card language switch, the check box outside the answer and the answer asked for at once were run once each. The full browser scripts run in `run-all.sh`.
+- `s6_images.mjs` fails four rows in WebKit on a tree whose page code equals the base. D-09 (`photo-wide`) fails in the `intake` section alone: the old strip shows `wide.jpg (44.7 KB)` and the Rust strip shows `wide.jpg (44.6 KB)`, and nothing else differs. The size is that of the picture after the shrink, so the WebKit encoder gives a file about 0.1 KB smaller on the Rust page. `vectors_ui_bytes.rs` locks the size text itself. D-14, D-15 and F-019 fail on the console line `Notification prompting can only be done from a user gesture.`, which the row reads as an error of the Rust page; D-14 fails again alone, D-15 and F-019 pass alone. The old page asks for the permission at start without a gesture too (`notification-manager.js`, `requestPermission({ requireUserGesture: false })`), so this is probably a harness expectation and not a Rust difference. The owner of S6 should look. Chromium passes all 183 rows.
+
+## Browser runs of the changed scripts
+
+| Script | Chromium | WebKit |
+| --- | --- | --- |
+| `s4_submit.mjs` | 168 of 168 | every section passes; the whole script needs more than ten minutes under load, so `failures`, `real`, `timeline` and `rust-timeline` ran apart (14, 3, 24, 20) and `close` ran apart (14) |
+| `s6_images.mjs` | 183 of 183 | 179 of 183; the four rows above; `park` passes (6 of 6) |
+| `s7_render.mjs` | 98 of 98 | 98 of 98 |
