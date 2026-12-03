@@ -7,10 +7,14 @@
 
 ## 准备环境
 
+用 `rustup` 安装 Rust。在仓库里运行 `rustup toolchain install`，它会读取 `rust-toolchain.toml`，
+装上 `clippy`、`rustfmt` 和 `wasm32-unknown-unknown` 目标。
+
 ```bash
 git clone https://github.com/xiadengma/ai-intervention-agent.git
 cd ai-intervention-agent
 
+rustup toolchain install
 uv sync --frozen --all-groups    # 等同于：make install
 make install-hooks      # 安装 pre-commit 与 pre-push
 
@@ -18,32 +22,37 @@ fnm use 24              # VS Code 扩展和 make ci 里的 i18n red-team 要用�
 npm install
 ```
 
-macOS / Linux 推荐 `fnm`；Windows 用 `nvm-windows`。
+macOS / Linux 推荐 `fnm`；Windows 用 `nvm-windows`。`uv sync` 装的 Python 包是开发工具，包括
+ruff、ty 和 pytest。产品本身是 Rust 工作区。
 
 ## 提交前跑门禁
 
 ```bash
-make ci                                      # 全量门禁：Python 检查、测试、i18n red-team（推荐）
-make vscode-check                            # 门禁 + VS Code 扩展打包
-make coverage                                # 门禁 + 覆盖率 XML
+make ci                                      # 按顺序跑 CI 的各个 job：fmt、clippy、test、contract、ui、tools（推荐）
+make vscode-check                            # VS Code 扩展测试 + VSIX 打包
 make help                                    # 所有快捷命令
 
-uv run python scripts/ci_gate.py
-uv run python scripts/ci_gate.py --with-vscode
+cargo fmt --all --check                      # 逐项跑 Rust 检查
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo xtask contract verify                  # 回放录制的 HTTP 行为
+cargo xtask contract mcp-verify              # 回放录制的 MCP 行为
 
 node scripts/red_team_i18n_runtime.mjs       # 仅 i18n 运行时
 ```
 
 要求：0 warning · 0 error · 测试全绿。`make` 目标是薄封装，源文件是
-[`scripts/ci_gate.py`](../scripts/ci_gate.py)。映射表见 [`scripts/README.md`](../scripts/README.md)。
+[`.github/workflows/test.yml`](workflows/test.yml)，`make ci` 按同样的顺序跑它的各个 job。`make ci`
+需要 `cargo xtask build-ui` 用的工具：`wasm-bindgen` 和 `wasm-opt`。脚本清单见
+[`scripts/README.md`](../scripts/README.md)。
 
 ### Pre-commit
 
-`git commit` 被 hook 拒绝时（lint、类型检查、locale 对齐、压缩产物、品牌色护栏等），修根因后重新提交。
+`git commit` 被 hook 拒绝时（格式、lint、类型检查、locale 对齐、压缩产物、品牌色护栏等），修根因后重新提交。
 
 - 不要用 `git commit --no-verify` 或 `SKIP=hook-id` 绕过。
 - 看 hook 输出，跑它点名的脚本（`scripts/minify_assets.py`、`scripts/precompress_static.py`、
-  `scripts/gen_pseudo_locale.py` 等），再 `git add` 后重试。
+  `scripts/gen_pseudo_locale.py` 等）或 `cargo fmt --all`，再 `git add` 后重试。
 - 若 hook 本身有误，改 hook 或配置，而不是绕过。
 
 手动跑全部 hook：`make pre-commit` 或 `uv run pre-commit run --all-files`。
@@ -78,21 +87,24 @@ node scripts/red_team_i18n_runtime.mjs       # 仅 i18n 运行时
 | --- | --- |
 | 架构、MCP 工具、配置 | [`docs/`](../docs/README.md) |
 | 完整开发与发布流程 | [`docs/workflow.md`](../docs/workflow.md) |
+| 如何测量速度与体积 | [`docs/performance.md`](../docs/performance.md) |
 | i18n key 与 locale | [`docs/i18n.md`](../docs/i18n.md) |
 | 脚本入口 | [`scripts/README.md`](../scripts/README.md) |
 | VS Code 扩展 | [`packages/vscode/README.md`](../packages/vscode/README.md) |
 
-改了公共 Python API 或 docstring 后跑 `make docs-check`（或 `make docs` 生成 `docs/api/` 与 `docs/api.zh-CN/`）。
-
 ## 加测试
 
 ```bash
-make test                    # 仅 pytest
+make test                    # cargo test --workspace，再跑 pytest
+cargo test -p ai-intervention-agent --test static_routes
+cargo xtask contract verify  # 只跑一个场景：cargo xtask contract verify health
 uv run pytest -q tests/test_your_feature.py
-make ci                      # 推送前全量门禁
+make ci                      # 推送前跑 CI 的各个 job
 ```
 
-新行为应在 `tests/` 下加测试。不变量与文档对照见
+新行为应在它所在的地方加测试。Rust crate 的测试放在 `#[cfg(test)]` 模块和 `crates/<crate>/tests/`
+里。HTTP 和 MCP 行为在 `contract/` 下有录制的场景。`tests/` 下的 pytest 文件检查留在 Rust 之外的
+文件：样式表、页面模板、locale 文件、Markdown 页面、脚本和 VS Code 扩展。不变量与文档对照见
 [`docs/contributor-guide-invariant-tests.md`](../docs/contributor-guide-invariant-tests.md)。
 
 ## 加翻译
@@ -105,53 +117,37 @@ make ci                      # 推送前全量门禁
 `en`、`zh-CN`、`zh-TW`、`_pseudo` 须对齐。细节见 [`docs/i18n.md`](../docs/i18n.md)。改 locale 后跑
 `node scripts/red_team_i18n_runtime.mjs`。
 
-### i18n wrapper 函数
+### 代码里的翻译 key
 
-每个调用 `AIIA_I18N.t` 的 JS/TS 辅助函数都必须登记在 orphan-key 扫描正则里。新 wrapper 须同时改下面五处，
-否则对应 call site 不再受检。以 `static/` 开头的路径在 `src/ai_intervention_agent/` 下。
+代码用到的每个 key 都必须在每个 locale 文件里存在，key 的 `{{name}}` 占位符必须和调用处一致。脚本读源码
+文本，所以调用里的 key 必须是字符串字面量。
 
-| Wrapper | 定义位置 | 用途 |
-|---------|----------|------|
-| `t` | `static/js/app.js`、`packages/vscode/webview-ui.js`、`packages/vscode/webview-settings-ui.js` | 页面和面板各自的 `t()`，包在 `AIIA_I18N.t` 外 |
-| `_t` | `static/js/multi_task.js`、`static/js/feedback_char_counter.js`、`static/js/slash-commands.js`、`packages/vscode/slash-commands.js` | 各文件私有的 `t()` |
-| `_tl` | `static/js/settings-manager.js` | 带 fallback 的 `t()` |
-| `tl` | `packages/vscode/webview.ts` | 在扩展主机里渲染 HTML，填入 `{{params}}` |
-| `hostT` | `packages/vscode/extension.ts` | VS Code 扩展主机（extension host） |
-| `__vuT` | `static/js/validation-utils.js` | 本地 helper（避 import 循环） |
-| `__domSecT` | `static/js/dom-security.js` | 本地 helper |
-| `__ncT` | `packages/vscode/webview-notify-core.js` | 本地 helper |
-| `AIIA_I18N.t` | `static/js/i18n.js`、`packages/vscode/i18n.js`（命名空间） | 实现；`multi_task.js` 也直接调用 |
-| `_resolveLabel` | `static/js/ios_a2hs_hint.js` | 带 fallback 的 i18n |
-| `tOrFallback` | `static/js/notification-manager.js` | 带 fallback 的 i18n |
+页面（Rust）里，key 是 `t` 调用的第一个参数。经由 translate seam 的调用把占位符的值作为可选的第二个
+参数传入。图片规则里的调用把它们作为名称与值的配对传入：
 
-必须一起更新的文件：
-
-1. `scripts/check_i18n_orphan_keys.py` → `JS_T_CALL_RE`
-2. `tests/test_runtime_behavior.py` → `_JS_T_CALL_RE`
-3. `scripts/check_i18n_param_signatures.py` → `_T_CALL_RE`
-4. `tests/test_i18n_used_keys_exist.py` → `_CALLSITE_RES`
-5. `tests/test_i18n_innerhtml_safety_comment.py` → `INNERHTML_T_CALL`
-
-正则模式：
-
-```
-(?:(?<![.\w])(?:_?tl?|hostT|__vuT|__domSecT|__ncT|_resolveLabel|tOrFallback|YOUR_NEW_NAME)|AIIA_I18N\.t)\(\s*['"]([a-zA-Z][a-zA-Z0-9_.]+)['"]\s*[,)]
+```rust
+seams.translate.t("status.loadFailed", None);
+words.t("status.sizeLabelKB", &[("name", name), ("size", &number)]);
 ```
 
-在 `(?:...)` 的分支列表里加入函数名，然后运行：
+`crates/aiia-ui/src/i18n.rs` 里的 `I18n` 实现了 `crates/aiia-ui/src/seams.rs` 的 translate seam。
 
-```bash
-uv run pytest tests/test_i18n_orphan_keys.py \
-              tests/test_runtime_behavior.py::TestI18nDeadKeys \
-              tests/test_i18n_param_signatures.py \
-              tests/test_i18n_used_keys_exist.py \
-              tests/test_i18n_innerhtml_safety_comment.py
-```
+扩展（JavaScript 与 TypeScript）里，`packages/vscode/` 的 `t`、`_t`、`tl`、`hostT` 和 `__ncT` 调用
+`packages/vscode/i18n.js` 的 `AIIA_I18N.t`。
+
+检查项：
+
+- `scripts/check_i18n_orphan_keys.py` 列出没有任何代码使用的 locale key，只警告，退出码为 0。
+- `scripts/check_i18n_param_signatures.py --strict` 在调用传入的占位符名与 key 里的不一致时失败。
+- `tests/test_i18n_used_keys_exist.py` 在代码用到某个 locale 文件里没有的 key 时失败。
+
+新增包装 `t` 的辅助函数时，必须让这些脚本和测试认得它。把它的名字加进它们的调用模式，否则它的调用处
+不再受检。
 
 ## PR 流程
 
 1. 从 `main` 拉分支：`git checkout -b feat/<short-name>`
-2. 本地 CI 全绿后推到 fork 并开 PR
+2. 跑 `make ci` 直到全绿，推到 fork 并开 PR
 3. 按 [`PULL_REQUEST_TEMPLATE.md`](PULL_REQUEST_TEMPLATE.md) 填写
 4. 自审你动过的主路径
 5. 等 PR 上启动的 GitHub Actions 检查。`OSSF Scorecard` 只在 `main` 上跑，不在 PR 上跑。

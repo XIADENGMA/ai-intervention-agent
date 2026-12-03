@@ -1,5 +1,7 @@
 # Release recovery
 
+> **Publishing is deferred.** This page describes the release of the Python package. No workflow publishes the Rust binary, and `.github/workflows/release.yml` still describes the Python release. The page stays as the record of that flow, and some commands in it need the Python product, which the cutover removes. The steps that still hold for a version bump are under [Release](workflow.md#release) in `workflow.md`.
+
 What to do when pushing `v*.*.*` starts `.github/workflows/release.yml` and a job fails or only part of the release ships. Chinese mirror: [`release-recovery.zh-CN.md`](release-recovery.zh-CN.md).
 
 `release.yml` jobs and the job each one waits for:

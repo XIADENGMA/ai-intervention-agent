@@ -7,10 +7,14 @@ This page is the short checklist for day-to-day work. The full local pipeline is
 
 ## Getting started
 
+Install Rust with `rustup`. In the repository, run `rustup toolchain install`. It reads
+`rust-toolchain.toml`, which asks for `clippy`, `rustfmt` and the `wasm32-unknown-unknown` target.
+
 ```bash
 git clone https://github.com/xiadengma/ai-intervention-agent.git
 cd ai-intervention-agent
 
+rustup toolchain install
 uv sync --frozen --all-groups    # same as: make install
 make install-hooks      # pre-commit + pre-push hooks
 
@@ -18,34 +22,40 @@ fnm use 24              # VS Code extension and the i18n red-team of make ci; CI
 npm install
 ```
 
-On macOS and Linux, `fnm` is the usual Node manager; on Windows, use `nvm-windows`.
+On macOS and Linux, `fnm` is the usual Node manager; on Windows, use `nvm-windows`. The Python
+packages that `uv sync` installs are development tools (ruff, ty, pytest). The product is the Rust
+workspace.
 
 ## Run checks before you push
 
 ```bash
-make ci                                      # full gate: Python checks, tests, i18n red-team (recommended)
-make vscode-check                            # gate + VS Code extension build
-make coverage                                # gate + coverage XML
+make ci                                      # the CI jobs in order: fmt, clippy, test, contract, ui, tools (recommended)
+make vscode-check                            # VS Code extension tests + VSIX build
 make help                                    # all shortcuts
 
-uv run python scripts/ci_gate.py
-uv run python scripts/ci_gate.py --with-vscode
+cargo fmt --all --check                      # one Rust check at a time
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo xtask contract verify                  # recorded HTTP behavior
+cargo xtask contract mcp-verify              # recorded MCP behavior
 
 node scripts/red_team_i18n_runtime.mjs       # i18n runtime only
 ```
 
 Requirement: zero warnings, zero errors, all tests green. `make` targets are thin wrappers;
-[`scripts/ci_gate.py`](../scripts/ci_gate.py) is the source of truth. See
-[`scripts/README.md`](../scripts/README.md) for the mapping table.
+[`.github/workflows/test.yml`](workflows/test.yml) is the source of truth, and `make ci` runs its
+jobs in the same order. `make ci` needs the tools of `cargo xtask build-ui`: `wasm-bindgen` and
+`wasm-opt`. See [`scripts/README.md`](../scripts/README.md) for the scripts.
 
 ### Pre-commit
 
-If `git commit` fails a hook (lint, type-check, locale parity, minified assets, brand-color
+If `git commit` fails a hook (format, lint, type-check, locale parity, minified assets, brand-color
 guard, and so on), fix the cause and commit again.
 
 - Do not use `git commit --no-verify` or `SKIP=hook-id` to bypass hooks.
 - Read the hook output, run the regen script it names (`scripts/minify_assets.py`,
-  `scripts/precompress_static.py`, `scripts/gen_pseudo_locale.py`, …), stage, and retry.
+  `scripts/precompress_static.py`, `scripts/gen_pseudo_locale.py`, …) or `cargo fmt --all`, stage,
+  and retry.
 - If a hook is wrong, change the hook or its config instead of bypassing it.
 
 Run all hooks manually: `make pre-commit` or `uv run pre-commit run --all-files`.
@@ -80,22 +90,26 @@ Examples:
 | --- | --- |
 | Architecture, MCP tools, config | [`docs/`](../docs/README.md) |
 | Full dev and release pipeline | [`docs/workflow.md`](../docs/workflow.md) |
+| How to measure speed and size | [`docs/performance.md`](../docs/performance.md) |
 | i18n keys and locales | [`docs/i18n.md`](../docs/i18n.md) |
 | Script entrypoints | [`scripts/README.md`](../scripts/README.md) |
 | VS Code extension | [`packages/vscode/README.md`](../packages/vscode/README.md) |
 
-After you change public Python APIs or docstrings, run `make docs-check` (or `make docs` to
-regenerate `docs/api/` and `docs/api.zh-CN/`).
-
 ## Tests
 
 ```bash
-make test                    # pytest only
+make test                    # cargo test --workspace, then pytest
+cargo test -p ai-intervention-agent --test static_routes
+cargo xtask contract verify  # one scenario: cargo xtask contract verify health
 uv run pytest -q tests/test_your_feature.py
-make ci                      # full gate before you push
+make ci                      # the CI jobs before you push
 ```
 
-New behavior should get a test under `tests/`. Invariant and doc-vs-code checks are described in
+New behavior should get a test where it lives. A Rust crate keeps its tests in `#[cfg(test)]`
+modules and in `crates/<crate>/tests/`. HTTP and MCP behavior has a recorded scenario under
+`contract/`. A pytest file under `tests/` checks the files that stay outside Rust: the stylesheets,
+the page template, the locale files, the Markdown pages, the scripts and the VS Code extension.
+Invariant and doc-vs-code checks are described in
 [`docs/contributor-guide-invariant-tests.md`](../docs/contributor-guide-invariant-tests.md).
 
 ## Translations
@@ -108,54 +122,41 @@ User-visible strings live in:
 Keep `en`, `zh-CN`, `zh-TW`, and `_pseudo` in sync. See [`docs/i18n.md`](../docs/i18n.md). After
 locale edits, run `node scripts/red_team_i18n_runtime.mjs`.
 
-### i18n wrapper functions
+### Translation keys in code
 
-Every JS/TS helper that calls `AIIA_I18N.t` must appear in the orphan-key scanner regex. Register
-new wrappers in all five places below, or call sites stop being checked. A path that starts with
-`static/` is under `src/ai_intervention_agent/`.
+Every key that code uses must exist in every locale file, and the `{{name}}` placeholders of a key
+must match its call sites. The scripts read the source text, so a key has to be a string literal in
+the call.
 
-| Wrapper | Where defined | Used for |
-|---------|---------------|----------|
-| `t` | `static/js/app.js`, `packages/vscode/webview-ui.js`, `packages/vscode/webview-settings-ui.js` | page and panel `t()` over `AIIA_I18N.t` |
-| `_t` | `static/js/multi_task.js`, `static/js/feedback_char_counter.js`, `static/js/slash-commands.js`, `packages/vscode/slash-commands.js` | per-file private `t()` |
-| `_tl` | `static/js/settings-manager.js` | `t()` with fallback string |
-| `tl` | `packages/vscode/webview.ts` | host HTML render with `{{params}}` |
-| `hostT` | `packages/vscode/extension.ts` | VS Code extension host |
-| `__vuT` | `static/js/validation-utils.js` | local helper (import cycle) |
-| `__domSecT` | `static/js/dom-security.js` | local helper |
-| `__ncT` | `packages/vscode/webview-notify-core.js` | local helper |
-| `AIIA_I18N.t` | `static/js/i18n.js`, `packages/vscode/i18n.js` (namespace) | implementation; `multi_task.js` also calls it |
-| `_resolveLabel` | `static/js/ios_a2hs_hint.js` | fallback-aware i18n |
-| `tOrFallback` | `static/js/notification-manager.js` | fallback-aware i18n |
+In the page (Rust), the key is the first argument of a call to `t`. A call through the translate
+seam passes the placeholder values as an optional second argument. A call from the image rules
+passes them as name and value pairs:
 
-Update these files together:
-
-1. `scripts/check_i18n_orphan_keys.py` → `JS_T_CALL_RE`
-2. `tests/test_runtime_behavior.py` → `_JS_T_CALL_RE`
-3. `scripts/check_i18n_param_signatures.py` → `_T_CALL_RE`
-4. `tests/test_i18n_used_keys_exist.py` → `_CALLSITE_RES`
-5. `tests/test_i18n_innerhtml_safety_comment.py` → `INNERHTML_T_CALL`
-
-Regex pattern:
-
-```
-(?:(?<![.\w])(?:_?tl?|hostT|__vuT|__domSecT|__ncT|_resolveLabel|tOrFallback|YOUR_NEW_NAME)|AIIA_I18N\.t)\(\s*['"]([a-zA-Z][a-zA-Z0-9_.]+)['"]\s*[,)]
+```rust
+seams.translate.t("status.loadFailed", None);
+words.t("status.sizeLabelKB", &[("name", name), ("size", &number)]);
 ```
 
-Add your function name to the `(?:...)` alternation, then run:
+`I18n` in `crates/aiia-ui/src/i18n.rs` implements the translate seam of
+`crates/aiia-ui/src/seams.rs`.
 
-```bash
-uv run pytest tests/test_i18n_orphan_keys.py \
-              tests/test_runtime_behavior.py::TestI18nDeadKeys \
-              tests/test_i18n_param_signatures.py \
-              tests/test_i18n_used_keys_exist.py \
-              tests/test_i18n_innerhtml_safety_comment.py
-```
+In the extension (JavaScript and TypeScript), the helpers `t`, `_t`, `tl`, `hostT` and `__ncT` in
+`packages/vscode/` call `AIIA_I18N.t` of `packages/vscode/i18n.js`.
+
+The checks:
+
+- `scripts/check_i18n_orphan_keys.py` lists locale keys that no code uses. It warns and exits 0.
+- `scripts/check_i18n_param_signatures.py --strict` fails when a call passes other placeholder
+  names than the key holds.
+- `tests/test_i18n_used_keys_exist.py` fails when code uses a key that a locale file lacks.
+
+A new helper that wraps `t` has to be known to these scripts and tests. Add its name to their
+call-site patterns, or its call sites go unchecked.
 
 ## Pull requests
 
 1. Branch from `main`: `git checkout -b feat/<short-name>`
-2. Run the local CI gate until green, push to your fork, open a PR
+2. Run `make ci` until green, push to your fork, open a PR
 3. Use [`PULL_REQUEST_TEMPLATE.md`](PULL_REQUEST_TEMPLATE.md)
 4. Self-review the main paths you changed
 5. Wait for the GitHub Actions checks that start on your PR. `OSSF Scorecard` runs on `main`, not on PRs.
