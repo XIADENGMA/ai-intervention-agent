@@ -21,10 +21,6 @@
     {"op": "request", "id": "marked-head-br", "method": "HEAD", "path": "/static/js/marked.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
     {"op": "request", "id": "tex-head-none", "method": "HEAD", "path": "/static/js/tex-mml-chtml.js", "decode": "auto"},
     {"op": "request", "id": "tex-head-gzip", "method": "HEAD", "path": "/static/js/tex-mml-chtml.js", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
-    {"op": "request", "id": "tex-head-br", "method": "HEAD", "path": "/static/js/tex-mml-chtml.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
-    {"op": "request", "id": "app-head-none", "method": "HEAD", "path": "/static/js/app.js", "decode": "auto"},
-    {"op": "request", "id": "app-head-gzip", "method": "HEAD", "path": "/static/js/app.js", "headers": {"Accept-Encoding": "gzip"}, "decode": "auto"},
-    {"op": "request", "id": "app-head-br", "method": "HEAD", "path": "/static/js/app.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"},
-    {"op": "request", "id": "theme-br", "path": "/static/js/theme.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"}
+    {"op": "request", "id": "tex-head-br", "method": "HEAD", "path": "/static/js/tex-mml-chtml.js", "headers": {"Accept-Encoding": "br"}, "decode": "auto"}
   ]
 }

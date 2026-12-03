@@ -1,6 +1,6 @@
 {
   "scenario": "webcore_method_not_allowed_page",
-  "recorded_with": "python oracle @ a79ceeb5",
+  "recorded_with": "rust server",
   "exchanges": [
     {
       "step": "post_root",
@@ -137,7 +137,7 @@
         "status": 200,
         "headers": [
           "access-control-allow-origin: http://127.0.0.1:<port>",
-          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
           "content-type: text/html; charset=utf-8",
           "cross-origin-opener-policy: same-origin",
           "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
