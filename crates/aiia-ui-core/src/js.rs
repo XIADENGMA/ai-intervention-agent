@@ -26,7 +26,8 @@ pub fn round(x: f64) -> f64 {
 }
 
 /// The characters that `Number("...")` trims: the white space and line terminators of ECMAScript.
-fn is_space(c: char) -> bool {
+/// They are also the ones that `\s` matches and `trim()` strips.
+pub fn is_space(c: char) -> bool {
     matches!(
         c,
         '\u{0009}'
