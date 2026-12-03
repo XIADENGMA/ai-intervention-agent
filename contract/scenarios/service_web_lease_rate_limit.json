@@ -1,0 +1,33 @@
+{
+  "name": "service_web_lease_rate_limit",
+  "about": "Each route allows 600 requests per minute and client. The 601st renewal gets 429, and the release route counts apart.",
+  "fuzzy": {
+    "header:retry-after": "any"
+  },
+  "steps": [
+    {
+      "op": "align",
+      "period_ms": 60000
+    },
+    {
+      "op": "request",
+      "id": "renew",
+      "method": "POST",
+      "path": "/api/lease",
+      "json": {
+        "holder": "mcp-process-0001"
+      },
+      "repeat": 601,
+      "keep_last": 3
+    },
+    {
+      "op": "request",
+      "id": "release_counts_apart",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "json": {
+        "holder": "mcp-process-0001"
+      }
+    }
+  ]
+}

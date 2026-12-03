@@ -1,0 +1,100 @@
+{
+  "name": "mcp_notify_cancel_retracts",
+  "about": "The client cancels a call that waits. The server takes the Bark push of the task back: the fake server sees the push, then a delete with the same id, and the call is not answered.",
+  "bark": [],
+  "config": {
+    "notification": {
+      "enabled": true,
+      "web_enabled": false,
+      "sound_enabled": false,
+      "system_enabled": false,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "device-key-1",
+      "bark_timeout": 5,
+      "bark_retract": true,
+      "retry_count": 0
+    }
+  },
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Cancel after the push"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_task",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "bark_log",
+      "id": "push",
+      "requests": 1
+    },
+    {
+      "op": "send",
+      "id": "cancel",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/cancelled",
+        "params": {
+          "requestId": 10,
+          "reason": "user"
+        }
+      }
+    },
+    {
+      "op": "http",
+      "id": "task_after",
+      "path": "/api/tasks/{{task_id}}",
+      "until": {
+        "status": 404,
+        "timeout_ms": 8000
+      }
+    },
+    {
+      "op": "bark_log",
+      "id": "retraction",
+      "requests": 2
+    },
+    {
+      "op": "settle",
+      "id": "quiet",
+      "ms": 600
+    },
+    {
+      "op": "send",
+      "id": "ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "ping"
+      }
+    }
+  ]
+}

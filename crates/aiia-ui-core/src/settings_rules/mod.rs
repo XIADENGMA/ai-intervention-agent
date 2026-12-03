@@ -15,6 +15,8 @@
 //! * The readers of the reply settings, the countdown rule, the answers of the server about them
 //!   and the rules of the two lists of rows are in [`FeedbackConfig`], [`PromptKind`], [`act`]
 //!   and their neighbours.
+//! * [`status`] words the four rows of the environment block. [`dialog`] holds the small rules of
+//!   the panel itself: the keys it takes, where Tab goes and how a template text is filled.
 //!
 //! A typed [`Settings`] cannot hold a value of the wrong type. The old object could: a hand-edited
 //! copy in the browser with `"enabled": "yes"` kept the string. This port reads a stored or served
@@ -23,8 +25,10 @@
 //! know are dropped, where the old object kept and re-sent them.
 
 pub mod bark;
+pub mod dialog;
 mod prompts;
 mod settings;
+pub mod status;
 
 pub use bark::{
     ARCHIVE_MODES, BARK_OPTIONS, BarkOption, BarkOptions, BarkValue, Field, IMAGE_MAX, LEVELS,

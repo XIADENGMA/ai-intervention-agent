@@ -699,6 +699,8 @@ mod tests {
     /// The texts of the cost tests are so long that a scan which reads the rest of the paragraph
     /// for every run without a partner would need minutes. An absolute limit with that much room
     /// does not depend on the machine, and a failing scan does not hold the test run for minutes.
+    /// The limit is 30 seconds because a linear scan takes about one second, and the tests ran
+    /// out of 5 seconds when more than a hundred processes shared the machine.
     fn within<T: Send + 'static>(limit: Duration, work: impl FnOnce() -> T + Send + 'static) -> T {
         let (sender, receiver) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
@@ -709,7 +711,7 @@ mod tests {
             .unwrap_or_else(|_| panic!("the scan took longer than {limit:?}"))
     }
 
-    const LIMIT: Duration = Duration::from_secs(5);
+    const LIMIT: Duration = Duration::from_secs(30);
 
     #[test]
     fn known_texts_have_the_spans_that_python_found() {
