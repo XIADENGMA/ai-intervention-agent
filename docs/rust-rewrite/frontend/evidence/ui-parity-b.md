@@ -159,7 +159,7 @@ Run on the last commit of the branch, with `CARGO_TARGET_DIR=/private/tmp/aiia-t
 | `cargo fmt --all -- --check` | exit 0 |
 | `cargo clippy --workspace --all-targets -- -D warnings` | exit 0 |
 | `cargo test -p aiia-ui -p aiia-ui-core -p aiia-ui-web -p aiia-ui-render -p aiia-ui-lottie -p aiia-types --no-fail-fast` | 1,285 passed, 0 failed |
-| `cargo test --workspace --no-fail-fast` | 366 test programs, 3,931 passed, 0 failed |
+| `cargo test --workspace --no-fail-fast` | First run: 366 test programs, 3,931 passed, 0 failed (the log has no failure, its exit line was lost). A second run was cut at 10 minutes (229 programs) with one failure in `service_client`, see Open |
 | `cargo xtask build-ui` and `cargo xtask size-gate` (after the fix) | 425,507 of 430,000 bytes of brotli |
 | `cargo xtask contract mcp-verify` | 115 of 115 |
 | `cargo xtask contract verify` | 277 of 278, see Open |
@@ -191,3 +191,8 @@ Run on the last commit of the branch, with `CARGO_TARGET_DIR=/private/tmp/aiia-t
   before my change, which has the same server code. My branch changes no server code. The scenario
   belongs to the tasks-write slice. A fuzzy rule for that one field, or one more `align` step before
   it, would make it steady. I did not touch it.
+- `crates/ai-intervention-agent/tests/service_client.rs` is flaky under load. In the second
+  workspace run `the_health_check_wants_the_answer_of_this_service` failed ("a refused check names
+  the status"). Alone, the program passed 3 of 4 times, and in the fourth run
+  `a_listening_port_is_running_and_a_closed_one_is_not` failed. The file belongs to the service
+  slice (`2314ca91`). My branch changes no server code. I did not touch it.
