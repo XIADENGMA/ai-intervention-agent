@@ -220,4 +220,6 @@ For the shell that replaces `templates/web_ui.html` (`s1-integration.md` section
 | With S7 | 323 | 9,534 | 292,665 | 302,522 |
 | S7 adds | 0 | 1,367 | 146,192 | 147,559 |
 
+The two merges of `rust-rewrite` after that base brought no change to the UI crates, so the base row stands.
+
 The budget is 430,000 bytes, so 127,478 bytes are left for the other slices. The share that `aiia-ui-render/size.sh` allows for the Markdown pipeline is 150,000 bytes, and the pipeline with its page side fits in it. The slice makes `marked.js` (13,301 bytes of brotli), `code-highlight.js`, `dom-security.js` (S7's part) and the loader of `mathjax-loader.js` unneeded on the page.
