@@ -1,6 +1,7 @@
 //! What the replays of the local images slice share: reading a recorded case, and the reference
 //! as the recorders write it.
 
+// Every test crate compiles this file on its own and uses a part of it.
 #![allow(dead_code)]
 
 use std::path::{Path, PathBuf};
