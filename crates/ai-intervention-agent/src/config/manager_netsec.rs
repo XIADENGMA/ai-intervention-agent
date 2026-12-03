@@ -78,9 +78,11 @@ impl Shared {
             None | Some(Value::Null) => Map::new(),
             Some(Value::Object(section)) => section.clone(),
             Some(other) => {
+                // The type and not the content: that line may be a token pasted in the wrong
+                // place.
                 return Err(ConfigError::Content(format!(
-                    "network_security is not a table, its type is {}; write it as \
-                     [network_security] and the items below it",
+                    "network_security 不是表（table），实际类型 {}；要写成 [network_security] \
+                     再在下面写各项",
                     py_type_name(other)
                 )));
             }
@@ -88,9 +90,10 @@ impl Shared {
         if let Some(problem) =
             blocked_ips_problem(section.get("blocked_ips").unwrap_or(&Value::Null))
         {
+            // The problem has types and positions only, never an entry of the list.
             return Err(ConfigError::Content(format!(
-                "network_security.blocked_ips {problem}; an address that cannot be read cannot be \
-                 blocked, so this section is not taken as a usable config"
+                "network_security.blocked_ips {problem}；读不懂的地址拦不住，\
+                 这一段先不当成一份能用的配置"
             )));
         }
         let raw = if section.is_empty() {
