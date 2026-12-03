@@ -1,0 +1,166 @@
+{
+  "scenario": "mcp_notify_exit_bark_stuck",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "call",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Hang up with a stuck Bark server"
+          }
+        }
+      },
+      "replies": []
+    },
+    {
+      "kind": "recv",
+      "step": "waiting",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "message_len": 32,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Waiting for human feedback on task <var:task_id>",
+              "extra": {
+                "task_id": "<var:task_id>",
+                "web_ui_host": "127.0.0.1",
+                "web_ui_port": "<port>"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "push",
+      "method": "BARK",
+      "path": "",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/push",
+              "headers": {
+                "host": "<var:bark_host>",
+                "content-type": "application/json",
+                "user-agent": "AI-Intervention-Agent",
+                "content-length": "184"
+              },
+              "body": {
+                "title": "New question from your AI",
+                "body": "Hang up with a stuck Bark server",
+                "device_key": "device-key-1",
+                "source": "interactive_feedback",
+                "id": "<push_id:task_id>"
+              }
+            }
+          ],
+          "timed_out": false
+        }
+      }
+    },
+    {
+      "kind": "exit",
+      "step": "close",
+      "code": 0,
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32000,
+            "message": "Connection closed"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "http",
+      "step": "task_after",
+      "method": "GET",
+      "path": "/api/tasks/<var:task_id>",
+      "status": 404,
+      "response": {
+        "kind": "json",
+        "value": {
+          "error": "任务不存在",
+          "success": false
+        }
+      }
+    },
+    {
+      "kind": "http",
+      "step": "retraction",
+      "method": "BARK",
+      "path": "",
+      "status": 200,
+      "response": {
+        "kind": "json",
+        "value": {
+          "requests": [
+            {
+              "method": "POST",
+              "path": "/push",
+              "headers": {
+                "host": "<var:bark_host>",
+                "content-type": "application/json",
+                "user-agent": "AI-Intervention-Agent",
+                "content-length": "184"
+              },
+              "body": {
+                "title": "New question from your AI",
+                "body": "Hang up with a stuck Bark server",
+                "device_key": "device-key-1",
+                "source": "interactive_feedback",
+                "id": "<push_id:task_id>"
+              }
+            },
+            {
+              "method": "POST",
+              "path": "/push",
+              "headers": {
+                "host": "<var:bark_host>",
+                "content-type": "application/json",
+                "user-agent": "AI-Intervention-Agent",
+                "content-length": "87"
+              },
+              "body": {
+                "device_key": "device-key-1",
+                "id": "<push_id:task_id>",
+                "delete": "1"
+              }
+            }
+          ],
+          "timed_out": false
+        }
+      }
+    }
+  ]
+}

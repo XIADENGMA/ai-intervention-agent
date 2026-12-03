@@ -9,10 +9,15 @@ use std::path::Path;
 
 use anyhow::{Context, Result, bail};
 use base64::Engine as _;
+use regex::{Captures, Regex};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use crate::scenario::{Fuzzy, Part};
+use crate::fake_bark::Reply;
+use crate::scenario::{BarkLog, Fuzzy, Part};
+
+/// `{{name}}` in a text, as the runner reads it.
+const PLACEHOLDER: &str = r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -46,6 +51,16 @@ pub struct McpScenario {
     /// `files`, and no placeholder is filled in.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub blobs: BTreeMap<String, String>,
+    /// Start a fake Bark server before the Web UI and the MCP server start, so that a push never
+    /// leaves the machine. The list holds its replies, one for each request in the order of
+    /// arrival. It may be empty: every push is then answered as a healthy Bark server answers.
+    ///
+    /// With this key, `config`, `args`, `env`, `files` and the steps may use four names as
+    /// `{{name}}`: `bark_url` is the address of a push, `bark_host` the host and port that a
+    /// `Host` header shows for it, and `bark_dead_url` and `bark_dead_host` are the same for a
+    /// port where nothing listens. The step `bark_log` reads what the fake received.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bark: Option<Vec<Reply>>,
     /// What the client declares in `initialize`, and how it answers the requests of the server.
     #[serde(default, skip_serializing_if = "ScriptedClient::is_default")]
     pub client: ScriptedClient,
@@ -132,6 +147,9 @@ pub enum Step {
     AwaitMessage(AwaitStep),
     /// An HTTP request to the Web UI.
     Http(Box<HttpStep>),
+    /// Record what the fake Bark server of the scenario has received: an exchange with the method
+    /// `BARK`, as in the scenarios of the Web UI. See `McpScenario::bark`.
+    BarkLog(BarkLog),
     /// Many pings in a row, recorded as counts.
     Burst(BurstStep),
     /// Kill the Web UI process.
@@ -360,6 +378,7 @@ impl Step {
             Step::Settle(s) => Some(&s.id),
             Step::AwaitMessage(s) => Some(&s.id),
             Step::Http(s) => Some(&s.id),
+            Step::BarkLog(s) => Some(&s.id),
             Step::Burst(s) => Some(&s.id),
             Step::KillWeb(s) => Some(&s.id),
             Step::CloseStdin(s) | Step::WaitExit(s) => Some(&s.id),
@@ -397,6 +416,44 @@ impl McpScenario {
         }
         scenario.validate()?;
         Ok(scenario)
+    }
+
+    /// A copy in which `{{name}}` stands for its value in `vars` wherever a process reads the
+    /// scenario before it runs: in the texts of `config`, in `args`, in `env` and in `files`. A
+    /// name that `vars` does not hold stays as written, because the port of the Web UI and the
+    /// state directory are not known yet. The steps are not touched: the runner fills them in as
+    /// it goes.
+    ///
+    /// # Panics
+    /// Never: the placeholder pattern is a constant that compiles.
+    pub fn with_start_vars(&self, vars: &BTreeMap<String, String>) -> McpScenario {
+        let placeholder = Regex::new(PLACEHOLDER).expect("the placeholder pattern compiles");
+        let fill = |text: &str| -> String {
+            placeholder
+                .replace_all(text, |caps: &Captures<'_>| match vars.get(&caps[1]) {
+                    Some(value) => value.clone(),
+                    None => caps[0].to_owned(),
+                })
+                .into_owned()
+        };
+        let mut filled = self.clone();
+        filled.config = self
+            .config
+            .iter()
+            .map(|(key, value)| (key.clone(), fill_json(value, &fill)))
+            .collect();
+        filled.args = self.args.iter().map(|arg| fill(arg)).collect();
+        filled.env = self
+            .env
+            .iter()
+            .map(|(name, value)| (name.clone(), fill(value)))
+            .collect();
+        filled.files = self
+            .files
+            .iter()
+            .map(|(path, text)| (path.clone(), text.as_deref().map(&fill)))
+            .collect();
+        filled
     }
 
     fn validate(&self) -> Result<()> {
@@ -446,6 +503,10 @@ impl McpScenario {
                         s.signal
                     );
                 }
+                Step::BarkLog(log) if self.bark.is_none() => bail!(
+                    "step {:?} reads the Bark log, and the scenario starts no fake Bark server",
+                    log.id
+                ),
                 Step::Burst(b) if b.count == 0 => bail!("step {:?} sends 0 messages", b.id),
                 Step::Inspect(i) => {
                     if i.paths.is_empty() {
@@ -460,6 +521,22 @@ impl McpScenario {
             }
         }
         Ok(())
+    }
+}
+
+/// `value` with `fill` applied to every text in it. Keys stay as they are.
+fn fill_json(value: &Value, fill: &dyn Fn(&str) -> String) -> Value {
+    match value {
+        Value::String(text) => Value::String(fill(text)),
+        Value::Array(items) => {
+            Value::Array(items.iter().map(|item| fill_json(item, fill)).collect())
+        }
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .map(|(key, item)| (key.clone(), fill_json(item, fill)))
+                .collect(),
+        ),
+        other => other.clone(),
     }
 }
 
@@ -622,5 +699,89 @@ mod tests {
             );
         }
         assert!(scenario(json!({"steps": [{"op": "inspect", "id": "i", "paths": []}]})).is_err());
+    }
+
+    #[test]
+    fn a_scenario_may_start_a_fake_bark_server_and_read_its_log() {
+        let loaded = scenario(json!({
+            "bark": [{"status": 500}, {"abort": true}],
+            "steps": [{"op": "bark_log", "id": "pushes", "requests": 2}],
+        }))
+        .expect("a valid scenario");
+        let replies = loaded.bark.as_deref().expect("the replies");
+        assert_eq!(replies.len(), 2);
+        assert_eq!(replies[0].status, 500);
+        assert!(replies[1].abort);
+        let Step::BarkLog(log) = &loaded.steps[0] else {
+            panic!("not a Bark log step");
+        };
+        assert_eq!((log.requests, log.timeout_ms), (2, 5_000));
+        assert_eq!(loaded.steps[0].id(), Some("pushes"));
+    }
+
+    #[test]
+    fn an_empty_list_of_replies_still_starts_the_fake() {
+        let loaded = scenario(json!({"bark": []})).expect("a valid scenario");
+        assert_eq!(loaded.bark.as_deref(), Some(&[][..]));
+        assert!(scenario(json!({})).expect("valid").bark.is_none());
+    }
+
+    #[test]
+    fn a_bark_log_needs_the_fake_server_and_an_id_of_its_own() {
+        let error = scenario(json!({
+            "steps": [{"op": "bark_log", "id": "pushes", "requests": 1}],
+        }))
+        .expect_err("no fake server");
+        assert!(
+            error.to_string().contains("starts no fake Bark server"),
+            "{error}"
+        );
+        assert!(
+            scenario(json!({
+                "bark": [],
+                "steps": [
+                    {"op": "bark_log", "id": "pushes", "requests": 0},
+                    {"op": "bark_log", "id": "pushes", "requests": 0},
+                ],
+            }))
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn the_start_values_fill_what_the_processes_read_and_leave_the_rest() {
+        let loaded = scenario(json!({
+            "bark": [],
+            "config": {"notification": {"bark_url": "{{bark_url}}", "bark_timeout": 3, "tags": ["{{ bark_host }}"]}},
+            "args": ["--note", "{{bark_host}}"],
+            "env": {"PUSH": "x-{{bark_url}}-y", "WHERE": "{{state_dir}}"},
+            "files": {"a.txt": "{{bark_url}} {{port}}", "b.txt": null},
+            "steps": [{"op": "http", "id": "h", "path": "/{{bark_url}}"}],
+        }))
+        .expect("a valid scenario");
+        let vars = BTreeMap::from([
+            ("bark_url".to_owned(), "http://127.0.0.1:9/push".to_owned()),
+            ("bark_host".to_owned(), "127.0.0.1:9".to_owned()),
+        ]);
+
+        let filled = loaded.with_start_vars(&vars);
+
+        assert_eq!(
+            Value::Object(filled.config),
+            json!({"notification": {"bark_url": "http://127.0.0.1:9/push", "bark_timeout": 3, "tags": ["127.0.0.1:9"]}})
+        );
+        assert_eq!(filled.args, ["--note", "127.0.0.1:9"]);
+        assert_eq!(filled.env["PUSH"], "x-http://127.0.0.1:9/push-y");
+        // The state directory and the port of the Web UI are not known yet.
+        assert_eq!(filled.env["WHERE"], "{{state_dir}}");
+        assert_eq!(
+            filled.files["a.txt"].as_deref(),
+            Some("http://127.0.0.1:9/push {{port}}")
+        );
+        assert_eq!(filled.files["b.txt"], None);
+        let Step::Http(step) = &filled.steps[0] else {
+            panic!("not an HTTP step");
+        };
+        assert_eq!(step.path, "/{{bark_url}}", "the runner fills the steps");
     }
 }
