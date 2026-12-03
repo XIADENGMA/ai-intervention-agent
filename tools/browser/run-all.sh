@@ -15,9 +15,9 @@
 # check failed or a script stopped without its summary line, and 0 when every check passed.
 #
 # Prerequisites are in `tools/ui-dev/README.md`: `cargo xtask build-ui` and Playwright 1.64.0 in
-# `/private/tmp/aiia-pw`. The scripts `s1b_server.mjs`, `s8_notify.mjs`, `s11_story.mjs` and
-# `g_page_c.mjs` start the Rust server, so run `cargo build -p ai-intervention-agent` after the
-# build of the page.
+# `/private/tmp/aiia-pw`. The scripts `s1b_server.mjs`, `s8_notify.mjs`, `s9_settings.mjs`,
+# `s11_story.mjs` and `g_page_c.mjs` start the Rust server, so run `cargo build -p
+# ai-intervention-agent` after the build of the page.
 #
 # `s11_story.mjs` needs no oracle. Every other script needs the Python oracle: a worktree of the
 # tag `python-oracle-final` in `AIIA_ORACLE_ROOT` and a Python in `AIIA_ORACLE_PYTHON`. Without

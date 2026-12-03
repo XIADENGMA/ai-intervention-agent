@@ -2,7 +2,7 @@
 // Browser test of slice S1b (the Rust server sends the Rust page), in Chromium and WebKit.
 //
 // What it does:
-//   1. Starts the Rust binary with `AIIA_WASM_UI=1` once for each language (en, zh-CN, zh-TW).
+//   1. Starts the Rust binary once for each language (en, zh-CN, zh-TW).
 //      The binary holds the build of the page that was in `assets/wasm/` when it was built.
 //   2. Starts the Python oracle and the proxy of `tools/ui-dev/`, which serves a copy of the
 //      oracle's page with the loader of the same build. This is the page that the other browser

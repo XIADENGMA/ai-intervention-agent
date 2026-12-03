@@ -66,8 +66,8 @@ function check(engine, row, name, pass, detail = "") {
 const show = (value) => JSON.stringify(value);
 const same = (left, right) => isDeepStrictEqual(left, right);
 
-// The shell of the template with `wasm_ui` on: `makeShell` strips every script, and the three
-// that the real template keeps are put back where they were.
+// The shell of the Rust page, made from the page of the oracle: `makeShell` strips every script,
+// and the three that the template of the Rust page keeps are put back where they were.
 const KEEP = ["mathjax-loader.js", "marked.js", "prism.min.js"];
 function renderShell(html, csp, version) {
   const kept = [];
