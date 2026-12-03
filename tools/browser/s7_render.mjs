@@ -62,8 +62,6 @@ function check(engine, row, name, pass, detail = "") {
   console.log(`[${engine}] ${row} ${pass ? "pass" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
 }
 
-// ---- the page helpers (they run in the page) -------------------------------------------------
-
 // Runs before every script of every page of a context. `window.__s7` holds what the checks read.
 function installHelpers() {
   const BLOCK = new Set(["br", "p", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "blockquote", "table", "thead", "tbody", "tr", "th", "td", "hr", "div"]);
@@ -177,8 +175,6 @@ function installHelpers() {
   };
 }
 
-// ---- network and settling --------------------------------------------------------------------
-
 // What a context asked for, and how many of the scripts that load late are still on the way.
 function trackNet(context) {
   const urls = [];
@@ -231,8 +227,6 @@ async function settleElement(side, id, quietMs) {
 }
 
 const hasMathMarks = (text) => /[$\\]/.test(text);
-
-// ---- opening pages ---------------------------------------------------------------------------
 
 const KEEP = ["mathjax-loader.js", "marked.js", "prism.min.js"];
 
@@ -344,8 +338,6 @@ async function openPair(browser, running, { trimmed = true } = {}) {
   };
 }
 
-// ---- comparing -------------------------------------------------------------------------------
-
 function tokenDiff(rust, old) {
   const n = Math.min(rust.length, old.length);
   let at = 0;
@@ -398,8 +390,6 @@ const extraNoise = (pair) => {
 };
 
 const probeLog = (page) => page.evaluate(() => window.__aiiaProbe || []);
-
-// ---- sections --------------------------------------------------------------------------------
 
 // E-01.
 async function corpusSection(E, shared) {
@@ -656,6 +646,45 @@ async function copyTimeline(page, selector) {
   return page.evaluate(() => window.__timeline);
 }
 
+// The page has no Clipboard API, and `execCommand` records the helper that holds the text.
+function noClipboard() {
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+  window.__exec = [];
+  document.execCommand = (command) => {
+    const helper = document.activeElement;
+    window.__exec.push({
+      command,
+      tag: helper ? helper.tagName : null,
+      value: helper && helper.tagName === "TEXTAREA" ? helper.value : null,
+      readonly: helper ? helper.getAttribute("readonly") : null,
+      hidden: helper ? helper.getAttribute("aria-hidden") : null,
+      position: helper ? helper.style.position : null,
+      offscreen: helper ? [helper.style.top, helper.style.left] : null,
+      attached: helper ? document.body.contains(helper) : null,
+    });
+    return true;
+  };
+}
+
+// Clicks a copy button while a text box holds the focus, and reports what the copy left behind.
+async function copyThroughSelection(page, selector) {
+  return page.evaluate(async (selector) => {
+    const probe = document.createElement("input");
+    probe.id = "focus-probe";
+    document.body.appendChild(probe);
+    probe.focus();
+    const button = document.querySelector(selector);
+    const helpers = () => document.querySelectorAll("textarea[readonly]").length;
+    const before = helpers();
+    button.click();
+    const sync = window.__exec.length;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const result = { sync, calls: window.__exec, before, after: helpers(), focused: document.activeElement ? document.activeElement.id : null, state: button.className };
+    probe.remove();
+    return result;
+  }, selector);
+}
+
 // E-08 and E-09.
 async function codeSection(E, browser, running) {
   const pair = await openPair(browser, running);
@@ -709,6 +738,14 @@ async function codeSection(E, browser, running) {
     const oldRefused = await copyTimeline(pair.old.page, "#py2 .copy-button");
     const failed = (timeline) => timeline.length === 3 && /class="copy-button error"/.test(timeline[1].html) && timeline[2].html === timeline[0].html;
     check(E, "E-08", "a copy that the browser refuses shows the failure state and goes back, as the oracle's does", JSON.stringify(states(rustRefused)) === JSON.stringify(states(oldRefused)) && failed(rustRefused), JSON.stringify({ rust: rustRefused.map((step) => step.at), old: oldRefused.map((step) => step.at) }));
+
+    // A page on plain HTTP has no Clipboard API. The old button copies through a selection and
+    // `execCommand("copy")`, inside the click, because Safari honors the command only there.
+    await Promise.all([pair.fresh.page, pair.old.page].map((page) => page.evaluate(noClipboard)));
+    const rustSelection = await copyThroughSelection(pair.fresh.page, "#py1 .copy-button");
+    const oldSelection = await copyThroughSelection(pair.old.page, "#py1 .copy-button");
+    const selectionOk = (run) => run.sync === 1 && run.calls.length === 1 && run.calls[0].command === "copy" && run.calls[0].value.startsWith("import os\n\ndef greet(name):") && run.calls[0].readonly === "" && run.calls[0].position === "fixed" && run.calls[0].attached && run.after === run.before && run.focused === "focus-probe" && run.state === "copy-button copied";
+    check(E, "E-08", "with no Clipboard API the code is copied through a selection inside the click, and focus comes back, as the oracle's does", JSON.stringify(rustSelection) === JSON.stringify(oldSelection) && selectionOk(rustSelection), JSON.stringify({ rust: rustSelection, old: oldSelection }).slice(0, 400));
 
     // E-09: an unknown language, and the names that stand for a language
     const unknown = "```nosuchlanguage\nsome code here\nmore code\n```";
