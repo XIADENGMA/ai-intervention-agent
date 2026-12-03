@@ -240,9 +240,9 @@ fn run_call(fixture: &mut Fixture, cache: &SkillCache, call: &Value) -> Option<V
     }
 }
 
-#[test]
-fn every_scenario_gives_the_recorded_answers() {
-    let data = vectors::load("misc_skill_scan").expect("load vectors");
+/// Plays the scenarios of a vector file and expects at least `least` of them to run.
+fn replay_scenarios(vector: &str, least: usize) {
+    let data = vectors::load(vector).expect("load vectors");
     let special = runs_with_special_rights();
     let mut replay = Replay::new();
     let mut played = 0;
@@ -271,8 +271,20 @@ fn every_scenario_gives_the_recorded_answers() {
             }
         }
     }
-    assert!(played >= 8, "only {played} scenarios ran");
-    replay.finish("misc_skill_scan");
+    assert!(played >= least, "only {played} scenarios ran");
+    replay.finish(vector);
+}
+
+#[test]
+fn every_scenario_gives_the_recorded_answers() {
+    replay_scenarios("misc_skill_scan", 8);
+}
+
+/// The trees and calls of `tests/test_skill_catalog_r721.py`, recorded in the same format by
+/// `tools/golden/vectors/routes_skill_catalog.py`.
+#[test]
+fn the_trees_of_the_python_skill_tests_give_the_recorded_answers() {
+    replay_scenarios("routes_skill_catalog", 21);
 }
 
 #[test]

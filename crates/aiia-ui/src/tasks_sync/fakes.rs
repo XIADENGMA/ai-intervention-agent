@@ -18,7 +18,8 @@ use serde_json::{Value, json};
 use crate::app_ctx::{AppCtx, Handles};
 use crate::seams::Render;
 use crate::seams::doubles::{
-    EchoTranslate, FakeImages, RecordingHooks, RecordingNewTaskHint, RecordingStatus, RecordingTabs,
+    EchoTranslate, FakeImages, RecordingHooks, RecordingNewTaskHint, RecordingOptions,
+    RecordingStatus, RecordingTabs,
 };
 use crate::tasks_sync::browser::{Browser, ChannelPort, PageNotice, SourceEvent};
 use crate::tasks_sync::driver::Driver;
@@ -135,6 +136,7 @@ pub struct FakeBrowser {
     randoms: RefCell<VecDeque<f64>>,
     reloads: Cell<u32>,
     warnings: RefCell<Vec<String>>,
+    errors: RefCell<Vec<String>>,
     sources: RefCell<Vec<FakeSource>>,
     listeners: RefCell<Vec<FakeListener>>,
     refuse_sources: Cell<bool>,
@@ -163,6 +165,7 @@ impl FakeBrowser {
             randoms: RefCell::default(),
             reloads: Cell::new(0),
             warnings: RefCell::default(),
+            errors: RefCell::default(),
             sources: RefCell::default(),
             listeners: RefCell::default(),
             refuse_sources: Cell::new(false),
@@ -208,6 +211,11 @@ impl FakeBrowser {
 
     pub fn warnings(&self) -> Vec<String> {
         self.warnings.borrow().clone()
+    }
+
+    /// The lines of `console.error`, as `what detail`.
+    pub fn errors(&self) -> Vec<String> {
+        self.errors.borrow().clone()
     }
 
     pub fn probes(&self) -> u32 {
@@ -411,6 +419,10 @@ impl Browser for FakeBrowser {
     fn warn(&self, message: &str) {
         self.warnings.borrow_mut().push(message.to_owned());
     }
+
+    fn error(&self, what: &str, detail: &str) {
+        self.errors.borrow_mut().push(format!("{what} {detail}"));
+    }
 }
 
 /// The shell, as the driver left it.
@@ -565,6 +577,7 @@ pub struct World {
     pub translate: Rc<EchoTranslate>,
     pub hooks: Rc<RecordingHooks>,
     pub images: Rc<FakeImages>,
+    pub options: Rc<RecordingOptions>,
 }
 
 /// What a test may set before the driver starts.
@@ -601,12 +614,14 @@ impl World {
         let translate = Rc::new(EchoTranslate::default());
         let hooks = Rc::new(RecordingHooks::default());
         let images = Rc::new(FakeImages::default());
+        let options = Rc::new(RecordingOptions::default());
         ctx.update_seams(|seams| {
             seams.status = status.clone();
             seams.tabs = tabs.clone();
             seams.new_task_hint = hint.clone();
             seams.translate = translate.clone();
             seams.images = images.clone();
+            seams.options = options.clone();
         });
         ctx.seams().hooks.add(hooks.clone());
         let http = Rc::clone(&handles.http);
@@ -635,6 +650,7 @@ impl World {
             translate,
             hooks,
             images,
+            options,
         }
     }
 

@@ -39,7 +39,7 @@ use leptos::prelude::{GetUntracked, Set, WithValue};
 
 use crate::app_ctx::AppCtx;
 use crate::seams::{HookHub, Live, LocalFuture, SharedMode};
-use crate::state::{ConnState, OptionSet, TaskId};
+use crate::state::{ConnState, TaskId};
 use crate::tasks_sync::browser::{Browser, ChannelPort, PageNotice, STREAM_EVENTS, SourceEvent};
 use crate::tasks_sync::facts;
 use crate::tasks_sync::net::{self, RawRead};
@@ -51,6 +51,9 @@ use crate::tasks_sync::timers::{Graveyard, OnFire, TimerSlots};
 /// How long a failed start of multi-task support waits before it tries again
 /// (`app.js:2480-2486`).
 pub const BOOT_RETRY_MS: u32 = 3000;
+
+/// The first argument of the `console.error` of a details load that failed.
+const DETAILS_FAILED: &str = "Load task details failed:";
 
 const LIVE_TIMER_COUNT: usize = 7;
 const BOARD_TIMER_COUNT: usize = 4;
@@ -591,9 +594,12 @@ impl Driver {
                 options,
                 defaults,
             } => {
-                self.ctx.with_task_local(&TaskId::new(task_id), |local| {
-                    local.option_set = Some(OptionSet { options, defaults });
-                });
+                // The rule and the record are those of the option boxes, which own
+                // `rememberTaskOptionSet`.
+                self.ctx
+                    .seams()
+                    .options
+                    .remember(&TaskId::new(task_id), &options, &defaults);
             }
             Effect::ShowDetails { task_id } => self.show_details(task_id),
             Effect::ApplyPendingFocus => {
@@ -726,6 +732,7 @@ impl Driver {
     }
 
     fn details_answered(self: &Rc<Self>, task_id: String, response: Option<TaskDetailResponse>) {
+        self.log_failed_details(&task_id, response.as_ref());
         let task = response.as_ref().and_then(|answer| answer.task.clone());
         let before = self
             .arrived
@@ -737,6 +744,23 @@ impl Driver {
         *self.arrived.borrow_mut() = before;
     }
 
+    /// The `console.error` lines of `loadTaskDetails`. A request that failed, or a body that is not
+    /// JSON, is logged for any task. An answer that says no is logged only for the active task,
+    /// because the answer of another task returns before that line.
+    fn log_failed_details(&self, task_id: &str, response: Option<&TaskDetailResponse>) {
+        let active = self.board.borrow().active_task_id() == Some(task_id);
+        let detail = match response {
+            None => "the request failed or its body was not JSON".to_owned(),
+            Some(_) if !active => return,
+            Some(answer) if !answer.success => {
+                answer.error.as_deref().unwrap_or("undefined").to_owned()
+            }
+            Some(answer) if answer.task.is_none() => "the answer has no task".to_owned(),
+            Some(_) => return,
+        };
+        self.browser.error(DETAILS_FAILED, &detail);
+    }
+
     fn show_details(&self, task_id: String) {
         let arrived = self.arrived.borrow().clone();
         let id = TaskId::new(task_id);
@@ -745,7 +769,6 @@ impl Driver {
         {
             self.hooks().each(|hooks| hooks.show_details(&id, &task));
         }
-        self.ctx.details_task.set(Some(id));
     }
 
     fn start_extend(self: &Rc<Self>, task_id: String) {

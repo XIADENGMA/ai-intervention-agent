@@ -68,6 +68,8 @@ libc.workspace = true
 
 [dev-dependencies]
 aiia-contract.workspace = true
+# The e2e tests answer tasks with forms and with image files, from threads that have no runtime.
+reqwest = { workspace = true, features = ["blocking", "form", "multipart"] }
 rmcp = { workspace = true, features = ["client", "transport-child-process"] }
 tokio = { workspace = true, features = ["test-util"] }
 

@@ -1,0 +1,293 @@
+{
+  "scenario": "routes_markdown_text",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "step": "post_task",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks",
+        "body": {
+          "task_id": "first",
+          "prompt": "# Title\n\n- [x] done\n\n```python\nprint(1)\n```\n\n<b>raw</b>",
+          "auto_resubmit_timeout": 0
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": true,
+            "task_id": "first"
+          }
+        }
+      }
+    },
+    {
+      "step": "config_makes_the_task_active",
+      "request": {
+        "method": "GET",
+        "path": "/api/config"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "auto_resubmit_timeout": 0,
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "has_content": true,
+            "header_label": null,
+            "initial_empty": false,
+            "iteration_label": null,
+            "language": "auto",
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "persistent": true,
+            "predefined_options": null,
+            "predefined_options_defaults": [],
+            "prompt": "# Title\n\n- [x] done\n\n```python\nprint(1)\n```\n\n<b>raw</b>",
+            "prompt_html": "",
+            "remaining_time": 0,
+            "server_time": 0,
+            "success_criteria": null,
+            "task_id": "first"
+          }
+        }
+      }
+    },
+    {
+      "step": "config_active_task",
+      "request": {
+        "method": "GET",
+        "path": "/api/config"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "auto_resubmit_timeout": 0,
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "has_content": true,
+            "header_label": null,
+            "initial_empty": false,
+            "iteration_label": null,
+            "language": "auto",
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "persistent": true,
+            "predefined_options": null,
+            "predefined_options_defaults": [],
+            "prompt": "# Title\n\n- [x] done\n\n```python\nprint(1)\n```\n\n<b>raw</b>",
+            "prompt_html": "",
+            "remaining_time": 0,
+            "server_time": 0,
+            "success_criteria": null,
+            "task_id": "first"
+          }
+        }
+      }
+    },
+    {
+      "step": "html_parameter_1",
+      "request": {
+        "method": "GET",
+        "path": "/api/config?html=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "auto_resubmit_timeout": 0,
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "has_content": true,
+            "header_label": null,
+            "initial_empty": false,
+            "iteration_label": null,
+            "language": "auto",
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "persistent": true,
+            "predefined_options": null,
+            "predefined_options_defaults": [],
+            "prompt": "# Title\n\n- [x] done\n\n```python\nprint(1)\n```\n\n<b>raw</b>",
+            "prompt_html": "",
+            "remaining_time": 0,
+            "server_time": 0,
+            "success_criteria": null,
+            "task_id": "first"
+          }
+        }
+      }
+    },
+    {
+      "step": "html_parameter_0",
+      "request": {
+        "method": "GET",
+        "path": "/api/config?html=0"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "auto_resubmit_timeout": 0,
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "has_content": true,
+            "header_label": null,
+            "initial_empty": false,
+            "iteration_label": null,
+            "language": "auto",
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "persistent": true,
+            "predefined_options": null,
+            "predefined_options_defaults": [],
+            "prompt": "# Title\n\n- [x] done\n\n```python\nprint(1)\n```\n\n<b>raw</b>",
+            "prompt_html": "",
+            "remaining_time": 0,
+            "server_time": 0,
+            "success_criteria": null,
+            "task_id": "first"
+          }
+        }
+      }
+    },
+    {
+      "step": "html_parameter_true",
+      "request": {
+        "method": "GET",
+        "path": "/api/config?html=true"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "auto_resubmit_timeout": 0,
+            "deadline": 0,
+            "feedback_placeholder": null,
+            "has_content": true,
+            "header_label": null,
+            "initial_empty": false,
+            "iteration_label": null,
+            "language": "auto",
+            "loop_id": null,
+            "loop_objective": null,
+            "loop_phase": null,
+            "persistent": true,
+            "predefined_options": null,
+            "predefined_options_defaults": [],
+            "prompt": "# Title\n\n- [x] done\n\n```python\nprint(1)\n```\n\n<b>raw</b>",
+            "prompt_html": "",
+            "remaining_time": 0,
+            "server_time": 0,
+            "success_criteria": null,
+            "task_id": "first"
+          }
+        }
+      }
+    }
+  ]
+}

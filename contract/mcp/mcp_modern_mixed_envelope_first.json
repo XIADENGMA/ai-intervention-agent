@@ -1,0 +1,151 @@
+{
+  "name": "mcp_modern_mixed_envelope_first",
+  "about": "A connection that opens with an enveloped request stays in the 2026-07-28 era. initialize is refused with the unsupported-version error that names the served versions, and a request without the envelope fails the ladder. Neither shows in error_stats.",
+  "handshake": false,
+  "steps": [
+    {
+      "op": "send",
+      "id": "discover",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "server/discover",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialize",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "contract",
+            "version": "1"
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialize_number",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": 5
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialize_no_version",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "initialize",
+        "params": {}
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialize_bare",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "initialize"
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialize_text_id",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": "i",
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2024-11-05"
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "initialized",
+      "message": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      }
+    },
+    {
+      "op": "send",
+      "id": "plain_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/list"
+      }
+    },
+    {
+      "op": "send",
+      "id": "plain_ping",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "ping"
+      }
+    },
+    {
+      "op": "send",
+      "id": "enveloped_list",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "send",
+      "id": "info",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "resources/read",
+        "params": {
+          "uri": "aiia://server/info",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1558,8 +1558,8 @@ impl Manager {
 
     /// The box of the config file shows `meta.config_file` of the answer. In the old page that is
     /// done by `fetchFeedbackPromptsFresh` (`multi_task.js:818-826`), which reads the same answer.
-    /// That function is not ported, and nothing else fills the box (it holds a placeholder until
-    /// then), so the dialog does it where it reads the answer.
+    /// The live updates read that answer too, but they leave the box alone, and the dialog already
+    /// holds the answer of its own read, so it fills the box there.
     fn show_config_path(&self, body: &Value) {
         if prop(body, "status") != Some(&Value::String("success".to_owned()))
             || !truthy(body, "config")

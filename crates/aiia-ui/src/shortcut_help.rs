@@ -214,8 +214,8 @@ pub fn init(ctx: &AppCtx) {
     ctx.keep(help);
 }
 
-/// Open the sheet of the page that is running, as `Ctrl+/` does. The browser test calls it,
-/// because the slice that binds the key comes later. Gives `false` when no page is running.
+/// Open the sheet of the page that is running, as `Ctrl+/` does. The browser test calls it to open
+/// the sheet without a key. Gives `false` when no page is running.
 #[wasm_bindgen]
 pub fn show_shortcut_help() -> bool {
     match boot::running_ctx() {
