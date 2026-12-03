@@ -15,7 +15,7 @@ use std::future::Future;
 use std::rc::{Rc, Weak};
 use std::task::{Context, Poll, Waker};
 
-use aiia_ui_core::i18n::{Params, interpolate_mustache};
+use aiia_ui_core::i18n::Params;
 use aiia_ui_core::jscompat::{self, JsValue};
 use aiia_ui_core::settings_rules::dialog::{self, Wrap};
 use aiia_ui_core::settings_rules::status::{self, Env as StatusEnv};
@@ -343,16 +343,10 @@ impl Manager {
         self.say_args(key, &args)
     }
 
-    /// `t(key, params)`. The catalog of the page is a stopgap that gives back the stored text
-    /// with its fillers still in it, so the fillers `{{name}}` are filled here, as the old `t`
-    /// fills them. A catalog that renders them leaves nothing for this pass to fill.
+    /// `t(key, params)`. The lookup of the page fills the `{{name}}` of the text and renders its
+    /// ICU blocks.
     fn say_args(&self, key: &str, args: &Args) -> String {
-        let text = self.ctx.seams().translate.t(key, Some(args));
-        let params: Params = args
-            .iter()
-            .map(|(name, value)| (name.clone(), JsValue::from(value)))
-            .collect();
-        interpolate_mustache(&text, Some(&params))
+        self.ctx.seams().translate.t(key, Some(args))
     }
 
     fn show_status(&self, message: &str, kind: StatusKind) {
@@ -370,9 +364,13 @@ impl Manager {
         self.show_status(&text, kind);
     }
 
-    /// `_suppressConfigChangedEchoIfAvailable()`.
+    /// `_suppressConfigChangedEchoIfAvailable()`: `window.suppressLocalConfigChangedEcho(5000)`,
+    /// which S2 keeps.
     fn suppress_echo(&self) {
-        self.ctx.seams().config_echo.suppress(ECHO_WINDOW_MS);
+        self.ctx
+            .seams()
+            .live
+            .suppress_config_echo(Some(f64::from(ECHO_WINDOW_MS)));
     }
 
     /// A request, and the message of the error when it did not get an answer.

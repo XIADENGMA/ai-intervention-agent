@@ -182,6 +182,10 @@ impl Status for StatusLine {
         self.show(message, kind);
     }
 
+    fn hide_inline(&self) {
+        StatusLine::hide_inline(self);
+    }
+
     fn toast(&self, message: &str, duration_ms: u32) {
         StatusLine::toast(self, message, duration_ms);
     }

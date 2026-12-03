@@ -60,7 +60,10 @@ function firstDiff(a, b) {
   return `at ${at}: ${cut(left)} against ${cut(right)}`;
 }
 
-const noise = (logs) => logs.console.filter((entry) => ["error", "warning"].includes(entry.type));
+// The contexts of this script block service workers. The notification manager of S8 registers one
+// since the join, as the old page does, and the engine warns about each registration it blocks.
+// That warning shows that the registration was tried. It is not noise of the page.
+const noise = (logs) => logs.console.filter((entry) => ["error", "warning"].includes(entry.type) && !/^Service Worker registration blocked/.test(entry.text));
 
 // ---- pages ---------------------------------------------------------------------------------
 

@@ -24,7 +24,7 @@ use web_sys::{HtmlElement, HtmlInputElement, HtmlTextAreaElement};
 use crate::app_ctx::AppCtx;
 use crate::boot;
 use crate::seams::OptionsView;
-use crate::state::{OptionSet, Task, TaskId};
+use crate::state::{OptionSet, TaskId};
 
 /// `container.dataset.renderedSignature`.
 const SIGNATURE_ATTRIBUTE: &str = "data-rendered-signature";
@@ -206,23 +206,7 @@ impl<P: OptionsPage + PlaceholderPage> OptionsView for OptionsWidget<P> {
     }
 
     fn remember(&self, id: &TaskId, options: &[String], defaults: &[bool]) {
-        let open = self.ctx.tasks.with_untracked(|tasks: &Vec<Task>| {
-            remembers(
-                id.as_str(),
-                tasks
-                    .iter()
-                    .map(|task| (task.task_id.as_str(), task.status.as_str())),
-            )
-        });
-        if !open {
-            return;
-        }
-        self.ctx.with_task_local(id, |local| {
-            local.option_set = Some(OptionSet {
-                options: options.to_vec(),
-                defaults: defaults.to_vec(),
-            });
-        });
+        remember_set(&self.ctx, id, options, defaults);
     }
 
     fn show_remembered(&self) {
@@ -245,6 +229,25 @@ impl<P: OptionsPage + PlaceholderPage> OptionsView for OptionsWidget<P> {
             Some(seams.translate.t(PLACEHOLDER_KEY, None))
         });
     }
+}
+
+/// `rememberTaskOptionSet`: keep the options of a task for the switch that comes later, when the
+/// list of tasks has no options of its own. Only a task that the list has and has not completed
+/// keeps them ([`remembers`]). The seam [`OptionsView::remember`] runs it, and so does the test of
+/// `loadTaskDetails` of S7, so that it has one rule to replay.
+pub fn remember_set(ctx: &AppCtx, id: &TaskId, options: &[String], defaults: &[bool]) {
+    let open = ctx
+        .tasks
+        .with_untracked(|tasks| remembers(id.as_str(), tasks));
+    if !open {
+        return;
+    }
+    ctx.with_task_local(id, |local| {
+        local.option_set = Some(OptionSet {
+            options: options.to_vec(),
+            defaults: defaults.to_vec(),
+        });
+    });
 }
 
 /// `init`: put the widget where the other slices find it.
@@ -321,8 +324,11 @@ mod tests {
     use leptos::prelude::Set;
     use leptos::reactive::owner::Owner;
 
+    use aiia_types::TaskStatus;
+
     use super::*;
     use crate::seams::doubles::EchoTranslate;
+    use crate::state::Task;
 
     /// The boxes and attributes that the container and the answer box hold, in memory.
     #[derive(Default)]
@@ -400,10 +406,10 @@ mod tests {
         list.iter().map(|text| (*text).to_owned()).collect()
     }
 
-    fn task(id: &str, status: &str) -> Task {
+    fn task(id: &str, status: TaskStatus) -> Task {
         Task {
             task_id: id.to_owned(),
-            status: serde_json::from_value(serde_json::json!(status)).expect("a status word"),
+            status,
             ..Task::default()
         }
     }
@@ -465,8 +471,10 @@ mod tests {
     #[test]
     fn only_an_open_task_of_the_list_is_remembered() {
         with_widget(|ctx, widget| {
-            ctx.tasks
-                .set(vec![task("open", "active"), task("done", "completed")]);
+            ctx.tasks.set(vec![
+                task("open", TaskStatus::Active),
+                task("done", TaskStatus::Completed),
+            ]);
             widget.remember(&TaskId::from("open"), &texts(&["A"]), &[true]);
             widget.remember(&TaskId::from("done"), &texts(&["B"]), &[]);
             widget.remember(&TaskId::from("unknown"), &texts(&["C"]), &[]);
@@ -483,8 +491,10 @@ mod tests {
     #[test]
     fn a_switch_shows_the_remembered_boxes_or_none() {
         with_widget(|ctx, widget| {
-            ctx.tasks
-                .set(vec![task("a", "active"), task("b", "active")]);
+            ctx.tasks.set(vec![
+                task("a", TaskStatus::Active),
+                task("b", TaskStatus::Active),
+            ]);
             widget.remember(&TaskId::from("b"), &texts(&["One", "Two"]), &[false, true]);
 
             ctx.active.set(Some(TaskId::from("a")));
