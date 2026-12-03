@@ -12,9 +12,9 @@
 //! `aiia-config` script tag is not in the template either. `NOT_BOUND` lists the ids of the shell
 //! that no script reads.
 
-use wasm_bindgen::JsCast;
+use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{
-    Document, HtmlButtonElement, HtmlElement, HtmlImageElement, HtmlInputElement,
+    Document, Element, HtmlButtonElement, HtmlElement, HtmlImageElement, HtmlInputElement,
     HtmlSelectElement, HtmlTextAreaElement,
 };
 
@@ -102,27 +102,57 @@ impl BindError {
     }
 }
 
-fn lookup<T: JsCast>(
-    document: &Document,
-    id: &'static str,
-    expected: &'static str,
-    problems: &mut BindError,
-) -> Option<T> {
+/// One id of the table with the check for the type behind it. The check is the `instanceof` that
+/// `dyn_into` runs, kept as a function pointer so that one loop walks all the rows.
+struct Row {
+    bound: Bound,
+    is_instance: fn(&JsValue) -> bool,
+}
+
+fn lookup(document: &Document, row: &Row, problems: &mut BindError) -> Option<Element> {
+    let id = row.bound.id;
     let Some(element) = document.get_element_by_id(id) else {
         problems.missing.push(id);
         return None;
     };
-    match element.dyn_into::<T>() {
-        Ok(handle) => Some(handle),
-        Err(element) => {
-            problems.wrong_type.push(WrongType {
-                id,
-                expected,
-                found: element.tag_name().to_lowercase(),
-            });
-            None
-        }
+    if (row.is_instance)(element.as_ref()) {
+        return Some(element);
     }
+    problems.wrong_type.push(WrongType {
+        id,
+        expected: row.bound.kind,
+        found: element.tag_name().to_lowercase(),
+    });
+    None
+}
+
+/// Look up every row before the result is decided, so that the error holds all the problems at
+/// once. The elements come back in the order of `rows`.
+fn bind_rows(document: &Document, rows: &[Row]) -> Result<Vec<Element>, BindError> {
+    let mut problems = BindError::default();
+    let mut found = Vec::with_capacity(rows.len());
+    for row in rows {
+        found.extend(lookup(document, row, &mut problems));
+    }
+    if problems.missing.is_empty() && problems.wrong_type.is_empty() {
+        Ok(found)
+    } else {
+        Err(problems)
+    }
+}
+
+/// The next element as the type of the field that it fills. `bind_rows` checked each element
+/// against the type of its row. The rows and the fields come from one list, so the elements are
+/// as many as the fields.
+///
+/// It stays a call. Inlined into the 145 fields of `Els`, it was the biggest function of the
+/// page.
+#[inline(never)]
+fn take<T: JsCast>(elements: &mut std::vec::IntoIter<Element>) -> T {
+    elements
+        .next()
+        .expect("the table has one row for each field")
+        .unchecked_into()
 }
 
 macro_rules! els {
@@ -138,6 +168,13 @@ macro_rules! els {
             $(Bound { id: $id, kind: stringify!($ty) },)*
         ];
 
+        const ROWS: &[Row] = &[
+            $(Row {
+                bound: Bound { id: $id, kind: stringify!($ty) },
+                is_instance: <$ty as JsCast>::instanceof,
+            },)*
+        ];
+
         impl Els {
             /// Bind the handles in the page's document.
             pub fn bind() -> Result<Self, BindError> {
@@ -150,13 +187,9 @@ macro_rules! els {
             /// Bind the handles in `document`. Every lookup runs before the result is decided, so
             /// the error holds all the problems at once.
             pub fn bind_in(document: &Document) -> Result<Self, BindError> {
-                let mut problems = BindError::default();
-                $(let $field = lookup::<$ty>(document, $id, stringify!($ty), &mut problems);)*
+                let mut elements = bind_rows(document, ROWS)?.into_iter();
                 Ok(Self {
-                    $($field: match $field {
-                        Some(handle) => handle,
-                        None => return Err(problems),
-                    },)*
+                    $($field: take(&mut elements),)*
                 })
             }
         }

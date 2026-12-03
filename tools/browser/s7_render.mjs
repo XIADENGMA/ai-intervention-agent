@@ -25,7 +25,7 @@
 //   - `AIIA_ORACLE_PYTHON` names the Python that can import the baseline.
 //
 // Usage:
-//   node tools/browser/s7_render.mjs [--engine chromium|webkit] [--only NAME] [--out FILE]
+//   [AIIA_S7_CORPUS=FILE] node tools/browser/s7_render.mjs [--engine chromium|webkit] [--only NAME] [--out FILE]
 // Sections: corpus, security, zoom, shapes, code, math, details, guards.
 
 import fs from "node:fs";
@@ -48,7 +48,9 @@ const playwright = loadPlaywright();
 const VERSION = wasmManifest().version;
 const APP_URL = `/static/js/wasm/app.js?v=${VERSION}`;
 
-const CORPUS = JSON.parse(fs.readFileSync(path.join(REPO, "tools/golden/js/inputs/ui_render_corpus.json"), "utf8"));
+// `AIIA_S7_CORPUS` names a file with a list of `{name, text}` to replay in place of the 115 prompts,
+// for a bigger run (the texts of the recorded vectors, say).
+const CORPUS = JSON.parse(fs.readFileSync(process.env.AIIA_S7_CORPUS || path.join(REPO, "tools/golden/js/inputs/ui_render_corpus.json"), "utf8"));
 
 // The cases of the corpus that the two Markdown parsers do not agree on, and why. The same list
 // as `crates/aiia-ui-render/tests/accepted_render_differences.tsv`, cut to the 115 cases. A
@@ -549,6 +551,66 @@ async function zoomSection(E, shared) {
   check(E, "E-05", "Shift+Enter opens nothing", await press("Shift+Enter", false));
   check(E, "E-05", "Tab opens nothing", await press("Tab", false));
 
+  // The keys that the picture leaves to others and the keys that it takes (r903). A listener on the
+  // document runs after the handler of the picture, so `defaultPrevented` there says whether the
+  // picture took the key. Both pages must agree on every key.
+  const keyOutcome = async (key) => {
+    from = await mark();
+    for (const page of [pair.fresh.page, pair.old.page]) {
+      await page.evaluate(() => {
+        window.__gKeys = [];
+        window.__gWatch = (event) => window.__gKeys.push(event.defaultPrevented);
+        document.addEventListener("keydown", window.__gWatch);
+      });
+      await page.focus("#zoom img[data-aiia-zoom]");
+      await page.keyboard.press(key);
+    }
+    await sleep(150);
+    const seen = {
+      rust: { opened: (await rustOpened(from)).length, prevented: await pair.fresh.page.evaluate(() => window.__gKeys) },
+      old: { opened: Number((await oldOpened()).shown), prevented: await pair.old.page.evaluate(() => window.__gKeys) },
+    };
+    for (const page of [pair.fresh.page, pair.old.page]) await page.evaluate(() => document.removeEventListener("keydown", window.__gWatch));
+    await closeOld();
+    return seen;
+  };
+  const taking = [
+    ["Enter", 1, true],
+    [" ", 1, true],
+    ["Control+Enter", 0, null],
+    ["Meta+Enter", 0, null],
+    ["Alt+Enter", 0, null],
+    ["a", 0, false],
+    ["ArrowDown", 0, false],
+    // The page takes Escape and Meta+Enter itself (a shortcut of the page), so only the zoom and
+    // the agreement with the old page count for these.
+    ["Escape", 0, null],
+    // Backspace is left out: WebKit goes back in the history on it and leaves the page.
+    ["Delete", 0, false],
+  ];
+  for (const [key, opens, prevents] of taking) {
+    const seen = await keyOutcome(key);
+    const agree = JSON.stringify(seen.rust) === JSON.stringify(seen.old);
+    const asked = seen.rust.opened === opens && (prevents === null || seen.rust.prevented.every((flag) => flag === prevents));
+    check(E, "E-05", `${key === " " ? "Space" : key} ${opens ? "opens the zoom and takes the key" : "opens nothing"}${prevents === false ? " and leaves the key alone" : ""}`, agree && asked, JSON.stringify(seen));
+  }
+  // A key that somebody else took before the picture saw it opens nothing.
+  from = await mark();
+  for (const page of [pair.fresh.page, pair.old.page]) {
+    await page.evaluate(() => {
+      window.__gTake = (event) => event.preventDefault();
+      window.addEventListener("keydown", window.__gTake, true);
+    });
+    await page.focus("#zoom img[data-aiia-zoom]");
+    await page.keyboard.press("Enter");
+  }
+  await sleep(150);
+  const tookOld = (await oldOpened()).shown;
+  const tookRust = (await rustOpened(from)).length;
+  for (const page of [pair.fresh.page, pair.old.page]) await page.evaluate(() => window.removeEventListener("keydown", window.__gTake, true));
+  await closeOld();
+  check(E, "E-05", "an Enter that somebody else already took opens nothing", tookRust === 0 && !tookOld, JSON.stringify({ tookRust, tookOld }));
+
   // A picture inside a link does what its link does. The click is kept from leaving the page.
   const clickLinked = (page) =>
     page.evaluate(() => {
@@ -578,6 +640,19 @@ async function zoomSection(E, shared) {
   const closes = (await probeLog(pair.fresh.page)).slice(from).filter((entry) => entry.kind === "viewer-close").length;
   const stillOpen = (await oldOpened()).shown;
   check(E, "E-05", "a new message closes the zoom that came from the old one, and asks the viewer to do it", wasOpen && !stillOpen && closes === 1, `old page: open before ${wasOpen}, open after ${stillOpen}. Rust page: ${closes} close requests`);
+
+  // A picture that fails after it was made ready loses the offer (r903). The error event is fired
+  // by hand on a picture that loaded: the handler takes the four attributes off.
+  await renderBoth(pair, "zoom3", "![late](/icons/icon-96.png)", { quiet: 500 });
+  const offered = (page) =>
+    page.evaluate(() => {
+      const image = document.querySelector("#zoom3 img");
+      return ["data-aiia-zoom", "tabindex", "role", "aria-label"].map((name) => image.hasAttribute(name));
+    });
+  const before = [await offered(pair.fresh.page), await offered(pair.old.page)];
+  for (const page of [pair.fresh.page, pair.old.page]) await page.evaluate(() => document.querySelector("#zoom3 img").dispatchEvent(new Event("error")));
+  const after = [await offered(pair.fresh.page), await offered(pair.old.page)];
+  check(E, "E-05", "a picture that fails after it was made ready loses all four marks, as on the old page", before.every((row) => row.every(Boolean)) && after.every((row) => row.every((flag) => !flag)), JSON.stringify({ before, after }));
 }
 
 // E-06 and E-07.
