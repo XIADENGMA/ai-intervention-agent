@@ -1,0 +1,232 @@
+{
+ "cases": [
+  {
+   "line": null,
+   "out": true
+  },
+  {
+   "line": "false",
+   "out": false
+  },
+  {
+   "line": "0",
+   "out": false
+  },
+  {
+   "line": "0.0",
+   "out": false
+  },
+  {
+   "line": "\"false\"",
+   "out": false
+  },
+  {
+   "line": "\"False\"",
+   "out": false
+  },
+  {
+   "line": "\"FALSE\"",
+   "out": false
+  },
+  {
+   "line": "\" false \"",
+   "out": false
+  },
+  {
+   "line": "\"0\"",
+   "out": false
+  },
+  {
+   "line": "\"no\"",
+   "out": false
+  },
+  {
+   "line": "\"No\"",
+   "out": false
+  },
+  {
+   "line": "\"n\"",
+   "out": false
+  },
+  {
+   "line": "\"off\"",
+   "out": false
+  },
+  {
+   "line": "\"OFF\"",
+   "out": false
+  },
+  {
+   "line": "\"Disabled\"",
+   "out": true
+  },
+  {
+   "line": "true",
+   "out": true
+  },
+  {
+   "line": "1",
+   "out": true
+  },
+  {
+   "line": "2",
+   "out": true
+  },
+  {
+   "line": "-1",
+   "out": true
+  },
+  {
+   "line": "0.5",
+   "out": true
+  },
+  {
+   "line": "\"true\"",
+   "out": true
+  },
+  {
+   "line": "\"TRUE\"",
+   "out": true
+  },
+  {
+   "line": "\"1\"",
+   "out": true
+  },
+  {
+   "line": "\"yes\"",
+   "out": true
+  },
+  {
+   "line": "\"on\"",
+   "out": true
+  },
+  {
+   "line": "\"y\"",
+   "out": true
+  },
+  {
+   "line": "\"\"",
+   "out": true
+  },
+  {
+   "line": "\"  \"",
+   "out": true
+  },
+  {
+   "line": "\"maybe\"",
+   "out": true
+  },
+  {
+   "line": "\"falsey\"",
+   "out": true
+  },
+  {
+   "line": "\"nope\"",
+   "out": true
+  },
+  {
+   "line": "[]",
+   "out": true
+  },
+  {
+   "line": "{}",
+   "out": true
+  },
+  {
+   "line": "\"nonsense\"",
+   "out": true
+  },
+  {
+   "line": "3.5",
+   "out": true
+  },
+  {
+   "line": "\"FALSE \"",
+   "out": false
+  },
+  {
+   "line": "\"\\tfalse\"",
+   "out": false
+  },
+  {
+   "line": "\"No \"",
+   "out": false
+  },
+  {
+   "line": "\"disabled\"",
+   "out": true
+  },
+  {
+   "line": "\" Disabled \"",
+   "out": true
+  },
+  {
+   "line": "\"NO\"",
+   "out": false
+  },
+  {
+   "line": "\"N\"",
+   "out": false
+  },
+  {
+   "line": "\"f\"",
+   "out": false
+  },
+  {
+   "line": "\"F\"",
+   "out": false
+  },
+  {
+   "line": "\"t\"",
+   "out": true
+  },
+  {
+   "line": "\"True\"",
+   "out": true
+  },
+  {
+   "line": "\"on \"",
+   "out": true
+  },
+  {
+   "line": "\"enabled\"",
+   "out": true
+  },
+  {
+   "line": "0.0e0",
+   "out": false
+  },
+  {
+   "line": "-0.0",
+   "out": false
+  },
+  {
+   "line": "1.0",
+   "out": true
+  },
+  {
+   "line": "[false]",
+   "out": true
+  },
+  {
+   "line": "[0]",
+   "out": true
+  },
+  {
+   "line": "[\"no\"]",
+   "out": true
+  },
+  {
+   "line": "{ x = 1 }",
+   "out": true
+  },
+  {
+   "line": "9007199254740993",
+   "out": true
+  },
+  {
+   "line": "-9007199254740993",
+   "out": true
+  }
+ ]
+}
