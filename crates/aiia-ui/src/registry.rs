@@ -29,6 +29,10 @@ pub const INITS: &[Init] = &[
         run: tabs::init,
     },
     // S4 countdown, submit and shortcuts
+    Init {
+        name: "submit",
+        run: crate::submit::init,
+    },
     // S5 composer widgets
     Init {
         name: "composer-widgets",

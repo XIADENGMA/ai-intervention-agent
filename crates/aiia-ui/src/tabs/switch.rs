@@ -332,6 +332,14 @@ pub mod doubles {
         fn refresh_page(&self) {
             self.recorded.refresh_page();
         }
+
+        fn show_no_content_page(&self) {
+            self.recorded.show_no_content_page();
+        }
+
+        fn fetch_prompts(&self) -> LocalFuture<()> {
+            self.recorded.fetch_prompts()
+        }
     }
 }
 

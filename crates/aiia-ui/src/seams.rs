@@ -22,6 +22,7 @@ use aiia_ui_core::notify::ChannelResult;
 use aiia_ui_core::status::StatusKind;
 use aiia_ui_core::task_diff::Countdown as CountdownView;
 use aiia_ui_web::audio::SoundFile;
+use aiia_ui_web::http::FilePart;
 use aiia_ui_web::notify::Permission;
 use serde_json::{Map, Value};
 
@@ -53,6 +54,11 @@ pub trait Status {
         let _ = duration_ms;
         self.status(message, StatusKind::Success);
     }
+
+    /// Hide the message of the task page and leave the one of the waiting page. JS:
+    /// `hideInlineStatus` (`app.js:1244`). Added by S4, which calls it when an answer starts. The
+    /// default does nothing, so a service that has no such box needs no change.
+    fn hide_inline(&self) {}
 }
 
 /// Look up a translation. Owner: S1. JS: `window.AIIA_I18N.t`.
@@ -256,6 +262,15 @@ pub trait Images {
     fn collect(&self, id: &TaskId) -> Vec<ImageItem>;
     fn clear(&self);
     fn count(&self) -> usize;
+    /// The pictures of the composer as the Submit button sends them, once none is being
+    /// shrunk. JS: `waitForImageProcessing(selectedImages)` (`app.js:1859`). The list keeps the
+    /// place of every picture: one that has no file, or that the wait dropped, is `None`, and the
+    /// form names each file by its place, `image_<index>`. Added by S4, which sends the answer.
+    fn composer_files(&self) -> LocalFuture<Vec<Option<FilePart>>>;
+    /// The pictures that go out with the answer of a task whose countdown ended, once none is
+    /// being shrunk. JS: `waitForImageProcessing` over `collectImagesForTask` (`multi_task.js:3536`,
+    /// `:3575`). Only the pictures that have a file, in order, so the places are dense. Added by S4.
+    fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<FilePart>>;
     /// `selectedImages` as it is now, every item, also one that is still loading. S3 added the
     /// method for the park of a composer (`saveComposerState`).
     fn current(&self) -> Vec<ImageItem>;
@@ -267,6 +282,12 @@ pub trait Images {
 }
 
 /// The countdown of a task. Owner: S4. JS: `startTaskCountdown` (`multi_task.js:3488`).
+///
+/// The board of S2 runs the countdowns, and it starts one itself when its own read of the details
+/// arrives. S4 draws the ring and sends the automatic answer through [`BoardHooks`], and ends a
+/// countdown through [`Live::clear_countdown`]. This seam is left for the one caller that goes
+/// round the board, the `DetailsLoader` of S7. When `Details::load` forwards to
+/// [`Live::load_details`], as the note of that method says, nothing calls it and it goes.
 pub trait Countdown {
     fn start(&self, id: &TaskId, remaining_s: f64, total_s: Option<f64>);
     fn stop(&self, id: &TaskId);
@@ -425,6 +446,15 @@ pub trait CounterControl {
     fn refresh(&self);
 }
 
+/// Show a task, and ask for the focus of the answer box. Owner: S3. JS: `switchTask`
+/// (`multi_task.js:2723`) and `requestFeedbackInputFocus` (`:4009`). Added by S4, which moves on
+/// to the next task after an answer, as a stand-in until S3 lands: S3 offers `Tabs::switch` and
+/// `ComposerPort::request_focus`.
+pub trait TaskSwitcher {
+    fn switch_to(&self, id: &TaskId);
+    fn request_input_focus(&self);
+}
+
 /// "Insert code": read the clipboard and put the text into the answer box as a fenced code block.
 /// Owner: S5. JS: `insertCodeFromClipboard` (`app.js:1341`). The button of the answer box starts it
 /// by itself. The key Alt+C is bound by S4, which starts it through this seam.
@@ -493,6 +523,16 @@ pub trait Live {
     fn shared_mode(&self) -> SharedMode;
     /// `refreshPageSafely()` (`app.js:2195`): reload the page, with the two fallbacks.
     fn refresh_page(&self);
+    /// `showNoContentPage()` (`app.js:1128`): show the waiting page, and keep its buttons hidden
+    /// while a hook says that the closed card is up. Added by S4. The closed card sits on that
+    /// page, and the page is the driver's, so the card asks for it here and draws nothing twice.
+    fn show_no_content_page(&self);
+    /// `fetchFeedbackPromptsFresh()` (`multi_task.js:808`): read the prompts of the server and
+    /// keep them in [`crate::AppCtx::prompts`], with the path of the config file. The request
+    /// starts when this is called, and the future ends once the answer has been applied. A
+    /// request that fails leaves the prompts that the page has. Added by S4, whose automatic
+    /// answer asks for the resubmit prompt when the box is empty.
+    fn fetch_prompts(&self) -> LocalFuture<()>;
 }
 
 /// What the board of S2 asks the slices that draw the page to do. Owner: S2. Each method stands
@@ -612,7 +652,6 @@ pub struct Seams {
     pub focus: Rc<dyn FocusRequests>,
     pub viewer: Rc<dyn ImageViewer>,
     pub images: Rc<dyn Images>,
-    pub countdown: Rc<dyn Countdown>,
     pub shortcuts: Rc<dyn Shortcuts>,
     pub theme: Rc<dyn ThemeControl>,
     pub help: Rc<dyn ShortcutHelp>,
@@ -623,10 +662,13 @@ pub struct Seams {
     pub options: Rc<dyn OptionsView>,
     pub counter: Rc<dyn CounterControl>,
     pub code_insert: Rc<dyn CodeInsert>,
+    pub countdown: Rc<dyn Countdown>,
     /// Owner: S2.
     pub live: Rc<dyn Live>,
     /// The hooks of the board. A slice adds its own with [`HookHub::add`].
     pub hooks: Rc<HookHub>,
+    /// Stand-in until S3 lands.
+    pub task_switcher: Rc<dyn TaskSwitcher>,
 }
 
 impl Seams {
@@ -645,7 +687,6 @@ impl Seams {
             focus: Rc::new(doubles::RecordingFocus::default()),
             viewer: Rc::new(doubles::FakeImageViewer::default()),
             images: Rc::new(doubles::FakeImages::default()),
-            countdown: Rc::new(doubles::FakeCountdown::default()),
             shortcuts: Rc::new(doubles::RecordingShortcuts::default()),
             theme: Rc::new(doubles::RecordingThemeControl::default()),
             help: Rc::new(doubles::RecordingShortcutHelp::default()),
@@ -656,8 +697,10 @@ impl Seams {
             options: Rc::new(doubles::RecordingOptions::default()),
             counter: Rc::new(doubles::RecordingCounter::default()),
             code_insert: Rc::new(doubles::RecordingCodeInsert::default()),
+            countdown: Rc::new(doubles::FakeCountdown::default()),
             live: Rc::new(doubles::RecordingLive::default()),
             hooks: Rc::new(HookHub::default()),
+            task_switcher: Rc::new(doubles::RecordingTaskSwitcher::default()),
         }
     }
 }
@@ -667,7 +710,7 @@ impl Seams {
 /// not carry it, because the linker drops what nothing uses.
 pub mod doubles {
     use std::cell::{Cell, RefCell};
-    use std::collections::{HashMap, HashSet};
+    use std::collections::HashMap;
 
     use super::*;
 
@@ -698,6 +741,8 @@ pub mod doubles {
         pub messages: RefCell<Vec<(String, StatusKind)>>,
         /// The pills that were asked for directly, with their time in milliseconds.
         pub toasts: RefCell<Vec<(String, u32)>>,
+        /// How often the task page's message was asked to hide.
+        pub hides: Cell<u32>,
     }
 
     impl Status for RecordingStatus {
@@ -709,6 +754,10 @@ pub mod doubles {
             self.toasts
                 .borrow_mut()
                 .push((message.to_owned(), duration_ms));
+        }
+
+        fn hide_inline(&self) {
+            self.hides.set(self.hides.get() + 1);
         }
     }
 
@@ -1133,11 +1182,15 @@ pub mod doubles {
         }
     }
 
-    /// Pictures by task, as a test set them.
+    /// Pictures by task, as a test set them. The files that the Submit button sends are separate:
+    /// `files` are the ones of the composer and `files_by_task` the ones of each task.
     #[derive(Debug, Default)]
     pub struct FakeImages {
         pub by_task: RefCell<HashMap<TaskId, Vec<ImageItem>>>,
         pub cleared: Cell<u32>,
+        pub files: RefCell<Vec<Option<FilePart>>>,
+        pub files_by_task: RefCell<HashMap<TaskId, Vec<FilePart>>>,
+        pub calls: Calls,
         /// The list of the composer, which `current` gives and `replace` writes.
         pub shown: RefCell<Vec<ImageItem>>,
     }
@@ -1156,6 +1209,22 @@ pub mod doubles {
             self.by_task.borrow().values().map(Vec::len).sum()
         }
 
+        fn composer_files(&self) -> LocalFuture<Vec<Option<FilePart>>> {
+            self.calls.push("composer_files");
+            Box::pin(std::future::ready(self.files.borrow().clone()))
+        }
+
+        fn task_files(&self, id: &TaskId) -> LocalFuture<Vec<FilePart>> {
+            self.calls.push(format!("task_files {id}"));
+            let files = self
+                .files_by_task
+                .borrow()
+                .get(id)
+                .cloned()
+                .unwrap_or_default();
+            Box::pin(std::future::ready(files))
+        }
+
         fn current(&self) -> Vec<ImageItem> {
             self.shown.borrow().clone()
         }
@@ -1165,10 +1234,12 @@ pub mod doubles {
         }
     }
 
+    /// The countdown seam, as a test sees it: what was started and stopped, and which tasks may
+    /// not ask for more time.
     #[derive(Debug, Default)]
     pub struct FakeCountdown {
         pub calls: Calls,
-        pub blocked: RefCell<HashSet<TaskId>>,
+        pub blocked: RefCell<std::collections::HashSet<TaskId>>,
     }
 
     impl Countdown for FakeCountdown {
@@ -1183,6 +1254,21 @@ pub mod doubles {
 
         fn extend_blocked(&self, id: &TaskId) -> bool {
             self.blocked.borrow().contains(id)
+        }
+    }
+
+    #[derive(Debug, Default)]
+    pub struct RecordingTaskSwitcher {
+        pub calls: Calls,
+    }
+
+    impl TaskSwitcher for RecordingTaskSwitcher {
+        fn switch_to(&self, id: &TaskId) {
+            self.calls.push(format!("switch_to {id}"));
+        }
+
+        fn request_input_focus(&self) {
+            self.calls.push("request_input_focus");
         }
     }
 
@@ -1254,6 +1340,15 @@ pub mod doubles {
 
         fn refresh_page(&self) {
             self.calls.push("refresh_page");
+        }
+
+        fn show_no_content_page(&self) {
+            self.calls.push("show_no_content_page");
+        }
+
+        fn fetch_prompts(&self) -> LocalFuture<()> {
+            self.calls.push("fetch_prompts");
+            Box::pin(std::future::ready(()))
         }
     }
 
@@ -1605,9 +1700,14 @@ mod tests {
         assert_eq!(seams.translate.t("a.b", None), "a.b");
         assert_eq!(seams.translate.lang(), Lang::En);
         assert_eq!(seams.images.count(), 0);
-        assert!(!seams.countdown.extend_blocked(&TaskId::from("x")));
         seams.tabs.render();
         seams.composer.focus();
+        seams.status.hide_inline();
+        seams.counter.refresh();
+        seams.code_insert.insert_from_clipboard();
+        seams.task_switcher.request_input_focus();
+        seams.countdown.stop(&TaskId::from("a"));
+        assert!(!seams.countdown.extend_blocked(&TaskId::from("a")));
     }
 
     #[test]
@@ -1729,14 +1829,7 @@ mod tests {
     }
 
     #[test]
-    fn the_countdown_and_images_doubles_answer_from_what_a_test_set() {
-        let countdown = FakeCountdown::default();
-        countdown.blocked.borrow_mut().insert(TaskId::from("t"));
-        assert!(countdown.extend_blocked(&TaskId::from("t")));
-        assert!(!countdown.extend_blocked(&TaskId::from("u")));
-        countdown.start(&TaskId::from("t"), 12.5, None);
-        assert_eq!(countdown.calls.all(), ["start t 12.5 None"]);
-
+    fn the_images_double_answers_from_what_a_test_set() {
         let images = FakeImages::default();
         images.by_task.borrow_mut().insert(
             TaskId::from("t"),
@@ -1844,6 +1937,8 @@ mod tests {
         live.switch_settled();
         live.clear_countdown(&TaskId::from("b"));
         live.refresh_page();
+        live.show_no_content_page();
+        drop(live.fetch_prompts());
         assert_eq!(
             live.calls.all(),
             [
@@ -1855,6 +1950,8 @@ mod tests {
                 "switch_settled",
                 "clear_countdown b",
                 "refresh_page",
+                "show_no_content_page",
+                "fetch_prompts",
             ]
         );
         assert!(!live.sse_connected());
@@ -2007,6 +2104,18 @@ mod tests {
                 "save_custom_sound ding.mp3"
             ]
         );
+    }
+
+    #[test]
+    fn the_stand_in_doubles_keep_what_reaches_them() {
+        let switcher = RecordingTaskSwitcher::default();
+        switcher.switch_to(&TaskId::from("b"));
+        switcher.request_input_focus();
+        assert_eq!(switcher.calls.all(), ["switch_to b", "request_input_focus"]);
+
+        let status = RecordingStatus::default();
+        status.hide_inline();
+        assert_eq!(status.hides.get(), 1);
     }
 
     #[test]
