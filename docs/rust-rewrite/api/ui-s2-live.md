@@ -180,5 +180,6 @@ The page switch and the config load sat in the first wave and nothing used them 
 | Recorder of the three small rules and the prompts answers | `tools/golden/js/ui_s2_live.mjs`, writing `contract/vectors/ui_s2_live.json.gz` |
 | Replay of `typed_input`, `deep_link`, `pill` | `crates/aiia-ui/tests/vectors_ui_s2_live.rs` |
 | Replay of `prompts` and the scripted browser tests | `crates/aiia-ui/src/tasks_sync/tests.rs` |
-| Browser rows against the oracle | `tools/browser/s2_live.mjs`, results in `docs/rust-rewrite/frontend/evidence/ui-s2-live.md` |
-| Mutation checks | `docs/rust-rewrite/decisions/ui-s2-live.tsv` |
+| Browser rows against the oracle, 13 sections and 45 checks in each of Chromium and WebKit | `tools/browser/s2_live.mjs`, results in `docs/rust-rewrite/frontend/evidence/ui-s2-live.md` |
+| Mutation checks of the rules, the driver and the browser checks | `docs/rust-rewrite/decisions/ui-s2-live.tsv` |
+| Size of the slice | 79,924 bytes of brotli, 190,014 in all (`cargo xtask size-gate`). The split is in the evidence file. |
