@@ -32,8 +32,8 @@ widgets in the order of the table. Each widget keeps its listeners, observers an
 Each seam has a recording double in `seams::doubles` (`RecordingOptions`, `RecordingCounter`, `RecordingCodeInsert`).
 A slice that calls a seam before S5 has started sees the call in the double and nothing on the page.
 
-Eight exports of the WASM module let the browser test reach the seams before the slices that call them have landed. Each
-gives `false` (or `None`) when no page is running. A later slice may drop them:
+Seven exports of the WASM module let the browser test reach the seams before the slices that call them have landed. Each
+gives `false` when no page is running. A later slice may drop them:
 
 | Export | What it does |
 | --- | --- |
@@ -43,7 +43,6 @@ gives `false` (or `None`) when no page is running. A later slice may drop them:
 | `remember_options(id, options_json, defaults_json)` | `OptionsView::remember`. |
 | `show_remembered_options()` | `OptionsView::show_remembered`. |
 | `set_feedback_placeholder(text)` | `OptionsView::placeholder`. |
-| `byte_counter_view()` | The label and level that the counter shows now, as JSON. |
 | `insert_code_from_clipboard()` | `CodeInsert::insert_from_clipboard`, the way Alt+C of S4 starts it. |
 
 ## Proof files
@@ -115,7 +114,7 @@ The rules are in `aiia_ui_core::bytes`, mapped name by name in `ui-composer.md`.
 | `TARGET_ID`, `COUNTER_ID`, `WARN_PERCENT`, `WARN_CLASS`, `DANGER_CLASS`, `LIMIT_ATTRIBUTE`, `I18N_KEY` | `bytes::*` | `Els::{feedback_text, feedback_char_counter}` find the two elements. |
 | `_t`, `FALLBACK_TEXT`, `_wireBytes`, `_readLimit`, `_nearLimit`, `_resolveLabel`, `_applyThresholdClass` | `bytes::*` | See `ui-composer.md`. |
 | `_formatCount` (the call of `Intl.NumberFormat`) | `bytes::format_count` over `aiia_ui_web::number_format::format` | The call goes through `Reflect`. A missing or throwing `Intl` gives `None`, so the plain number shows. |
-| `updateCounter` | `Counter::view`, `Counter::update` | `view` takes the translator as an argument. `update` writes the text, the class and the `hidden` attribute and gives the byte count. |
+| `updateCounter` | `Counter::view`, `Counter::update`, private `translated_label` | `view` takes the translator as an argument. `update` writes the text, the class and the `hidden` attribute and gives the byte count. `translated_label` fills `{{size}}` in the translator's answer when the translator hands the template back, as the lookup of the page does until it renders messages. |
 | `handleInput` | the `input` listener of `char_counter::init` | |
 | `refresh` | `Counter::update`, the seam `CounterControl::refresh` | S3 and S4 call it after they set the text of the box without an `input` event. |
 | `init`, `activeBinding` | `aiia_ui::char_counter::init`, the guards of `AppCtx::keep` | |
@@ -123,12 +122,23 @@ The rules are in `aiia_ui_core::bytes`, mapped name by name in `ui-composer.md`.
 
 ## slash-commands.js
 
-The rules are mapped in `ui-composer.md` (`slash`, `slash::picker`). S5 owns the geometry and the page.
-Rust: `aiia_ui_core::slash_geometry` and `aiia_ui::slash_menu::SlashMenu`. Browser rows D-25 to D-28. This table lists
-the names that `ui-composer.md` leaves to the web layer, and the page side of the others.
+The rules and the state are in `aiia_ui_core::slash` and `slash::picker`, mapped in `ui-composer.md`. S5 owns the
+geometry and the page. Rust: `aiia_ui_core::slash_geometry` and `aiia_ui::slash_menu::SlashMenu`. Browser rows D-25 to
+D-28. This table has a row for every name of the old file. The first rows repeat the names of the rules with their Rust
+names, so that this map covers the whole file. The later rows are the geometry and the page.
 
 | JS | Rust | Notes |
 | --- | --- | --- |
+| `ATTRIBUTE`, `SKILLS_PATH`, `ID_PREFIX`, `FRESH_MS`, `FAILURE_BACKOFF_MS`, `FETCH_TIMEOUT_MS`, `MAX_QUERY_LENGTH`, `MAX_ITEMS`, `MAX_ROWS` | same names in `slash` | `data-aiia-slash-commands`, `/api/skills`, `aiia-slash-`, 60 s, 15 s, 5 s, 64, 2000 and 300. |
+| `WHITESPACE`, `WORD_BOUNDARY` | private `is_space_unit`, inside `boundary_index` | |
+| `FALLBACK_TEXT`, `_t` | `label_text` | |
+| `findTrigger` | `find_trigger`, `Trigger` | |
+| `normalizeItems` | `normalize_items`, `items_from_payload`, `Item`, `Kind` | |
+| `isSubsequence`, `boundaryIndex`, `scoreItem`, `rankItems` | `is_subsequence`, `boundary_index`, `score_item`, `rank_items` | |
+| `state` | `Picker` | |
+| `isSlashTextarea`, `isOpen` | the flag `Field.is_slash_textarea`, which `SlashMenu` sets from the attribute of the box; `Picker::is_open` | |
+| `resolveEndpoint`, `isFresh`, `inBackoff` | `endpoint`, `is_fresh`, `in_backoff` | |
+| `accept`, `move` | `Picker::accept`, `replacement`, `Replacement`; private `Picker::step` | `move` wraps at both ends. |
 | `POPUP_MAX_HEIGHT`, `POPUP_MIN_HEIGHT`, `POPUP_MAX_WIDTH`, `POPUP_MIN_WIDTH`, `POPUP_GAP`, `VIEWPORT_MARGIN` | same names in `slash_geometry` | 320, 96, 560, 260, 6 and 8. |
 | `position` | `slash_geometry::place`, `Rect`, `Viewport`, `Anchor`, `Placement`, `Place`; `SlashMenu::position` | `place` says where the list goes, or that it closes. `Math.round` halves go up, as in the old file. `SlashMenu::position` reads the rectangle, the viewport and the document height and writes the five style values. |
 | `revealRow` | `slash_geometry::reveal`; `SlashMenu::reveal_row` | |
@@ -139,7 +149,7 @@ the names that `ui-composer.md` leaves to the web layer, and the page side of th
 | `close`, `render`, `update` | `Picker::{close, update}`, `SlashMenu::{dom_close, close, follow_picker, rebuild, update}` | After each call into the picker, `follow_picker` closes the list in the document if the picker closed it. |
 | `loadItems`, `refreshInBackground` | `Picker::{start_load, finish_load}`, `SlashMenu::{load, finish}`, `Waiter` | One request serves every caller that arrives while it is on its way. The address comes from `#aiia-config` `data-server-url`, read when a load starts. The request goes through `AppCtx::http()` with the time-out `FETCH_TIMEOUT_MS` (5 s). |
 | `replaceRange` | `SlashMenu::replace_range`, `slash::Replacement` | The edit is `execCommand("insertText")`, so undo works. The list is closed in the document first, so the one `input` event of the edit finds it closed. |
-| `onKeydown`, `consume` | `SlashMenu::on_keydown`, `Picker::key`, `KeyOutcome` | A capture listener on `document`. |
+| `onKeydown`, `consume` | `SlashMenu::on_keydown`, `Picker::key`, the flag `KeyOutcome.consume`, `slash_menu::consume` | A capture listener on `document`. `consume` is `preventDefault` and `stopImmediatePropagation`. |
 | `onInput`, `onCompositionEnd` | `SlashMenu::on_input` | The handler has no composition check, as the old one. The menu filters while a composition runs (row D-26). |
 | `onKeyup`, `onClick` | `SlashMenu::on_attached_event` | |
 | `onPopupClick`, `onPopupPointerDown`, `onPopupMouseMove` | `SlashMenu::on_popup_click`, the `pointerdown` closure of `ensure_popup`, `SlashMenu::on_popup_move` | |
@@ -222,7 +232,7 @@ For the shell that replaces `templates/web_ui.html`:
 
 | What | Old page | Rust page |
 | --- | --- | --- |
-| Label of the byte counter | The translation of `feedback.byteCounter` with `{{size}}` filled in. | The text `{{size}} bytes` until `Lookup::render` of `aiia-ui-core::i18n` is connected to the translator of the page. The size and the level are right. |
+| Label of the byte counter | The translation of `feedback.byteCounter` with `{{size}}` filled in. | The same text. The counter fills `{{size}}` itself (`translated_label`), because `FlatCatalog::render` of `aiia-ui/src/i18n.rs` (S1) hands the template back. Any other text with `{{name}}` or a plural block stays raw on the page until that `render` is connected to `aiia_ui_core::i18n::render_message`. |
 | Dock without tray or button | Stays pinned. | Not possible. The shell has both. |
 | Listeners of the code dialog | Added when the dialog opens, removed when it closes. | Added once and gated. Escape and Cmd/Ctrl+Enter close the dialog from inside the listener, which a guard must not drop. |
 | Listeners for the place of the slash list | Added when the list opens, removed when it closes. | Added once and gated, for the same reason. |
