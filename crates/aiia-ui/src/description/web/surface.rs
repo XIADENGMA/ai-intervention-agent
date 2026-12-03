@@ -2,13 +2,13 @@
 
 use std::rc::Weak;
 
-use aiia_ui_render::{Rendered, render_with};
+use aiia_ui_render::{Rendered, render_using};
 use aiia_ui_web::dom::{self, TrustedHtml};
 use wasm_bindgen::JsValue;
 use web_sys::{Element, Url, console};
 
-use super::js;
 use super::page::Describer;
+use super::{js, marked};
 use crate::description::flow::{Body, Marks, Put, Surface};
 
 const CONTENT_MARK: &str = "data-rendered-content";
@@ -61,7 +61,7 @@ impl Surface for WebSurface {
     }
 
     fn render(&self, text: &str) -> Rendered {
-        render_with(text, &browser_reads_a_web_url)
+        render_using(text, &browser_reads_a_web_url, &marked::parse)
     }
 
     fn put(&self, html: &str, _body: Body, how: Put) {

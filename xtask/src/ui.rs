@@ -6,13 +6,16 @@
 //! 2. `wasm-bindgen --target web` writes the glue `app.js` and the module `app_bg.wasm`. The CLI
 //!    must be the version that `Cargo.lock` holds for the `wasm-bindgen` crate, or the glue and
 //!    the module do not fit each other.
-//! 3. `wasm-opt -Oz` shrinks the module.
+//! 3. `wasm-opt -Oz` shrinks the module, with the limits of [`WASM_OPT_ARGS`].
 //! 4. The loader `boot.js` is written next to them.
 //! 5. Each file of 500 bytes or more gets a `.gz` and a `.br` copy with the settings of
 //!    `scripts/precompress_static.py`.
 //! 6. `manifest.json` lists the files and the hash that the page puts in `?v=`.
 //!
 //! `size-gate` measures the brotli size of the files and fails above the budget.
+//!
+//! `size-report` runs steps 1 to 3 again with the name section kept, into a folder of its own,
+//! and prints where the bytes go. It leaves the files of `build-ui` and the gate alone.
 //!
 //! Nothing here depends on `trunk`. The server renders the page with a CSP nonce and `?v=`
 //! hashes, which `trunk` cannot produce.
@@ -26,6 +29,8 @@ use std::process::{Command, Stdio};
 use anyhow::{Context, Result, anyhow, bail};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
+
+use crate::wasm_report;
 
 /// Where the build puts its files, relative to the workspace root. The folder is generated and
 /// ignored by git.
@@ -43,9 +48,26 @@ const SERVED: [&str; 3] = ["boot.js", "app.js", "app_bg.wasm"];
 
 const BOOT_JS: &str = include_str!("../../crates/aiia-ui/loader/boot.js");
 
-/// The flags that keep `wasm-opt` from rejecting what rustc and `wasm-bindgen` emit.
-const WASM_OPT_ARGS: [&str; 7] = [
+/// The pass list of `wasm-opt`, and the flags that keep it from rejecting what rustc and
+/// `wasm-bindgen` emit.
+///
+/// The size that counts is the one after Brotli. The three inlining limits are zero for that
+/// reason. Inlining a function into its only caller removes the function, but the caller grows
+/// by a copy that no other code resembles. Brotli finds fewer repeats, and the page gets larger
+/// by more than the function was worth. LLVM has already inlined what pays, so a second round
+/// only costs. Measured on the page of 445 kB, the limits save 22 kB. `-Os` and `-O1` to `-O3`
+/// were no better than `-Oz`, and neither were `--code-folding`, `--merge-similar-functions`,
+/// `--gufa-optimizing` and `--converge`.
+///
+/// `--low-memory-unused` says that nothing touches the first 1024 bytes of memory. The linker
+/// puts the stack first, from 1 MiB down to 0, and the data starts above it. Only a stack that
+/// overflows reaches those bytes, and the page is lost then anyway. It saves 4 kB.
+const WASM_OPT_ARGS: [&str; 11] = [
     "-Oz",
+    "--low-memory-unused",
+    "--one-caller-inline-max-function-size=0",
+    "--flexible-inline-max-function-size=0",
+    "--always-inline-max-function-size=0",
     "--enable-bulk-memory",
     "--enable-sign-ext",
     "--enable-nontrapping-float-to-int",
@@ -63,23 +85,70 @@ const BROTLI_WINDOW: i32 = 22;
 /// Digits of the version hash in `?v=`. Forty-eight bits tell two builds apart.
 const VERSION_DIGITS: usize = 12;
 
-pub fn build_ui(root: &Path, out_dir: Option<PathBuf>) -> Result<()> {
-    let out_dir = out_dir.unwrap_or_else(|| root.join(OUT_DIR));
+/// Whether the module that `wasm-bindgen` and `wasm-opt` write keeps its name section. The files
+/// of the page have none. The size report keeps it, to say which function the bytes belong to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Names {
+    Strip,
+    Keep,
+}
 
-    step("check the tools");
+/// The versions of the two tools, after the check that the CLI fits `Cargo.lock`.
+struct Tools {
+    bindgen: String,
+    opt: String,
+}
+
+fn check_tools(root: &Path) -> Result<Tools> {
     let locked = locked_versions(&read(&root.join("Cargo.lock"))?, "wasm-bindgen");
     let cli = tool_version(
         "wasm-bindgen",
         "Install it with `cargo install wasm-bindgen-cli`.",
     )?;
-    let cli_version = check_bindgen_version(&cli, &locked)?;
+    let bindgen = check_bindgen_version(&cli, &locked)?;
     let opt = tool_version(
         "wasm-opt",
         "Install binaryen, for example `brew install binaryen`.",
     )?;
     check_wasm_target()?;
-    println!("  wasm-bindgen {cli_version} (matches Cargo.lock)");
+    println!("  wasm-bindgen {bindgen} (matches Cargo.lock)");
     println!("  {opt}");
+    Ok(Tools { bindgen, opt })
+}
+
+/// Run `wasm-bindgen` on the module that cargo built. It writes `app.js` and `app_bg.wasm` into
+/// `work`.
+fn bindgen(wasm: &Path, work: &Path, names: Names) -> Result<()> {
+    let mut command = Command::new("wasm-bindgen");
+    command
+        .arg(wasm)
+        .args(["--target", "web", "--no-typescript", "--out-name", "app"])
+        .arg("--remove-producers-section");
+    if names == Names::Strip {
+        command.arg("--remove-name-section");
+    }
+    run(command.arg("--out-dir").arg(work), "wasm-bindgen")
+}
+
+/// Run `wasm-opt` with the pass list of [`WASM_OPT_ARGS`].
+fn optimize(input: &Path, output: &Path, names: Names) -> Result<()> {
+    let mut command = Command::new("wasm-opt");
+    command.arg(input).args(WASM_OPT_ARGS);
+    if names == Names::Keep {
+        // Without `-g`, `wasm-opt` drops the name section.
+        command.arg("-g");
+    }
+    run(command.arg("-o").arg(output), "wasm-opt")
+}
+
+pub fn build_ui(root: &Path, out_dir: Option<PathBuf>) -> Result<()> {
+    let out_dir = out_dir.unwrap_or_else(|| root.join(OUT_DIR));
+
+    step("check the tools");
+    let Tools {
+        bindgen: cli_version,
+        opt,
+    } = check_tools(root)?;
 
     step("cargo build (release-wasm)");
     let wasm = cargo_build(root)?;
@@ -90,15 +159,7 @@ pub fn build_ui(root: &Path, out_dir: Option<PathBuf>) -> Result<()> {
     fs::create_dir_all(&work).with_context(|| format!("create {}", work.display()))?;
 
     step("wasm-bindgen --target web");
-    run(
-        Command::new("wasm-bindgen")
-            .arg(&wasm)
-            .args(["--target", "web", "--no-typescript", "--out-name", "app"])
-            .args(["--remove-name-section", "--remove-producers-section"])
-            .arg("--out-dir")
-            .arg(&work),
-        "wasm-bindgen",
-    )?;
+    bindgen(&wasm, &work, Names::Strip)?;
     let glue = fs::read(work.join("app.js")).context("read app.js")?;
     let bindgen_wasm = work.join("app_bg.wasm");
     println!(
@@ -109,14 +170,7 @@ pub fn build_ui(root: &Path, out_dir: Option<PathBuf>) -> Result<()> {
 
     step("wasm-opt -Oz");
     let optimized = work.join("app_bg.opt.wasm");
-    run(
-        Command::new("wasm-opt")
-            .arg(&bindgen_wasm)
-            .args(WASM_OPT_ARGS)
-            .arg("-o")
-            .arg(&optimized),
-        "wasm-opt",
-    )?;
+    optimize(&bindgen_wasm, &optimized, Names::Strip)?;
     let module = fs::read(&optimized).context("read the optimized module")?;
     println!("  app_bg.wasm {} bytes", module.len());
 
@@ -164,6 +218,45 @@ pub fn build_ui(root: &Path, out_dir: Option<PathBuf>) -> Result<()> {
     print!("{}", render(&rows, &verdict(&rows, BUDGET_KB), BUDGET_KB));
     println!("run `cargo xtask size-gate` to enforce the budget");
     Ok(())
+}
+
+/// `cargo xtask size-report`.
+///
+/// Builds the page once more with the name section kept, in a folder of its own next to the
+/// build, and prints where the bytes of the module go. It writes none of the files of `build-ui`
+/// and checks no budget. With `module` it reads that file instead of building one, which must
+/// have its name section.
+pub fn size_report(root: &Path, top: usize, module: Option<PathBuf>) -> Result<()> {
+    let path = match module {
+        Some(path) => path,
+        None => named_module(root)?,
+    };
+    let bytes = fs::read(&path).with_context(|| format!("read {}", path.display()))?;
+    let parsed = wasm_report::parse(&bytes)?;
+    println!();
+    print!("{}", wasm_report::render(&parsed, top)?);
+    Ok(())
+}
+
+/// The steps of `build-ui` up to `wasm-opt`, with the names kept, and the path of the result.
+fn named_module(root: &Path) -> Result<PathBuf> {
+    step("check the tools");
+    check_tools(root)?;
+
+    step("cargo build (release-wasm)");
+    let wasm = cargo_build(root)?;
+
+    let work = wasm.with_file_name("aiia-ui-size-report");
+    fs::create_dir_all(&work).with_context(|| format!("create {}", work.display()))?;
+
+    step("wasm-bindgen --target web, name section kept");
+    bindgen(&wasm, &work, Names::Keep)?;
+
+    step("wasm-opt -Oz -g");
+    let optimized = work.join("app_bg.opt.wasm");
+    optimize(&work.join("app_bg.wasm"), &optimized, Names::Keep)?;
+    println!("  {}", optimized.display());
+    Ok(optimized)
 }
 
 pub fn size_gate(root: &Path, dir: Option<PathBuf>, budget_kb: u64) -> Result<()> {
@@ -350,7 +443,7 @@ pub fn brotli(raw: &[u8]) -> Result<Vec<u8>> {
     brotli_at(BROTLI_QUALITY, raw)
 }
 
-fn brotli_at(quality: i32, raw: &[u8]) -> Result<Vec<u8>> {
+pub(crate) fn brotli_at(quality: i32, raw: &[u8]) -> Result<Vec<u8>> {
     let params = brotli::enc::BrotliEncoderParams {
         quality,
         lgwin: BROTLI_WINDOW,

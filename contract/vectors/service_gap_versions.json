@@ -1,0 +1,639 @@
+{
+ "release": [
+  {
+   "in": "1.9.1",
+   "out": [
+    1,
+    9,
+    1
+   ]
+  },
+  {
+   "in": "1.10.0",
+   "out": [
+    1,
+    10
+   ]
+  },
+  {
+   "in": "1.10",
+   "out": [
+    1,
+    10
+   ]
+  },
+  {
+   "in": "2",
+   "out": [
+    2
+   ]
+  },
+  {
+   "in": "2.0.0",
+   "out": [
+    2
+   ]
+  },
+  {
+   "in": "v2.1",
+   "out": [
+    2,
+    1
+   ]
+  },
+  {
+   "in": "  1.9.1  ",
+   "out": [
+    1,
+    9,
+    1
+   ]
+  },
+  {
+   "in": "1.9.1rc1",
+   "out": [
+    1,
+    9,
+    1
+   ]
+  },
+  {
+   "in": "1.9.1.dev0",
+   "out": [
+    1,
+    9,
+    1
+   ]
+  },
+  {
+   "in": "1.9.1+local",
+   "out": [
+    1,
+    9,
+    1
+   ]
+  },
+  {
+   "in": "1.9.1-beta.2",
+   "out": [
+    1,
+    9,
+    1
+   ]
+  },
+  {
+   "in": "2026.11.23",
+   "out": [
+    2026,
+    11,
+    23
+   ]
+  },
+  {
+   "in": "0.0.0",
+   "out": [
+    0
+   ]
+  },
+  {
+   "in": null,
+   "out": null
+  },
+  {
+   "in": 12,
+   "out": null
+  },
+  {
+   "in": 1.5,
+   "out": null
+  },
+  {
+   "in": [
+    "1.9.1"
+   ],
+   "out": null
+  },
+  {
+   "in": {
+    "version": "1.9.1"
+   },
+   "out": null
+  },
+  {
+   "in": "",
+   "out": null
+  },
+  {
+   "in": "  ",
+   "out": null
+  },
+  {
+   "in": "unknown",
+   "out": null
+  },
+  {
+   "in": "main",
+   "out": null
+  },
+  {
+   "in": "-1.0",
+   "out": null
+  },
+  {
+   "in": ".5",
+   "out": null
+  }
+ ],
+ "older": [
+  {
+   "ours": "1.10.0",
+   "theirs": "1.9.1",
+   "out": true
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.9.99",
+   "out": true
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.9",
+   "out": true
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "0.9.0",
+   "out": true
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.9.1rc1",
+   "out": true
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.10.0",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.10",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.10.0rc1",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.10.0.dev3",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.10.1",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.11.0",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "2.0.0",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "unknown",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "0.0.0+local",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "main",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": null,
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": 12,
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": [
+    "1.9.1"
+   ],
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "0.0.1",
+   "out": true
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.9.1",
+   "out": true
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.10.0",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.9.2",
+   "out": true
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "99.0.0",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "1.10.0.0",
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "v1.9.1",
+   "out": true
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": " 1.9.1 ",
+   "out": true
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": "01.09.01",
+   "out": true
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": true,
+   "out": false
+  },
+  {
+   "ours": "1.10.0",
+   "theirs": {
+    "v": "1.9.1"
+   },
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.9.1",
+   "out": true
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.9.99",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.9",
+   "out": true
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "0.9.0",
+   "out": true
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.9.1rc1",
+   "out": true
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.10.0",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.10",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.10.0rc1",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.10.0.dev3",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.10.1",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.11.0",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "2.0.0",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "unknown",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "0.0.0+local",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "main",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": null,
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": 12,
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": [
+    "1.9.1"
+   ],
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "0.0.1",
+   "out": true
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.9.1",
+   "out": true
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.10.0",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.9.2",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "99.0.0",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "1.10.0.0",
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "v1.9.1",
+   "out": true
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": " 1.9.1 ",
+   "out": true
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": "01.09.01",
+   "out": true
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": true,
+   "out": false
+  },
+  {
+   "ours": "1.9.2",
+   "theirs": {
+    "v": "1.9.1"
+   },
+   "out": false
+  },
+  {
+   "ours": "",
+   "theirs": "0.0.1",
+   "out": false
+  },
+  {
+   "ours": "",
+   "theirs": "1.9.1",
+   "out": false
+  },
+  {
+   "ours": "",
+   "theirs": "1.10.0",
+   "out": false
+  },
+  {
+   "ours": "",
+   "theirs": "",
+   "out": false
+  },
+  {
+   "ours": "",
+   "theirs": null,
+   "out": false
+  },
+  {
+   "ours": "",
+   "theirs": 12,
+   "out": false
+  },
+  {
+   "ours": "unknown",
+   "theirs": "0.0.1",
+   "out": false
+  },
+  {
+   "ours": "unknown",
+   "theirs": "1.9.1",
+   "out": false
+  },
+  {
+   "ours": "unknown",
+   "theirs": "1.10.0",
+   "out": false
+  },
+  {
+   "ours": "unknown",
+   "theirs": "",
+   "out": false
+  },
+  {
+   "ours": "unknown",
+   "theirs": null,
+   "out": false
+  },
+  {
+   "ours": "unknown",
+   "theirs": 12,
+   "out": false
+  },
+  {
+   "ours": "0.0.0+local",
+   "theirs": "0.0.1",
+   "out": false
+  },
+  {
+   "ours": "0.0.0+local",
+   "theirs": "1.9.1",
+   "out": false
+  },
+  {
+   "ours": "0.0.0+local",
+   "theirs": "1.10.0",
+   "out": false
+  },
+  {
+   "ours": "0.0.0+local",
+   "theirs": "",
+   "out": false
+  },
+  {
+   "ours": "0.0.0+local",
+   "theirs": null,
+   "out": false
+  },
+  {
+   "ours": "0.0.0+local",
+   "theirs": 12,
+   "out": false
+  },
+  {
+   "ours": "main",
+   "theirs": "0.0.1",
+   "out": false
+  },
+  {
+   "ours": "main",
+   "theirs": "1.9.1",
+   "out": false
+  },
+  {
+   "ours": "main",
+   "theirs": "1.10.0",
+   "out": false
+  },
+  {
+   "ours": "main",
+   "theirs": "",
+   "out": false
+  },
+  {
+   "ours": "main",
+   "theirs": null,
+   "out": false
+  },
+  {
+   "ours": "main",
+   "theirs": 12,
+   "out": false
+  }
+ ],
+ "order": [
+  {
+   "left": "1.9.1",
+   "right": "1.10.0",
+   "less": true
+  },
+  {
+   "left": "1.10.0",
+   "right": "1.9.1",
+   "less": false
+  },
+  {
+   "left": "1.9",
+   "right": "1.9.1",
+   "less": true
+  },
+  {
+   "left": "1.9.1",
+   "right": "1.9",
+   "less": false
+  },
+  {
+   "left": "1.9.1",
+   "right": "1.9.1.0",
+   "less": false
+  },
+  {
+   "left": "1.9.1.0",
+   "right": "1.9.1",
+   "less": false
+  },
+  {
+   "left": "2",
+   "right": "1.99.99",
+   "less": false
+  },
+  {
+   "left": "1.99.99",
+   "right": "2",
+   "less": true
+  },
+  {
+   "left": "2026.11.23",
+   "right": "2026.11.3",
+   "less": false
+  },
+  {
+   "left": "2026.11.3",
+   "right": "2026.11.23",
+   "less": true
+  },
+  {
+   "left": "0.0.0",
+   "right": "0.0.1",
+   "less": true
+  },
+  {
+   "left": "1",
+   "right": "1.0.0",
+   "less": false
+  }
+ ]
+}
