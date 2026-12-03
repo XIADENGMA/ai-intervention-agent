@@ -1,0 +1,898 @@
+{
+ "token": "wall-token-0123456789-abcdefgh",
+ "lan": "192.168.10.6",
+ "port": 8081,
+ "details": [
+  "config_file_path",
+  "web_ui_env_overrides",
+  "build"
+ ],
+ "rows": [
+  {
+   "id": "local_ipv4",
+   "test": "TestWhoSeesTheDetails.test_a_program_on_this_computer_sees_them[127.0.0.1]",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "127.0.0.1",
+   "headers": {},
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "text",
+    "web_ui_env_overrides": "object",
+    "build": "object"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": [
+    "git_branch",
+    "git_commit",
+    "git_dirty"
+   ],
+   "leaks": {
+    "config_path": true,
+    "config_toml": true,
+    "git_commit_key": true
+   }
+  },
+  {
+   "id": "local_ipv6",
+   "test": "TestWhoSeesTheDetails.test_a_program_on_this_computer_sees_them[::1]",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "::1",
+   "headers": {},
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "text",
+    "web_ui_env_overrides": "object",
+    "build": "object"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": [
+    "git_branch",
+    "git_commit",
+    "git_dirty"
+   ],
+   "leaks": {
+    "config_path": true,
+    "config_toml": true,
+    "git_commit_key": true
+   }
+  },
+  {
+   "id": "local_mapped",
+   "test": "(not in the Python test) IPv4 loopback written as an IPv6 address",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "::ffff:127.0.0.1",
+   "headers": {},
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "text",
+    "web_ui_env_overrides": "object",
+    "build": "object"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": [
+    "git_branch",
+    "git_commit",
+    "git_dirty"
+   ],
+   "leaks": {
+    "config_path": true,
+    "config_toml": true,
+    "git_commit_key": true
+   }
+  },
+  {
+   "id": "lan_no_token",
+   "test": "TestWhoSeesTheDetails.test_another_device_without_the_token_does_not",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "192.168.10.6",
+   "headers": {},
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "null",
+    "web_ui_env_overrides": "null",
+    "build": "null"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": null,
+   "leaks": {
+    "config_path": false,
+    "config_toml": false,
+    "git_commit_key": false
+   }
+  },
+  {
+   "id": "lan_bearer",
+   "test": "TestWhoSeesTheDetails.test_another_device_with_the_token_does[bearer]",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "192.168.10.6",
+   "headers": {
+    "Authorization": "Bearer wall-token-0123456789-abcdefgh"
+   },
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "text",
+    "web_ui_env_overrides": "object",
+    "build": "object"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": [
+    "git_branch",
+    "git_commit",
+    "git_dirty"
+   ],
+   "leaks": {
+    "config_path": true,
+    "config_toml": true,
+    "git_commit_key": true
+   }
+  },
+  {
+   "id": "lan_x_api_token",
+   "test": "TestWhoSeesTheDetails.test_another_device_with_the_token_does[x-api-token]",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "192.168.10.6",
+   "headers": {
+    "X-API-Token": "wall-token-0123456789-abcdefgh"
+   },
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "text",
+    "web_ui_env_overrides": "object",
+    "build": "object"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": [
+    "git_branch",
+    "git_commit",
+    "git_dirty"
+   ],
+   "leaks": {
+    "config_path": true,
+    "config_toml": true,
+    "git_commit_key": true
+   }
+  },
+  {
+   "id": "lan_wrong_token",
+   "test": "TestWhoSeesTheDetails.test_a_wrong_token_does_not_help",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "192.168.10.6",
+   "headers": {
+    "X-API-Token": "xxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "null",
+    "web_ui_env_overrides": "null",
+    "build": "null"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": null,
+   "leaks": {
+    "config_path": false,
+    "config_toml": false,
+    "git_commit_key": false
+   }
+  },
+  {
+   "id": "proxy_visitor_no_token",
+   "test": "TestWhoSeesTheDetails.test_a_visitor_of_a_local_proxy_without_the_token_does_not",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "127.0.0.1",
+   "headers": {
+    "X-Forwarded-For": "192.168.10.99"
+   },
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "null",
+    "web_ui_env_overrides": "null",
+    "build": "null"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": null,
+   "leaks": {
+    "config_path": false,
+    "config_toml": false,
+    "git_commit_key": false
+   }
+  },
+  {
+   "id": "proxy_visitor_not_named",
+   "test": "TestWhoSeesTheDetails.test_a_visitor_that_a_local_proxy_does_not_name_does_not",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "127.0.0.1",
+   "headers": {
+    "X-Forwarded-Proto": "https"
+   },
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "null",
+    "web_ui_env_overrides": "null",
+    "build": "null"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": null,
+   "leaks": {
+    "config_path": false,
+    "config_toml": false,
+    "git_commit_key": false
+   }
+  },
+  {
+   "id": "proxy_visitor_with_token",
+   "test": "TestWhoSeesTheDetails.test_a_visitor_of_a_local_proxy_with_the_token_does",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "127.0.0.1",
+   "headers": {
+    "X-Forwarded-For": "192.168.10.99",
+    "X-API-Token": "wall-token-0123456789-abcdefgh"
+   },
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "text",
+    "web_ui_env_overrides": "object",
+    "build": "object"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": [
+    "git_branch",
+    "git_commit",
+    "git_dirty"
+   ],
+   "leaks": {
+    "config_path": true,
+    "config_toml": true,
+    "git_commit_key": true
+   }
+  },
+  {
+   "id": "no_token_local",
+   "test": "TestWhoSeesTheDetails.test_a_web_ui_with_no_token_set_shows_them_to_this_computer_only (this computer)",
+   "host": "0.0.0.0",
+   "token": "",
+   "cards": [],
+   "peer": "127.0.0.1",
+   "headers": {},
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "text",
+    "web_ui_env_overrides": "object",
+    "build": "object"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": [
+    "git_branch",
+    "git_commit",
+    "git_dirty"
+   ],
+   "leaks": {
+    "config_path": true,
+    "config_toml": true,
+    "git_commit_key": true
+   }
+  },
+  {
+   "id": "no_token_lan",
+   "test": "TestWhoSeesTheDetails.test_a_web_ui_with_no_token_set_shows_them_to_this_computer_only (a stranger)",
+   "host": "0.0.0.0",
+   "token": "",
+   "cards": [],
+   "peer": "192.168.10.6",
+   "headers": {},
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "null",
+    "web_ui_env_overrides": "null",
+    "build": "null"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": null,
+   "leaks": {
+    "config_path": false,
+    "config_toml": false,
+    "git_commit_key": false
+   }
+  },
+  {
+   "id": "loopback_web_ui_local",
+   "test": "TestWhoSeesTheDetails.test_a_web_ui_on_loopback_shows_them_to_this_computer",
+   "host": "127.0.0.1",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "127.0.0.1",
+   "headers": {},
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "text",
+    "web_ui_env_overrides": "object",
+    "build": "object"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": [
+    "git_branch",
+    "git_commit",
+    "git_dirty"
+   ],
+   "leaks": {
+    "config_path": true,
+    "config_toml": true,
+    "git_commit_key": true
+   }
+  },
+  {
+   "id": "other_route_lan",
+   "test": "TestMonitorsLoseNothing.test_the_other_routes_are_still_behind_the_wall",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "192.168.10.6",
+   "headers": {},
+   "path": "/api/system/api-token-info",
+   "status": 401,
+   "body": {
+    "error": "token_required",
+    "message": "This Web UI listens beyond this computer, so it needs the API token. Send it in the header 'Authorization: Bearer <token>' or 'X-API-Token: <token>', or sign in on the page.",
+    "success": false
+   }
+  },
+  {
+   "id": "card_address_no_token",
+   "test": "(not in the Python test) a browser on this computer that opens the page by the address of its own network card",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [
+    "192.168.10.6"
+   ],
+   "peer": "192.168.10.6",
+   "headers": {},
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "null",
+    "web_ui_env_overrides": "null",
+    "build": "null"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": null,
+   "leaks": {
+    "config_path": false,
+    "config_toml": false,
+    "git_commit_key": false
+   }
+  },
+  {
+   "id": "card_address_other_route",
+   "test": "(not in the Python test) the same visitor on a route behind the wall",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [
+    "192.168.10.6"
+   ],
+   "peer": "192.168.10.6",
+   "headers": {},
+   "path": "/api/system/api-token-info",
+   "status": 403,
+   "body": {
+    "error": "API token info endpoint requires loopback caller (127.0.0.1 / ::1). Token age is sensitive metadata.",
+    "success": false
+   }
+  },
+  {
+   "id": "lan_bearer_lower_case",
+   "test": "(not in the Python test) the word Bearer in lower case",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "192.168.10.6",
+   "headers": {
+    "Authorization": "bearer wall-token-0123456789-abcdefgh"
+   },
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "text",
+    "web_ui_env_overrides": "object",
+    "build": "object"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": [
+    "git_branch",
+    "git_commit",
+    "git_dirty"
+   ],
+   "leaks": {
+    "config_path": true,
+    "config_toml": true,
+    "git_commit_key": true
+   }
+  },
+  {
+   "id": "lan_bearer_wins",
+   "test": "(not in the Python test) a wrong bearer value next to the right X-API-Token",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "192.168.10.6",
+   "headers": {
+    "Authorization": "Bearer nope-nope-nope-nope-nope",
+    "X-API-Token": "wall-token-0123456789-abcdefgh"
+   },
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "null",
+    "web_ui_env_overrides": "null",
+    "build": "null"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": null,
+   "leaks": {
+    "config_path": false,
+    "config_toml": false,
+    "git_commit_key": false
+   }
+  },
+  {
+   "id": "lan_padded_token",
+   "test": "(not in the Python test) the token with white space around it",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "192.168.10.6",
+   "headers": {
+    "X-API-Token": "  wall-token-0123456789-abcdefgh\t"
+   },
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "text",
+    "web_ui_env_overrides": "object",
+    "build": "object"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": [
+    "git_branch",
+    "git_commit",
+    "git_dirty"
+   ],
+   "leaks": {
+    "config_path": true,
+    "config_toml": true,
+    "git_commit_key": true
+   }
+  },
+  {
+   "id": "lan_empty_bearer",
+   "test": "(not in the Python test) an empty bearer value",
+   "host": "0.0.0.0",
+   "token": "wall-token-0123456789-abcdefgh",
+   "cards": [],
+   "peer": "192.168.10.6",
+   "headers": {
+    "Authorization": "Bearer "
+   },
+   "path": "/api/system/health",
+   "status": 200,
+   "keys": [
+    "build",
+    "checks",
+    "config_file_path",
+    "status",
+    "ts_unix",
+    "uptime_seconds",
+    "version",
+    "web_ui_env_overrides"
+   ],
+   "details": {
+    "config_file_path": "null",
+    "web_ui_env_overrides": "null",
+    "build": "null"
+   },
+   "rest": {
+    "status": "healthy",
+    "checks": [
+     "notification",
+     "recent_errors",
+     "sse_bus",
+     "task_queue"
+    ],
+    "version": "1.9.2",
+    "has_uptime": true
+   },
+   "build_keys": null,
+   "leaks": {
+    "config_path": false,
+    "config_toml": false,
+    "git_commit_key": false
+   }
+  }
+ ],
+ "pairs": [
+  {
+   "test": "TestMonitorsLoseNothing.test_the_status_code_and_the_checks_are_the_same_for_everybody",
+   "inside": "local_ipv4",
+   "outside": "lan_no_token",
+   "same_status": true,
+   "same_rest": true
+  },
+  {
+   "test": "TestMonitorsLoseNothing.test_the_answer_has_every_field_for_everybody",
+   "inside": "local_ipv4",
+   "outside": "lan_no_token",
+   "same_keys": true
+  }
+ ]
+}

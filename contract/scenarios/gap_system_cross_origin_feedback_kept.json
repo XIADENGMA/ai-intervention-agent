@@ -1,0 +1,97 @@
+{
+  "name": "gap_system_cross_origin_feedback_kept",
+  "about": "GET /api/feedback hands out the stored answer once, so a foreign page that reads it is refused and the answer stays. The page of the Web UI and a script read it once.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "nothing_waits",
+      "method": "GET",
+      "path": "/api/feedback"
+    },
+    {
+      "op": "request",
+      "id": "answer",
+      "method": "POST",
+      "path": "/api/submit",
+      "json": {
+        "feedback_text": "keep me"
+      }
+    },
+    {
+      "op": "request",
+      "id": "foreign_get",
+      "method": "GET",
+      "path": "/api/feedback",
+      "headers": {
+        "Sec-Fetch-Site": "cross-site"
+      }
+    },
+    {
+      "op": "request",
+      "id": "foreign_head",
+      "method": "HEAD",
+      "path": "/api/feedback",
+      "headers": {
+        "Sec-Fetch-Site": "cross-site"
+      }
+    },
+    {
+      "op": "request",
+      "id": "image_tag_get",
+      "method": "GET",
+      "path": "/api/feedback",
+      "headers": {
+        "Sec-Fetch-Site": "same-site"
+      }
+    },
+    {
+      "op": "request",
+      "id": "own_page_get",
+      "method": "GET",
+      "path": "/api/feedback",
+      "headers": {
+        "Sec-Fetch-Site": "same-origin"
+      }
+    },
+    {
+      "op": "request",
+      "id": "read_again",
+      "method": "GET",
+      "path": "/api/feedback"
+    },
+    {
+      "op": "request",
+      "id": "answer_again",
+      "method": "POST",
+      "path": "/api/submit",
+      "json": {
+        "feedback_text": "keep me too"
+      }
+    },
+    {
+      "op": "request",
+      "id": "script_head",
+      "method": "HEAD",
+      "path": "/api/feedback"
+    },
+    {
+      "op": "request",
+      "id": "address_bar_get",
+      "method": "GET",
+      "path": "/api/feedback",
+      "headers": {
+        "Sec-Fetch-Site": "none"
+      }
+    },
+    {
+      "op": "request",
+      "id": "other_get_is_free",
+      "method": "GET",
+      "path": "/api/health",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site"
+      }
+    }
+  ]
+}
