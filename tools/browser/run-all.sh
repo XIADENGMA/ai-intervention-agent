@@ -14,11 +14,15 @@
 # The full output of a script is in `<work>/<engine>/<script>.log`. The exit status is 1 when a
 # check failed or a script stopped without its summary line, and 0 when every check passed.
 #
-# Prerequisites are in `tools/ui-dev/README.md`: `cargo xtask build-ui`, Playwright 1.64.0 in
-# `/private/tmp/aiia-pw` and `AIIA_ORACLE_PYTHON`. The scripts `s1b_server.mjs`, `s8_notify.mjs`,
-# `s11_story.mjs` and `g_page_c.mjs` also start the Rust server, so run
-# `cargo build -p ai-intervention-agent` after the build of the page. `s11_story.mjs` starts no
-# oracle.
+# Prerequisites are in `tools/ui-dev/README.md`: `cargo xtask build-ui` and Playwright 1.64.0 in
+# `/private/tmp/aiia-pw`. The scripts `s1b_server.mjs`, `s8_notify.mjs`, `s11_story.mjs` and
+# `g_page_c.mjs` start the Rust server, so run `cargo build -p ai-intervention-agent` after the
+# build of the page.
+#
+# `s11_story.mjs` needs no oracle. Every other script needs the Python oracle: a worktree of the
+# tag `python-oracle-final` in `AIIA_ORACLE_ROOT` and a Python in `AIIA_ORACLE_PYTHON`. Without
+# them a script prints `skipped`, exits with status 0, and this script lists it as skipped. A
+# skipped script is not a pass. The exit status ignores it.
 
 set -u
 
@@ -38,11 +42,6 @@ while [ "$#" -gt 0 ]; do
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
-
-if [ -z "${AIIA_ORACLE_PYTHON:-}" ]; then
-  echo "AIIA_ORACLE_PYTHON is not set" >&2
-  exit 2
-fi
 
 in_list() { # in_list NAME "a,b,c"
   case ",$2," in *",$1,"*) return 0 ;; *) return 1 ;; esac
@@ -70,6 +69,7 @@ fi
 
 mkdir -p "$work"
 status=0
+skip_reason=""
 
 IFS=',' read -r -a engine_list <<<"$engines"
 for engine in "${engine_list[@]}"; do
@@ -80,6 +80,12 @@ for engine in "${engine_list[@]}"; do
     mkdir -p "$folder"
     AIIA_BROWSER_WORK="$folder" node "$repo/tools/browser/$name.mjs" --engine "$engine" >"$log" 2>&1
     code=$?
+    # A script that needs the oracle and finds none prints `skipped: <why>` and exits with 0.
+    if grep -q '^skipped: ' "$log"; then
+      echo "$name $engine skipped"
+      if [ -z "$skip_reason" ]; then skip_reason="$(grep -m1 '^skipped: ' "$log")"; fi
+      continue
+    fi
     # Each check prints `[engine] row pass|FAIL  name (detail)`. The last lines say `N of M checks
     # pass`. A script that stops early has no such line.
     summary="$(grep -E '^[0-9]+ of [0-9]+ checks pass' "$log" | tail -1)"
@@ -104,4 +110,5 @@ for engine in "${engine_list[@]}"; do
     fi
   done
 done
+if [ -n "$skip_reason" ]; then echo "$skip_reason"; fi
 exit "$status"

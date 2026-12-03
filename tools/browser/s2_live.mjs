@@ -19,7 +19,11 @@ import http from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import { loadPlaywright, makeShell, openPage, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+
+// The Python oracle is the backend of this script or its reference. Without it the script says so
+// and exits with status 0.
+skipWithoutOracle();
 
 const run = promisify(execFile);
 const args = process.argv.slice(2);
