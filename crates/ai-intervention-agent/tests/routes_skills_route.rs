@@ -8,7 +8,6 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 
 use ai_intervention_agent::clock::{Clock, ManualClock};
 use ai_intervention_agent::config::sections::validate_section;
@@ -21,31 +20,10 @@ use ai_intervention_agent::web::hosts::FixedCards;
 use ai_intervention_agent::web::state::WebSettings;
 use ai_intervention_agent::web::{self, AppState};
 use axum::Router;
-use routes_support::{Answer, get};
+use routes_support::{Answer, FailsOnCue, get};
 use serde_json::{Value, json};
 
 mod routes_support;
-
-/// A clock that fails when it is told to, as a scan that goes wrong. The skill route is the one
-/// reader of the monotonic clock on its path, and it reads it inside the blocking task.
-struct FailsOnCue {
-    wall: ManualClock,
-    armed: AtomicBool,
-}
-
-impl Clock for FailsOnCue {
-    fn unix_seconds(&self) -> f64 {
-        self.wall.unix_seconds()
-    }
-
-    fn monotonic_seconds(&self) -> f64 {
-        assert!(
-            !self.armed.load(Ordering::SeqCst),
-            "the scan fails: /Users/secret/path exploded, config store unavailable"
-        );
-        self.wall.monotonic_seconds()
-    }
-}
 
 fn app_on(skill_dirs: &[String], clock: Arc<dyn Clock>) -> Router {
     let mut config = Config::default();
@@ -205,15 +183,12 @@ fn a_section_without_the_setting_holds_the_auto_locations() {
 /// the 500 answer. The answer must say nothing of the cause.
 #[tokio::test]
 async fn work_that_fails_gives_a_generic_error() {
-    let clock = Arc::new(FailsOnCue {
-        wall: ManualClock::new(1_700_000_000.0),
-        armed: AtomicBool::new(false),
-    });
+    let clock = Arc::new(FailsOnCue::new(1_700_000_000.0));
     let app = app_on(
         &setting(&[Path::new("/nonexistent/aiia-routes")]),
         clock.clone(),
     );
-    clock.armed.store(true, Ordering::SeqCst);
+    clock.arm();
 
     let answer = get(&app, "/api/skills").await;
 

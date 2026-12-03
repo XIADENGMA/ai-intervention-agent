@@ -7,7 +7,9 @@
 #![allow(dead_code)]
 
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicBool, Ordering};
 
+use ai_intervention_agent::clock::{Clock, ManualClock};
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::extract::ConnectInfo;
@@ -19,6 +21,52 @@ use tower::ServiceExt;
 
 /// The port that the apps of these tests listen on.
 pub const PORT: u16 = 8081;
+
+/// A clock that fails when it is told to, as a route whose work goes wrong. The routes read the
+/// clocks inside their blocking task, so a failure is the uncaught exception of the Python route.
+pub struct FailsOnCue {
+    wall: ManualClock,
+    monotonic_fails: AtomicBool,
+    unix_fails: AtomicBool,
+}
+
+impl FailsOnCue {
+    pub fn new(unix_seconds: f64) -> Self {
+        Self {
+            wall: ManualClock::new(unix_seconds),
+            monotonic_fails: AtomicBool::new(false),
+            unix_fails: AtomicBool::new(false),
+        }
+    }
+
+    /// From now on a read of the monotonic clock panics.
+    pub fn arm(&self) {
+        self.monotonic_fails.store(true, Ordering::SeqCst);
+    }
+
+    /// From now on a read of the wall clock panics.
+    pub fn arm_wall(&self) {
+        self.unix_fails.store(true, Ordering::SeqCst);
+    }
+}
+
+impl Clock for FailsOnCue {
+    fn unix_seconds(&self) -> f64 {
+        assert!(
+            !self.unix_fails.load(Ordering::SeqCst),
+            "the work fails: /Users/secret/path exploded, config store unavailable"
+        );
+        self.wall.unix_seconds()
+    }
+
+    fn monotonic_seconds(&self) -> f64 {
+        assert!(
+            !self.monotonic_fails.load(Ordering::SeqCst),
+            "the work fails: /Users/secret/path exploded, config store unavailable"
+        );
+        self.wall.monotonic_seconds()
+    }
+}
 
 pub struct Answer {
     pub status: u16,
