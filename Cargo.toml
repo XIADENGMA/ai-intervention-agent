@@ -116,3 +116,8 @@ opt-level = "z"
 panic = "abort"
 # wasm-bindgen reads the target_features section, which `strip = true` removes.
 strip = "debuginfo"
+
+# `cargo xtask` runs in the dev profile. Brotli at quality 11 on the 1.7 MB module takes minutes
+# without optimization, and `build-ui` and `size-gate` each do it.
+[profile.dev.package.brotli]
+opt-level = 3

@@ -212,11 +212,16 @@ export async function startRust({ work, binary = rustBinary(), prompt = "# Hello
 // A copy of the page of the oracle for the WebAssembly page: the external scripts of the old
 // page are gone and `boot.js` stands in their place. The inline scripts stay, because they carry
 // the page globals. The nonce is fixed so that the copy can be served again and again. The CSP
-// gets `'wasm-unsafe-eval'`.
+// gets `'wasm-unsafe-eval'`. `marked.js` stays, as it does in the template: the page calls it to
+// parse a message, and without it every message shows as a plain block.
+const KEPT_SCRIPTS = ["/static/js/marked.js"];
+
 export function makeShell(html, csp, version, nonce = FIXED_NONCE) {
   const original = /nonce-([A-Za-z0-9_-]+)/.exec(csp)[1];
   let out = html.split(original).join(nonce);
-  out = out.replace(/<script\b[^>]*\bsrc="[^"]*"[^>]*>\s*<\/script>/g, "");
+  out = out.replace(/<script\b[^>]*\bsrc="[^"]*"[^>]*>\s*<\/script>/g, (tag) =>
+    KEPT_SCRIPTS.some((src) => tag.includes(src)) ? tag : "",
+  );
   out = out.replace(/<link\b[^>]*\brel="preload"[^>]*\bas="script"[^>]*\/?>/g, "");
   const loader = `<script type="module" nonce="${nonce}" src="/static/js/wasm/boot.js?v=${version}"></script>`;
   out = out.replace("</body>", `${loader}\n  </body>`);
