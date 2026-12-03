@@ -56,7 +56,23 @@ impl Listener {
     where
         E: FromWasmAbi + 'static,
     {
-        let closure = Closure::<dyn FnMut(E)>::new(handler);
+        Self::register_boxed(target, kind, capture, Box::new(handler))
+    }
+
+    /// The part of `register` that does not depend on the type of the closure. Each call site has
+    /// a closure of its own, and a copy of all this for each of them was the bulk of the code of
+    /// every `init`. Now there is one copy for each type of event.
+    #[inline(never)]
+    fn register_boxed<E>(
+        target: &EventTarget,
+        kind: &str,
+        capture: bool,
+        handler: Box<dyn FnMut(E)>,
+    ) -> Result<Self, WebError>
+    where
+        E: FromWasmAbi + 'static,
+    {
+        let closure = Closure::<dyn FnMut(E)>::wrap_assert_unwind_safe(handler);
         let function: js_sys::Function =
             closure.as_ref().unchecked_ref::<js_sys::Function>().clone();
         target
