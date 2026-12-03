@@ -10,8 +10,9 @@
 //! - `test_dialogs_leave_ime_keys_alone_r1042.py`: the code box half. The settings panel half is
 //!   in `crates/aiia-ui/src/settings/tests.rs`.
 //!
-//! The browser rows `GPA-01` to `GPA-04` of `tools/browser/g_page_a.mjs` press the same keys on the
-//! real page, over each of the dialogs, in Chromium and WebKit.
+//! The browser rows `GPA-01` (the keys behind each dialog) and `GPA-02` (the keys of an input
+//! method) of `tools/browser/g_page_a.mjs` press the same keys on the real page, in Chromium and
+//! WebKit.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -122,7 +123,12 @@ fn press_all(platform: &str, modal_open: bool, counts: &mut Counts) -> Vec<(&'st
 }
 
 // `test_the_keys_do_nothing_behind_a_dialog_and_work_again_after_it` (`source` is `app.js` or the
-// build `app.min.js`: the Rust page has one source, so each platform is one case here).
+// build `app.min.js`: the Rust page has one source, so each platform is one case here). The first
+// round is `test_with_no_dialog_open_the_keys_work`. The second round is
+// `test_an_open_dialog_keeps_the_keys_from_acting_on_the_answer`: its `taken` list is the
+// `prevented` flags, Delete false and the other two true. The three dialogs of that test
+// (settings, image, help) differ only in the DOM that makes the page ask `modal_open`. Browser row
+// GPA-01 opens each of them on the real page.
 #[test]
 fn the_keys_do_nothing_behind_a_dialog_and_work_again_after_it() {
     for platform in PLATFORMS {
@@ -225,6 +231,10 @@ fn delete_still_leaves_a_field_and_an_empty_strip_alone() {
 // `test_the_page_shortcut_does_not_send_the_answer_behind_a_dialog` (one case per platform):
 // the send key is taken in both states, and it sends only with no dialog open. The Python test
 // also records the selector that the page asked: it is the same text for every question.
+// `test_an_open_dialog_keeps_the_shortcut_from_sending_the_answer` (settings, image, help) is the
+// same rule with a different DOM, in browser row GPA-01.
+// `test_the_page_asks_the_same_question_as_the_task_keys` counts a selector in two old files: the
+// Rust page has the one constant `OPEN_MODAL_SELECTOR`.
 #[test]
 fn the_page_shortcut_does_not_send_the_answer_behind_a_dialog() {
     assert_eq!(
