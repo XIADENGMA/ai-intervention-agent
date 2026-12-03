@@ -9,9 +9,11 @@
 //! source structure), `tests/test_normal_outcomes_are_not_errors_r935.py::
 //! test_a_question_nobody_answered_in_time_is_info_not_an_error`,
 //! `tests/test_task_timeout_explicit_guard_r702.py::TestMcpPayloadOmitsConfigTimeout` and
-//! `tests/test_feat_loop_engineering_p1.py::TestMcpToolSurface::test_payload_passthrough_source`.
-//! The other case of that class, `test_tool_signature_has_loop_params`, is held by the tool list
-//! in `contract/mcp/golden/mcp_modern_discover.json`.
+//! `tests/test_feat_loop_engineering_p1.py::TestMcpToolSurface::test_payload_passthrough_source`
+//! and `tests/test_feat_mining3_header_chip.py::TestMCPSchema::test_header_label_in_post_payload`.
+//! The other case of each of those classes, `test_tool_signature_has_loop_params` and
+//! `test_header_label_in_signature`, is held by the tool list in
+//! `contract/mcp/golden/mcp_modern_discover.json`.
 
 mod fake_web_ui;
 mod tasks_gap_support;
@@ -372,12 +374,15 @@ async fn the_post_names_no_countdown_so_the_task_follows_the_config() {
     );
 }
 
-/// Locks `TestMcpToolSurface::test_payload_passthrough_source` of p1. The Python test searches the
-/// source of the call for `"loop_id": loop_id` and the four fields after it. The wire shows that
-/// each field of the call is in the body of the post, under its own name, with its own value.
+/// Locks `TestMcpToolSurface::test_payload_passthrough_source` of p1 and
+/// `TestMCPSchema::test_header_label_in_post_payload` of mining3. The Python tests search the
+/// source of the call for `"loop_id": loop_id`, the four fields after it and the header label. The
+/// wire shows that each field of the call is in the body of the post, under its own name, with its
+/// own value.
 #[tokio::test]
-async fn the_loop_fields_of_the_call_are_in_the_post() {
+async fn the_loop_fields_and_the_header_label_are_in_the_post() {
     let fields = [
+        ("header_label", "Review"),
         ("loop_id", "refactor-auth"),
         ("loop_objective", "Move the session code to the new library"),
         ("loop_phase", "verify"),
