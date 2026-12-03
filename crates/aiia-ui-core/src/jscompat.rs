@@ -70,7 +70,8 @@ pub fn to_upper_case(text: &str) -> String {
 ///
 /// Rust prints `1e21` where JavaScript prints `1e+21`, and `100.0` where JavaScript prints `100`.
 /// The digits come from Rust's shortest round trip form, which is the form that JavaScript asks
-/// for. Negative zero prints as `0`.
+/// for, except when two candidates are equally close: JavaScript takes the even one and Rust the
+/// upper one (see `shortest_digits`). Negative zero prints as `0`.
 pub fn number_to_string(x: f64) -> String {
     if x.is_nan() {
         return "NaN".to_owned();
@@ -82,11 +83,7 @@ pub fn number_to_string(x: f64) -> String {
         return if x < 0.0 { "-Infinity" } else { "Infinity" }.to_owned();
     }
     let (sign, magnitude) = if x < 0.0 { ("-", -x) } else { ("", x) };
-    // `{:e}` gives the shortest digits that read back as the same double, as `d.ddde<exp>`.
-    let sci = format!("{magnitude:e}");
-    let (mantissa, exponent) = sci.split_once('e').unwrap_or((sci.as_str(), "0"));
-    let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
-    let exponent: i32 = exponent.parse().unwrap_or(0);
+    let (digits, exponent) = shortest_digits(magnitude);
     let k = digits.len() as i32;
     // The value is 0.digits * 10^n.
     let n = exponent + 1;
@@ -106,6 +103,53 @@ pub fn number_to_string(x: f64) -> String {
         }
     };
     format!("{sign}{body}")
+}
+
+/// The digits and the decimal exponent of the shortest text that reads back as `x`, as ECMAScript
+/// picks them: the closest to `x` among the shortest, and the even one when two are equally close.
+///
+/// Rust's `{:e}` also gives the shortest and closest digits, but it takes the upper one of a tie.
+/// This copy came from the `js` module of S2, which found the case with the recording `ui_js`:
+/// `582310839090496.25` prints as `582310839090496.2`.
+fn shortest_digits(x: f64) -> (String, i32) {
+    let scientific = format!("{x:e}");
+    let (mantissa, exponent) = scientific
+        .split_once('e')
+        .unwrap_or((scientific.as_str(), "0"));
+    let digits: String = mantissa.chars().filter(|c| *c != '.').collect();
+    let exponent: i32 = exponent.parse().unwrap_or(0);
+    match even_neighbour_of_tie(x, &digits, exponent) {
+        Some(even) => (even, exponent),
+        None => (digits, exponent),
+    }
+}
+
+/// When `digits` end in an odd digit, the lower neighbour with one less in the last place may be
+/// exactly as close to `x`. That is so when `x` is exactly half way between them, which shows in
+/// its exact expansion as the lower digits followed by a 5 and then only zeros. The neighbour
+/// wins if it reads back as `x`.
+fn even_neighbour_of_tie(x: f64, digits: &str, exponent: i32) -> Option<String> {
+    let bytes = digits.as_bytes();
+    let last = *bytes.last()?;
+    if bytes.len() < 2 || (last - b'0').is_multiple_of(2) {
+        return None;
+    }
+    let mut lower = digits[..digits.len() - 1].to_owned();
+    lower.push(char::from(last - 1));
+    let exact = format!("{x:.799e}");
+    let exact_digits: String = exact
+        .split_once('e')
+        .map_or("", |(mantissa, _)| mantissa)
+        .chars()
+        .filter(|c| *c != '.')
+        .collect();
+    let (head, tail) = exact_digits.split_at(lower.len().min(exact_digits.len()));
+    let is_tie = head == lower && tail.starts_with('5') && tail[1..].bytes().all(|b| b == b'0');
+    if !is_tie {
+        return None;
+    }
+    let text = format!("{}.{}e{exponent}", &lower[..1], &lower[1..]);
+    (text.parse::<f64>().ok() == Some(x)).then_some(lower)
 }
 
 /// `x.toFixed(digits)` for `digits` from 0 to 20.
@@ -724,5 +768,116 @@ mod tests {
     fn lone_surrogate_escapes_are_replaced() {
         let value = parse_json(r#"{"a":"x\ud800y\udc00z\ud83d\ude00"}"#).expect("parse");
         assert_eq!(value["a"], "x\u{fffd}y\u{fffd}z\u{1f600}");
+    }
+
+    // These five tests came from the copy of the rules in `js.rs`, which was deleted.
+    #[test]
+    fn rounding_goes_up_at_a_half_for_every_sign() {
+        let cases = [
+            (0.5, 1.0),
+            (1.5, 2.0),
+            (2.5, 3.0),
+            (-0.5, -0.0),
+            (-1.5, -1.0),
+            (-2.5, -2.0),
+            (0.49999999999999994, 0.0),
+            (-0.2, -0.0),
+            (3399.9999999999995, 3400.0),
+        ];
+        for (input, want) in cases {
+            let got = math_round(input);
+            assert_eq!(got, want, "Math.round({input})");
+            assert_eq!(
+                got.is_sign_negative(),
+                want.is_sign_negative(),
+                "sign of Math.round({input})"
+            );
+        }
+        assert!(math_round(f64::NAN).is_nan());
+        assert_eq!(math_round(f64::INFINITY), f64::INFINITY);
+    }
+
+    #[test]
+    fn numbers_read_from_text_by_the_rules_of_the_engine() {
+        let numbers = [
+            ("", 0.0),
+            ("  ", 0.0),
+            ("12", 12.0),
+            (" 12\n", 12.0),
+            ("\u{a0}7\u{3000}", 7.0),
+            ("+5", 5.0),
+            ("-5", -5.0),
+            ("1.", 1.0),
+            (".5", 0.5),
+            ("1e3", 1000.0),
+            ("1E-2", 0.01),
+            ("0x10", 16.0),
+            ("0XfF", 255.0),
+            ("0o17", 15.0),
+            ("0b101", 5.0),
+            ("Infinity", f64::INFINITY),
+            ("-Infinity", f64::NEG_INFINITY),
+            ("007", 7.0),
+        ];
+        for (text, want) in numbers {
+            assert_eq!(string_to_number(text), want, "Number({text:?})");
+        }
+        let not_numbers = [
+            "abc", "1_0", "1 2", ".", "e5", "1e", "+", "-0x10", "0x", "0b2", "inf", "infinity",
+            "nan", "NaN", "Infinit", "١٢", "1,5", "--1", "0x1g", "1e+",
+        ];
+        for text in not_numbers {
+            assert!(
+                string_to_number(text).is_nan(),
+                "Number({text:?}) must be NaN"
+            );
+        }
+        assert!(string_to_number("-0").is_sign_negative());
+    }
+
+    #[test]
+    fn numbers_print_the_way_the_engine_prints_them() {
+        let cases = [
+            (0.0, "0"),
+            (-0.0, "0"),
+            (1.0, "1"),
+            (-1.5, "-1.5"),
+            (0.1, "0.1"),
+            (100.0, "100"),
+            (1e21, "1e+21"),
+            (1e20, "100000000000000000000"),
+            (123456789012345680000.0, "123456789012345680000"),
+            (1.5e-7, "1.5e-7"),
+            (0.000001, "0.000001"),
+            (0.0000001, "1e-7"),
+            (5e-324, "5e-324"),
+            (1.7976931348623157e308, "1.7976931348623157e+308"),
+            (f64::NAN, "NaN"),
+            (f64::INFINITY, "Infinity"),
+            (f64::NEG_INFINITY, "-Infinity"),
+            (3400.0, "3400"),
+            (0.30000000000000004, "0.30000000000000004"),
+            (582_310_839_090_496.0 + 0.25, "582310839090496.2"),
+            (582_310_839_090_496.0 + 0.75, "582310839090496.8"),
+        ];
+        for (number, want) in cases {
+            assert_eq!(number_to_string(number), want, "String({number:?})");
+        }
+    }
+
+    #[test]
+    fn encoding_keeps_the_marks_that_the_function_keeps() {
+        assert_eq!(encode_uri_component("12"), "12");
+        assert_eq!(encode_uri_component("a b&c=d/é"), "a%20b%26c%3Dd%2F%C3%A9");
+        assert_eq!(encode_uri_component("-_.!~*'()"), "-_.!~*'()");
+        assert_eq!(encode_uri_component("😀"), "%F0%9F%98%80");
+    }
+
+    #[test]
+    fn trimming_strips_what_the_engine_strips() {
+        assert_eq!(trim("\u{feff} a b \u{2028}"), "a b");
+        assert_eq!(trim("\u{85}a\u{85}"), "\u{85}a\u{85}");
+        assert_eq!(trim("\u{180e}a"), "\u{180e}a");
+        assert_eq!(trim(" \t\n"), "");
     }
 }

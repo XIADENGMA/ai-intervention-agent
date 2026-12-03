@@ -56,6 +56,25 @@ const playwright = loadPlaywright();
 const startOracle = () => startOracleIn({ work: WORK });
 const startServer = (oracle) => startProxy(oracle);
 
+// The oracle with `--prompt` has a config that says "has content" and an empty queue, so the page
+// shows the task page for a moment and then the waiting page. A task in the queue makes the page
+// keep the task page. The timeout is long, so that the task is still there at the end of a run.
+async function addTask(oracle, id = "s1-task") {
+  const response = await fetch(`${oracle.base}/api/tasks`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      task_id: id,
+      prompt: "# S1 task",
+      predefined_options: ["A", "B"],
+      predefined_options_defaults: [true, false],
+      auto_resubmit_timeout: 3000,
+      header_label: id,
+    }),
+  });
+  if (response.status < 200 || response.status >= 300) throw new Error(`the oracle refused the task: ${response.status}`);
+}
+
 // A shell that the Rust page cannot bind: one id is missing, one id names the wrong element.
 function breakShell(html) {
   let out = html.replace('id="submit-btn"', 'id="submit-btn-renamed"');
@@ -288,19 +307,26 @@ function diffMaps(a, b) {
   return { onlyOld: onlyA, onlyRust: onlyB, different };
 }
 
-// Slots that the old scripts write again after the translation pass. The page of S1 has none of
-// those scripts, so the slots keep the plain text of the table. Each entry names the old code and
-// the slice that ports it.
+// Slots that the old scripts write again after the translation pass. Each entry names the old code
+// and the slice that ports it. The slots keep the plain text of the table in the Rust page: this
+// is the part of the check that the later slices have not changed.
 const REWRITTEN_LATER = {
   "title:page.themeToggle": "theme.js updateToggleButton writes 'Theme: ...' (S10)",
   "aria-label:page.themeToggle": "theme.js updateToggleButton writes 'Theme: ...' (S10)",
   "title:settings.openConfigInIde": "settings-manager.js initOpenConfigFileButton writes 'Open with <editor>' (S9)",
-  "text:settings.detecting": "settings-manager.js updateStatus builds the four notification rows (S8, S9)",
   "text:page.loading": "app.js and multi_task.js replace the content of #description when a task shows (S2, S7)",
   "value:page.loading": "settings-manager.js writes the config file path into #config-file-path and drops data-i18n-value (S9)",
 };
 
+// Slots that a merged slice writes when the page starts. The old page writes them later, when the
+// dialog opens, so the two pages differ at boot. The owner compares the rows with the old page in
+// its own script (`s9_settings.mjs`). Here the text has to be a sentence and not a template or a key.
+const WRITTEN_AT_START = {
+  "text:settings.detecting": "settings-manager.js updateStatus builds the four notification rows (S9, with S8)",
+};
+
 const slotName = (key) => key.slice(0, key.indexOf("#"));
+const isSentence = (text) => Boolean(text) && !/\{\{/.test(text) && !/^[A-Za-z]+(\.[A-Za-z0-9]+)+$/.test(text);
 
 function lookupTable(lang, key) {
   const table = JSON.parse(fs.readFileSync(path.join(REPO, "src/ai_intervention_agent/static/locales", `${lang}.json`), "utf8"));
@@ -315,6 +341,11 @@ function judge(diff, lang, rustMap) {
   if (diff.onlyOld.length) faults.push(...diff.onlyOld.map((key) => `only in the old page: ${key}`));
   for (const key of diff.onlyRust) {
     const slot = slotName(key);
+    if (WRITTEN_AT_START[slot]) {
+      owned.add(slot);
+      if (!isSentence(rustMap[key])) faults.push(`${key}: Rust wrote ${JSON.stringify(rustMap[key])}, a row of the dialog must be a sentence`);
+      continue;
+    }
     if (!REWRITTEN_LATER[slot]) {
       faults.push(`only in the Rust page: ${key}`);
       continue;
@@ -327,6 +358,11 @@ function judge(diff, lang, rustMap) {
   }
   for (const item of diff.different) {
     const slot = slotName(item.key);
+    if (WRITTEN_AT_START[slot]) {
+      owned.add(slot);
+      if (!isSentence(item.rust)) faults.push(`${item.key}: Rust wrote ${JSON.stringify(item.rust)}, a row of the dialog must be a sentence`);
+      continue;
+    }
     if (!REWRITTEN_LATER[slot]) {
       faults.push(`different: ${item.key}: old ${JSON.stringify(item.old)} Rust ${JSON.stringify(item.rust)}`);
       continue;
@@ -383,7 +419,7 @@ function documentedCalls() {
   return calls;
 }
 
-async function runEngine(engineName, oracle, site, waitingSite) {
+async function runEngine(engineName, oracle, site, waitingSite, taskSite) {
   const engine = playwright[engineName];
   const browser = await engine.launch();
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
@@ -465,11 +501,11 @@ async function runEngine(engineName, oracle, site, waitingSite) {
 
     // -- toast and inline statuses -----------------------------------------------------------
     // The page chooses by itself between the task page and the waiting page: the oracle with a
-    // prompt gives the task page, and the oracle without one gives the waiting page. The checks
-    // wait for the choice and do not write it.
+    // task in its queue gives the task page, and the oracle without one gives the waiting page.
+    // The checks wait for the choice and do not write it.
     await section("status", async () => {
-      site.state.variant = "auto";
-      const { page, logs } = await openPage(context, `${site.base}/`);
+      taskSite.state.variant = "auto";
+      const { page, logs } = await openPage(context, `${taskSite.base}/`);
       await page.bringToFront();
       await waitForPage(page, "task");
 
@@ -627,8 +663,8 @@ async function runEngine(engineName, oracle, site, waitingSite) {
 
     // -- teardown ----------------------------------------------------------------------------
     await section("teardown", async () => {
-      site.state.variant = "auto";
-      const { page, logs } = await openPage(context, `${site.base}/`);
+      taskSite.state.variant = "auto";
+      const { page, logs } = await openPage(context, `${taskSite.base}/`);
       await waitForPage(page, "task");
       const outcome = await page.evaluate(async ({ appUrl }) => {
         const glue = await import(appUrl);
@@ -777,10 +813,16 @@ async function main() {
   // The oracle without a prompt has no task, so its page is the waiting page.
   const waitingOracle = await startOracleIn({ work: path.join(WORK, "waiting"), prompt: "" });
   const waitingSite = await startServer(waitingOracle);
+  // The oracle with a task in its queue has the task page.
+  const taskOracle = await startOracleIn({ work: path.join(WORK, "task") });
+  await addTask(taskOracle);
+  const taskSite = await startServer(taskOracle);
   const reports = [];
   try {
     const waitingShell = await waitingOracle.render("auto");
     waitingSite.state.shells.set("auto", makeShell(waitingShell.html, waitingShell.csp, VERSION));
+    const taskShell = await taskOracle.render("auto");
+    taskSite.state.shells.set("auto", makeShell(taskShell.html, taskShell.csp, VERSION));
     for (const lang of ["auto", "en", "zh-CN", "zh-TW"]) {
       const { html, csp } = await oracle.render(lang);
       site.state.shells.set(lang, makeShell(html, csp, VERSION));
@@ -794,7 +836,7 @@ async function main() {
     }
     console.log(`oracle on ${oracle.base}, static copy on ${site.base}, wasm version ${VERSION}`);
     for (const engineName of ENGINES) {
-      const report = ONLY === "old" ? { engine: engineName } : await runEngine(engineName, oracle, site, waitingSite);
+      const report = ONLY === "old" ? { engine: engineName } : await runEngine(engineName, oracle, site, waitingSite, taskSite);
       if (ONLY === "old") {
         report.old = await collectOldPage(engineName, oracle);
         console.log(`[${engineName}] the old page switched through ${Object.keys(report.old).join(", ")}`);
@@ -827,6 +869,8 @@ async function main() {
     oracle.stop();
     waitingSite.close();
     waitingOracle.stop();
+    taskSite.close();
+    taskOracle.stop();
   }
   fs.writeFileSync(OUT, JSON.stringify({ version: VERSION, results, reports }, null, 2));
   const failed = results.filter((item) => !item.pass);
