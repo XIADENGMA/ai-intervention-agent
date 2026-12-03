@@ -20,7 +20,7 @@
 
 **症状**：没有提问弹出，工具几秒内就返回了。MCP 日志里有
 `端口 127.0.0.1:8080 已被占用（health-check 未识别为本服务）。`（`port_in_use`），
-或者 Web UI 日志里有 `Address already in use` 或 `Errno 48`。浏览器打不开
+或者 Web UI 日志里有 `Address already in use` 和 `Port 8080 is in use by another program`。浏览器打不开
 `http://127.0.0.1:8080`。
 
 **原因**：`8080`（`web_ui.port`）被占，或者有程序对 `GET /api/health` 回了 200，
@@ -57,7 +57,6 @@ export AI_INTERVENTION_AGENT_WEB_UI_PORT=8181
 
 # B: 永久：
 ai-intervention-agent --print-config      # JSON 里的 config_file_path
-uvx ai-intervention-agent --print-config  # uvx 同样适用
 # 然后编辑 config.toml：
 #   [web_ui]
 #   port = 8181
@@ -108,7 +107,7 @@ lsof -nP -iTCP:8080 -sTCP:LISTEN         # 一分钟后仍在监听的进程：�
 | ----------------- | -------------------------------------- | ---- |
 | **Web**           | 标签在后台或权限被阻止                   | 开着 **自动申请通知权限**（默认）时，首次点击时允许；或打开 设置 → 通知，点 **测试通知**。展开 **通知检测**：**通知权限** 若为 `已拒绝，请在浏览器的网站设置里允许`，请在浏览器里允许这个网站。Safari：系统设置 → 通知 → Safari。 |
 | **声音**          | `notification.sound_mute = true` 或音量 0 | 设置 → 通知 → **声音与震动**：关掉 **静音**，调高 **音量**。在你点击、按键或轻触页面之前，浏览器会一直锁住声音。在 iOS 上，别的应用占用过音频后，要再轻触一次。 |
-| **系统（plyer）** | `system_enabled = false`（默认）       | 设 `system_enabled = true`。macOS 上这个渠道还需要 `pyobjus`（不随包安装）；没装时渠道会被跳过，日志里有说明。VS Code 扩展通过 `macos_native_enabled = true` 显示它自己的 macOS 横幅。Linux：`libnotify`；Windows：Toast。 |
+| **系统**          | `system_enabled = false`（默认）       | 设 `system_enabled = true`。这个渠道用操作系统的通知服务（Linux 上是 D-Bus 会话总线上的服务，Windows 上是 Toast）。系统拒绝一条通知时，日志里有一行 `ERROR`：`system notification failed; the channel is off`，之后这个渠道一直关着，直到下次启动。VS Code 扩展通过 `macos_native_enabled = true` 显示它自己的 macOS 横幅。 |
 | **Bark**          | key 错、不可达、回环地址（`localhost` / `127.x.x.x` / `::1` 或 `0.0.0.0` / `::`） | `curl -v "$BARK_URL/$DEVICE_KEY/test"`。设 `bark_action = "url"` 与 `bark_url_template = "{base_url}/?task_id={task_id}"`。把 LAN 建议写入 `web_ui.external_base_url`。见 [`configuration.zh-CN.md`](configuration.zh-CN.md)。 |
 
 Bark 直接发往 `bark_url`，不读 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`。若在设了代理变量的终端里 `curl -v "$BARK_URL/$DEVICE_KEY/test"` 能通、推送却始终没到，说明推送未走代理。只能经代理访问外网时，在应用之下路由（VPN / TUN），或把 `bark_url` 指向网络能直连的服务器。
@@ -179,15 +178,15 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 
 `0.0.0.0` 不能作为 `external_base_url`（绑定通配符，手机不可达）。
 
-## 9. 本地 CI Gate 挂了，但 GitHub Actions 是绿的（或反过来）
+## 9. 本地的检查挂了，但 GitHub Actions 是绿的（或反过来）
 
-**症状**：`uv run python scripts/ci_gate.py` 的结果和 CI 不一致。
+**症状**：`cargo test --workspace`、`cargo clippy` 或别的检查，结果和 CI 不一致。
 
 **原因和修复**：
 
-- 你的环境和锁文件不一致：运行 `make install`（即 `uv sync --frozen --all-groups`）。CI 同样用 `--frozen`。
+- 你的 Rust 工具链和 CI 不同：仓库要求 `stable` 通道（`rust-toolchain.toml`），以及 Rust 1.90 或更新（`Cargo.toml` 里的 `rust-version`）。新的 stable 版本可能带来新的 lint。运行 `rustup update stable`。
+- 你的依赖和锁文件不一致：给 `cargo` 命令加上 `--locked`，让它原样使用 `Cargo.lock`。Python 工具则运行 `make install`（即 `uv sync --frozen --all-groups`）。CI 同样用 `--frozen`。
 - 你的 Node 版本和 CI 不同：CI 用 v24。运行 `fnm exec --using v24.14.0 -- npm run vscode:check`。
-- 你的时区和 CI 不同：运行 `TZ=UTC uv run pytest tests/test_i18n_relative_time_thresholds.py`。
 
 都不是这些原因时，开一个 [bug report][bug]，并在标题里加上 `[ci]`。
 
@@ -207,7 +206,7 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 
 **原因**：这是 [Cursor 已知问题][cursor-ext-host]，常常与本扩展无关。MCP 面板一直是绿的，说明多半是其他扩展的问题。`interactive_feedback` 忽略调用方传入的 `timeout` 和 `timeout_seconds`。
 
-**修复**：运行 **Developer: Restart Extension Host**，并升级 Cursor。MCP 日志里如果有 `处理通知事件失败`（一条 `ERROR` 日志），请开 [issue][bug]。只在等待提问时出现：让 Web UI 或面板保持在前台，并在 `frontend_countdown` 结束前回复。`extensionHost crashed with code 9` 见 §14。
+**修复**：运行 **Developer: Restart Extension Host**，并升级 Cursor。MCP 日志里如果有 `a callback panicked`（一条 `ERROR` 日志），请开 [issue][bug]。只在等待提问时出现：让 Web UI 或面板保持在前台，并在 `frontend_countdown` 结束前回复。`extensionHost crashed with code 9` 见 §14。
 
 [cursor-ext-host]: https://forum.cursor.com/t/how-to-recover-from-extension-host-terminated-unexpectedly-3-times/148772
 
@@ -293,9 +292,9 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 
 **症状**：服务器显示 **Needs Authentication**，或工具列表里多出一个 `mcp_auth` 工具。
 
-**原因**：本服务走 stdio（`uvx ai-intervention-agent`）。只要有错误文本含 `unauthorized` 或 `401`，Cursor 就会加上 `mcp_auth`，并把服务器标成需要认证。例如，Web UI 端口上的另一个程序可能返回这样的错误。
+**原因**：本服务走 stdio（`ai-intervention-agent`）。只要有错误文本含 `unauthorized` 或 `401`，Cursor 就会加上 `mcp_auth`，并把服务器标成需要认证。例如，Web UI 端口上的另一个程序可能返回这样的错误。
 
-**修复**：在 MCP 日志（或 `~/Library/Application Support/Cursor/logs/.../mcp-server-user-*.log`）里搜 `401` 和 `unauthorized`。搜到的话，见 §1。然后运行 **Developer: Reload Window**。Web UI 自己返回的 `403 Forbidden` 页面（日志里写着 `拒绝访问`）是另一个问题，查 `network_security.allowed_networks` 和 `blocked_ips`。
+**修复**：在 MCP 日志（或 `~/Library/Application Support/Cursor/logs/.../mcp-server-user-*.log`）里搜 `401` 和 `unauthorized`。搜到的话，见 §1。然后运行 **Developer: Reload Window**。Web UI 自己返回的 `403 Forbidden` 页面（Web UI 日志里写着 `refused access from <地址>`）是另一个问题，查 `network_security.allowed_networks` 和 `blocked_ips`。
 
 ## 17. 提示词里的本地图片被替换成说明，或显示为破图
 
@@ -326,7 +325,7 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 
 ## 19. Web UI 里的按钮没反应，浏览器里看到 `403 cross_origin_write_blocked`
 
-**症状**：写入失败，返回 `cross_origin_write_blocked`。在反向代理后面或自定义主机上，日志里有 `拒绝跨源写请求`，并带着 `Origin`、`Host` 和 `Sec-Fetch-Site` 的值。
+**症状**：写入失败，返回 `cross_origin_write_blocked`。在反向代理后面或自定义主机上，Web UI 日志里有 `refused a cross-origin write: <方法> <路径> (Origin=…, Host=…, Sec-Fetch-Site=…)`。
 
 **原因**：改变状态的请求必须来自 Web UI 自己的来源，或来自允许的来源。纯 HTTP 的 nginx 如果改写 `Host`，这个匹配就会失败。完整规则见 [`configuration.zh-CN.md`](configuration.zh-CN.md)。
 
@@ -350,7 +349,7 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 **症状**：浏览器显示 `ERR_CONNECTION_REFUSED`，随后恢复。日志里有类似这样的一行：
 `Web UI 没有响应（连续 3 次连接被拒绝），任务 <task_id> 仍在等待，正在重新启动（第 1/3 次）`。
 
-**原因**：任务在等待时，Web UI 退出了。多个窗口共用一个 `web_ui.port`、`kill` 或崩溃都会这样。服务端最多重启 Web UI 3 次，并从包目录下的 `data/tasks-<端口>.json` 恢复任务。重启失败时，日志里有 `重新启动 Web UI 失败`，常见原因见 §1。
+**原因**：任务在等待时，Web UI 退出了。多个窗口共用一个 `web_ui.port`、`kill` 或崩溃都会这样。服务端最多重启 Web UI 3 次，并从 `config.toml` 旁边的 `tasks-<端口>.json` 恢复任务。重启失败时，日志里有 `重新启动 Web UI 失败`，常见原因见 §1。
 
 **修复**：一般等一会儿再刷新页面。页面不恢复的话，运行 `lsof -nP -iTCP:8080 -sTCP:LISTEN`（用你的 `web_ui.port`），看是哪个进程在监听这个端口。
 
@@ -358,9 +357,9 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 
 **症状**：提问显示成等宽的原文块，Markdown 标记还留在里面。Web UI 页面和 VS Code 面板都会这样。
 
-**原因**：两边都在浏览器里用 `marked` 渲染 Markdown，而 `marked` 处理某些很长的输入时会变得非常慢。消息超过 200,000 字符时，改成一个纯文本块显示。服务器原样发送文本，不参与这件事。
+**原因**：两边都在浏览器里渲染 Markdown，而渲染某些很长的输入时会变得非常慢。消息超过 200,000 字符时，改成一个纯文本块显示。服务器原样发送文本，不参与这件事。
 
-面板在另外两种情况下也显示纯文本。一是 `marked` 还没加载好：面板启动时就加载它，最多等 5 秒，加载好后把消息重新画成 Markdown。二是 `marked` 抛出了错误。
+面板用 `marked` 渲染 Markdown，在另外两种情况下也显示纯文本。一是 `marked` 还没加载好：面板启动时就加载它，最多等 5 秒，加载好后把消息重新画成 Markdown。二是 `marked` 抛出了错误。
 
 **修复**：发短一点的消息，或拆成两条。纯文本是完整的，可以读到全部内容。在 VS Code 里把 `ai-intervention-agent.logLevel` 设为 `debug`，每次发生时输出面板里有一行 `message has N characters, rendering as plain text`（N 是长度，不写正文）。
 
@@ -374,7 +373,7 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 
 ## 24. Web UI 显示登录页，或者回 `401`
 
-**症状**：手机或另一台电脑看到一个要 token 的页面。脚本收到 `401`，错误码是 `token_required`、`invalid_token` 或 `token_not_configured`；错了 10 次 token 之后收到带 `Retry-After` 的 `429`。运行 Web UI 的那台电脑上的浏览器仍然正常，用 `http://ai.local:8080` 或那台电脑的局域网地址打开也一样（Web UI 监听 `0.0.0.0` 时）。`serverUrl` 是局域网地址时，VS Code 面板一直是空的。`interactive_feedback` 连续失败三次后停下，原因以 `Web UI 拒绝了新任务（HTTP 401` 开头。每个错误的 token 在日志里有一行 `拒绝来自 <地址> 的请求：API token 不对`；没有设置 token 时，启动日志里还有 `Web UI 监听 0.0.0.0，不只本机能连上，但 network_security.api_token 没有设置`。
+**症状**：手机或另一台电脑看到一个要 token 的页面。脚本收到 `401`，错误码是 `token_required`、`invalid_token` 或 `token_not_configured`；错了 10 次 token 之后收到带 `Retry-After` 的 `429`。运行 Web UI 的那台电脑上的浏览器仍然正常，用 `http://ai.local:8080` 或那台电脑的局域网地址打开也一样（Web UI 监听 `0.0.0.0` 时）。`serverUrl` 是局域网地址时，VS Code 面板一直是空的。`interactive_feedback` 连续失败三次后停下，原因以 `Web UI 拒绝了新任务（HTTP 401` 开头。每个错误的 token 在 Web UI 日志里有一行 `refused <地址>: the API token is not right (<方法> <路径>)`（登录页上输错时是 `refused the sign-in of <地址>: the API token is not right`）；没有设置 token 时，启动日志里还有 `the Web UI listens on 0.0.0.0, which is more than this computer, but network_security.api_token is not set`。
 
 **原因**：Web UI 监听的地址不只是本机（`network_security.bind_interface` 是 `0.0.0.0` 或局域网地址）。不在本机的客户端要出示 `network_security.api_token`。这就是[令牌墙](configuration.zh-CN.md#令牌墙)。
 
@@ -386,7 +385,7 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 4. 浏览器一再要求登录：检查它是否为这个地址保存 cookie。换了 `api_token`，所有浏览器都要重新登录，已经打开的页面也一样。它会在约 30 秒内自己刷新到登录页；页面里有你输入的文字或图片时，它提示登录已失效并保留它们：先复制要留的内容，再刷新页面，重新登录。
 5. VS Code 面板：它发不了 token。把 `ai-intervention-agent.serverUrl` 设成本机的地址，例如 `http://localhost:8080`。别的电脑上的 Web UI 用 SSH 隧道（`ssh -L 8080:127.0.0.1:8080 <host>`）。
 6. iPhone 上的快捷指令网页视图：它可能不保存 cookie。把 token 放进快捷指令的地址：`http://ai.local:8080/#token=<token>`。
-7. 看到的是普通的 `403 Forbidden` 页面，不是登录页：`network_security.allowed_networks` 和 `blocked_ips` 的检查在令牌墙之前，客户端的地址没通过。默认的名单是本机加 `192.168.0.0/16`、`10.0.0.0/8`、`172.16.0.0/12`。经 VPN 连来、地址在别的网段的手机（Tailscale 用 `100.64.0.0/10`），或者用 IPv6 连来的手机，要把它的网段加进名单。日志里是 `IP <地址> 不在允许的网络范围内，拒绝访问`；在 `blocked_ips` 里的是 `IP <地址> 在黑名单中，拒绝访问`。
+7. 看到的是普通的 `403 Forbidden` 页面，不是登录页：`network_security.allowed_networks` 和 `blocked_ips` 的检查在令牌墙之前，客户端的地址没通过。默认的名单是本机加 `192.168.0.0/16`、`10.0.0.0/8`、`172.16.0.0/12`。经 VPN 连来、地址在别的网段的手机（Tailscale 用 `100.64.0.0/10`），或者用 IPv6 连来的手机，要把它的网段加进名单。两个名单拦下的请求，Web UI 日志里都是 `refused access from <地址>`。
 
 ## 25. 代码块没有颜色
 
