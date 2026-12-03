@@ -408,9 +408,14 @@ async fn an_older_python_web_ui_without_tasks_is_replaced_by_the_rust_one() {
     assert_eq!(started.len(), 1, "{}", peer.logs());
     assert!(started[0].running);
 
-    // The Rust Web UI has no lease routes yet. The release finds none, and the manager ends the
-    // process that it started.
-    assert_eq!(manager.release_lease().await, None);
+    // The Rust Web UI keeps leases as the Python one does. This manager holds the only one, so
+    // the release leaves none and the Web UI ends by itself.
+    let answer = manager
+        .release_lease()
+        .await
+        .expect("the answer to a release");
+    assert_eq!(answer["leases"], 0, "{answer}");
+    assert_eq!(answer["exiting"], true, "{answer}");
     manager.cleanup().await;
     peer.wait_for_silence(Duration::from_secs(15)).await;
 }
