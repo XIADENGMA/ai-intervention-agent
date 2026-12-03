@@ -30,7 +30,7 @@ const option = (name, fallback) => {
 const engines = option("--engine", "chromium,webkit").split(",");
 const only = option("--only", "").split(",").filter(Boolean);
 
-const WORK = "/private/tmp/aiia-ui-s2-live";
+const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s2-live";
 const TOLERANCE_MS = 450;
 const TOAST_TEXT = "The config file changed. Refresh the page to see the latest content.";
 

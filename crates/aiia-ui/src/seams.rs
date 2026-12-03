@@ -124,13 +124,14 @@ pub enum NotifyEvent {
 /// `notificationManager` (`notification-manager.js`) and `testNotification` (`app.js:2352`).
 ///
 /// Which slice calls what: S3 sends the new tasks through [`Notifier::dispatch`]. S4 sends the
-/// help hint and runs the test on `Ctrl+Shift+N`. S9 applies the settings, reads the permission
-/// and the audio state for its status rows, and keeps the custom sound.
+/// help hint and runs the test on `Ctrl+Shift+N`. S9 does not use this seam. It applies the
+/// settings, reads the permission and the audio state for its status rows, and keeps the custom
+/// sound through [`NotifyControl`].
 pub trait Notifier {
     /// `notificationManager.init()`: bind the permission listeners, register the service worker,
-    /// load the sounds. S9 calls it once the stored settings are applied, because the listeners
-    /// need to know whether the person turned the automatic request off. Every call after the
-    /// first gives the same answer.
+    /// load the sounds. S8 calls it once the stored settings are applied (the
+    /// [`SettingsApplied`] seam), because the listeners need to know whether the person turned
+    /// the automatic request off. Every call after the first gives the same answer.
     fn init(&self) -> LocalFuture<()>;
     /// `dispatchEvent`: fire and forget.
     fn dispatch(&self, event: &NotifyEvent);
@@ -256,18 +257,6 @@ pub trait Animations {
     fn retire(&self);
     /// The page leaves the closed state: empty the container and start the sprout again.
     fn reactivate(&self);
-}
-
-/// Keep the page from announcing a change that it made itself. Owner: S2. JS:
-/// `window.suppressLocalConfigChangedEcho(ms)` (`multi_task.js:981`).
-///
-/// The server tells every open page when its configuration changes, and the page that made the
-/// change hears it too. The settings dialog calls this just before each request that changes the
-/// configuration (notification settings, reply settings, language), so that the page ignores the
-/// echo and does not reset a form that the person is still editing.
-pub trait ConfigEcho {
-    /// Ignore `config_changed` events for the next `ms` milliseconds.
-    fn suppress(&self, ms: u32);
 }
 
 /// What `describeTestResult` made of the answers of a test notification.
@@ -566,7 +555,6 @@ pub struct Seams {
     pub theme: Rc<dyn ThemeControl>,
     pub help: Rc<dyn ShortcutHelp>,
     pub animations: Rc<dyn Animations>,
-    pub config_echo: Rc<dyn ConfigEcho>,
     pub notify_control: Rc<dyn NotifyControl>,
     pub settings_applied: Rc<dyn SettingsApplied>,
     pub options: Rc<dyn OptionsView>,
@@ -599,7 +587,6 @@ impl Seams {
             theme: Rc::new(doubles::RecordingThemeControl::default()),
             help: Rc::new(doubles::RecordingShortcutHelp::default()),
             animations: Rc::new(doubles::RecordingAnimations::default()),
-            config_echo: Rc::new(doubles::RecordingConfigEcho::default()),
             notify_control: Rc::new(doubles::FakeNotifyControl::default()),
             settings_applied: Rc::new(doubles::ReadyApplied),
             options: Rc::new(doubles::RecordingOptions::default()),
@@ -661,7 +648,8 @@ pub mod doubles {
         }
     }
 
-    /// Answers with the key, or with the text a test set for it.
+    /// Answers with the key, or with the text a test set for it. When the caller gives arguments,
+    /// the `{{name}}` fillers of the text are filled, as `t(key, params)` of the page does.
     #[derive(Debug)]
     pub struct EchoTranslate {
         pub lang: Cell<Lang>,
@@ -682,12 +670,25 @@ pub mod doubles {
             self.lang.get()
         }
 
-        fn t(&self, key: &str, _args: Option<&Args>) -> String {
-            self.texts
+        fn t(&self, key: &str, args: Option<&Args>) -> String {
+            let text = self
+                .texts
                 .borrow()
                 .get(key)
                 .cloned()
-                .unwrap_or_else(|| key.to_owned())
+                .unwrap_or_else(|| key.to_owned());
+            match args {
+                Some(args) => {
+                    let params: aiia_ui_core::i18n::Params = args
+                        .iter()
+                        .map(|(name, value)| {
+                            (name.clone(), aiia_ui_core::jscompat::JsValue::from(value))
+                        })
+                        .collect();
+                    aiia_ui_core::i18n::interpolate_mustache(&text, Some(&params))
+                }
+                None => text,
+            }
         }
     }
 
@@ -935,34 +936,45 @@ pub mod doubles {
         }
     }
 
-    /// Records the options and the placeholder that the details of a task showed, in order. The
-    /// other two calls of [`OptionsView`] are not what the details of a task make, so they are
-    /// counted apart.
+    /// A task, with the options that were kept for it and the marks of the recommended ones.
+    pub type RememberedSet = (TaskId, Vec<String>, Vec<bool>);
+
+    /// Records what the details of a task asked of the option boxes: the options and the
+    /// placeholder that it showed, and the set that it kept. `order` holds the names of the calls
+    /// in the order they came. The call that switches to a task is not what the details make, so
+    /// it is only counted.
     #[derive(Debug, Default)]
     pub struct ShownOptions {
         pub shown: RefCell<Vec<(Vec<String>, Vec<bool>)>>,
         pub placeholders: RefCell<Vec<Option<String>>>,
-        pub remembered: RefCell<Vec<TaskId>>,
+        pub remembered: RefCell<Vec<RememberedSet>>,
         pub show_remembered_calls: Cell<u32>,
+        pub order: RefCell<Vec<&'static str>>,
     }
 
     impl OptionsView for ShownOptions {
         fn show(&self, options: &[String], defaults: &[bool]) {
+            self.order.borrow_mut().push("show");
             self.shown
                 .borrow_mut()
                 .push((options.to_vec(), defaults.to_vec()));
         }
 
-        fn remember(&self, id: &TaskId, _options: &[String], _defaults: &[bool]) {
-            self.remembered.borrow_mut().push(id.clone());
+        fn remember(&self, id: &TaskId, options: &[String], defaults: &[bool]) {
+            self.order.borrow_mut().push("remember");
+            self.remembered
+                .borrow_mut()
+                .push((id.clone(), options.to_vec(), defaults.to_vec()));
         }
 
         fn show_remembered(&self) {
+            self.order.borrow_mut().push("show_remembered");
             self.show_remembered_calls
                 .set(self.show_remembered_calls.get() + 1);
         }
 
         fn placeholder(&self, placeholder: Option<&str>) {
+            self.order.borrow_mut().push("placeholder");
             self.placeholders
                 .borrow_mut()
                 .push(placeholder.map(str::to_owned));
@@ -1067,6 +1079,16 @@ pub mod doubles {
         }
     }
 
+    /// What a test runs when the window of the config echo is asked for, to see what else had
+    /// happened by then.
+    pub struct EchoProbe(pub Box<dyn Fn(Option<f64>)>);
+
+    impl std::fmt::Debug for EchoProbe {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.write_str("EchoProbe")
+        }
+    }
+
     /// The live updates, as a test sets them: the calls it saw and the answers it was told to
     /// give.
     #[derive(Debug, Default)]
@@ -1076,6 +1098,8 @@ pub mod doubles {
         pub switching: Cell<bool>,
         pub connected: Cell<bool>,
         pub follower: Cell<bool>,
+        /// Runs inside `suppress_config_echo`, after the call is recorded.
+        pub on_echo: RefCell<Option<EchoProbe>>,
     }
 
     impl Live for RecordingLive {
@@ -1111,6 +1135,9 @@ pub mod doubles {
 
         fn suppress_config_echo(&self, ms: Option<f64>) {
             self.calls.push(format!("suppress_config_echo {ms:?}"));
+            if let Some(probe) = self.on_echo.borrow().as_ref() {
+                (probe.0)(ms);
+            }
         }
 
         fn countdown(&self, id: &TaskId) -> Option<CountdownView> {
@@ -1305,18 +1332,6 @@ pub mod doubles {
 
         fn reactivate(&self) {
             self.calls.push("reactivate");
-        }
-    }
-
-    /// Keeps the windows that were asked for, in milliseconds.
-    #[derive(Debug, Default)]
-    pub struct RecordingConfigEcho {
-        pub windows: RefCell<Vec<u32>>,
-    }
-
-    impl ConfigEcho for RecordingConfigEcho {
-        fn suppress(&self, ms: u32) {
-            self.windows.borrow_mut().push(ms);
         }
     }
 
@@ -1782,15 +1797,6 @@ mod tests {
         );
         let seams = Seams::doubles();
         seams.animations.retire();
-    }
-
-    #[test]
-    fn the_echo_double_keeps_the_windows_in_order() {
-        let echo = RecordingConfigEcho::default();
-        echo.suppress(5000);
-        echo.suppress(1);
-        assert_eq!(*echo.windows.borrow(), [5000, 1]);
-        Seams::doubles().config_echo.suppress(5000);
     }
 
     #[test]

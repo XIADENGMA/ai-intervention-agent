@@ -2,8 +2,15 @@
 //!
 //! Replaces `normalizeLang` and `detectLang` of `i18n.js`. The page has three languages and a
 //! pseudo locale for tests. Any other string falls back to English.
+//!
+//! The rules themselves are in [`crate::i18n`] (`normalize_lang`, `detect_lang`), which the
+//! translator uses. [`normalize`] and [`detect`] call them and give the typed answer, so the page
+//! has one copy of each rule.
 
 use std::fmt;
+
+use crate::i18n::{LangSources, detect_lang, lang_to_dir, normalize_lang};
+use crate::jscompat;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Lang {
@@ -29,8 +36,8 @@ impl Lang {
 
     /// The text direction written to `<html dir>`. `i18n.js` knows a list of right-to-left
     /// languages, and none of the four languages of the page is on it.
-    pub const fn dir(self) -> &'static str {
-        "ltr"
+    pub fn dir(self) -> &'static str {
+        lang_to_dir(self.code())
     }
 
     /// The language whose code is exactly `code`, for example `zh-CN`. Use [`normalize`] for a
@@ -46,43 +53,14 @@ impl fmt::Display for Lang {
     }
 }
 
-/// `String.prototype.trim` of JavaScript. Its list of space characters is not the one of
-/// `str::trim`: it has the byte order mark `U+FEFF` and has no `U+0085`.
-fn js_trim(text: &str) -> &str {
-    text.trim_matches(|c: char| {
-        matches!(
-            c,
-            '\u{9}'..='\u{d}'
-                | ' '
-                | '\u{a0}'
-                | '\u{1680}'
-                | '\u{2000}'..='\u{200a}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202f}'
-                | '\u{205f}'
-                | '\u{3000}'
-                | '\u{feff}'
-        )
-    })
-}
-
 /// `normalizeLang`: trim, lower-case, then match the prefix.
 ///
 /// `pseudo`, `xx` and `xx-ac` give the pseudo locale. Anything that starts with `zh` is Chinese:
 /// the traditional script and the regions Taiwan, Hong Kong and Macao give `zh-TW`, the rest
 /// gives `zh-CN`. Everything else, `en` included, gives English.
 pub fn normalize(raw: &str) -> Lang {
-    let lower = js_trim(raw).to_lowercase();
-    if matches!(lower.as_str(), "pseudo" | "xx-ac" | "xx") {
-        return Lang::Pseudo;
-    }
-    if lower.starts_with("zh") {
-        let traditional = matches!(lower.as_str(), "zh-tw" | "zh-hk" | "zh-mo" | "zh-hant")
-            || lower.starts_with("zh-hant-");
-        return if traditional { Lang::ZhTw } else { Lang::ZhCn };
-    }
-    Lang::DEFAULT
+    // `normalize_lang` answers with one of the four codes, so the `or` is never taken.
+    Lang::from_code(normalize_lang(raw)).unwrap_or(Lang::DEFAULT)
 }
 
 /// What the page knows about the language of the visitor, in the order that `detectLang` asks.
@@ -101,40 +79,13 @@ pub struct Hints<'a> {
 
 /// `detectLang`: the first hint that is not empty, normalized. English when there is none.
 pub fn detect(hints: &Hints<'_>) -> Lang {
-    [hints.query, hints.stored, hints.global, hints.navigator]
-        .into_iter()
-        .flatten()
-        .find(|hint| !hint.is_empty())
-        .map_or(Lang::DEFAULT, normalize)
-}
-
-/// `encodeURIComponent`: every byte but the 71 that JavaScript leaves alone becomes `%XX`, with
-/// upper case hex, over the UTF-8 bytes of the text.
-pub fn encode_uri_component(text: &str) -> String {
-    const HEX: &[u8; 16] = b"0123456789ABCDEF";
-    let mut out = String::with_capacity(text.len());
-    for byte in text.bytes() {
-        match byte {
-            b'A'..=b'Z'
-            | b'a'..=b'z'
-            | b'0'..=b'9'
-            | b'-'
-            | b'_'
-            | b'.'
-            | b'!'
-            | b'~'
-            | b'*'
-            | b'\''
-            | b'('
-            | b')' => out.push(char::from(byte)),
-            _ => {
-                out.push('%');
-                out.push(char::from(HEX[usize::from(byte >> 4)]));
-                out.push(char::from(HEX[usize::from(byte & 0x0f)]));
-            }
-        }
-    }
-    out
+    let code = detect_lang(&LangSources {
+        query: hints.query,
+        saved: hints.stored,
+        page_default: hints.global,
+        navigator: hints.navigator,
+    });
+    Lang::from_code(code).unwrap_or(Lang::DEFAULT)
 }
 
 /// The path of the locale file of `lang`, below the base of the locale files. The pseudo locale
@@ -162,7 +113,7 @@ pub fn locale_url(
         None => url,
         Some(version) => {
             let joiner = if url.contains('?') { '&' } else { '?' };
-            format!("{url}{joiner}v={}", encode_uri_component(version))
+            format!("{url}{joiner}v={}", jscompat::encode_uri_component(version))
         }
     }
 }
@@ -172,19 +123,6 @@ mod tests {
     use std::collections::BTreeMap;
 
     use super::*;
-
-    #[test]
-    fn uri_components_keep_the_unreserved_set_and_escape_the_rest_in_upper_case_hex() {
-        assert_eq!(encode_uri_component("AZaz09-_.!~*'()"), "AZaz09-_.!~*'()");
-        assert_eq!(
-            encode_uri_component("a b/c?d=e&f#g"),
-            "a%20b%2Fc%3Fd%3De%26f%23g"
-        );
-        assert_eq!(encode_uri_component("中"), "%E4%B8%AD");
-        assert_eq!(encode_uri_component("é😀"), "%C3%A9%F0%9F%98%80");
-        assert_eq!(encode_uri_component(""), "");
-        assert_eq!(encode_uri_component("%"), "%25");
-    }
 
     #[test]
     fn a_locale_file_has_its_path_and_the_pseudo_locale_its_own_directory() {
