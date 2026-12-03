@@ -133,13 +133,18 @@ The scenarios record each one.
 - The log level belongs to one request. `info` and `debug` let the info logs of a call through. A level of `notice` or above, and no level, stop them.
 - Notifications before the first request are not lost. Eight of them are replayed to the era that the request picks. A `notifications/initialized` among them opens the gate of the handshake.
 
+## Open
+
+- A call that the client cancels in the line right behind it still sends the log "Created interactive feedback task" in Rust. Python cancels the handler at its first await and never sends it. `FeedbackService::run` in `mcp/feedback.rs` sends that log before it first looks at the cancel. The difference is the same in both eras, and on a multi-thread runtime it is a race. The scenarios `mcp_call_cancel_at_once` and `mcp_modern_call_cancel_at_once` run with the logs off, so they pin the cancel and not this log.
+- The scenario `mcp_modern_call_cancel_at_once` passed against a mutant that put the call in the table inside its own task. It sees a call that the cancel missed only when the task of the call runs before the next line is read. The two tests `a_cancel_in_the_next_line_finds_the_call_of_the_*_era` in `tests/mcp_server.rs` fix that order, and both failed with the mutant.
+
 ## Tests and vectors
 
 | What | Where | What it holds |
 | --- | --- | --- |
-| Scenarios | `contract/mcp/mcp_modern_*.json` and `contract/mcp/golden/` | 28 scripts that the Python server ran: discover, lists, resources, prompts, log level, six call paths, subscriptions, notifications, removed methods, meta and tool errors, dotted keys, error statistics, rate limit, unsupported version, five first-frames cases and two mixed-era cases. `mcp_modern_call_progress` is slow and needs `--slow`. |
+| Scenarios | `contract/mcp/mcp_modern_*.json` and `contract/mcp/golden/` | 30 scripts that the Python server ran: discover, lists, resources, prompts, log level, six call paths, a cancel in the next line and a cancel by a text id, subscriptions, notifications, removed methods, meta and tool errors, dotted keys, error statistics, rate limit, unsupported version, five first-frames cases and two mixed-era cases. `mcp_modern_call_progress` is slow and needs `--slow`. The handshake era has the same two cancel cases as `mcp_call_cancel_at_once` and `mcp_call_cancel_text_id`. |
 | Vector | `contract/vectors/mcp_modern_params.json.gz`, `tests/vectors_mcp_modern_params.rs` | the checks of the params of each method |
-| Unit tests | `modern/era.rs`, `modern/envelope.rs`, `modern/shape.rs`, `rpc/era.rs`, `rpc.rs` | the table of openings, the ladder, the shapes, the log gate of the peer, the limit of streams, the refusals and the correlation of ids |
+| Unit tests | `modern/era.rs`, `modern/envelope.rs`, `modern/shape.rs`, `rpc/era.rs`, `rpc.rs`, `tests/mcp_server.rs` | the table of openings, the ladder, the shapes, the log gate of the peer, the limit of streams, the refusals, the correlation of ids, and a call that a cancel in the next line must find in both eras |
 | Real clients | `tests/mcp_real_client.rs`, `tools/golden/mcp_client_check.py` | the `rmcp` client and the official Python client in auto mode discover the era and finish a tool call. See `api/mcp.md`. |
 
 The scenarios `mcp_modern_meta_errors` and `mcp_modern_tool_errors` hold `sleep` steps that the goldens do not show. Both send more than twenty requests that take a token. At the speed of the Python server and the harness the bucket of the rate limit never ran dry while the goldens were recorded. The Rust server answers faster and drained it, and the later answers became `-32000`. The Python server does the same when it is fed at that speed. A sleep of 2 s refills the bucket and the goldens stay as recorded.

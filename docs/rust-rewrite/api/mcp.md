@@ -286,7 +286,7 @@ Re-record a vector with `PYTHONPATH=src "$AIIA_ORACLE_PYTHON" tools/golden/vecto
 
 | What | Where | What it holds |
 | --- | --- | --- |
-| Scenarios | `contract/mcp/*.json`, goldens in `contract/mcp/golden/` | 115 scripts that the Python server ran. 28 of them are `mcp_modern_*` (`api/mcp-modern.md`) and 20 are `mcp_cli_print_config*`. Six `mcp_call_local_images_*` scripts and `mcp_initialize_roots_flag` belong to the local images slice. `tests/mcp_contract.rs` and `mcp-verify` replay them against the binary. |
+| Scenarios | `contract/mcp/*.json`, goldens in `contract/mcp/golden/` | 119 scripts that the Python server ran. 30 of them are `mcp_modern_*` (`api/mcp-modern.md`) and 20 are `mcp_cli_print_config*`. Six `mcp_call_local_images_*` scripts and `mcp_initialize_roots_flag` belong to the local images slice. `tests/mcp_contract.rs` and `mcp-verify` replay them against the binary. |
 | Pending list | `contract/mcp/pending.txt`, `contract/mcp/pending.d/<slice>.txt` | Scenarios that Rust fails for a stated reason. A scenario that passes while listed fails the run. No scenario is listed now. |
 | Metrics vector | `mcp_metrics.json.gz`, `tests/vectors_mcp_metrics.rs` | 1162 steps of calls, failures, bucket edges and resets |
 | Other vectors | `mcp_casefold`, `mcp_env_logs`, `mcp_options`, `mcp_prompts`, `mcp_pyerror`, `mcp_pyjson`, `mcp_pyrepr`, `mcp_redact`, `mcp_response`, `mcp_settings`, `mcp_urls`, `process_meta` | one `tests/vectors_*.rs` replay for each. `mcp_pyjson` holds `json.dumps` for every mix of `ensure_ascii` and `indent`. `mcp_env_logs` holds the log lines that the Web UI overrides write. `mcp_pyrepr` also holds the ranges that `isprintable` rejects. |
