@@ -111,3 +111,46 @@ fn force_save_writes_at_once_and_ends_the_pause() {
     assert!(rig.file().contains("port = 9001"));
     assert!(rig.timers.pending_delays().is_empty());
 }
+
+/// Puts the mode of a directory back, so that the temp dir can be removed.
+#[cfg(unix)]
+struct Reopen<'a>(&'a std::path::Path);
+
+#[cfg(unix)]
+impl Drop for Reopen<'_> {
+    fn drop(&mut self) {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(self.0, fs::Permissions::from_mode(0o755));
+    }
+}
+
+/// `TestDelayedSave.test_delayed_save_exception` and `TestSaveConfigImmediate.
+/// test_save_exception_propagated`. A write that fails is logged and nothing escapes when the
+/// pause ends. `force_save` hands the same failure to its caller. The value stays in memory and
+/// the next write that works carries it.
+#[cfg(unix)]
+#[test]
+fn a_failing_write_is_swallowed_by_the_pause_and_reported_by_force_save() {
+    use std::os::unix::fs::PermissionsExt;
+
+    if rustix::process::geteuid().is_root() {
+        return; // root writes into any directory
+    }
+    let rig = Rig::new();
+    rig.manager
+        .set("web_ui.port", json!(9001), true)
+        .expect("set");
+    let _reopen = Reopen(rig.dir.path());
+    fs::set_permissions(rig.dir.path(), fs::Permissions::from_mode(0o555))
+        .expect("close the directory");
+
+    assert!(rig.timers.fire_next(), "the pause ends");
+    assert!(rig.file().contains("port = 8765"), "{}", rig.file());
+    assert_eq!(rig.manager.get("web_ui.port"), Some(json!(9001)));
+    assert!(rig.manager.force_save().is_err());
+
+    fs::set_permissions(rig.dir.path(), fs::Permissions::from_mode(0o755))
+        .expect("open the directory");
+    rig.manager.force_save().expect("force save");
+    assert!(rig.file().contains("port = 9001"), "{}", rig.file());
+}

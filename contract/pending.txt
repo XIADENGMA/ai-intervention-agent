@@ -1,5 +1,2 @@
 # Scenarios the Rust server may still fail. One per line. A scenario that passes must be removed.
 # Each entry has a one-line reason above it.
-
-# Needs a fix in the TOML engine of the config slice. When the reset turns the table array prompt_suffix_presets into an empty array, Python writes the new key above the blank line that ends the section and Rust writes it below. The Web UI opens the config file now, and this is the only difference left (steps feedback_after_reset and whole_file).
-notify_settings_file_reset
