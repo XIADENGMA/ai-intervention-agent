@@ -10,14 +10,15 @@
 //      stops the oracle, and a real submit ends the task.
 //   3. Writes every check to a report, with the engine, the row and the difference of a failure.
 //
-// The Rust page has no task list yet (that is slice S2), so it has no active task and sends its
-// answer to `/api/submit`. The old page has one and sends it to `/api/tasks/<id>/submit`. The
-// harness maps the second address to the first. Both reach the same code of the oracle.
+// Both pages get the task of the oracle through their own live updates. The old page sends its
+// answer to `/api/tasks/<id>/submit` and so does the Rust page. The harness maps that address to
+// `/api/submit` in its log, so a request of the one page compares with a request of the other.
 //
-// The section `timeline` does not touch the Rust page. It runs the old page in real time against
-// the oracle, with tasks of 10 s, and records when the answer and the extension go out. The
-// countdown of the Rust page needs the board of S2, so the host tests
-// (`crates/aiia-ui/tests/countdown_flow.rs`) stand in for it until S2 lands.
+// The sections `timeline` and `rust-timeline` run each page in real time against an oracle of its
+// own, with tasks of 10 s, and record when the answer and the extension go out. The first is the
+// old page, which gives the numbers. The second is the Rust page and must give the same. It has no
+// tab bar before slice S3, so the rows of the ring (C-01 to C-03 and C-11) are for the old page
+// alone.
 //
 // Prerequisites:
 //   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
@@ -26,7 +27,7 @@
 //
 // Usage:
 //   node tools/browser/s4_submit.mjs [--engine chromium|webkit] [--only NAME] [--out FILE]
-// Sections: start, keys, answer, modes, ime, failures, close, real, timeline.
+// Sections: start, keys, answer, modes, ime, failures, close, real, timeline, rust-timeline.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -228,6 +229,9 @@ async function openBoth(E, browser, running, { variant = "mac", noTasks = false 
   const context = await browser.newContext(CONTEXT_OPTIONS);
   await context.addInitScript(installHelpers);
   if (variant === "win") await context.addInitScript(pretendWindows);
+  // Both pages must see the same list. The Rust page has live updates now, so without this it
+  // would read the task of the oracle and leave the card at once, as the old page would too.
+  if (noTasks) await context.route("**/api/tasks", (route) => route.fulfill({ status: 200, contentType: "application/json", body: NO_TASKS }));
   const fresh = await openNew(context, `${running.site.base}/`);
   const old = await openOld(context, `${running.oracle.base}/`, { noTasks });
   const recs = { fresh: makeRecorder(), old: makeRecorder() };
@@ -687,18 +691,24 @@ async function closeSection(E, browser, running) {
     same(E, "A-12", "a click on close sends one request and shows the same card", closed.fresh, closed.old);
     check(E, "A-12", "one POST /api/close and the card of a stopped service", closed.fresh.closes === 1 && closed.fresh.card.buttons === "none" && closed.fresh.card.icon.includes("svg"), JSON.stringify(closed.fresh));
 
-    // Where the oracle shows the card again. The old page leaves the card with the first list that
-    // comes after five seconds. The Rust page has no list yet (S2), so its half waits for S2.
+    // Where the card goes away. Both pages leave the card with the first list that comes after
+    // five seconds, and a list inside the five seconds leaves it up.
     await sleep(1500);
     await api(running.oracle, "POST", "/api/tasks", { task_id: `s4-grace-${Date.now()}`, prompt: "Inside the grace", predefined_options: [], auto_resubmit_timeout: 3600 });
     await sleep(1200);
-    const within = await card(open.pages.old);
-    check(E, "A-13", "old: a list that comes inside the five seconds leaves the card up", within.title === "Service stopped" && within.buttons === "none", JSON.stringify(within));
+    const within = {};
+    for (const kind of ["old", "fresh"]) within[kind] = await card(open.pages[kind]);
+    for (const [kind, label] of [["old", "old"], ["fresh", "Rust"]]) {
+      check(E, "A-13", `${label}: a list that comes inside the five seconds leaves the card up`, within[kind].title === "Service stopped" && within[kind].buttons === "none", JSON.stringify(within[kind]));
+    }
     await sleep(2500);
     await api(running.oracle, "POST", "/api/tasks", { task_id: `s4-after-${Date.now()}`, prompt: "After the grace", predefined_options: [], auto_resubmit_timeout: 3600 });
     await sleep(1500);
-    const later = await card(open.pages.old);
-    check(E, "A-13", "old: a list that comes after the five seconds takes the card away", later.title !== "Service stopped" && later.buttons !== "none" && !later.icon.includes('<svg width="72"'), JSON.stringify(later));
+    const later = {};
+    for (const kind of ["old", "fresh"]) later[kind] = await card(open.pages[kind]);
+    for (const [kind, label] of [["old", "old"], ["fresh", "Rust"]]) {
+      check(E, "A-13", `${label}: a list that comes after the five seconds takes the card away`, later[kind].title !== "Service stopped" && later[kind].buttons !== "none" && !later[kind].icon.includes('<svg width="72"'), JSON.stringify(later[kind]));
+    }
   } finally {
     await open.close();
   }
@@ -749,14 +759,12 @@ async function realSection(E, browser, running) {
     const rec = makeRecorder();
     rec.mode = "pass";
     await stub(fresh.page, rec);
-    await fresh.page.evaluate(() => {
-      const container = document.getElementById("options-container");
-      container.classList.remove("hidden");
-      container.innerHTML = '<input type="checkbox" id="option-0" value="A">';
-    });
+    // The page does not draw the options of the task before the join of S7 and S5, so the boxes
+    // are put in as in the other sections. The answer is read from them.
+    await addOptions(fresh.page);
     await typeInto(fresh.page, `real answer from ${E}`);
-    await fresh.page.check('#options-container input[type="checkbox"]');
-    const reply = fresh.page.waitForResponse((response) => response.url().endsWith("/api/submit"), { timeout: 10000 });
+    await fresh.page.check('#options-container input[type="checkbox"][value="A"]');
+    const reply = fresh.page.waitForResponse((response) => response.url().endsWith(`/api/tasks/${active.task_id}/submit`), { timeout: 10000 });
     await fresh.page.click("#submit-btn");
     const response = await reply;
     await settle(600);
@@ -814,14 +822,16 @@ const round = (value) => (typeof value === "number" ? Math.round(value * 10) / 1
 // One scenario: an oracle with no task, the old page open on it, and then the tasks of the scenario
 // (a list of [id, timeout]). `clock.t0` is the moment the first task was made. The page has
 // to show its first task before the scenario runs.
-async function timelineScenario(browser, name, tasks, run) {
-  const oracle = await startOracle({ work: path.join(WORK, `timeline-${name}`) });
+async function timelineScenario(browser, name, tasks, run, { rust = false } = {}) {
+  // The Rust page needs the proxy in front of the oracle, so its scenarios start a site.
+  const site = rust ? await startSite({ work: path.join(WORK, `timeline-rust-${name}`), lang: "en" }) : null;
+  const oracle = rust ? site.oracle : await startOracle({ work: path.join(WORK, `timeline-${name}`) });
   const context = await browser.newContext(CONTEXT_OPTIONS);
   await context.addInitScript(installHelpers);
   try {
     const first = await api(oracle, "GET", "/api/tasks");
     for (const task of first.json.tasks || []) await api(oracle, "POST", `/api/tasks/${task.task_id}/close`);
-    const { page, logs } = await openOld(context, `${oracle.base}/`);
+    const { page, logs } = rust ? await openNew(context, `${site.site.base}/`) : await openOld(context, `${oracle.base}/`);
     const clock = { t0: Date.now() };
     const seen = watchRequests(page, clock);
     for (const [id, timeout] of tasks) {
@@ -830,13 +840,16 @@ async function timelineScenario(browser, name, tasks, run) {
       if (id === tasks[0][0]) clock.t0 = Date.now();
     }
     const [firstId, firstTimeout] = tasks[0];
-    const ready = await waitFor(async () => (firstTimeout > 0 ? await page.evaluate((id) => document.getElementById(`countdown-${id}`) !== null, firstId) : await page.isVisible("#feedback-text")), 15000);
+    // The ring sits in the tab of the task, and the Rust page has no tabs before slice S3. So the
+    // Rust page is ready when the box of the task is on screen.
+    const ready = await waitFor(async () => (firstTimeout > 0 && !rust ? await page.evaluate((id) => document.getElementById(`countdown-${id}`) !== null, firstId) : await page.isVisible("#feedback-text")), 15000);
     const shownAt = (Date.now() - clock.t0) / 1000;
     const outcome = await run({ page, seen, oracle, clock, logs, ready, shownAt });
     return { ready, shownAt, ...outcome };
   } finally {
     await context.close();
-    oracle.stop();
+    if (site) site.stop();
+    else oracle.stop();
   }
 }
 
@@ -864,14 +877,15 @@ async function keepTyping(page, ms, clock) {
   return stamps;
 }
 
-async function timelineSection(E, browser) {
+async function timelineRun(E, browser, rust) {
+  const who = rust ? "Rust" : "old";
   const results = await Promise.all([
     // C-04: an empty box at zero sends the resubmit prompt, once, marked as automatic.
     timelineScenario(browser, "c04", [["tl-a", 10]], async ({ seen, ready }) => {
       await waitFor(() => seen.submits.length > 0, 25000);
       await sleep(3000);
       return { name: "c04", ready, submits: seen.submits, extends: seen.extends };
-    }),
+    }, { rust }),
     // C-04, without a prompt: nothing goes out.
     timelineScenario(browser, "c04b", [["tl-a", 10]], async ({ page, seen, ready }) => {
       await page.route("**/api/get-feedback-prompts", (route) =>
@@ -879,14 +893,14 @@ async function timelineSection(E, browser) {
       );
       await sleep(18000);
       return { name: "c04b", ready, submits: seen.submits, extends: seen.extends };
-    }),
+    }, { rust }),
     // C-05: typed text near the end asks for one extension at once and goes out about 70 s in.
     timelineScenario(browser, "c05", [["tl-a", 10]], async ({ page, seen, clock, ready, shownAt }) => {
       await typeInto(page, "typed near the end");
       const typedAt = (Date.now() - clock.t0) / 1000;
       await waitFor(() => seen.submits.length > 0, 90000);
       return { name: "c05", ready, shownAt, typedAt, submits: seen.submits, extends: seen.extends };
-    }),
+    }, { rust }),
     // C-06: a failing answer is tried again at most once in 30 s. A countdown that has ended stops
     // its timer, so the next try comes with the next task list. The test makes lists by creating
     // tasks with no countdown: one at 18 s (inside the 30 s) and one at 40 s (outside).
@@ -900,7 +914,7 @@ async function timelineSection(E, browser) {
       }
       await sleep(5000);
       return { name: "c06", ready, lists, submits: seen.submits, extends: seen.extends };
-    }),
+    }, { rust }),
     // C-08: typing keeps the countdown. The extension is refused, so the page asks again after six
     // seconds. Ten idle seconds end the hold and the text goes out.
     timelineScenario(browser, "c08", [["tl-a", 10]], async ({ page, seen, clock, ready }) => {
@@ -908,7 +922,7 @@ async function timelineSection(E, browser) {
       const stamps = await keepTyping(page, 22000, clock);
       await waitFor(() => seen.submits.length > 0, 30000);
       return { name: "c08", ready, stamps, submits: seen.submits, extends: seen.extends };
-    }),
+    }, { rust }),
     // C-09: after 422 extends_limit_reached no more extensions are asked, and the countdown sends
     // the typed text although the typing goes on.
     timelineScenario(browser, "c09", [["tl-a", 10]], async ({ page, seen, clock, ready }) => {
@@ -919,7 +933,7 @@ async function timelineSection(E, browser) {
       await waitFor(() => seen.submits.length > 0, 30000);
       const stamps = await typing;
       return { name: "c09", ready, stamps, submits: seen.submits, extends: seen.extends };
-    }),
+    }, { rust }),
     // C-07 and C-10: a task in the background is answered at zero, and typing in the task on
     // screen does not extend it.
     timelineScenario(browser, "c07", [["tl-a", 3600], ["tl-b", 10]], async ({ page, seen, clock, ready }) => {
@@ -928,9 +942,9 @@ async function timelineSection(E, browser) {
       await waitFor(() => seen.submits.length > 0, 30000);
       await sleep(2500);
       return { name: "c07", ready, typedAt, submits: seen.submits, extends: seen.extends };
-    }),
+    }, { rust }),
     // C-01, C-02, C-03 and C-11: the ring.
-    timelineScenario(browser, "ring", [["tl-a", 3600], ["tl-none", 0]], async ({ page, ready }) => {
+    rust ? Promise.resolve({ name: "ring", ready: true, shownAt: 0 }) : timelineScenario(browser, "ring", [["tl-a", 3600], ["tl-none", 0]], async ({ page, ready }) => {
       const read = () =>
         page.evaluate(() => {
           const rings = [...document.querySelectorAll(".countdown-ring")].map((ring) => ({
@@ -967,53 +981,60 @@ async function timelineSection(E, browser) {
       await sleep(150);
       const back = await read();
       return { name: "ring", ready, first, second, shown, writesWhileHidden, hiddenNumber, back };
-    }),
+    }, { rust }),
   ]);
   const by = Object.fromEntries(results.map((item) => [item.name, item]));
   const prompt = (submit) => field(submit, "feedback_text");
-  for (const item of results) check(E, "S4-timeline", `${item.name}: the old page showed its first task before the scenario began`, item.ready, `shown at ${round(item.shownAt)} s`);
+  for (const item of results) check(E, "S4-timeline", `${who} ${item.name}: the page showed its first task before the scenario began`, item.ready, `shown at ${round(item.shownAt)} s`);
+  const verdict = (row, name, pass, detail) => check(E, row, name.replace(/^old:/, `${who}:`), pass, detail);
 
   const c04 = by.c04;
-  check(E, "C-04", "old: an empty box sends one answer at zero, with the resubmit prompt, no option and auto_resubmit=1", c04.submits.length === 1 && near(c04.submits[0].at, 10, 3) && prompt(c04.submits[0]) === PROMPT && field(c04.submits[0], "selected_options") === "[]" && field(c04.submits[0], "auto_resubmit") === "1" && c04.extends.length === 0, JSON.stringify({ at: round(c04.submits[0] && c04.submits[0].at), fields: c04.submits[0] && c04.submits[0].fields, extends: c04.extends.length }));
-  check(E, "C-04", "old: with no prompt nothing goes out at zero", by.c04b.submits.length === 0 && by.c04b.extends.length === 0, JSON.stringify(by.c04b));
+  verdict("C-04", "old: an empty box sends one answer at zero, with the resubmit prompt, no option and auto_resubmit=1", c04.submits.length === 1 && near(c04.submits[0].at, 10, 3) && prompt(c04.submits[0]) === PROMPT && field(c04.submits[0], "selected_options") === "[]" && field(c04.submits[0], "auto_resubmit") === "1" && c04.extends.length === 0, JSON.stringify({ at: round(c04.submits[0] && c04.submits[0].at), fields: c04.submits[0] && c04.submits[0].fields, extends: c04.extends.length }));
+  verdict("C-04", "old: with no prompt nothing goes out at zero", by.c04b.submits.length === 0 && by.c04b.extends.length === 0, JSON.stringify(by.c04b));
 
   const c05 = by.c05;
-  check(E, "C-05", "old: typed text near the end asks for one extension of 60 s at once", c05.extends.length === 1 && JSON.parse(c05.extends[0].body).seconds === 60 && JSON.parse(c05.extends[0].body).reason === "typing" && near(c05.extends[0].at, c05.typedAt, 2), JSON.stringify({ typedAt: round(c05.typedAt), extends: c05.extends.map((item) => ({ at: round(item.at), body: item.body })) }));
-  check(E, "C-05", "old: the typed text goes out about 70 s in, with no auto_resubmit", c05.submits.length === 1 && near(c05.submits[0].at, 70, 3) && prompt(c05.submits[0]) === "typed near the end" && field(c05.submits[0], "auto_resubmit") === undefined, JSON.stringify({ at: round(c05.submits[0] && c05.submits[0].at), fields: c05.submits[0] && c05.submits[0].fields }));
+  verdict("C-05", "old: typed text near the end asks for one extension of 60 s at once", c05.extends.length === 1 && JSON.parse(c05.extends[0].body).seconds === 60 && JSON.parse(c05.extends[0].body).reason === "typing" && near(c05.extends[0].at, c05.typedAt, 2), JSON.stringify({ typedAt: round(c05.typedAt), extends: c05.extends.map((item) => ({ at: round(item.at), body: item.body })) }));
+  verdict("C-05", "old: the typed text goes out about 70 s in, with no auto_resubmit", c05.submits.length === 1 && near(c05.submits[0].at, 70, 3) && prompt(c05.submits[0]) === "typed near the end" && field(c05.submits[0], "auto_resubmit") === undefined, JSON.stringify({ at: round(c05.submits[0] && c05.submits[0].at), fields: c05.submits[0] && c05.submits[0].fields }));
 
   const c06 = by.c06;
   const tries = c06.submits.map((item) => item.at);
   const gaps = tries.slice(1).map((at, index) => at - tries[index]);
-  check(E, "C-06", "old: the first answer goes out at zero and fails", tries.length >= 1 && near(tries[0], 8, 3) && c06.lists.every((item) => item.status === 200), JSON.stringify({ tries: tries.map(round), lists: c06.lists }));
-  check(E, "C-06", "old: a new task list inside 30 s of a try starts no second try", tries.every((at) => !(at > tries[0] + 0.5 && at < tries[0] + 29.5)), JSON.stringify({ tries: tries.map(round), lists: c06.lists.map((item) => item.at) }));
-  check(E, "C-06", "old: a new task list after 30 s starts one more try, no more than one", tries.length === 2 && gaps.every((gap) => gap >= 29.5) && near(tries[1], 40, 3), JSON.stringify({ tries: tries.map(round), gaps: gaps.map(round) }));
+  verdict("C-06", "old: the first answer goes out at zero and fails", tries.length >= 1 && near(tries[0], 8, 3) && c06.lists.every((item) => item.status === 200), JSON.stringify({ tries: tries.map(round), lists: c06.lists }));
+  verdict("C-06", "old: a new task list inside 30 s of a try starts no second try", tries.every((at) => !(at > tries[0] + 0.5 && at < tries[0] + 29.5)), JSON.stringify({ tries: tries.map(round), lists: c06.lists.map((item) => item.at) }));
+  verdict("C-06", "old: a new task list after 30 s starts one more try, no more than one", tries.length === 2 && gaps.every((gap) => gap >= 29.5) && near(tries[1], 40, 3), JSON.stringify({ tries: tries.map(round), gaps: gaps.map(round) }));
 
   const c08 = by.c08;
   const apart = c08.extends.slice(1).map((item, index) => item.at - c08.extends[index].at);
   const lastKey = c08.stamps[c08.stamps.length - 1];
-  check(E, "C-08", "old: refused extensions are asked again at least 6 s apart", c08.extends.length >= 3 && apart.every((gap) => gap >= 5.9 && gap <= 8.5), JSON.stringify({ extends: c08.extends.map((item) => round(item.at)), apart: apart.map(round) }));
-  check(E, "C-08", "old: ten idle seconds end the hold and the typed text goes out", c08.submits.length === 1 && near(c08.submits[0].at, lastKey + 10, 2.5) && c08.extends.every((item) => item.at <= lastKey + 10), JSON.stringify({ lastKey: round(lastKey), submit: round(c08.submits[0] && c08.submits[0].at), lastExtend: round(c08.extends[c08.extends.length - 1] && c08.extends[c08.extends.length - 1].at) }));
+  verdict("C-08", "old: refused extensions are asked again at least 6 s apart", c08.extends.length >= 3 && apart.every((gap) => gap >= 5.9 && gap <= 8.5), JSON.stringify({ extends: c08.extends.map((item) => round(item.at)), apart: apart.map(round) }));
+  verdict("C-08", "old: ten idle seconds end the hold and the typed text goes out", c08.submits.length === 1 && near(c08.submits[0].at, lastKey + 10, 2.5) && c08.extends.every((item) => item.at <= lastKey + 10), JSON.stringify({ lastKey: round(lastKey), submit: round(c08.submits[0] && c08.submits[0].at), lastExtend: round(c08.extends[c08.extends.length - 1] && c08.extends[c08.extends.length - 1].at) }));
 
   const c09 = by.c09;
-  check(E, "C-09", "old: after a 422 extends_limit_reached there is one request and the countdown sends the typed text at zero", c09.extends.length === 1 && c09.submits.length === 1 && near(c09.submits[0].at, 10, 3) && (prompt(c09.submits[0]) || "").startsWith("k") && field(c09.submits[0], "auto_resubmit") === undefined, JSON.stringify({ extends: c09.extends.map((item) => round(item.at)), submit: round(c09.submits[0] && c09.submits[0].at), text: prompt(c09.submits[0] || { fields: [] }) }));
+  verdict("C-09", "old: after a 422 extends_limit_reached there is one request and the countdown sends the typed text at zero", c09.extends.length === 1 && c09.submits.length === 1 && near(c09.submits[0].at, 10, 3) && (prompt(c09.submits[0]) || "").startsWith("k") && field(c09.submits[0], "auto_resubmit") === undefined, JSON.stringify({ extends: c09.extends.map((item) => round(item.at)), submit: round(c09.submits[0] && c09.submits[0].at), text: prompt(c09.submits[0] || { fields: [] }) }));
 
   const c07 = by.c07;
   const answeredB = c07.submits.filter((item) => item.task === "tl-b");
-  check(E, "C-07", "old: a task in the background is answered at zero", answeredB.length >= 1 && near(answeredB[0].at, 10, 3), JSON.stringify(c07.submits.map((item) => ({ task: item.task, at: round(item.at), fields: item.fields }))));
-  check(E, "C-10", "old: typing in task A does not extend task B", c07.extends.filter((item) => item.task === "tl-b").length === 0, JSON.stringify(c07.extends));
+  verdict("C-07", "old: a task in the background is answered at zero", answeredB.length >= 1 && near(answeredB[0].at, 10, 3), JSON.stringify(c07.submits.map((item) => ({ task: item.task, at: round(item.at), fields: item.fields }))));
+  verdict("C-10", "old: typing in task A does not extend task B", c07.extends.filter((item) => item.task === "tl-b").length === 0, JSON.stringify(c07.extends));
 
-  const ring = by.ring;
-  const active = (list) => list.find((item) => item.id === "countdown-tl-a");
-  const dropped = active(ring.first) && active(ring.second) ? Number(active(ring.first).number) - Number(active(ring.second).number) : null;
-  check(E, "C-01", "old: the number of the ring falls one a second", dropped !== null && dropped >= 2 && dropped <= 4, JSON.stringify({ first: ring.first, second: ring.second }));
-  check(E, "C-02", "old: a task with no countdown has no ring", ring.first.every((item) => !/tl-none/.test(item.id || "")), JSON.stringify(ring.first));
-  check(E, "C-11", "old: the ring is not written while the page is hidden", ring.writesWhileHidden === 0, JSON.stringify({ writes: ring.writesWhileHidden }));
-  const hiddenStart = active(ring.shown);
-  const returned = active(ring.back);
-  check(E, "C-03", "old: on return the number has caught up with the deadline", hiddenStart && returned && Number(hiddenStart.number) - Number(returned.number) >= 7, JSON.stringify({ shown: hiddenStart && hiddenStart.number, back: returned && returned.number, hiddenNumber: ring.hiddenNumber }));
+  if (!rust) {
+    const ring = by.ring;
+    const active = (list) => list.find((item) => item.id === "countdown-tl-a");
+    const dropped = active(ring.first) && active(ring.second) ? Number(active(ring.first).number) - Number(active(ring.second).number) : null;
+    verdict("C-01", "old: the number of the ring falls one a second", dropped !== null && dropped >= 2 && dropped <= 4, JSON.stringify({ first: ring.first, second: ring.second }));
+    verdict("C-02", "old: a task with no countdown has no ring", ring.first.every((item) => !/tl-none/.test(item.id || "")), JSON.stringify(ring.first));
+    verdict("C-11", "old: the ring is not written while the page is hidden", ring.writesWhileHidden === 0, JSON.stringify({ writes: ring.writesWhileHidden }));
+    const hiddenStart = active(ring.shown);
+    const returned = active(ring.back);
+    verdict("C-03", "old: on return the number has caught up with the deadline", hiddenStart && returned && Number(hiddenStart.number) - Number(returned.number) >= 7, JSON.stringify({ shown: hiddenStart && hiddenStart.number, back: returned && returned.number, hiddenNumber: ring.hiddenNumber }));
+  }
   fs.mkdirSync(WORK, { recursive: true });
-  fs.writeFileSync(path.join(WORK, `timeline-${E}.json`), JSON.stringify(by, null, 2));
+  fs.writeFileSync(path.join(WORK, `timeline-${who}-${E}.json`), JSON.stringify(by, null, 2));
 }
+
+
+const timelineSection = (E, browser) => timelineRun(E, browser, false);
+const rustTimelineSection = (E, browser) => timelineRun(E, browser, true);
 
 const SECTIONS = {
   start: startSection,
@@ -1025,6 +1046,7 @@ const SECTIONS = {
   close: closeSection,
   real: realSection,
   timeline: timelineSection,
+  "rust-timeline": rustTimelineSection,
 };
 
 async function main() {
@@ -1036,7 +1058,7 @@ async function main() {
       try {
         for (const [name, run] of Object.entries(SECTIONS)) {
           if (ONLY && !ONLY.split(",").includes(name)) continue;
-          // The timeline is the old page alone and the engine does not matter for it.
+          // The timeline of the old page does not depend on the engine, so it runs once.
           if (name === "timeline" && engine !== ENGINES[0]) continue;
           try {
             await run(engine, browser, running);
