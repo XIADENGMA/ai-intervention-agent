@@ -15,6 +15,7 @@ use wasm_bindgen::JsCast;
 use web_sys::{Event, HtmlElement, KeyboardEvent};
 
 use super::ImagePage;
+use crate::seams::ImageViewer;
 
 /// The page, as far as the large view touches it. `event` is the key that is being handled, so
 /// that a Tab can be cancelled.
@@ -24,6 +25,28 @@ pub(super) struct ModalOps<'a> {
 }
 
 const CLOSE_BUTTON: &str = ".image-modal-close";
+
+/// The large view for the other slices. S7 opens the pictures of the message of the agent in it,
+/// and the Escape shortcut of S4 closes it when it shows one of them.
+impl ImageViewer for ImagePage {
+    /// `openImageModal(src, alt, undefined, { source: "prompt" })`.
+    fn open_from_prompt(&self, src: &str, alt: &str) -> bool {
+        self.open_modal(Open {
+            src,
+            name: alt,
+            size: None,
+            source: Source::Prompt,
+        })
+    }
+
+    /// `closeImageModalFromPrompt`: closes the view when it shows a picture of the message, and
+    /// leaves an attached picture alone.
+    fn close_from_prompt(&self) -> bool {
+        self.modal
+            .borrow_mut()
+            .close_from_prompt(&mut self.modal_ops())
+    }
+}
 
 impl ImagePage {
     fn modal_ops(&self) -> ModalOps<'_> {
@@ -49,27 +72,9 @@ impl ImagePage {
         self.modal.borrow_mut().close(&mut self.modal_ops())
     }
 
-    /// `closeImageModalFromPrompt`: closes the view when it shows a picture of the message.
-    pub fn close_modal_from_prompt(&self) -> bool {
-        self.modal
-            .borrow_mut()
-            .close_from_prompt(&mut self.modal_ops())
-    }
-
     /// Whether the view has the class `show`.
     pub fn modal_is_open(&self) -> bool {
         self.modal_ops().is_shown()
-    }
-
-    /// Open a picture of the message of the agent: `openImageModal(src, alt, undefined, {
-    /// source: "prompt" })`.
-    pub fn open_from_prompt(&self, src: &str, alt: &str) -> bool {
-        self.open_modal(Open {
-            src,
-            name: alt,
-            size: None,
-            source: Source::Prompt,
-        })
     }
 
     /// A key of the document while the view is open.

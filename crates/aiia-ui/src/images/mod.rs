@@ -389,7 +389,10 @@ pub fn init(ctx: &AppCtx) {
         return;
     }
     let page = ImagePage::new(*ctx);
-    ctx.update_seams(|seams| seams.images = page.clone());
+    ctx.update_seams(|seams| {
+        seams.images = page.clone();
+        seams.viewer = page.clone();
+    });
     let guards = wire::start(&page);
     ctx.keep(guards);
     ACTIVE.with(|slot| *slot.borrow_mut() = Some(Rc::clone(&page)));

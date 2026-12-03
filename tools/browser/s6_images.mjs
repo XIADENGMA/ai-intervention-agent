@@ -57,23 +57,15 @@ function check(engine, row, name, pass, detail = "") {
   results.push({ engine, row, name, pass: Boolean(pass), detail });
   console.log(`[${engine}] ${row} ${pass ? "pass" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
 }
-// Two answers are the same when every text is the same. The Rust page cannot fill `{{name}}` or an
-// ICU `{count, plural, ...}` yet: the translator of the foundation is a stopgap (`FlatCatalog` in
-// `crates/aiia-ui/src/i18n.rs`) that renders no template. A text of the Rust page that still holds
-// one is therefore taken as a template, and the text of the old page must fit it. The count is
-// reported at the end.
+// Two answers are the same when every text is the same. The lookup of the Rust page fills
+// `{{name}}` and renders the ICU blocks, so a text of the Rust page that still holds one is a
+// failure. `templated` counts them, and the last row of the run says it must be zero.
 let templated = 0;
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const FILLER = /\{\{\w+\}\}|\{\w+,\s*(?:plural|selectordinal|select),\s*(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/;
+const FILLER = /\{\{\w+\}\}|\{\w+,\s*(?:plural|selectordinal|select),/;
 function fits(old, fresh) {
   if (typeof old === "string" && typeof fresh === "string") {
-    if (old === fresh) return true;
-    const pieces = fresh.split(new RegExp(FILLER.source, "g"));
-    if (pieces.length === 1) return false;
-    const pattern = new RegExp(`^${pieces.map(escapeRegExp).join("[^<]*?")}$`, "s");
-    if (!pattern.test(old)) return false;
-    templated += 1;
-    return true;
+    if (old !== fresh && FILLER.test(fresh) && !FILLER.test(old)) templated += 1;
+    return old === fresh;
   }
   if (Array.isArray(old) && Array.isArray(fresh)) return old.length === fresh.length && old.every((item, index) => fits(item, fresh[index]));
   if (old && fresh && typeof old === "object" && typeof fresh === "object") {
@@ -1122,11 +1114,11 @@ async function main() {
   results.push({
     engine: "all",
     row: "S6-i18n",
-    name: "texts compared as templates",
-    pass: true,
-    detail: `SKIPPED: ${templated} comparisons took a text of the Rust page that holds {{name}} as a template, because the translator of the foundation fills no template`,
+    name: "no comparison met a raw template of the Rust page",
+    pass: templated === 0,
+    detail: `${templated} comparisons met a text of the Rust page that still holds {{name}} or an ICU block`,
   });
-  console.log(`${templated} comparisons took a {{name}} text of the Rust page as a template`);
+  console.log(`${templated} comparisons met a raw template of the Rust page`);
   const failed = results.filter((item) => !item.pass);
   fs.writeFileSync(OUT, JSON.stringify({ version: VERSION, results }, null, 2));
   console.log(`\n${results.length - failed.length} of ${results.length} checks pass. Report: ${OUT}`);
