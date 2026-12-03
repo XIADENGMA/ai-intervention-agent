@@ -15,6 +15,7 @@
 // Every test crate compiles this file on its own and uses a part of it.
 #![allow(dead_code)]
 
+pub mod events;
 pub mod older;
 
 use std::fs::{self, File, OpenOptions};
@@ -28,7 +29,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use aiia_contract::Layout;
 use aiia_contract::server::write_config;
@@ -526,6 +527,30 @@ impl Room {
             .envs(self.env(filter))
             .current_dir(self.path());
         command
+    }
+
+    /// Change the text of the config file as a person does in an editor. Each pair is a text that
+    /// the file holds once, and the text that takes its place. The modification time goes ahead
+    /// of the clock, so that the watchers of the processes see a change even when the file
+    /// system dates two edits alike. Gives the new text.
+    pub fn edit_config(&self, edits: &[(&str, &str)]) -> String {
+        let mut text = fs::read_to_string(&self.config).expect("read the config");
+        for (old, new) in edits {
+            assert_eq!(
+                text.matches(old).count(),
+                1,
+                "the config must hold {old:?} once"
+            );
+            text = text.replacen(old, new, 1);
+        }
+        fs::write(&self.config, &text).expect("write the config");
+        let file = OpenOptions::new()
+            .write(true)
+            .open(&self.config)
+            .expect("open the config");
+        file.set_modified(SystemTime::now() + Duration::from_secs(10))
+            .expect("set the modification time");
+        text
     }
 
     /// The snapshot file that the Web UI on `port` keeps beside the config file.
