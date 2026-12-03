@@ -1,0 +1,78 @@
+{
+  "name": "service_web_lease_methods",
+  "about": "The two routes take POST only. Every other method gets the answer of Flask, with the Allow list.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "renew_get",
+      "method": "GET",
+      "path": "/api/lease"
+    },
+    {
+      "op": "request",
+      "id": "renew_put",
+      "method": "PUT",
+      "path": "/api/lease"
+    },
+    {
+      "op": "request",
+      "id": "renew_delete",
+      "method": "DELETE",
+      "path": "/api/lease"
+    },
+    {
+      "op": "request",
+      "id": "renew_patch",
+      "method": "PATCH",
+      "path": "/api/lease"
+    },
+    {
+      "op": "request",
+      "id": "renew_head",
+      "method": "HEAD",
+      "path": "/api/lease"
+    },
+    {
+      "op": "request",
+      "id": "renew_options",
+      "method": "OPTIONS",
+      "path": "/api/lease"
+    },
+    {
+      "op": "request",
+      "id": "release_get",
+      "method": "GET",
+      "path": "/api/lease/release"
+    },
+    {
+      "op": "request",
+      "id": "release_put",
+      "method": "PUT",
+      "path": "/api/lease/release"
+    },
+    {
+      "op": "request",
+      "id": "release_delete",
+      "method": "DELETE",
+      "path": "/api/lease/release"
+    },
+    {
+      "op": "request",
+      "id": "release_patch",
+      "method": "PATCH",
+      "path": "/api/lease/release"
+    },
+    {
+      "op": "request",
+      "id": "release_head",
+      "method": "HEAD",
+      "path": "/api/lease/release"
+    },
+    {
+      "op": "request",
+      "id": "release_options",
+      "method": "OPTIONS",
+      "path": "/api/lease/release"
+    }
+  ]
+}

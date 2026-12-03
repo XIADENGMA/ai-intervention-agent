@@ -353,8 +353,16 @@ pub fn loads_bounded_str(text: &str) -> Result<Value, JsonError> {
 
 fn parse_text(text: &str) -> Result<Value, JsonError> {
     let cleaned = scrub_lone_surrogates_in_json_text(text)?;
-    let value: Value =
-        serde_json::from_str(&cleaned).map_err(|e| JsonError::Syntax(e.to_string()))?;
+    let value: Value = serde_json::from_str(&cleaned).map_err(|e| {
+        let reason = e.to_string();
+        // serde_json gives up at 128 levels with a message of its own. Python reports a document
+        // that its parser cannot follow as nested too deep, so this reader does the same.
+        if reason.starts_with("recursion limit exceeded") {
+            JsonError::TooDeep
+        } else {
+            JsonError::Syntax(reason)
+        }
+    })?;
     if json_nesting_exceeds(&value, MAX_JSON_NESTING) {
         return Err(JsonError::TooDeep);
     }
@@ -557,6 +565,20 @@ mod tests {
         assert!(loads_bounded(ok.as_bytes()).is_ok());
         let deep = format!("{}{}", "[".repeat(33), "]".repeat(33));
         assert_eq!(loads_bounded(deep.as_bytes()), Err(JsonError::TooDeep));
+    }
+
+    #[test]
+    fn a_document_deeper_than_the_parser_follows_is_too_deep_and_not_a_syntax_error() {
+        // `tests/test_lone_surrogates_r845.py::TestLoadsBounded`: Python turns the
+        // `RecursionError` of its own parser into the same refusal.
+        for depth in [129, 200, 3_000_000] {
+            let deep = format!("{}{}", "[".repeat(depth), "]".repeat(depth));
+            assert_eq!(loads_bounded_str(&deep), Err(JsonError::TooDeep), "{depth}");
+        }
+        assert!(matches!(
+            loads_bounded_str("[1, 2"),
+            Err(JsonError::Syntax(_))
+        ));
     }
 
     #[test]

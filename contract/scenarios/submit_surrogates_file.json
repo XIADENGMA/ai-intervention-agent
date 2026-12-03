@@ -1,0 +1,13 @@
+{
+  "name": "submit_surrogates_file",
+  "about": "What the config file holds after a JSON body with lone surrogates. The server saves a change three seconds after the request, so each read of the file follows a longer sleep. The file must hold U+FFFD as UTF-8 where the body had a lone surrogate, and the next update, which has none, must replace it.",
+  "config": {"feedback": {"backend_max_wait": 99}},
+  "steps": [
+    {"op": "request", "id": "settings_with_surrogates", "method": "POST", "path": "/api/update-feedback-config", "headers": {"Content-Type": "application/json"}, "text": "{\"prompt_suffix\": \"x\\ud800y\", \"resubmit_prompt\": \"p\\udfffq\"}"},
+    {"op": "sleep", "ms": 5000},
+    {"op": "config_file", "id": "file_with_surrogates", "section": "feedback"},
+    {"op": "request", "id": "settings_without_surrogates", "method": "POST", "path": "/api/update-feedback-config", "headers": {"Content-Type": "application/json"}, "text": "{\"prompt_suffix\": \"后缀 😀 ünï\", \"resubmit_prompt\": \"再来\"}"},
+    {"op": "sleep", "ms": 5000},
+    {"op": "config_file", "id": "file_without_surrogates", "section": "feedback"}
+  ]
+}

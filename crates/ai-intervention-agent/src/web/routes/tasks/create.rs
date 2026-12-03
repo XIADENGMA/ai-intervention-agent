@@ -131,8 +131,10 @@ fn create(queue: &TaskQueue, data: &Map<String, Value>, default_timeout: i64) ->
             rejected_images,
             placeholder_cut_from: accepted.placeholder_cut_from,
         },
-        Err(error) => {
-            tracing::warn!("adding task {task_id} failed: {error}");
+        Err(_) => {
+            // One line for the three reasons, at the level of a conflict. The queue logs which
+            // one it was.
+            tracing::warn!("添加任务失败（任务队列已满或任务ID重复）: {task_id}");
             Created::Refused
         }
     }
