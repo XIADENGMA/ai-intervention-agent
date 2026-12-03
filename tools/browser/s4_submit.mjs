@@ -268,6 +268,10 @@ const reset = (page, rec) => {
     for (const box of document.querySelectorAll('#options-container input[type="checkbox"]')) box.checked = false;
     window.__keys.length = 0;
     window.__clicks = {};
+    // The toast of the step before may still be on screen, and the two pages hide it at their own
+    // moments. A step must read its own toast and no other.
+    const toast = document.getElementById("_aiia-toast");
+    if (toast) toast.style.opacity = "0";
   });
 };
 
