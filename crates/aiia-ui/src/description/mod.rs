@@ -11,6 +11,8 @@
 //! - [`loader`] holds the load of Prism grammars, with the browser behind a trait.
 //! - [`math`] decides when a message needs MathJax.
 //! - [`details`] is `loadTaskDetails`.
+//!
+//! The pieces that touch the browser are in `web`, which only the WebAssembly build has.
 
 pub mod details;
 pub mod flow;
@@ -18,7 +20,18 @@ pub mod latch;
 pub mod loader;
 pub mod math;
 
+#[cfg(target_arch = "wasm32")]
+mod web;
+
+#[cfg(not(target_arch = "wasm32"))]
 use crate::app_ctx::AppCtx;
 
-/// The `init` of slice S7. It has nothing to start yet.
+/// The `init` of slice S7.
+///
+/// The host build has no page to paint into. The tests of the page run `init` through the registry
+/// only to read the names of the steps.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn init(_ctx: &AppCtx) {}
+
+#[cfg(target_arch = "wasm32")]
+pub use web::init;
