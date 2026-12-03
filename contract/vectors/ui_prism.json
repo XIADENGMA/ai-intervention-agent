@@ -1,0 +1,4123 @@
+{
+ "source": "static/js/code-highlight.js",
+ "components": [
+  {
+   "name": "bash",
+   "requires": [],
+   "aliases": [
+    "sh",
+    "shell",
+    "zsh"
+   ]
+  },
+  {
+   "name": "c",
+   "requires": [],
+   "aliases": []
+  },
+  {
+   "name": "cpp",
+   "requires": [
+    "c"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "csharp",
+   "requires": [],
+   "aliases": [
+    "cs",
+    "dotnet"
+   ]
+  },
+  {
+   "name": "diff",
+   "requires": [],
+   "aliases": [
+    "patch"
+   ]
+  },
+  {
+   "name": "docker",
+   "requires": [],
+   "aliases": [
+    "dockerfile"
+   ]
+  },
+  {
+   "name": "go",
+   "requires": [],
+   "aliases": [
+    "golang"
+   ]
+  },
+  {
+   "name": "ini",
+   "requires": [],
+   "aliases": []
+  },
+  {
+   "name": "java",
+   "requires": [],
+   "aliases": []
+  },
+  {
+   "name": "json",
+   "requires": [],
+   "aliases": [
+    "webmanifest",
+    "jsonc"
+   ]
+  },
+  {
+   "name": "jsx",
+   "requires": [],
+   "aliases": []
+  },
+  {
+   "name": "kotlin",
+   "requires": [],
+   "aliases": [
+    "kt",
+    "kts"
+   ]
+  },
+  {
+   "name": "lua",
+   "requires": [],
+   "aliases": []
+  },
+  {
+   "name": "makefile",
+   "requires": [],
+   "aliases": [
+    "make"
+   ]
+  },
+  {
+   "name": "markdown",
+   "requires": [],
+   "aliases": [
+    "md"
+   ]
+  },
+  {
+   "name": "markup-templating",
+   "requires": [],
+   "aliases": []
+  },
+  {
+   "name": "nginx",
+   "requires": [],
+   "aliases": []
+  },
+  {
+   "name": "php",
+   "requires": [
+    "markup-templating"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "powershell",
+   "requires": [],
+   "aliases": [
+    "pwsh",
+    "ps1"
+   ]
+  },
+  {
+   "name": "python",
+   "requires": [],
+   "aliases": [
+    "py"
+   ]
+  },
+  {
+   "name": "ruby",
+   "requires": [],
+   "aliases": [
+    "rb"
+   ]
+  },
+  {
+   "name": "rust",
+   "requires": [],
+   "aliases": [
+    "rs"
+   ]
+  },
+  {
+   "name": "scss",
+   "requires": [],
+   "aliases": []
+  },
+  {
+   "name": "shell-session",
+   "requires": [
+    "bash"
+   ],
+   "aliases": [
+    "shellsession",
+    "sh-session",
+    "console"
+   ]
+  },
+  {
+   "name": "sql",
+   "requires": [],
+   "aliases": []
+  },
+  {
+   "name": "swift",
+   "requires": [],
+   "aliases": []
+  },
+  {
+   "name": "toml",
+   "requires": [],
+   "aliases": []
+  },
+  {
+   "name": "tsx",
+   "requires": [
+    "jsx",
+    "typescript"
+   ],
+   "aliases": []
+  },
+  {
+   "name": "typescript",
+   "requires": [],
+   "aliases": [
+    "ts"
+   ]
+  },
+  {
+   "name": "yaml",
+   "requires": [],
+   "aliases": [
+    "yml"
+   ]
+  }
+ ],
+ "max_chars": 12000,
+ "scenarios": [
+  {
+   "name": "language bash",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "bash",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "bash",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-bash.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share bash sh",
+      "share bash shell",
+      "share bash zsh",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language sh",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "sh",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "bash",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-bash.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share bash sh",
+      "share bash shell",
+      "share bash zsh",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language shell",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "shell",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "bash",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-bash.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share bash sh",
+      "share bash shell",
+      "share bash zsh",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language zsh",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "zsh",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "bash",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-bash.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share bash sh",
+      "share bash shell",
+      "share bash zsh",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language c",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "c",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "c",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-c.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language cpp",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "cpp",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "c",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "cpp",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-c.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-cpp.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language csharp",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "csharp",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "csharp",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-csharp.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share csharp cs",
+      "share csharp dotnet",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language cs",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "cs",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "csharp",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-csharp.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share csharp cs",
+      "share csharp dotnet",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language dotnet",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "dotnet",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "csharp",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-csharp.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share csharp cs",
+      "share csharp dotnet",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language diff",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "diff",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "diff",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-diff.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share diff patch",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language patch",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "patch",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "diff",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-diff.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share diff patch",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language docker",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "docker",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "docker",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-docker.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share docker dockerfile",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language dockerfile",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "dockerfile",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "docker",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-docker.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share docker dockerfile",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language go",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "go",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "go",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-go.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share go golang",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language golang",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "golang",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "go",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-go.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share go golang",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language ini",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "ini",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "ini",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-ini.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language java",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "java",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "java",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-java.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language json",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "json",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "json",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-json.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share json webmanifest",
+      "share json jsonc",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language webmanifest",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "webmanifest",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "json",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-json.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share json webmanifest",
+      "share json jsonc",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language jsonc",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "jsonc",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "json",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-json.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share json webmanifest",
+      "share json jsonc",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language jsx",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "jsx",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "jsx",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-jsx.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language kotlin",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "kotlin",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "kotlin",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-kotlin.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share kotlin kt",
+      "share kotlin kts",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language kt",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "kt",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "kotlin",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-kotlin.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share kotlin kt",
+      "share kotlin kts",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language kts",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "kts",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "kotlin",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-kotlin.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share kotlin kt",
+      "share kotlin kts",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language lua",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "lua",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "lua",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-lua.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language makefile",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "makefile",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "makefile",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-makefile.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share makefile make",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language make",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "make",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "makefile",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-makefile.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share makefile make",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language markdown",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "markdown",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "markdown",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-markdown.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share markdown md",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language md",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "md",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "markdown",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-markdown.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share markdown md",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language markup-templating",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "markup-templating",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "markup-templating",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-markup-templating.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language nginx",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "nginx",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "nginx",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-nginx.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language php",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "php",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "markup-templating",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "php",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-markup-templating.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-php.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language powershell",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "powershell",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "powershell",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-powershell.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share powershell pwsh",
+      "share powershell ps1",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language pwsh",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "pwsh",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "powershell",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-powershell.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share powershell pwsh",
+      "share powershell ps1",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language ps1",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "ps1",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "powershell",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-powershell.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share powershell pwsh",
+      "share powershell ps1",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language python",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language py",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "py",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language ruby",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "ruby",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "ruby",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-ruby.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share ruby rb",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language rb",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "rb",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "ruby",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-ruby.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share ruby rb",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language rust",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "rust",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "rust",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-rust.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share rust rs",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language rs",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "rs",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "rust",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-rust.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share rust rs",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language scss",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "scss",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "scss",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-scss.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language shell-session",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "shell-session",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "bash",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "shell-session",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-bash.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share bash sh",
+      "share bash shell",
+      "share bash zsh",
+      "script /static/js/prism-components/prism-shell-session.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share shell-session shellsession",
+      "share shell-session sh-session",
+      "share shell-session console",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language shellsession",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "shellsession",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "bash",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "shell-session",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-bash.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share bash sh",
+      "share bash shell",
+      "share bash zsh",
+      "script /static/js/prism-components/prism-shell-session.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share shell-session shellsession",
+      "share shell-session sh-session",
+      "share shell-session console",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language sh-session",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "sh-session",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "bash",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "shell-session",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-bash.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share bash sh",
+      "share bash shell",
+      "share bash zsh",
+      "script /static/js/prism-components/prism-shell-session.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share shell-session shellsession",
+      "share shell-session sh-session",
+      "share shell-session console",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language console",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "console",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "bash",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "shell-session",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-bash.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share bash sh",
+      "share bash shell",
+      "share bash zsh",
+      "script /static/js/prism-components/prism-shell-session.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share shell-session shellsession",
+      "share shell-session sh-session",
+      "share shell-session console",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language sql",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "sql",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "sql",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-sql.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language swift",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "swift",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "swift",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-swift.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language toml",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "toml",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "toml",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-toml.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language tsx",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "tsx",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "jsx",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "typescript",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "tsx",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-jsx.min.js?v=v1",
+      "script /static/js/prism-components/prism-typescript.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    },
+    {
+     "effects": [
+      "share typescript ts",
+      "script /static/js/prism-components/prism-tsx.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language typescript",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "typescript",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "typescript",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-typescript.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share typescript ts",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language ts",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "ts",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "typescript",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-typescript.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share typescript ts",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language yaml",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "yaml",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "yaml",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-yaml.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share yaml yml",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "language yml",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "yml",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "yaml",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-yaml.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share yaml yml",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a failed load does not highlight again",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "error"
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a load that defines no grammar does not highlight again",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a block that left the page is not highlighted again",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": false,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a failed requirement stops the language that needs it",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "cpp",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "c",
+     "result": "error"
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-c.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a requirement that loads without a grammar stops the language that needs it",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "cpp",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "c",
+     "result": "load",
+     "defines": false
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-c.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "tsx waits for both requirements",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "tsx",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "jsx",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "typescript",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "tsx",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-jsx.min.js?v=v1",
+      "script /static/js/prism-components/prism-typescript.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    },
+    {
+     "effects": [
+      "share typescript ts",
+      "script /static/js/prism-components/prism-tsx.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "tsx with one failed requirement loads nothing more",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "tsx",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "jsx",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "typescript",
+     "result": "error"
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-jsx.min.js?v=v1",
+      "script /static/js/prism-components/prism-typescript.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "php needs markup-templating first",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "php",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "markup-templating",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "php",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-markup-templating.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-php.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "two blocks of one language load one script",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "complete",
+     "language": "py",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e2"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py",
+      "rehighlight e1",
+      "rehighlight e2"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a failed load is not tried again",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "error"
+    },
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e2"
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a loaded language is not asked for again by a block that has its grammar",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": true,
+     "connected": true,
+     "element": "e2"
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py",
+      "rehighlight e1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a block of an alias after the load asks again and the memo answers",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "complete",
+     "language": "py",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e2"
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py",
+      "rehighlight e1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e2"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "cpp and c share the c script",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "c",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "complete",
+     "language": "cpp",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e2"
+    },
+    {
+     "op": "finish",
+     "name": "c",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "cpp",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-c.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1",
+      "script /static/js/prism-components/prism-cpp.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e2"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "languages at once keep the order of the blocks",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "rust",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e2"
+    },
+    {
+     "op": "complete",
+     "language": "go",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e3"
+    },
+    {
+     "op": "finish",
+     "name": "go",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "rust",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-rust.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-go.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share go golang",
+      "rehighlight e3"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share rust rs",
+      "rehighlight e1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py",
+      "rehighlight e2"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "tsx and typescript together",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "tsx",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "complete",
+     "language": "typescript",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e2"
+    },
+    {
+     "op": "finish",
+     "name": "jsx",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "typescript",
+     "result": "load",
+     "defines": true
+    },
+    {
+     "op": "finish",
+     "name": "tsx",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-jsx.min.js?v=v1",
+      "script /static/js/prism-components/prism-typescript.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    },
+    {
+     "effects": [
+      "share typescript ts",
+      "rehighlight e2",
+      "script /static/js/prism-components/prism-tsx.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    },
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a block without text asks for nothing",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 0,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a block of exactly the limit is highlighted",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 12000,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v1"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "n1"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a block one over the limit is not",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 12001,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a block that has a grammar asks for nothing",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": true,
+     "connected": true,
+     "element": "e1"
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "an unknown language asks for nothing",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "brainfuck",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "complete",
+     "language": "none",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e2"
+    },
+    {
+     "op": "complete",
+     "language": "Python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e3"
+    },
+    {
+     "op": "complete",
+     "language": "",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e4"
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    },
+    {
+     "effects": [],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "before-highlight drops the grammar of a block over the limit and leaves the others",
+   "version": "v1",
+   "nonce": "n1",
+   "steps": [
+    {
+     "op": "before",
+     "language": "python",
+     "code_len": 12000,
+     "grammar": true,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "before",
+     "language": "python",
+     "code_len": 12001,
+     "grammar": true,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "before",
+     "language": "python",
+     "code_len": 12001,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "before",
+     "language": "python",
+     "code_len": 0,
+     "grammar": true,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "before",
+     "language": "brainfuck",
+     "code_len": 5,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    }
+   ],
+   "results": [
+    {
+     "effects": [],
+     "note": "kept"
+    },
+    {
+     "effects": [],
+     "note": "dropped"
+    },
+    {
+     "effects": [],
+     "note": "dropped"
+    },
+    {
+     "effects": [],
+     "note": "kept"
+    },
+    {
+     "effects": [],
+     "note": "none"
+    }
+   ],
+   "waiting": [],
+   "attributes": [],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "no version leaves the query out",
+   "version": null,
+   "nonce": "",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": ""
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "an empty version leaves the query out",
+   "version": "",
+   "nonce": "",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": ""
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a version is encoded",
+   "version": "a b&c/é",
+   "nonce": "",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=a%20b%26c%2F%C3%A9"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": ""
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  },
+  {
+   "name": "a nonce is copied to the script",
+   "version": "v2",
+   "nonce": "nonce-xyz",
+   "steps": [
+    {
+     "op": "complete",
+     "language": "python",
+     "code_len": 40,
+     "grammar": false,
+     "connected": true,
+     "element": "e1"
+    },
+    {
+     "op": "finish",
+     "name": "python",
+     "result": "load",
+     "defines": true
+    }
+   ],
+   "results": [
+    {
+     "effects": [
+      "script /static/js/prism-components/prism-python.min.js?v=v2"
+     ],
+     "note": null
+    },
+    {
+     "effects": [
+      "share python py",
+      "rehighlight e1"
+     ],
+     "note": null
+    }
+   ],
+   "waiting": [],
+   "attributes": [
+    {
+     "async": true,
+     "nonce": "nonce-xyz"
+    }
+   ],
+   "debug": [],
+   "max_chars": 12000
+  }
+ ]
+}

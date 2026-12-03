@@ -92,9 +92,17 @@ pub trait ComposerPort {
     fn focus(&self);
 }
 
-/// Turn Markdown into the page. Owner: S7. JS: `renderMarkdownContent` (`app.js:604`).
+/// Turn Markdown into the page. Owner: S7. JS: `renderMarkdownContent` (`app.js:604`) and
+/// `updateDescriptionDisplay` (`multi_task.js:2955`).
 pub trait Render {
+    /// `renderMarkdownContent(target, text, true)`. The paint waits for the next frame.
     fn markdown_into(&self, target: &web_sys::Element, text: &str);
+    /// `updateDescriptionDisplay(prompt)`: paint `#description` at once.
+    ///
+    /// Slice S7 added this method. `switchTask` calls it with the prompt of the cached task before
+    /// the details arrive, and `slices.md` lists only the call that waits for the frame. The two
+    /// calls skip on different marks, so one cannot stand in for the other.
+    fn show_prompt(&self, prompt: &str);
 }
 
 /// What the notification manager is told. JS: the objects that `dispatchEvent` of
@@ -180,6 +188,43 @@ pub trait NewTaskHint {
 /// (`multi_task.js:2891`).
 pub trait Details {
     fn load(&self, id: &TaskId) -> LocalFuture<()>;
+}
+
+/// The option boxes and the placeholder of the composer. Owner: S5. JS: `updateOptionsDisplay`
+/// and `updateFeedbackPlaceholder` (`multi_task.js:3107`, `:3079`).
+///
+/// Slice S7 added this seam. `loadTaskDetails` ends in these two calls, and `slices.md` does not
+/// name them. Each takes what the details of a task carry, as the old calls did.
+pub trait Options {
+    /// `updateOptionsDisplay(options, defaults)`. An empty list hides the boxes and the
+    /// separator. `defaults[i]` is whether the agent recommended option `i`.
+    fn show(&self, options: &[String], defaults: &[bool]);
+    /// `updateFeedbackPlaceholder(placeholder)`. `None` is a task with no text of its own. The
+    /// owner decides what a blank text means, as the old function did.
+    fn placeholder(&self, placeholder: Option<&str>);
+}
+
+/// A request to focus the feedback box that arrived before the details of the task did. Owner:
+/// S3. JS: `maybeApplyPendingInputFocus` (`multi_task.js:4013`).
+///
+/// Slice S7 added this seam, for the end of `loadTaskDetails`. The old call reads
+/// `window.__aiiaFocusInputRequestAtMs` and clears it, so the owner decides whether the request
+/// is still fresh.
+pub trait FocusRequests {
+    fn apply_pending(&self);
+}
+
+/// The large view of a picture. Owner: S6. JS: `openImageModal(src, alt, undefined, { source:
+/// "prompt" })` and `closeImageModalFromPrompt` (`image-upload.js:1520`, `:1608`).
+///
+/// Slice S7 added this seam. A picture of the agent's message opens in the same viewer as a
+/// picture the user attached, and only the viewer knows which of the two it shows.
+pub trait ImageViewer {
+    /// Open the picture of the message. Gives `false` when the page has no viewer to open.
+    fn open_from_prompt(&self, src: &str, alt: &str) -> bool;
+    /// Close the viewer when it shows a picture of the message, and leave an attached picture
+    /// alone. Gives whether it closed one.
+    fn close_from_prompt(&self) -> bool;
 }
 
 /// The pictures of the composer. Owner: S6. JS: `collectImagesForTask` (`multi_task.js:3575`).
@@ -399,6 +444,9 @@ pub struct Seams {
     pub tabs: Rc<dyn Tabs>,
     pub new_task_hint: Rc<dyn NewTaskHint>,
     pub details: Rc<dyn Details>,
+    pub options: Rc<dyn Options>,
+    pub focus: Rc<dyn FocusRequests>,
+    pub viewer: Rc<dyn ImageViewer>,
     pub images: Rc<dyn Images>,
     pub countdown: Rc<dyn Countdown>,
     pub shortcuts: Rc<dyn Shortcuts>,
@@ -424,6 +472,9 @@ impl Seams {
             tabs: Rc::new(doubles::RecordingTabs::default()),
             new_task_hint: Rc::new(doubles::RecordingNewTaskHint::default()),
             details: Rc::new(doubles::RecordingDetails::default()),
+            options: Rc::new(doubles::RecordingOptions::default()),
+            focus: Rc::new(doubles::RecordingFocus::default()),
+            viewer: Rc::new(doubles::FakeImageViewer::default()),
             images: Rc::new(doubles::FakeImages::default()),
             countdown: Rc::new(doubles::FakeCountdown::default()),
             shortcuts: Rc::new(doubles::RecordingShortcuts::default()),
@@ -595,11 +646,16 @@ pub mod doubles {
     #[derive(Debug, Default)]
     pub struct RecordingRender {
         pub texts: RefCell<Vec<String>>,
+        pub prompts: RefCell<Vec<String>>,
     }
 
     impl Render for RecordingRender {
         fn markdown_into(&self, _target: &web_sys::Element, text: &str) {
             self.texts.borrow_mut().push(text.to_owned());
+        }
+
+        fn show_prompt(&self, prompt: &str) {
+            self.prompts.borrow_mut().push(prompt.to_owned());
         }
     }
 
@@ -752,6 +808,83 @@ pub mod doubles {
         fn load(&self, id: &TaskId) -> LocalFuture<()> {
             self.loaded.borrow_mut().push(id.clone());
             Box::pin(std::future::ready(()))
+        }
+    }
+
+    /// Records the options and the placeholder that the details of a task showed, in order.
+    #[derive(Debug, Default)]
+    pub struct RecordingOptions {
+        pub shown: RefCell<Vec<(Vec<String>, Vec<bool>)>>,
+        pub placeholders: RefCell<Vec<Option<String>>>,
+    }
+
+    impl Options for RecordingOptions {
+        fn show(&self, options: &[String], defaults: &[bool]) {
+            self.shown
+                .borrow_mut()
+                .push((options.to_vec(), defaults.to_vec()));
+        }
+
+        fn placeholder(&self, placeholder: Option<&str>) {
+            self.placeholders
+                .borrow_mut()
+                .push(placeholder.map(str::to_owned));
+        }
+    }
+
+    /// Counts the times that a pending focus request was applied.
+    #[derive(Debug, Default)]
+    pub struct RecordingFocus {
+        pub applied: Cell<u32>,
+    }
+
+    impl FocusRequests for RecordingFocus {
+        fn apply_pending(&self) {
+            self.applied.set(self.applied.get() + 1);
+        }
+    }
+
+    /// A viewer that keeps what it was asked to open. It opens whatever it is given, unless a
+    /// test says the page has no viewer.
+    #[derive(Debug)]
+    pub struct FakeImageViewer {
+        pub opened: RefCell<Vec<(String, String)>>,
+        pub closed: Cell<u32>,
+        /// What `open_from_prompt` answers.
+        pub available: Cell<bool>,
+        /// Whether a picture of the message is on view, which `close_from_prompt` answers.
+        pub showing_prompt: Cell<bool>,
+    }
+
+    impl Default for FakeImageViewer {
+        fn default() -> Self {
+            Self {
+                opened: RefCell::default(),
+                closed: Cell::new(0),
+                available: Cell::new(true),
+                showing_prompt: Cell::new(false),
+            }
+        }
+    }
+
+    impl ImageViewer for FakeImageViewer {
+        fn open_from_prompt(&self, src: &str, alt: &str) -> bool {
+            if !self.available.get() {
+                return false;
+            }
+            self.opened
+                .borrow_mut()
+                .push((src.to_owned(), alt.to_owned()));
+            self.showing_prompt.set(true);
+            true
+        }
+
+        fn close_from_prompt(&self) -> bool {
+            if !self.showing_prompt.replace(false) {
+                return false;
+            }
+            self.closed.set(self.closed.get() + 1);
+            true
         }
     }
 
@@ -1299,6 +1432,46 @@ mod tests {
         help.show();
         help.show();
         assert_eq!(help.shown.get(), 2);
+    }
+
+    #[test]
+    fn the_options_focus_and_viewer_doubles_record_what_they_get() {
+        let seams = Seams::doubles();
+        seams.options.show(&["a".to_owned()], &[true]);
+        seams.options.placeholder(None);
+        seams.focus.apply_pending();
+        assert!(!seams.viewer.close_from_prompt(), "nothing is open");
+        assert!(seams.viewer.open_from_prompt("/a.png", "alt"));
+
+        let options = RecordingOptions::default();
+        options.show(&["x".to_owned(), "y".to_owned()], &[false, true]);
+        options.placeholder(Some("say it"));
+        options.placeholder(None);
+        assert_eq!(
+            *options.shown.borrow(),
+            [(vec!["x".to_owned(), "y".to_owned()], vec![false, true])]
+        );
+        assert_eq!(
+            *options.placeholders.borrow(),
+            [Some("say it".to_owned()), None]
+        );
+
+        let focus = RecordingFocus::default();
+        focus.apply_pending();
+        focus.apply_pending();
+        assert_eq!(focus.applied.get(), 2);
+
+        let viewer = FakeImageViewer::default();
+        assert!(viewer.open_from_prompt("/b.png", ""));
+        assert!(viewer.close_from_prompt());
+        assert!(!viewer.close_from_prompt(), "closed once");
+        viewer.available.set(false);
+        assert!(!viewer.open_from_prompt("/c.png", ""));
+        assert_eq!(
+            *viewer.opened.borrow(),
+            [("/b.png".to_owned(), String::new())]
+        );
+        assert_eq!(viewer.closed.get(), 1);
     }
 
     #[test]

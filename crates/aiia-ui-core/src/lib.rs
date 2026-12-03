@@ -22,6 +22,7 @@ pub mod lang;
 pub mod leader;
 pub mod live;
 pub mod notify;
+pub mod prism;
 pub mod settings_rules;
 pub mod shortcut_help;
 pub mod shortcuts;
