@@ -23,6 +23,7 @@ version = "1.9.2"
 dependencies = [
  "aiia-contract",
  "aiia-types",
+ "aiia-ui-core",
  "anyhow",
  "axum",
  "base64 0.23.1",
