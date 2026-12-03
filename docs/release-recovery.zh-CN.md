@@ -1,5 +1,7 @@
 # Release 恢复手册
 
+> **发布暂缓。** 本页描述 Python 包的发布流程。没有工作流发布 Rust 二进制，`.github/workflows/release.yml` 仍然描述 Python 发布。本页作为该流程的记录保留，其中有些命令需要 Python 产品，而切换完成后它会被移除。版本号变更时仍然有效的步骤见 `workflow.zh-CN.md` 的[发布](workflow.zh-CN.md#发布)一节。
+
 `v*.*.*` tag 推送触发 `.github/workflows/release.yml` 后，某个 job 失败或只发布了一部分时按本页操作。英文版：[`release-recovery.md`](release-recovery.md)。
 
 `release.yml` 的 job，以及各自等待的前置 job：
