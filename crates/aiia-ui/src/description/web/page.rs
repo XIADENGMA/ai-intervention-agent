@@ -1,15 +1,15 @@
-//! The part of the page that paints a message and loads the details of a task.
+//! The part of the page that paints a message and the details of a task.
 //!
 //! [`Describer`] owns what the paint leaves behind: the frames that wait, the copy buttons, the
 //! listeners of the pictures, the listeners of the MathJax script and the hooks in Prism. The
 //! flow in [`crate::description::flow`] decides what happens. This holds the browser state that
-//! it works on, and hands the two seams (`Render` and `Details`) to the rest of the page.
+//! it works on, hands the `Render` seam to the rest of the page and registers the hooks that paint
+//! a task.
 
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 
-use wasm_bindgen::JsValue;
-use web_sys::{Element, console};
+use web_sys::Element;
 
 use super::copy::CopyButtons;
 use super::js;
@@ -18,8 +18,8 @@ use super::prism::{BrowserPrism, PrismHooks, PrismScript};
 use super::surface::WebSurface;
 use super::zoom::Zoom;
 use crate::app_ctx::AppCtx;
-use crate::description::details::{DetailsLoader, DetailsPage};
 use crate::description::flow::{self, Pending, Surface};
+use crate::description::hooks::DetailsHooks;
 use crate::description::loader::Loader;
 use crate::seams::Render;
 
@@ -162,41 +162,16 @@ impl Render for WebRender {
     }
 }
 
-/// What `loadTaskDetails` needs besides the seams.
-struct WebPage {
-    describer: Weak<Describer>,
-}
-
-impl DetailsPage for WebPage {
-    fn show_prompt(&self, prompt: &str) {
-        if let Some(describer) = self.describer.upgrade() {
-            describer.show_prompt(prompt);
-        }
-    }
-
-    fn log_error(&self, what: &str, detail: &str) {
-        console::error_2(&JsValue::from_str(what), &JsValue::from_str(detail));
-    }
-
-    fn log_debug(&self, message: &str) {
-        js::debug_log(message);
-    }
-}
-
-/// The `init` of slice S7: register the two seams and put the plugin into Prism.
+/// The `init` of slice S7: register the `Render` seam and the hooks that paint a task, and put the
+/// plugin into Prism.
 pub fn init(ctx: &AppCtx) {
     let describer = Describer::new(*ctx);
     describer.ensure_prism();
     let weak = Rc::downgrade(&describer);
     CURRENT.with(|current| *current.borrow_mut() = weak.clone());
     ctx.update_seams(|seams| {
-        seams.render = Rc::new(WebRender {
-            describer: weak.clone(),
-        });
-        seams.details = Rc::new(DetailsLoader::new(
-            *ctx,
-            Rc::new(WebPage { describer: weak }),
-        ));
+        seams.render = Rc::new(WebRender { describer: weak });
     });
+    ctx.seams().hooks.add(Rc::new(DetailsHooks::new(*ctx)));
     ctx.keep(describer);
 }

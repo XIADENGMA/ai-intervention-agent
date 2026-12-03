@@ -1,0 +1,617 @@
+{
+  "scenario": "mcp_modern_log_level",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "call_no_level",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": {
+            "content": [
+              {
+                "text": "请立即调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false,
+            "resultType": "complete",
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "AI Intervention Agent MCP",
+                "version": "1.9.2",
+                "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+                "icons": [
+                  {
+                    "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "32x32"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "192x192"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "512x512"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                    "mimeType": "image/svg+xml",
+                    "sizes": [
+                      "any"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "call_debug",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/logLevel": "debug"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 11,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": {
+            "content": [
+              {
+                "text": "请立即调用 interactive_feedback 工具",
+                "type": "text"
+              }
+            ],
+            "isError": false,
+            "resultType": "complete",
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "AI Intervention Agent MCP",
+                "version": "1.9.2",
+                "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+                "icons": [
+                  {
+                    "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "32x32"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "192x192"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "512x512"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                    "mimeType": "image/svg+xml",
+                    "sizes": [
+                      "any"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "call_info",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/logLevel": "info"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "method": "notifications/message",
+          "params": {
+            "level": "info",
+            "data": {
+              "msg": "Created interactive feedback task <task_id>",
+              "extra": {
+                "task_id": "<task_id>",
+                "message_len": 11,
+                "options_count": 0
+              }
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "result": {
+            "content": [
+              {
+                "text": "【interactive_feedback 暂时不可用】已连续 3 次调用失败，再立刻重试不会有结果。\n原因：端口 127.0.0.1:<port> 已被占用（health-check 未识别为本服务）。常见解决方案：(1) 临时换端口：export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>；(2) 永久换端口：编辑 config.toml [web_ui] port=<新端口>；(3) 查看占用进程：lsof -nP -iTCP:<port> -sTCP:LISTEN；详见 docs/troubleshooting.md（Web UI does not start 一节）。\n请先不要再调用 interactive_feedback：把上面的原因告诉用户，等用户处理好之后再继续。\n(interactive_feedback is unavailable: 3 consecutive attempts failed. Do not call it again right away; tell the user the reason above and wait until it is fixed.)",
+                "type": "text"
+              }
+            ],
+            "isError": false,
+            "resultType": "complete",
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "AI Intervention Agent MCP",
+                "version": "1.9.2",
+                "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+                "icons": [
+                  {
+                    "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "32x32"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "192x192"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "512x512"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                    "mimeType": "image/svg+xml",
+                    "sizes": [
+                      "any"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "call_notice",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/logLevel": "notice"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "result": {
+            "content": [
+              {
+                "text": "【interactive_feedback 暂时不可用】已连续 4 次调用失败，再立刻重试不会有结果。\n原因：端口 127.0.0.1:<port> 已被占用（health-check 未识别为本服务）。常见解决方案：(1) 临时换端口：export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>；(2) 永久换端口：编辑 config.toml [web_ui] port=<新端口>；(3) 查看占用进程：lsof -nP -iTCP:<port> -sTCP:LISTEN；详见 docs/troubleshooting.md（Web UI does not start 一节）。\n请先不要再调用 interactive_feedback：把上面的原因告诉用户，等用户处理好之后再继续。\n(interactive_feedback is unavailable: 4 consecutive attempts failed. Do not call it again right away; tell the user the reason above and wait until it is fixed.)",
+                "type": "text"
+              }
+            ],
+            "isError": false,
+            "resultType": "complete",
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "AI Intervention Agent MCP",
+                "version": "1.9.2",
+                "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+                "icons": [
+                  {
+                    "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "32x32"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "192x192"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "512x512"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                    "mimeType": "image/svg+xml",
+                    "sizes": [
+                      "any"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "call_warning",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/logLevel": "warning"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "result": {
+            "content": [
+              {
+                "text": "【interactive_feedback 暂时不可用】已连续 5 次调用失败，再立刻重试不会有结果。\n原因：端口 127.0.0.1:<port> 已被占用（health-check 未识别为本服务）。常见解决方案：(1) 临时换端口：export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>；(2) 永久换端口：编辑 config.toml [web_ui] port=<新端口>；(3) 查看占用进程：lsof -nP -iTCP:<port> -sTCP:LISTEN；详见 docs/troubleshooting.md（Web UI does not start 一节）。\n请先不要再调用 interactive_feedback：把上面的原因告诉用户，等用户处理好之后再继续。\n(interactive_feedback is unavailable: 5 consecutive attempts failed. Do not call it again right away; tell the user the reason above and wait until it is fixed.)",
+                "type": "text"
+              }
+            ],
+            "isError": false,
+            "resultType": "complete",
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "AI Intervention Agent MCP",
+                "version": "1.9.2",
+                "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+                "icons": [
+                  {
+                    "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "32x32"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "192x192"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "512x512"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                    "mimeType": "image/svg+xml",
+                    "sizes": [
+                      "any"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "call_emergency",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/logLevel": "emergency"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 15,
+          "result": {
+            "content": [
+              {
+                "text": "【interactive_feedback 暂时不可用】已连续 6 次调用失败，再立刻重试不会有结果。\n原因：端口 127.0.0.1:<port> 已被占用（health-check 未识别为本服务）。常见解决方案：(1) 临时换端口：export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>；(2) 永久换端口：编辑 config.toml [web_ui] port=<新端口>；(3) 查看占用进程：lsof -nP -iTCP:<port> -sTCP:LISTEN；详见 docs/troubleshooting.md（Web UI does not start 一节）。\n请先不要再调用 interactive_feedback：把上面的原因告诉用户，等用户处理好之后再继续。\n(interactive_feedback is unavailable: 6 consecutive attempts failed. Do not call it again right away; tell the user the reason above and wait until it is fixed.)",
+                "type": "text"
+              }
+            ],
+            "isError": false,
+            "resultType": "complete",
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "AI Intervention Agent MCP",
+                "version": "1.9.2",
+                "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+                "icons": [
+                  {
+                    "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "32x32"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "192x192"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "512x512"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                    "mimeType": "image/svg+xml",
+                    "sizes": [
+                      "any"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "call_bad_level",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/logLevel": "loud"
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 16,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequest\nparams._meta.`io.modelcontextprotocol/logLevel`\n  Input should be 'debug', 'info', 'notice', 'warning', 'error', 'critical', 'alert' or 'emergency' [type=literal_error, input_value='loud', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "call_null_level",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "level check"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/logLevel": null
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 17,
+          "result": {
+            "content": [
+              {
+                "text": "【interactive_feedback 暂时不可用】已连续 7 次调用失败，再立刻重试不会有结果。\n原因：端口 127.0.0.1:<port> 已被占用（health-check 未识别为本服务）。常见解决方案：(1) 临时换端口：export AI_INTERVENTION_AGENT_WEB_UI_PORT=<新端口>；(2) 永久换端口：编辑 config.toml [web_ui] port=<新端口>；(3) 查看占用进程：lsof -nP -iTCP:<port> -sTCP:LISTEN；详见 docs/troubleshooting.md（Web UI does not start 一节）。\n请先不要再调用 interactive_feedback：把上面的原因告诉用户，等用户处理好之后再继续。\n(interactive_feedback is unavailable: 7 consecutive attempts failed. Do not call it again right away; tell the user the reason above and wait until it is fixed.)",
+                "type": "text"
+              }
+            ],
+            "isError": false,
+            "resultType": "complete",
+            "_meta": {
+              "io.modelcontextprotocol/serverInfo": {
+                "name": "AI Intervention Agent MCP",
+                "version": "1.9.2",
+                "websiteUrl": "https://github.com/xiadengma/ai-intervention-agent",
+                "icons": [
+                  {
+                    "src": "<data uri of 2166 bytes, sha256 be784021affc64afd3d19c136136b4a2430ebff685fb7eac19af11bc74879c12>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "32x32"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 29966 bytes, sha256 61c4efe8989b6ad2114b2755295353e50dd6e3978f8c2eed52898a01e2a4045a>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "192x192"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 108478 bytes, sha256 9a8a27a4d117be59d9edac2f43d336a8a8a282946637ae6f62815b8bf061721e>",
+                    "mimeType": "image/png",
+                    "sizes": [
+                      "512x512"
+                    ]
+                  },
+                  {
+                    "src": "<data uri of 7094 bytes, sha256 e3652c7b5991e703f6733dc9b3fa76492f037071386b1430734ccc39f9b149f5>",
+                    "mimeType": "image/svg+xml",
+                    "sizes": [
+                      "any"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "set_level",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "method": "logging/setLevel",
+        "params": {
+          "level": "debug",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 18,
+          "error": {
+            "code": -32601,
+            "message": "Method not found",
+            "data": "logging/setLevel"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

@@ -1,0 +1,912 @@
+{
+ "posix": [
+  {
+   "environ": {
+    "LANG": "zh_CN.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "environ": {
+    "LANG": "zh_TW.UTF-8"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "environ": {
+    "LANG": "zh_HK.UTF-8"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "environ": {
+    "LANG": "zh_SG.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "environ": {
+    "LANG": "zh"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "environ": {
+    "LANG": "zh_CN.GB18030@stroke"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "environ": {
+    "LANG": "zh_TW@stroke"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "environ": {
+    "LANG": " zh_TW "
+   },
+   "out": "zh-TW"
+  },
+  {
+   "environ": {
+    "LANGUAGE": "fr: zh_TW"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "environ": {
+    "LANG": "zh-Hant-TW"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "environ": {
+    "LANG": "en_US.UTF-8"
+   },
+   "out": "en"
+  },
+  {
+   "environ": {
+    "LANG": "en_GB"
+   },
+   "out": "en"
+  },
+  {
+   "environ": {
+    "LANG": "EN_us.utf8"
+   },
+   "out": "en"
+  },
+  {
+   "environ": {
+    "LC_ALL": "zh_TW.UTF-8",
+    "LANG": "en_US.UTF-8"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "environ": {
+    "LC_MESSAGES": "zh_CN.UTF-8",
+    "LANG": "en_US.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "environ": {
+    "LC_ALL": "zh_CN.UTF-8",
+    "LC_MESSAGES": "zh_TW.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "environ": {
+    "LANGUAGE": "zh_TW:en",
+    "LANG": "en_US.UTF-8"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "environ": {
+    "LANGUAGE": "fr:zh_CN:en"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "environ": {
+    "LANGUAGE": ":zh_CN"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "environ": {
+    "LC_ALL": "C",
+    "LANG": "zh_CN.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "environ": {
+    "LC_ALL": "",
+    "LANG": "zh_CN.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "environ": {
+    "LC_ALL": "POSIX",
+    "LC_MESSAGES": "C.UTF-8",
+    "LANG": "zh_TW"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "environ": {},
+   "out": null
+  },
+  {
+   "environ": {
+    "LANG": ""
+   },
+   "out": null
+  },
+  {
+   "environ": {
+    "LANG": "C"
+   },
+   "out": null
+  },
+  {
+   "environ": {
+    "LANG": "C.UTF-8"
+   },
+   "out": null
+  },
+  {
+   "environ": {
+    "LANG": "POSIX"
+   },
+   "out": null
+  },
+  {
+   "environ": {
+    "LANG": "fr_FR.UTF-8"
+   },
+   "out": null
+  },
+  {
+   "environ": {
+    "LANG": "ja_JP.UTF-8",
+    "LC_ALL": "de_DE"
+   },
+   "out": null
+  },
+  {
+   "environ": {
+    "LANGUAGE": "fr:de"
+   },
+   "out": null
+  },
+  {
+   "environ": {
+    "LANG": "  "
+   },
+   "out": null
+  }
+ ],
+ "macos": [
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203065e4170706c654c616e6775616765735b4170706c654c6f63616c65a204055a7a682d48616e732d434e55656e2d555355656e5f5553080d1c282b363c0000000000000101000000000000000700000000000000000000000000000042"
+   },
+   "environ": {
+    "LANG": "en_US.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203055e4170706c654c616e6775616765735b4170706c654c6f63616c65a1045a7a682d48616e732d434e55656e5f5553080d1c282a35000000000000010100000000000000060000000000000000000000000000003b"
+   },
+   "environ": {
+    "LANG": "C.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203065e4170706c654c616e6775616765735b4170706c654c6f63616c65a204055a7a682d48616e742d545755656e2d545755656e5f5553080d1c282b363c0000000000000101000000000000000700000000000000000000000000000042"
+   },
+   "environ": {},
+   "out": "zh-TW"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203055e4170706c654c616e6775616765735b4170706c654c6f63616c65a1045a7a682d48616e742d484b55656e5f5553080d1c282a35000000000000010100000000000000060000000000000000000000000000003b"
+   },
+   "environ": {},
+   "out": "zh-TW"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203055e4170706c654c616e6775616765735b4170706c654c6f63616c65a104577a682d48616e7455656e5f5553080d1c282a320000000000000101000000000000000600000000000000000000000000000038"
+   },
+   "environ": {},
+   "out": "zh-TW"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203055e4170706c654c616e6775616765735b4170706c654c6f63616c65a1045a7a682d48616e732d434e55656e5f5553080d1c282a35000000000000010100000000000000060000000000000000000000000000003b"
+   },
+   "environ": {},
+   "out": "zh-CN"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203055e4170706c654c616e6775616765735b4170706c654c6f63616c65a1045a7a682d48616e732d534755656e5f5553080d1c282a35000000000000010100000000000000060000000000000000000000000000003b"
+   },
+   "environ": {},
+   "out": "zh-CN"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203065e4170706c654c616e6775616765735b4170706c654c6f63616c65a2040555656e2d55535a7a682d48616e732d434e55656e5f5553080d1c282b313c0000000000000101000000000000000700000000000000000000000000000042"
+   },
+   "environ": {},
+   "out": "en"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203055e4170706c654c616e6775616765735b4170706c654c6f63616c65a10452656e55656e5f5553080d1c282a2d0000000000000101000000000000000600000000000000000000000000000033"
+   },
+   "environ": {},
+   "out": "en"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203075e4170706c654c616e6775616765735b4170706c654c6f63616c65a30405065566722d46525a7a682d48616e732d434e55656e2d465255656e5f5553080d1c282c323d430000000000000101000000000000000800000000000000000000000000000049"
+   },
+   "environ": {},
+   "out": "zh-CN"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203065e4170706c654c616e6775616765735b4170706c654c6f63616c65a20405556a612d4a505564652d444555656e5f5553080d1c282b3137000000000000010100000000000000070000000000000000000000000000003d"
+   },
+   "environ": {},
+   "out": null
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203045e4170706c654c616e6775616765735b4170706c654c6f63616c65a055656e5f5553080d1c2829000000000000010100000000000000050000000000000000000000000000002f"
+   },
+   "environ": {
+    "LANG": "zh_TW.UTF-8"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203045e4170706c654c616e6775616765735b4170706c654c6f63616c655a7a682d48616e732d434e55656e5f5553080d1c28330000000000000101000000000000000500000000000000000000000000000039"
+   },
+   "environ": {
+    "LANG": "zh_TW.UTF-8"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203045e4170706c654c616e6775616765735b4170706c654c6f63616c65100555656e5f5553080d1c282a0000000000000101000000000000000500000000000000000000000000000030"
+   },
+   "environ": {
+    "LANG": "zh_TW.UTF-8"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "62706c6973743030d2010203095e4170706c654c616e6775616765735b4170706c654c6f63616c65a404050607100123400400000000000009d10804516155656e5f5553080d1c282d2f38393c3e0000000000000101000000000000000a00000000000000000000000000000044"
+   },
+   "environ": {
+    "LANG": "zh_TW.UTF-8"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": ""
+   },
+   "environ": {
+    "LANG": "zh_CN.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "6e6f74206120706c697374"
+   },
+   "environ": {
+    "LANG": "zh_CN.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102000102"
+   },
+   "environ": {
+    "LANG": "zh_CN.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "3c706c6973743e3c646963743e3c2f706c6973743e"
+   },
+   "environ": {
+    "LANG": "zh_CN.UTF-8"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "platform": "darwin",
+   "home": {
+    "file": "3c3f786d6c2076657273696f6e3d22312e302220656e636f64696e673d225554462d38223f3e0a3c21444f435459504520706c697374205055424c494320222d2f2f4170706c652f2f44544420504c49535420312e302f2f454e222022687474703a2f2f7777772e6170706c652e636f6d2f445444732f50726f70657274794c6973742d312e302e647464223e0a3c706c6973742076657273696f6e3d22312e30223e0a3c61727261793e0a093c737472696e673e7a682d48616e732d434e3c2f737472696e673e0a3c2f61727261793e0a3c2f706c6973743e0a"
+   },
+   "environ": {
+    "LANG": "zh_TW.UTF-8"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "platform": "darwin",
+   "home": "missing",
+   "environ": {
+    "LANG": "zh_CN"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "platform": "darwin",
+   "home": "directory",
+   "environ": {
+    "LANG": "zh_TW"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "platform": "darwin",
+   "home": "none",
+   "environ": {
+    "LANG": "zh_TW"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "platform": "darwin",
+   "home": "none",
+   "environ": {},
+   "out": null
+  },
+  {
+   "platform": "linux",
+   "home": {
+    "file": "62706c6973743030d2010203055e4170706c654c616e6775616765735b4170706c654c6f63616c65a1045a7a682d48616e732d434e55656e5f5553080d1c282a35000000000000010100000000000000060000000000000000000000000000003b"
+   },
+   "environ": {
+    "LANG": "en_US"
+   },
+   "out": "en"
+  },
+  {
+   "platform": "linux",
+   "home": {
+    "file": "62706c6973743030d2010203055e4170706c654c616e6775616765735b4170706c654c6f63616c65a1045a7a682d48616e732d434e55656e5f5553080d1c282a35000000000000010100000000000000060000000000000000000000000000003b"
+   },
+   "environ": {},
+   "out": null
+  },
+  {
+   "platform": "darwin",
+   "home": "missing",
+   "environ": {},
+   "out": null
+  }
+ ],
+ "windows": [
+  {
+   "langid": 2052,
+   "environ": {},
+   "out": "zh-CN"
+  },
+  {
+   "langid": 4100,
+   "environ": {},
+   "out": "zh-CN"
+  },
+  {
+   "langid": 4,
+   "environ": {},
+   "out": "zh-CN"
+  },
+  {
+   "langid": 1028,
+   "environ": {},
+   "out": "zh-TW"
+  },
+  {
+   "langid": 3076,
+   "environ": {},
+   "out": "zh-TW"
+  },
+  {
+   "langid": 5124,
+   "environ": {},
+   "out": "zh-TW"
+  },
+  {
+   "langid": 31748,
+   "environ": {},
+   "out": "zh-TW"
+  },
+  {
+   "langid": 1033,
+   "environ": {},
+   "out": "en"
+  },
+  {
+   "langid": 2057,
+   "environ": {},
+   "out": "en"
+  },
+  {
+   "langid": 3082,
+   "environ": {},
+   "out": null
+  },
+  {
+   "langid": 1041,
+   "environ": {},
+   "out": null
+  },
+  {
+   "langid": 1041,
+   "environ": {
+    "LANG": "zh_CN"
+   },
+   "out": "zh-CN"
+  },
+  {
+   "langid": null,
+   "environ": {
+    "LANG": "zh_TW"
+   },
+   "out": "zh-TW"
+  },
+  {
+   "langid": null,
+   "environ": {},
+   "out": null
+  }
+ ],
+ "resolve": [
+  {
+   "configured": "en",
+   "system": null,
+   "asked": false,
+   "out": "en"
+  },
+  {
+   "configured": "zh-CN",
+   "system": null,
+   "asked": false,
+   "out": "zh-CN"
+  },
+  {
+   "configured": "zh-TW",
+   "system": null,
+   "asked": false,
+   "out": "zh-TW"
+  },
+  {
+   "configured": " zh-TW ",
+   "system": null,
+   "asked": false,
+   "out": "zh-TW"
+  },
+  {
+   "configured": "ZH-tw",
+   "system": null,
+   "asked": false,
+   "out": "zh-TW"
+  },
+  {
+   "configured": "auto",
+   "system": "en",
+   "asked": true,
+   "out": "en"
+  },
+  {
+   "configured": "AUTO",
+   "system": "en",
+   "asked": true,
+   "out": "en"
+  },
+  {
+   "configured": " auto ",
+   "system": "en",
+   "asked": true,
+   "out": "en"
+  },
+  {
+   "configured": "",
+   "system": "en",
+   "asked": true,
+   "out": "en"
+  },
+  {
+   "configured": "  ",
+   "system": "en",
+   "asked": true,
+   "out": "en"
+  },
+  {
+   "configured": null,
+   "system": "en",
+   "asked": true,
+   "out": "en"
+  },
+  {
+   "configured": "auto",
+   "system": "zh-CN",
+   "asked": true,
+   "out": "zh-CN"
+  },
+  {
+   "configured": "AUTO",
+   "system": "zh-CN",
+   "asked": true,
+   "out": "zh-CN"
+  },
+  {
+   "configured": " auto ",
+   "system": "zh-CN",
+   "asked": true,
+   "out": "zh-CN"
+  },
+  {
+   "configured": "",
+   "system": "zh-CN",
+   "asked": true,
+   "out": "zh-CN"
+  },
+  {
+   "configured": "  ",
+   "system": "zh-CN",
+   "asked": true,
+   "out": "zh-CN"
+  },
+  {
+   "configured": null,
+   "system": "zh-CN",
+   "asked": true,
+   "out": "zh-CN"
+  },
+  {
+   "configured": "auto",
+   "system": "zh-TW",
+   "asked": true,
+   "out": "zh-TW"
+  },
+  {
+   "configured": "AUTO",
+   "system": "zh-TW",
+   "asked": true,
+   "out": "zh-TW"
+  },
+  {
+   "configured": " auto ",
+   "system": "zh-TW",
+   "asked": true,
+   "out": "zh-TW"
+  },
+  {
+   "configured": "",
+   "system": "zh-TW",
+   "asked": true,
+   "out": "zh-TW"
+  },
+  {
+   "configured": "  ",
+   "system": "zh-TW",
+   "asked": true,
+   "out": "zh-TW"
+  },
+  {
+   "configured": null,
+   "system": "zh-TW",
+   "asked": true,
+   "out": "zh-TW"
+  },
+  {
+   "configured": "auto",
+   "system": null,
+   "asked": true,
+   "out": "en"
+  },
+  {
+   "configured": "",
+   "system": null,
+   "asked": true,
+   "out": "en"
+  },
+  {
+   "configured": null,
+   "system": null,
+   "asked": true,
+   "out": "en"
+  }
+ ],
+ "mcp": [
+  {
+   "language": "en",
+   "system": "zh-CN",
+   "title": "New question from your AI",
+   "message": "hello",
+   "types": [
+    "SYSTEM",
+    "SOUND",
+    "BARK"
+   ],
+   "skip_unavailable": true,
+   "source": "interactive_feedback"
+  },
+  {
+   "language": "zh-CN",
+   "system": "en",
+   "title": "AI 有新提问",
+   "message": "hello",
+   "types": [
+    "SYSTEM",
+    "SOUND",
+    "BARK"
+   ],
+   "skip_unavailable": true,
+   "source": "interactive_feedback"
+  },
+  {
+   "language": "zh-TW",
+   "system": "zh-CN",
+   "title": "AI 有新提問",
+   "message": "hello",
+   "types": [
+    "SYSTEM",
+    "SOUND",
+    "BARK"
+   ],
+   "skip_unavailable": true,
+   "source": "interactive_feedback"
+  },
+  {
+   "language": "auto",
+   "system": "en",
+   "title": "New question from your AI",
+   "message": "hello",
+   "types": [
+    "SYSTEM",
+    "SOUND",
+    "BARK"
+   ],
+   "skip_unavailable": true,
+   "source": "interactive_feedback"
+  },
+  {
+   "language": "auto",
+   "system": "zh-CN",
+   "title": "AI 有新提问",
+   "message": "hello",
+   "types": [
+    "SYSTEM",
+    "SOUND",
+    "BARK"
+   ],
+   "skip_unavailable": true,
+   "source": "interactive_feedback"
+  },
+  {
+   "language": "auto",
+   "system": "zh-TW",
+   "title": "AI 有新提問",
+   "message": "hello",
+   "types": [
+    "SYSTEM",
+    "SOUND",
+    "BARK"
+   ],
+   "skip_unavailable": true,
+   "source": "interactive_feedback"
+  },
+  {
+   "language": "auto",
+   "system": null,
+   "title": "New question from your AI",
+   "message": "hello",
+   "types": [
+    "SYSTEM",
+    "SOUND",
+    "BARK"
+   ],
+   "skip_unavailable": true,
+   "source": "interactive_feedback"
+  },
+  {
+   "language": "en",
+   "system": "zh-TW",
+   "title": "New question from your AI",
+   "message": "hello",
+   "types": [
+    "SYSTEM",
+    "SOUND",
+    "BARK"
+   ],
+   "skip_unavailable": true,
+   "source": "interactive_feedback"
+  }
+ ],
+ "launcher": [
+  {
+   "language": "en",
+   "system": "zh-CN",
+   "title": "New question from your AI"
+  },
+  {
+   "language": "zh-CN",
+   "system": "en",
+   "title": "AI 有新提问"
+  },
+  {
+   "language": "zh-TW",
+   "system": "en",
+   "title": "AI 有新提問"
+  },
+  {
+   "language": "auto",
+   "system": "zh-TW",
+   "title": "AI 有新提問"
+  },
+  {
+   "language": "auto",
+   "system": null,
+   "title": "New question from your AI"
+  }
+ ],
+ "button": [
+  {
+   "accept_language": "en-US,en;q=0.9",
+   "title": "AI Intervention Agent test",
+   "body": "This is a test push. If you can read it, Bark works.",
+   "device_key": "KEY123"
+  },
+  {
+   "accept_language": "zh-CN,zh;q=0.9,en;q=0.8",
+   "title": "AI Intervention Agent 测试",
+   "body": "这是一条测试推送。能看到这条消息，说明 Bark 正常。",
+   "device_key": "KEY123"
+  },
+  {
+   "accept_language": "zh-TW,zh;q=0.9",
+   "title": "AI Intervention Agent 測試",
+   "body": "這是一則測試推播。能看到這則訊息，代表 Bark 正常。",
+   "device_key": "KEY123"
+  },
+  {
+   "accept_language": "zh-Hant-HK",
+   "title": "AI Intervention Agent 測試",
+   "body": "這是一則測試推播。能看到這則訊息，代表 Bark 正常。",
+   "device_key": "KEY123"
+  }
+ ],
+ "messages": [
+  {
+   "language": "en",
+   "key": "notify.newRequestTitle",
+   "text": "New question from your AI",
+   "out": "New question from your AI"
+  },
+  {
+   "language": "en",
+   "key": "notify.barkTestTitle",
+   "text": "AI Intervention Agent test",
+   "out": "AI Intervention Agent test"
+  },
+  {
+   "language": "en",
+   "key": "notify.barkTestBody",
+   "text": "This is a test push. If you can read it, Bark works.",
+   "out": "This is a test push. If you can read it, Bark works."
+  },
+  {
+   "language": "zh-CN",
+   "key": "notify.newRequestTitle",
+   "text": "AI 有新提问",
+   "out": "AI 有新提问"
+  },
+  {
+   "language": "zh-CN",
+   "key": "notify.barkTestTitle",
+   "text": "AI Intervention Agent 测试",
+   "out": "AI Intervention Agent 测试"
+  },
+  {
+   "language": "zh-CN",
+   "key": "notify.barkTestBody",
+   "text": "这是一条测试推送。能看到这条消息，说明 Bark 正常。",
+   "out": "这是一条测试推送。能看到这条消息，说明 Bark 正常。"
+  },
+  {
+   "language": "zh-TW",
+   "key": "notify.newRequestTitle",
+   "text": "AI 有新提問",
+   "out": "AI 有新提問"
+  },
+  {
+   "language": "zh-TW",
+   "key": "notify.barkTestTitle",
+   "text": "AI Intervention Agent 測試",
+   "out": "AI Intervention Agent 測試"
+  },
+  {
+   "language": "zh-TW",
+   "key": "notify.barkTestBody",
+   "text": "這是一則測試推播。能看到這則訊息，代表 Bark 正常。",
+   "out": "這是一則測試推播。能看到這則訊息，代表 Bark 正常。"
+  }
+ ],
+ "constants": {
+  "supported": [
+   "en",
+   "zh-CN",
+   "zh-TW"
+  ],
+  "default": "en",
+  "titles": {
+   "en": "New question from your AI",
+   "zh-CN": "AI 有新提问",
+   "zh-TW": "AI 有新提問"
+  },
+  "test_titles": {
+   "en": "AI Intervention Agent test",
+   "zh-CN": "AI Intervention Agent 测试",
+   "zh-TW": "AI Intervention Agent 測試"
+  },
+  "test_bodies": {
+   "en": "This is a test push. If you can read it, Bark works.",
+   "zh-CN": "这是一条测试推送。能看到这条消息，说明 Bark 正常。",
+   "zh-TW": "這是一則測試推播。能看到這則訊息，代表 Bark 正常。"
+  },
+  "keys": [
+   "notify.newRequestTitle",
+   "notify.barkTestTitle",
+   "notify.barkTestBody"
+  ]
+ }
+}

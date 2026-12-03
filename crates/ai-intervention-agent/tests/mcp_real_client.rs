@@ -2,9 +2,13 @@
 //!
 //! A test client written for this server can share a misreading of the protocol with it. These
 //! tests use the `rmcp` client and the official Python client instead. Each one starts the
-//! binary, runs `initialize`, `tools/list`, `resources/read` and one `tools/call` of
-//! `interactive_feedback`. The Web UI is the Python oracle. The test plays the user: it finds the
-//! task over HTTP and answers it.
+//! binary, opens a session with `initialize` or with `server/discover`, and runs `tools/list`,
+//! `resources/read` and one `tools/call` of `interactive_feedback`. The Web UI is the Python
+//! oracle. The test plays the user: it finds the task over HTTP and answers it.
+//!
+//! The server speaks two protocol eras on one pipe, and the first request of a connection picks
+//! one. A client that opens with `initialize` gets the handshake era (`2025-11-25`). A client
+//! that probes with `server/discover` gets the `2026-07-28` era.
 //!
 //! The Python client needs the `mcp` package in the oracle environment. Without it that test
 //! prints a note and passes.
@@ -34,7 +38,10 @@ mod oracle_peer;
 
 use oracle_peer::{Fixture, TOOL_TEXT, answer_task, http_client, runtime};
 
+/// The version that a session opened with `initialize` ends on.
 const HANDSHAKE_VERSION: &str = "2025-11-25";
+/// The version that a session opened with `server/discover` ends on.
+const MODERN_VERSION: &str = "2026-07-28";
 
 /// One full session of the `rmcp` client. Returns what the client saw, as JSON.
 async fn rmcp_session(fixture: &Fixture, lifecycle: Option<ClientLifecycleMode>) -> Value {
@@ -93,8 +100,8 @@ async fn rmcp_session(fixture: &Fixture, lifecycle: Option<ClientLifecycleMode>)
     })
 }
 
-fn check_rmcp_report(report: &Value) {
-    assert_eq!(report["peer"]["protocolVersion"], HANDSHAKE_VERSION);
+fn check_rmcp_report(report: &Value, version: &str) {
+    assert_eq!(report["peer"]["protocolVersion"], version);
     assert_eq!(
         report["peer"]["serverInfo"]["name"],
         "AI Intervention Agent MCP"
@@ -146,54 +153,37 @@ fn check_rmcp_report(report: &Value) {
     assert_eq!(blocks[0]["text"], TOOL_TEXT);
 }
 
+/// The client opens with `initialize`: the handshake era.
 #[test]
 fn rmcp_client_runs_a_feedback_round_trip() {
     let fixture = Fixture::start();
     let report = runtime().block_on(rmcp_session(&fixture, None));
-    check_rmcp_report(&report);
+    check_rmcp_report(&report, HANDSHAKE_VERSION);
 }
 
-/// The newest clients try `server/discover` first. This server speaks the handshake only. It
-/// answers `-32601`, and the client must fall back to `initialize` and finish the round trip.
+/// The newest clients try `server/discover` first. The server answers it, so the client stays in
+/// the `2026-07-28` era and finishes the round trip there. It never falls back to `initialize`.
 #[test]
-fn rmcp_client_in_auto_mode_falls_back_to_the_handshake() {
+fn rmcp_client_in_auto_mode_discovers_the_new_era() {
     let fixture = Fixture::start();
     let mode = ClientLifecycleMode::Auto {
         preferred_versions: vec![ProtocolVersion::LATEST],
         legacy_version: None,
     };
     let report = runtime().block_on(rmcp_session(&fixture, Some(mode)));
-    check_rmcp_report(&report);
+    check_rmcp_report(&report, MODERN_VERSION);
 }
 
-/// A client that insists on `server/discover` gets an error and no session. The Python server
-/// answers it. The Rust server does not, and `contract/mcp/pending.txt` lists the scenario that
-/// pins what the oracle sends.
+/// A client that insists on `server/discover` has no fallback. It gets a session now, because the
+/// server answers the probe.
 #[test]
-fn rmcp_client_that_insists_on_discovery_is_refused() {
+fn rmcp_client_that_insists_on_discovery_gets_the_new_era() {
     let fixture = Fixture::start();
-    let mut command = Command::new(Fixture::binary());
-    command
-        .env_clear()
-        .envs(fixture.env())
-        .current_dir(fixture.state());
-    let log = std::fs::File::create(fixture.server_log()).expect("server log");
-    let outcome = runtime().block_on(async {
-        let (transport, _) = TokioChildProcess::builder(command)
-            .stderr(Stdio::from(log))
-            .spawn()
-            .expect("spawn the server");
-        let mode = ClientLifecycleMode::Discover {
-            preferred_versions: vec![ProtocolVersion::LATEST],
-        };
-        ().serve_with_lifecycle(transport, mode)
-            .await
-            .map(|client| client.is_closed())
-    });
-    assert!(
-        outcome.is_err(),
-        "the server answered discovery; move the pending scenario to the passing ones"
-    );
+    let mode = ClientLifecycleMode::Discover {
+        preferred_versions: vec![ProtocolVersion::LATEST],
+    };
+    let report = runtime().block_on(rmcp_session(&fixture, Some(mode)));
+    check_rmcp_report(&report, MODERN_VERSION);
 }
 
 /// The Python client runs through `tools/golden/mcp_client_check.py`.
@@ -236,9 +226,10 @@ fn run_python_script(fixture: &Fixture, name: &str, server: &[String]) -> Value 
     serde_json::from_slice(&output.stdout).expect("the report is JSON")
 }
 
-/// Both servers answer the same Python client, so the reports match. The one difference is
-/// intended: the Python server also speaks the `2026-07-28` protocol, and a client that probes
-/// for it gets it, while the Rust server makes the client fall back to the handshake.
+/// Both servers answer the same Python client, so the reports match. In `legacy` mode the client
+/// opens with `initialize` and ends on `2025-11-25`. In `auto` mode it probes with
+/// `server/discover`, and both servers keep it in the `2026-07-28` era. Each connection reaches
+/// the tool and gets the same text.
 #[test]
 fn python_client_sees_the_same_server_as_the_python_one() {
     let fixture = Fixture::start();
@@ -261,20 +252,19 @@ fn python_client_sees_the_same_server_as_the_python_one() {
         ],
     );
 
-    for mode in ["legacy", "auto"] {
+    for (mode, version) in [("legacy", HANDSHAKE_VERSION), ("auto", MODERN_VERSION)] {
+        // The oracle says which era each mode reaches. The Rust server must reach the same one.
         assert_eq!(
-            rust[mode]["protocol_version"], HANDSHAKE_VERSION,
+            oracle[mode]["protocol_version"], version,
+            "the {mode} connection of the oracle"
+        );
+        assert_eq!(
+            rust[mode]["protocol_version"], version,
             "the {mode} connection of the Rust server"
         );
         assert_eq!(rust[mode]["is_error"], false);
         assert_eq!(rust[mode]["content"][0]["text"], TOOL_TEXT);
-
-        let mut rust_mode = rust[mode].clone();
-        let mut oracle_mode = oracle[mode].clone();
-        for report in [&mut rust_mode, &mut oracle_mode] {
-            report["protocol_version"] = Value::Null;
-        }
-        assert_eq!(rust_mode, oracle_mode, "the {mode} report differs");
+        assert_eq!(rust[mode], oracle[mode], "the {mode} report differs");
     }
 }
 

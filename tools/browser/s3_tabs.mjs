@@ -4,15 +4,16 @@
 // oracle serves it. Each scenario runs the same steps on both pages and compares what the rows of
 // `docs/rust-rewrite/frontend/parity-checklist.md` name: B-01 to B-19 and D-01 to D-03.
 //
-// The Rust page is the one that `cargo xtask build-ui` wrote for this tree. The prompt and the
-// options of a task are S7's and the plural pass of the catalog is S1's, so a row that reads them
-// fails until those slices land. `docs/rust-rewrite/frontend/evidence/ui-s3-tabs.md` says which.
+// The Rust page is the one that `cargo xtask build-ui` wrote for this tree: the merged page, with
+// the prompt and the options of a task drawn by the slices that own them.
+// `docs/rust-rewrite/frontend/evidence/ui-s3-tabs.md` has the rows.
 //
 // Usage:
-//   node tools/browser/ui_s3_tabs.mjs [--engine chromium|webkit|chromium,webkit] [--only a,b] [--work DIR]
+//   node tools/browser/s3_tabs.mjs [--engine chromium|webkit|chromium,webkit] [--only a,b] [--work DIR]
 //
-// `--work` names the folder for the state of the oracle and for the pictures. Two runs that go at
-// the same time need two folders.
+// `--work` names the folder for the state of the oracle and for the pictures, and defaults to
+// `AIIA_BROWSER_WORK`, which `run-all.sh` sets. Two runs that go at the same time need two
+// folders.
 //
 // The sections are labels, changes, overflow, resize, copy, links, switching, hint, unsent, state,
 // rotation and drafts.
@@ -32,7 +33,7 @@ const option = (name, fallback) => {
 const engines = option("--engine", "chromium,webkit").split(",");
 const only = option("--only", "").split(",").filter(Boolean);
 
-const WORK = option("--work", "/private/tmp/aiia-ui-s3-tabs");
+const WORK = option("--work", process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s3-tabs");
 const DRAFTS_KEY = "aiia.feedbackDrafts.v1";
 
 const results = [];

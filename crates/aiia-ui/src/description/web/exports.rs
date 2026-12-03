@@ -1,8 +1,8 @@
 //! What the browser test of this slice calls.
 //!
-//! The paint and the load run inside the page when other slices ask for them. The test asks
-//! directly, through these functions, so it needs none of those slices. Each gives `false` or an
-//! empty answer when no page is running.
+//! The paint and the load run inside the page when the board asks for them. The test asks
+//! directly, through these functions. Each gives `false` or an empty answer when no page is
+//! running.
 
 use std::rc::Rc;
 
@@ -15,7 +15,7 @@ use wasm_bindgen_futures::future_to_promise;
 use web_sys::Element;
 
 use super::page::current;
-use super::probe::{ProbeCountdown, ProbeFocus, ProbeOptions, ProbeViewer};
+use super::probe::{ProbeOptions, ProbeViewer};
 use crate::boot;
 use crate::state::{Task, TaskId};
 
@@ -34,7 +34,7 @@ pub fn description_render(element_id: &str, text: &str) -> bool {
 }
 
 /// `updateDescriptionDisplay(text)`: the paint of the details of a task, at once. It goes through
-/// the seam, as the call of `switchTask` will.
+/// the seam, as the hooks of the board do.
 #[wasm_bindgen]
 pub fn description_show(text: &str) -> bool {
     let Some(ctx) = boot::running_ctx() else {
@@ -44,16 +44,16 @@ pub fn description_show(text: &str) -> bool {
     true
 }
 
-/// `loadTaskDetails(id)`. The promise settles when the load has finished.
+/// `loadTaskDetails(id)`, through the live updates of S2. The promise settles when the request has
+/// ended and the board has carried out what it decided.
 #[wasm_bindgen]
 pub fn description_load(task_id: &str) -> Promise {
     let Some(ctx) = boot::running_ctx() else {
         return Promise::resolve(&JsValue::FALSE);
     };
-    let details = ctx.seams().details;
-    let id = TaskId::from(task_id);
+    let load = ctx.seams().live.load_details(&TaskId::from(task_id));
     future_to_promise(async move {
-        details.load(&id).await;
+        load.await;
         Ok(JsValue::TRUE)
     })
 }
@@ -68,8 +68,8 @@ pub fn description_held() -> Array {
         .collect()
 }
 
-/// Put recorders in the seams of the viewer, the option boxes, the focus request and the
-/// countdown. Each call of the description then adds a line to `window.__aiiaProbe`.
+/// Put recorders in the seams of the viewer and the option boxes. Each call of the description
+/// then adds a line to `window.__aiiaProbe`.
 #[wasm_bindgen]
 pub fn description_probe() -> bool {
     let Some(ctx) = boot::running_ctx() else {
@@ -78,8 +78,6 @@ pub fn description_probe() -> bool {
     ctx.update_seams(|seams| {
         seams.viewer = Rc::new(ProbeViewer);
         seams.options = Rc::new(ProbeOptions);
-        seams.focus = Rc::new(ProbeFocus);
-        seams.countdown = Rc::new(ProbeCountdown);
     });
     true
 }

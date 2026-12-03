@@ -1,0 +1,82 @@
+{
+  "name": "mcp_modern_rate_limit",
+  "about": "More than twenty requests of the 2026-07-28 era at once exceed the burst. A request that fails before the middleware, the malformed envelope and initialize, takes no token. After a pause the server answers again.",
+  "handshake": false,
+  "web_ui": "absent",
+  "steps": [
+    {
+      "op": "send",
+      "id": "discover",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "server/discover",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    },
+    {
+      "op": "burst",
+      "id": "burst_malformed",
+      "count": 60,
+      "method": "tools/list",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+        }
+      },
+      "first_id": 100
+    },
+    {
+      "op": "burst",
+      "id": "burst_initialize",
+      "count": 60,
+      "method": "initialize",
+      "first_id": 200
+    },
+    {
+      "op": "burst",
+      "id": "burst_valid",
+      "count": 60,
+      "method": "tools/list",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientCapabilities": {}
+        }
+      },
+      "first_id": 300
+    },
+    {
+      "op": "sleep",
+      "ms": 2500
+    },
+    {
+      "op": "send",
+      "id": "tools_list_after_pause",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 5000,
+        "method": "tools/list",
+        "params": {
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      }
+    }
+  ]
+}

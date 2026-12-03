@@ -6,7 +6,10 @@
 //! saved ticks from [`AppCtx`], at the moment of each call, and hands them to the rules. It keeps
 //! no copy of them: the owner of the task list is S2 and the owner of the saved ticks is S3.
 //!
-//! The widget is the [`OptionsView`] seam. The slices that show a task call it.
+//! The widget is the [`OptionsView`] seam, and it is the object that carries out two hooks of the
+//! board: the boxes of `config.predefined_options` (`show_options`) and the boxes that were kept for
+//! a task that a switch shows (`show_remembered_options`). The boxes of a task whose details came are
+//! painted by `DetailsHooks` of S7, through the seam.
 
 use std::rc::Rc;
 
@@ -23,7 +26,7 @@ use web_sys::{HtmlElement, HtmlInputElement, HtmlTextAreaElement};
 
 use crate::app_ctx::AppCtx;
 use crate::boot;
-use crate::seams::OptionsView;
+use crate::seams::{BoardHooks, OptionsView};
 use crate::state::{OptionSet, TaskId};
 
 /// `container.dataset.renderedSignature`.
@@ -231,10 +234,24 @@ impl<P: OptionsPage + PlaceholderPage> OptionsView for OptionsWidget<P> {
     }
 }
 
+impl<P: OptionsPage + PlaceholderPage> BoardHooks for OptionsWidget<P> {
+    /// `updateOptionsDisplay(config.predefined_options, config.predefined_options_defaults)` of
+    /// `loadConfig`.
+    fn show_options(&self, options: &[String], defaults: &[bool]) {
+        self.show(options, defaults);
+    }
+
+    /// `showRememberedOptionsOfActiveTask`.
+    fn show_remembered_options(&self) {
+        self.show_remembered();
+    }
+}
+
 /// `rememberTaskOptionSet`: keep the options of a task for the switch that comes later, when the
 /// list of tasks has no options of its own. Only a task that the list has and has not completed
-/// keeps them ([`remembers`]). The seam [`OptionsView::remember`] runs it, and so does the test of
-/// `loadTaskDetails` of S7, so that it has one rule to replay.
+/// keeps them ([`remembers`]). The seam [`OptionsView::remember`] runs it. The driver of S2 calls
+/// the seam when the details of a task come, and the recording of `loadTaskDetails` replays this
+/// function.
 pub fn remember_set(ctx: &AppCtx, id: &TaskId, options: &[String], defaults: &[bool]) {
     let open = ctx
         .tasks
@@ -250,11 +267,12 @@ pub fn remember_set(ctx: &AppCtx, id: &TaskId, options: &[String], defaults: &[b
     });
 }
 
-/// `init`: put the widget where the other slices find it.
+/// `init`: put the widget where the other slices find it, and add it to the hooks of the board.
 pub fn init(ctx: &AppCtx) {
     let page = WebPage::new(&ctx.els());
     let widget = Rc::new(OptionsWidget::new(*ctx, page));
-    ctx.update_seams(|seams| seams.options = widget);
+    ctx.update_seams(|seams| seams.options = widget.clone());
+    ctx.seams().hooks.add(widget);
 }
 
 fn list_of_text(json: &str) -> Option<Vec<String>> {
@@ -266,8 +284,8 @@ fn list_of_flags(json: &str) -> Option<Vec<bool>> {
 }
 
 /// Draw the boxes of the active task. `options_json` is a JSON list of texts and `defaults_json`
-/// a JSON list of flags. The browser test calls it, because the slices that show a task come
-/// later. Gives `false` when the page is not running or a list is not JSON of that kind.
+/// a JSON list of flags. The browser test calls it. Gives `false` when the page is not running or
+/// a list is not JSON of that kind.
 #[wasm_bindgen]
 pub fn show_options(options_json: &str, defaults_json: &str) -> bool {
     let (Some(ctx), Some(options), Some(defaults)) = (
