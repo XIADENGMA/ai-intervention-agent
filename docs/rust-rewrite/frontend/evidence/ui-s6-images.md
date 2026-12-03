@@ -1,0 +1,111 @@
+# Evidence: ui-s6-images (slice S6)
+
+Rows D-09 to D-15 of `parity-checklist.md` and the object URLs of F-019, checked in Chromium and WebKit with
+`node tools/browser/s6_images.mjs`.
+
+The harness starts the Python oracle and the dev proxy of `tools/ui-dev/`. It opens the old page (oracle, old
+scripts) and the Rust page (proxy, WASM build `@@BUILD@@`) in one browser context. It runs the same steps on both and
+compares what the row names. Playwright 1.64.0, headless, viewport 1280 by 900, language `en`. The oracle holds one task,
+so the old page shows its composer and can submit.
+
+Result: @@TOTAL@@ checks, @@PER@@ in each engine, and one summary row. @@FAILS@@
+
+## Rows
+
+| Row | What was compared | Checks per engine | Chromium | WebKit |
+| --- | --- | --- | --- | --- |
+| D-09 | The picker button opens the chooser (a real click, a real file chooser) and the file becomes a tile. The input is empty after a choice. For eleven kinds of picture and two refused ones: same status lines, same list (name, type, original size), same strip, counter and container class. Four files in one choice go in groups of three, with the same lines and list. A paste of one image with the box focused adds it and is cancelled. Two images at once. Plain text and a text with an image are left to the browser. A drag of files shows the overlay and the box class, and a drop hides them and adds the picture (15 steps compared, one by one). While a big picture shrinks its tile shows the spinner, then the thumbnail. | @@D09@@ | @@D09C@@ | @@D09W@@ |
+| D-10 | A paste of an image with the box not focused adds nothing and is not cancelled. | @@D10@@ | @@D10C@@ | @@D10W@@ |
+| D-11 | Eleven pictures in one choice: ten tiles and a refusal with the same words. A duplicate in a second choice. The same file twice in one choice. A GIF and a PNG together. A text file, an SVG, a file that cannot be decoded, a 12 MiB PNG: same refusal lines, same list. A JPEG, a text file and a 12 MiB file together. A drop on a full strip is refused with the same words. The GIF goes up as it was picked. | @@D11@@ | @@D11C@@ | @@D11W@@ |
+| D-12 | Eleven kinds of picture go through the canvas on both pages: a small JPEG, a wide JPEG, a 3 MB noise JPEG, a 6 MB noise JPEG, a transparent PNG, an opaque PNG, a WebP, a GIF, a tiny PNG, a BMP, a JPEG with an EXIF rotation. For each: same name, type and size in pixels, and a size in the same class (within 5%). The SHA-256 of the bytes is in the report, and the table below counts the cases with equal bytes. The old page's real upload is captured by the route and compared with the file it held (Chromium, in-memory files). Both pages agree on whether the file went up as it was picked. | @@D12@@ | @@D12C@@ | @@D12W@@ |
+| D-13 | Text that is a PNG data URI becomes an image. A data URI inside `text/html` becomes an image. A data URI of an unsupported type, one that is not base64, and one of more than 15 MiB stay text. | @@D13@@ | @@D13C@@ | @@D13W@@ |
+| D-14 | A click on a tile opens the view with a picture and a caption. Tab and Shift+Tab stay on the close button. Escape, a click on the background and the close button close it, and the focus returns. Eight snapshots of the DOM (closed, opened, tabs, after Escape, a second open, after the background click, after close, opened from the prompt) are equal in both pages. | @@D14@@ | @@D14C@@ | @@D14W@@ |
+| D-15 | One tile is removed with its button, then all are cleared with the clear button. Snapshots of tiles, counter and container class are equal. The Delete key belongs to S4 (see below). | @@D15@@ | @@D15C@@ | @@D15W@@ |
+| F-019 | Object URLs: after add, after a remove, after a pagehide that persists, with the page hidden and shown again, and after the page is gone. The same URLs are tracked and the same interval runs. A removed picture's URL is revoked and the other one still loads. A page that is gone has no URL, no interval and no picture. | @@F019@@ | @@F019C@@ | @@F019W@@ |
+| S6-park | Rust page only. A task switch parks the list: the composer and the strip are empty and the page state is full. The list that comes back shows the same pictures with tiles. An answer for a parked task waits for a shrink that is still running and sends the shrunk file. | @@PARK@@ | @@PARKC@@ | @@PARKW@@ |
+| S6-teardown | Rust page only. After the teardown the exports refuse, a choice and a paste add nothing, the paste is not cancelled, and the console shows no error. | @@TEAR@@ | @@TEARC@@ | @@TEARW@@ |
+
+Every section also checks that the Rust page logs no console error or warning. Those checks are part of the rows above.
+
+The size of every file that goes up is in the report (entry `sizes`). Each case is in the table below.
+
+## Sizes of the files that go up
+
+Bytes of the file after the page has processed it. Old page, Rust page.
+
+@@SIZES@@
+
+@@SIZENOTE@@
+
+## What the rows do not prove
+
+- The keys Delete, Ctrl+U and Escape belong to S4 (`keyboard-shortcuts.js`). The Delete half of D-15 is therefore not
+  covered here. The test clicks the buttons. The large view is closed with Escape in the test, because the view binds
+  its own Escape handler.
+- The upload itself belongs to S4. The Rust page has no submit yet. The test compares the files that `image_answer_files`
+  gives, which is what S4 will send, with the files that the old page sends. Chromium gives the real body of the old
+  page's request for files that live in memory. It gives no bytes for files that live on the disk (the three that the
+  page sends as they were picked: the transparent PNG, the GIF and the tiny PNG), so those are marked SKIPPED and the
+  held files are compared. WebKit does not stop the request in the route, so all eleven cases are marked SKIPPED in
+  WebKit and the held files are compared.
+- A click on a picture in the message of the agent belongs to S7, and the task switch belongs to S3. The test drives
+  both through exports (`image_modal_open_from_prompt`, `image_park`, `image_unpark`). The old page gets the real call
+  of its own functions. The wiring of S3 and S7 to these calls is not covered.
+- A paste, a drag and a drop come from the test as `ClipboardEvent` and `DragEvent` objects with a real `DataTransfer`.
+  The window system does not send them. The file chooser is real.
+- The page language is `en`. The texts that hold a template are not compared as final text (see the first difference).
+- The compression test uses the encoders of the engine. The bytes are equal in Chromium. They are equal in WebKit
+  except in one case (see the second difference). The oracle and the Rust page run the same encoder with the same
+  parameters, so equal bytes show that the parameters are the same.
+
+## Differences found
+
+| Row | Difference | Cause | State |
+| --- | --- | --- | --- |
+| all | Every text that holds `{{name}}`, `{{filename}}`, `{{count}}` or an ICU plural shows as the raw template in the Rust page. The tile info line is `{{name}} ({{size}} KB)`. | The translator of the foundation (`FlatCatalog`) is a stopgap that fills no template. S6 passes the parameters (`translate_with`, tests in `images::words`), so the real lookup fills them without a change in S6. | Open, belongs to the lead. The test compares such a text as a template and counts those comparisons (@@TEMPLATES@@). |
+| D-12 | In WebKit the wide JPEG came out as 45,730 bytes on the old page and 45,720 on the Rust page in one run. | The WebKit JPEG encoder is not deterministic. The old page differs from itself between runs. | Accepted, 0.02%, inside the 5% class. |
+
+The other failures of the first runs were faults of the test: a status line that a mutation observer lost (the test now
+captures the `textContent` setter), file bodies that the route cannot see, a route that did not stop the request in
+WebKit and let the old page lose its task (the test now probes whether it can capture), `fetch` of a `blob:` URL that
+the CSP refuses (the test loads an `Image`), pasted names with a time stamp, a synthetic `click()` that cannot open the
+file chooser, an oracle without a task, rate limits of the oracle, and a miscounted EXIF header. They are fixed in the
+harness.
+
+## Mutation check of the test
+
+The test must fail when the page is wrong. Three faults were put into the page and `--engine chromium --only
+intake,modal,strip` was run. 13 checks failed, and the test is back to green without the faults.
+
+| Fault | What failed |
+| --- | --- |
+| The canvas always gets `alpha: false` (`codec.rs`). | `alpha-png` and `tiny-png`: size class, and whether the file went up as it was picked. |
+| The large view binds no Tab handler (`viewer.rs`). | D-14: `tabs`, `afterEscape` and the Tab check. |
+| The container is never hidden (`strip.rs`). | D-09 for four refused pictures, D-15 `cleared` and the removal check. |
+
+The rules have their own mutation checks in the decision log (`decisions/ui-s6-images.tsv`).
+
+## Accepted differences
+
+None fails a row. These differ from the old page, and they are in the API map (`api/ui-s6-images.md`).
+
+| What | Old page | Rust page |
+| --- | --- | --- |
+| `window.gc` after a clear | Called after 1 s when it exists. | Not called. It exists only in a browser that starts with a flag. |
+| `__aiInterventionAgentDragDropCleanup`, `__aiInterventionAgentPasteHandler` | Globals that hold the cleanup and the handler. | None. The listeners end with the page. |
+| Debug lines | `Browser compatibility check:`, `Revoked object URL:`, `All images cleared; memory released`. | None. |
+| `rafUpdate` without `requestAnimationFrame` | `setTimeout(16)`. | Not ported. |
+| Types of `state::ImageItem` | `size` is a `u64`, `last_modified` is an `f64`. | `size` is an `f64`, `last_modified` is an `Option<f64>`, as a `File` gives them. |
+
+## Run it again
+
+```sh
+cargo xtask build-ui
+node tools/browser/s6_images.mjs                          # both engines, every section
+node tools/browser/s6_images.mjs --engine webkit --only intake,urls
+```
+
+The report is `/private/tmp/aiia-ui-s6-browser/report.json` (or the path of `--out`). Each entry has the engine, the row,
+the name of the check, pass or fail, and the detail. The harness needs Playwright 1.64.0 in `/private/tmp/aiia-pw` and
+`AIIA_ORACLE_PYTHON`. A full run takes about five minutes. The oracle limits the requests of one address, so a run may
+pause and retry.

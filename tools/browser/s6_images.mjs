@@ -1041,6 +1041,31 @@ async function teardownSection(E, browser, running) {
   } finally {
     await context.close();
   }
+  await lateShrinkCheck(E, browser, running);
+}
+
+// A shrink that is still running when the page is torn down ends after the context of the page is
+// gone. It must end without a panic, and it must add nothing.
+async function lateShrinkCheck(E, browser, running) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+  await context.addInitScript(installHelpers);
+  try {
+    const d = await session("new", context, running);
+    await d.page.setInputFiles("#file-upload-input", [fixture("noise-6mb.jpg")]);
+    const outcome = await d.page.evaluate(
+      async ({ appUrl }) => {
+        const glue = await import(appUrl);
+        const before = glue.image_list();
+        glue.teardown();
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+        return { before, after: glue.image_list(), files: glue.image_files().length };
+      },
+      { appUrl: APP_URL },
+    );
+    check(E, "S6-teardown", "a shrink that ends after the teardown adds nothing and raises no error", outcome.after === "[]" && outcome.files === 0 && noise(d.logs).length === 0 && d.logs.errors.length === 0, show({ noise: noise(d.logs).map((entry) => entry.text), errors: d.logs.errors, after: outcome.after, files: outcome.files }));
+  } finally {
+    await context.close();
+  }
 }
 
 const SECTIONS = {

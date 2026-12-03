@@ -45,19 +45,25 @@ impl ImagePage {
 
         // An answer waits for this id until the shrink has ended (`waitForImageProcessing`).
         self.shrinking.borrow_mut().insert(id.clone());
-        let outcome = match self.compress(&file).await {
+        let shrunk = self.compress(&file).await;
+        if !self.running() {
+            return false;
+        }
+        let outcome = match shrunk {
             Ok(shrunk) => Ok(Processed {
                 size: shrunk.size(),
                 file: shrunk,
             }),
             Err(_) => Err(self.words().translate(UNDECODABLE_KEY, None)),
         };
-        let added = self.with_parked(|parked| {
-            let mut host = self.strip(Some(file.clone()));
-            self.composer
-                .borrow_mut()
-                .finish(&entry, outcome, parked, &mut host)
-        });
+        let added = self
+            .with_parked(|parked| {
+                let mut host = self.strip(Some(file.clone()));
+                self.composer
+                    .borrow_mut()
+                    .finish(&entry, outcome, parked, &mut host)
+            })
+            .unwrap_or(false);
         // The old code resolves the promise first, and an answer that waits for it goes on after
         // the item has been updated.
         self.shrinking.borrow_mut().remove(&id);
@@ -86,18 +92,24 @@ impl ImagePage {
                         successful.set(successful.get() + 1);
                     }
                     processed.set(processed.get() + 1);
-                    if count > 1 {
+                    if count > 1 && self.running() {
                         self.say_status(&progress_status(processed.get(), count));
                     }
                 }
             });
             join_all(handled).await;
+            if !self.running() {
+                return;
+            }
             if end < count {
                 sleep(
                     self.ctx.scheduler().as_ref(),
                     u32::try_from(BATCH_PAUSE_MS).unwrap_or(50),
                 )
                 .await;
+                if !self.running() {
+                    return;
+                }
             }
         }
 
