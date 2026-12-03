@@ -1,0 +1,80 @@
+{
+  "name": "mcp_notify_push_and_retract",
+  "about": "A call makes one Bark push for its task. The answer takes the push back: the fake Bark server sees the push, then a delete that names the same id.",
+  "bark": [],
+  "config": {
+    "notification": {
+      "enabled": true,
+      "web_enabled": false,
+      "sound_enabled": false,
+      "system_enabled": false,
+      "bark_enabled": true,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "device-key-1",
+      "bark_timeout": 5,
+      "bark_retract": true,
+      "retry_count": 0
+    }
+  },
+  "steps": [
+    {
+      "op": "send",
+      "id": "call",
+      "message": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "Ship it?"
+          }
+        }
+      },
+      "wait": false
+    },
+    {
+      "op": "http",
+      "id": "find_task",
+      "path": "/api/tasks",
+      "until": {
+        "path": "$.tasks[0].task_id",
+        "timeout_ms": 15000
+      },
+      "capture": {
+        "task_id": "$.tasks[0].task_id"
+      },
+      "record": false
+    },
+    {
+      "op": "await_message",
+      "id": "waiting",
+      "contains": "Waiting for human feedback"
+    },
+    {
+      "op": "bark_log",
+      "id": "push",
+      "requests": 1
+    },
+    {
+      "op": "http",
+      "id": "answer",
+      "path": "/api/tasks/{{task_id}}/submit",
+      "method": "POST",
+      "form": {
+        "feedback_text": "Yes, go."
+      }
+    },
+    {
+      "op": "recv",
+      "id": "result",
+      "response_to": 10,
+      "timeout_ms": 20000
+    },
+    {
+      "op": "bark_log",
+      "id": "retraction",
+      "requests": 2
+    }
+  ]
+}
