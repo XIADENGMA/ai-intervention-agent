@@ -15,38 +15,21 @@ use std::rc::Rc;
 use aiia_ui_core::bytes::{
     CounterView, DANGER_CLASS, I18N_KEY, LIMIT_ATTRIBUTE, WARN_CLASS, counter_view,
 };
-use aiia_ui_core::i18n::{Params, interpolate_mustache};
-use aiia_ui_core::intl::NumberFormat;
-use aiia_ui_core::jscompat::JsValue;
 use aiia_ui_web::dom;
-use aiia_ui_web::number_format;
 use serde_json::Value;
 use web_sys::{Event, EventTarget, HtmlElement, HtmlTextAreaElement};
 
 use crate::app_ctx::AppCtx;
 use crate::listen;
 use crate::seams::{Args, CounterControl, Translate};
+use crate::web_intl::WebIntl;
 
-/// `new Intl.NumberFormat().format(n)` of the browser.
-struct WebNumbers;
-
-impl NumberFormat for WebNumbers {
-    fn format(&self, lang: Option<&str>, n: f64) -> Option<String> {
-        number_format::format(lang, n)
-    }
-}
-
-/// What the translator gives for the label of `size`. The `t` of the old page always fills the
-/// arguments in. The translator of this page may hand the template back, because its lookup does
-/// not render messages yet, and the label must never show the braces. So the size is filled in
-/// here too. A text that is filled already has no `{{size}}` left and stays as it is.
+/// What the translator gives for the label of `size`: `feedback.byteCounter` with `{{size}}`
+/// filled in, as `_t` of the old file asks for it.
 fn translated_label(translate: &dyn Translate, size: &str) -> String {
     let mut args = Args::new();
     args.insert("size".to_owned(), Value::String(size.to_owned()));
-    let text = translate.t(I18N_KEY, Some(&args));
-    let mut params = Params::new();
-    params.insert("size".to_owned(), JsValue::String(size.to_owned()));
-    interpolate_mustache(&text, Some(&params))
+    translate.t(I18N_KEY, Some(&args))
 }
 
 /// The answer box, the counter under it and the translator.
@@ -73,7 +56,7 @@ impl Counter {
         counter_view(
             &self.textarea.value(),
             limit.as_deref(),
-            &WebNumbers,
+            &WebIntl,
             translate,
         )
     }
@@ -119,83 +102,74 @@ pub fn init(ctx: &AppCtx) {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
+
+    use aiia_ui_core::i18n::Translator;
     use aiia_ui_core::intl::NoIntl;
-    use aiia_ui_core::lang::Lang;
+    use leptos::reactive::owner::Owner;
+    use serde_json::json;
 
     use super::*;
+    use crate::i18n::I18n;
+    use crate::i18n::doubles::FakeLangPage;
 
-    /// A translator with one text for the label. `fills` says whether it fills the arguments in,
-    /// as the `t` of the old page does, or hands the template back, as the lookup of this page
-    /// does until it renders messages.
-    struct Label {
-        text: &'static str,
-        fills: bool,
-    }
-
-    impl Translate for Label {
-        fn lang(&self) -> Lang {
-            Lang::DEFAULT
-        }
-
-        fn t(&self, key: &str, args: Option<&Args>) -> String {
-            if key != I18N_KEY {
-                return key.to_owned();
+    /// The label that the page shows for `value` when the English table holds `text` for
+    /// `feedback.byteCounter`, and none when `text` is `None`. The translator is the runtime of
+    /// the page over the real tables, so the `{{size}}` of the text is filled by the lookup.
+    fn label(text: Option<&str>, value: &str, limit: Option<&str>) -> String {
+        let owner = Owner::new();
+        let shown = owner.with(|| {
+            let (ctx, _handles) = AppCtx::for_tests();
+            let i18n = I18n::for_ctx(
+                &ctx,
+                Rc::new(FakeLangPage::default()),
+                Box::new(Translator::new(NoIntl)),
+                BTreeMap::new(),
+            );
+            if let Some(text) = text {
+                i18n.register_locale("en", json!({"feedback": {"byteCounter": text}}));
             }
-            let size = args
-                .and_then(|args| args.get("size"))
-                .and_then(Value::as_str)
-                .unwrap_or_default();
-            if self.fills {
-                self.text.replace("{{size}}", size)
-            } else {
-                self.text.to_owned()
-            }
-        }
+            counter_view(value, limit, &NoIntl, &|size| {
+                Some(translated_label(&i18n, size))
+            })
+            .text
+        });
+        owner.cleanup();
+        shown
     }
 
     #[test]
     fn the_label_shows_the_size_and_never_the_braces() {
         let long = "x".repeat(85);
         let cases = [
-            ("{{size}} bytes", false, "hello", None, "5 bytes"),
-            ("{{size}} bytes", true, "hello", None, "5 bytes"),
-            ("{{size}} 字节", false, "hello", None, "5 字节"),
-            ("{{size}} 字节", true, "hello", None, "5 字节"),
+            (Some("{{size}} bytes"), "hello", None, "5 bytes"),
+            (Some("{{size}} 字节"), "hello", None, "5 字节"),
             (
-                "{{size}} bytes",
-                false,
+                Some("{{size}} bytes"),
                 long.as_str(),
                 Some("100"),
                 "85 / 100 bytes",
             ),
             (
-                "{{size}} 位元組",
-                false,
+                Some("{{size}} 位元組"),
                 long.as_str(),
                 Some("100"),
                 "85 / 100 位元組",
             ),
             (
-                "used {{size}} of {{size}}",
-                false,
+                Some("used {{size}} of {{size}}"),
                 "hello",
                 None,
                 "used 5 of 5",
             ),
-            ("{{other}} bytes", false, "hello", None, "{{other}} bytes"),
-            (I18N_KEY, false, "hello", None, "5 bytes"),
-            ("", false, "hello", None, "5 bytes"),
+            // A filler that the arguments do not name stays, as it does in the old `t`.
+            (Some("{{other}} bytes"), "hello", None, "{{other}} bytes"),
+            // No table text: the translator hands the key back, and the English words take over.
+            (None, "hello", None, "5 bytes"),
+            (Some(""), "hello", None, "5 bytes"),
         ];
-        for (text, fills, value, limit, want) in cases {
-            let translator = Label { text, fills };
-            let view = counter_view(value, limit, &NoIntl, &|size| {
-                Some(translated_label(&translator, size))
-            });
-            assert_eq!(
-                view.text, want,
-                "template {text:?}, translator fills in {fills}, {} bytes",
-                view.bytes
-            );
+        for (text, value, limit, want) in cases {
+            assert_eq!(label(text, value, limit), want, "table text {text:?}");
         }
     }
 }

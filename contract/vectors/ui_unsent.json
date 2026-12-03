@@ -1,0 +1,8827 @@
+{
+ "picks": [
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [],
+   "active": "a",
+   "box_text": "my long answer",
+   "parked": {},
+   "unsent": "my long answer",
+   "bar_hidden": false,
+   "bar_preview": "my long answer"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "a"
+   ],
+   "active": "a",
+   "box_text": "my long answer",
+   "parked": {},
+   "unsent": "my long answer",
+   "bar_hidden": false,
+   "bar_preview": "my long answer"
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [],
+   "active": "b",
+   "box_text": "typing for b",
+   "parked": {
+    "a": "saved for a"
+   },
+   "unsent": "saved for a",
+   "bar_hidden": false,
+   "bar_preview": "saved for a"
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [],
+   "active": "a",
+   "box_text": "on screen",
+   "parked": {
+    "c": "background"
+   },
+   "unsent": "on screen",
+   "bar_hidden": false,
+   "bar_preview": "on screen"
+  },
+  {
+   "removed": [
+    "c",
+    "a"
+   ],
+   "completed": [],
+   "active": "a",
+   "box_text": "on screen",
+   "parked": {
+    "c": "background"
+   },
+   "unsent": "on screen",
+   "bar_hidden": false,
+   "bar_preview": "on screen"
+  },
+  {
+   "removed": [
+    "c"
+   ],
+   "completed": [
+    "a"
+   ],
+   "active": "a",
+   "box_text": "on screen",
+   "parked": {
+    "c": "background"
+   },
+   "unsent": "on screen",
+   "bar_hidden": false,
+   "bar_preview": "on screen"
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [],
+   "active": "a",
+   "box_text": "  \n\t ",
+   "parked": {},
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "a",
+   "box_text": "still typing",
+   "parked": {},
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [],
+   "active": "a",
+   "box_text": null,
+   "parked": {
+    "a": "parked only"
+   },
+   "unsent": "parked only",
+   "bar_hidden": false,
+   "bar_preview": "parked only"
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [],
+   "active": null,
+   "box_text": "box with no task",
+   "parked": {
+    "a": "parked"
+   },
+   "unsent": "parked",
+   "bar_hidden": false,
+   "bar_preview": "parked"
+  },
+  {
+   "removed": [
+    "a",
+    "b"
+   ],
+   "completed": [],
+   "active": "b",
+   "box_text": "second on screen",
+   "parked": {
+    "a": "first parked",
+    "b": "ignored parked"
+   },
+   "unsent": "second on screen",
+   "bar_hidden": false,
+   "bar_preview": "second on screen"
+  },
+  {
+   "removed": [
+    "a",
+    "b"
+   ],
+   "completed": [],
+   "active": "a",
+   "box_text": "first on screen",
+   "parked": {
+    "a": "x",
+    "b": "y"
+   },
+   "unsent": "first on screen",
+   "bar_hidden": false,
+   "bar_preview": "first on screen"
+  },
+  {
+   "removed": [
+    "b"
+   ],
+   "completed": [
+    "a"
+   ],
+   "active": "a",
+   "box_text": "completed one on screen",
+   "parked": {
+    "b": "removed one"
+   },
+   "unsent": "completed one on screen",
+   "bar_hidden": false,
+   "bar_preview": "completed one on screen"
+  },
+  {
+   "removed": [
+    "",
+    "a"
+   ],
+   "completed": [],
+   "active": "",
+   "box_text": "empty id is not a task",
+   "parked": {
+    "a": "kept"
+   },
+   "unsent": "kept",
+   "bar_hidden": false,
+   "bar_preview": "kept"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "d",
+    "a",
+    ""
+   ],
+   "active": "b",
+   "box_text": "\n\t ",
+   "parked": {
+    "c": "\n\t ",
+    "x y": "text "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y",
+    "中文-1",
+    "task-2"
+   ],
+   "completed": [
+    "task-1",
+    "task-1",
+    "task-1"
+   ],
+   "active": "中文-1",
+   "box_text": "typing for b",
+   "parked": {
+    "a": " Xé/&Xé\f　 ",
+    "d": "é",
+    "task-1": "line one\nline two",
+    "x y": "'é/&‍Y"
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [
+    "task-2",
+    "task-2",
+    "c"
+   ],
+   "completed": [
+    "task-2"
+   ],
+   "active": "d",
+   "box_text": "  ",
+   "parked": {
+    "b": "typing for b",
+    "d": "😀 emoji",
+    "中文-1": " 　0\u000b\n‍"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "中文-1"
+   ],
+   "completed": [],
+   "active": "a",
+   "box_text": "",
+   "parked": {
+    "a": "\u001cİb😀ا\f",
+    "b": "typing for b",
+    "d": "",
+    "task-2": "  0",
+    "x y": " ﻿"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    ""
+   ],
+   "completed": [
+    "x y",
+    "task-2",
+    "中文-1"
+   ],
+   "active": "",
+   "box_text": "'\r_  '",
+   "parked": {
+    "task-2": "\n‍Y9😀א﻿\u001cß"
+   },
+   "unsent": "\n‍Y9😀א﻿\u001cß",
+   "bar_hidden": false,
+   "bar_preview": "‍Y9😀א \u001cß"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "d",
+    ""
+   ],
+   "active": "",
+   "box_text": ">.ا:\"Σ' ",
+   "parked": {
+    "a": "text ",
+    "b": "é-ß 　\f9",
+    "c": "  padded  ",
+    "task-1": "\u001f文한",
+    "中文-1": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "",
+    "a",
+    "中文-1"
+   ],
+   "completed": [
+    "中文-1",
+    "d"
+   ],
+   "active": "b",
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "b": "",
+    "task-1": " ",
+    "中文-1": "   \n　X\\.한👨‍👩‍👧"
+   },
+   "unsent": "   \n　X\\.한👨‍👩‍👧",
+   "bar_hidden": false,
+   "bar_preview": "X\\.한👨‍👩‍👧"
+  },
+  {
+   "removed": [
+    "a",
+    "b",
+    "b"
+   ],
+   "completed": [
+    "task-1",
+    "task-1"
+   ],
+   "active": "b",
+   "box_text": "text ",
+   "parked": {
+    "c": "text ",
+    "d": "😀 emoji",
+    "task-1": " ﻿",
+    "中文-1": " ﻿"
+   },
+   "unsent": "text ",
+   "bar_hidden": false,
+   "bar_preview": "text"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "c",
+    "中文-1"
+   ],
+   "active": "task-1",
+   "box_text": "\n\t ",
+   "parked": {
+    "c": "\n\t ",
+    "task-2": " ﻿",
+    "x y": "line one\nline two",
+    "中文-1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "x y",
+    "x y"
+   ],
+   "active": "task-1",
+   "box_text": "​Y:ß",
+   "parked": {
+    "b": "hello",
+    "c": "ß\té-9\n\"",
+    "d": "  padded  ",
+    "x y": " ﻿"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y",
+    "中文-1"
+   ],
+   "completed": [
+    "c",
+    "x y"
+   ],
+   "active": "a",
+   "box_text": "\n\t ",
+   "parked": {
+    "b": "-  😀",
+    "c": "Z👨‍👩‍👧\t \n<_﻿'文İ",
+    "task-1": " "
+   },
+   "unsent": "Z👨‍👩‍👧\t \n<_﻿'文İ",
+   "bar_hidden": false,
+   "bar_preview": "Z👨‍👩‍👧 <_ '文İ"
+  },
+  {
+   "removed": [
+    "",
+    "中文-1",
+    "x y"
+   ],
+   "completed": [
+    "x y",
+    "task-2"
+   ],
+   "active": "x y",
+   "box_text": "文",
+   "parked": {
+    "a": "\t# א😀\\‍　a　​א",
+    "b": "Z=#\u001f​\f",
+    "c": "😀 emoji",
+    "task-1": "한1\u001c",
+    "task-2": "😀 emoji"
+   },
+   "unsent": "文",
+   "bar_hidden": false,
+   "bar_preview": "文"
+  },
+  {
+   "removed": [],
+   "completed": [
+    ""
+   ],
+   "active": "b",
+   "box_text": "hello",
+   "parked": {
+    "b": "\"=\té\u001f\tİ\u001c:́",
+    "d": "_",
+    "x y": "\\?Σ b􏿿\"ا\fb"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    "中文-1",
+    "a"
+   ],
+   "completed": [
+    "b"
+   ],
+   "active": "中文-1",
+   "box_text": "line one\nline two",
+   "parked": {
+    "c": " ﻿",
+    "task-1": " ",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "x y": " ",
+    "中文-1": "é-\\b\n'9İ"
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [
+    "b",
+    "b"
+   ],
+   "completed": [
+    "a",
+    "task-2",
+    "中文-1"
+   ],
+   "active": "task-1",
+   "box_text": "hello",
+   "parked": {
+    "d": " éc -\t'　\u000b\t>",
+    "task-1": " =.>_ İ_",
+    "task-2": "hello",
+    "中文-1": " "
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "x y"
+   ],
+   "completed": [
+    "a",
+    "中文-1",
+    "x y"
+   ],
+   "active": null,
+   "box_text": null,
+   "parked": {
+    "b": " ",
+    "c": "",
+    "task-1": "\n\t ",
+    "task-2": "\n\t ",
+    "x y": " ",
+    "中文-1": "line one\nline two"
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [
+    "c",
+    "中文-1"
+   ],
+   "completed": [
+    "task-1",
+    "d",
+    "c"
+   ],
+   "active": "中文-1",
+   "box_text": "􏿿  \fא1 ",
+   "parked": {
+    "b": "‍.   􏿿\"日本<",
+    "c": "  padded  ",
+    "d": ""
+   },
+   "unsent": "􏿿  \fא1 ",
+   "bar_hidden": false,
+   "bar_preview": "􏿿 א1"
+  },
+  {
+   "removed": [
+    "中文-1"
+   ],
+   "completed": [
+    "c"
+   ],
+   "active": "x y",
+   "box_text": "　0é😀a \\ ",
+   "parked": {
+    "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "中文-1": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-1",
+    "b",
+    "a"
+   ],
+   "completed": [],
+   "active": "x y",
+   "box_text": " ﻿",
+   "parked": {
+    "a": "  padded  ",
+    "c": " ",
+    "task-2": "hello",
+    "x y": " "
+   },
+   "unsent": "  padded  ",
+   "bar_hidden": false,
+   "bar_preview": "padded"
+  },
+  {
+   "removed": [
+    "task-1",
+    "task-1"
+   ],
+   "completed": [
+    "c",
+    "task-2"
+   ],
+   "active": null,
+   "box_text": " ﻿",
+   "parked": {
+    "c": "éΣ"
+   },
+   "unsent": "éΣ",
+   "bar_hidden": false,
+   "bar_preview": "éΣ"
+  },
+  {
+   "removed": [
+    "b"
+   ],
+   "completed": [
+    "a",
+    "c"
+   ],
+   "active": "x y",
+   "box_text": "text ",
+   "parked": {},
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "",
+    "d"
+   ],
+   "active": "x y",
+   "box_text": "<\n\u001caé# ß",
+   "parked": {
+    "a": "\n\t ",
+    "b": "hello",
+    "d": "",
+    "task-2": "\f",
+    "x y": "line one\nline two"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "中文-1",
+    "中文-1",
+    "中文-1"
+   ],
+   "completed": [
+    "",
+    "x y"
+   ],
+   "active": "c",
+   "box_text": "\u000b\u000b",
+   "parked": {
+    "b": "typing for b",
+    "c": "  padded  ",
+    "task-1": "",
+    "task-2": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    "b"
+   ],
+   "completed": [
+    "中文-1",
+    "b"
+   ],
+   "active": "c",
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "b": "😀 emoji",
+    "task-1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-2": "hello",
+    "中文-1": "line one\nline two"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    "",
+    "task-2"
+   ],
+   "completed": [
+    "a",
+    "task-1"
+   ],
+   "active": "task-1",
+   "box_text": "",
+   "parked": {
+    "a": " ",
+    "b": "",
+    "c": "ß日本0Σ\u000b",
+    "d": "ا",
+    "task-2": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-2",
+    "c"
+   ],
+   "completed": [
+    "d",
+    "中文-1"
+   ],
+   "active": "d",
+   "box_text": " ﻿ :</😀\taY",
+   "parked": {
+    "a": "text ",
+    "d": " ﻿",
+    "task-2": " "
+   },
+   "unsent": " ﻿ :</😀\taY",
+   "bar_hidden": false,
+   "bar_preview": ":</😀 aY"
+  },
+  {
+   "removed": [
+    "x y"
+   ],
+   "completed": [
+    "b",
+    "d"
+   ],
+   "active": null,
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "task-1": "\n\t "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "",
+    "task-2",
+    "c"
+   ],
+   "completed": [
+    "x y"
+   ],
+   "active": "task-2",
+   "box_text": "😀 emoji",
+   "parked": {
+    "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "d": "\n\t ",
+    "task-1": "  padded  ",
+    "task-2": " "
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [
+    "d",
+    ""
+   ],
+   "completed": [
+    "task-1",
+    "c",
+    "x y"
+   ],
+   "active": "d",
+   "box_text": null,
+   "parked": {
+    "a": " 0 ß\u000b/<céc",
+    "b": "",
+    "c": "",
+    "task-1": "9\\\t\u001c \tΣ",
+    "task-2": "<-"
+   },
+   "unsent": "9\\\t\u001c \tΣ",
+   "bar_hidden": false,
+   "bar_preview": "9\\ \u001c Σ"
+  },
+  {
+   "removed": [
+    "task-1"
+   ],
+   "completed": [
+    "中文-1",
+    "task-2"
+   ],
+   "active": null,
+   "box_text": "line one\nline two",
+   "parked": {
+    "a": "hello",
+    "d": "\n\t ",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    "中文-1",
+    "b",
+    "x y"
+   ],
+   "completed": [
+    "task-1",
+    "task-1"
+   ],
+   "active": null,
+   "box_text": " ",
+   "parked": {
+    "a": "hello",
+    "c": ".\r#\u001f",
+    "d": "?  ?<文﻿ ",
+    "task-1": "1\\ا/👨‍👩‍👧.Σ",
+    "中文-1": ""
+   },
+   "unsent": "1\\ا/👨‍👩‍👧.Σ",
+   "bar_hidden": false,
+   "bar_preview": "1\\ا/👨‍👩‍👧.Σ"
+  },
+  {
+   "removed": [
+    "c",
+    "d"
+   ],
+   "completed": [
+    "d"
+   ],
+   "active": "",
+   "box_text": "",
+   "parked": {
+    "b": " é#‍한",
+    "d": "  padded  ",
+    "task-1": "‍&\u001f  .",
+    "task-2": "😀 emoji",
+    "x y": "　\\b􏿿>😀　",
+    "中文-1": "typing for b"
+   },
+   "unsent": "  padded  ",
+   "bar_hidden": false,
+   "bar_preview": "padded"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "a",
+    "x y",
+    "中文-1"
+   ],
+   "active": "b",
+   "box_text": "😀 emoji",
+   "parked": {
+    "b": "?éا",
+    "task-1": "文Y'",
+    "task-2": "日本é.\u001f\u001c\n#Σ9"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [
+    "x y"
+   ],
+   "active": "中文-1",
+   "box_text": "",
+   "parked": {
+    "a": ":文<א\u000b\u001f́ ",
+    "task-1": "\u000b😀",
+    "中文-1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": ":文<א\u000b\u001f́ ",
+   "bar_hidden": false,
+   "bar_preview": ":文<א \u001f́"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "a",
+    "task-1",
+    "x y"
+   ],
+   "active": "a",
+   "box_text": "Σß한\f　中9​  ",
+   "parked": {
+    "b": "",
+    "task-1": "abאİ:😀",
+    "x y": "text ",
+    "中文-1": "é　 "
+   },
+   "unsent": "Σß한\f　中9​  ",
+   "bar_hidden": false,
+   "bar_preview": "Σß한 中9​"
+  },
+  {
+   "removed": [
+    "c",
+    "中文-1"
+   ],
+   "completed": [
+    "c",
+    "task-2",
+    "中文-1"
+   ],
+   "active": "x y",
+   "box_text": " ",
+   "parked": {
+    "a": "hello",
+    "c": " ",
+    "task-1": "hello",
+    "task-2": "  padded  ",
+    "x y": " ﻿"
+   },
+   "unsent": "  padded  ",
+   "bar_hidden": false,
+   "bar_preview": "padded"
+  },
+  {
+   "removed": [
+    "x y",
+    ""
+   ],
+   "completed": [],
+   "active": "中文-1",
+   "box_text": "\n\t ",
+   "parked": {
+    "a": "😀 emoji",
+    "c": "\u001f#﻿_中' 한\u001f "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-2",
+    "a",
+    "a"
+   ],
+   "completed": [
+    "中文-1",
+    "a",
+    "x y"
+   ],
+   "active": null,
+   "box_text": null,
+   "parked": {
+    "b": "😀 emoji",
+    "task-1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    "task-2",
+    "a",
+    "b"
+   ],
+   "completed": [
+    "b",
+    ""
+   ],
+   "active": "c",
+   "box_text": "hello",
+   "parked": {
+    "task-1": "\"Σ\r\n0\u001ć X",
+    "x y": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-1"
+   ],
+   "completed": [
+    "task-2",
+    "d"
+   ],
+   "active": "task-1",
+   "box_text": "text ",
+   "parked": {
+    "c": " 1'\r 😀",
+    "d": "text ",
+    "task-1": "line one\nline two"
+   },
+   "unsent": "text ",
+   "bar_hidden": false,
+   "bar_preview": "text"
+  },
+  {
+   "removed": [
+    "",
+    "x y"
+   ],
+   "completed": [],
+   "active": null,
+   "box_text": "İb?=ا́a日本a",
+   "parked": {
+    "a": "\n\t ",
+    "中文-1": "א-\u000b?=\u000b/b​"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "b",
+    "c"
+   ],
+   "completed": [
+    "b",
+    "task-1",
+    "task-2"
+   ],
+   "active": null,
+   "box_text": "\\‍ß\r \"​ 中👨‍👩‍👧c　",
+   "parked": {
+    "a": "\n\t ",
+    "task-1": "",
+    "x y": "",
+    "中文-1": "\ra/"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y"
+   ],
+   "completed": [
+    "a"
+   ],
+   "active": "中文-1",
+   "box_text": " 􏿿= ",
+   "parked": {
+    "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "b": "é  한0 \r",
+    "d": "א\f\f0=é-中#ا",
+    "x y": "‍_\t日本Σ\"-c"
+   },
+   "unsent": "‍_\t日本Σ\"-c",
+   "bar_hidden": false,
+   "bar_preview": "‍_ 日本Σ\"-c"
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": "中文-1",
+   "box_text": null,
+   "parked": {
+    "c": "​‍é􏿿",
+    "task-1": "line one\nline two",
+    "task-2": "line one\nline two",
+    "x y": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "中文-1": "\t 9日本한   \"0\\"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "c"
+   ],
+   "active": "a",
+   "box_text": "line one\nline two",
+   "parked": {
+    "a": "  padded  ",
+    "task-1": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "d"
+   ],
+   "completed": [
+    "task-1",
+    "x y"
+   ],
+   "active": null,
+   "box_text": "\n\t ",
+   "parked": {
+    "a": "😀Σ",
+    "c": "􏿿",
+    "d": " ﻿",
+    "task-1": " ﻿‍=X0 ",
+    "task-2": "b́0. ́ .",
+    "x y": "line one\nline two",
+    "中文-1": "10é:& "
+   },
+   "unsent": " ﻿‍=X0 ",
+   "bar_hidden": false,
+   "bar_preview": "‍=X0"
+  },
+  {
+   "removed": [
+    "x y",
+    "x y"
+   ],
+   "completed": [],
+   "active": "a",
+   "box_text": null,
+   "parked": {
+    "d": "typing for b",
+    "task-1": " 文 ",
+    "中文-1": "a-Σ😀/ 한 ?"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "d"
+   ],
+   "completed": [
+    "d",
+    ""
+   ],
+   "active": "a",
+   "box_text": "typing for b",
+   "parked": {
+    "d": "👨‍👩‍👧",
+    "task-2": " ",
+    "中文-1": "\t<a= ﻿"
+   },
+   "unsent": "👨‍👩‍👧",
+   "bar_hidden": false,
+   "bar_preview": "👨‍👩‍👧"
+  },
+  {
+   "removed": [
+    "task-1"
+   ],
+   "completed": [
+    "task-1",
+    "c"
+   ],
+   "active": "b",
+   "box_text": null,
+   "parked": {
+    "c": " ßΣ\u001f.>'cΣ\f\\.",
+    "task-1": "Zé日本",
+    "task-2": " 👨‍👩‍👧9Z "
+   },
+   "unsent": "Zé日本",
+   "bar_hidden": false,
+   "bar_preview": "Zé日本"
+  },
+  {
+   "removed": [
+    "d",
+    "中文-1"
+   ],
+   "completed": [],
+   "active": "",
+   "box_text": "é1",
+   "parked": {
+    "d": "hello",
+    "x y": "\n\t "
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "task-1",
+    "中文-1",
+    "d"
+   ],
+   "completed": [
+    "task-1"
+   ],
+   "active": "中文-1",
+   "box_text": ">א한X_ \f\u000b\f文‍",
+   "parked": {
+    "a": "😀 emoji",
+    "c": " \fZ",
+    "d": "\n\t ",
+    "x y": "\n\t ",
+    "中文-1": ""
+   },
+   "unsent": ">א한X_ \f\u000b\f文‍",
+   "bar_hidden": false,
+   "bar_preview": ">א한X_ 文‍"
+  },
+  {
+   "removed": [
+    "x y",
+    "task-1"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": "c",
+   "box_text": "typing for b",
+   "parked": {
+    "d": "  padded  ",
+    "task-1": " ",
+    "task-2": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-2",
+    "a"
+   ],
+   "completed": [
+    "",
+    "b"
+   ],
+   "active": "",
+   "box_text": "?  _Σ\u001f'",
+   "parked": {
+    "a": "YXΣ Σ​　ß-",
+    "b": "text ",
+    "c": "hello",
+    "x y": "😀 emoji"
+   },
+   "unsent": "YXΣ Σ​　ß-",
+   "bar_hidden": false,
+   "bar_preview": "YXΣ Σ​ ß-"
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": "a",
+   "box_text": " 中\\　",
+   "parked": {
+    "b": "文 /\féa",
+    "task-1": "😀 emoji",
+    "x y": " ﻿",
+    "中文-1": "typing for b"
+   },
+   "unsent": " 中\\　",
+   "bar_hidden": false,
+   "bar_preview": "中\\"
+  },
+  {
+   "removed": [
+    "中文-1",
+    "d",
+    "task-1"
+   ],
+   "completed": [
+    "task-1",
+    ""
+   ],
+   "active": null,
+   "box_text": "😀 emoji",
+   "parked": {
+    "a": "  bé中\n1",
+    "c": "line one\nline two",
+    "d": "😀 emoji",
+    "task-1": "א\u001c文\r􏿿א\\#'",
+    "task-2": "  .>",
+    "中文-1": "İ/Z "
+   },
+   "unsent": "İ/Z ",
+   "bar_hidden": false,
+   "bar_preview": "İ/Z"
+  },
+  {
+   "removed": [
+    "c"
+   ],
+   "completed": [],
+   "active": "task-2",
+   "box_text": "hello",
+   "parked": {
+    "d": "",
+    "task-1": "bé\u001c#\u000b日本#:",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "x y": "\n\t "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y",
+    "task-2",
+    "中文-1"
+   ],
+   "completed": [
+    "b",
+    "task-1",
+    "task-2"
+   ],
+   "active": "task-1",
+   "box_text": null,
+   "parked": {
+    "d": "typing for b",
+    "task-1": " ",
+    "中文-1": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "d",
+    "d"
+   ],
+   "completed": [
+    "a",
+    "task-2",
+    "b"
+   ],
+   "active": "x y",
+   "box_text": "text ",
+   "parked": {
+    "task-1": "text "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-1",
+    ""
+   ],
+   "completed": [
+    "task-2"
+   ],
+   "active": "中文-1",
+   "box_text": null,
+   "parked": {
+    "c": "👨‍👩‍👧  >",
+    "task-1": "text ",
+    "task-2": "text ",
+    "中文-1": "\n\t "
+   },
+   "unsent": "text ",
+   "bar_hidden": false,
+   "bar_preview": "text"
+  },
+  {
+   "removed": [
+    "d",
+    "x y",
+    "中文-1"
+   ],
+   "completed": [
+    "task-1",
+    "task-1",
+    ""
+   ],
+   "active": "a",
+   "box_text": "😀‍Y日本 #\u000b \r􏿿\\",
+   "parked": {
+    "b": "Σ&< ﻿ \r '",
+    "d": " ﻿",
+    "x y": " ",
+    "中文-1": "line one\nline two"
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [
+    "中文-1",
+    "a"
+   ],
+   "completed": [
+    "中文-1",
+    "x y"
+   ],
+   "active": "task-2",
+   "box_text": "hello",
+   "parked": {
+    "b": "typing for b",
+    "c": "  padded  ",
+    "x y": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-1",
+    "d"
+   ],
+   "active": "中文-1",
+   "box_text": "😀 emoji",
+   "parked": {
+    "c": "\r\"",
+    "task-1": "\n\t ",
+    "task-2": "  padded  ",
+    "x y": " a​Zé :& Σ-"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-1",
+    "d"
+   ],
+   "active": null,
+   "box_text": "\n\t ",
+   "parked": {
+    "c": "text ",
+    "d": "c\u001f  \r::",
+    "task-1": "😀 emoji",
+    "task-2": "",
+    "中文-1": ".א\u001f‍́1"
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [
+    "c",
+    "task-1",
+    "d"
+   ],
+   "completed": [
+    "a"
+   ],
+   "active": "a",
+   "box_text": "",
+   "parked": {
+    "a": "typing for b",
+    "b": " \u001c",
+    "c": "",
+    "d": " ",
+    "task-2": "  \u001f😀"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    "c"
+   ],
+   "completed": [
+    "task-1"
+   ],
+   "active": "task-1",
+   "box_text": "'\u000b한ا&İ\"   ",
+   "parked": {
+    "b": " ",
+    "c": "א中‍: ",
+    "d": "",
+    "task-2": "",
+    "x y": ""
+   },
+   "unsent": "'\u000b한ا&İ\"   ",
+   "bar_hidden": false,
+   "bar_preview": "' 한ا&İ\" "
+  },
+  {
+   "removed": [
+    "c",
+    "task-1",
+    "a"
+   ],
+   "completed": [],
+   "active": "d",
+   "box_text": "hello",
+   "parked": {
+    "a": "# >ا한 한",
+    "task-1": "\ta=",
+    "task-2": "\":Y\f: Σ😀'",
+    "x y": " "
+   },
+   "unsent": "\ta=",
+   "bar_hidden": false,
+   "bar_preview": "a="
+  },
+  {
+   "removed": [
+    "",
+    "中文-1"
+   ],
+   "completed": [
+    "task-1",
+    "a"
+   ],
+   "active": "c",
+   "box_text": " ",
+   "parked": {
+    "c": "中bZ",
+    "d": "",
+    "task-1": " a",
+    "x y": "b'/‍é"
+   },
+   "unsent": " a",
+   "bar_hidden": false,
+   "bar_preview": "a"
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "x y",
+   "box_text": "hello",
+   "parked": {
+    "a": "hello",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "中文-1": "line one\nline two"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "d"
+   ],
+   "completed": [],
+   "active": "x y",
+   "box_text": "hello",
+   "parked": {
+    "task-1": "  padded  ",
+    "task-2": "typing for b",
+    "中文-1": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "x y",
+   "box_text": "hello",
+   "parked": {
+    "b": "ا  ",
+    "d": " ﻿",
+    "task-1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-2": "_​\f  􏿿ß 􏿿9"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c"
+   ],
+   "completed": [
+    "x y",
+    "中文-1"
+   ],
+   "active": "c",
+   "box_text": null,
+   "parked": {
+    "中文-1": "cY\t'<a b"
+   },
+   "unsent": "cY\t'<a b",
+   "bar_hidden": false,
+   "bar_preview": "cY '<a b"
+  },
+  {
+   "removed": [
+    "d"
+   ],
+   "completed": [
+    "x y",
+    "task-1",
+    "a"
+   ],
+   "active": "",
+   "box_text": " ",
+   "parked": {
+    "b": "😀 emoji",
+    "c": " ",
+    "task-1": "9\t "
+   },
+   "unsent": "9\t ",
+   "bar_hidden": false,
+   "bar_preview": "9"
+  },
+  {
+   "removed": [
+    "task-2"
+   ],
+   "completed": [],
+   "active": "d",
+   "box_text": "b'a#",
+   "parked": {
+    "a": "😀 emoji",
+    "task-1": "\n\t "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a",
+    "c",
+    "x y"
+   ],
+   "completed": [],
+   "active": null,
+   "box_text": "한 \u000béßb& _",
+   "parked": {
+    "task-1": "text ",
+    "task-2": "\tX文é.",
+    "中文-1": "typing for b"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-1"
+   ],
+   "completed": [],
+   "active": null,
+   "box_text": " ﻿",
+   "parked": {
+    "d": " ",
+    "task-1": "",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-2"
+   ],
+   "active": "a",
+   "box_text": "",
+   "parked": {
+    "c": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-1": "\u001f\u001cY中9",
+    "task-2": "",
+    "x y": "text ",
+    "中文-1": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-1"
+   ],
+   "completed": [
+    "a",
+    "d",
+    "a"
+   ],
+   "active": "c",
+   "box_text": "hello",
+   "parked": {
+    "b": "  İ",
+    "d": "",
+    "task-2": "c\u001f 9é>"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "b"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": null,
+   "box_text": "😀 emoji",
+   "parked": {
+    "d": "typing for b",
+    "task-1": "א日本  0􏿿-0",
+    "x y": ":<"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "b"
+   ],
+   "completed": [
+    "c"
+   ],
+   "active": "task-2",
+   "box_text": null,
+   "parked": {
+    "a": "😀 emoji",
+    "c": "text ",
+    "d": "typing for b",
+    "task-1": "😀 emoji",
+    "中文-1": "ا_="
+   },
+   "unsent": "text ",
+   "bar_hidden": false,
+   "bar_preview": "text"
+  },
+  {
+   "removed": [
+    "task-2"
+   ],
+   "completed": [
+    "task-1"
+   ],
+   "active": "task-1",
+   "box_text": "\n\t ",
+   "parked": {
+    "c": " ",
+    "d": "",
+    "task-1": "",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "x y": "﻿99א\t&"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    "x y",
+    "a",
+    "b"
+   ],
+   "completed": [
+    "task-1",
+    "task-1"
+   ],
+   "active": "b",
+   "box_text": "typing for b",
+   "parked": {
+    "d": " ",
+    "task-2": "  padded  "
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [
+    "中文-1"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": null,
+   "box_text": "typing for b",
+   "parked": {
+    "d": " ﻿",
+    "task-1": " ﻿",
+    "x y": "日本"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    "中文-1"
+   ],
+   "completed": [
+    "x y",
+    "x y",
+    "task-2"
+   ],
+   "active": "b",
+   "box_text": " ",
+   "parked": {
+    "b": "",
+    "x y": "文\r .́ا"
+   },
+   "unsent": "文\r .́ا",
+   "bar_hidden": false,
+   "bar_preview": "文 .́ا"
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [
+    "c",
+    "task-1",
+    "c"
+   ],
+   "active": null,
+   "box_text": "hello",
+   "parked": {
+    "task-1": "文ΣY​",
+    "中文-1": ""
+   },
+   "unsent": "文ΣY​",
+   "bar_hidden": false,
+   "bar_preview": "文ΣY​"
+  },
+  {
+   "removed": [
+    "中文-1",
+    "",
+    "c"
+   ],
+   "completed": [],
+   "active": "b",
+   "box_text": "\n\t ",
+   "parked": {
+    "a": "typing for b",
+    "b": " ﻿",
+    "c": " ",
+    "task-1": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a",
+    "中文-1",
+    "d"
+   ],
+   "completed": [
+    "b",
+    "task-1",
+    "b"
+   ],
+   "active": "中文-1",
+   "box_text": "",
+   "parked": {
+    "a": "  padded  ",
+    "task-2": "😀\"&Z<\u001c﻿",
+    "x y": "😀 emoji",
+    "中文-1": "😀 emoji"
+   },
+   "unsent": "  padded  ",
+   "bar_hidden": false,
+   "bar_preview": "padded"
+  },
+  {
+   "removed": [
+    "task-2",
+    "c",
+    "中文-1"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": "x y",
+   "box_text": null,
+   "parked": {
+    "c": "文=文",
+    "d": "‍\f文\"é Y a\"?",
+    "task-2": "hello",
+    "x y": ":1 　́-Z"
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "x y",
+    "task-1",
+    "c"
+   ],
+   "completed": [
+    "c"
+   ],
+   "active": "中文-1",
+   "box_text": " ",
+   "parked": {
+    "b": "X<\r中# \r?:",
+    "c": "  padded  ",
+    "task-2": " ﻿",
+    "x y": "_Z",
+    "中文-1": "  padded  "
+   },
+   "unsent": "_Z",
+   "bar_hidden": false,
+   "bar_preview": "_Z"
+  },
+  {
+   "removed": [
+    "task-2"
+   ],
+   "completed": [],
+   "active": "b",
+   "box_text": "é. 9\n日本==́",
+   "parked": {
+    "d": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-2": "ا‍中>9\né& ",
+    "中文-1": "line one\nline two"
+   },
+   "unsent": "ا‍中>9\né& ",
+   "bar_hidden": false,
+   "bar_preview": "ا‍中>9 é&"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "c",
+    "x y"
+   ],
+   "active": "x y",
+   "box_text": null,
+   "parked": {
+    "d": "é﻿　?​\u001ć\f 0ß",
+    "task-1": "Σc  > \t \u000b",
+    "x y": "hello",
+    "中文-1": "hello"
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "b",
+    "task-2"
+   ],
+   "completed": [
+    "x y"
+   ],
+   "active": "中文-1",
+   "box_text": "line one\nline two",
+   "parked": {
+    "d": "😀 emoji",
+    "task-2": " ﻿"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a",
+    "d"
+   ],
+   "completed": [],
+   "active": "",
+   "box_text": "text ",
+   "parked": {
+    "c": "  :: >Y👨‍👩‍👧",
+    "d": "é'􏿿"
+   },
+   "unsent": "é'􏿿",
+   "bar_hidden": false,
+   "bar_preview": "é'􏿿"
+  },
+  {
+   "removed": [
+    "c"
+   ],
+   "completed": [
+    "x y",
+    "中文-1",
+    "task-1"
+   ],
+   "active": "x y",
+   "box_text": "",
+   "parked": {
+    "b": "",
+    "d": "hello",
+    "task-1": ""
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a",
+    "c"
+   ],
+   "completed": [
+    "c",
+    "a"
+   ],
+   "active": "c",
+   "box_text": "😀 emoji",
+   "parked": {
+    "b": "b😀 X\r",
+    "task-1": "#\n>   \u001c​Σ",
+    "task-2": "hello",
+    "x y": "\\\\#\u001cé﻿"
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "a"
+   ],
+   "active": "c",
+   "box_text": null,
+   "parked": {
+    "b": "\\\u000b>",
+    "task-2": ".-　日本-"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "a",
+    "中文-1",
+    "x y"
+   ],
+   "active": "task-2",
+   "box_text": "한\"X\"",
+   "parked": {
+    "b": "hello",
+    "d": "👨‍👩‍👧Σ",
+    "x y": " 0Y0😀　",
+    "中文-1": "text "
+   },
+   "unsent": "text ",
+   "bar_hidden": false,
+   "bar_preview": "text"
+  },
+  {
+   "removed": [
+    "x y",
+    "b",
+    "task-2"
+   ],
+   "completed": [
+    "a"
+   ],
+   "active": "task-1",
+   "box_text": "line one\nline two",
+   "parked": {
+    "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-1": "́>a\rc😀",
+    "task-2": "\"日本א&\u001f\f9\"😀😀",
+    "中文-1": " ."
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    ""
+   ],
+   "completed": [
+    "",
+    "a",
+    "c"
+   ],
+   "active": "",
+   "box_text": "  padded  ",
+   "parked": {
+    "中文-1": "\n\t "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "中文-1",
+    "b"
+   ],
+   "active": "b",
+   "box_text": " 日本\\ \u001f-1",
+   "parked": {
+    "b": "-👨‍👩‍👧\u001fİ",
+    "c": "",
+    "task-2": "line one\nline two"
+   },
+   "unsent": " 日本\\ \u001f-1",
+   "bar_hidden": false,
+   "bar_preview": "日本\\ \u001f-1"
+  },
+  {
+   "removed": [
+    "task-2"
+   ],
+   "completed": [
+    "task-1",
+    "中文-1",
+    "b"
+   ],
+   "active": "task-1",
+   "box_text": null,
+   "parked": {
+    "c": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "d": "hello",
+    "x y": "اΣ한 ",
+    "中文-1": " .א"
+   },
+   "unsent": " .א",
+   "bar_hidden": false,
+   "bar_preview": ".א"
+  },
+  {
+   "removed": [
+    "d",
+    "task-2",
+    "c"
+   ],
+   "completed": [],
+   "active": "d",
+   "box_text": null,
+   "parked": {
+    "a": " ",
+    "b": "😀 emoji",
+    "d": "  padded  ",
+    "task-1": "line one\nline two",
+    "x y": "\n\u000b 文\\中 "
+   },
+   "unsent": "  padded  ",
+   "bar_hidden": false,
+   "bar_preview": "padded"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "d"
+   ],
+   "active": null,
+   "box_text": "􏿿",
+   "parked": {
+    "x y": "? \"😀한",
+    "中文-1": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-2",
+    "d",
+    "task-2"
+   ],
+   "completed": [
+    "d",
+    "d",
+    "x y"
+   ],
+   "active": "task-1",
+   "box_text": "hello",
+   "parked": {
+    "b": "hello",
+    "c": "",
+    "d": ".",
+    "task-1": "text "
+   },
+   "unsent": ".",
+   "bar_hidden": false,
+   "bar_preview": "."
+  },
+  {
+   "removed": [
+    "task-2",
+    "b",
+    "c"
+   ],
+   "completed": [],
+   "active": "c",
+   "box_text": "‍'X日本한 &ا",
+   "parked": {
+    "a": " ",
+    "c": "\n\t ",
+    "task-1": " "
+   },
+   "unsent": "‍'X日本한 &ا",
+   "bar_hidden": false,
+   "bar_preview": "‍'X日本한 &ا"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "",
+    "d"
+   ],
+   "active": "b",
+   "box_text": "line one\nline two",
+   "parked": {
+    "b": "<X ‍&é한ß",
+    "c": "😀 emoji",
+    "task-1": "/\\한👨‍👩‍👧 ا",
+    "task-2": "Σ 👨‍👩‍👧",
+    "中文-1": "中文\f < 1 :1　"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "",
+   "box_text": "typing for b",
+   "parked": {
+    "d": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-1": "hello",
+    "task-2": "text ",
+    "中文-1": "\n\t "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    ""
+   ],
+   "completed": [
+    "a",
+    "a"
+   ],
+   "active": null,
+   "box_text": null,
+   "parked": {
+    "d": ":א​0文 XXb "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y",
+    "中文-1"
+   ],
+   "completed": [],
+   "active": "c",
+   "box_text": "\n\t ",
+   "parked": {
+    "a": "line one\nline two",
+    "b": "",
+    "x y": "Σß한Z_Z"
+   },
+   "unsent": "Σß한Z_Z",
+   "bar_hidden": false,
+   "bar_preview": "Σß한Z_Z"
+  },
+  {
+   "removed": [
+    "task-2",
+    "task-2"
+   ],
+   "completed": [],
+   "active": "d",
+   "box_text": "text ",
+   "parked": {
+    "b": "",
+    "x y": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "d",
+    "x y",
+    "b"
+   ],
+   "completed": [
+    "c",
+    "x y",
+    "x y"
+   ],
+   "active": null,
+   "box_text": null,
+   "parked": {
+    "d": ":0X'",
+    "中文-1": "􏿿\n \"​\u001fé\u001c.\u000b"
+   },
+   "unsent": ":0X'",
+   "bar_hidden": false,
+   "bar_preview": ":0X'"
+  },
+  {
+   "removed": [
+    "task-1",
+    "task-1"
+   ],
+   "completed": [
+    "a"
+   ],
+   "active": "task-1",
+   "box_text": "",
+   "parked": {
+    "a": "😀 emoji",
+    "c": "",
+    "task-2": "",
+    "中文-1": "line one\nline two"
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [
+    "x y",
+    "a",
+    "c"
+   ],
+   "completed": [
+    "中文-1",
+    "d",
+    "a"
+   ],
+   "active": "task-1",
+   "box_text": "typing for b",
+   "parked": {
+    "c": "typing for b",
+    "task-2": "text ",
+    "x y": "<אéb א \u001f<",
+    "中文-1": "\t:\r"
+   },
+   "unsent": "<אéb א \u001f<",
+   "bar_hidden": false,
+   "bar_preview": "<אéb א \u001f<"
+  },
+  {
+   "removed": [
+    ""
+   ],
+   "completed": [],
+   "active": "c",
+   "box_text": " ﻿",
+   "parked": {
+    "x y": "Y\fا\t􏿿9é1 c",
+    "中文-1": "\u000b"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-2",
+    "中文-1",
+    "中文-1"
+   ],
+   "active": "a",
+   "box_text": "typing for b",
+   "parked": {
+    "a": " \u001c-0",
+    "task-1": " ﻿",
+    "x y": "hello",
+    "中文-1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    "x y",
+    "中文-1"
+   ],
+   "completed": [
+    "d",
+    "a",
+    "task-2"
+   ],
+   "active": null,
+   "box_text": "",
+   "parked": {
+    "a": "文👨‍👩‍👧 1Σé́9?􏿿İ",
+    "c": "日本",
+    "d": "typing for b"
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [
+    "task-1",
+    "a",
+    "c"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": "task-1",
+   "box_text": null,
+   "parked": {
+    "a": "",
+    "d": " 􏿿ß日本\f\u001f\" c ",
+    "task-1": "א",
+    "task-2": "line one\nline two",
+    "x y": " "
+   },
+   "unsent": "א",
+   "bar_hidden": false,
+   "bar_preview": "א"
+  },
+  {
+   "removed": [
+    "c",
+    "d",
+    "task-2"
+   ],
+   "completed": [],
+   "active": null,
+   "box_text": "",
+   "parked": {
+    "c": "typing for b",
+    "x y": "-😀_?文 한 \n"
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [
+    "x y"
+   ],
+   "completed": [],
+   "active": "d",
+   "box_text": "9  日本‍\n﻿Σ'中한",
+   "parked": {
+    "a": " ",
+    "b": "\n\t ",
+    "c": "Σ'  中​👨‍👩‍👧",
+    "d": " 中= < ",
+    "task-1": "text "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "中文-1"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": "中文-1",
+   "box_text": "hello",
+   "parked": {
+    "a": "😀 emoji",
+    "b": " 1‍0\"\t文́",
+    "c": "א\n\"‍Y':<",
+    "d": " ",
+    "task-2": "\u001f\n\\99א\n​\f",
+    "x y": " "
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "d",
+    "task-1",
+    "中文-1"
+   ],
+   "completed": [],
+   "active": "c",
+   "box_text": " ",
+   "parked": {
+    "a": "hello",
+    "b": " ﻿",
+    "c": "😀 emoji"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c"
+   ],
+   "completed": [],
+   "active": "task-1",
+   "box_text": "日本 <é\u000b_>b",
+   "parked": {
+    "d": "line one\nline two",
+    "task-1": "hello",
+    "x y": ""
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-2",
+    "task-1",
+    "task-2"
+   ],
+   "completed": [
+    "d",
+    "d",
+    "task-1"
+   ],
+   "active": "a",
+   "box_text": "",
+   "parked": {
+    "d": " ",
+    "task-1": "line one\nline two",
+    "中文-1": "👨‍👩‍👧_　 ß=ß👨‍👩‍👧\u000b􏿿"
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [
+    "task-2",
+    "c",
+    "x y"
+   ],
+   "completed": [
+    "task-1",
+    "d"
+   ],
+   "active": "task-1",
+   "box_text": "typing for b",
+   "parked": {
+    "a": "😀 emoji",
+    "b": "",
+    "c": "-\"c Ź ",
+    "x y": "typing for b",
+    "中文-1": "hello"
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [
+    "x y",
+    "c",
+    "c"
+   ],
+   "active": "c",
+   "box_text": "",
+   "parked": {
+    "b": " ",
+    "中文-1": "  padded  "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": null,
+   "box_text": "",
+   "parked": {
+    "中文-1": ".​ßΣا  "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "b"
+   ],
+   "completed": [],
+   "active": "x y",
+   "box_text": "'/ #Xא\rΣ\t",
+   "parked": {
+    "b": "\n 中  ",
+    "task-1": " Z",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "\n 中  ",
+   "bar_hidden": false,
+   "bar_preview": "中"
+  },
+  {
+   "removed": [
+    "d",
+    "task-1"
+   ],
+   "completed": [
+    "",
+    "d"
+   ],
+   "active": "task-1",
+   "box_text": "",
+   "parked": {
+    "b": " ",
+    "c": "text ",
+    "d": "line one\nline two",
+    "task-2": " ﻿",
+    "中文-1": ""
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [
+    "b",
+    "",
+    "task-1"
+   ],
+   "completed": [
+    "中文-1",
+    "task-2"
+   ],
+   "active": "b",
+   "box_text": "👨‍👩‍👧é􏿿",
+   "parked": {
+    "a": "text ",
+    "b": " ﻿",
+    "task-2": "line one\nline two",
+    "x y": "'\\b -'\u001c",
+    "中文-1": " "
+   },
+   "unsent": "👨‍👩‍👧é􏿿",
+   "bar_hidden": false,
+   "bar_preview": "👨‍👩‍👧é􏿿"
+  },
+  {
+   "removed": [
+    "b",
+    "中文-1"
+   ],
+   "completed": [
+    "d"
+   ],
+   "active": "",
+   "box_text": "",
+   "parked": {
+    "c": "é=\r\u001f ́ '"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-1",
+    ""
+   ],
+   "active": "b",
+   "box_text": "",
+   "parked": {
+    "b": " ﻿",
+    "c": "line one\nline two",
+    "d": "typing for b",
+    "x y": "écZ'9 😀_ß'\"‍",
+    "中文-1": ""
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": null,
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "a": " ",
+    "b": "hello",
+    "c": "\n\t ",
+    "d": "line one\nline two",
+    "task-1": " ",
+    "task-2": "hello",
+    "中文-1": "typing for b"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y",
+    "x y",
+    "中文-1"
+   ],
+   "completed": [
+    "b",
+    "task-1",
+    "a"
+   ],
+   "active": "x y",
+   "box_text": null,
+   "parked": {
+    "a": " ",
+    "b": "  padded  ",
+    "d": "אc\u000bا  ",
+    "task-2": "😀 emoji",
+    "x y": "9&?"
+   },
+   "unsent": "9&?",
+   "bar_hidden": false,
+   "bar_preview": "9&?"
+  },
+  {
+   "removed": [
+    "task-1",
+    ""
+   ],
+   "completed": [
+    "d",
+    "x y",
+    "c"
+   ],
+   "active": "a",
+   "box_text": " 　\f 中﻿İ",
+   "parked": {
+    "d": "Z '_é\r",
+    "task-2": "Yéé\u000b́İ ‍"
+   },
+   "unsent": "Z '_é\r",
+   "bar_hidden": false,
+   "bar_preview": "Z '_é"
+  },
+  {
+   "removed": [
+    "",
+    "c",
+    "x y"
+   ],
+   "completed": [
+    "c",
+    "中文-1"
+   ],
+   "active": "中文-1",
+   "box_text": " ",
+   "parked": {
+    "b": "<́"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y",
+    "b"
+   ],
+   "completed": [
+    "a"
+   ],
+   "active": null,
+   "box_text": "한",
+   "parked": {
+    "b": "",
+    "d": "0한 Σ文 \u000b👨‍👩‍👧Z",
+    "x y": "\n",
+    "中文-1": "😀 emoji"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "c",
+   "box_text": " ",
+   "parked": {
+    "a": "",
+    "b": "text ",
+    "c": "",
+    "task-1": "אZZ\u000b"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "c",
+    "b"
+   ],
+   "active": null,
+   "box_text": "😀 emoji",
+   "parked": {
+    "d": "b'aX aa👨‍👩‍👧한 ß﻿",
+    "task-1": " ",
+    "task-2": "😀 emoji"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "",
+    "中文-1"
+   ],
+   "active": null,
+   "box_text": " ﻿",
+   "parked": {
+    "b": "😀 emoji",
+    "c": " ﻿",
+    "d": "0\n👨‍👩‍👧\u000bbİ",
+    "task-1": "😀 emoji",
+    "task-2": "😀 emoji"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    "a"
+   ],
+   "completed": [
+    "task-1",
+    ""
+   ],
+   "active": "x y",
+   "box_text": "‍& X.éا",
+   "parked": {
+    "c": "<-文 /Σ",
+    "d": "typing for b",
+    "task-1": "\"\u000b0 😀-􏿿\"",
+    "x y": " ",
+    "中文-1": "א9\nß''&\t 文  "
+   },
+   "unsent": "<-文 /Σ",
+   "bar_hidden": false,
+   "bar_preview": "<-文 /Σ"
+  },
+  {
+   "removed": [
+    "task-1"
+   ],
+   "completed": [
+    "task-1"
+   ],
+   "active": "x y",
+   "box_text": "",
+   "parked": {
+    "b": "\t",
+    "x y": "text ",
+    "中文-1": "9:\r10?'中\r\tb日本"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "",
+    ""
+   ],
+   "completed": [
+    "x y",
+    "a"
+   ],
+   "active": null,
+   "box_text": "",
+   "parked": {
+    "task-1": ""
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "b"
+   ],
+   "completed": [
+    "a",
+    ""
+   ],
+   "active": "中文-1",
+   "box_text": " ﻿",
+   "parked": {
+    "a": " 中 ﻿Σ1>﻿/ ",
+    "c": " ",
+    "d": "\\文",
+    "task-1": ""
+   },
+   "unsent": " 中 ﻿Σ1>﻿/ ",
+   "bar_hidden": false,
+   "bar_preview": "中 Σ1> /"
+  },
+  {
+   "removed": [
+    ""
+   ],
+   "completed": [
+    "",
+    "task-1"
+   ],
+   "active": "",
+   "box_text": " ",
+   "parked": {
+    "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "c": "",
+    "d": "text ",
+    "task-1": "/\t\n‍9 >\n﻿",
+    "中文-1": " ﻿"
+   },
+   "unsent": "/\t\n‍9 >\n﻿",
+   "bar_hidden": false,
+   "bar_preview": "/ ‍9 >"
+  },
+  {
+   "removed": [
+    "中文-1",
+    "b",
+    "中文-1"
+   ],
+   "completed": [
+    "c",
+    "d",
+    "a"
+   ],
+   "active": "c",
+   "box_text": null,
+   "parked": {
+    "a": "文Σ\u001f ",
+    "b": "hello",
+    "d": "​ \u000b😀 cΣ 　/",
+    "x y": "",
+    "中文-1": ":"
+   },
+   "unsent": ":",
+   "bar_hidden": false,
+   "bar_preview": ":"
+  },
+  {
+   "removed": [
+    "x y",
+    "a"
+   ],
+   "completed": [
+    "b"
+   ],
+   "active": "d",
+   "box_text": "\"👨‍👩‍👧😀  \n\n \r 􏿿",
+   "parked": {
+    "c": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    "a",
+    "a"
+   ],
+   "completed": [
+    "task-2"
+   ],
+   "active": "b",
+   "box_text": " \f-:9\n# ",
+   "parked": {
+    "a": "text ",
+    "b": "  padded  ",
+    "d": "  padded  ",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "中文-1": "  😀\u000bé‍"
+   },
+   "unsent": "text ",
+   "bar_hidden": false,
+   "bar_preview": "text"
+  },
+  {
+   "removed": [
+    "c",
+    "",
+    "b"
+   ],
+   "completed": [
+    "d",
+    "x y"
+   ],
+   "active": "b",
+   "box_text": " ",
+   "parked": {
+    "a": "文=",
+    "c": "hello",
+    "task-2": ":?>é_Y.日本 /:",
+    "中文-1": "  padded  "
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "x y",
+    "b"
+   ],
+   "completed": [
+    "d",
+    "x y",
+    "c"
+   ],
+   "active": null,
+   "box_text": "😀 emoji",
+   "parked": {
+    "a": "/\r日本.😀 👨‍👩‍👧=‍-",
+    "task-1": " ​-א",
+    "task-2": "a #Zé:ß'==",
+    "x y": "😀 emoji",
+    "中文-1": "😀 emoji"
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [
+    "task-2",
+    "d",
+    "task-1"
+   ],
+   "completed": [
+    "a",
+    "a",
+    "c"
+   ],
+   "active": "x y",
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "a": "<  \u001f>>日本\fé",
+    "d": "text "
+   },
+   "unsent": "text ",
+   "bar_hidden": false,
+   "bar_preview": "text"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "d",
+    "c",
+    ""
+   ],
+   "active": "d",
+   "box_text": "typing for b",
+   "parked": {
+    "c": "a ﻿Z👨‍👩‍👧  / /9 ",
+    "task-2": "\n\t ",
+    "x y": "hello",
+    "中文-1": " ﻿"
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": null,
+   "box_text": "  padded  ",
+   "parked": {
+    "a": "X-中文\n X",
+    "c": "hello",
+    "task-1": "?#=́",
+    "task-2": ""
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "b",
+    "中文-1"
+   ],
+   "completed": [
+    "d",
+    "a",
+    "b"
+   ],
+   "active": "d",
+   "box_text": " ",
+   "parked": {
+    "a": "‍Y#",
+    "b": "\u001c/Σ:ا",
+    "c": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "中文-1": "ß0-Yİ>?&9😀"
+   },
+   "unsent": "\u001c/Σ:ا",
+   "bar_hidden": false,
+   "bar_preview": "\u001c/Σ:ا"
+  },
+  {
+   "removed": [
+    "b"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": "x y",
+   "box_text": "X.",
+   "parked": {
+    "b": "\u001ć􏿿.日本",
+    "c": " ﻿",
+    "d": "-.",
+    "x y": "  padded  "
+   },
+   "unsent": "\u001ć􏿿.日本",
+   "bar_hidden": false,
+   "bar_preview": "\u001ć􏿿.日本"
+  },
+  {
+   "removed": [
+    "c",
+    "d",
+    "x y"
+   ],
+   "completed": [
+    "中文-1",
+    "",
+    "task-1"
+   ],
+   "active": "task-1",
+   "box_text": "",
+   "parked": {
+    "c": " ",
+    "d": "",
+    "task-2": "9\\ß-\"_ 日本1Z\u001f",
+    "x y": " ﻿"
+   },
+   "unsent": "",
+   "bar_hidden": false,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "a",
+    "task-1"
+   ],
+   "active": "a",
+   "box_text": "",
+   "parked": {
+    "b": " ﻿",
+    "d": "b< \f.= אاא文",
+    "task-1": "İé한Σ\"﻿ ",
+    "x y": "😀 emoji"
+   },
+   "unsent": "İé한Σ\"﻿ ",
+   "bar_hidden": false,
+   "bar_preview": "İé한Σ\""
+  },
+  {
+   "removed": [
+    "task-2",
+    "task-1"
+   ],
+   "completed": [
+    "task-2"
+   ],
+   "active": "c",
+   "box_text": null,
+   "parked": {
+    "task-2": " c"
+   },
+   "unsent": " c",
+   "bar_hidden": false,
+   "bar_preview": "c"
+  },
+  {
+   "removed": [
+    "task-1",
+    "",
+    ""
+   ],
+   "completed": [
+    "b",
+    "task-2"
+   ],
+   "active": "task-2",
+   "box_text": "'　#􏿿\r‍　'ΣéZ\r",
+   "parked": {
+    "c": "text ",
+    "d": " "
+   },
+   "unsent": "'　#􏿿\r‍　'ΣéZ\r",
+   "bar_hidden": false,
+   "bar_preview": "' #􏿿 ‍ 'ΣéZ"
+  },
+  {
+   "removed": [
+    "task-1",
+    "a"
+   ],
+   "completed": [
+    "task-2",
+    "x y",
+    "c"
+   ],
+   "active": "x y",
+   "box_text": "9􏿿\n_Y1.1文",
+   "parked": {
+    "b": "",
+    "c": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "d": "é'.﻿\u000b",
+    "task-1": ".\u000b/İ &\u001c"
+   },
+   "unsent": "9􏿿\n_Y1.1文",
+   "bar_hidden": false,
+   "bar_preview": "9􏿿 _Y1.1文"
+  },
+  {
+   "removed": [
+    "d",
+    "d"
+   ],
+   "completed": [],
+   "active": "a",
+   "box_text": ">",
+   "parked": {
+    "c": "\n\t ",
+    "task-1": "typing for b",
+    "x y": "typing for b",
+    "中文-1": "\n\t "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": null,
+   "box_text": "😀 emoji",
+   "parked": {
+    "b": "#aé  : ",
+    "c": " ",
+    "task-2": " ﻿",
+    "x y": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-1",
+    "b",
+    "x y"
+   ],
+   "completed": [
+    "task-2",
+    "x y"
+   ],
+   "active": null,
+   "box_text": "\"\"? 👨‍👩‍👧\u001f😀\n'#中",
+   "parked": {
+    "b": "  padded  ",
+    "d": "  padded  ",
+    "task-1": " ",
+    "task-2": "hello"
+   },
+   "unsent": "  padded  ",
+   "bar_hidden": false,
+   "bar_preview": "padded"
+  },
+  {
+   "removed": [
+    "task-2",
+    ""
+   ],
+   "completed": [
+    "x y"
+   ],
+   "active": "x y",
+   "box_text": "line one\nline two",
+   "parked": {
+    "a": "?= .a ",
+    "c": "😀 emoji",
+    "d": ">İbaéİ中>\u000b中",
+    "task-1": "  X😀文",
+    "task-2": "text "
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "b"
+   ],
+   "active": "task-1",
+   "box_text": "typing for b",
+   "parked": {
+    "b": "typing for b",
+    "x y": "text ",
+    "中文-1": "\n\t "
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [
+    "task-2",
+    "",
+    "task-2"
+   ],
+   "completed": [
+    "b",
+    "c"
+   ],
+   "active": null,
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "b": "hello",
+    "d": "",
+    "task-1": " "
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "task-2",
+    "c"
+   ],
+   "completed": [
+    "task-2"
+   ],
+   "active": "c",
+   "box_text": " ",
+   "parked": {
+    "b": "hello",
+    "task-2": "  -​0\"a/Y\u000b",
+    "中文-1": "􏿿é"
+   },
+   "unsent": "  -​0\"a/Y\u000b",
+   "bar_hidden": false,
+   "bar_preview": "-​0\"a/Y"
+  },
+  {
+   "removed": [
+    "b",
+    "中文-1",
+    "b"
+   ],
+   "completed": [],
+   "active": "x y",
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "b": "　ΣX日本 😀",
+    "c": "",
+    "d": ". \u000b>  \u001c?",
+    "task-1": "  padded  ",
+    "x y": " ' Σ中<Σ'",
+    "中文-1": "\u001f ا​한#\u000b"
+   },
+   "unsent": "　ΣX日本 😀",
+   "bar_hidden": false,
+   "bar_preview": "ΣX日本 😀"
+  },
+  {
+   "removed": [
+    "task-2",
+    "task-2"
+   ],
+   "completed": [
+    "x y"
+   ],
+   "active": "d",
+   "box_text": "? ß=\tß&ß",
+   "parked": {
+    "a": " ",
+    "d": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-1": " ",
+    "task-2": "",
+    "x y": "  padded  ",
+    "中文-1": "\n\t "
+   },
+   "unsent": "  padded  ",
+   "bar_hidden": false,
+   "bar_preview": "padded"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "",
+    "中文-1"
+   ],
+   "active": "d",
+   "box_text": "中 ? \r",
+   "parked": {
+    "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "b": "_",
+    "c": "line one\nline two",
+    "x y": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    ""
+   ],
+   "completed": [
+    "c",
+    "task-1",
+    "b"
+   ],
+   "active": "",
+   "box_text": ">",
+   "parked": {
+    "c": "한",
+    "task-2": " 한Z\t\u001c=",
+    "中文-1": "  padded  "
+   },
+   "unsent": "한",
+   "bar_hidden": false,
+   "bar_preview": "한"
+  },
+  {
+   "removed": [
+    "c",
+    "c",
+    "c"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": "task-2",
+   "box_text": "",
+   "parked": {
+    "d": "text "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y",
+    "d"
+   ],
+   "completed": [
+    "c",
+    ""
+   ],
+   "active": "task-2",
+   "box_text": null,
+   "parked": {
+    "a": " ﻿",
+    "b": "",
+    "c": "# 􏿿 é19\r ",
+    "x y": "hello"
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "d",
+    "x y",
+    "task-1"
+   ],
+   "completed": [
+    "c",
+    "中文-1",
+    ""
+   ],
+   "active": "x y",
+   "box_text": null,
+   "parked": {
+    "c": "\n\t ",
+    "task-1": "ا日本  ا?İ_Σ",
+    "x y": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    ""
+   ],
+   "completed": [
+    "中文-1",
+    "a",
+    "x y"
+   ],
+   "active": "b",
+   "box_text": " ﻿",
+   "parked": {
+    "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-1": "",
+    "x y": "  padded  ",
+    "中文-1": ".文ß: 1　ا:"
+   },
+   "unsent": ".文ß: 1　ا:",
+   "bar_hidden": false,
+   "bar_preview": ".文ß: 1 ا:"
+  },
+  {
+   "removed": [
+    "d",
+    "x y"
+   ],
+   "completed": [],
+   "active": "b",
+   "box_text": "  padded  ",
+   "parked": {
+    "a": "=\té日本􏿿",
+    "c": " ",
+    "task-1": "א日本\\",
+    "x y": ""
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-2",
+    "a"
+   ],
+   "active": "",
+   "box_text": "",
+   "parked": {
+    "c": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-1": "Y한c<İ&",
+    "task-2": " ﻿",
+    "中文-1": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [],
+   "active": null,
+   "box_text": null,
+   "parked": {
+    "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "b": "hello",
+    "d": " ﻿",
+    "task-2": "typing for b"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    "task-2",
+    "c"
+   ],
+   "completed": [
+    "c"
+   ],
+   "active": "中文-1",
+   "box_text": "  :1\u001f",
+   "parked": {
+    "a": "#ß\r1ا-c",
+    "task-2": "< \u001f日本?"
+   },
+   "unsent": "< \u001f日本?",
+   "bar_hidden": false,
+   "bar_preview": "< \u001f日本?"
+  },
+  {
+   "removed": [
+    "",
+    ""
+   ],
+   "completed": [],
+   "active": null,
+   "box_text": "",
+   "parked": {
+    "b": " 9\\X\u000b<>‍",
+    "task-1": "👨‍👩‍👧",
+    "中文-1": "text "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-1",
+    "c",
+    "c"
+   ],
+   "completed": [],
+   "active": "d",
+   "box_text": "\r",
+   "parked": {
+    "b": "b-19& Σ",
+    "task-1": "\n<_ß",
+    "中文-1": " ﻿"
+   },
+   "unsent": "\n<_ß",
+   "bar_hidden": false,
+   "bar_preview": "<_ß"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "d"
+   ],
+   "active": "中文-1",
+   "box_text": null,
+   "parked": {
+    "a": "\n\t ",
+    "b": " c-ßcZX Σ>\u000b ",
+    "c": "\n>",
+    "d": "😀 emoji",
+    "task-1": "İ >.中́é\u001f1aY",
+    "x y": ""
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "b",
+    "中文-1",
+    "task-2"
+   ],
+   "active": "",
+   "box_text": "line one\nline two",
+   "parked": {
+    "c": "\\a　\u001fY\n\fß ",
+    "d": "Σ\\",
+    "task-1": " ",
+    "task-2": "\u001c \\-ZΣß",
+    "x y": "\f <\"日本"
+   },
+   "unsent": "\u001c \\-ZΣß",
+   "bar_hidden": false,
+   "bar_preview": "\u001c \\-ZΣß"
+  },
+  {
+   "removed": [
+    "task-1"
+   ],
+   "completed": [
+    "task-1",
+    "d",
+    "x y"
+   ],
+   "active": "",
+   "box_text": "\n\t ",
+   "parked": {
+    "a": ":Z&'\n-‍<&",
+    "b": "hello",
+    "task-2": "hello",
+    "中文-1": "\n\t "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "d",
+   "box_text": "line one\nline two",
+   "parked": {
+    "a": "  padded  ",
+    "x y": " ﻿Z​bY.   "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "a",
+   "box_text": "1-aİ=​\\",
+   "parked": {
+    "d": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-1": "  padded  "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-2",
+    "task-1"
+   ],
+   "completed": [],
+   "active": "task-1",
+   "box_text": "",
+   "parked": {
+    "task-1": "  padded  ",
+    "中文-1": "\n\t "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y",
+    "c"
+   ],
+   "completed": [
+    "x y",
+    "task-1"
+   ],
+   "active": "task-2",
+   "box_text": "typing for b",
+   "parked": {
+    "b": "  padded  ",
+    "c": " é😀 文'11\"cé",
+    "中文-1": ""
+   },
+   "unsent": " é😀 文'11\"cé",
+   "bar_hidden": false,
+   "bar_preview": "é😀 文'11\"cé"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "a",
+    "d",
+    "x y"
+   ],
+   "active": "task-2",
+   "box_text": "",
+   "parked": {
+    "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "b": " ﻿",
+    "task-1": "hello",
+    "中文-1": " ﻿"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    "d"
+   ],
+   "completed": [],
+   "active": "x y",
+   "box_text": "\n\t ",
+   "parked": {
+    "c": " ",
+    "task-2": "",
+    "x y": ""
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "d",
+    "task-2",
+    "中文-1"
+   ],
+   "active": "b",
+   "box_text": "text ",
+   "parked": {
+    "a": "line one\nline two",
+    "d": "typing for b",
+    "task-2": "\n\t ",
+    "x y": "=c﻿"
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-2"
+   ],
+   "active": null,
+   "box_text": "",
+   "parked": {
+    "a": "  padded  ",
+    "b": "typing for b",
+    "c": "👨‍👩‍👧\"文 ́#",
+    "d": "  padded  ",
+    "x y": "text "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y"
+   ],
+   "completed": [
+    "c",
+    "中文-1",
+    "x y"
+   ],
+   "active": "a",
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "c": "\n\t ",
+    "d": "é‍c<\\",
+    "task-2": "\n\t ",
+    "中文-1": "c?\\:é\u000b　.😀"
+   },
+   "unsent": "c?\\:é\u000b　.😀",
+   "bar_hidden": false,
+   "bar_preview": "c?\\:é .😀"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-2",
+    "x y",
+    "task-1"
+   ],
+   "active": null,
+   "box_text": null,
+   "parked": {
+    "a": "Σ\u000b9 ​",
+    "c": "‍Y?Σا9\"",
+    "task-1": "typing for b"
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [
+    ""
+   ],
+   "completed": [
+    "中文-1",
+    "c"
+   ],
+   "active": "a",
+   "box_text": null,
+   "parked": {
+    "b": "😀 emoji",
+    "c": "bX\"\\﻿\\a0",
+    "d": "typing for b",
+    "x y": "hello"
+   },
+   "unsent": "bX\"\\﻿\\a0",
+   "bar_hidden": false,
+   "bar_preview": "bX\"\\ \\a0"
+  },
+  {
+   "removed": [
+    "b",
+    "d"
+   ],
+   "completed": [],
+   "active": "task-2",
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "a": "text ",
+    "d": "​ \t😀 \rZ􏿿",
+    "task-2": " 한́=>\n文a/ß한"
+   },
+   "unsent": "​ \t😀 \rZ􏿿",
+   "bar_hidden": false,
+   "bar_preview": "​ 😀 Z􏿿"
+  },
+  {
+   "removed": [
+    "b",
+    "x y"
+   ],
+   "completed": [
+    "x y"
+   ],
+   "active": null,
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "a": " ",
+    "中文-1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "中文-1",
+    "中文-1"
+   ],
+   "active": "中文-1",
+   "box_text": "",
+   "parked": {
+    "a": " ",
+    "task-1": " ﻿",
+    "task-2": "",
+    "x y": " ﻿",
+    "中文-1": "😀 emoji"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-2",
+    "中文-1",
+    ""
+   ],
+   "completed": [],
+   "active": null,
+   "box_text": "😀 emoji",
+   "parked": {
+    "a": " ",
+    "c": "9中﻿ß\"<",
+    "d": " ﻿",
+    "x y": " \u001f﻿\u001f"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a",
+    "a",
+    "a"
+   ],
+   "completed": [
+    "a"
+   ],
+   "active": "x y",
+   "box_text": "Zé>",
+   "parked": {
+    "c": "",
+    "d": "א",
+    "task-1": "\r0é​\r/ 👨‍👩‍👧"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-2"
+   ],
+   "completed": [
+    "task-1"
+   ],
+   "active": "task-1",
+   "box_text": "é <_",
+   "parked": {
+    "a": "\u001f",
+    "c": "\" 한👨‍👩‍👧한"
+   },
+   "unsent": "é <_",
+   "bar_hidden": false,
+   "bar_preview": "é <_"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "x y",
+    "task-2"
+   ],
+   "active": "d",
+   "box_text": "",
+   "parked": {
+    "a": "  padded  ",
+    "b": "\u001faΣß:Z\u000b􏿿",
+    "c": " ",
+    "d": " c1́",
+    "task-2": "日本文X\u001c😀\u001f1Σé",
+    "x y": "line one\nline two"
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [
+    "d",
+    "d"
+   ],
+   "completed": [
+    "x y",
+    "task-2",
+    "task-2"
+   ],
+   "active": null,
+   "box_text": null,
+   "parked": {
+    "d": " 􏿿\u001f👨‍👩‍👧baا0/?",
+    "task-1": "line one\nline two",
+    "x y": "/?👨‍👩‍👧 \t\né -9​"
+   },
+   "unsent": " 􏿿\u001f👨‍👩‍👧baا0/?",
+   "bar_hidden": false,
+   "bar_preview": "􏿿\u001f👨‍👩‍👧baا0/?"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-2",
+    "d",
+    "b"
+   ],
+   "active": "task-1",
+   "box_text": null,
+   "parked": {
+    "a": " ",
+    "x y": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "d"
+   ],
+   "completed": [],
+   "active": "中文-1",
+   "box_text": "hello",
+   "parked": {
+    "a": "line one\nline two",
+    "d": " 😀\fX=​한ا'>&",
+    "x y": "typing for b",
+    "中文-1": "é_céZca Zß\r"
+   },
+   "unsent": " 😀\fX=​한ا'>&",
+   "bar_hidden": false,
+   "bar_preview": "😀 X=​한ا'>&"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "b"
+   ],
+   "active": "task-2",
+   "box_text": "",
+   "parked": {
+    "a": "' \\Y&",
+    "b": "",
+    "d": "1\fΣ:",
+    "task-1": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "b",
+    "task-1"
+   ],
+   "active": "a",
+   "box_text": "",
+   "parked": {
+    "b": "\u001f_b\u000b\"Y=👨‍👩‍👧.?",
+    "c": "",
+    "d": "\n\t ",
+    "task-1": "😀 emoji",
+    "中文-1": "😀 emoji"
+   },
+   "unsent": "\u001f_b\u000b\"Y=👨‍👩‍👧.?",
+   "bar_hidden": false,
+   "bar_preview": "\u001f_b \"Y=👨‍👩‍👧.?"
+  },
+  {
+   "removed": [
+    "x y",
+    "task-2"
+   ],
+   "completed": [
+    "d"
+   ],
+   "active": "task-1",
+   "box_text": "line one\nline two",
+   "parked": {
+    "a": "\"0İ\\ <c .\n ",
+    "b": " ́1א  ?",
+    "c": " ",
+    "x y": "  padded  "
+   },
+   "unsent": "  padded  ",
+   "bar_hidden": false,
+   "bar_preview": "padded"
+  },
+  {
+   "removed": [
+    "d"
+   ],
+   "completed": [
+    "a",
+    "b"
+   ],
+   "active": null,
+   "box_text": "😀 emoji",
+   "parked": {
+    "c": "\n\t ",
+    "task-1": "\u001c<\t"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    "c",
+    "x y"
+   ],
+   "completed": [
+    "d"
+   ],
+   "active": null,
+   "box_text": "'-İ",
+   "parked": {
+    "a": "&Xc&　 \u001f  Y​",
+    "b": "é",
+    "c": " .اa한İ1:",
+    "d": "line one\nline two"
+   },
+   "unsent": " .اa한İ1:",
+   "bar_hidden": false,
+   "bar_preview": ".اa한İ1:"
+  },
+  {
+   "removed": [
+    "中文-1",
+    "",
+    "d"
+   ],
+   "completed": [],
+   "active": null,
+   "box_text": ".1 \" ",
+   "parked": {
+    "task-1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "x y": "hello",
+    "中文-1": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "d",
+    "a",
+    "a"
+   ],
+   "completed": [
+    "c"
+   ],
+   "active": "task-2",
+   "box_text": " ",
+   "parked": {
+    "a": "é&\fé\u000b : ",
+    "b": "😀 emoji",
+    "task-2": "😀 emoji",
+    "x y": "text "
+   },
+   "unsent": "é&\fé\u000b : ",
+   "bar_hidden": false,
+   "bar_preview": "é& é :"
+  },
+  {
+   "removed": [
+    "a",
+    "task-1"
+   ],
+   "completed": [
+    "中文-1",
+    "c",
+    "x y"
+   ],
+   "active": "task-2",
+   "box_text": " 中1👨‍👩‍👧é﻿'é中",
+   "parked": {
+    "a": " ",
+    "b": "  padded  "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-1",
+    "c"
+   ],
+   "completed": [
+    "b"
+   ],
+   "active": null,
+   "box_text": "'",
+   "parked": {
+    "a": "hello",
+    "b": "text ",
+    "中文-1": "typing for b"
+   },
+   "unsent": "text ",
+   "bar_hidden": false,
+   "bar_preview": "text"
+  },
+  {
+   "removed": [
+    "task-2"
+   ],
+   "completed": [
+    "中文-1"
+   ],
+   "active": "b",
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "a": " ﻿",
+    "d": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-1": "&&c\u000b -‍cY",
+    "task-2": "😀&\u001c",
+    "x y": " "
+   },
+   "unsent": "😀&\u001c",
+   "bar_hidden": false,
+   "bar_preview": "😀&\u001c"
+  },
+  {
+   "removed": [
+    "b",
+    "中文-1",
+    "a"
+   ],
+   "completed": [
+    "a",
+    "task-1"
+   ],
+   "active": "中文-1",
+   "box_text": "😀 emoji",
+   "parked": {
+    "d": "hello",
+    "task-2": "typing for b",
+    "x y": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "中文-1": "　中 <&:> \r"
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-1",
+    "task-2"
+   ],
+   "active": "task-2",
+   "box_text": null,
+   "parked": {
+    "c": "\f ﻿﻿&\n日本\u001c",
+    "d": "한éX\t 0<　?﻿文",
+    "task-1": "  padded  ",
+    "task-2": " 文"
+   },
+   "unsent": " 文",
+   "bar_hidden": false,
+   "bar_preview": "文"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "a",
+    "task-2"
+   ],
+   "active": "b",
+   "box_text": " ",
+   "parked": {
+    "d": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-2": "\f 　\r",
+    "x y": "typing for b",
+    "中文-1": "."
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "",
+    "x y",
+    "task-2"
+   ],
+   "active": null,
+   "box_text": "'􏿿",
+   "parked": {
+    "a": "-<ßb ? Y‍",
+    "b": " ﻿",
+    "c": "  padded  ",
+    "task-1": " é日本​中'  Σ",
+    "task-2": "‍é:>​ß0&",
+    "中文-1": "한9a\tאé́-"
+   },
+   "unsent": "‍é:>​ß0&",
+   "bar_hidden": false,
+   "bar_preview": "‍é:>​ß0&"
+  },
+  {
+   "removed": [
+    "c",
+    "task-2",
+    "x y"
+   ],
+   "completed": [
+    "x y",
+    "b"
+   ],
+   "active": "c",
+   "box_text": "line one\nline two",
+   "parked": {
+    "task-2": "​-日本b&",
+    "x y": "line one\nline two",
+    "中文-1": "👨‍👩‍👧c_/"
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [
+    "x y",
+    "task-1"
+   ],
+   "completed": [
+    "b",
+    "task-2",
+    "中文-1"
+   ],
+   "active": "c",
+   "box_text": "text ",
+   "parked": {
+    "b": "  padded  ",
+    "task-1": "􏿿􏿿\u001f=\u000bé",
+    "x y": "😀 emoji"
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [
+    "中文-1"
+   ],
+   "completed": [
+    "c"
+   ],
+   "active": "中文-1",
+   "box_text": "​\u001f👨‍👩‍👧\f ?",
+   "parked": {
+    "a": "line one\nline two",
+    "b": "typing for b",
+    "c": "text ",
+    "d": " "
+   },
+   "unsent": "​\u001f👨‍👩‍👧\f ?",
+   "bar_hidden": false,
+   "bar_preview": "​\u001f👨‍👩‍👧 ?"
+  },
+  {
+   "removed": [
+    "",
+    ""
+   ],
+   "completed": [
+    "a",
+    "d",
+    "d"
+   ],
+   "active": "",
+   "box_text": "😀 emoji",
+   "parked": {
+    "task-2": "\n\t ",
+    "中文-1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y"
+   ],
+   "completed": [
+    "",
+    "task-1"
+   ],
+   "active": "d",
+   "box_text": "# #\"􏿿\na?X .",
+   "parked": {
+    "a": "😀 emoji",
+    "d": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-2": "́?é?á    X",
+    "中文-1": "text "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "b",
+    "a",
+    "d"
+   ],
+   "completed": [],
+   "active": "task-2",
+   "box_text": " \r中?\u001f",
+   "parked": {
+    "a": "  padded  ",
+    "b": "=é　 0ا#XbX한",
+    "d": "  padded  ",
+    "task-1": "한日本􏿿\r",
+    "x y": "  padded  ",
+    "中文-1": ""
+   },
+   "unsent": "=é　 0ا#XbX한",
+   "bar_hidden": false,
+   "bar_preview": "=é 0ا#XbX한"
+  },
+  {
+   "removed": [
+    "b",
+    ""
+   ],
+   "completed": [
+    "x y",
+    "task-2"
+   ],
+   "active": "d",
+   "box_text": "文\"",
+   "parked": {
+    "a": " ﻿",
+    "d": "‍ΣX",
+    "task-1": "\n\t ",
+    "x y": "line one\nline two"
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [
+    "a",
+    "task-1",
+    "b"
+   ],
+   "completed": [
+    "中文-1",
+    "b",
+    "中文-1"
+   ],
+   "active": "d",
+   "box_text": "hello",
+   "parked": {
+    "b": "\f  Y한　/>‍́👨‍👩‍👧",
+    "c": " ",
+    "task-2": "typing for b",
+    "x y": "line one\nline two",
+    "中文-1": "line one\nline two"
+   },
+   "unsent": "\f  Y한　/>‍́👨‍👩‍👧",
+   "bar_hidden": false,
+   "bar_preview": " Y한 />‍́👨‍👩‍👧"
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "a",
+   "box_text": "😀 emoji",
+   "parked": {
+    "a": "<'\u001c_اZ 1́ا ",
+    "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "c": "\n\t ",
+    "task-1": "b\u001f_\u001cXa　",
+    "x y": "\f.\n"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": null,
+   "box_text": "b　ß#a 中",
+   "parked": {
+    "c": "  padded  ",
+    "d": "",
+    "task-1": "",
+    "中文-1": "text "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "",
+    "中文-1"
+   ],
+   "completed": [
+    "c",
+    "中文-1",
+    "d"
+   ],
+   "active": "中文-1",
+   "box_text": null,
+   "parked": {
+    "b": " ",
+    "c": " ",
+    "中文-1": "\u001f😀\u001c\r 　​\f"
+   },
+   "unsent": "\u001f😀\u001c\r 　​\f",
+   "bar_hidden": false,
+   "bar_preview": "\u001f😀\u001c ​"
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [
+    "d"
+   ],
+   "active": "d",
+   "box_text": " 　 X",
+   "parked": {
+    "c": "text ",
+    "x y": "😀 emoji",
+    "中文-1": "한"
+   },
+   "unsent": " 　 X",
+   "bar_hidden": false,
+   "bar_preview": "X"
+  },
+  {
+   "removed": [
+    "task-2",
+    "x y"
+   ],
+   "completed": [
+    "c",
+    "中文-1"
+   ],
+   "active": "b",
+   "box_text": " ﻿",
+   "parked": {
+    "b": "",
+    "d": " ﻿",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "x y": "ا \f文#א👨‍👩‍👧b́"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    "b",
+    "中文-1"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": "",
+   "box_text": null,
+   "parked": {
+    "a": " ",
+    "b": "😀 emoji",
+    "d": "中-👨‍👩‍👧X",
+    "task-2": " ",
+    "x y": " "
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-2",
+    "x y",
+    "b"
+   ],
+   "active": "task-2",
+   "box_text": "",
+   "parked": {
+    "b": "😀 emoji",
+    "d": " ﻿"
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "",
+    "task-2"
+   ],
+   "active": "b",
+   "box_text": "",
+   "parked": {
+    "a": "typing for b",
+    "b": " ﻿",
+    "task-1": "typing for b",
+    "中文-1": "line one\nline two"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    "task-2"
+   ],
+   "completed": [
+    "task-1",
+    "task-2"
+   ],
+   "active": null,
+   "box_text": "  padded  ",
+   "parked": {
+    "a": "😀 emoji",
+    "c": "éé﻿\nΣ a",
+    "d": " ",
+    "task-1": "typing for b"
+   },
+   "unsent": "éé﻿\nΣ a",
+   "bar_hidden": false,
+   "bar_preview": "éé Σ a"
+  },
+  {
+   "removed": [
+    "b",
+    "中文-1"
+   ],
+   "completed": [
+    "中文-1"
+   ],
+   "active": "b",
+   "box_text": "",
+   "parked": {
+    "d": "9中　?9-/\\\f :",
+    "task-2": "😀 emoji",
+    "x y": "",
+    "中文-1": "line one\nline two"
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [
+    "task-2"
+   ],
+   "completed": [
+    "c"
+   ],
+   "active": "c",
+   "box_text": null,
+   "parked": {
+    "c": "typing for b",
+    "task-2": " ",
+    "x y": "typing for b"
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [
+    "",
+    "task-2",
+    "d"
+   ],
+   "completed": [],
+   "active": null,
+   "box_text": "\r\n ا‍",
+   "parked": {},
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-1",
+    "x y",
+    "d"
+   ],
+   "active": null,
+   "box_text": " ",
+   "parked": {
+    "a": "<ß文é 👨‍👩‍👧\tא: #",
+    "b": "😀 emoji",
+    "d": "א👨‍👩‍👧é﻿",
+    "task-1": "line one\nline two",
+    "中文-1": "İ"
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "b",
+    "b"
+   ],
+   "active": "",
+   "box_text": "",
+   "parked": {
+    "a": "  <​ß日本  􏿿",
+    "c": "😀 emoji",
+    "d": "c日本\f日本日本b-􏿿:文",
+    "task-1": "  padded  ",
+    "中文-1": "text "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "b"
+   ],
+   "completed": [
+    "c",
+    "x y",
+    "task-1"
+   ],
+   "active": "a",
+   "box_text": " \" ‍‍​􏿿_-",
+   "parked": {
+    "c": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "b",
+   "box_text": null,
+   "parked": {
+    "b": "文1/",
+    "d": ">😀\tX\f "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-1",
+    "c",
+    "c"
+   ],
+   "active": "",
+   "box_text": "  padded  ",
+   "parked": {
+    "c": "<",
+    "task-2": " ﻿",
+    "x y": "aZ\t한\f-  ΣX",
+    "中文-1": ".İا\fZ​ \n􏿿́"
+   },
+   "unsent": "<",
+   "bar_hidden": false,
+   "bar_preview": "<"
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "x y",
+   "box_text": "",
+   "parked": {
+    "b": "",
+    "d": "‍= "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "中文-1"
+   ],
+   "completed": [
+    "a",
+    "d",
+    "a"
+   ],
+   "active": null,
+   "box_text": "​ 　",
+   "parked": {
+    "a": "line one\nline two",
+    "c": "👨‍👩‍👧\u000b?　&",
+    "task-2": "?a\\ß/",
+    "x y": "\t\f?><日本b>>",
+    "中文-1": "hello"
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "d",
+    "task-2",
+    "a"
+   ],
+   "completed": [
+    "d",
+    "task-1"
+   ],
+   "active": "b",
+   "box_text": "\t\tb",
+   "parked": {
+    "a": "text ",
+    "task-1": "ß‍ Z􏿿é = _Z9",
+    "x y": "한",
+    "中文-1": "line one\nline two"
+   },
+   "unsent": "text ",
+   "bar_hidden": false,
+   "bar_preview": "text"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "中文-1",
+    ""
+   ],
+   "active": null,
+   "box_text": null,
+   "parked": {
+    "a": "\n\t ",
+    "b": "א👨‍👩‍👧 ",
+    "task-2": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [
+    "a",
+    "c"
+   ],
+   "active": "d",
+   "box_text": "",
+   "parked": {
+    "d": "  padded  ",
+    "task-2": "#<́é\r",
+    "x y": "\n\t "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "b",
+    "c"
+   ],
+   "completed": [
+    "b",
+    "task-1"
+   ],
+   "active": null,
+   "box_text": null,
+   "parked": {
+    "a": " Xא한#한\n \f",
+    "task-1": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-2",
+    "c"
+   ],
+   "completed": [
+    "",
+    "中文-1",
+    "c"
+   ],
+   "active": "c",
+   "box_text": "",
+   "parked": {
+    "a": "9",
+    "b": "Y  ",
+    "c": "typing for b",
+    "task-1": "א# "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "x y",
+    "",
+    "c"
+   ],
+   "active": "task-1",
+   "box_text": " ",
+   "parked": {
+    "b": "#",
+    "c": " ",
+    "d": " ",
+    "task-1": "  padded  ",
+    "x y": "한  ﻿ "
+   },
+   "unsent": "한  ﻿ ",
+   "bar_hidden": false,
+   "bar_preview": "한"
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [
+    "c"
+   ],
+   "active": "x y",
+   "box_text": null,
+   "parked": {
+    "d": "İ/Zİ",
+    "task-1": "typing for b",
+    "x y": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a",
+    "x y",
+    "a"
+   ],
+   "completed": [],
+   "active": "a",
+   "box_text": " ",
+   "parked": {
+    "a": "\u001c?  \u000bß\u001fİ‍#​",
+    "task-1": "‍X #",
+    "x y": " ﻿"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    "task-2"
+   ],
+   "completed": [],
+   "active": "",
+   "box_text": "typing for b",
+   "parked": {
+    "a": "􏿿<\"􏿿 א﻿",
+    "b": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "d": "Zא\u000b",
+    "中文-1": "﻿1😀"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "c",
+   "box_text": "Y\u001c",
+   "parked": {
+    "b": " ﻿",
+    "d": " ",
+    "中文-1": "typing for b"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "中文-1",
+    "",
+    "task-2"
+   ],
+   "completed": [
+    "x y"
+   ],
+   "active": "c",
+   "box_text": "",
+   "parked": {
+    "task-2": "😀 emoji",
+    "x y": " "
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [
+    "task-1",
+    "task-2",
+    "c"
+   ],
+   "completed": [
+    "b"
+   ],
+   "active": "task-2",
+   "box_text": null,
+   "parked": {
+    "a": " ",
+    "b": "text ",
+    "c": "ć",
+    "task-1": "__‍ = ",
+    "task-2": " 文=<\"􏿿",
+    "中文-1": " "
+   },
+   "unsent": " 文=<\"􏿿",
+   "bar_hidden": false,
+   "bar_preview": "文=<\"􏿿"
+  },
+  {
+   "removed": [
+    ""
+   ],
+   "completed": [],
+   "active": "b",
+   "box_text": " 　\t👨‍👩‍👧\"​ ",
+   "parked": {
+    "b": "hello",
+    "d": "‍<ßΣ:"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y"
+   ],
+   "completed": [
+    "x y",
+    "",
+    "b"
+   ],
+   "active": "x y",
+   "box_text": "😀 emoji",
+   "parked": {
+    "c": " ",
+    "d": "\fİ ́",
+    "中文-1": "́  "
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [
+    "x y",
+    "task-2",
+    "task-1"
+   ],
+   "completed": [],
+   "active": "d",
+   "box_text": "\"\"​?",
+   "parked": {
+    "b": "😀 emoji",
+    "d": "line one\nline two",
+    "x y": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    "task-1"
+   ],
+   "completed": [
+    "c",
+    "中文-1",
+    "d"
+   ],
+   "active": "",
+   "box_text": "line one\nline two",
+   "parked": {
+    "a": "‍=\t ",
+    "c": " ",
+    "task-1": "😀 emoji",
+    "中文-1": "😀 emoji"
+   },
+   "unsent": "😀 emoji",
+   "bar_hidden": false,
+   "bar_preview": "😀 emoji"
+  },
+  {
+   "removed": [
+    "中文-1",
+    "x y",
+    ""
+   ],
+   "completed": [],
+   "active": null,
+   "box_text": "😀 emoji",
+   "parked": {
+    "a": "\f\t-a ﻿\f  b<",
+    "c": " ",
+    "x y": "typing for b",
+    "中文-1": "\n\t "
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "中文-1",
+   "box_text": null,
+   "parked": {
+    "a": " İ 中\"́= ",
+    "c": " 😀ß文\n",
+    "task-2": "😀 emoji"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    "b"
+   ],
+   "completed": [
+    "task-2",
+    "c",
+    "x y"
+   ],
+   "active": "task-2",
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "a": " ",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "x y": "hello",
+    "中文-1": "hello"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "中文-1"
+   ],
+   "active": "d",
+   "box_text": "typing for b",
+   "parked": {
+    "a": "\n\t ",
+    "d": "<​",
+    "task-1": "  padded  ",
+    "task-2": " ",
+    "x y": "ß_.\t",
+    "中文-1": "  padded  "
+   },
+   "unsent": "  padded  ",
+   "bar_hidden": false,
+   "bar_preview": "padded"
+  },
+  {
+   "removed": [
+    "a",
+    "a"
+   ],
+   "completed": [
+    "x y",
+    "x y",
+    "b"
+   ],
+   "active": "b",
+   "box_text": " ",
+   "parked": {},
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c",
+    "a",
+    "c"
+   ],
+   "completed": [],
+   "active": "d",
+   "box_text": "",
+   "parked": {
+    "a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "d": "Z‍:_9X\u001f ",
+    "x y": ""
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    ""
+   ],
+   "completed": [
+    "task-2"
+   ],
+   "active": "a",
+   "box_text": "",
+   "parked": {
+    "a": "typing for b",
+    "b": "text ",
+    "c": "hello",
+    "task-1": " ﻿",
+    "task-2": "typing for b",
+    "x y": " ﻿",
+    "中文-1": "中9􏿿 .\r"
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [
+    "c",
+    "d"
+   ],
+   "completed": [
+    "x y",
+    "task-2",
+    "中文-1"
+   ],
+   "active": "task-2",
+   "box_text": "  padded  ",
+   "parked": {
+    "b": "  padded  ",
+    "c": "",
+    "task-2": "9 \u001fc> b"
+   },
+   "unsent": "  padded  ",
+   "bar_hidden": false,
+   "bar_preview": "padded"
+  },
+  {
+   "removed": [
+    "task-1",
+    "d",
+    "a"
+   ],
+   "completed": [],
+   "active": "d",
+   "box_text": null,
+   "parked": {
+    "c": "line one\nline two",
+    "task-1": "",
+    "x y": "",
+    "中文-1": "hello"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-1",
+    "中文-1"
+   ],
+   "completed": [
+    "a",
+    "b"
+   ],
+   "active": "中文-1",
+   "box_text": "typing for b",
+   "parked": {
+    "task-1": " ",
+    "x y": "hello"
+   },
+   "unsent": "typing for b",
+   "bar_hidden": false,
+   "bar_preview": "typing for b"
+  },
+  {
+   "removed": [
+    "",
+    "task-2"
+   ],
+   "completed": [
+    ""
+   ],
+   "active": null,
+   "box_text": "",
+   "parked": {
+    "d": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "task-2": "hello"
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "b"
+   ],
+   "completed": [
+    "b",
+    "b"
+   ],
+   "active": "",
+   "box_text": "\\\fc﻿ا中Σ:Y",
+   "parked": {
+    "d": " ",
+    "task-2": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "中文-1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "",
+    "a"
+   ],
+   "completed": [
+    "b",
+    "x y"
+   ],
+   "active": "b",
+   "box_text": " ",
+   "parked": {
+    "task-2": "ć􏿿",
+    "中文-1": "  padded  "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "b",
+    "a",
+    ""
+   ],
+   "completed": [
+    "x y"
+   ],
+   "active": "c",
+   "box_text": "hello",
+   "parked": {
+    "a": "Σ/\u001cİ􏿿‍ =é",
+    "d": "hello",
+    "中文-1": " ﻿"
+   },
+   "unsent": "Σ/\u001cİ􏿿‍ =é",
+   "bar_hidden": false,
+   "bar_preview": "Σ/\u001cİ􏿿‍ =é"
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "中文-1",
+   "box_text": "& \u001f\t-文",
+   "parked": {
+    "d": "😀 emoji",
+    "task-1": "",
+    "task-2": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-1",
+    "x y"
+   ],
+   "completed": [
+    "task-2",
+    "x y",
+    "a"
+   ],
+   "active": "a",
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "b": "  padded  ",
+    "c": " & ",
+    "task-1": "typing for b",
+    "中文-1": "\u001f \r:‍"
+   },
+   "unsent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "bar_hidden": false,
+   "bar_preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "removed": [
+    "task-1",
+    "c"
+   ],
+   "completed": [
+    "a",
+    "c",
+    "b"
+   ],
+   "active": "task-2",
+   "box_text": "text ",
+   "parked": {
+    "b": "\n\t ",
+    "c": "< 日本1 ",
+    "task-2": "\f􏿿>ß_👨‍👩‍👧<\n👨‍👩‍👧﻿é",
+    "x y": "\n\t ",
+    "中文-1": "中\f"
+   },
+   "unsent": "< 日本1 ",
+   "bar_hidden": false,
+   "bar_preview": "< 日本1"
+  },
+  {
+   "removed": [
+    "c"
+   ],
+   "completed": [
+    "c"
+   ],
+   "active": null,
+   "box_text": " ",
+   "parked": {
+    "b": "typing for b",
+    "task-2": "\t-Z\"",
+    "中文-1": "9#aé-👨‍👩‍👧ß́X c"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a",
+    "a",
+    "x y"
+   ],
+   "completed": [
+    "中文-1"
+   ],
+   "active": "x y",
+   "box_text": "​'c​ 日本\tß&􏿿",
+   "parked": {
+    "b": "hello",
+    "d": "\u000b0﻿<",
+    "task-1": "",
+    "x y": "-  / "
+   },
+   "unsent": "​'c​ 日本\tß&􏿿",
+   "bar_hidden": false,
+   "bar_preview": "​'c​ 日本 ß&􏿿"
+  },
+  {
+   "removed": [
+    "d",
+    "d",
+    "task-1"
+   ],
+   "completed": [],
+   "active": "a",
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "c": "",
+    "d": " ﻿",
+    "task-2": "é X:"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "task-2",
+    "b",
+    "task-1"
+   ],
+   "completed": [
+    "c"
+   ],
+   "active": "task-1",
+   "box_text": "Σ-",
+   "parked": {
+    "d": " '",
+    "x y": "line one\nline two",
+    "中文-1": "é􏿿Σ 👨‍👩‍👧"
+   },
+   "unsent": "Σ-",
+   "bar_hidden": false,
+   "bar_preview": "Σ-"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "d",
+    "b"
+   ],
+   "active": "a",
+   "box_text": " é􏿿",
+   "parked": {
+    "a": "hello",
+    "b": " ",
+    "c": "line one\nline two",
+    "d": "?\"\"09   한",
+    "x y": " "
+   },
+   "unsent": "?\"\"09   한",
+   "bar_hidden": false,
+   "bar_preview": "?\"\"09 한"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "task-1",
+    "b",
+    "b"
+   ],
+   "active": null,
+   "box_text": "ß 日本　\n",
+   "parked": {
+    "c": "text ",
+    "d": "",
+    "task-1": "  padded  ",
+    "task-2": "line one\nline two",
+    "x y": "hello",
+    "中文-1": " Σ"
+   },
+   "unsent": "  padded  ",
+   "bar_hidden": false,
+   "bar_preview": "padded"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "c",
+    "",
+    "task-1"
+   ],
+   "active": "",
+   "box_text": " ",
+   "parked": {
+    "a": " ﻿",
+    "b": " ",
+    "c": "\n\t ",
+    "task-1": "text ",
+    "task-2": "text ",
+    "x y": ""
+   },
+   "unsent": "text ",
+   "bar_hidden": false,
+   "bar_preview": "text"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "b"
+   ],
+   "active": "中文-1",
+   "box_text": "a😀",
+   "parked": {
+    "d": "text ",
+    "task-1": "‍​-",
+    "中文-1": "  padded  "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "c"
+   ],
+   "completed": [],
+   "active": "x y",
+   "box_text": null,
+   "parked": {
+    "a": " .",
+    "d": "Z9ß1ZY\u001f\t é-",
+    "x y": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "a"
+   ],
+   "completed": [],
+   "active": "d",
+   "box_text": null,
+   "parked": {
+    "a": "hello",
+    "b": "hello",
+    "c": "=　X.اΣ\u000b﻿א'",
+    "task-2": "",
+    "x y": "  א9/ 文﻿"
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "a",
+    "c"
+   ],
+   "completed": [],
+   "active": "x y",
+   "box_text": null,
+   "parked": {
+    "a": "\"א 文\u001c é‍ZZ> ",
+    "c": "&/😀&﻿　-􏿿a　 ",
+    "d": "😀 emoji"
+   },
+   "unsent": "\"א 文\u001c é‍ZZ> ",
+   "bar_hidden": false,
+   "bar_preview": "\"א 文\u001c é‍ZZ>"
+  },
+  {
+   "removed": [],
+   "completed": [],
+   "active": "task-2",
+   "box_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "parked": {
+    "b": "?b-ß",
+    "c": "😀 emoji",
+    "task-1": "text ",
+    "x y": "_b\n　  \r\t"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "b",
+    "task-1",
+    ""
+   ],
+   "active": "",
+   "box_text": " ",
+   "parked": {
+    "d": " "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "b",
+    "d"
+   ],
+   "completed": [],
+   "active": "c",
+   "box_text": "",
+   "parked": {
+    "a": "  padded  ",
+    "b": "&‍ >&1 א",
+    "c": "​>Σ\r",
+    "d": "  0= a中",
+    "task-1": "\u000b0א\\ _   ",
+    "task-2": "􏿿\n : ﻿--<1/",
+    "x y": "👨‍👩‍👧İ"
+   },
+   "unsent": "&‍ >&1 א",
+   "bar_hidden": false,
+   "bar_preview": "&‍ >&1 א"
+  },
+  {
+   "removed": [
+    "d",
+    "x y"
+   ],
+   "completed": [],
+   "active": "task-1",
+   "box_text": " b\"​\u001f\f9",
+   "parked": {
+    "c": "/Yا",
+    "task-2": "\u001c 👨‍👩‍👧<X  >日本\u001c中 ",
+    "x y": "hello"
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "task-2",
+    ""
+   ],
+   "completed": [
+    "d",
+    "b",
+    "b"
+   ],
+   "active": "a",
+   "box_text": "ا.:﻿\u000b_ \t‍ ?",
+   "parked": {
+    "a": "hello",
+    "c": "😀 emoji",
+    "d": "line one\nline two",
+    "task-1": "日本",
+    "中文-1": "<-.한 한/"
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [
+    "d",
+    "",
+    "c"
+   ],
+   "completed": [
+    "d",
+    "x y",
+    "中文-1"
+   ],
+   "active": "d",
+   "box_text": "line one\nline two",
+   "parked": {
+    "d": " ﻿",
+    "task-1": "\u000b-\r_　>‍",
+    "x y": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "中文-1": " ﻿"
+   },
+   "unsent": "line one\nline two",
+   "bar_hidden": false,
+   "bar_preview": "line one line two"
+  },
+  {
+   "removed": [],
+   "completed": [
+    "",
+    ""
+   ],
+   "active": "",
+   "box_text": " ",
+   "parked": {
+    "d": "😀 emoji",
+    "task-1": "",
+    "task-2": " ",
+    "x y": "text "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [],
+   "completed": [
+    "",
+    "中文-1"
+   ],
+   "active": "task-2",
+   "box_text": "line one\nline two",
+   "parked": {
+    "b": "line one\nline two",
+    "c": " ",
+    "task-1": " ﻿",
+    "task-2": "日本\u001c'\"　'😀",
+    "中文-1": "hello"
+   },
+   "unsent": "hello",
+   "bar_hidden": false,
+   "bar_preview": "hello"
+  },
+  {
+   "removed": [
+    "task-2",
+    "",
+    "a"
+   ],
+   "completed": [
+    "b"
+   ],
+   "active": null,
+   "box_text": "  padded  ",
+   "parked": {
+    "a": "文XİZ",
+    "中文-1": "hello"
+   },
+   "unsent": "文XİZ",
+   "bar_hidden": false,
+   "bar_preview": "文XİZ"
+  },
+  {
+   "removed": [
+    "x y",
+    "d",
+    "c"
+   ],
+   "completed": [],
+   "active": "task-1",
+   "box_text": "typing for b",
+   "parked": {
+    "a": " &‍'1<אاé",
+    "task-2": "한 \ta9　‍'= ",
+    "中文-1": " ﻿"
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  },
+  {
+   "removed": [
+    "x y"
+   ],
+   "completed": [
+    "task-2"
+   ],
+   "active": "task-2",
+   "box_text": "\r  1‍",
+   "parked": {
+    "a": "typing for b",
+    "b": "line one\nline two",
+    "task-1": "́‍􏿿?‍ X-",
+    "task-2": "ا>İ99 ",
+    "中文-1": "text "
+   },
+   "unsent": "\r  1‍",
+   "bar_hidden": false,
+   "bar_preview": "1‍"
+  },
+  {
+   "removed": [
+    "中文-1"
+   ],
+   "completed": [],
+   "active": "c",
+   "box_text": "hello",
+   "parked": {
+    "b": " ",
+    "c": "\n\t ",
+    "task-2": "  padded  "
+   },
+   "unsent": "",
+   "bar_hidden": true,
+   "bar_preview": ""
+  }
+ ],
+ "previews": [
+  {
+   "text": "",
+   "preview": ""
+  },
+  {
+   "text": " ",
+   "preview": ""
+  },
+  {
+   "text": "a",
+   "preview": "a"
+  },
+  {
+   "text": "  a \n\n b\t\tc  ",
+   "preview": "a b c"
+  },
+  {
+   "text": "<b>first</b>\n\n  second 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+   "preview": "<b>first</b> second 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀…"
+  },
+  {
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+   "preview": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+  },
+  {
+   "text": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+   "preview": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+  },
+  {
+   "text": "中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中",
+   "preview": "中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中"
+  },
+  {
+   "text": "中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中z",
+   "preview": "中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中中…"
+  },
+  {
+   "text": "éééééééééééééééééééééééééééééééééééééééééééééééééé",
+   "preview": "ééééééééééééééééééééééééééééééééééééééée…"
+  },
+  {
+   "text": "ééééééééééééééééééééééééééééééééééééééééé",
+   "preview": "ééééééééééééééééééééééééééééééééééééééée…"
+  },
+  {
+   "text": "a                                                                                                                                                                                                        b",
+   "preview": "a b"
+  },
+  {
+   "text": " lead and trail﻿",
+   "preview": "lead and trail"
+  },
+  {
+   "text": "  line separators ",
+   "preview": "line separators"
+  },
+  {
+   "text": "not space",
+   "preview": "not space"
+  },
+  {
+   "text": "tab\tinside",
+   "preview": "tab inside"
+  },
+  {
+   "text": "👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧",
+   "preview": "👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧👨‍👩‍…"
+  },
+  {
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  xxxxx",
+   "preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+  },
+  {
+   "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ",
+   "preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "text": " xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "preview": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "text": "\t 0한́‍Z􏿿\"&\\a 😀\t",
+   "preview": "0한́‍Z􏿿\"&\\a 😀"
+  },
+  {
+   "text": "&&>-\u001c\u001c  .\t한9>é\u001c\u001c/cΣ\u001f_􏿿>- ́👨‍👩‍👧1.?اé  \u001f>'한􏿿﻿　aא=./é ́ßZ​0中한.　?:\t \f\u001c ́\f= #́>日本 0􏿿‍X􏿿#<>́\u001c",
+   "preview": "&&>-\u001c\u001c . 한9>é\u001c\u001c/cΣ\u001f_􏿿>- ́👨‍👩‍👧1.?اé \u001f>'한􏿿 aא=./é ́ßZ​0中한. ?: \u001c ́ = #́>日本 0…"
+  },
+  {
+   "text": "İ한/́  < \r",
+   "preview": "İ한/́ <"
+  },
+  {
+   "text": " \"",
+   "preview": "\""
+  },
+  {
+   "text": "\"0﻿> ",
+   "preview": "\"0 >"
+  },
+  {
+   "text": "/\n\r>日本 / _'é\r\t9: ​　👨‍👩‍👧:.",
+   "preview": "/ >日本 / _'é 9: ​ 👨‍👩‍👧:."
+  },
+  {
+   "text": "",
+   "preview": ""
+  },
+  {
+   "text": "_ ",
+   "preview": "_"
+  },
+  {
+   "text": " ́#/👨‍👩‍👧éXé \t 한é\u000b\u000b\u001faZ\u001cXc91​\r.\"0􏿿 😀‍:́.1‍한?-1\u001f\u001f\u000bé0\f א\t\n اb́c\t1日本0 aZé  :א9/ &=\t9ßYא　中 ﻿'é",
+   "preview": "́#/👨‍👩‍👧éXé 한é \u001faZ\u001cXc91​ .\"0􏿿 😀‍:́.1‍한?-1\u001f\u001f é0 א  اb́c 1日本0 aZé :א9/ &= 9…"
+  },
+  {
+   "text": " -",
+   "preview": "-"
+  },
+  {
+   "text": "ا\r\\日本",
+   "preview": "ا \\日本"
+  },
+  {
+   "text": " ?X&\\ = ?_اX文 日本 1\"?=c\u001f_ éΣא?ß0_aİ &?İß한#:-?\"\tİ文 􏿿b\u001f\r한Z= a?c \r1/:👨‍👩‍👧 Σ😀Σc1 \u000b#X:\u000b😀 \\Y日本‍􏿿日本Xß",
+   "preview": "?X&\\ = ?_اX文 日本 1\"?=c\u001f_ éΣא?ß0_aİ &?İß한#:-?\" İ文 􏿿b\u001f 한Z= a?c 1/:👨‍👩‍👧 Σ😀Σc1 #X:…"
+  },
+  {
+   "text": "",
+   "preview": ""
+  },
+  {
+   "text": " aY\u000bé\n \t😀\fcéا\u001ć",
+   "preview": "aY é 😀 céا\u001ć"
+  },
+  {
+   "text": "1-\" 文",
+   "preview": "1-\" 文"
+  },
+  {
+   "text": "1  \u001f\"👨‍👩‍👧",
+   "preview": "1 \u001f\"👨‍👩‍👧"
+  },
+  {
+   "text": "",
+   "preview": ""
+  },
+  {
+   "text": "ا",
+   "preview": "ا"
+  },
+  {
+   "text": "",
+   "preview": ""
+  },
+  {
+   "text": "_&=>",
+   "preview": "_&=>"
+  },
+  {
+   "text": "ا 0 한=<'=\tX\\=",
+   "preview": "ا 0 한=<'= X\\="
+  },
+  {
+   "text": "﻿\\İ:<文\né Z:Z\\́﻿\">\u001f#'İ中",
+   "preview": "\\İ:<文 é Z:Z\\́ \">\u001f#'İ中"
+  },
+  {
+   "text": "' ﻿　&́中b'Z\f􏿿́a&_Y9=<\u001c \"\f👨‍👩‍👧​ #􏿿9 é　9\ŕ﻿한ß \"\u001f 0",
+   "preview": "' &́中b'Z 􏿿́a&_Y9=<\u001c \" 👨‍👩‍👧​ #􏿿9 é 9 ́ 한ß \"\u001f 0"
+  },
+  {
+   "text": " ﻿́한a Zb \f#﻿\u000b0􏿿İ>9한0 ß& ? X-/:\u001c a >\u001f日本Z\u001f_/\t'&Yİ",
+   "preview": "́한a Zb # 0􏿿İ>9한0 ß& ? X-/:\u001c a >\u001f日本Z\u001f_/ '&Yİ"
+  },
+  {
+   "text": "/-#_0 #b1​/é0&א﻿한́  c\u001f ß􏿿:\u001f",
+   "preview": "/-#_0 #b1​/é0&א 한́ c\u001f ß􏿿:\u001f"
+  },
+  {
+   "text": "X Xßć=　\u000bY9😀􏿿_́ا\u000b \\ .\\:b.<>9􏿿中\u000bc　9́﻿b",
+   "preview": "X Xßć= Y9😀􏿿_́ا \\ .\\:b.<>9􏿿中 c 9́ b"
+  },
+  {
+   "text": "?éİ\té_ Z9Xß X﻿",
+   "preview": "?éİ é_ Z9Xß X"
+  },
+  {
+   "text": ":",
+   "preview": ":"
+  },
+  {
+   "text": "　\f\u001f< .99Y😀İ日本",
+   "preview": "\u001f< .99Y😀İ日本"
+  },
+  {
+   "text": "​ا&􏿿:_中",
+   "preview": "​ا&􏿿:_中"
+  },
+  {
+   "text": "\\😀\f",
+   "preview": "\\😀"
+  },
+  {
+   "text": "0中.:X   # . \u001c_:\u001f﻿: \"\\中ا😀'Σ́　\n<\\中  　 \tΣ\u000b​a​.Σ　éé　ا日本Y\tZ<日本é́a日本😀.👨‍👩‍👧99",
+   "preview": "0中.:X # . \u001c_:\u001f : \"\\中ا😀'Σ́ <\\中 Σ ​a​.Σ éé ا日本Y Z<日本é́a日本😀.👨‍👩‍👧99"
+  },
+  {
+   "text": "‍ \f \nאé􏿿􏿿ا&‍﻿Σ\n1‍́1'😀 :\" \u001f-　́ßé  éZ􏿿c>👨‍👩‍👧👨‍👩‍👧א\u001f\u001c- 􏿿😀中  文􏿿👨‍👩‍👧..?\f​<İ\\éa\u001c\\=Z#:\u001f??􏿿:́> <",
+   "preview": "‍ אé􏿿􏿿ا&‍ Σ 1‍́1'😀 :\" \u001f- ́ßé éZ􏿿c>👨‍👩‍👧👨‍👩‍👧א\u001f\u001c- 􏿿😀中 文􏿿👨‍👩‍👧..? ​<İ\\éa\u001c\\=Z#…"
+  },
+  {
+   "text": "  ",
+   "preview": ""
+  },
+  {
+   "text": "א\"",
+   "preview": "א\""
+  },
+  {
+   "text": "\"< >한한한日本ا  \r\"&　 \\_Z/﻿Y",
+   "preview": "\"< >한한한日本ا \"& \\_Z/ Y"
+  },
+  {
+   "text": "\t-ا_-Y\\ ",
+   "preview": "-ا_-Y\\"
+  },
+  {
+   "text": ":文=\ré\rا\nX-b1<=İßaßc文Z Yc'İ日本\t﻿9ا</-􏿿a<　X9 　\f日本\u001f?\\",
+   "preview": ":文= é ا X-b1<=İßaßc文Z Yc'İ日本 9ا</-􏿿a< X9 日本\u001f?\\"
+  },
+  {
+   "text": "",
+   "preview": ""
+  },
+  {
+   "text": "Y\r　=/0#​",
+   "preview": "Y =/0#​"
+  },
+  {
+   "text": "?\u001f",
+   "preview": "?\u001f"
+  },
+  {
+   "text": "​́ 'X文 bé:<\\-\r",
+   "preview": "​́ 'X文 bé:<\\-"
+  },
+  {
+   "text": "中\r",
+   "preview": "中"
+  },
+  {
+   "text": "\u000b😀\"a﻿1\"0\u000bY\u001c\u000b􏿿Σ",
+   "preview": "😀\"a 1\"0 Y\u001c 􏿿Σ"
+  },
+  {
+   "text": "日本日本‍&\r:\"#=:ZΣ  ́  \"a‍\\́\u000b>> c\u000b X '文אbc　‍ا=X‍ 　.9􏿿日本é\t ́:  0́ \u001caا\u001cé\té文.한/::\u000b'\"\u000b́é",
+   "preview": "日本日本‍& :\"#=:ZΣ ́ \"a‍\\́ >> c X '文אbc ‍ا=X‍ .9􏿿日本é ́: 0́ \u001caا\u001cé é文.한/:: '\" …"
+  },
+  {
+   "text": " =文👨‍👩‍👧ß  X􏿿\u001f\r..\t\nאß👨‍👩‍👧  .Y=#‍  \r -\u001c9中\fß􏿿ßאé﻿>bß\rß<=　😀﻿😀 א\u001c  a/.= :??\"👨‍👩‍👧-\u001c　אİ00Ya한‍\nאY- 日本\"0>a\u001c日本　\"א?Y한  =\\a9",
+   "preview": "=文👨‍👩‍👧ß X􏿿\u001f .. אß👨‍👩‍👧 .Y=#‍ -\u001c9中 ß􏿿ßאé >bß ß<= 😀 😀 א\u001c a/.= :??\"👨‍👩‍👧-\u001c אİ…"
+  },
+  {
+   "text": " &",
+   "preview": "&"
+  },
+  {
+   "text": "﻿‍c-->Y : \n19‍ ‍ß 􏿿éa/a😀한Z.ا\r\\　1\"　 '́:  日本日本<\u000bX.?>'👨‍👩‍👧é >ا b日本:文1İ. /",
+   "preview": "‍c-->Y : 19‍ ‍ß 􏿿éa/a😀한Z.ا \\ 1\" '́: 日本日本< X.?>'👨‍👩‍👧é >ا b日本:文1İ. /"
+  },
+  {
+   "text": "\"",
+   "preview": "\""
+  },
+  {
+   "text": "‍文😀文\u000b'😀 \f 中 c\"é \\中 cZ:b\rX‍'􏿿İ ا",
+   "preview": "‍文😀文 '😀 中 c\"é \\中 cZ:b X‍'􏿿İ ا"
+  },
+  {
+   "text": "<",
+   "preview": "<"
+  },
+  {
+   "text": " 􏿿👨‍👩‍👧0#Σ\"\"\u001c/Z\u001c한b> a ?اX한﻿日本 İ　中􏿿Yİ👨‍👩‍👧اX Z é a 􏿿 😀😀",
+   "preview": "􏿿👨‍👩‍👧0#Σ\"\"\u001c/Z\u001c한b> a ?اX한 日本 İ 中􏿿Yİ👨‍👩‍👧اX Z é a 􏿿 😀😀"
+  },
+  {
+   "text": "' \u000b>/\u001c‍baé0 Ya 1& \u000bbאéé​😀Zא \u001c \ré👨‍👩‍👧b=\r-‍\u001fא‍\n?",
+   "preview": "' >/\u001c‍baé0 Ya 1& bאéé​😀Zא \u001c é👨‍👩‍👧b= -‍\u001fא‍ ?"
+  },
+  {
+   "text": "ßé.\\>Σßa  文_/﻿& א\ré中& İ:\f   #>/\n",
+   "preview": "ßé.\\>Σßa 文_/ & א é中& İ: #>/"
+  },
+  {
+   "text": "日本_Z  Yß1cΣ\u000bY/ß􏿿 \u000baa​​👨‍👩‍👧́X́한 éX?文\u001c﻿\\‍0‍/9ا_  􏿿 \"  a 文\f👨‍👩‍👧#﻿\f中1.-:  ﻿/\u001fcß#\rX Z한😀﻿😀Y👨‍👩‍👧0é﻿Z/&Y한﻿9<1a日本\t#​İ\fß X　👨‍👩‍👧中﻿c/\"_>é\nY\t",
+   "preview": "日本_Z  Yß1cΣ Y/ß􏿿 aa​​👨‍👩‍👧́X́한 éX?文\u001c \\‍0‍/9ا_ 􏿿 \" a 文 👨‍👩‍👧# 中1.-: /\u001fcß# X Z한…"
+  },
+  {
+   "text": "éא﻿  文日本 a0 ß\"  ?\tΣ_中é =😀X한Zc <éß.‍ßa\"aX- . #Z􏿿﻿0\ŕ<",
+   "preview": "éא 文日本 a0 ß\" ? Σ_中é =😀X한Zc <éß.‍ßa\"aX- . #Z􏿿 0 ́<"
+  },
+  {
+   "text": "Σ\f: ﻿ 　9\u000b 9",
+   "preview": "Σ : 9 9"
+  },
+  {
+   "text": " \"ß\r👨‍👩‍👧 =_ Z\u000bİ'_/한Zİc﻿\u000b>  ​ 1א'\"􏿿日本 ́􏿿日本?.é=​-İ9:\u001c한=ß9文= /:\tY/\"\tXcİא́ 日本 ß😀文 \"‍c# \u001cא文&=",
+   "preview": "\"ß 👨‍👩‍👧 =_ Z İ'_/한Zİc > ​ 1א'\"􏿿日本 ́􏿿日本?.é=​-İ9:\u001c한=ß9文= /: Y/\" Xcİא́ 日本 ß😀文 …"
+  },
+  {
+   "text": "é　　Σ \\\u000b\f\f  / 😀'é😀\f é-　cZZ << ​=　1X\u001f ß\" \t'\u000b?é  ‍\"  .1",
+   "preview": "é Σ \\ / 😀'é😀 é- cZZ << ​= 1X\u001f ß\" ' ?é ‍\" .1"
+  },
+  {
+   "text": "\u001f?",
+   "preview": "\u001f?"
+  },
+  {
+   "text": "\u001c  􏿿 文: \t",
+   "preview": "\u001c 􏿿 文:"
+  },
+  {
+   "text": "\u001cY  baZ 　",
+   "preview": "\u001cY baZ"
+  },
+  {
+   "text": "\" Zא😀:中􏿿\u000bß ا😀_İ0.\n0./c\n👨‍👩‍👧 文9\u001c文-\r􏿿#=́文Zc'文‍?= Zß\u001f\f?:ا́\nb\u001cß\fİ👨‍👩‍👧éß􏿿-\u000bΣ'😀 1:0:#‍",
+   "preview": "\" Zא😀:中􏿿 ß ا😀_İ0. 0./c 👨‍👩‍👧 文9\u001c文- 􏿿#=́文Zc'文‍?= Zß\u001f ?:ا́ b\u001cß İ👨‍👩‍👧éß􏿿- Σ'😀 1…"
+  },
+  {
+   "text": "#\u001c\u001c\f=?9\u001cX\r_\t\t",
+   "preview": "#\u001c\u001c =?9\u001cX _"
+  },
+  {
+   "text": "Y'é\u001f#　 cאc\faא_한́👨‍👩‍👧\"0  =́􏿿　文‍한Z한‍XcX-İ\f.é́ :9日本Y中& 😀1_​😀",
+   "preview": "Y'é\u001f# cאc aא_한́👨‍👩‍👧\"0 =́􏿿 文‍한Z한‍XcX-İ .é́ :9日本Y中& 😀1_​😀"
+  },
+  {
+   "text": "\u001fX　X",
+   "preview": "\u001fX X"
+  },
+  {
+   "text": "Σ👨‍👩‍👧한 ß文..日本\u000b\r﻿_ 　> < \n\u001cb\"#ا\t  ​\u001f =\"  Y\" &<Y# 👨‍👩‍👧\"😀 😀Y",
+   "preview": "Σ👨‍👩‍👧한 ß文..日本 _ > < \u001cb\"#ا ​\u001f =\" Y\" &<Y# 👨‍👩‍👧\"😀 😀Y"
+  },
+  {
+   "text": "​\n>'_ b.é日本􏿿 Z\"  \u000b  /:-\n中 /\r:İ 😀> ßéß#:'文9 ​\"\t中 א_  =1 👨‍👩‍👧\u001c👨‍👩‍👧﻿\u001cا Σ ﻿􏿿👨‍👩‍👧\nb 文א\r.-",
+   "preview": "​ >'_ b.é日本􏿿 Z\" /:- 中 / :İ 😀> ßéß#:'文9 ​\" 中 א_ =1 👨‍👩‍👧\u001c👨‍👩‍👧 \u001cا Σ 􏿿👨‍👩‍👧 b…"
+  },
+  {
+   "text": "Y‍-﻿",
+   "preview": "Y‍-"
+  },
+  {
+   "text": "",
+   "preview": ""
+  },
+  {
+   "text": "ا",
+   "preview": "ا"
+  },
+  {
+   "text": "&ß ",
+   "preview": "&ß"
+  },
+  {
+   "text": "אא\t/#　ß?􏿿0éßéY>‍ é\téY 👨‍👩‍👧Σ :\t\" &\\😀😀　‍ا '　<'א   Z日本&é􏿿\n‍.́文 /9>",
+   "preview": "אא /# ß?􏿿0éßéY>‍ é éY 👨‍👩‍👧Σ : \" &\\😀😀 ‍ا ' <'א Z日本&é􏿿 ‍.́文 /9>"
+  },
+  {
+   "text": "👨‍👩‍👧Σ 􏿿​c‍ ​-= ​Yc\u000bΣ éا​1\u001f日本 \u001c‍́9é\\\u000b Σ?c\t/&\r/    👨‍👩‍👧\f　_cY#a👨‍👩‍👧\u001c\n ﻿  < 9=א",
+   "preview": "👨‍👩‍👧Σ 􏿿​c‍ ​-= ​Yc Σ éا​1\u001f日本 \u001c‍́9é\\ Σ?c /& / 👨‍👩‍👧 _cY#a👨‍👩‍👧\u001c < 9=א"
+  },
+  {
+   "text": "-.a",
+   "preview": "-.a"
+  },
+  {
+   "text": "b한́İŹ0'Σ中 :éΣ \" .1\u001f‍😀",
+   "preview": "b한́İŹ0'Σ中 :éΣ \" .1\u001f‍😀"
+  },
+  {
+   "text": "\f　 　ß‍\u001cΣ :",
+   "preview": "ß‍\u001cΣ :"
+  },
+  {
+   "text": "Σ﻿&. Y",
+   "preview": "Σ &. Y"
+  },
+  {
+   "text": " /\u001f　<a\f -",
+   "preview": "/\u001f <a -"
+  },
+  {
+   "text": " ",
+   "preview": ""
+  },
+  {
+   "text": "-\f 9c\u001f한>ß _b﻿ا‍.9\"中0😀éא\" \u000bX__-\\X<\n文& é  \u000b>éא'　.:Σ\\",
+   "preview": "- 9c\u001f한>ß _b ا‍.9\"中0😀éא\" X__-\\X< 文& é  >éא' .:Σ\\"
+  },
+  {
+   "text": "\"א文aΣ'\\<é1Y<‍한😀éZ 文　İ \n#",
+   "preview": "\"א文aΣ'\\<é1Y<‍한😀éZ 文 İ #"
+  },
+  {
+   "text": "\tb \rß.Z日本=é日本\n\u000b& \r中\ta'_é1 \u000b​א#_\f\u001c é 😀\u001f中b0a/́bX　?9\f한\u001c.😀9‍#X'Σ\u001cé\t\\<Σ:👨‍👩‍👧 é́ /Z&日本اΣc? 􏿿",
+   "preview": "b ß.Z日本=é日本 & 中 a'_é1 ​א#_ \u001c é 😀\u001f中b0a/́bX ?9 한\u001c.😀9‍#X'Σ\u001cé \\<Σ:👨‍👩‍👧 é́ /…"
+  },
+  {
+   "text": "a א/日本.􏿿\u001c א. Y",
+   "preview": "a א/日本.􏿿\u001c א. Y"
+  },
+  {
+   "text": "a",
+   "preview": "a"
+  },
+  {
+   "text": " é :\u001c‍-'\n<\"#&0: ßb_﻿א éß́-\"‍\\한 א\\/ Y😀/= \"\f文\\ \r-﻿ 91 文:👨‍👩‍👧a/:.",
+   "preview": "é :\u001c‍-' <\"#&0: ßb_ א éß́-\"‍\\한 א\\/ Y😀/= \" 文\\ - 91 文:👨‍👩‍👧a/:."
+  },
+  {
+   "text": "\\\u000b <﻿  Z:\fßé1文Σ👨‍👩‍👧&X﻿\u000b한 é א 日本‍&\t-\u000b中\\日本Σ​-😀:1\r9#a#a  \r&=\u000bİİ",
+   "preview": "\\ < Z: ßé1文Σ👨‍👩‍👧&X 한 é א 日本‍& - 中\\日本Σ​-😀:1 9#a#a &= İİ"
+  },
+  {
+   "text": "‍.﻿\u000bc= é  􏿿'  :#caa<\u001f-é\ré <اΣ\r0b文​_  \n?\\😀ا​?한_\u000b/cX👨‍👩‍👧#é한 _ ZΣYZΣé   >-b .9 _ X́한é&ΣßZ \r'9İé​\t‍\f#ا﻿b:/Y﻿\f&9?",
+   "preview": "‍. c= é 􏿿' :#caa<\u001f-é é <اΣ 0b文​_ ?\\😀ا​?한_ /cX👨‍👩‍👧#é한 _ ZΣYZΣé >-b .9 _ X́한e…"
+  },
+  {
+   "text": "​=a\fß​文\"👨‍👩‍👧א<\t>中=X&-Σ  /",
+   "preview": "​=a ß​文\"👨‍👩‍👧א< >中=X&-Σ /"
+  },
+  {
+   "text": "?\fa中",
+   "preview": "? a中"
+  },
+  {
+   "text": "\t#> ا \"한' ﻿Y한Z&0é\rc한ßZ\u001c-İ0中 \u001f ",
+   "preview": "#> ا \"한' Y한Z&0é c한ßZ\u001c-İ0中 \u001f"
+  },
+  {
+   "text": " a é‍\"<<1 ?= '\n😀:",
+   "preview": "a é‍\"<<1 ?= ' 😀:"
+  },
+  {
+   "text": "​中é 中\n\r\u001f한 _a<#.-é\n:'<\u001cİ👨‍👩‍👧İ?#",
+   "preview": "​中é 中 \u001f한 _a<#.-é :'<\u001cİ👨‍👩‍👧İ?#"
+  },
+  {
+   "text": ">/ \n ßß \u000bاZX >",
+   "preview": ">/ ßß اZX >"
+  },
+  {
+   "text": "<X Σ\f'bXa= 　#  Σ\"İ'👨‍👩‍👧\r",
+   "preview": "<X Σ 'bXa= # Σ\"İ'👨‍👩‍👧"
+  },
+  {
+   "text": "\n/\r# -.\u001f 􏿿_ -",
+   "preview": "/ # -.\u001f 􏿿_ -"
+  },
+  {
+   "text": "􏿿‍",
+   "preview": "􏿿‍"
+  },
+  {
+   "text": "-́\u001c \n ",
+   "preview": "-́\u001c"
+  },
+  {
+   "text": "0 ",
+   "preview": "0"
+  },
+  {
+   "text": "1  ́\"? İ:א=#İ&😀文éb　1Z文?/\u001c_Y ‍?\\​# ß  c9 9  􏿿:\u001f>\r>X 'ß👨‍👩‍👧.&1?0 c\nc\u000b\u000b\t-ß/ \\ΣXX́日本👨‍👩‍👧é ​Y.?ß<\u001c_􏿿&X  é9<",
+   "preview": "1 ́\"? İ:א=#İ&😀文éb 1Z文?/\u001c_Y ‍?\\​# ß c9 9 􏿿:\u001f> >X 'ß👨‍👩‍👧.&1?0 c c -ß/ \\ΣXX́日本…"
+  },
+  {
+   "text": "﻿\f<-#\f‍ß中\\-:b/\u000bا한\r.한 0 \u000bé한XZ日本中\n>́&ßcا\u000b﻿ß́ 􏿿1日本'　‍\u001f  -👨‍👩‍👧\u001c",
+   "preview": "<-# ‍ß中\\-:b/ ا한 .한 0 é한XZ日本中 >́&ßcا ß́ 􏿿1日本' ‍\u001f -👨‍👩‍👧\u001c"
+  },
+  {
+   "text": "\t​\\ _文1X\u001c \f=:'Zé\f\na",
+   "preview": "​\\ _文1X\u001c =:'Zé a"
+  },
+  {
+   "text": "1\f",
+   "preview": "1"
+  },
+  {
+   "text": "#אİ​ #",
+   "preview": "#אİ​ #"
+  },
+  {
+   "text": "﻿ \u000b9:\f?bZ👨‍👩‍👧a\tX&文/b日本&文 ",
+   "preview": "9: ?bZ👨‍👩‍👧a X&文/b日本&文"
+  },
+  {
+   "text": "\tYé#﻿‍0'İ\t\f\\<éאא‍\" \"\u001c\u001c",
+   "preview": "Yé# ‍0'İ  \\<éאא‍\" \"\u001c\u001c"
+  },
+  {
+   "text": "\na\r\t　Z中'İ\nا́-?/ß\"́א\u000b",
+   "preview": "a Z中'İ ا́-?/ß\"́א"
+  },
+  {
+   "text": "1-X9é😀",
+   "preview": "1-X9é😀"
+  },
+  {
+   "text": " ",
+   "preview": ""
+  },
+  {
+   "text": "c\rİ >א-\f&<1中א中> a \u000b文:\r😀日本?\tZ#日本é#? 1c\"c中b Y\u000b​b\u001c   \f\u000b ?ßa日本\n_中 \f =0‍_😀\u000b\u001f'1&c\fİ􏿿-İ",
+   "preview": "c İ >א- &<1中א中> a 文: 😀日本? Z#日本é#? 1c\"c中b Y ​b\u001c ?ßa日本 _中 =0‍_😀 \u001f'1&c İ􏿿-İ"
+  },
+  {
+   "text": "&Σ中 -\u001fΣ文0\u000b'>aİ ́ \u001c b  c\nΣ/ :\f>1-é􏿿́文İ=Xc 中İ ß <\\\\\nb  /#　\r \n9c&\t😀=文\t\"Σ中=\u000bZé\r中  b日本\u001c.文",
+   "preview": "&Σ中 -\u001fΣ文0 '>aİ ́ \u001c b c Σ/ : >1-é􏿿́文İ=Xc 中İ ß <\\\\ b /# 9c& 😀=文 \"Σ中= Zé 中 b日本\u001c.文"
+  },
+  {
+   "text": ">‍ #:=>﻿ 1\f\r éé\t9\"X  ?_\n?　👨‍👩‍👧",
+   "preview": ">‍ #:=> 1 éé 9\"X ?_ ? 👨‍👩‍👧"
+  },
+  {
+   "text": "\n\u001c :👨‍👩‍👧/#ا文 ﻿İ日本中\u001c\\👨‍👩‍👧é􏿿1&",
+   "preview": "\u001c :👨‍👩‍👧/#ا文 İ日本中\u001c\\👨‍👩‍👧é􏿿1&"
+  },
+  {
+   "text": "日本&''bßا\"=\u001f<́😀? 1&﻿א_:/\rß中?Zé > é\\‍&",
+   "preview": "日本&''bßا\"=\u001f<́😀? 1& א_:/ ß中?Zé > é\\‍&"
+  },
+  {
+   "text": "&Σß\f\f",
+   "preview": "&Σß"
+  },
+  {
+   "text": "\u001f́=​  \u000bb‍\r",
+   "preview": "\u001f́=​ b‍"
+  },
+  {
+   "text": "􏿿ß ",
+   "preview": "􏿿ß"
+  },
+  {
+   "text": "ا<a- 􏿿 X👨‍👩‍👧Z \u001c中\r﻿\r﻿\u001c 0中 \f9 \\&/0\r \n=😀c-Zé0#א\"",
+   "preview": "ا<a- 􏿿 X👨‍👩‍👧Z \u001c中 \u001c 0中 9 \\&/0 =😀c-Zé0#א\""
+  },
+  {
+   "text": " \"_",
+   "preview": "\"_"
+  },
+  {
+   "text": "&-\"&'文한 \r>‍\\é👨‍👩‍👧",
+   "preview": "&-\"&'文한 >‍\\é👨‍👩‍👧"
+  },
+  {
+   "text": "\\ Z\"Z0\\\f\u001f﻿\"́　_'/　﻿_\r<\t😀\u000b한　👨‍👩‍👧",
+   "preview": "\\ Z\"Z0\\ \u001f \"́ _'/ _ < 😀 한 👨‍👩‍👧"
+  },
+  {
+   "text": ":#اé",
+   "preview": ":#اé"
+  },
+  {
+   "text": "X><é﻿Σ😀>א\u001f\tX﻿ ‍ é9ا>a\r日本<\n é‍é\f \"􏿿ا  'ß ßé　한 a\\ا \\ا.한Σ>́_ 9é./ 9'",
+   "preview": "X><é Σ😀>א\u001f X ‍ é9ا>a 日本< é‍é \"􏿿ا 'ß ßé 한 a\\ا \\ا.한Σ>́_ 9é./ 9'"
+  },
+  {
+   "text": "-a/-",
+   "preview": "-a/-"
+  },
+  {
+   "text": "\u000b ",
+   "preview": ""
+  },
+  {
+   "text": "<-　",
+   "preview": "<-"
+  },
+  {
+   "text": "' é日本é#",
+   "preview": "' é日本é#"
+  },
+  {
+   "text": "😀中\rא​é=  ​>#:😀é\t😀b́א\n \u000bا　\t  =\\/0é \u001c​<a#c\n . 😀ß ' c Σ \f0👨‍👩‍👧 文日本\\cc\n",
+   "preview": "😀中 א​é= ​>#:😀é 😀b́א ا =\\/0é \u001c​<a#c . 😀ß ' c Σ 0👨‍👩‍👧 文日本\\cc"
+  },
+  {
+   "text": "9/\r　\u000b́.\u000b\\ßc-日本/​́./ Zé한日本&X?1b́ ",
+   "preview": "9/ ́. \\ßc-日本/​́./ Zé한日本&X?1b́"
+  },
+  {
+   "text": "&\u000b: אY0:<\n1\u001c'#􏿿.0􏿿&👨‍👩‍👧\u000b　\t_中&Yb .İ中\u000b﻿Z?👨‍👩‍👧한\\‍한 aßΣ中_é á1b\u001fß=文a  한X<\\  aZb-​\u001c　",
+   "preview": "& : אY0:< 1\u001c'#􏿿.0􏿿&👨‍👩‍👧 _中&Yb .İ中 Z?👨‍👩‍👧한\\‍한 aßΣ中_é á1b\u001fß=文a 한X<\\ aZb-​\u001c"
+  },
+  {
+   "text": "' \n😀ß0﻿́./\f\n\rא&​ :0\r",
+   "preview": "' 😀ß0 ́./ א&​ :0"
+  },
+  {
+   "text": "​👨‍👩‍👧:😀é 日本#文  ?👨‍👩‍👧- \u000b//   Y> 0 ﻿é # Σa\u000b\n&ا& אΣY\t ",
+   "preview": "​👨‍👩‍👧:😀é 日本#文 ?👨‍👩‍👧- // Y> 0 é # Σa &ا& אΣY"
+  },
+  {
+   "text": ". ?",
+   "preview": ". ?"
+  },
+  {
+   "text": "א ß\u001c‍‍\f\\",
+   "preview": "א ß\u001c‍‍ \\"
+  },
+  {
+   "text": "‍Σ\t 1-́􏿿﻿İ9",
+   "preview": "‍Σ 1-́􏿿 İ9"
+  },
+  {
+   "text": "\r/ >\u000bاZ.c\\﻿=0  é\u000b\"&\t/",
+   "preview": "/ > اZ.c\\ =0 é \"& /"
+  },
+  {
+   "text": "<‍&é😀中",
+   "preview": "<‍&é😀中"
+  },
+  {
+   "text": "c\u001c👨‍👩‍👧ß􏿿Z中 ‍#Y日本b中 İ<😀 \\<　 =?   a0XYbc/é​ \u001f?= X\u000b \f\f= =b́#==-\r　􏿿1\"ZZ日本?​0",
+   "preview": "c\u001c👨‍👩‍👧ß􏿿Z中 ‍#Y日本b中 İ<😀 \\< =? a0XYbc/é​ \u001f?= X = =b́#==- 􏿿1\"ZZ日本?​0"
+  },
+  {
+   "text": " &א",
+   "preview": "&א"
+  },
+  {
+   "text": " 日本 中&\u001f\f‍\u001c Y1X日本\f\n한\f\u001cİ=文 ​\f:﻿\r11 ﻿\u001f9é\tß>_=b ß'\nא\u001f1文　\"'日本 Yİ ‍ ==_​\t1",
+   "preview": "日本 中&\u001f ‍\u001c Y1X日本 한 \u001cİ=文 ​ : 11 \u001f9é ß>_=b ß' א\u001f1文 \"'日本 Yİ ‍ ==_​ 1"
+  },
+  {
+   "text": "' اZb​/Σ\\中 Σ  éא́‍אß <",
+   "preview": "' اZb​/Σ\\中 Σ éא́‍אß <"
+  },
+  {
+   "text": "  　中9 _éZ",
+   "preview": "中9 _éZ"
+  },
+  {
+   "text": "‍\u001c0　‍　éc Σ-&",
+   "preview": "‍\u001c0 ‍ éc Σ-&"
+  },
+  {
+   "text": "\\&_-   \u001c-Z1<Y",
+   "preview": "\\&_- \u001c-Z1<Y"
+  },
+  {
+   "text": "​1한 &",
+   "preview": "​1한 &"
+  },
+  {
+   "text": "😀\né'\\ا􏿿  文Y&? 한 ​-İ19éa\\ X ?א﻿&b　 \u001c \u000b  /9﻿  ß中中 \n日本\"/éb한\r/_aß&a.\u000b\r\\\t",
+   "preview": "😀 é'\\ا􏿿 文Y&? 한 ​-İ19éa\\ X ?א &b  \u001c /9 ß中中 日本\"/éb한 /_aß&a. \\"
+  },
+  {
+   "text": " '\n　9👨‍👩‍👧\"b<b\tßX",
+   "preview": "' 9👨‍👩‍👧\"b<b ßX"
+  },
+  {
+   "text": "文İć.b\f0ا?ß􏿿 b\t􏿿é0　X",
+   "preview": "文İć.b 0ا?ß􏿿 b 􏿿é0 X"
+  },
+  {
+   "text": "😀 bX1",
+   "preview": "😀 bX1"
+  },
+  {
+   "text": ":􏿿a#\"́文 é\u000b '\t\u000bİ # ‍1  -'👨‍👩‍👧Z #1=😀é&b​\u001cا日本﻿ c& 文 日本􏿿=.a#&&\t文中:1-.9中文:  😀é א \u001c 􏿿  <　한\fé中﻿Y<\u001f#\" ß= '0? =\n\u001f‍é1﻿Ybé",
+   "preview": ":􏿿a#\"́文 é ' İ # ‍1 -'👨‍👩‍👧Z #1=😀é&b​\u001cا日本 c& 文 日本􏿿=.a#&& 文中:1-.9中文: 😀é א \u001c 􏿿…"
+  },
+  {
+   "text": "é\n\\",
+   "preview": "é \\"
+  },
+  {
+   "text": ">文c",
+   "preview": ">文c"
+  },
+  {
+   "text": "",
+   "preview": ""
+  },
+  {
+   "text": "á\\\n  ßc?文　​\t#ß ﻿/ Xİ",
+   "preview": "á\\ ßc?文 ​ #ß / Xİ"
+  },
+  {
+   "text": "\f? Y\u001c1文? 1 中ا '👨‍👩‍👧",
+   "preview": "? Y\u001c1文? 1 中ا '👨‍👩‍👧"
+  },
+  {
+   "text": " ?Σ=\u001f<한́ İ文\"\u001c\u001fXY文\r\u001c👨‍👩‍👧　‍&_&👨‍👩‍👧﻿ é/c/é 0 \u000b=ا<?<‍\"\\_\u000b&\u001f",
+   "preview": "?Σ=\u001f<한́ İ文\"\u001c\u001fXY文 \u001c👨‍👩‍👧 ‍&_&👨‍👩‍👧 é/c/é 0 =ا<?<‍\"\\_ &\u001f"
+  },
+  {
+   "text": "\n XY",
+   "preview": "XY"
+  },
+  {
+   "text": "\fا​ \nc Z9é\u001f\"􏿿‍א日本‍​́\u000b/﻿한 .éΣa中é　😀　b👨‍👩‍👧&é 中YZ 文",
+   "preview": "ا​ c Z9é\u001f\"􏿿‍א日本‍​́ / 한 .éΣa中é 😀 b👨‍👩‍👧&é 中YZ 文"
+  },
+  {
+   "text": "9😀'>X",
+   "preview": "9😀'>X"
+  },
+  {
+   "text": "é􏿿ß\tZ_",
+   "preview": "é􏿿ß Z_"
+  },
+  {
+   "text": "\n-﻿ß0&' \u001fا\u001c \t\u000b Y<İ",
+   "preview": "- ß0&' \u001fا\u001c  Y<İ"
+  },
+  {
+   "text": " \r 1\r",
+   "preview": "1"
+  },
+  {
+   "text": " א\"\f> ΣcΣ1Y　́ا #İ\u001c\u001c9= 👨‍👩‍👧#Z0😀한\"\u001c<  \\ ​ 9\u001f👨‍👩‍👧İ _Y&\f中#>한 .‍.􏿿﻿c\u001fY ﻿İ​\"",
+   "preview": "א\" > ΣcΣ1Y ́ا #İ\u001c\u001c9= 👨‍👩‍👧#Z0😀한\"\u001c< \\ ​ 9\u001f👨‍👩‍👧İ _Y& 中#>한 .‍.􏿿 c\u001fY İ​\""
+  },
+  {
+   "text": "İ\tX&한",
+   "preview": "İ X&한"
+  },
+  {
+   "text": "\u000b-",
+   "preview": "-"
+  },
+  {
+   "text": "\"ß':\"\n_:Z  b-  a9􏿿1\u001f '/Y'0<-\u000bY한👨‍👩‍👧﻿= :​1 a",
+   "preview": "\"ß':\" _:Z b- a9􏿿1\u001f '/Y'0<- Y한👨‍👩‍👧 = :​1 a"
+  },
+  {
+   "text": " \u000b\u001cé=\u000b",
+   "preview": "\u001cé="
+  },
+  {
+   "text": " Σ'éΣ́-Zİ\n\f한é/\"0Y ​\t1",
+   "preview": "Σ'éΣ́-Zİ 한é/\"0Y ​ 1"
+  },
+  {
+   "text": ">X\u001ć'    =한_\r Σ c/﻿日本\u001fY0😀0Y\"􏿿 \n>ß\nb>‍ /Σ文😀\"#􏿿Σ/Σ0>􏿿 אאZ \u001c\u001f1ß 0ZX\f9Z.́😀'􏿿 é中'/  ",
+   "preview": ">X\u001ć' =한_ Σ c/ 日本\u001fY0😀0Y\"􏿿 >ß b>‍ /Σ文😀\"#􏿿Σ/Σ0>􏿿 אאZ \u001c\u001f1ß 0ZX 9Z.́😀'􏿿 é中'/"
+  },
+  {
+   "text": ">\":　\t/éc",
+   "preview": ">\": /éc"
+  },
+  {
+   "text": "\u001fa#한\"9 a/ß ",
+   "preview": "\u001fa#한\"9 a/ß"
+  },
+  {
+   "text": "9Σa\n1 文1\tا日本﻿/é‍😀\t \u000b?　\u001f􏿿&中 \nX􏿿#=?. ‍?0/‍Z א\na:中0Xc한 ا한Z#한/\f\nY  /اİ# 中 \nb👨‍👩‍👧9 日本😀",
+   "preview": "9Σa 1 文1 ا日本 /é‍😀 ? \u001f􏿿&中 X􏿿#=?. ‍?0/‍Z א a:中0Xc한 ا한Z#한/ Y /اİ# 中 b👨‍👩‍👧9 日本😀"
+  },
+  {
+   "text": "/a .é :0/﻿Z:ß‍\r\u001f​/>\u000b👨‍👩‍👧&é1\u001fX a\rا1\u001c한 ß文 ",
+   "preview": "/a .é :0/ Z:ß‍ \u001f​/> 👨‍👩‍👧&é1\u001fX a ا1\u001c한 ß文"
+  },
+  {
+   "text": "\n ",
+   "preview": ""
+  },
+  {
+   "text": "ß \u001c한",
+   "preview": "ß \u001c한"
+  },
+  {
+   "text": "​\u001c9ß<\u001cا >1/ Σ 👨‍👩‍👧​#Σßا\u001c0 ßéZ\u001f \t文9 . ?'Z",
+   "preview": "​\u001c9ß<\u001cا >1/ Σ 👨‍👩‍👧​#Σßا\u001c0 ßéZ\u001f 文9 . ?'Z"
+  },
+  {
+   "text": "cΣ﻿Y文'İ \f..　< \u001f中́😀>\u001c  .  &#ß#>\f:Σ\t\u000b́#:\t\u000b\u001f\u001f?0Y'Y=1ß\n =İß >1Ź한Y﻿\t=Σ'ß/é \f&<a日本​-",
+   "preview": "cΣ Y文'İ .. < \u001f中́😀>\u001c . &#ß#> :Σ ́#: \u001f\u001f?0Y'Y=1ß =İß >1Ź한Y =Σ'ß/é &<a日本​-"
+  },
+  {
+   "text": "é \f😀 c\\İ　  \\a éa#<:b ΣZ:Σ😀　́\f\rאé>b:=Z👨‍👩‍👧\u000bb\u001f/?é_　'&/‍/ ",
+   "preview": "é 😀 c\\İ \\a éa#<:b ΣZ:Σ😀 ́ אé>b:=Z👨‍👩‍👧 b\u001f/?é_ '&/‍/"
+  },
+  {
+   "text": "　Σ􏿿 /文文b􏿿 1.ا#0\f\":文9:👨‍👩‍👧 b ß9​X>Σ﻿ 9　Σ #😀​b\u001c한\u001c​文\u001cb-ا .'中&\u001fc　日本ß😀 <\rc1\f 日本>-İ\u001fé　́\u000b?😀\tb\n",
+   "preview": "Σ􏿿 /文文b􏿿 1.ا#0 \":文9:👨‍👩‍👧 b ß9​X>Σ 9 Σ #😀​b\u001c한\u001c​文\u001cb-ا .'中&\u001fc 日本ß😀 < c1 日本>-İ\u001f…"
+  },
+  {
+   "text": "'İ😀.",
+   "preview": "'İ😀."
+  },
+  {
+   "text": " ́﻿_􏿿日本ا文\nא\f\té\r👨‍👩‍👧Z\\\ré中>/>/?#﻿ 日本=0\f😀>日本->a\"\\é􏿿﻿\u000b אY  日本 <\\_",
+   "preview": "́ _􏿿日本ا文 א é 👨‍👩‍👧Z\\ é中>/>/?# 日本=0 😀>日本->a\"\\é􏿿 אY 日本 <\\_"
+  },
+  {
+   "text": "한é/İ한Z 日本&0中\u000bİ􏿿\u001cc ا􏿿?\ra􏿿'😀\t0中X􏿿  한􏿿9#b\u001c 　א́中>\u000b:-​ =é　 􏿿ا\r1́\u001cé??:中  ﻿　é9<=\u001f_Z=&aX\u001f \u000b　ßb",
+   "preview": "한é/İ한Z 日本&0中 İ􏿿\u001cc ا􏿿? a􏿿'😀 0中X􏿿 한􏿿9#b\u001c א́中> :-​ =é 􏿿ا 1́\u001cé??:中 é9<=\u001f_Z=&…"
+  },
+  {
+   "text": "c=​中 \n",
+   "preview": "c=​中"
+  },
+  {
+   "text": ":́ \f\"İb /&\u001f=c0>中:1a a9&한 a\r&́\\<c‍\f\r >\u000béé\"é한 a0\t'Z\rb日本\nא﻿'ß😀\rb日本=اé ",
+   "preview": ":́ \"İb /&\u001f=c0>中:1a a9&한 a &́\\<c‍ > éé\"é한 a0 'Z b日本 א 'ß😀 b日本=اé"
+  },
+  {
+   "text": "Σ _ ́\u000b　",
+   "preview": "Σ _ ́"
+  },
+  {
+   "text": "文\u001c-İb‍-👨‍👩‍👧/ é􏿿ß​&c\n文c/\u000b　9:😀XXΣé=\\‍😀􏿿X ́é​ 1\u000b‍=א_b>‍Y日本c\t日本-文=\t>-‍bé한\u001f́ß\r文 😀 中0\u000b",
+   "preview": "文\u001c-İb‍-👨‍👩‍👧/ é􏿿ß​&c 文c/ 9:😀XXΣé=\\‍😀􏿿X ́é​ 1 ‍=א_b>‍Y日本c 日本-文= >-‍bé한\u001f́ß 文 😀…"
+  },
+  {
+   "text": "Y日本: א",
+   "preview": "Y日本: א"
+  },
+  {
+   "text": "éb- _YΣ1 한b😀X ?\ń_\r/‍한Z .'ß>>b文éa/'bß.'- '1\nß\r \fé_\t ZİΣ\" :/日本0👨‍👩‍👧한\t-.<\u001cא& &éß한b \"\u001f",
+   "preview": "éb- _YΣ1 한b😀X ? ́_ /‍한Z .'ß>>b文éa/'bß.'- '1 ß é_ ZİΣ\" :/日本0👨‍👩‍👧한 -.<\u001cא&…"
+  },
+  {
+   "text": "　&\u001f",
+   "preview": "&\u001f"
+  },
+  {
+   "text": "א9&﻿😀　\\ا.Y é\t0 Zİ cß\u001f\\9\t",
+   "preview": "א9& 😀 \\ا.Y é 0 Zİ cß\u001f\\9"
+  },
+  {
+   "text": "éé_﻿\t\u000b한😀​\r/ 日本\\😀\u001fZa\u000b\tİ1 👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧﻿  &Σ / -> 日本é\\א&\u001f\n'ß é&\"\t",
+   "preview": "éé_ 한😀​ / 日本\\😀\u001fZa İ1 👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧 &Σ / -> 日本é\\א&\u001f 'ß é&\""
+  },
+  {
+   "text": "􏿿\"한한文",
+   "preview": "􏿿\"한한文"
+  },
+  {
+   "text": "&bY#\t한́ aß\r\né \t9﻿\t  \u000bا‍?日本́b한 a\tZ10\n Z　\\　́Z=日本́_/ c日本​😀ß􏿿X ́\u001f 1\tb",
+   "preview": "&bY# 한́ aß é  9  ا‍?日本́b한 a Z10 Z \\ ́Z=日本́_/ c日本​😀ß􏿿X ́\u001f 1 b"
+  },
+  {
+   "text": " ? اX#　א'? ß文_9\n‍Y &b-\f=  \u001f0\u001f>?b‍\\:",
+   "preview": "? اX# א'? ß文_9 ‍Y &b- = \u001f0\u001f>?b‍\\:"
+  },
+  {
+   "text": "‍ ‍İ\f",
+   "preview": "‍ ‍İ"
+  },
+  {
+   "text": "한\u001c X   \rא \nاa 文&　  é한　 a0'é'ß‍9İ   =中\rbZ =0﻿Σé﻿ا:中中_0中.​'​é 9\u000b‍  a 0é\u001cΣΣ日本0",
+   "preview": "한\u001c X א اa 文& é한 a0'é'ß‍9İ =中 bZ =0 Σé ا:中中_0中.​'​é 9 ‍ a 0é\u001cΣΣ日本0"
+  },
+  {
+   "text": " é\u001c‍ _< \u000b XΣc​a ßcΣא0​é1#/9a👨‍👩‍👧\"0'b 日本>😀\\é﻿ /_ß中\u001c \u001c_اY 9<c\t:​ ﻿ééİ\fYa.́ 0İ\f👨‍👩‍👧<\"bß",
+   "preview": " é\u001c‍ _< XΣc​a ßcΣא0​é1#/9a👨‍👩‍👧\"0'b 日本>😀\\é /_ß中\u001c \u001c_اY 9<c :​ ééİ Ya.́ 0İ …"
+  },
+  {
+   "text": "\né　\u000b \nc한\\0:<'c1<--􏿿-İ=\u001f\u001f:0?> &/\t😀İ​& \u001c1אZ0 : _文 文Σא‍ا_́':éİا‍<İ'日本> 👨‍👩‍👧日本Xا👨‍👩‍👧: ́\t \r ßا􏿿?ا﻿👨‍👩‍👧  1=İa \u001c é9\\اΣ İ-ا< Σ　 /",
+   "preview": "é c한\\0:<'c1<--􏿿-İ=\u001f\u001f:0?> &/ 😀İ​& \u001c1אZ0 : _文 文Σא‍ا_́':éİا‍<İ'日本> 👨‍👩‍👧日本Xا👨‍👩‍…"
+  },
+  {
+   "text": " X​é:-\"​-.. \\'文0\"\"\"İ/c> Z\t‍\u000b　.&\u000b  Z/　İ=>0#9中ا文‍İ 􏿿 .b==\u001f　Y  /文​Y א  :\t?\f\"İ",
+   "preview": "X​é:-\"​-.. \\'文0\"\"\"İ/c> Z ‍ .& Z/ İ=>0#9中ا文‍İ 􏿿 .b==\u001f Y /文​Y א : ? \"İ"
+  },
+  {
+   "text": "a \ta 　‍ ﻿文 ",
+   "preview": "a a ‍ 文"
+  }
+ ],
+ "restores": [
+  {
+   "current": "",
+   "unsent": "my long answer",
+   "value": "my long answer",
+   "selection": [
+    14,
+    14
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "new start  \n",
+   "unsent": "my long answer",
+   "value": "new start\n\nmy long answer",
+   "selection": [
+    25,
+    25
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "   ",
+   "unsent": "old",
+   "value": "old",
+   "selection": [
+    3,
+    3
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\n\t",
+   "unsent": "old",
+   "value": "old",
+   "selection": [
+    3,
+    3
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "  lead",
+   "unsent": "old",
+   "value": "  lead\n\nold",
+   "selection": [
+    11,
+    11
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "a",
+   "unsent": "b",
+   "value": "a\n\nb",
+   "selection": [
+    4,
+    4
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "trail  ﻿",
+   "unsent": "old",
+   "value": "trail\n\nold",
+   "selection": [
+    10,
+    10
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": " ",
+   "unsent": "old",
+   "value": "old",
+   "selection": [
+    3,
+    3
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "x",
+   "unsent": "old",
+   "value": "x\n\nold",
+   "selection": [
+    7,
+    7
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "😀 ",
+   "unsent": "😀",
+   "value": "😀\n\n😀",
+   "selection": [
+    6,
+    6
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "中文  ",
+   "unsent": "text",
+   "value": "中文\n\ntext",
+   "selection": [
+    8,
+    8
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "a\n\n\n",
+   "unsent": "b\n",
+   "value": "a\n\nb\n",
+   "selection": [
+    5,
+    5
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "09한#\u001f​:Y",
+   "unsent": ".Σ-​>\f>= -",
+   "value": "09한#\u001f​:Y\n\n.Σ-​>\f>= -",
+   "selection": [
+    21,
+    21
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "א:",
+   "unsent": "/日本_Σ😀﻿  a",
+   "value": "א:\n\n/日本_Σ😀﻿  a",
+   "selection": [
+    15,
+    15
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "_\f \n?ا#=./&",
+   "unsent": "👨‍👩‍👧'Y ?􏿿\fb",
+   "value": "_\f \n?ا#=./&\n\n👨‍👩‍👧'Y ?􏿿\fb",
+   "selection": [
+    29,
+    29
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": " 1= Σ: ​\n",
+   "unsent": "unsent",
+   "value": " 1= Σ: ​\n\nunsent",
+   "selection": [
+    16,
+    16
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "é\n",
+   "unsent": "&한​😀日本文='👨‍👩‍👧 ?<é",
+   "value": "é\n\n&한​😀日本文='👨‍👩‍👧 ?<é",
+   "selection": [
+    27,
+    27
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\\א👨‍👩‍👧X\né",
+   "unsent": "􏿿\n\\　́ 􏿿中א日本中",
+   "value": "\\א👨‍👩‍👧X\né\n\n􏿿\n\\　́ 􏿿中א日本中",
+   "selection": [
+    30,
+    30
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "#\t \t",
+   "unsent": "\\א﻿",
+   "value": "#\t\n\n\\א﻿",
+   "selection": [
+    8,
+    8
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": ":中İ?=\n日本",
+   "unsent": "Yא>X\f é​",
+   "value": ":中İ?=\n日本\n\nYא>X\f é​",
+   "selection": [
+    20,
+    20
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "1 9é",
+   "unsent": "́Y- b‍",
+   "value": "1 9é\n\ńY- b‍",
+   "selection": [
+    13,
+    13
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "- ",
+   "unsent": "é\u001c中",
+   "value": "-\n\né\u001c中",
+   "selection": [
+    6,
+    6
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "",
+   "unsent": "Y 日本\u001fé0\f?.ا.א",
+   "value": "Y 日本\u001fé0\f?.ا.א",
+   "selection": [
+    14,
+    14
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "文́􏿿한\\\u001f.א",
+   "unsent": "?İ_c􏿿éZYa \u001f",
+   "value": "文́􏿿한\\\u001f.א\n\n?İ_c􏿿éZYa \u001f",
+   "selection": [
+    25,
+    25
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "😀한Zé ",
+   "unsent": " -",
+   "value": "😀한Zé\n\n -",
+   "selection": [
+    9,
+    9
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "",
+   "unsent": "é文>Σ中-\u001c‍\r\n",
+   "value": "é文>Σ中-\u001c‍\r\n",
+   "selection": [
+    11,
+    11
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "􏿿",
+   "unsent": "?‍􏿿X",
+   "value": "􏿿\n\n?‍􏿿X",
+   "selection": [
+    9,
+    9
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "é\f",
+   "unsent": "unsent",
+   "value": "é\n\nunsent",
+   "selection": [
+    9,
+    9
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "Z",
+   "unsent": "‍😀\r　​中א İ",
+   "value": "Z\n\n‍😀\r　​中א İ",
+   "selection": [
+    13,
+    13
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": " é\f😀Y  文",
+   "unsent": "文\u001c👨‍👩‍👧文\f_😀Σ#日本",
+   "value": " é\f😀Y  文\n\n文\u001c👨‍👩‍👧文\f_😀Σ#日本",
+   "selection": [
+    32,
+    32
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\u001c",
+   "unsent": "unsent",
+   "value": "\u001c\n\nunsent",
+   "selection": [
+    9,
+    9
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "İ",
+   "unsent": "cé<́\rc :",
+   "value": "İ\n\ncé<́\rc :",
+   "selection": [
+    11,
+    11
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\\0:  Xa ",
+   "unsent": ":=İb\u001f\tא́a　\f",
+   "value": "\\0:  Xa\n\n:=İb\u001f\tא́a　\f",
+   "selection": [
+    20,
+    20
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\"\"😀\" ​é文=﻿\\ا",
+   "unsent": " ",
+   "value": "\"\"😀\" ​é文=﻿\\ا\n\n ",
+   "selection": [
+    17,
+    17
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "ß",
+   "unsent": "\u001f ",
+   "value": "ß\n\n\u001f ",
+   "selection": [
+    6,
+    6
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "9\"﻿c﻿< \t",
+   "unsent": "#1 0 􏿿b0 ́\":",
+   "value": "9\"﻿c﻿<\n\n#1 0 􏿿b0 ́\":",
+   "selection": [
+    25,
+    25
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "中 ",
+   "unsent": "‍/ \" \u001f  ",
+   "value": "中\n\n‍/ \" \u001f  ",
+   "selection": [
+    11,
+    11
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": " &  \u000bİ",
+   "unsent": "Y ßא ",
+   "value": " &  \u000bİ\n\nY ßא ",
+   "selection": [
+    13,
+    13
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\">1​\u001fé",
+   "unsent": "́\t-X<ا​9>한",
+   "value": "\">1​\u001fé\n\ń\t-X<ا​9>한",
+   "selection": [
+    23,
+    23
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "​😀\u001c__\r 中 ",
+   "unsent": "한'\u001f=文'́\n9'",
+   "value": "​😀\u001c__\r 中\n\n한'\u001f=文'́\n9'",
+   "selection": [
+    21,
+    21
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\\​# \" \u001cΣ한/X한",
+   "unsent": "\n\n😀?' \\﻿'  9.",
+   "value": "\\​# \" \u001cΣ한/X한\n\n\n\n😀?' \\﻿'  9.",
+   "selection": [
+    30,
+    30
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "한",
+   "unsent": "b",
+   "value": "한\n\nb",
+   "selection": [
+    4,
+    4
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "&Z \u001f\tİ\u001f",
+   "unsent": " \u001ca　\u001c<א a9\n  \"",
+   "value": "&Z \u001f\tİ\u001f\n\n \u001ca　\u001c<א a9\n  \"",
+   "selection": [
+    23,
+    23
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "文",
+   "unsent": ".􏿿/1c/",
+   "value": "文\n\n.􏿿/1c/",
+   "selection": [
+    11,
+    11
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\f\"é=é\n",
+   "unsent": "  1",
+   "value": "\f\"é=é\n\n  1",
+   "selection": [
+    12,
+    12
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\n?\f019ا\t\r中9",
+   "unsent": "\u001c'.é#ß \t\u001f",
+   "value": "\n?\f019ا\t\r中9\n\n\u001c'.é#ß \t\u001f",
+   "selection": [
+    22,
+    22
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "文​#文 =0&\t9中",
+   "unsent": "Z\u000bX 文a \tb中",
+   "value": "文​#文 =0&\t9中\n\nZ\u000bX 文a \tb中",
+   "selection": [
+    24,
+    24
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": " X& ?'Σ=\rY\t.",
+   "unsent": "\\ ́->\fא\fß ?",
+   "value": " X& ?'Σ=\rY\t.\n\n\\ ́->\fא\fß ?",
+   "selection": [
+    26,
+    26
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "👨‍👩‍👧",
+   "unsent": " 􏿿&\n👨‍👩‍👧> 1Y ",
+   "value": "👨‍👩‍👧\n\n 􏿿&\n👨‍👩‍👧> 1Y ",
+   "selection": [
+    28,
+    28
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "İ:\r 􏿿.",
+   "unsent": "é.",
+   "value": "İ:\r 􏿿.\n\né.",
+   "selection": [
+    11,
+    11
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "Y \u000b=# 👨‍👩‍👧\t\t1é# '",
+   "unsent": "​\u001c\r􏿿\nYé‍\r=b",
+   "value": "Y \u000b=# 👨‍👩‍👧\t\t1é# '\n\n​\u001c\r􏿿\nYé‍\r=b",
+   "selection": [
+    35,
+    35
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "",
+   "unsent": " ﻿ 文　İ-&​/_",
+   "value": " ﻿ 文　İ-&​/_",
+   "selection": [
+    11,
+    11
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "?中  　􏿿 日本' ß' ",
+   "unsent": "􏿿中<\\﻿X ",
+   "value": "?中  　􏿿 日本' ß'\n\n􏿿中<\\﻿X ",
+   "selection": [
+    24,
+    24
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "Y\"X İİ#:  ? ﻿",
+   "unsent": "># </ا Y 　-Y",
+   "value": "Y\"X İİ#:  ?\n\n># </ا Y 　-Y",
+   "selection": [
+    25,
+    25
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "👨‍👩‍👧# 1b/ß? ",
+   "unsent": ">ßc日本İ\fbا#😀Y",
+   "value": "👨‍👩‍👧# 1b/ß?\n\n>ßc日本İ\fbا#😀Y",
+   "selection": [
+    31,
+    31
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "́\u001c/'א👨‍👩‍👧\u001f:",
+   "unsent": "ß.􏿿",
+   "value": "́\u001c/'א👨‍👩‍👧\u001f:\n\nß.􏿿",
+   "selection": [
+    21,
+    21
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "Yß",
+   "unsent": "&",
+   "value": "Yß\n\n&",
+   "selection": [
+    5,
+    5
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\fé<",
+   "unsent": " =Σ>",
+   "value": "\fé<\n\n =Σ>",
+   "selection": [
+    11,
+    11
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "_éا😀文\u000b",
+   "unsent": "한 0",
+   "value": "_éا😀文\n\n한 0",
+   "selection": [
+    12,
+    12
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "ا",
+   "unsent": "0ß.中 .10",
+   "value": "ا\n\n0ß.中 .10",
+   "selection": [
+    11,
+    11
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "&\u001c日本:c=  =",
+   "unsent": "ß 中‍>",
+   "value": "&\u001c日本:c=  =\n\nß 中‍>",
+   "selection": [
+    18,
+    18
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\u000bé Z\n/#Σé é#文",
+   "unsent": "‍   >c\n'Y‍\t한\n",
+   "value": "\u000bé Z\n/#Σé é#文\n\n‍   >c\n'Y‍\t한\n",
+   "selection": [
+    31,
+    31
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\t Z?‍9&\n9=a_\u001f\n",
+   "unsent": "_?1​ &中 􏿿\u001c\"=",
+   "value": "\t Z?‍9&\n9=a_\u001f\n\n_?1​ &中 􏿿\u001c\"=",
+   "selection": [
+    28,
+    28
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "‍./ \u000b:a ",
+   "unsent": "한\"-0",
+   "value": "‍./ \u000b:a\n\n한\"-0",
+   "selection": [
+    14,
+    14
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "Y\fb",
+   "unsent": "'-﻿ß é",
+   "value": "Y\fb\n\n'-﻿ß é",
+   "selection": [
+    12,
+    12
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "<中? ß 􏿿Z\u001f",
+   "unsent": "İ:>Ź",
+   "value": "<中? ß 􏿿Z\u001f\n\nİ:>Ź",
+   "selection": [
+    17,
+    17
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\u001c9 é9\r\\",
+   "unsent": "İا﻿ ́Σ",
+   "value": "\u001c9 é9\r\\\n\nİا﻿ ́Σ",
+   "selection": [
+    15,
+    15
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "? 😀\u000b<?中日本א　\u001c",
+   "unsent": ">",
+   "value": "? 😀\u000b<?中日本א　\u001c\n\n>",
+   "selection": [
+    17,
+    17
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\réé\ŕ\u001fZ\u001f<👨‍👩‍👧  ",
+   "unsent": "\"é文 😀日本👨‍👩‍👧&􏿿'",
+   "value": "\réé\ŕ\u001fZ\u001f<👨‍👩‍👧\n\n\"é文 😀日本👨‍👩‍👧&􏿿'",
+   "selection": [
+    41,
+    41
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "👨‍👩‍👧‍ b/é́X　👨‍👩‍👧é",
+   "unsent": "&é",
+   "value": "👨‍👩‍👧‍ b/é́X　👨‍👩‍👧é\n\n&é",
+   "selection": [
+    29,
+    29
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "",
+   "unsent": " \t日本\\ 中a\u000béb\f\r0\u001f",
+   "value": " \t日本\\ 中a\u000béb\f\r0\u001f",
+   "selection": [
+    16,
+    16
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": " ",
+   "unsent": " 1Zb/👨‍👩‍👧_X中",
+   "value": " 1Zb/👨‍👩‍👧_X中",
+   "selection": [
+    16,
+    16
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "İ\u001c中9　Z1é􏿿日本=ß/_",
+   "unsent": "İ\\‍<",
+   "value": "İ\u001c中9　Z1é􏿿日本=ß/_\n\nİ\\‍<",
+   "selection": [
+    22,
+    22
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": " \u000b中\u001f\\‍\u001c",
+   "unsent": "c‍中 <1 ",
+   "value": " \u000b中\u001f\\‍\u001c\n\nc‍中 <1 ",
+   "selection": [
+    16,
+    16
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "‍文😀文\u000b",
+   "unsent": "ß　 &ß日本　\f́",
+   "value": "‍文😀文\n\nß　 &ß日本　\f́",
+   "selection": [
+    17,
+    17
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\n👨‍👩‍👧 ﻿\\\u001cX\f",
+   "unsent": "􏿿\u001c 文 한​-",
+   "value": "\n👨‍👩‍👧 ﻿\\\u001cX\n\n􏿿\u001c 文 한​-",
+   "selection": [
+    25,
+    25
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\rا中:1中9cY",
+   "unsent": "0 : 中 ",
+   "value": "\rا中:1中9cY\n\n0 : 中 ",
+   "selection": [
+    18,
+    18
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": ">日本​0? \f",
+   "unsent": "/́Σ.中 _=Y中‍\\",
+   "value": ">日本​0?\n\n/́Σ.中 _=Y中‍\\",
+   "selection": [
+    20,
+    20
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "<éé-Y \fZ",
+   "unsent": "א9 &ا​😀\nאΣ.日本",
+   "value": "<éé-Y \fZ\n\nא9 &ا​😀\nאΣ.日本",
+   "selection": [
+    26,
+    26
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "b👨‍👩‍👧<",
+   "unsent": " ‍.\\\u000b'& &􏿿",
+   "value": "b👨‍👩‍👧<\n\n ‍.\\\u000b'& &􏿿",
+   "selection": [
+    23,
+    23
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "aZ#\"Z　ااXΣ/?&",
+   "unsent": "Z  　?",
+   "value": "aZ#\"Z　ااXΣ/?&\n\nZ  　?",
+   "selection": [
+    20,
+    20
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "Z​",
+   "unsent": "　中👨‍👩‍👧b.한İ9 1 ‍ا",
+   "value": "Z​\n\n　中👨‍👩‍👧b.한İ9 1 ‍ا",
+   "selection": [
+    24,
+    24
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": ":",
+   "unsent": "\">日本　é ß",
+   "value": ":\n\n\">日本　é ß",
+   "selection": [
+    13,
+    13
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "c文&ا/中\u001c",
+   "unsent": "-﻿👨‍👩‍👧= א\u000b.>'",
+   "value": "c文&ا/中\u001c\n\n-﻿👨‍👩‍👧= א\u000b.>'",
+   "selection": [
+    27,
+    27
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\u001c\tا\u001fé'",
+   "unsent": "﻿􏿿😀 ",
+   "value": "\u001c\tا\u001fé'\n\n﻿􏿿😀 ",
+   "selection": [
+    14,
+    14
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "‍ ß\t\f>\t😀&\f:",
+   "unsent": "􏿿#中👨‍👩‍👧　 　Σ",
+   "value": "‍ ß\t\f>\t😀&\f:\n\n􏿿#中👨‍👩‍👧　 　Σ",
+   "selection": [
+    31,
+    31
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\"́​a ا文Z\\👨‍👩‍👧-  1",
+   "unsent": "10 中",
+   "value": "\"́​a ا文Z\\👨‍👩‍👧-  1\n\n10 中",
+   "selection": [
+    27,
+    27
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "Y👨‍👩‍👧",
+   "unsent": "中",
+   "value": "Y👨‍👩‍👧\n\n中",
+   "selection": [
+    13,
+    13
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\\\\_>İ\u001c0_\n>\r0-",
+   "unsent": " ​\\한\\א文\\:é",
+   "value": "\\\\_>İ\u001c0_\n>\r0-\n\n ​\\한\\א文\\:é",
+   "selection": [
+    25,
+    25
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": " 0 ? İ\\",
+   "unsent": "#́Y􏿿? :\u001cΣ_",
+   "value": " 0 ? İ\\\n\n#́Y􏿿? :\u001cΣ_",
+   "selection": [
+    21,
+    21
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "👨‍👩‍👧",
+   "unsent": "‍\té0\u000b=ß　​- ß",
+   "value": "👨‍👩‍👧\n\n‍\té0\u000b=ß　​- ß",
+   "selection": [
+    23,
+    23
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "#😀'\\ :",
+   "unsent": "\\א\r\\中İ﻿\t👨‍👩‍👧 　\\_",
+   "value": "#😀'\\ :\n\n\\א\r\\中İ﻿\t👨‍👩‍👧 　\\_",
+   "selection": [
+    29,
+    29
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\"",
+   "unsent": "Zé-9a =_ 文\n<  ",
+   "value": "\"\n\nZé-9a =_ 文\n<  ",
+   "selection": [
+    17,
+    17
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\u000b éΣ  ",
+   "unsent": ": ​\t ",
+   "value": "\u000b éΣ\n\n: ​\t ",
+   "selection": [
+    11,
+    11
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": " ́\u001c\u000b",
+   "unsent": "\n한中>\u001f\\?\\ =0a‍ا",
+   "value": " ́\u001c\n\n\n한中>\u001f\\?\\ =0a‍ا",
+   "selection": [
+    20,
+    20
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": ":ا<\f",
+   "unsent": "é\f",
+   "value": ":ا<\n\né\f",
+   "selection": [
+    7,
+    7
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "",
+   "unsent": "\u001cاa0c\u001c​　é<Xß\n.",
+   "value": "\u001cاa0c\u001c​　é<Xß\n.",
+   "selection": [
+    15,
+    15
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "<0\u001c\r\n1",
+   "unsent": "#",
+   "value": "<0\u001c\r\n1\n\n#",
+   "selection": [
+    9,
+    9
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "  ",
+   "unsent": "﻿􏿿",
+   "value": "﻿􏿿",
+   "selection": [
+    3,
+    3
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "",
+   "unsent": "_",
+   "value": "_",
+   "selection": [
+    1,
+    1
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "> ßé ​_Σ&\t\u000b‍אé",
+   "unsent": "中'\u001f:א\\/",
+   "value": "> ßé ​_Σ&\t\u000b‍אé\n\n中'\u001f:א\\/",
+   "selection": [
+    24,
+    24
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "c '> \u001cßé&-\r",
+   "unsent": "a_אא中-Σ‍",
+   "value": "c '> \u001cßé&-\n\na_אא中-Σ‍",
+   "selection": [
+    22,
+    22
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\"ß 👨‍👩‍👧한\u000b1İ=-‍",
+   "unsent": "céZ",
+   "value": "\"ß 👨‍👩‍👧한\u000b1İ=-‍\n\ncéZ",
+   "selection": [
+    24,
+    24
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": ".　é/ Y >Y👨‍👩‍👧日本한",
+   "unsent": "? #:\té​ \u001c é:",
+   "value": ".　é/ Y >Y👨‍👩‍👧日本한\n\n? #:\té​ \u001c é:",
+   "selection": [
+    36,
+    36
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "  Y _\"‍c文é&\ré​",
+   "unsent": "\\",
+   "value": "  Y _\"‍c文é&\ré​\n\n\\",
+   "selection": [
+    17,
+    17
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "􏿿=́\nΣ",
+   "unsent": "Σ",
+   "value": "􏿿=́\nΣ\n\nΣ",
+   "selection": [
+    10,
+    10
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "文<>X#ΣY한﻿Σa",
+   "unsent": " ا",
+   "value": "文<>X#ΣY한﻿Σa\n\n ا",
+   "selection": [
+    16,
+    16
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": ".😀Xé 0​>\u000b日本Y 😀",
+   "unsent": "﻿\\",
+   "value": ".😀Xé 0​>\u000b日本Y 😀\n\n﻿\\",
+   "selection": [
+    22,
+    22
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "ا文9 X<　Y'   b",
+   "unsent": "İ ا\"文  ​Zא. ",
+   "value": "ا文9 X<　Y'   b\n\nİ ا\"文  ​Zא. ",
+   "selection": [
+    27,
+    27
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "﻿c‍9א#é􏿿ß",
+   "unsent": "日本 ﻿\f\r",
+   "value": "﻿c‍9א#é􏿿ß\n\n日本 ﻿\f\r",
+   "selection": [
+    18,
+    18
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "c/한&​a-_􏿿 ",
+   "unsent": ":​日本文ا",
+   "value": "c/한&​a-_􏿿\n\n:​日本文ا",
+   "selection": [
+    18,
+    18
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "􏿿Yb-.́1 .",
+   "unsent": "́X&= اX",
+   "value": "􏿿Yb-.́1 .\n\ńX&= اX",
+   "selection": [
+    19,
+    19
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "éאé‍ ",
+   "unsent": "​",
+   "value": "éאé‍\n\n​",
+   "selection": [
+    8,
+    8
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\"b b",
+   "unsent": "\u001c Σ",
+   "value": "\"b b\n\n\u001c Σ",
+   "selection": [
+    10,
+    10
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": ":/\u001f中é􏿿 Xé#:",
+   "unsent": "#&ا1#9\\ا ‍.文 0",
+   "value": ":/\u001f中é􏿿 Xé#:\n\n#&ا1#9\\ا ‍.文 0",
+   "selection": [
+    31,
+    31
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": " \u000bاé\t",
+   "unsent": "İ\u001f=日本_1 ",
+   "value": " \u000bاé\n\nİ\u001f=日本_1 ",
+   "selection": [
+    16,
+    16
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "ß",
+   "unsent": "",
+   "value": "ß\n\n",
+   "selection": [
+    4,
+    4
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "ا10　:0😀é  ",
+   "unsent": "0́YX􏿿   >-",
+   "value": "ا10　:0😀é\n\n0́YX􏿿   >-",
+   "selection": [
+    24,
+    24
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "aXbcΣ中👨‍👩‍👧א",
+   "unsent": " 한Y\n﻿:  😀X",
+   "value": "aXbcΣ中👨‍👩‍👧א\n\n 한Y\n﻿:  😀X",
+   "selection": [
+    29,
+    29
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "#bb\u000b​é‍﻿",
+   "unsent": "X1&",
+   "value": "#bb\u000b​é‍\n\nX1&",
+   "selection": [
+    12,
+    12
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "1=éY-_",
+   "unsent": " ́>0a",
+   "value": "1=éY-_\n\n ́>0a",
+   "selection": [
+    14,
+    14
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "İ<\f ",
+   "unsent": "\fZ İİ\f́",
+   "value": "İ<\n\n\fZ İİ\f́",
+   "selection": [
+    12,
+    12
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "&/:​اİ<Σ ",
+   "unsent": " İ​?1́😀文<􏿿",
+   "value": "&/:​اİ<Σ\n\n İ​?1́😀文<􏿿",
+   "selection": [
+    23,
+    23
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "́文? '​1\fé<",
+   "unsent": ":文한́<ß日本ßΣZc.😀",
+   "value": "́文? '​1\fé<\n\n:文한́<ß日本ßΣZc.😀",
+   "selection": [
+    28,
+    28
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": " ß\r ‍é",
+   "unsent": "é",
+   "value": " ß\r ‍é\n\né",
+   "selection": [
+    10,
+    10
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "Σ ﻿_한",
+   "unsent": " Y.​  ",
+   "value": "Σ ﻿_한\n\n Y.​  ",
+   "selection": [
+    13,
+    13
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\f\\c &\\ \t\"   א",
+   "unsent": "ا􏿿 \u001f​Y􏿿􏿿9/",
+   "value": "\f\\c &\\ \t\"   א\n\nا􏿿 \u001f​Y􏿿􏿿9/",
+   "selection": [
+    28,
+    28
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "éé　=-'0>",
+   "unsent": "#b中-\r􏿿\"\n",
+   "value": "éé　=-'0>\n\n#b中-\r􏿿\"\n",
+   "selection": [
+    21,
+    21
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "&9é日本",
+   "unsent": "<:\"",
+   "value": "&9é日本\n\n<:\"",
+   "selection": [
+    11,
+    11
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "'/",
+   "unsent": "X‍ا  : Yا:中",
+   "value": "'/\n\nX‍ا  : Yا:中",
+   "selection": [
+    15,
+    15
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "\né‍#\\.",
+   "unsent": "unsent",
+   "value": "\né‍#\\.\n\nunsent",
+   "selection": [
+    14,
+    14
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  },
+  {
+   "current": "​.한日本​",
+   "unsent": "ßX　‍_&  #􏿿 ",
+   "value": "​.한日本​\n\nßX　‍_&  #􏿿 ",
+   "selection": [
+    20,
+    20
+   ],
+   "events": [
+    "input:bubbles"
+   ],
+   "focused": 1,
+   "unsent_after": "",
+   "bar_hidden": true
+  }
+ ],
+ "dismiss": {
+  "value": "other",
+  "focused": 1,
+  "events": [],
+  "unsent_after": "",
+  "bar_hidden": true
+ }
+}

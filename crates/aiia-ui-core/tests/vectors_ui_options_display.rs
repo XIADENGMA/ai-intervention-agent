@@ -14,6 +14,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 use aiia_contract::vectors::{self, Replay};
+use aiia_types::Task;
 use aiia_ui_core::options_display::{
     OptionBox, OptionsPage, PLACEHOLDER_KEY, PlaceholderPage, Want, box_id, remembers,
     show_remembered, update_options_display, update_placeholder,
@@ -398,13 +399,16 @@ fn run_scenario(env: &Value, steps: &[Value]) -> Vec<Value> {
             }
             "remember" => {
                 let id = task_id(&step["id"]);
-                let open = remembers(
-                    &id,
-                    script
-                        .tasks
-                        .iter()
-                        .map(|(id, status)| (id.as_str(), status.as_str())),
-                );
+                let list: Vec<Task> = script
+                    .tasks
+                    .iter()
+                    .map(|(id, status)| Task {
+                        task_id: id.clone(),
+                        status: serde_json::from_value(json!(status)).expect("a status word"),
+                        ..Task::default()
+                    })
+                    .collect();
+                let open = remembers(&id, &list);
                 if open {
                     let set = (strings(&step["options"]), flags(&step["defaults"]));
                     match script.sets.iter_mut().find(|(other, _)| *other == id) {
