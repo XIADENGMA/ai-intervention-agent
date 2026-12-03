@@ -64,13 +64,6 @@ pub fn call(target: &JsValue, method: &str, args: &[&JsValue]) -> Result<JsValue
     function.apply(target, &list)
 }
 
-/// `console.debug(first)` when `window.AIIA_DEBUG` is set: `_debugLog` of `multi_task.js`.
-pub fn debug_log(message: &str) {
-    if global_flag("AIIA_DEBUG") {
-        console::debug_1(&key(message));
-    }
-}
-
 /// `console.warn(what, error)`.
 pub fn warn(what: &str, error: &JsValue) {
     console::warn_2(&key(what), error);
