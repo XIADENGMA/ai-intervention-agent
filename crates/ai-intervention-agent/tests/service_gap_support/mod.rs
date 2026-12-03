@@ -107,6 +107,26 @@ impl Rig {
             spawner,
             Arc::clone(spawner) as Arc<_>,
             quiet_keeper(),
+            true,
+            tweak,
+        )
+    }
+
+    /// [`Rig::new`] for a provider whose configuration has no file name, so that no start lock
+    /// can sit beside it (`SimpleNamespace(config_file=None)` in the Python file).
+    pub fn without_a_config_file(
+        config: Config,
+        own: &str,
+        spawner: &Arc<FakeSpawner>,
+        tweak: impl FnOnce(&mut Timing),
+    ) -> Self {
+        Self::assemble(
+            config,
+            own,
+            spawner,
+            Arc::clone(spawner) as Arc<_>,
+            quiet_keeper(),
+            false,
             tweak,
         )
     }
@@ -120,7 +140,7 @@ impl Rig {
         spawner: Arc<dyn Spawner>,
         tweak: impl FnOnce(&mut Timing),
     ) -> Self {
-        Self::assemble(config, own, fake, spawner, quiet_keeper(), tweak)
+        Self::assemble(config, own, fake, spawner, quiet_keeper(), true, tweak)
     }
 
     /// [`Rig::new`] with a keeper of the test, such as one that renews every few milliseconds.
@@ -137,6 +157,7 @@ impl Rig {
             spawner,
             Arc::clone(spawner) as Arc<_>,
             keeper,
+            true,
             tweak,
         )
     }
@@ -147,6 +168,7 @@ impl Rig {
         fake: &Arc<FakeSpawner>,
         spawner: Arc<dyn Spawner>,
         keeper: LeaseKeeper,
+        named_config_file: bool,
         tweak: impl FnOnce(&mut Timing),
     ) -> Self {
         let dir = tempfile::tempdir().expect("temp dir");
@@ -170,7 +192,7 @@ impl Rig {
                 clock: Arc::new(SystemClock::new()),
                 timing,
                 data_dir: dir.path().to_path_buf(),
-                config_file: Some(dir.path().join("config.toml")),
+                config_file: named_config_file.then(|| dir.path().join("config.toml")),
             },
             own,
         );

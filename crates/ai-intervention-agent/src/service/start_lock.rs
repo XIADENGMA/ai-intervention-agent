@@ -11,7 +11,7 @@
 
 use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::time::Duration;
 
 use tokio::time::{Instant, sleep};
@@ -51,7 +51,14 @@ pub fn lock_path(config_file: &Path, port: i64) -> PathBuf {
     } else {
         Path::new("")
     });
-    parent.join(format!(".web-ui-start-{port}.lock"))
+    // `pathlib` writes a path without its `.` parts and its doubled slashes: `./a/./b` is `a/b`.
+    // `components` drops the doubled slashes and the inner dots, and keeps a dot at the start.
+    let mut path: PathBuf = parent
+        .components()
+        .filter(|part| !matches!(part, Component::CurDir))
+        .collect();
+    path.push(format!(".web-ui-start-{port}.lock"));
+    path
 }
 
 /// The lock, held for as long as this value lives. The system lets it go when the file is
@@ -151,6 +158,17 @@ fn try_lock(file: &File) -> Result<bool, LockError> {
 /// `_take_file_lock`: wait up to `timing.wait` for the exclusive lock on `path`. `Ok(None)` when
 /// it was not free in time. The lock is tried once before the time is looked at.
 pub async fn take(path: &Path, timing: LockTiming) -> Result<Option<StartLock>, LockError> {
+    take_with(path, timing, try_lock).await
+}
+
+/// [`take`] with the operation that tries the lock given. A test plays a file system that cannot
+/// lock with it: no real file system on every system refuses, and Python's test patches the same
+/// function.
+async fn take_with(
+    path: &Path,
+    timing: LockTiming,
+    mut try_lock: impl FnMut(&File) -> Result<bool, LockError>,
+) -> Result<Option<StartLock>, LockError> {
     let file = open(path)?;
     let deadline = Instant::now() + timing.wait;
     while !try_lock(&file)? {
@@ -162,6 +180,15 @@ pub async fn take(path: &Path, timing: LockTiming) -> Result<Option<StartLock>, 
     Ok(Some(StartLock { file }))
 }
 
+/// The line that says a wait ran out. The number of seconds has no decimals, and a half goes to
+/// the even number, as in Python's `:.0f`.
+pub fn wait_ran_out_text(wait: Duration) -> String {
+    format!(
+        "另一个 MCP 进程启动 Web UI 超过 {:.0} 秒还没有结束，这里不再等它，自己继续启动",
+        wait.as_secs_f64()
+    )
+}
+
 /// `_one_mcp_process_starts_the_web_ui`: the lock for the start of one Web UI, or `None` when the
 /// start goes on without it. The cause is logged as Python logs it.
 pub async fn one_mcp_process_starts(
@@ -169,15 +196,24 @@ pub async fn one_mcp_process_starts(
     port: i64,
     timing: LockTiming,
 ) -> Option<StartLock> {
+    one_mcp_process_starts_with(path, port, timing, try_lock).await
+}
+
+async fn one_mcp_process_starts_with(
+    path: Option<&Path>,
+    port: i64,
+    timing: LockTiming,
+    try_lock: impl FnMut(&File) -> Result<bool, LockError>,
+) -> Option<StartLock> {
     let path = path?;
-    match take(path, timing).await {
+    match take_with(path, timing, try_lock).await {
         Ok(Some(lock)) => Some(lock),
         Ok(None) => {
             crate::warning_once!(
                 target: MANAGER_LOGGER,
                 format!("start-lock-wait:{port}"),
-                "另一个 MCP 进程启动 Web UI 超过 {:.0} 秒还没有结束，这里不再等它，自己继续启动",
-                timing.wait.as_secs_f64()
+                "{}",
+                wait_ran_out_text(timing.wait)
             );
             None
         }
@@ -296,5 +332,47 @@ mod tests {
     #[tokio::test]
     async fn no_path_means_no_lock_and_no_noise() {
         assert!(one_mcp_process_starts(None, 8080, quick()).await.is_none());
+    }
+
+    /// A file system that refuses every lock, such as a network share. Python's tests patch
+    /// `_try_lock` to raise `ENOLCK`.
+    fn no_locks(_: &File) -> Result<bool, LockError> {
+        Err(LockError::new(
+            io::Error::from(io::ErrorKind::Unsupported),
+            None,
+        ))
+    }
+
+    /// A long wait and a long pause: a caller that waits for a lock that never comes is slow.
+    fn patient() -> LockTiming {
+        LockTiming {
+            wait: Duration::from_secs(5),
+            poll: Duration::from_secs(5),
+        }
+    }
+
+    #[tokio::test]
+    async fn a_file_system_that_cannot_lock_is_an_error_and_is_not_waited_for() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let mut tried = 0;
+        let started = Instant::now();
+        let outcome = take_with(&dir.path().join("start.lock"), patient(), |file| {
+            tried += 1;
+            no_locks(file)
+        })
+        .await;
+        assert!(outcome.is_err());
+        assert_eq!(tried, 1, "no second try");
+        assert!(started.elapsed() < Duration::from_secs(1));
+    }
+
+    #[tokio::test]
+    async fn a_file_system_without_locks_lets_the_start_go_on_at_once() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let path = dir.path().join("start.lock");
+        let started = Instant::now();
+        let lock = one_mcp_process_starts_with(Some(&path), 1, patient(), no_locks).await;
+        assert!(lock.is_none());
+        assert!(started.elapsed() < Duration::from_secs(1));
     }
 }
