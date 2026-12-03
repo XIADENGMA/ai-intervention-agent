@@ -49,6 +49,7 @@ brotli = "9"
 comrak = { version = "1.2", default-features = false }
 getrandom = "0.4"
 indexmap = "2"
+libc = "0.2"
 regex = "1"
 scraper = "0.29"
 sha2 = "0.11"
@@ -56,6 +57,7 @@ flate2 = "1"
 ruzstd = "0.9"
 unicode-general-category = "1"
 unicode-normalization = "0.1"
+url = "2"
 
 # Native: runtime, web, MCP
 tokio = { version = "1", features = ["full"] }
