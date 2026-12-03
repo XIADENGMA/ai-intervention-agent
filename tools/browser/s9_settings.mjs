@@ -462,7 +462,7 @@ const panelState = (page) =>
     const host = (text) =>
       String(text)
         .replace(/\d{1,3}(?:\.\d{1,3}){3}:\d+/g, "HOST")
-        .replace(/\/[^ "'<>]*aiia-ui-s9-browser[a-z-]*\/[a-z-]+-(?:old|new)\/(?:oracle|rust)-state\//g, "/WORK/")
+        .replace(/\/[^ "'<>]*aiia-ui-s9-browser[a-z0-9-]*\/[a-z-]+-(?:old|new)\/(?:oracle|rust)-state\//g, "/WORK/")
         .replace(/\bCmd\+/g, "Ctrl+")
         .replace(/\bOption\+/g, "Alt+");
     const norm = (text) => host(String(text || "").replace(/\s+/g, " ").trim());
@@ -1561,7 +1561,7 @@ const openState = (page) =>
     const host = (text) =>
       String(text)
         .replace(/\d{1,3}(?:\.\d{1,3}){3}:\d+/g, "HOST")
-        .replace(/\/[^ "'<>]*aiia-ui-s9-browser[a-z-]*\/[a-z-]+-(?:old|new)\/(?:oracle|rust)-state\//g, "/WORK/");
+        .replace(/\/[^ "'<>]*aiia-ui-s9-browser[a-z0-9-]*\/[a-z-]+-(?:old|new)\/(?:oracle|rust)-state\//g, "/WORK/");
     return {
       disabled: button.disabled,
       ariaDisabled: button.getAttribute("aria-disabled"),
