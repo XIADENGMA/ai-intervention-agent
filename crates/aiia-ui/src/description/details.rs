@@ -12,7 +12,7 @@
 use std::rc::Rc;
 
 use aiia_types::task::{TaskDetail, TaskDetailResponse};
-use aiia_ui_core::js::{encode_uri_component, number_to_string};
+use aiia_ui_core::js::encode_uri_component;
 use aiia_ui_web::http::HttpRequest;
 use leptos::prelude::*;
 
@@ -170,11 +170,11 @@ async fn load(ctx: AppCtx, page: &dyn DetailsPage, id: &TaskId) {
             seams
                 .countdown
                 .start(&TaskId::from(task.task_id.as_str()), remaining, total);
-            // A number the way a template string writes it, and `undefined` for a missing total.
+            // Plain `Display` writes whole seconds as a template string does, and the exact
+            // JavaScript number rules would add 13 KB of brotli to the page for a debug line.
             page.log_debug(&format!(
-                "First-time countdown start: {id}, remaining {}s / total {}s",
-                number_to_string(remaining),
-                total.map_or_else(|| "undefined".to_owned(), number_to_string),
+                "First-time countdown start: {id}, remaining {remaining}s / total {}s",
+                total.map_or_else(|| "undefined".to_owned(), |total| total.to_string()),
             ));
         }
         CountdownStart::Leave => {
