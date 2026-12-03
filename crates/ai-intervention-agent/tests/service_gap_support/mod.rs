@@ -8,6 +8,7 @@
 #![allow(dead_code)]
 
 pub mod http;
+pub mod hub;
 pub mod old_web_ui;
 pub mod program;
 pub mod real_server;

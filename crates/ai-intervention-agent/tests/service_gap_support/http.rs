@@ -8,14 +8,15 @@ use std::io::{Read, Write};
 use std::net::{Shutdown, TcpStream};
 use std::time::Duration;
 
-/// The method, the path and the `Host` header of one request.
+/// The method, the path, the `Host` header and the body of one request.
 pub struct Request {
     pub method: String,
     pub path: String,
     pub host: Option<String>,
+    pub body: Vec<u8>,
 }
 
-/// Read the head of a request and drain its body. `None` for a connection that sent nothing,
+/// Read the head of a request and its body. `None` for a connection that sent nothing,
 /// such as the port check of the manager.
 pub fn read_request(stream: &mut TcpStream) -> Option<Request> {
     // The accepted socket may inherit the mode of the listening one.
@@ -55,10 +56,19 @@ pub fn read_request(stream: &mut TcpStream) -> Option<Request> {
     while have < length {
         match stream.read(&mut chunk) {
             Ok(0) | Err(_) => break,
-            Ok(n) => have += n,
+            Ok(n) => {
+                bytes.extend_from_slice(&chunk[..n]);
+                have += n;
+            }
         }
     }
-    Some(Request { method, path, host })
+    let body = bytes[head_end..].to_vec();
+    Some(Request {
+        method,
+        path,
+        host,
+        body,
+    })
 }
 
 /// Write an answer and close the connection. `content_type` of `None` sends no such header.
