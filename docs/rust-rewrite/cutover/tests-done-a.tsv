@@ -257,7 +257,7 @@ tests/test_feat_mining3_placeholder.py	removed	covered: vector:tasks_queue, vect
 tests/test_feat_mining4_not_found_page.py	split	kept 1 of 3 top-level tests or classes that read files that stay (TestTemplateExists); removed the rest: they read the removed Python product or page scripts	5
 tests/test_feat_mining6_freeze_countdown.py	removed	covered: vector:tasks_queue, vector:tasks_write_routes, rust:crates/ai-intervention-agent/tests/gap_page_d_countdown_routes.rs, vector:ui_board, rust:crates/aiia-ui/tests/countdown_flow.rs	0
 tests/test_feat_mining8_ios_a2hs_hint.py	split	kept 2 of 5 top-level tests or classes that read files that stay (TestCssStyles, TestI18nKeys); removed the rest: they read the removed Python product or page scripts	10
-tests/test_feat_mining9_pwa_offline.py	open	6 of 33 fail: they read page-script strings that are gone; the template, service worker and offline page tests pass	33
+tests/test_feat_mining9_pwa_offline.py	split	kept 3 of 4 top-level tests or classes that read files that stay (TestOfflineHtml, TestServiceWorkerOfflineSupport, TestActivateCleanupDoesNotMisfire); removed the rest: they read the removed Python product or page scripts; the 6 tests of TestFlaskOfflineRoute (route decorator, Cache-Control, content type, limiter exemption of /offline.html) scanned the removed Flask route; the plan row (keep, n/a) names no evidence for those headers, so check the Rust route vectors	27
 tests/test_feat_modal_keydown_handler_pairing_r338.py	removed	n/a: listener pairing form of JS modals	0
 tests/test_feat_module_level_cache_reset_audit_r352.py	removed	n/a: module level caches of Python modules can be reset	0
 tests/test_feat_noise_levels_bilingual_parity_r408.py	kept		10
