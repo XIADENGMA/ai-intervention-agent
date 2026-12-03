@@ -1468,7 +1468,7 @@ async function checkInstall(engine, browser, running, rustServer) {
 }
 
 const OFFLINE_TITLE = "Offline · AI Intervention Agent";
-const OFFLINE_FILES = ["/static/css/main.css", "/static/js/notification-manager.js"];
+const OFFLINE_FILES = ["/static/css/main.css", "/static/js/code-highlight.js"];
 
 // The offline page sets a mark in the session storage and reloads. The scripts of the app remove
 // the mark at once, so the page that follows the recovery keeps a copy for the check.
