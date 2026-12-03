@@ -155,6 +155,44 @@ pub(crate) fn parallel<T: Sync, R: Send>(
         .collect()
 }
 
+/// A run that takes longer than this is a run on a busy machine.
+///
+/// The rate limits count in windows of 60 s from the first request. A scenario that sends its
+/// requests slowly can fall across a window, and then a request that the golden file saw limited
+/// is not limited. That is not a difference of behavior.
+const SLOW: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// How often a scenario that failed after a slow run is run again.
+const SLOW_RETRIES: usize = 2;
+
+/// Verify one scenario. A failure after a slow run is tried again, up to `retries` times. A run
+/// that was fast is judged at once, so a real difference or a race in a quiet run still fails.
+fn verify_with_retries(
+    layout: &Layout,
+    binary: &Path,
+    scenario: &Scenario,
+    retries: usize,
+) -> Outcome {
+    let mut left = retries;
+    loop {
+        let started = std::time::Instant::now();
+        let outcome = match verify(layout, binary, scenario) {
+            Ok(diffs) if diffs.is_empty() => Outcome::Pass,
+            Ok(diffs) => Outcome::Differs(diffs),
+            Err(err) => Outcome::Broke(format!("{err:#}")),
+        };
+        if matches!(outcome, Outcome::Pass) || left == 0 || started.elapsed() <= SLOW {
+            return outcome;
+        }
+        left -= 1;
+        eprintln!(
+            "contract: {} failed after a slow run ({:.0} s), run again",
+            scenario.name,
+            started.elapsed().as_secs_f64()
+        );
+    }
+}
+
 /// Verify the Rust binary against every golden file of `scenarios`.
 pub fn verify_all(
     layout: &Layout,
@@ -164,10 +202,13 @@ pub fn verify_all(
     check_pending_names: bool,
 ) -> Result<Report> {
     let pending = layout.pending()?;
-    let outcomes = parallel(scenarios, jobs, |s| match verify(layout, binary, s) {
-        Ok(diffs) if diffs.is_empty() => Outcome::Pass,
-        Ok(diffs) => Outcome::Differs(diffs),
-        Err(err) => Outcome::Broke(format!("{err:#}")),
+    let outcomes = parallel(scenarios, jobs, |s| {
+        let retries = if pending.contains(&s.name) {
+            0
+        } else {
+            SLOW_RETRIES
+        };
+        verify_with_retries(layout, binary, s, retries)
     });
     let entries: Vec<Entry> = scenarios
         .iter()

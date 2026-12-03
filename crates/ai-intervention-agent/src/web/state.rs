@@ -19,6 +19,7 @@ use super::auth::SignInFailures;
 use super::cors::Cors;
 use super::hosts::{FixedCards, NetworkCards, SystemCards, TrustedHosts, build_trusted_hosts};
 use super::limiter::Limiter;
+use super::single_task::SingleTask;
 use super::sse::EventBus;
 
 /// The wall time that a state for tests starts at: 2023-11-14 22:13:20 UTC.
@@ -87,6 +88,9 @@ pub struct Shared {
     pub sign_in_failures: SignInFailures,
     /// The bus of server-sent events (`_sse_bus` in Python).
     pub events: EventBus,
+    /// The prompt and the answer of the single-task page (`current_prompt` and its neighbours in
+    /// `WebFeedbackUI`).
+    pub single_task: SingleTask,
     pub started_at: Instant,
     access: Mutex<Option<AccessLoad>>,
     shutdown: Notify,
@@ -155,6 +159,7 @@ impl AppState {
             notifier,
             limiter: Limiter::new(),
             events,
+            single_task: SingleTask::default(),
             started_at: Instant::now(),
             access: Mutex::new(None),
             shutdown: Notify::new(),
