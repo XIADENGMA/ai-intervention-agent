@@ -1,0 +1,306 @@
+{
+  "name": "gap_system_cross_origin_routes",
+  "about": "A page of another site posts to every route that can change state, and every one of them answers 403 before its handler runs. The probes at the end show that no handler ran: no task, no token, the same log level, no stored answer.",
+  "steps": [
+    {
+      "op": "request",
+      "id": "api_close",
+      "method": "POST",
+      "path": "/api/close",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_lease",
+      "method": "POST",
+      "path": "/api/lease",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_lease_release",
+      "method": "POST",
+      "path": "/api/lease/release",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_notify_new_tasks",
+      "method": "POST",
+      "path": "/api/notify-new-tasks",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_reset_feedback_config",
+      "method": "POST",
+      "path": "/api/reset-feedback-config",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_session",
+      "method": "POST",
+      "path": "/api/session",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_submit",
+      "method": "POST",
+      "path": "/api/submit",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_system_ios_a2hs_dismiss",
+      "method": "POST",
+      "path": "/api/system/ios-a2hs-dismiss",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_system_log_level",
+      "method": "POST",
+      "path": "/api/system/log-level",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_system_notifications_test",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_system_open_config_file",
+      "method": "POST",
+      "path": "/api/system/open-config-file",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_system_rotate_api_token",
+      "method": "POST",
+      "path": "/api/system/rotate-api-token",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_tasks",
+      "method": "POST",
+      "path": "/api/tasks",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_tasks_t_1_activate",
+      "method": "POST",
+      "path": "/api/tasks/t-1/activate",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_tasks_t_1_close",
+      "method": "POST",
+      "path": "/api/tasks/t-1/close",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_tasks_t_1_extend",
+      "method": "POST",
+      "path": "/api/tasks/t-1/extend",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_tasks_t_1_freeze",
+      "method": "POST",
+      "path": "/api/tasks/t-1/freeze",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_tasks_t_1_submit",
+      "method": "POST",
+      "path": "/api/tasks/t-1/submit",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_test_bark",
+      "method": "POST",
+      "path": "/api/test-bark",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_update",
+      "method": "POST",
+      "path": "/api/update",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_update_feedback_config",
+      "method": "POST",
+      "path": "/api/update-feedback-config",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_update_language",
+      "method": "POST",
+      "path": "/api/update-language",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "api_update_notification_config",
+      "method": "POST",
+      "path": "/api/update-notification-config",
+      "headers": {
+        "Origin": "https://evil.example",
+        "Sec-Fetch-Site": "cross-site",
+        "Content-Type": "application/json"
+      },
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "probe_tasks",
+      "method": "GET",
+      "path": "/api/tasks"
+    },
+    {
+      "op": "request",
+      "id": "probe_token",
+      "method": "GET",
+      "path": "/api/system/api-token-info"
+    },
+    {
+      "op": "request",
+      "id": "probe_level",
+      "method": "GET",
+      "path": "/api/system/log-level"
+    },
+    {
+      "op": "request",
+      "id": "probe_feedback",
+      "method": "GET",
+      "path": "/api/feedback"
+    }
+  ]
+}

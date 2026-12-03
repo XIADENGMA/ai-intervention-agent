@@ -4,11 +4,13 @@
 //! reads it back, only to show in `get_status` what the last run left undone. Nothing is sent
 //! again. The file holds the titles and bodies of notifications, so only the owner may read it.
 
-use std::fs::{self, OpenOptions};
-use std::io::{self, Write};
+use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
+
+use crate::config::files;
 
 use super::models::NotificationEvent;
 use super::pyjson::dumps_compact;
@@ -145,7 +147,11 @@ fn is_schema_version(value: &Value) -> bool {
     }
 }
 
-/// Write beside the file and rename over it, so that a reader never sees half a file.
+/// Write beside the file and rename over it, so that a reader never sees half a file. The
+/// temporary file goes through the helper of the config module: it is created with mode 0600, and
+/// one that an older version left behind is narrowed before the first byte goes in, so the mode
+/// does not follow the old inode into the file that replaces the real one
+/// (`test_files_with_secrets_are_owner_only_r827`).
 fn write_replacing(path: &Path, text: &str) -> io::Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
@@ -153,28 +159,8 @@ fn write_replacing(path: &Path, text: &str) -> io::Result<()> {
     let mut tmp_name = path.as_os_str().to_owned();
     tmp_name.push(".tmp");
     let tmp = PathBuf::from(tmp_name);
-    write_owner_only(&tmp, text)?;
+    files::write_text_owner_only(&tmp, text, true)?;
     fs::rename(&tmp, path)
-}
-
-/// Create the file with mode 0600, and tighten one that exists, before the first byte goes in.
-fn write_owner_only(path: &Path, text: &str) -> io::Result<()> {
-    let mut options = OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let mut file = options.open(path)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        if let Err(error) = file.set_permissions(fs::Permissions::from_mode(0o600)) {
-            tracing::debug!(%error, "the mode of the in-flight file could not be tightened");
-        }
-    }
-    file.write_all(text.as_bytes())
 }
 
 /// `datetime.fromtimestamp(timestamp, UTC).isoformat()`: the microseconds are rounded half to
