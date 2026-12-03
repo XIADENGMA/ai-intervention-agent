@@ -1,12 +1,13 @@
-"""跨文件运行时不变量：设计 token、i18n、配置传播与集成契约。"""
+"""跨文件运行时不变量：设计 token、i18n、配置传播与集成契约。
+
+The Rust cutover removed the Python code that this file tested. The tests that called the removed Flask app and the Python modules are gone. The checks of design tokens, locales and config files stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
+"""
 
 import json
 import re
 import tomllib
 import unittest
 from pathlib import Path
-
-from werkzeug.exceptions import HTTPException, NotFound
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WEB_LOCALES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
@@ -324,51 +325,6 @@ class TestLocaleParity(unittest.TestCase):
         )
 
 
-# 4. Configuration Propagation
-
-
-class TestConfigPropagation(unittest.TestCase):
-    """排查 Integration Gap：API 返回应包含所有必要的配置字段"""
-
-    @classmethod
-    def setUpClass(cls):
-        from ai_intervention_agent.web_ui import WebFeedbackUI
-
-        cls.ui = WebFeedbackUI(
-            prompt="配置传播测试",
-            task_id="config-prop-test",
-            port=8979,
-        )
-        cls.app = cls.ui.app
-        cls.app.config["TESTING"] = True
-        cls.client = cls.app.test_client()
-
-    def test_api_config_returns_language_field(self):
-        """/api/config 应返回 language 字段（TOML 配置传播到 API 响应）"""
-        resp = self.client.get("/api/config")
-        self.assertEqual(resp.status_code, 200)
-        data = json.loads(resp.data)
-        self.assertIn(
-            "language",
-            data,
-            "/api/config 响应缺少 language 字段（TOML web_ui.language 未传播到 API）",
-        )
-
-    def test_api_config_language_value_valid(self):
-        """/api/config 的 language 字段应是 auto 或 SUPPORTED_LANGS 里的一种"""
-        from ai_intervention_agent.i18n import SUPPORTED_LANGS
-
-        resp = self.client.get("/api/config")
-        self.assertEqual(resp.status_code, 200)
-        data = json.loads(resp.data)
-        lang = data.get("language", "")
-        self.assertIn(
-            lang,
-            ("auto", *SUPPORTED_LANGS),
-            f"language 值 '{lang}' 不在预期范围内",
-        )
-
-
 # 5. Extension Version Sanity
 
 
@@ -427,45 +383,9 @@ class TestProjectMetadataConsistency(unittest.TestCase):
 
 # 6. Static Resource Integrity
 
-_TEMPLATE_SRC_RE = re.compile(
-    r'(?:src|href)="((?:/static/|/icons/)[^"?]+|/manifest\.webmanifest)'
-)
-_JINJA_TAG_RE = re.compile(r"\{\{[^}]+\}\}")
-
-
-def _resolve_web_asset_path(ref: str) -> Path:
-    """把 ``/static/`` 等浏览器路由映射到 ``src/ai_intervention_agent/`` 下实体文件。"""
-    pkg_root = REPO_ROOT / "src" / "ai_intervention_agent"
-    clean = _JINJA_TAG_RE.sub("", ref).rstrip("/")
-    if clean == "/manifest.webmanifest":
-        return pkg_root / "icons" / "manifest.webmanifest"
-    return pkg_root / clean.lstrip("/")
-
 
 class TestStaticResourceIntegrity(unittest.TestCase):
     """排查 Build-time Resource Resolution Failure：模板引用的所有静态资源必须存在"""
-
-    def test_web_template_referenced_resources_exist(self):
-        """web_ui.html 中 <script src> 和 <link href> 引用的本地资源必须存在"""
-        template = TEMPLATES_DIR / "web_ui.html"
-        if not template.exists():
-            self.skipTest("web_ui.html 不存在")
-
-        html = template.read_text(encoding="utf-8")
-        refs = _TEMPLATE_SRC_RE.findall(html)
-        self.assertTrue(refs, "未提取到任何资源引用")
-
-        missing: list[str] = []
-        for ref in refs:
-            file_path = _resolve_web_asset_path(ref)
-            if not file_path.exists():
-                missing.append(ref)
-
-        if missing:
-            self.fail(
-                "以下静态资源在仓库中不存在（可能未构建或路径错误）：\n  "
-                + "\n  ".join(missing)
-            )
 
     def test_lottie_animation_resources_exist_and_valid(self):
         """Lottie 动画 JSON 文件必须存在且为有效 JSON"""
@@ -514,173 +434,6 @@ class TestStaticResourceIntegrity(unittest.TestCase):
                 "以下 JS 源文件缺少 .min.js（可能修改后未重新 minify）：\n  "
                 + "\n  ".join(f"{name}.js → {name}.min.js" for name in missing_min)
             )
-
-
-# 7. API Response Schema
-
-
-class TestAPIResponseSchema(unittest.TestCase):
-    """排查 Integration Gap：API 响应应包含所有客户端依赖的字段"""
-
-    @classmethod
-    def setUpClass(cls):
-        from ai_intervention_agent.web_ui import WebFeedbackUI
-
-        cls.ui = WebFeedbackUI(
-            prompt="API Schema 测试",
-            task_id="api-schema-test",
-            port=8978,
-        )
-        cls.app = cls.ui.app
-        cls.app.config["TESTING"] = True
-        cls.client = cls.app.test_client()
-
-    def test_api_config_schema_completeness(self):
-        """/api/config 应包含 prompt、has_content、language 三个字段"""
-        resp = self.client.get("/api/config")
-        self.assertEqual(resp.status_code, 200)
-        data = json.loads(resp.data)
-        required_fields = {"prompt", "has_content", "language"}
-        missing = required_fields - set(data.keys())
-        self.assertFalse(missing, f"/api/config 缺少字段: {missing}")
-
-    def test_api_tasks_schema_completeness(self):
-        """/api/tasks 应包含任务列表和统计信息"""
-        resp = self.client.get("/api/tasks")
-        self.assertEqual(resp.status_code, 200)
-        data = json.loads(resp.data)
-        self.assertIn("tasks", data, "/api/tasks 缺少 tasks 字段")
-        self.assertIn("stats", data, "/api/tasks 缺少 stats 字段")
-
-        stats = data["stats"]
-        stats_required = {"total", "active", "pending", "completed", "max"}
-        missing = stats_required - set(stats.keys())
-        self.assertFalse(missing, f"/api/tasks stats 缺少字段: {missing}")
-
-    def test_api_get_notification_config_schema(self):
-        """/api/get-notification-config 应返回通知配置结构"""
-        resp = self.client.get("/api/get-notification-config")
-        self.assertEqual(resp.status_code, 200)
-        data = json.loads(resp.data)
-        self.assertIn("config", data, "/api/get-notification-config 缺少 config 字段")
-
-        config = data["config"]
-        config_required = {"enabled", "web_enabled", "bark_enabled", "sound_enabled"}
-        missing = config_required - set(config.keys())
-        self.assertFalse(
-            missing, f"/api/get-notification-config config 缺少字段: {missing}"
-        )
-
-    def test_api_get_feedback_prompts_schema(self):
-        """/api/get-feedback-prompts 应返回反馈配置结构"""
-        resp = self.client.get("/api/get-feedback-prompts")
-        self.assertEqual(resp.status_code, 200)
-        data = json.loads(resp.data)
-        self.assertIn("status", data)
-        self.assertIn("config", data)
-        self.assertIn("meta", data)
-
-        config = data["config"]
-        config_required = {"frontend_countdown", "resubmit_prompt", "prompt_suffix"}
-        missing = config_required - set(config.keys())
-        self.assertFalse(
-            missing, f"/api/get-feedback-prompts config 缺少字段: {missing}"
-        )
-
-
-# 8. Config Round-trip
-
-
-class TestFeedbackConfigRoundTrip(unittest.TestCase):
-    """排查 Configuration Propagation Gap：保存的配置应能正确读回"""
-
-    @classmethod
-    def setUpClass(cls):
-        from ai_intervention_agent.web_ui import WebFeedbackUI
-
-        cls.ui = WebFeedbackUI(
-            prompt="反馈配置回路测试",
-            task_id="feedback-roundtrip",
-            port=8977,
-        )
-        cls.app = cls.ui.app
-        cls.app.config["TESTING"] = True
-        cls.client = cls.app.test_client()
-
-    def test_feedback_config_save_and_read_back(self):
-        """POST /api/update-feedback-config → GET /api/get-feedback-prompts → 值一致"""
-        save_data = {
-            "frontend_countdown": 120,
-            "resubmit_prompt": "测试-重调提示",
-            "prompt_suffix": "测试-后缀",
-        }
-        resp = self.client.post(
-            "/api/update-feedback-config",
-            data=json.dumps(save_data),
-            content_type="application/json",
-        )
-        self.assertEqual(resp.status_code, 200)
-
-        resp = self.client.get("/api/get-feedback-prompts")
-        self.assertEqual(resp.status_code, 200)
-        config = json.loads(resp.data).get("config", {})
-
-        self.assertEqual(
-            config.get("frontend_countdown"),
-            120,
-            "保存的 frontend_countdown 读回不一致",
-        )
-        self.assertEqual(
-            config.get("resubmit_prompt"),
-            "测试-重调提示",
-            "保存的 resubmit_prompt 读回不一致",
-        )
-        self.assertEqual(
-            config.get("prompt_suffix"),
-            "测试-后缀",
-            "保存的 prompt_suffix 读回不一致",
-        )
-
-
-class TestNotificationConfigRoundTrip(unittest.TestCase):
-    """排查 Configuration Propagation Gap：通知配置保存后应能正确读回"""
-
-    @classmethod
-    def setUpClass(cls):
-        from ai_intervention_agent.web_ui import WebFeedbackUI
-
-        cls.ui = WebFeedbackUI(
-            prompt="通知配置回路测试",
-            task_id="notify-roundtrip",
-            port=8976,
-        )
-        cls.app = cls.ui.app
-        cls.app.config["TESTING"] = True
-        cls.client = cls.app.test_client()
-
-    def test_notification_config_save_and_read_back(self):
-        """POST /api/update-notification-config → GET /api/get-notification-config → 值一致"""
-        save_data = {"barkEnabled": True, "barkDeviceKey": "roundtrip-key-test"}
-        resp = self.client.post(
-            "/api/update-notification-config",
-            data=json.dumps(save_data),
-            content_type="application/json",
-        )
-        self.assertEqual(resp.status_code, 200)
-
-        resp = self.client.get("/api/get-notification-config")
-        self.assertEqual(resp.status_code, 200)
-        config = json.loads(resp.data).get("config", {})
-
-        self.assertTrue(
-            config.get("bark_enabled"),
-            "保存的 bark_enabled 读回不一致",
-        )
-        self.assertEqual(
-            config.get("bark_device_key"),
-            "roundtrip-key-test",
-            "保存的 bark_device_key 读回不一致",
-        )
 
 
 # 9. I18n Dead Key Detection
@@ -743,26 +496,6 @@ class TestI18nDeadKeys(unittest.TestCase):
                 text = f.read_text(encoding="utf-8", errors="ignore")
                 keys.update(_JS_T_CALL_RE.findall(text))
         return keys
-
-    def test_web_locale_no_dead_keys(self):
-        """Web en.json 中不应存在未被 HTML/JS 引用的 dead key"""
-        used = self._collect_all_used_web_keys()
-        if not used:
-            self.skipTest("未提取到使用中的 key")
-
-        en_path = WEB_LOCALES_DIR / "en.json"
-        if not en_path.exists():
-            self.skipTest("en.json 不存在")
-
-        all_keys = _flatten_keys(_load_json(en_path))
-        dead = sorted(all_keys - used - self._pre_reserved_key_set())
-
-        if dead:
-            self.fail(
-                f"Web locale 中有 {len(dead)} 个 dead key（未被任何代码引用，可能是废弃翻译）：\n  "
-                + "\n  ".join(dead[:20])
-                + (f"\n  ...（共 {len(dead)} 个）" if len(dead) > 20 else "")
-            )
 
     def test_vscode_locale_no_dead_keys(self):
         """VS Code 扩展 en.json 中不应存在未被扩展源码引用的 dead key"""
@@ -990,90 +723,6 @@ class TestCSSVariableReferenceIntegrity(unittest.TestCase):
             )
 
 
-# 13. Client-Server Route Alignment
-
-_JS_FETCH_RELATIVE_RE = re.compile(
-    r"""fetch\s*\(\s*(?:SERVER_URL\s*\+\s*)?['"](/api/[^'"?]+)"""
-)
-
-
-class TestClientServerRouteAlignment(unittest.TestCase):
-    """前端 JS 调用的 /api/... 路由必须在 Flask 后端有注册"""
-
-    @classmethod
-    def setUpClass(cls):
-        from ai_intervention_agent.web_ui import WebFeedbackUI
-
-        cls.ui = WebFeedbackUI(
-            prompt="路由对齐测试",
-            task_id="route-align-test",
-            port=8975,
-        )
-        cls.app = cls.ui.app
-        cls.app.config["TESTING"] = True
-
-    def _extract_js_routes(self, directory: Path, glob: str = "*.js") -> set[str]:
-        routes: set[str] = set()
-        for f in sorted(directory.glob(glob)):
-            if ".min." in f.name:
-                continue
-            js = f.read_text(encoding="utf-8", errors="ignore")
-            routes.update(_JS_FETCH_RELATIVE_RE.findall(js))
-        return routes
-
-    def _route_matches_any_rule(self, route: str) -> bool:
-        """路径能被 Flask 路由表匹配（不管 HTTP 方法）就算已注册。"""
-        adapter = self.app.url_map.bind("localhost")
-        try:
-            adapter.match(route.rstrip("/") or "/", method="GET")
-        except NotFound:
-            return False
-        except HTTPException:
-            # 405（路径存在，只是方法不同）和 308（尾部斜杠重定向）都说明路径已注册
-            return True
-        return True
-
-    def test_route_matcher_is_exact(self):
-        """匹配走 Flask 路由表：同前缀的假路径不算已注册，带参数的真路径算"""
-        self.assertTrue(self._route_matches_any_rule("/api/config"))
-        self.assertTrue(self._route_matches_any_rule("/api/tasks/abc/close"))
-        self.assertFalse(self._route_matches_any_rule("/api/tasksfoo"))
-        self.assertFalse(self._route_matches_any_rule("/api/does-not-exist"))
-
-    def test_web_js_fetch_routes_exist_in_flask(self):
-        """Web JS 中 fetch('/api/...') 的路由必须在 Flask 中有注册"""
-        js_routes = self._extract_js_routes(STATIC_JS_DIR)
-        if not js_routes:
-            self.skipTest("未提取到 Web JS fetch 路由")
-
-        missing: list[str] = []
-        for route in sorted(js_routes):
-            if not self._route_matches_any_rule(route):
-                missing.append(route)
-
-        if missing:
-            self.fail(
-                "以下 API 路由在 JS 中被调用但 Flask 中未注册（运行时将 404）：\n  "
-                + "\n  ".join(missing)
-            )
-
-    def test_vscode_js_fetch_routes_exist_in_flask(self):
-        """VS Code 扩展 JS 中 fetch('/api/...') 的路由必须在 Flask 中有注册"""
-        routes = self._extract_js_routes(VSCODE_DIR)
-        self.assertTrue(routes, "未提取到 VS Code JS fetch 路由")
-
-        missing: list[str] = []
-        for route in sorted(routes):
-            if not self._route_matches_any_rule(route):
-                missing.append(route)
-
-        if missing:
-            self.fail(
-                "以下 API 路由在扩展 JS 中被调用但 Flask 中未注册：\n  "
-                + "\n  ".join(missing)
-            )
-
-
 # 14. WebView Message Type Handler Matching
 
 _POSTMESSAGE_TYPE_RE = re.compile(
@@ -1108,45 +757,6 @@ class TestWebviewMessageTypeMatching(unittest.TestCase):
             self.fail(
                 "以下 postMessage type 在 JS 中发送但 webview.ts 中无 case 处理"
                 "（消息将被静默丢弃）：\n  " + "\n  ".join(unhandled)
-            )
-
-
-# 15. Jinja2 Template Variable Injection
-
-_JINJA2_VARIABLE_RE = re.compile(r"\{\{\s*(\w+)[\s|]")
-
-
-class TestJinja2TemplateVariableInjection(unittest.TestCase):
-    """HTML 模板中使用的 Jinja2 变量必须在 Python 端 render_template 调用中提供"""
-
-    def test_all_template_variables_provided(self):
-        """web_ui.html 中的 {{ variable }} 必须在 _get_template_context() 中有提供"""
-        template = TEMPLATES_DIR / "web_ui.html"
-        if not template.exists():
-            self.skipTest("web_ui.html 不存在")
-
-        html = template.read_text(encoding="utf-8")
-        used_vars = set(_JINJA2_VARIABLE_RE.findall(html))
-        used_vars.discard("config")
-        used_vars.discard("request")
-        used_vars.discard("session")
-        used_vars.discard("g")
-        used_vars.discard("url_for")
-
-        from ai_intervention_agent.web_ui import WebFeedbackUI
-
-        ui = WebFeedbackUI(
-            prompt="模板变量测试",
-            task_id="tpl-var-test",
-            port=8974,
-        )
-        context_keys = set(ui._get_template_context().keys())
-
-        missing = sorted(used_vars - context_keys)
-        if missing:
-            self.fail(
-                "以下 Jinja2 变量在模板中使用但 _get_template_context() 未提供"
-                "（渲染时将为空或报错）：\n  " + "\n  ".join(missing)
             )
 
 
@@ -1329,18 +939,6 @@ class TestTOMLConfigIntegrity(unittest.TestCase):
         missing = [s for s in self._REQUIRED_SECTIONS if s not in data]
         if missing:
             self.fail(f"config.toml.default 缺少必要的 section: {missing}")
-
-    def test_config_web_ui_language_key_exists(self):
-        """config.toml.default [web_ui] 应包含 language 字段，默认值合法"""
-        from ai_intervention_agent.i18n import SUPPORTED_LANGS
-
-        web_ui = self._load().get("web_ui", {})
-        self.assertIn(
-            "language",
-            web_ui,
-            "config.toml.default [web_ui] 缺少 language 字段（语言切换将失效）",
-        )
-        self.assertIn(web_ui["language"], ("auto", *SUPPORTED_LANGS))
 
 
 # 20. Locale Nesting Depth Consistency

@@ -2,6 +2,8 @@
 
 ``i18n.setLang`` 把当前语言写入 ``localStorage['aiia-page-language']``；
 ``offline.html`` 优先读该值，无效时再按浏览器语言。在 Node ``vm`` 里运行 ``i18n.js`` 与离线页脚本。
+
+The Rust cutover removed the Python code that this file tested. The tests that ran the removed page script in Node are gone. The tests of the offline page stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -9,56 +11,12 @@ from __future__ import annotations
 import json
 import textwrap
 import unittest
-from pathlib import Path
 
 from tests.test_offline_reconnect_lifecycle_r452 import (
     _node_available,
     _offline_script,
     _run_node,
 )
-
-PAGE_I18N_JS = (
-    Path(__file__).resolve().parents[1]
-    / "src"
-    / "ai_intervention_agent"
-    / "static"
-    / "js"
-    / "i18n.js"
-)
-
-PAGE_HARNESS = """
-const fs = require('fs');
-const vm = require('vm');
-const writes = [];
-const failing = __FAILING__;
-const window = {
-  localStorage: {
-    setItem(key, value) {
-      if (failing) throw new Error('storage is off');
-      writes.push([key, value]);
-    },
-    getItem() { return null; },
-  },
-};
-const document = { documentElement: {} };
-const sandbox = { window, document, Map, Object, String, Array, Promise, console };
-vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(__JS__, 'utf8'), sandbox);
-const api = window.AIIA_I18N;
-const langs = [];
-for (const lang of ['zh-tw', 'en-US', 'zh-Hans-CN']) {
-  api.setLang(lang);
-  langs.push([api.getLang(), document.documentElement.lang]);
-}
-process.stdout.write(JSON.stringify({ writes, langs }));
-"""
-
-
-def _page(failing: bool) -> dict:
-    script = PAGE_HARNESS.replace("__JS__", json.dumps(str(PAGE_I18N_JS))).replace(
-        "__FAILING__", "true" if failing else "false"
-    )
-    return json.loads(_run_node(script))
 
 
 def _offline(stored: str | None, browser: str, throws: bool = False) -> dict:
@@ -127,27 +85,6 @@ def _offline(stored: str | None, browser: str, throws: bool = False) -> dict:
 
 
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
-class TestThePageRemembersItsLanguage(unittest.TestCase):
-    def test_set_lang_stores_the_language_it_settled_on(self) -> None:
-        out = _page(failing=False)
-        self.assertEqual(
-            out["writes"],
-            [
-                ["aiia-page-language", "zh-TW"],
-                ["aiia-page-language", "en"],
-                ["aiia-page-language", "zh-CN"],
-            ],
-        )
-
-    def test_without_storage_the_language_still_changes(self) -> None:
-        out = _page(failing=True)
-        self.assertEqual(out["writes"], [])
-        self.assertEqual(
-            out["langs"], [["zh-TW", "zh-TW"], ["en", "en"], ["zh-CN", "zh-CN"]]
-        )
-
-
-@unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestTheOfflinePageSpeaksIt(unittest.TestCase):
     def test_the_page_language_wins_over_the_browser(self) -> None:
         out = _offline("zh-CN", "en-US")
@@ -177,12 +114,6 @@ class TestTheOfflinePageSpeaksIt(unittest.TestCase):
 
     def test_unreadable_storage_falls_back_to_the_browser(self) -> None:
         self.assertEqual(_offline("zh-CN", "zh-TW", throws=True)["lang"], "zh-TW")
-
-    def test_both_sides_use_the_same_key(self) -> None:
-        written = {key for key, _ in _page(failing=False)["writes"]}
-        read = set(_offline(None, "en")["reads"])
-        self.assertEqual(written, {"aiia-page-language"})
-        self.assertIn("aiia-page-language", read)
 
 
 if __name__ == "__main__":

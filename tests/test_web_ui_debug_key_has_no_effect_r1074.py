@@ -8,18 +8,16 @@ This module checks: with ``web_ui.debug = true``, ``Flask.run`` still uses
 ``debug=False`` and ``use_reloader=False``; config still accepts the key; configuration
 pages and ``config.toml.default`` say web_ui ``debug`` has no effect while notification
 ``debug`` does.
+
+The Rust cutover removed the Python code that this file tested. Only the checks of the page text and the template stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
 
 import re
-import threading
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
-
-from ai_intervention_agent.config_manager import config_manager
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CONFIG_DEFAULT = REPO_ROOT / "config.toml.default"
@@ -63,40 +61,6 @@ def _template_comment_above(section: str, key: str) -> str:
             break
         comment.append(line)
     return "\n".join(reversed(comment))
-
-
-def test_a_true_value_does_not_turn_flask_debug_mode_on() -> None:
-    from ai_intervention_agent.web_ui import WebFeedbackUI
-
-    config_manager.update_section("web_ui", {"debug": True}, save=False)
-    try:
-        assert config_manager.get_section("web_ui")["debug"] is True
-        ui = WebFeedbackUI(prompt="r1074", task_id="r1074", port=19074)
-        with (
-            patch.object(ui.app, "run") as flask_run,
-            patch.object(ui, "_start_mdns_if_needed"),
-            patch.object(ui, "_stop_mdns"),
-        ):
-            # A worker thread: run() installs a SIGTERM handler when it is on the main one.
-            runner = threading.Thread(target=ui.run, name="r1074-run")
-            runner.start()
-            runner.join(timeout=30)
-            assert not runner.is_alive()
-    finally:
-        config_manager.update_section("web_ui", {"debug": False}, save=False)
-
-    flask_run.assert_called_once()
-    assert flask_run.call_args.kwargs["debug"] is False
-    assert flask_run.call_args.kwargs["use_reloader"] is False
-
-
-def test_the_configuration_still_accepts_and_keeps_the_key() -> None:
-    try:
-        config_manager.update_section("web_ui", {"debug": True}, save=False)
-        assert config_manager.get_section("web_ui")["debug"] is True
-    finally:
-        config_manager.update_section("web_ui", {"debug": False}, save=False)
-    assert "debug = false" in _template_section("web_ui")
 
 
 @pytest.mark.parametrize("language", sorted(PAGES))

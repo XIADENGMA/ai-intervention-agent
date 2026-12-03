@@ -5,6 +5,8 @@ A name counts as used if it appears as a whole word in other product JS or
 templates, excluding self-reference, dead-only callees, and bare export list
 entries. Comment and string mentions count; IIFE innards and homonym methods are
 blind spots. This is a cheap dead-code floor, not reachability analysis.
+
+The Rust cutover removed the Python code that this file tested. Only the scans over the script files that stay remain. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -251,32 +253,6 @@ class TestScriptsHaveNoUnusedSymbols(unittest.TestCase):
     def test_vscode_webview_scripts(self) -> None:
         unused = find_unused(*vscode_sources())
         self.assertEqual(unused, [], _hint(unused, "packages/vscode"))
-
-    def test_what_is_kept_on_purpose_is_still_unused(self) -> None:
-        unused = set(find_unused(*web_ui_sources()))
-        self.assertEqual(
-            sorted(KEPT_ON_PURPOSE - unused),
-            [],
-            "these are used now: take them off KEPT_ON_PURPOSE",
-        )
-
-    def test_the_scan_reads_the_scripts_it_should(self) -> None:
-        scripts, others = web_ui_sources()
-        self.assertIn("app.js", scripts)
-        self.assertIn("multi_task.js", scripts)
-        self.assertNotIn("prism.js", scripts)
-        self.assertNotIn("app.min.js", scripts)
-        self.assertIn("web_ui.html", others)
-        symbols = _all_symbols(scripts)
-        self.assertGreater(len([s for s in symbols if not s.klass]), 200)
-        self.assertGreater(len([s for s in symbols if s.klass]), 50)
-        names = {s.qualified for s in symbols}
-        self.assertIn("submitFeedback", names)
-        self.assertIn("DOMSecurity.createCopyButton", names)
-        self.assertIn("NotificationManager.getStatus", names)
-        vscode_scripts, vscode_others = vscode_sources()
-        self.assertIn("webview-ui.js", vscode_scripts)
-        self.assertIn("webview.ts", vscode_others)
 
 
 class TestUnusedSymbolScan(unittest.TestCase):

@@ -3,6 +3,8 @@
 The server already gives ``/static/js`` and ``/static/css`` responses with a
 ``?v=`` query a one-year immutable cache policy. This source-level invariant
 keeps the template wired to that policy, including import-map URLs.
+
+The Rust cutover removed the Python code that this file tested. The two checks of the template context are gone, because the Python app that built the context is gone. The two checks of the template URLs stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -49,31 +51,3 @@ def test_prism_preload_and_stylesheet_urls_match_exactly() -> None:
         "Prism CSS preload and stylesheet href must be byte-identical, "
         "including the version query, or browsers treat them as separate fetches"
     )
-
-
-def test_template_context_provides_every_static_asset_version_variable() -> None:
-    from ai_intervention_agent.web_ui import WebFeedbackUI
-
-    text = _template_without_comments()
-    variables = sorted(set(re.findall(r"\?v=\{\{\s*(\w+)\s*\}\}", text)))
-    ctx = WebFeedbackUI(
-        prompt="static version invariant", port=19002
-    )._get_template_context()
-
-    missing = [name for name in variables if name not in ctx]
-    empty = [name for name in variables if name in ctx and not str(ctx[name])]
-    assert missing == [], f"_get_template_context missing version variables: {missing}"
-    assert empty == [], f"_get_template_context returned empty versions: {empty}"
-
-
-def test_template_context_provides_locale_version_map() -> None:
-    from ai_intervention_agent.web_ui import WebFeedbackUI
-
-    ctx = WebFeedbackUI(
-        prompt="locale version invariant", port=19003
-    )._get_template_context()
-    versions = ctx.get("locale_versions")
-
-    assert isinstance(versions, dict), "locale_versions must be a JSON-serializable map"
-    assert set(versions) == {"en", "zh-CN", "zh-TW", "pseudo"}
-    assert all(str(value) for value in versions.values())

@@ -3,6 +3,8 @@
 同一份 JSON 出现在 uvx 块、Cursor/VS Code 徽章、提示词与 pip 备选里，漏改一处会静默漂移。
 
 A–F：导航锚点、配置一致、提示词含 raw 链接、Python 下限、SUPPORT/SECURITY、shields 徽章。
+
+The Rust cutover removed the Python code that this file tested. The checks of the uvx entry, the pip alternative and the Python floor are gone, because the README Quick start no longer has them. The checks of the navigation and the badges stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -28,9 +30,6 @@ RAW_BASE = "https://raw.githubusercontent.com/xiadengma/ai-intervention-agent/ma
 # README.md is the PyPI description and PyPI does not resolve relative targets, so it links with
 # absolute addresses; README.zh-CN.md is not on PyPI and keeps relative ones.
 DOC_BASE = "https://github.com/xiadengma/ai-intervention-agent/blob/main/"
-
-
-# helpers
 
 
 def _text(lang: str) -> str:
@@ -106,10 +105,6 @@ def _uvx_entry(lang: str) -> dict[str, Any]:
     return _server_entry(_fenced_blocks(_quick_start(lang), "json")[0])
 
 
-def _pip_entry(lang: str) -> dict[str, Any]:
-    return _server_entry(_fenced_blocks(_quick_start(lang), "json")[1])
-
-
 def _cursor_payload(lang: str) -> tuple[str, dict[str, Any]]:
     match = _must_match(
         r"cursor\.com/en/install-mcp\?name=([^&\s)]+)&config=([^)\s]+)", _text(lang)
@@ -149,11 +144,6 @@ def _pyproject() -> dict[str, Any]:
         (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     )
     return data
-
-
-def _python_floor() -> str:
-    requires: str = _pyproject()["project"]["requires-python"]
-    return _must_match(r">=\s*(\d+\.\d+)", requires).group(1)
 
 
 def _language_badge_href(href: str) -> str:
@@ -212,15 +202,6 @@ def test_nav_rows_point_at_the_same_sections_in_both_languages() -> None:
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("lang", LANGS)
-def test_uvx_snippet_is_the_canonical_entry(lang: str) -> None:
-    entry = _uvx_entry(lang)
-    assert entry["command"] == "uvx"
-    assert entry["args"] == [SERVER_NAME]
-    assert isinstance(entry["timeout"], int)
-    assert entry["autoApprove"] == ["interactive_feedback"]
-
-
 def test_uvx_snippet_is_identical_in_both_languages() -> None:
     assert _uvx_entry("en") == _uvx_entry("zh-CN")
 
@@ -237,27 +218,6 @@ def test_vscode_badge_installs_the_snippet(lang: str) -> None:
     assert _vscode_payload(lang) == {"name": SERVER_NAME, **_uvx_entry(lang)}
 
 
-@pytest.mark.parametrize("lang", LANGS)
-def test_pip_snippet_shares_timeout_and_auto_approve(lang: str) -> None:
-    uvx, pip = _uvx_entry(lang), _pip_entry(lang)
-    assert pip["command"] == SERVER_NAME
-    assert pip["args"] == []
-    assert pip["timeout"] == uvx["timeout"]
-    assert pip["autoApprove"] == uvx["autoApprove"]
-
-
-@pytest.mark.parametrize("lang", LANGS)
-def test_agent_prompt_repeats_the_snippet(lang: str) -> None:
-    prompt, entry = _agent_prompt(lang), _uvx_entry(lang)
-    assert _must_match(r"- command: `([^`]+)`", prompt).group(1) == entry["command"]
-    assert (
-        json.loads(_must_match(r"- args: `([^`]+)`", prompt).group(1)) == entry["args"]
-    )
-    assert int(_must_match(r"- timeout: (\d+)", prompt).group(1)) == entry["timeout"]
-    approved = json.loads(_must_match(r"- autoApprove: `([^`]+)`", prompt).group(1))
-    assert approved == entry["autoApprove"]
-
-
 # ---------------------------------------------------------------------------
 # C. 提示词要带 README 链接
 # ---------------------------------------------------------------------------
@@ -269,16 +229,6 @@ def test_agent_prompt_links_the_readme_of_its_own_language(lang: str) -> None:
     assert RAW_BASE + README[lang].name in prompt
     other = README["zh-CN" if lang == "en" else "en"].name
     assert RAW_BASE + other not in prompt
-
-
-# ---------------------------------------------------------------------------
-# D. Python 下限
-# ---------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize("lang", LANGS)
-def test_pip_note_states_the_python_floor_from_pyproject(lang: str) -> None:
-    assert f"Python {_python_floor()}" in _quick_start(lang)
 
 
 # ---------------------------------------------------------------------------
@@ -325,16 +275,6 @@ def test_language_badges_link_both_readmes_and_mark_the_active_one(lang: str) ->
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_python_badge_states_the_floor_from_pyproject(lang: str) -> None:
-    _, img = _badge_with(lang, "/badge/Python-")
-    version = urllib.parse.unquote(
-        _must_match(r"/badge/Python-([^-]+)-", img["src"]).group(1)
-    )
-    assert version == f"{_python_floor()}+"
-    assert img["alt"] == f"Python {version}"
-
-
-@pytest.mark.parametrize("lang", LANGS)
 def test_release_badge_points_at_this_repository(lang: str) -> None:
     urls: dict[str, str] = _pyproject()["project"]["urls"]
     repository = urls["Repository"].removeprefix("https://github.com/")
@@ -351,15 +291,3 @@ def test_license_badge_matches_pyproject_and_license_file(lang: str) -> None:
     assert license_id in img["alt"]
     assert href.endswith("/blob/main/LICENSE")
     assert (ROOT / "LICENSE").read_text(encoding="utf-8").startswith(license_id)
-
-
-def test_label_badges_are_the_same_in_both_languages() -> None:
-    def labels(lang: str) -> list[tuple[str, str]]:
-        return [
-            (href, img["src"])
-            for href, img in _shield_badges(lang)
-            if href not in LANGUAGE_BADGE_ALT
-        ]
-
-    assert len(labels("en")) >= 6
-    assert labels("en") == labels("zh-CN")

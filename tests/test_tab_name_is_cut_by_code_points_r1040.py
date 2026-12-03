@@ -1,6 +1,8 @@
-"""标签页 ``header_label`` 按 Unicode 码点截到 16，与 Python 服务端一致。
+"""标签页 ``header_label`` 按 Unicode 码点截到 16，与服务端一致。
 
-``slice(0,16)`` 按 UTF-16 会截坏 emoji；Web 与 VS Code 均用 ``clampTabHeaderLabel``。本文件在 Node 中对比页面、min 脚本与面板实现。
+``slice(0,16)`` 按 UTF-16 会截坏 emoji；VS Code 面板用 ``clampTabHeaderLabel``。本文件在 Node 中运行面板实现。
+
+The Rust cutover removed the Python code that this file tested. The server limit is now the number that the vector ``ui_task_diff`` records. The tests that ran the page script are gone. The tests of the panel stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -8,23 +10,33 @@ from __future__ import annotations
 import json
 import random
 import re
+import shutil
 import subprocess
 import textwrap
 import unittest
 from pathlib import Path
 
-from ai_intervention_agent.task_queue import HEADER_LABEL_MAX_LENGTH
-from tests.test_multi_task_active_task_reconcile_r452 import (
-    MULTI_TASK_JS,
-    _multi_task_harness,
-    _node_available,
-    _run_node,
-)
-from tests.test_vscode_task_local_cache_prune_r452 import _extract_function
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PAGE_MIN_JS = MULTI_TASK_JS.with_name("multi_task.min.js")
 PANEL_JS = REPO_ROOT / "packages" / "vscode" / "webview-ui.js"
+# the number the server cuts a tab name at (the vector ui_task_diff records it)
+HEADER_LABEL_MAX_LENGTH = 16
+
+
+def _node_available() -> bool:
+    return shutil.which("node") is not None
+
+
+def _extract_function(source: str, name: str) -> str:
+    start = source.index(f"function {name}(")
+    open_brace = source.index("{", start)
+    depth = 1
+    index = open_brace + 1
+    while depth:
+        char = source[index]
+        depth += (char == "{") - (char == "}")
+        index += 1
+    return source[start:index]
+
 
 LONE_SURROGATE = re.compile(
     "[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]"
@@ -59,19 +71,6 @@ def _random_samples() -> list[str]:
         "".join(rng.choice(alphabet) for _ in range(rng.randint(0, 40)))
         for _ in range(300)
     ]
-
-
-def _page(samples: list[str], *, minified: bool = False) -> list[str]:
-    case_js = (
-        f"const samples = {json.dumps(samples)};\n"
-        "const out = samples.map((label) => createTaskTab("
-        "{ task_id: 'task-1', status: 'pending', header_label: label }).children[0].textContent);\n"
-        "process.stdout.write(JSON.stringify(out));"
-    )
-    script = _multi_task_harness(case_js)
-    if minified:
-        script = script.replace(str(MULTI_TASK_JS), str(PAGE_MIN_JS))
-    return json.loads(_run_node(script))
 
 
 def _panel(samples: list[str]) -> list[str]:
@@ -110,16 +109,8 @@ def _expected(samples: list[str], *, fallback: str | None = None) -> list[str]:
 @unittest.skipUnless(_node_available(), "node runtime unavailable")
 class TestTheTabNameIsCutLikeTheServerCutsIt(unittest.TestCase):
     def _shown(self) -> list[tuple[str, list[str], list[str]]]:
-        """``(where, shown, expected)`` for the page, the page as it is minified, and the panel."""
-        return [
-            ("page", _page(SAMPLES), _expected(SAMPLES, fallback=NO_NAME_FALLBACK)),
-            (
-                "page (minified)",
-                _page(SAMPLES, minified=True),
-                _expected(SAMPLES, fallback=NO_NAME_FALLBACK),
-            ),
-            ("panel", _panel(SAMPLES), _expected(SAMPLES)),
-        ]
+        """``(where, shown, expected)`` for the panel."""
+        return [("panel", _panel(SAMPLES), _expected(SAMPLES))]
 
     def test_the_name_is_what_the_server_keeps(self) -> None:
         for where, shown, expected in self._shown():
@@ -135,15 +126,7 @@ class TestTheTabNameIsCutLikeTheServerCutsIt(unittest.TestCase):
 
     def test_three_hundred_random_names_come_out_the_same_everywhere(self) -> None:
         samples = _random_samples()
-        for where, shown, expected in (
-            ("page", _page(samples), _expected(samples, fallback=NO_NAME_FALLBACK)),
-            (
-                "page (minified)",
-                _page(samples, minified=True),
-                _expected(samples, fallback=NO_NAME_FALLBACK),
-            ),
-            ("panel", _panel(samples), _expected(samples)),
-        ):
+        for where, shown, expected in (("panel", _panel(samples), _expected(samples)),):
             mismatches = [
                 (label, got)
                 for label, want, got in zip(samples, expected, shown, strict=True)
@@ -155,24 +138,21 @@ class TestTheTabNameIsCutLikeTheServerCutsIt(unittest.TestCase):
     def test_the_limit_is_the_one_the_server_uses(self) -> None:
         self.assertEqual(HEADER_LABEL_MAX_LENGTH, 16)
         long_name = "a" * 40
-        for where, shown in (
-            ("page", _page([long_name])),
-            ("panel", _panel([long_name])),
-        ):
+        for where, shown in (("panel", _panel([long_name])),):
             with self.subTest(where=where):
                 self.assertEqual(len(shown[0]), HEADER_LABEL_MAX_LENGTH)
 
 
-class TestBothSourcesCutByCodePoints(unittest.TestCase):
+class TestThePanelCutsByCodePoints(unittest.TestCase):
     def test_no_tab_name_is_cut_with_a_bare_slice(self) -> None:
-        for path in (MULTI_TASK_JS, PANEL_JS):
+        for path in (PANEL_JS,):
             text = path.read_text(encoding="utf-8")
             with self.subTest(file=path.name):
                 self.assertNotIn("header_label.trim().slice(", text)
                 self.assertIn("clampTabHeaderLabel(task.header_label)", text)
 
     def test_the_helper_counts_code_points(self) -> None:
-        for path in (MULTI_TASK_JS, PANEL_JS):
+        for path in (PANEL_JS,):
             source = path.read_text(encoding="utf-8")
             body = _extract_function(source, "clampTabHeaderLabel")
             with self.subTest(file=path.name):

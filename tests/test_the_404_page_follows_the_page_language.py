@@ -11,6 +11,8 @@ The checks:
 * every element the script changes exists in the HTML;
 * the script picks the right language and replaces every text, and survives blocked storage, a
   missing ``navigator`` and missing elements (these run the script in Node ``vm``).
+
+The Rust cutover removed the Python code that this file tested. The four tests of the Flask handler and its headers are gone. The tests of the page script stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -113,70 +115,6 @@ def _run_script(
     assert completed.returncode == 0, completed.stderr
     assert completed.stderr == ""
     return json.loads(completed.stdout)
-
-
-class TestTheScriptIsAllowedToRun(unittest.TestCase):
-    """The browser runs an inline script only when its nonce is in the CSP header."""
-
-    _client: Any = None
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        from ai_intervention_agent.web_ui import WebFeedbackUI
-
-        ui = WebFeedbackUI(prompt="the 404 page", task_id="the-404-page", port=19602)
-        ui.app.config["TESTING"] = True
-        ui.limiter.enabled = False
-        cls._client = ui.app.test_client()
-
-    def test_the_script_nonce_is_the_nonce_of_the_csp_header(self) -> None:
-        response = self._client.get("/no-such-page", headers={"Accept": "text/html"})
-        try:
-            self.assertEqual(response.status_code, 404)
-            page = response.get_data(as_text=True)
-            policy = response.headers.get("Content-Security-Policy", "")
-        finally:
-            response.close()
-
-        header_nonce = re.search(r"'nonce-([^']+)'", policy)
-        script_nonce = re.search(r'<script nonce="([^"]+)"', page)
-        self.assertIsNotNone(header_nonce, policy)
-        self.assertIsNotNone(script_nonce, page)
-        assert header_nonce is not None and script_nonce is not None
-        self.assertEqual(script_nonce.group(1), header_nonce.group(1))
-
-    def test_the_page_loads_no_other_script(self) -> None:
-        response = self._client.get("/no-such-page", headers={"Accept": "text/html"})
-        try:
-            page = response.get_data(as_text=True)
-        finally:
-            response.close()
-
-        self.assertEqual(len(re.findall(r"<script\b", page)), 1)
-        self.assertNotRegex(page, r"<script[^>]*\bsrc=")
-
-    def test_the_page_stays_english_without_the_script(self) -> None:
-        response = self._client.get("/no-such-page", headers={"Accept": "text/html"})
-        try:
-            page = response.get_data(as_text=True)
-        finally:
-            response.close()
-
-        self.assertIn("404: Page not found", page)
-        self.assertIn("The question may already be answered or removed.", page)
-        self.assertIn('<html lang="en">', page)
-
-    def test_the_requested_path_is_shown_and_escaped(self) -> None:
-        response = self._client.get(
-            "/missing/<b>x</b>", headers={"Accept": "text/html"}
-        )
-        try:
-            page = response.get_data(as_text=True)
-        finally:
-            response.close()
-
-        self.assertIn("&lt;b&gt;x&lt;/b&gt;", page)
-        self.assertNotIn("<b>x</b>", page)
 
 
 class TestTheScriptFindsItsElements(unittest.TestCase):

@@ -1,23 +1,18 @@
 """静态资源 gzip 预压缩与 ``_send_with_optional_gzip`` 协商。
 
 ``precompress_static.py`` 为大文件写 ``.gz``；路由在客户端接受 gzip 且 sibling 存在时发预压缩体并打 ``Vary: Accept-Encoding``。
+
+The Rust cutover removed the Python code that this file tested. Only the checks of `scripts/precompress_static.py` and the compressed assets stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
 
 import gzip
 import unittest
-from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
-from unittest.mock import MagicMock
 
 import scripts.precompress_static as precompress
-from ai_intervention_agent.web_ui_routes.static import (
-    _client_accepts_gzip,
-    _send_with_optional_gzip,
-)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -236,254 +231,6 @@ class TestRunIntegration(unittest.TestCase):
             self.assertEqual(rc, 0)
 
 
-class TestClientAcceptsGzip(unittest.TestCase):
-    """``_client_accepts_gzip``：解析 Accept-Encoding 的最小逻辑。"""
-
-    def _req(self, accept_encoding: str | None) -> object:
-        # 不用 Flask 真的起 app，构造一个有 ``.headers`` 字典的极简 mock
-        m = MagicMock()
-        m.headers = MagicMock()
-        m.headers.get = MagicMock(return_value=accept_encoding or "")
-        return m
-
-    def test_gzip_token_accepted(self) -> None:
-        self.assertTrue(_client_accepts_gzip(self._req("gzip")))
-        self.assertTrue(_client_accepts_gzip(self._req("gzip, deflate, br")))
-        self.assertTrue(_client_accepts_gzip(self._req("br, gzip")))
-
-    def test_wildcard_accepted(self) -> None:
-        # ``Accept-Encoding: *`` 在 RFC 7231 里表示「我接受任何」
-        self.assertTrue(_client_accepts_gzip(self._req("*")))
-        self.assertTrue(_client_accepts_gzip(self._req("identity, *")))
-
-    def test_q_value_ignored_simple_form(self) -> None:
-        # 我们简化解析：``gzip;q=0.5`` 仍然被识别为支持 gzip
-        # （仅当 ``gzip;q=0`` 才理论上应该被拒，但实践中浏览器极少这么发）
-        self.assertTrue(_client_accepts_gzip(self._req("gzip;q=0.5")))
-
-    def test_no_gzip_token(self) -> None:
-        self.assertFalse(_client_accepts_gzip(self._req("br")))
-        self.assertFalse(_client_accepts_gzip(self._req("deflate")))
-        self.assertFalse(_client_accepts_gzip(self._req("")))
-        self.assertFalse(_client_accepts_gzip(self._req(None)))
-
-
-class TestSendWithOptionalGzip(unittest.TestCase):
-    """``_send_with_optional_gzip``：协商正确性 + Vary 头处理。
-
-    我们通过 Flask test_client 真实跑路由：``WebFeedbackUI`` 起一份 app，
-    在 ``static/js`` 下放一个临时 .js + .gz 副本，然后 GET 它，验证响应。
-    """
-
-    @classmethod
-    def setUpClass(cls) -> None:
-        # 准备一个临时 static/js fixture：放一个真实的 .js + 真实 .gz 副本
-        cls.tmpdir = TemporaryDirectory()
-        cls.js_dir = Path(cls.tmpdir.name) / "static" / "js"
-        cls.js_dir.mkdir(parents=True)
-        js_content = b"console.log('hello');" * 100
-        (cls.js_dir / "fixture.js").write_bytes(js_content)
-        gz_content = gzip.compress(js_content, compresslevel=9, mtime=0)
-        (cls.js_dir / "fixture.js.gz").write_bytes(gz_content)
-        # 不带 .gz 的另一个文件，验证 fallback
-        (cls.js_dir / "no_gz.js").write_bytes(js_content)
-        cls.original_content = js_content
-        cls.compressed_content = gz_content
-
-    @classmethod
-    def tearDownClass(cls) -> None:
-        cls.tmpdir.cleanup()
-
-    def _make_app(self) -> Any:
-        # 极简 Flask app，仅注册测试用路由
-        from flask import Flask
-
-        app = Flask(__name__)
-
-        @app.route("/static/js/<filename>")
-        def serve_js(filename: str) -> Any:
-            return _send_with_optional_gzip(
-                self.js_dir, filename, mimetype="application/javascript"
-            )
-
-        return app
-
-    def test_gzip_accepted_returns_compressed_with_correct_headers(self) -> None:
-        app = self._make_app()
-        client = app.test_client()
-        with closing(
-            client.get("/static/js/fixture.js", headers={"Accept-Encoding": "gzip"})
-        ) as resp:
-            self.assertEqual(resp.status_code, 200)
-            self.assertEqual(resp.headers.get("Content-Encoding"), "gzip")
-            # Content-Type 必须是 JS，不是 application/gzip
-            self.assertEqual(
-                resp.headers.get("Content-Type", "").split(";")[0],
-                "application/javascript",
-            )
-            # Vary 必须包含 Accept-Encoding
-            self.assertIn("Accept-Encoding", resp.headers.get("Vary", ""))
-            # body 必须是预压缩的字节，不是原始 JS
-            self.assertEqual(resp.data, self.compressed_content)
-            # 反向验证：解压后等于原文
-            self.assertEqual(gzip.decompress(resp.data), self.original_content)
-
-    def test_no_gzip_in_accept_encoding_returns_uncompressed(self) -> None:
-        app = self._make_app()
-        client = app.test_client()
-        with closing(
-            client.get("/static/js/fixture.js", headers={"Accept-Encoding": "br"})
-        ) as resp:
-            self.assertEqual(resp.status_code, 200)
-            self.assertNotEqual(resp.headers.get("Content-Encoding"), "gzip")
-            self.assertEqual(resp.data, self.original_content)
-            # 即使没用 gzip，Vary 仍要打（CDN 才能正确分桶）
-            self.assertIn("Accept-Encoding", resp.headers.get("Vary", ""))
-
-    def test_no_gz_sibling_falls_back_to_uncompressed(self) -> None:
-        # client 接受 gzip，但 .gz sibling 不存在 → 透明 fallback
-        app = self._make_app()
-        client = app.test_client()
-        with closing(
-            client.get("/static/js/no_gz.js", headers={"Accept-Encoding": "gzip"})
-        ) as resp:
-            self.assertEqual(resp.status_code, 200)
-            # flask-compress 在测试 app 里没启，所以 Content-Encoding 应为 None
-            self.assertNotEqual(resp.headers.get("Content-Encoding"), "gzip")
-            self.assertEqual(resp.data, self.original_content)
-
-
-class TestStaticRoutesIntegration(unittest.TestCase):
-    """端到端：``WebFeedbackUI`` 真起来，``serve_*`` 路由消费 .gz。
-
-    用 repo 真实的 ``static/js`` 目录（precompress_static.py 已经把 .gz 都
-    生成好了），通过 test_client 验证。
-    """
-
-    def setUp(self) -> None:
-        # 前提：``static/js/`` 至少有一个 .gz（构建脚本已运行）。
-        gz_files = sorted(
-            (REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js").glob(
-                "*.min.js.gz"
-            )
-        )
-        if not gz_files:
-            self.skipTest(
-                "static/js/*.min.js.gz 缺失；先跑 "
-                "`uv run python scripts/precompress_static.py`"
-            )
-        self.sample_gz = gz_files[0]
-        # 派生原文件名。必须选 `.min.js.gz`，避免 `/static/js/app.js`
-        # 被路由自动改写到 `app.min.js` 后和测试选中的 `app.js.gz` 错配。
-        self.sample_basename = self.sample_gz.name.removesuffix(".gz")
-
-    def _make_ui(self) -> Any:
-        from ai_intervention_agent.web_ui import WebFeedbackUI
-
-        return WebFeedbackUI(prompt="test", port=0)
-
-    def test_serve_js_sends_gz_when_accept_encoding_gzip(self) -> None:
-        ui = self._make_ui()
-        client = ui.app.test_client()
-        with closing(
-            client.get(
-                f"/static/js/{self.sample_basename}",
-                headers={"Accept-Encoding": "gzip"},
-            )
-        ) as resp:
-            self.assertEqual(resp.status_code, 200)
-            self.assertEqual(
-                resp.headers.get("Content-Encoding"),
-                "gzip",
-                f"GET /static/js/{self.sample_basename} with Accept-Encoding: gzip 必须返回预压缩",
-            )
-            # body 是预压缩字节
-            self.assertEqual(resp.data, self.sample_gz.read_bytes())
-
-    def test_serve_js_decompresses_to_match_original(self) -> None:
-        ui = self._make_ui()
-        client = ui.app.test_client()
-        with closing(
-            client.get(
-                f"/static/js/{self.sample_basename}",
-                headers={"Accept-Encoding": "gzip"},
-            )
-        ) as resp:
-            decompressed = gzip.decompress(resp.data)
-            original = (
-                REPO_ROOT
-                / "src"
-                / "ai_intervention_agent"
-                / "static"
-                / "js"
-                / self.sample_basename
-            ).read_bytes()
-            self.assertEqual(
-                decompressed,
-                original,
-                "预压缩 .gz 解压后必须与原文 byte-identical（precompress 逻辑正确性）",
-            )
-
-    def test_serve_js_no_accept_encoding_returns_uncompressed(self) -> None:
-        ui = self._make_ui()
-        client = ui.app.test_client()
-        # 显式不带 Accept-Encoding，让 _client_accepts_gzip 走否定分支。
-        # ``flask-compress`` 在 ``WebFeedbackUI`` 里启用，但它只在
-        # ``Accept-Encoding`` 包含 gzip 时才压缩，不会和我们的协商打架。
-        with closing(
-            client.get(
-                f"/static/js/{self.sample_basename}",
-                headers={"Accept-Encoding": "identity"},
-            )
-        ) as resp:
-            self.assertEqual(resp.status_code, 200)
-            self.assertNotEqual(
-                resp.headers.get("Content-Encoding"),
-                "gzip",
-                "identity-only 客户端不应收到 gzip body",
-            )
-
-    def test_serve_locales_route_exists_and_returns_json(self) -> None:
-        # /static/locales/<filename>.json 路由
-        ui = self._make_ui()
-        client = ui.app.test_client()
-        with closing(
-            client.get("/static/locales/en.json", headers={"Accept-Encoding": "gzip"})
-        ) as resp:
-            self.assertEqual(resp.status_code, 200)
-            # 必须是 JSON Content-Type（哪怕走的是 .gz 路径）
-            self.assertIn(
-                "application/json",
-                resp.headers.get("Content-Type", ""),
-                "locales 路由必须返回 application/json，不是 application/gzip",
-            )
-
-    def test_serve_locales_rejects_non_json(self) -> None:
-        ui = self._make_ui()
-        client = ui.app.test_client()
-        with closing(client.get("/static/locales/evil.txt")) as resp:
-            self.assertEqual(
-                resp.status_code,
-                404,
-                "locales 路由必须只接受 .json，避免意外暴露其他扩展名",
-            )
-
-    def test_vary_header_set_on_compressed_response(self) -> None:
-        ui = self._make_ui()
-        client = ui.app.test_client()
-        with closing(
-            client.get(
-                f"/static/js/{self.sample_basename}",
-                headers={"Accept-Encoding": "gzip"},
-            )
-        ) as resp:
-            self.assertIn(
-                "Accept-Encoding",
-                resp.headers.get("Vary", ""),
-                "Vary: Accept-Encoding 必须打，否则 CDN 会跨客户端错误分桶",
-            )
-
-
 class TestSourceInvariants(unittest.TestCase):
     """源码不变量：避免后续重构悄悄打回这层优化。"""
 
@@ -491,20 +238,6 @@ class TestSourceInvariants(unittest.TestCase):
         REPO_ROOT / "src" / "ai_intervention_agent" / "web_ui_routes" / "static.py"
     )
     PRECOMP_PATH = REPO_ROOT / "scripts" / "precompress_static.py"
-
-    def test_static_uses_optional_gzip_helper(self) -> None:
-        src = self.STATIC_PATH.read_text(encoding="utf-8")
-        # serve_css / serve_js / serve_locales / serve_lottie 必须使用新 helper
-        for route in ("serve_css", "serve_js", "serve_locales", "serve_lottie"):
-            idx = src.find(f"def {route}")
-            self.assertGreaterEqual(idx, 0, f"{route} 路由不应被删")
-            body = src[idx : idx + 2500]
-            self.assertIn(
-                "_send_with_optional_gzip",
-                body,
-                f"{route} 必须用 _send_with_optional_gzip 协商；"
-                "纯 send_from_directory 会跳过预压缩 .gz/.br 协商",
-            )
 
     def test_precompress_uses_mtime_zero(self) -> None:
         # idempotent / reproducible build 依赖 mtime=0
@@ -555,22 +288,6 @@ class TestSourceInvariants(unittest.TestCase):
         pytest_idx = next(i for i, c in enumerate(commands) if " pytest " in f" {c} ")
         self.assertLess(minify_idx, precompress_idx)
         self.assertLess(precompress_idx, pytest_idx)
-
-    def test_static_helper_sets_vary_header(self) -> None:
-        src = self.STATIC_PATH.read_text(encoding="utf-8")
-        idx = src.find("def _send_with_optional_gzip")
-        self.assertGreaterEqual(idx, 0)
-        body = src[idx : idx + 2500]
-        self.assertIn(
-            "Accept-Encoding",
-            body,
-            "_send_with_optional_gzip 必须设置 Vary: Accept-Encoding",
-        )
-        self.assertIn(
-            "Vary",
-            body,
-            "Vary 头必须显式设置，CDN 才能跨 Accept-Encoding 正确分桶",
-        )
 
 
 class TestRepoBaselineGzPresence(unittest.TestCase):

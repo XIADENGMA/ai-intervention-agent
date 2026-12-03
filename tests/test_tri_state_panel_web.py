@@ -21,6 +21,8 @@ Test scope (5 assertions):
    ``EMPTY_MODES_FROZEN``).
 
 These assertions read the source only. They do not run the panel in a browser.
+
+The Rust cutover removed the Python code that this file tested. The check of the loader wiring is gone, because the Rust asset layer builds that part of the page. The other tests stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -118,29 +120,6 @@ class TestTriStatePanelWebDom(unittest.TestCase):
                     f"never receive '{action}' clicks."
                 ),
             )
-
-    def test_panel_loader_and_bootstrap_are_wired(self) -> None:
-        self.assertIn(
-            '<script type="importmap"',
-            self.html,
-            msg="templates/web_ui.html must declare an importmap for @aiia/tri-state-panel",
-        )
-        self.assertIn(
-            'src="/static/js/tri-state-panel-loader.js?v={{ tri_state_panel_loader_version }}"',
-            self.html,
-            msg=(
-                "Loader script (<script type='module' "
-                "src='/static/js/tri-state-panel-loader.js?v={{ tri_state_panel_loader_version }}'>) missing"
-            ),
-        )
-        self.assertIn(
-            'src="/static/js/tri-state-panel-bootstrap.js?v={{ tri_state_panel_bootstrap_version }}"',
-            self.html,
-            msg=(
-                "Bootstrap script (<script defer "
-                "src='/static/js/tri-state-panel-bootstrap.js?v={{ tri_state_panel_bootstrap_version }}'>) missing"
-            ),
-        )
 
 
 class TestTriStatePanelEsModule(unittest.TestCase):
