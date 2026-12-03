@@ -14,6 +14,8 @@ Sets:
   recipe, `{"$repeat": [text, count]}` or `{"$concat": [...]}`, which stands for a long text.
 - `sweep`: the scalar values that the readers strip, as ranges. A probe puts the character first
   or last in a phase, or first in a mode.
+- `constants`: the limits that both sides share, including the bounds of the reply countdown that
+  `tests/test_frontend_input_range_parity.py` ties to the number box of the page.
 - `limits`: the lengths that the readers cut at, and what a cut of emoji leaves.
 - `picks`: the round sentence and the suffix choice for the tables of the rule tests.
 
@@ -44,6 +46,7 @@ from loguru import logger as _loguru  # noqa: E402
 _loguru.remove()
 
 from ai_intervention_agent import prompt_switching as ps  # noqa: E402
+from ai_intervention_agent import runtime_constants as rc  # noqa: E402
 from ai_intervention_agent import task_constants as tc  # noqa: E402
 
 THREE_KEYS = ("resubmit_followups", "resubmit_mode", "prompt_suffix_presets")
@@ -468,6 +471,9 @@ def main() -> None:
             "text_max": ps.PROMPT_TEXT_MAX_LENGTH,
             "phase_max": tc.LOOP_LABEL_MAX_LENGTH,
             "label_max": tc.HEADER_LABEL_MAX_LENGTH,
+            "countdown_min": rc.AUTO_RESUBMIT_TIMEOUT_MIN,
+            "countdown_max": rc.AUTO_RESUBMIT_TIMEOUT_MAX,
+            "countdown_default": rc.AUTO_RESUBMIT_TIMEOUT_DEFAULT,
         },
         "unusable": unusable,
         "settled": settled,

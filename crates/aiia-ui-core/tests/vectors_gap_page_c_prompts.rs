@@ -5,10 +5,14 @@
 //! reader of the page and a reader of the server answer the same sample the same way.
 
 use aiia_contract::vectors::{self, Replay};
+use aiia_ui_core::board::DEFAULT_COUNTDOWN_S;
+use aiia_ui_core::jscompat::JsValue;
 use aiia_ui_core::settings_rules::{
-    PRESET_LABEL_MAX, PRESET_PHASE_MAX, PROMPT_TEXT_MAX, Preset, RESUBMIT_FOLLOWUPS_MAX,
-    RESUBMIT_MODES, SUFFIX_PRESETS_MAX, cut, read_followups, read_mode, read_presets,
+    DEFAULT_COUNTDOWN, PRESET_LABEL_MAX, PRESET_PHASE_MAX, PROMPT_TEXT_MAX, Preset,
+    RESUBMIT_FOLLOWUPS_MAX, RESUBMIT_MODES, SUFFIX_PRESETS_MAX, cut, normalize_countdown,
+    read_followups, read_mode, read_presets,
 };
+use aiia_ui_core::task_diff::DEFAULT_RING_TOTAL;
 use serde_json::{Value, json};
 
 fn data() -> Value {
@@ -159,4 +163,51 @@ fn the_limits_of_the_page_are_the_limits_of_the_server_and_count_code_points() {
     assert_eq!(limits["label"], json!(presets[0].label.chars().count()));
     assert_eq!(limits["suffix"], json!(presets[0].suffix.chars().count()));
     assert_eq!(cut("😀😀😀", 2), "😀😀");
+}
+
+/// The template of the page, which the cutover rewrites. The number box keeps its bound there.
+const TEMPLATE: &str = include_str!("../../../src/ai_intervention_agent/templates/web_ui.html");
+
+/// The value of the attribute `name` of the tag that holds `id="…"`.
+fn attribute_of(html: &str, id: &str, name: &str) -> Option<String> {
+    let start = html.find(&format!("id=\"{id}\""))?;
+    let tag_start = html[..start].rfind('<')?;
+    let tag_end = start + html[start..].find('>')?;
+    let tag = &html[tag_start..tag_end];
+    let at = tag.find(&format!("{name}=\""))? + name.len() + 2;
+    let end = at + tag[at..].find('"')?;
+    Some(tag[at..end].to_owned())
+}
+
+#[test]
+fn the_countdown_box_and_the_default_of_the_page_are_the_limits_of_the_server() {
+    // test_frontend_input_range_parity and test_frontend_countdown_fallback_default: the number
+    // box holds the bounds that the server holds, and every place of the page that falls back to
+    // a countdown falls back to the default of the server.
+    let data = vectors::load("gap_page_c_prompts").expect("load vectors");
+    let constants = &data["constants"];
+    let (min, max, default) = (
+        constants["countdown_min"].as_u64().expect("min"),
+        constants["countdown_max"].as_u64().expect("max"),
+        constants["countdown_default"].as_u64().expect("default"),
+    );
+    let read = |text: &str| normalize_countdown(&JsValue::from(text));
+    let bounds = [
+        (min - 1, min),
+        (min, min),
+        (max, max),
+        (max + 1, max),
+        (max * 10, max),
+    ];
+    for (given, kept) in bounds {
+        assert_eq!(read(&given.to_string()), Some(kept as u32), "{given}");
+    }
+    assert_eq!(read("0"), Some(0), "zero turns the countdown off");
+    assert_eq!(
+        attribute_of(TEMPLATE, "feedback-countdown", "max").as_deref(),
+        Some(max.to_string().as_str())
+    );
+    for fallback in [DEFAULT_COUNTDOWN, DEFAULT_COUNTDOWN_S, DEFAULT_RING_TOTAL] {
+        assert_eq!(fallback, default as f64);
+    }
 }
