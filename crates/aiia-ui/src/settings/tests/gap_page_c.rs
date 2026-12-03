@@ -1143,3 +1143,79 @@ fn a_missing_list_does_not_stop_the_other_language_refreshes() {
     rig.handles.settle();
     assert_eq!(rig.handles.http.count(INFO), infos + 1);
 }
+
+// --- test_bark_settings_display_r852 (the page script half)
+
+#[test]
+fn the_saved_bark_setting_decides_whether_the_group_is_open() {
+    // TestWebScript.test_the_saved_setting_decides_whether_the_group_is_open: the group starts in
+    // the state opposite to the setting, so only a write can change it.
+    for (enabled, hidden) in [(false, true), (true, false)] {
+        let rig = Rig::new();
+        rig.handles.http.answer(
+            NOTIFY_GET,
+            200,
+            &server_config(json!({ "bark_enabled": enabled })),
+        );
+        rig.manager.boot();
+        rig.handles.settle();
+        rig.page.set_hidden("bark-settings-fields", !hidden);
+        rig.manager.update_ui();
+        assert_eq!(rig.page.hidden_of("bark-settings-fields"), hidden);
+    }
+}
+
+#[test]
+fn the_key_toggle_takes_the_translated_label_names_it_for_the_translation_pass_and_saves_nothing() {
+    // TestWebScript.test_the_toggle_reveals_and_masks_and_saves_nothing and
+    // test_the_toggle_label_is_translated_when_a_translation_exists
+    let rig = Rig::booted();
+    rig.text
+        .texts
+        .borrow_mut()
+        .insert("settings.barkDeviceKeyHide".to_owned(), "T:Hide".to_owned());
+    rig.page.click("bark-device-key-toggle");
+    for name in ["aria-label", "title"] {
+        assert_eq!(
+            rig.page.attr_of("bark-device-key-toggle", name).as_deref(),
+            Some("T:Hide")
+        );
+    }
+    for name in ["data-i18n-title", "data-i18n-aria-label"] {
+        assert_eq!(
+            rig.page.attr_of("bark-device-key-toggle", name).as_deref(),
+            Some("settings.barkDeviceKeyHide")
+        );
+    }
+    rig.page.click("bark-device-key-toggle");
+    for name in ["data-i18n-title", "data-i18n-aria-label"] {
+        assert_eq!(
+            rig.page.attr_of("bark-device-key-toggle", name).as_deref(),
+            Some("settings.barkDeviceKeyShow")
+        );
+    }
+    rig.handles.settle();
+    assert!(rig.posts(NOTIFY_SET).is_empty());
+}
+
+#[test]
+fn a_dialog_without_the_bark_group_still_saves_and_closes() {
+    // TestWebScript.test_a_page_without_the_group_still_works
+    let rig = Rig::booted();
+    for id in [
+        "bark-settings-fields",
+        "bark-device-key",
+        "bark-device-key-toggle",
+    ] {
+        rig.page.remove(id);
+    }
+    rig.open();
+    rig.page.toggle("bark-notification-enabled", false);
+    rig.handles.settle();
+    rig.page.click("settings-close-btn");
+    assert!(!rig.page.panel_open());
+    let posts = rig.posts(NOTIFY_SET);
+    assert_eq!(posts.len(), 1);
+    assert_eq!(posts[0]["barkEnabled"], json!(false));
+    assert!(rig.page.errors().is_empty());
+}
