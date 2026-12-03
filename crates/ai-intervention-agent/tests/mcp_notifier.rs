@@ -522,3 +522,16 @@ async fn a_cancelled_call_takes_the_push_back() {
     assert_eq!(seen.len(), 2);
     assert_eq!(seen[1].body, delete_body(&task_id));
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_task_the_web_ui_lost_still_takes_the_push_back() {
+    let rig = Rig::start().await;
+    rig.web.answer_gets_with(404);
+    let call = rig.start_call(json!({"message": "Pick one"}), Cancel::never());
+    let task_id = rig.web.first_task_id().await;
+    call.await.expect("join").expect("the resubmit sentence");
+
+    let seen = rig.bark.wait_for(2, WAIT);
+    assert_eq!(seen.len(), 2);
+    assert_eq!(seen[1].body, delete_body(&task_id));
+}
