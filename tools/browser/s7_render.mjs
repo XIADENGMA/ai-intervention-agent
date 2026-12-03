@@ -673,9 +673,24 @@ async function codeSection(E, browser, running) {
     const order = (net, mark) => net.since(mark).filter((url) => /prism/.test(url)).map((url) => url.replace(/^https?:\/\/[^/]+/, "").replace(/\?.*$/, ""));
     check(E, "E-08", "the page asks for the same Prism files in the same order", JSON.stringify(order(pair.fresh.net, fresh0)) === JSON.stringify(order(pair.old.net, old0)), JSON.stringify([order(pair.fresh.net, fresh0), order(pair.old.net, old0)]));
 
+    // WebKit does not let a page read the clipboard back, so the text that goes in is recorded.
+    const spy = () => {
+      window.__written = [];
+      const clip = navigator.clipboard;
+      if (clip && typeof clip.writeText === "function") {
+        const original = clip.writeText.bind(clip);
+        clip.writeText = (text) => {
+          window.__written.push(String(text));
+          return original(text);
+        };
+      }
+    };
+    await Promise.all([pair.fresh.page, pair.old.page].map((page) => page.evaluate(spy)));
     const select = "#py1 .copy-button";
     const rust = await copyTimeline(pair.fresh.page, select);
     const old = await copyTimeline(pair.old.page, select);
+    const written = await Promise.all([pair.fresh.page, pair.old.page].map((page) => page.evaluate(() => window.__written)));
+    check(E, "E-08", "the text handed to the clipboard is the code of the block, on both pages", written[0].length === 1 && written[0][0] === written[1][0] && written[0][0].startsWith("import os\n\ndef greet(name):"), JSON.stringify(written.map((list) => list.map((text) => text.slice(0, 24)))));
     const states = (timeline) => timeline.map((step) => step.html);
     const idleBack = (timeline) => timeline.length === 3 && timeline[2].html === timeline[0].html;
     const shownFor = (timeline) => (timeline.length === 3 ? timeline[2].at - timeline[1].at : null);
@@ -683,6 +698,17 @@ async function codeSection(E, browser, running) {
     check(E, "E-08", "the copied state lasts 2 s", shownFor(rust) !== null && Math.abs(shownFor(rust) - 2000) < 200 && Math.abs(shownFor(old) - 2000) < 200, `Rust ${shownFor(rust)} ms, old ${shownFor(old)} ms`);
     const clipboard = await Promise.all([pair.fresh.page, pair.old.page].map((page) => page.evaluate(() => navigator.clipboard.readText().catch(() => null))));
     check(E, "E-08", "the clipboard holds the code of the block", clipboard[0] === clipboard[1] && (clipboard[0] === null || clipboard[0].startsWith("import os")), JSON.stringify(clipboard.map((text) => (text === null ? null : text.slice(0, 20)))));
+
+    // The browser refuses both ways to copy: the button shows the failure and goes back.
+    const refuse = () => {
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("denied")) } });
+      document.execCommand = () => false;
+    };
+    await Promise.all([pair.fresh.page, pair.old.page].map((page) => page.evaluate(refuse)));
+    const rustRefused = await copyTimeline(pair.fresh.page, "#py2 .copy-button");
+    const oldRefused = await copyTimeline(pair.old.page, "#py2 .copy-button");
+    const failed = (timeline) => timeline.length === 3 && /class="copy-button error"/.test(timeline[1].html) && timeline[2].html === timeline[0].html;
+    check(E, "E-08", "a copy that the browser refuses shows the failure state and goes back, as the oracle's does", JSON.stringify(states(rustRefused)) === JSON.stringify(states(oldRefused)) && failed(rustRefused), JSON.stringify({ rust: rustRefused.map((step) => step.at), old: oldRefused.map((step) => step.at) }));
 
     // E-09: an unknown language, and the names that stand for a language
     const unknown = "```nosuchlanguage\nsome code here\nmore code\n```";
