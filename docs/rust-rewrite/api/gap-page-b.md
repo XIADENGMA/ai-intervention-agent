@@ -131,3 +131,4 @@ Covered. `background/*` scenarios: a hidden page and an unfocused visible page g
 - `r773`: three cases of a button built before the locale arrives are not locked.
 - WebKit: the page selection is lost after the copy through a selection, on both pages. Fix or accept.
 - `run.py stale` reports every `rust:tools/browser/...` token as gone, because it indexes only paths with `/tests/`. Rows that cite an in-source test name it in the note.
+- `task_diff::announced` keeps only open new tasks, and no test fails when the filter goes. None of the 21 files needs it. Add a closed new task to the `ui_task_diff` recorder.
