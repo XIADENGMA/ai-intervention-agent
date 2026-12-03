@@ -44,7 +44,7 @@ The tests that went with the stand-ins stayed. The order checks of `switch.rs` n
 
 ## Still open
 
-- `FlatCatalog::render` of the foundation returns the raw text (`s1-integration.md`). The hint shows `Received {count, plural, one {# new question} other {# new questions}}`, and the ring titles show `{{seconds}}`, until a catalog runs the ICU pass and the `{{name}}` pass of `aiia_ui_core::i18n::render_message`. That is a change of S1 (an `Intl` backed `PluralRules` and `NumberFormat` in `aiia-ui-web`), not of this slice.
+- `FlatCatalog::render` of the foundation returns the raw text (`s1-integration.md`). The hint shows `Received {count, plural, one {# new question} other {# new questions}}`, and the ring titles show `{seconds, plural, one {#s until auto-reply} other {#s until auto-reply}}`, until a catalog runs the ICU pass and the `{{name}}` pass of `aiia_ui_core::i18n::render_message`. That is a change of S1 (an `Intl` backed `PluralRules` and `NumberFormat` in `aiia-ui-web`), not of this slice.
 
 ## multi_task.js:153-263 (copy of the id and the link)
 
