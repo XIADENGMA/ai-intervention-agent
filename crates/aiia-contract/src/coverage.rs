@@ -87,6 +87,23 @@ pub fn report(routes_file: &Path, goldens: &[Transcript]) -> Result<Vec<RouteCov
     Ok(hits.into_values().collect())
 }
 
+/// The routes that have a scenario and whose exchanges hold no status of 400 or above. Such a
+/// route has no error path in the golden files. Either it has none to give or a scenario is
+/// missing, and the report cannot tell which.
+pub fn without_error_status(rows: &[RouteCoverage]) -> Vec<&RouteCoverage> {
+    rows.iter()
+        .filter(|row| row.exchanges > 0 && row.statuses.iter().all(|status| *status < 400))
+        .collect()
+}
+
+/// The routes that have a scenario and whose exchanges hold no status below 400. No golden file
+/// shows such a route succeeding.
+pub fn without_success_status(rows: &[RouteCoverage]) -> Vec<&RouteCoverage> {
+    rows.iter()
+        .filter(|row| row.exchanges > 0 && row.statuses.iter().all(|status| *status >= 400))
+        .collect()
+}
+
 fn template_regex(template: &str) -> Result<Regex> {
     let converter = Regex::new(r"<(?:(?P<kind>[a-z]+):)?(?P<name>[A-Za-z_]+)>")?;
     let mut out = String::from("^");
@@ -109,4 +126,56 @@ fn template_regex(template: &str) -> Result<Regex> {
 fn literal_len(template: &str) -> usize {
     let converter = Regex::new(r"<[^>]+>").expect("static regex");
     converter.replace_all(template, "").len()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(method: &str, template: &str, statuses: &[u16]) -> RouteCoverage {
+        RouteCoverage {
+            method: method.to_owned(),
+            template: template.to_owned(),
+            exchanges: statuses.len(),
+            statuses: statuses.iter().copied().collect(),
+            scenarios: BTreeSet::new(),
+        }
+    }
+
+    #[test]
+    fn a_route_with_only_successes_has_no_error_status() {
+        let rows = [
+            row("GET", "/a", &[200, 200]),
+            row("GET", "/b", &[200, 429]),
+            row("GET", "/c", &[404]),
+            row("GET", "/d", &[]),
+        ];
+        let listed: Vec<_> = without_error_status(&rows)
+            .iter()
+            .map(|row| row.template.as_str())
+            .collect();
+        assert_eq!(listed, ["/a"]);
+    }
+
+    #[test]
+    fn a_route_with_only_refusals_never_succeeds() {
+        let rows = [
+            row("GET", "/a", &[200]),
+            row("GET", "/b", &[403, 429]),
+            row("GET", "/c", &[302, 404]),
+            row("GET", "/d", &[]),
+        ];
+        let listed: Vec<_> = without_success_status(&rows)
+            .iter()
+            .map(|row| row.template.as_str())
+            .collect();
+        assert_eq!(listed, ["/b"]);
+    }
+
+    #[test]
+    fn a_route_without_a_scenario_is_in_neither_list() {
+        let rows = [row("GET", "/gap", &[])];
+        assert!(without_error_status(&rows).is_empty());
+        assert!(without_success_status(&rows).is_empty());
+    }
 }

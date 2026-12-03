@@ -34,8 +34,8 @@ help:
 	@echo "  make lint              cargo fmt + clippy, ruff format + check, ty type-check"
 	@echo "                         it fixes the format; CI only checks"
 	@echo "  make test              cargo test --workspace, then pytest (no i18n / minify gates)"
-	@echo "  make ci                the six jobs of test.yml: fmt, clippy, test, contract, ui, tools"
-	@echo "                         it only checks and writes no file; needs the wasm tools of build-ui"
+	@echo "  make ci                the six jobs of test.yml: fmt, clippy, test, ui, contract, tools"
+	@echo "                         it writes no tracked file (build-ui fills an ignored folder); needs the wasm tools"
 	@echo "  make vscode-check      VS Code extension test + VSIX build"
 	@echo "  make dependency-audit  npm audit with documented exception handling"
 	@echo "  make pre-commit        run all pre-commit hooks against all files"
@@ -73,7 +73,9 @@ test:
 	cargo test --workspace --no-fail-fast
 	uv run --frozen pytest -q
 
-# The jobs of `.github/workflows/test.yml`, in workflow order. It writes no file.
+# The jobs of `.github/workflows/test.yml`. `ui` comes before `contract`: the binary embeds the
+# page build while it compiles, and without one `GET /` answers 503. It writes no tracked file;
+# `build-ui` writes the ignored folder `crates/ai-intervention-agent/assets/wasm`.
 # CI also runs `cargo xtask contract mcp-verify --slow` on `main`; run it by hand when needed.
 # `build-ui` needs the wasm32 target, a `wasm-bindgen` CLI of the version in `Cargo.lock`
 # and `wasm-opt` on the PATH.
@@ -84,13 +86,13 @@ ci:
 	cargo clippy --workspace --all-targets -- -D warnings
 	@echo "==> test"
 	cargo test --workspace --no-fail-fast
-	@echo "==> contract"
-	cargo xtask contract verify
-	cargo xtask contract mcp-verify
 	@echo "==> ui"
 	cargo xtask build-ui
 	cargo xtask size-gate
 	cargo xtask lottie-scan
+	@echo "==> contract"
+	cargo xtask contract verify
+	cargo xtask contract mcp-verify
 	@echo "==> tools"
 	uv sync --frozen --all-groups
 	uv run --frozen ruff format --check .
