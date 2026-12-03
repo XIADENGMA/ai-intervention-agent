@@ -8,10 +8,13 @@
 // supplies it. The script itself only needs `cargo xtask build-ui` to have written the files.
 //
 // Usage:
-//   node tools/browser/ui_s3_tabs.mjs [--engine chromium|webkit|chromium,webkit] [--only a,b]
+//   node tools/browser/ui_s3_tabs.mjs [--engine chromium|webkit|chromium,webkit] [--only a,b] [--work DIR]
 //
-// The sections are labels, changes, overflow, resize, copy, links, switching, hint, unsent, state and
-// drafts.
+// `--work` names the folder for the state of the oracle and for the pictures. Two runs that go at
+// the same time need two folders.
+//
+// The sections are labels, changes, overflow, resize, copy, links, switching, hint, unsent, state,
+// rotation and drafts.
 // Prerequisites are in `tools/ui-dev/README.md`.
 
 import { createHash } from "node:crypto";
@@ -28,7 +31,7 @@ const option = (name, fallback) => {
 const engines = option("--engine", "chromium,webkit").split(",");
 const only = option("--only", "").split(",").filter(Boolean);
 
-const WORK = "/private/tmp/aiia-ui-s3-tabs";
+const WORK = option("--work", "/private/tmp/aiia-ui-s3-tabs");
 const DRAFTS_KEY = "aiia.feedbackDrafts.v1";
 
 const results = [];
@@ -49,6 +52,7 @@ function watchScript() {
     toasts: [],
     statuses: [],
     hints: [],
+    hintMarkup: [],
     flashes: [],
     mode: "ok",
     hidden: false,
@@ -106,6 +110,8 @@ function watchScript() {
     const label = hint ? hint.textContent.trim() : null;
     if (label !== lastHint) {
       state.hints.push({ t: now, text: label });
+      // The markup of the card as it came, so that the two pages can be compared.
+      if (hint) state.hintMarkup.push(hint.outerHTML);
       lastHint = label;
     }
   }, 25);
@@ -240,6 +246,9 @@ const activeOf = (page) => page.evaluate(() => document.querySelector("#task-tab
 const valueOf = (page, selector) => page.evaluate((query) => document.querySelector(query)?.value ?? null, selector);
 const watched = (page) => page.evaluate(() => ({ ...window.__w, setHidden: undefined }));
 const drafts = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key) || "null"), DRAFTS_KEY);
+// The task that the server holds as active. The list has no top-level field for it, only the
+// status of each task.
+const serverActive = async (pair) => ((await pair.list())?.tasks ?? []).find((task) => task.status === "active")?.task_id ?? null;
 const tabSelector = (id) => `#task-tabs .task-tab[data-task-id="${id}"]`;
 
 // What the Rust page said that it should not have: an uncaught error, or a console error that is
@@ -326,6 +335,47 @@ async function labels(env) {
         const text = seen.tabs?.map((tab) => tab.label);
         return text?.[0] === "A label that is" && text?.[1] === "pb-three-lo... abcdef" && text?.[2] === "pc 30" && seen.tabs[2].badge === "Round 2" && seen.tabs.filter((tab) => tab.tabindex === "0").length === 1 && seen.tabs.every((tab) => tab.role === "tab" && tab.selected === (tab.active ? "true" : "false") && tab.tabindex === (tab.active ? "0" : "-1"));
       },
+    },
+  );
+
+  // The tooltip is built with the id in front of the hint, so no `data-i18n` names it. The old
+  // page redraws it on `aiia:langchange`, and the Rust page has to as well.
+  await scenario(
+    env,
+    "B-02",
+    "the tooltips of the tabs follow a change of language and come back",
+    async (ctx) => {
+      await ctx.pair.make(["lg-a", "lg-b"]);
+      const { page } = await openSide(ctx, "", { tabs: 2 });
+      await sleep(900);
+      const tips = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll(".task-tab-text[data-copyable-task-id]")].map((span) => ({
+            id: span.getAttribute("data-copyable-task-id"),
+            title: span.title,
+            suffix: span.getAttribute("data-copy-hint-suffix"),
+          })),
+        );
+      const seen = { en: await tips() };
+      for (const [name, lang] of [["zhCN", "zh-CN"], ["zhTW", "zh-TW"], ["back", "en"]]) {
+        await page.evaluate((value) => {
+          const select = document.getElementById("language-select");
+          select.value = value;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        }, lang);
+        await waitFor(() => page.evaluate((want) => document.documentElement.lang === want, lang), { timeoutMs: 6000 });
+        await sleep(500);
+        seen[name] = await tips();
+      }
+      return seen;
+    },
+    {
+      expect: (seen) =>
+        seen.en?.length === 2 &&
+        seen.zhCN?.length === 2 &&
+        seen.zhCN.every((tip) => tip.suffix && tip.suffix !== seen.en[0].suffix && tip.title === `${tip.id}\n${tip.suffix}`) &&
+        seen.zhTW?.[0]?.suffix !== seen.zhCN[0].suffix &&
+        isDeepStrictEqual(seen.back, seen.en),
     },
   );
 }
@@ -497,7 +547,7 @@ async function links(env) {
   await scenario(
     env,
     "B-08",
-    "task_id, taskId and tid open the task, and an id over 200 characters is ignored",
+    "task_id, taskId and tid open the task; an id over 200 characters, ?task= and the hash forms do nothing",
     async (ctx) => {
       await ctx.pair.make(["dl-a", "dl-b", "dl-c"]);
       const out = { opened: [], requests: [] };
@@ -506,7 +556,7 @@ async function links(env) {
         const { page } = await openSide(ctx, `?${key}=${id}`, { tabs: 3 });
         const switched = await waitFor(async () => (await activeOf(page)) === id, { timeoutMs: 6000 });
         await sleep(800);
-        out.opened.push({ key, active: await activeOf(page), switched: Boolean(switched), server: (await ctx.pair.list()).active_task_id });
+        out.opened.push({ key, active: await activeOf(page), switched: Boolean(switched), server: await serverActive(ctx.pair) });
         out.requests.push(ctx.site.state.log.slice(mark).filter((item) => item.method === "POST" && item.path.endsWith("/activate")).map((item) => item.path));
         await page.close();
       }
@@ -514,10 +564,36 @@ async function links(env) {
       const mark = ctx.site.state.log.length;
       const { page } = await openSide(ctx, `?task_id=${long}`, { tabs: 3 });
       await sleep(1200);
-      out.long = { active: await activeOf(page), server: (await ctx.pair.list()).active_task_id, posts: ctx.site.state.log.slice(mark).filter((item) => item.method === "POST").length };
+      out.long = { active: await activeOf(page), server: await serverActive(ctx.pair), posts: ctx.site.state.log.slice(mark).filter((item) => item.method === "POST").length };
+      await page.close();
+      // The brief names `?task=` and hash forms. The old code reads neither, so a task that
+      // stays where it was is the answer.
+      out.unknown = [];
+      for (const search of ["?task=dl-c", "#task_id=dl-c", "#dl-c"]) {
+        const from = await serverActive(ctx.pair);
+        const since = ctx.site.state.log.length;
+        const opened = await openSide(ctx, search, { tabs: 3 });
+        await sleep(1200);
+        out.unknown.push({
+          search,
+          from,
+          active: await activeOf(opened.page),
+          server: await serverActive(ctx.pair),
+          posts: ctx.site.state.log.slice(since).filter((item) => item.method === "POST").length,
+        });
+        await opened.page.close();
+      }
       return out;
     },
-    { expect: (seen) => seen.opened?.every((entry, at) => entry.active === forms[at][1] && entry.switched) && seen.long?.active === "dl-b" && seen.long.posts === 0 },
+    {
+      expect: (seen) =>
+        seen.opened?.every((entry, at) => entry.active === forms[at][1] && entry.server === forms[at][1] && entry.switched) &&
+        seen.long?.active === "dl-b" &&
+        seen.long.server === "dl-b" &&
+        seen.long.posts === 0 &&
+        seen.unknown?.length === 3 &&
+        seen.unknown.every((entry) => entry.active === entry.from && entry.server === entry.from && entry.posts === 0),
+    },
   );
 
   await scenario(
@@ -649,12 +725,36 @@ async function hint(env) {
         const gone = history.find((entry) => !entry.text && entry.t > (shown?.t ?? 0));
         return shown && gone ? gone.t - shown.t : null;
       };
-      return { first: one.hints.map((entry) => entry.text), firstMs: span(one.hints), second: two.hints.slice(mark).map((entry) => entry.text), secondMs: span(two.hints.slice(mark)) };
+      return {
+        first: one.hints.map((entry) => entry.text),
+        firstMs: span(one.hints),
+        second: two.hints.slice(mark).map((entry) => entry.text),
+        secondMs: span(two.hints.slice(mark)),
+        markup: two.hintMarkup,
+      };
     },
     {
-      equal: (seen) => ({ first: seen.first, second: seen.second, error: seen.error }),
+      equal: (seen) => ({ first: seen.first, second: seen.second, markup: seen.markup, error: seen.error }),
       expect: (seen) => seen.first?.includes("Received 1 new question") && seen.second?.filter(Boolean).length === 1 && /2/.test(seen.second.filter(Boolean)[0]) && seen.firstMs > 2400 && seen.firstMs < 3700,
     },
+  );
+
+  // The card takes its colors from `data-theme` on the root element when it is built.
+  await scenario(
+    env,
+    "B-14",
+    "in the light theme the hint card is built with the light colors",
+    async (ctx) => {
+      await ctx.pair.make(["lt-a"]);
+      const { page } = await openSide(ctx, "", { tabs: 1 });
+      await sleep(1200);
+      await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
+      await ctx.pair.createTask("lt-b");
+      await waitFor(async () => (await watched(page)).hints.some((entry) => entry.text), { timeoutMs: 6000 });
+      const seen = await watched(page);
+      return { texts: seen.hints.map((entry) => entry.text).filter(Boolean), markup: seen.hintMarkup };
+    },
+    { expect: (seen) => seen.texts?.length === 1 && seen.markup?.length === 1 && seen.markup[0].includes("250, 249, 245") },
   );
 
   await scenario(
@@ -755,6 +855,32 @@ async function unsent(env) {
     },
     { expect: (seen) => seen.shown && seen.preview === "text of B" },
   );
+
+  // Dismiss is the other button of F-009. The rows name only Restore, so this one is extra.
+  await scenario(
+    env,
+    "B-17",
+    "Dismiss hides the bar, leaves the box as it was, puts the focus in the box, and the bar stays away",
+    async (ctx) => {
+      await ctx.pair.make(["ud-a", "ud-b"]);
+      const { page } = await openSide(ctx, "", { tabs: 2 });
+      await sleep(800);
+      const first = await activeOf(page);
+      await page.fill("#feedback-text", "left behind");
+      await ctx.pair.answer(first);
+      const shown = await waitFor(async () => (await bar(page)).hidden === false, { timeoutMs: 8000 });
+      await sleep(600);
+      await page.fill("#feedback-text", "Z");
+      await page.click("#unsent-text-dismiss-btn");
+      await sleep(300);
+      const after = await bar(page);
+      const focused = await page.evaluate(() => document.activeElement?.id ?? null);
+      const text = await valueOf(page, "#feedback-text");
+      await sleep(2500);
+      return { shown: Boolean(shown), after, focused, text, later: await bar(page) };
+    },
+    { expect: (seen) => seen.shown && seen.after?.hidden === true && seen.focused === "feedback-text" && seen.text === "Z" && seen.later?.hidden === true },
+  );
 }
 
 // B-19.
@@ -799,6 +925,47 @@ async function state(env) {
   );
 }
 
+// B-19 with three tasks: each task keeps what it was given while the others are on screen.
+async function rotation(env) {
+  const boxes = (page) => page.evaluate(() => [...document.querySelectorAll("#options-container input[type=checkbox]")].map((box) => box.checked));
+  await scenario(
+    env,
+    "B-19",
+    "three tasks keep their own text and option through a rotation of the tabs and back",
+    async (ctx) => {
+      await ctx.pair.make(["ro-a", "ro-b", "ro-c"]);
+      const { page } = await openSide(ctx, "", { tabs: 3 });
+      await sleep(1000);
+      const ids = await idsOf(page);
+      const go = async (id) => {
+        await page.click(tabSelector(id));
+        await waitFor(async () => (await activeOf(page)) === id, { timeoutMs: 5000 });
+        // The lock of a switch lasts 200 ms and the details redraw the boxes after that.
+        await sleep(1100);
+      };
+      const read = async () => ({ text: await valueOf(page, "#feedback-text"), boxes: await boxes(page) });
+      const given = {};
+      for (const [at, id] of ids.entries()) {
+        if (id !== (await activeOf(page))) await go(id);
+        const box = at % 2;
+        await page.fill("#feedback-text", `text of ${id}`);
+        await page.check(`#option-${box}`);
+        given[id] = { text: `text of ${id}`, boxes: [box === 0, box === 1] };
+        await sleep(250);
+      }
+      const seen = [];
+      for (const id of [...ids, ...ids.slice().reverse()]) {
+        await go(id);
+        seen.push({ id, ...(await read()) });
+      }
+      return { ids, given, seen };
+    },
+    {
+      expect: (seen) => seen.ids?.length === 3 && seen.seen?.length === 6 && seen.seen.every((entry) => isDeepStrictEqual({ text: entry.text, boxes: entry.boxes }, seen.given[entry.id])),
+    },
+  );
+}
+
 // D-01, D-02 and D-03.
 async function draftRows(env) {
   const shape = (envelope) => ({
@@ -827,6 +994,46 @@ async function draftRows(env) {
       return { saved, restored, emptied };
     },
     { expect: (seen) => seen.saved?.version === 1 && seen.saved.keys?.join() === "drafts,saved_at,schema_version" && seen.saved.entries?.["dr-a"]?.text === "draft text" && seen.restored === "draft text" && !seen.emptied?.entries?.["dr-a"] },
+  );
+
+  await scenario(
+    env,
+    "D-01",
+    "the drafts of two tasks come back after a reload, and each shows in its own task",
+    async (ctx) => {
+      await ctx.pair.make(["dt-a", "dt-b"]);
+      const { page } = await openSide(ctx, "", { tabs: 2 });
+      await sleep(800);
+      const first = await activeOf(page);
+      const other = first === "dt-a" ? "dt-b" : "dt-a";
+      await page.fill("#feedback-text", `text of ${first}`);
+      // The save of a draft waits 500 ms and goes to the task that is on screen when it runs.
+      await sleep(900);
+      await page.click(tabSelector(other));
+      await waitFor(async () => (await activeOf(page)) === other, { timeoutMs: 5000 });
+      await sleep(900);
+      await page.fill("#feedback-text", `text of ${other}`);
+      await sleep(900);
+      const stored = shape(await drafts(page));
+      await page.reload({ waitUntil: "load" });
+      await waitFor(async () => (await idsOf(page)).length === 2, { timeoutMs: 15000 });
+      await sleep(1200);
+      const afterReload = { active: await activeOf(page), text: await valueOf(page, "#feedback-text") };
+      await page.click(tabSelector(first));
+      await waitFor(async () => (await activeOf(page)) === first, { timeoutMs: 5000 });
+      await sleep(1200);
+      const afterSwitch = { active: await activeOf(page), text: await valueOf(page, "#feedback-text") };
+      return { first, other, stored, afterReload, afterSwitch };
+    },
+    {
+      expect: (seen) =>
+        seen.stored?.entries?.[seen.first]?.text === `text of ${seen.first}` &&
+        seen.stored.entries[seen.other]?.text === `text of ${seen.other}` &&
+        seen.afterReload?.active === seen.other &&
+        seen.afterReload.text === `text of ${seen.other}` &&
+        seen.afterSwitch?.active === seen.first &&
+        seen.afterSwitch.text === `text of ${seen.first}`,
+    },
   );
 
   const now = Date.now();
@@ -870,7 +1077,7 @@ async function draftRows(env) {
   );
 }
 
-const SECTIONS = { labels, changes, overflow, resize, copy, links, switching, hint, unsent, state, drafts: draftRows };
+const SECTIONS = { labels, changes, overflow, resize, copy, links, switching, hint, unsent, state, rotation, drafts: draftRows };
 
 async function main() {
   const playwright = loadPlaywright();
