@@ -1,0 +1,53 @@
+{
+  "name": "notify_send_system_test_muted",
+  "about": "Only the sound channel is on and it is muted. No channel can be reached.",
+  "bark": [],
+  "config": {
+    "mdns": {
+      "enabled": false
+    },
+    "web_ui": {
+      "external_base_url": "http://ui.example.test:8080"
+    },
+    "notification": {
+      "enabled": true,
+      "bark_enabled": false,
+      "bark_url": "{{bark_url}}",
+      "bark_device_key": "key-system-test",
+      "retry_count": 0,
+      "web_enabled": false,
+      "sound_enabled": true,
+      "sound_mute": true,
+      "system_enabled": false
+    }
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "all_channels",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {}
+    },
+    {
+      "op": "request",
+      "id": "sound_only",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {
+        "provider": "sound"
+      }
+    },
+    {
+      "op": "request",
+      "id": "provider_is_a_list",
+      "method": "POST",
+      "path": "/api/system/notifications/test",
+      "json": {
+        "provider": [
+          "bark"
+        ]
+      }
+    }
+  ]
+}

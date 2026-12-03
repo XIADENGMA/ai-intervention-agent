@@ -1,0 +1,9 @@
+file	contains	reason
+*	PyPI mirror	about a uv setting that stays while uv runs the tools
+*	PyPI 镜像	about a uv setting that stays while uv runs the tools
+*	--default-index https://pypi.org/simple	uv lock keeps working for the tools
+README.md	A minimal Python MCP with one feedback dialog	describes another project
+README.zh-CN.md	最精简的 Python MCP	describes another project
+docs/i18n.md	(under `src/ai_intervention_agent/`)	static/ keeps its path
+.github/CONTRIBUTING.md	`static/` is under `src/ai_intervention_agent/`	static/ keeps its path
+.github/CONTRIBUTING.zh-CN.md	以 `static/` 开头的路径在 `src/ai_intervention_agent/` 下	static/ keeps its path

@@ -20,12 +20,22 @@ use super::rpc::{Server, ServerParts};
 use super::server_info::{ErrorStats, InfoSource};
 use super::web_client::WebClient;
 use super::webui::{AttachOnly, EnvLookup, WebUiProvider, process_env};
+use crate::service::manager::ManagedWebUi;
 
 /// The logger name of the process-level messages.
 pub const LOGGER: &str = "ai_intervention_agent.server";
 
 /// Exit status of a process that a SIGTERM stopped, as a shell reports it.
 const EXIT_SIGTERM: i32 = 143;
+
+/// Where the server gets its Web UI.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WebUiMode {
+    /// Use a Web UI that somebody else started, and say so when there is none.
+    AttachOnly,
+    /// Use the Web UI of the port, replace an old one, and start one when none runs.
+    Managed,
+}
 
 /// Everything the server needs from outside.
 pub struct Assembly {
@@ -120,7 +130,8 @@ pub async fn run_stdio() -> i32 {
 
     let config = LiveConfig::open();
     config.watch();
-    serve_stdio(
+    serve_stdio_in(
+        WebUiMode::Managed,
         config,
         process_env(),
         ring,
@@ -133,10 +144,43 @@ pub async fn run_stdio() -> i32 {
 
 /// Serve one connection until its input ends or `stop` finishes, and give the exit status.
 ///
+/// The Web UI is one that somebody else started ([`WebUiMode::AttachOnly`]).
+///
 /// `config` is shut down on every way out: when the input ends, when `stop` finishes and when
 /// the server cannot start. A change that waits for its delay is written then, and the watcher
 /// stops.
 pub async fn serve_stdio<R, W, S>(
+    config: LiveConfig,
+    env: EnvLookup,
+    ring: Arc<LogRing>,
+    input: R,
+    output: W,
+    stop: S,
+) -> i32
+where
+    R: AsyncRead + Unpin,
+    W: AsyncWrite + Unpin + Send + 'static,
+    S: Future<Output = i32>,
+{
+    serve_stdio_in(
+        WebUiMode::AttachOnly,
+        config,
+        env,
+        ring,
+        input,
+        output,
+        stop,
+    )
+    .await
+}
+
+/// [`serve_stdio`] with a choice of where the Web UI comes from.
+///
+/// A managed provider that started a Web UI stops it when the input ends or on SIGINT, unless
+/// another MCP process still holds a lease on it. A SIGTERM only gives the lease back: the Web UI
+/// ends by itself when the last lease is gone, as it does for the Python server.
+pub async fn serve_stdio_in<R, W, S>(
+    mode: WebUiMode,
     config: LiveConfig,
     env: EnvLookup,
     ring: Arc<LogRing>,
@@ -156,33 +200,60 @@ where
             return 1;
         }
     };
-    let provider =
-        match AttachOnly::new(Arc::clone(config.handle()), Arc::clone(&env), http.clone()) {
-            Ok(provider) => Arc::new(provider),
-            Err(err) => {
-                tracing::error!(target: LOGGER, "无法创建 Web UI 租约客户端: {err}");
-                return 1;
-            }
-        };
+    let provider = match provider_for(mode, &config, &env, &http) {
+        Ok(provider) => provider,
+        Err(message) => {
+            tracing::error!(target: LOGGER, "{message}");
+            return 1;
+        }
+    };
     tracing::warn!(target: LOGGER, "{}", boot_line());
 
     let server = assemble(Assembly {
         config: Arc::clone(config.handle()),
         env,
         http,
-        provider,
+        provider: Arc::clone(&provider),
         notifier: Arc::new(NoNotifier),
         images: Arc::new(PassThrough),
         ring,
         timings: Timings::default(),
     });
     tokio::select! {
-        () = server.serve(input, output) => 0,
+        () = server.serve(input, output) => {
+            provider.cleanup().await;
+            0
+        }
         code = stop => {
             tracing::info!(target: LOGGER, "收到停止信号，正在关闭服务器");
             server.shutdown().await;
+            if code != EXIT_SIGTERM {
+                provider.cleanup().await;
+            }
             code
         }
+    }
+}
+
+fn provider_for(
+    mode: WebUiMode,
+    config: &LiveConfig,
+    env: &EnvLookup,
+    http: &WebClient,
+) -> Result<Arc<dyn WebUiProvider>, String> {
+    match mode {
+        WebUiMode::AttachOnly => {
+            AttachOnly::new(Arc::clone(config.handle()), Arc::clone(env), http.clone())
+                .map(|provider| Arc::new(provider) as Arc<dyn WebUiProvider>)
+                .map_err(|err| format!("无法创建 Web UI 租约客户端: {err}"))
+        }
+        WebUiMode::Managed => ManagedWebUi::for_this_binary(
+            Arc::clone(config.handle()),
+            Arc::clone(env),
+            http.clone(),
+        )
+        .map(|provider| Arc::new(provider) as Arc<dyn WebUiProvider>)
+        .map_err(|err| err.to_string()),
     }
 }
 

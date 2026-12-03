@@ -1,0 +1,21 @@
+file	why
+tests/test_web_ui_routes.py	Every answer a user sends passes the feedback, task and notification write routes. No scenario drives them yet. The notify-send, notify-settings and tasks-write slices unblock it.
+tests/test_task_submit_needs_an_answer_r912.py	A submit with no answer must be refused and keep the task open. A regression completes a waiting task with an empty reply.
+tests/test_files_need_an_image_field_to_count_r1071.py	Only image_* fields count as an answer, and a file post without one is a 400. A regression drops images from an answer without a sign.
+tests/test_request_body_shapes_r789.py	Nine write routes read a JSON body. A body that is not a JSON object is the caller's mistake and must not be a server fault.
+tests/test_first_answer_wins_r851.py	A second answer to a closed task must get 409 and no event. A regression shows only as a race between two tabs.
+tests/test_lone_surrogates_r845.py	A lone surrogate in a request must not crash the server. It reaches routes, config save and tool results, so users and agents will send it.
+tests/test_bark_options_r1095.py	The largest file in the suite, with 695 cases on the Bark settings and Test routes. Bark is the push channel that reaches a phone.
+tests/test_cross_origin_writes_r787.py	Any site can post a simple form to a local Web UI. The write routes must refuse it. A regression is a CSRF hole that no user would see.
+tests/test_system_api_token_r189.py	The sensitive write routes accept loopback or a valid api_token. A regression is a silent security loss.
+tests/test_web_ui_routes_system.py	The open-config-file route starts a local editor chosen from an allowlist. A regression would run an arbitrary command.
+tests/test_write_routes_unusable_values_r797.py	Extreme numbers and wrong JSON types on the config and test routes must give 400. They gave 500 with a traceback before.
+tests/test_notification_config_atomic_r790.py	A rejected notification update must apply none of its fields. A half applied update leaves a state the user cannot explain.
+tests/test_local_images_r726.py	The reader of local images holds the path guards, the magic byte checks and the size caps. A regression discloses files outside the allowed directories.
+tests/test_file_validator.py	Magic numbers, content scan and name rules of the upload validator. The uploads slice has no vector for any of them.
+tests/test_upload_scan_does_not_drop_clean_images_r869.py	The old scan rejected about 1 percent of compressed images on a three byte match. A regression loses user images at random.
+tests/test_an_older_web_ui_that_nobody_uses_is_replaced.py	Every MCP start compares the running Web UI with its own release. A regression leaves an old page in front of a new server.
+tests/test_web_ui_identity_check_r856.py	Only a JSON health answer with status ok counts as this Web UI. A regression makes the client trust a stranger on the port.
+tests/test_web_ui_stays_while_in_use.py	One MCP process that exits must not stop a Web UI that another still uses, and the last one must not leave it behind. A regression kills a page in use or leaks processes.
+tests/test_web_ui_config.py	The route and API cases of the Web UI config are open. Only the WebUIConfig type is recorded. Every start reads these values.
+tests/test_html_image_becomes_a_markdown_image_r1062.py	The largest full gap, with 226 cases. An img tag in an agent prompt must become a clean Markdown image.

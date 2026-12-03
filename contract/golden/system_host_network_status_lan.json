@@ -1,0 +1,43 @@
+{
+  "scenario": "system_host_network_status_lan",
+  "recorded_with": "python oracle @ a79ceeb5",
+  "exchanges": [
+    {
+      "step": "status",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/network-base-url-status"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "effective_base_url": "http://127.0.0.1:<port>",
+            "external_safe_base_url": "",
+            "is_loopback": true,
+            "port": "<port>",
+            "recommendation": "configure_external_base_url",
+            "success": true,
+            "suggested_lan_base_url": "http://192.0.2.7:<port>"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "system_host_token_info_stamped",
+  "about": "GET /api/system/api-token-info for a token with an old rotation time shows the length, the stamp and an age.",
+  "config": {
+    "network_security": {
+      "api_token": "contract-old-token-0123456789",
+      "api_token_rotated_at": "2023-11-14T22:13:20.500000Z"
+    }
+  },
+  "fuzzy": {
+    "$.age_seconds": "any"
+  },
+  "steps": [
+    {
+      "op": "request",
+      "id": "info",
+      "method": "GET",
+      "path": "/api/system/api-token-info"
+    }
+  ]
+}
