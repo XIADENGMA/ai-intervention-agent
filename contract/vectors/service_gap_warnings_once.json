@@ -1,0 +1,38 @@
+{
+ "logs_folder_blocked": {
+  "results": [
+   null,
+   null
+  ],
+  "warnings": [
+   {
+    "cause": "create-log-dir:{dir}/folder/logs",
+    "text": "无法创建日志目录 {dir}/folder/logs: [Errno 17] File exists: '{dir}/folder/logs'，子进程日志将被丢弃"
+   },
+   {
+    "cause": "create-log-dir:{dir}/folder/logs",
+    "text": "无法创建日志目录 {dir}/folder/logs: [Errno 17] File exists: '{dir}/folder/logs'，子进程日志将被丢弃"
+   }
+  ]
+ },
+ "log_file_blocked": {
+  "warnings": [
+   {
+    "cause": "open-log-file:{dir}/package/logs/web_ui.log",
+    "text": "无法打开日志文件 {dir}/package/logs/web_ui.log: [Errno 21] Is a directory: '{dir}/package/logs/web_ui.log'，子进程日志将被丢弃"
+   },
+   {
+    "cause": "open-log-file:{dir}/package/logs/web_ui.log",
+    "text": "无法打开日志文件 {dir}/package/logs/web_ui.log: [Errno 21] Is a directory: '{dir}/package/logs/web_ui.log'，子进程日志将被丢弃"
+   }
+  ],
+  "started": [
+   1,
+   1
+  ],
+  "stderr_is_devnull": [
+   true,
+   true
+  ]
+ }
+}

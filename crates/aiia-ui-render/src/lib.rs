@@ -5,6 +5,10 @@
 //! button, the images that open large, and whether MathJax has work. The order is the one of
 //! the old page: the size cap, the math slots, the Markdown parser, the math restore, then the
 //! passes that clean the markup. Highlighting, copy buttons, zoom and MathJax stay in the page.
+//!
+//! The parser is a part that the caller can bring ([`render_using`]). The page brings `marked`,
+//! as the old page did, and so carries no parser. The host build and its tests use `comrak`
+//! ([`render_with`]), which the recorded vectors of the old page replay against.
 
 mod escape;
 mod html;
@@ -15,9 +19,11 @@ mod markdown;
 pub mod math_slots;
 pub mod passes;
 mod prepass;
+mod raw_html;
 pub mod strike;
 pub mod url_check;
 
+pub use raw_html::raw_html_as_text;
 pub use url_check::{HostUrlCheck, ImageUrlCheck};
 
 /// A code block of the markup, for the copy button of its toolbar.
@@ -62,22 +68,28 @@ pub fn render(markdown: &str) -> Rendered {
     render_with(markdown, &HostUrlCheck)
 }
 
-/// Render a message. `urls` tells whether the browser would read an image address as a web
-/// address, which only the page can say.
+/// Render a message with `comrak`, the parser of the host build. `urls` tells whether the browser
+/// would read an image address as a web address, which only the page can say.
 pub fn render_with(markdown: &str, urls: &dyn ImageUrlCheck) -> Rendered {
+    render_using(markdown, urls, &|text| Some(markdown::to_html(text)))
+}
+
+/// Render a message with a parser that the caller brings. The page brings `marked`, which the old
+/// page used, so that the page does not carry a parser of its own. `parse` gets the text with its
+/// formulas hidden and gives the markup. It gives `None` when the parser is missing or failed,
+/// and the message is then shown as one plain block, as the old page did.
+pub fn render_using(
+    markdown: &str,
+    urls: &dyn ImageUrlCheck,
+    parse: &dyn Fn(&str) -> Option<String>,
+) -> Rendered {
     if limits::exceeds_markdown_limit(markdown) {
-        return Rendered {
-            html: limits::plain_text_block(markdown),
-            has_math: false,
-            code_blocks: vec![CodeBlock {
-                language: "text".to_owned(),
-                text: markdown.to_owned(),
-            }],
-            images: Vec::new(),
-        };
+        return plain_block(markdown);
     }
     let guard = math_slots::protect(markdown);
-    let parsed = markdown::to_html(&guard.text);
+    let Some(parsed) = parse(&guard.text) else {
+        return plain_block(markdown);
+    };
     let (restored, spans) = if guard.segments.is_empty() {
         (parsed, 0)
     } else {
@@ -90,5 +102,19 @@ pub fn render_with(markdown: &str, urls: &dyn ImageUrlCheck) -> Rendered {
         has_math: spans > 0,
         code_blocks: passed.code_blocks,
         images: passed.images,
+    }
+}
+
+/// The message as one block of plain text with no Markdown: what a message over the size cap
+/// shows, and what the page shows when the parser is not there.
+fn plain_block(markdown: &str) -> Rendered {
+    Rendered {
+        html: limits::plain_text_block(markdown),
+        has_math: false,
+        code_blocks: vec![CodeBlock {
+            language: "text".to_owned(),
+            text: markdown.to_owned(),
+        }],
+        images: Vec::new(),
     }
 }

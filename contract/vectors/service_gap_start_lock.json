@@ -1,0 +1,276 @@
+{
+ "paths": [
+  {
+   "config_file": "/home/a/.config/ai-intervention-agent/config.toml",
+   "port": 8080,
+   "lock_file": "/home/a/.config/ai-intervention-agent/.web-ui-start-8080.lock"
+  },
+  {
+   "config_file": "/home/a/.config/ai-intervention-agent/config.toml",
+   "port": 1024,
+   "lock_file": "/home/a/.config/ai-intervention-agent/.web-ui-start-1024.lock"
+  },
+  {
+   "config_file": "/home/a/.config/ai-intervention-agent/config.toml",
+   "port": 65535,
+   "lock_file": "/home/a/.config/ai-intervention-agent/.web-ui-start-65535.lock"
+  },
+  {
+   "config_file": "config.toml",
+   "port": 8080,
+   "lock_file": ".web-ui-start-8080.lock"
+  },
+  {
+   "config_file": "config.toml",
+   "port": 1024,
+   "lock_file": ".web-ui-start-1024.lock"
+  },
+  {
+   "config_file": "config.toml",
+   "port": 65535,
+   "lock_file": ".web-ui-start-65535.lock"
+  },
+  {
+   "config_file": "/",
+   "port": 8080,
+   "lock_file": "/.web-ui-start-8080.lock"
+  },
+  {
+   "config_file": "/",
+   "port": 1024,
+   "lock_file": "/.web-ui-start-1024.lock"
+  },
+  {
+   "config_file": "/",
+   "port": 65535,
+   "lock_file": "/.web-ui-start-65535.lock"
+  },
+  {
+   "config_file": "/config.toml",
+   "port": 8080,
+   "lock_file": "/.web-ui-start-8080.lock"
+  },
+  {
+   "config_file": "/config.toml",
+   "port": 1024,
+   "lock_file": "/.web-ui-start-1024.lock"
+  },
+  {
+   "config_file": "/config.toml",
+   "port": 65535,
+   "lock_file": "/.web-ui-start-65535.lock"
+  },
+  {
+   "config_file": "relative/dir/config.toml",
+   "port": 8080,
+   "lock_file": "relative/dir/.web-ui-start-8080.lock"
+  },
+  {
+   "config_file": "relative/dir/config.toml",
+   "port": 1024,
+   "lock_file": "relative/dir/.web-ui-start-1024.lock"
+  },
+  {
+   "config_file": "relative/dir/config.toml",
+   "port": 65535,
+   "lock_file": "relative/dir/.web-ui-start-65535.lock"
+  },
+  {
+   "config_file": "./config.toml",
+   "port": 8080,
+   "lock_file": ".web-ui-start-8080.lock"
+  },
+  {
+   "config_file": "./config.toml",
+   "port": 1024,
+   "lock_file": ".web-ui-start-1024.lock"
+  },
+  {
+   "config_file": "./config.toml",
+   "port": 65535,
+   "lock_file": ".web-ui-start-65535.lock"
+  },
+  {
+   "config_file": "./sub/./config.toml",
+   "port": 8080,
+   "lock_file": "sub/.web-ui-start-8080.lock"
+  },
+  {
+   "config_file": "./sub/./config.toml",
+   "port": 1024,
+   "lock_file": "sub/.web-ui-start-1024.lock"
+  },
+  {
+   "config_file": "./sub/./config.toml",
+   "port": 65535,
+   "lock_file": "sub/.web-ui-start-65535.lock"
+  },
+  {
+   "config_file": "sub//config.toml",
+   "port": 8080,
+   "lock_file": "sub/.web-ui-start-8080.lock"
+  },
+  {
+   "config_file": "sub//config.toml",
+   "port": 1024,
+   "lock_file": "sub/.web-ui-start-1024.lock"
+  },
+  {
+   "config_file": "sub//config.toml",
+   "port": 65535,
+   "lock_file": "sub/.web-ui-start-65535.lock"
+  },
+  {
+   "config_file": "sub/../config.toml",
+   "port": 8080,
+   "lock_file": "sub/../.web-ui-start-8080.lock"
+  },
+  {
+   "config_file": "sub/../config.toml",
+   "port": 1024,
+   "lock_file": "sub/../.web-ui-start-1024.lock"
+  },
+  {
+   "config_file": "sub/../config.toml",
+   "port": 65535,
+   "lock_file": "sub/../.web-ui-start-65535.lock"
+  },
+  {
+   "config_file": "/tmp/with space/配置.toml",
+   "port": 8080,
+   "lock_file": "/tmp/with space/.web-ui-start-8080.lock"
+  },
+  {
+   "config_file": "/tmp/with space/配置.toml",
+   "port": 1024,
+   "lock_file": "/tmp/with space/.web-ui-start-1024.lock"
+  },
+  {
+   "config_file": "/tmp/with space/配置.toml",
+   "port": 65535,
+   "lock_file": "/tmp/with space/.web-ui-start-65535.lock"
+  },
+  {
+   "config_file": "/a/b/",
+   "port": 8080,
+   "lock_file": "/a/.web-ui-start-8080.lock"
+  },
+  {
+   "config_file": "/a/b/",
+   "port": 1024,
+   "lock_file": "/a/.web-ui-start-1024.lock"
+  },
+  {
+   "config_file": "/a/b/",
+   "port": 65535,
+   "lock_file": "/a/.web-ui-start-65535.lock"
+  },
+  {
+   "config_file": null,
+   "port": 8080,
+   "lock_file": null
+  },
+  {
+   "config_file": null,
+   "port": 1024,
+   "lock_file": null
+  },
+  {
+   "config_file": null,
+   "port": 65535,
+   "lock_file": null
+  }
+ ],
+ "numbers": {
+  "wait_seconds": 20.0,
+  "poll_seconds": [
+   0.05
+  ]
+ },
+ "warnings": [
+  {
+   "wait": 0.0,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 0 秒还没有结束，这里不再等它，自己继续启动"
+  },
+  {
+   "wait": 0.2,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 0 秒还没有结束，这里不再等它，自己继续启动"
+  },
+  {
+   "wait": 0.5,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 0 秒还没有结束，这里不再等它，自己继续启动"
+  },
+  {
+   "wait": 0.6,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 1 秒还没有结束，这里不再等它，自己继续启动"
+  },
+  {
+   "wait": 1.0,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 1 秒还没有结束，这里不再等它，自己继续启动"
+  },
+  {
+   "wait": 1.5,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 2 秒还没有结束，这里不再等它，自己继续启动"
+  },
+  {
+   "wait": 2.5,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 2 秒还没有结束，这里不再等它，自己继续启动"
+  },
+  {
+   "wait": 3.5,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 4 秒还没有结束，这里不再等它，自己继续启动"
+  },
+  {
+   "wait": 20.0,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 20 秒还没有结束，这里不再等它，自己继续启动"
+  },
+  {
+   "wait": 20.4,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 20 秒还没有结束，这里不再等它，自己继续启动"
+  },
+  {
+   "wait": 20.5,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 20 秒还没有结束，这里不再等它，自己继续启动"
+  },
+  {
+   "wait": 59.5,
+   "port": 18080,
+   "cause": "start-lock-wait:18080",
+   "text": "另一个 MCP 进程启动 Web UI 超过 60 秒还没有结束，这里不再等它，自己继续启动"
+  }
+ ],
+ "unlockable": [
+  {
+   "path": "/dev/null/sub/.web-ui-start-1024.lock",
+   "port": 1024,
+   "text": "无法锁住启动锁文件 /dev/null/sub/.web-ui-start-1024.lock（已忽略，不加锁继续）: [Errno 20] Not a directory: '/dev/null/sub'"
+  },
+  {
+   "path": "/dev/null/sub/.web-ui-start-18080.lock",
+   "port": 18080,
+   "text": "无法锁住启动锁文件 /dev/null/sub/.web-ui-start-18080.lock（已忽略，不加锁继续）: [Errno 20] Not a directory: '/dev/null/sub'"
+  }
+ ]
+}

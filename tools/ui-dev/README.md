@@ -14,7 +14,7 @@ Open both and compare what a row of `docs/rust-rewrite/frontend/parity-checklist
 
 ## Setup
 
-1. `cargo xtask build-ui` writes `crates/ai-intervention-agent/assets/wasm/`. Run it after every change of the page code. `cargo xtask size-gate` checks the size budget.
+1. `cargo xtask build-ui` writes `crates/ai-intervention-agent/assets/wasm/`. Run it after every change of the page code. `cargo xtask size-gate` checks the size budget. `cargo xtask size-report` builds the page once more with the name section kept, in a folder of the target directory, and prints where the bytes go: the sections (code, data, imports), the code by crate and by module, the biggest functions and the biggest data segments. It writes none of the files of `build-ui` and checks no budget. `--module FILE` reads a module that has its names, so a `wasm-opt` experiment needs no build.
 2. Install Playwright once, outside the repository: `mkdir -p /private/tmp/aiia-pw && cd /private/tmp/aiia-pw && npm i playwright@1.64.0`. Version 1.64.0 matches the browsers in `~/Library/Caches/ms-playwright` (`chromium-1248`, `webkit-2370`). A newer Playwright wants other builds.
 3. `export AIIA_ORACLE_PYTHON=<repo>/.venv/bin/python` (the Python that can import the baseline). If your worktree has no `.venv`, use the one of the main checkout: `/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python`.
 
