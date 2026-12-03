@@ -638,7 +638,7 @@ class TestGitFileListing:
         for name in (
             "README.md",
             "pyproject.toml",
-            "scripts/ci_gate.py",
+            "scripts/bump_version.py",
             ".github/workflows/test.yml",
             "src/ai_intervention_agent/web_ui.py",
         ):
@@ -649,7 +649,7 @@ class TestGitFileListing:
 
     def test_without_git_the_walk_gives_the_same_kind_of_paths(self) -> None:
         walked = walked_files()
-        assert "scripts/ci_gate.py" in walked
+        assert "scripts/bump_version.py" in walked
         assert ".github/workflows/test.yml" in walked
         assert not any(name.startswith((".venv/", ".git/")) for name in walked)
         assert not any(
