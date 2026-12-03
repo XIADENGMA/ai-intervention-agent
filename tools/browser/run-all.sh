@@ -10,7 +10,8 @@
 # (`AIIA_BROWSER_WORK=<work>/<engine>/<script>`), so no two runs share a state directory.
 # The scripts never run at the same time: the oracle answers 429 to a client that asks too fast.
 #
-# It prints one line per script, `name engine passed/total`, and under it each failing check.
+# It prints one line per script, `name engine passed/total`, and under it the K-02 line (how many
+# console errors, warnings and page errors of the Rust pages no check allowed) and each failing check.
 # The full output of a script is in `<work>/<engine>/<script>.log`. The exit status is 1 when a
 # check failed or a script stopped without its summary line, and 0 when every check passed.
 #
@@ -96,6 +97,9 @@ for engine in "${engine_list[@]}"; do
       status=1
     fi
     echo "$name $engine $passed/$total$note"
+    # K-02: the console errors, warnings and page errors of the Rust pages that no check allowed.
+    k02="$(grep -E '^K-02 ' "$log" | tail -1)"
+    echo "  ${k02:-K-02 no Rust page was opened through openPage}"
     if [ "$passed" != "$total" ] || [ -n "$note" ]; then
       grep -E '^\[[a-z]+\] .* FAIL  ' "$log" | sed 's/^/  /'
       if [ -n "$note" ]; then

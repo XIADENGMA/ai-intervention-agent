@@ -31,7 +31,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { loadPlaywright, openPage, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, loadPlaywright, openPage, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s6-browser";
 
@@ -314,6 +314,7 @@ const bytesOf = (name) => [...fs.readFileSync(fixture(name))];
 // the Rust page may print it when the old page printed it too. A session without an old page
 // allows nothing.
 const SAME_IN_BOTH = [/^Notification prompting can only be done from a user gesture\.$/];
+for (const pattern of SAME_IN_BOTH) allowNoise(pattern, "the old page prints the same line; each section compares the two pages");
 const noise = (logs, reference = null) =>
   logs.console.filter(
     (entry) =>
