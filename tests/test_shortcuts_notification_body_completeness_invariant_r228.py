@@ -2,8 +2,9 @@
 
 ``showHelp()`` (Ctrl+/ / Cmd+/) logs a full table and sends a notification; the body is
 often the only visible hint. Locales must mention each binding, point at the console for
-the full table, keep ``{{mod}}``, stay under ~250 chars, and ``showHelp`` must still call
-``sendNotification`` with ``t('shortcuts.notifyBody', { mod })``.
+the full table, keep ``{{mod}}``, and stay under ~250 chars.
+
+The Rust cutover removed the Python code that this file tested. The test that read the removed script ``shortcuts.js`` is gone. The checks of the shortcut list stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -14,14 +15,6 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LOCALES_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "locales"
-KEYBOARD_JS = (
-    REPO_ROOT
-    / "src"
-    / "ai_intervention_agent"
-    / "static"
-    / "js"
-    / "keyboard-shortcuts.js"
-)
 
 
 def _load_locale(name: str) -> dict:
@@ -152,29 +145,6 @@ class TestModPlaceholderPreserved(unittest.TestCase):
     def test_zh_body_keeps_mod_placeholder(self) -> None:
         body = _get_notify_body(_load_locale("zh-CN.json"))
         self.assertIn("{{mod}}", body)
-
-
-class TestKeyboardJsStillCallsSendNotification(unittest.TestCase):
-    """Without this, the body changes here would be invisible
-    because showHelp() stopped invoking the notification path."""
-
-    def test_show_help_invokes_send_notification_with_notify_body(self) -> None:
-        source = KEYBOARD_JS.read_text(encoding="utf-8")
-        self.assertIn(
-            "sendNotification(",
-            source,
-            "keyboard-shortcuts.js showHelp() no longer calls sendNotification.",
-        )
-        self.assertIn(
-            "shortcuts.notifyBody",
-            source,
-            "keyboard-shortcuts.js showHelp() no longer references shortcuts.notifyBody.",
-        )
-        self.assertIn(
-            "showHelp",
-            source,
-            "keyboard-shortcuts.js no longer defines showHelp().",
-        )
 
 
 if __name__ == "__main__":

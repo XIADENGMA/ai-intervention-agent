@@ -11,6 +11,8 @@
   An empty clipboard has its own message and is checked first.
 * The toast after a failed poll names what was not loaded: the current question. It
   said "the settings", which the panel only has behind the gear button.
+
+The Rust cutover removed the Python code that this file tested. The test that read the removed Python page module is gone. The other tests stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -373,18 +375,6 @@ class TestAFailedInsertDoesNotBlameTheClipboard(unittest.TestCase):
 
 
 class TestTheFallbackToastNamesTheQuestion(unittest.TestCase):
-    def test_the_poll_that_fails_loads_the_current_question(self) -> None:
-        poll = _extract_function(_vscode_source(), "pollConfig")
-        self.assertIn("fetch(SERVER_URL + '/api/config', options)", poll)
-        route = (
-            Path(__file__).resolve().parent.parent
-            / "src"
-            / "ai_intervention_agent"
-            / "web_ui.py"
-        ).read_text("utf-8")
-        self.assertIn('@self.app.route("/api/config")', route)
-        self.assertIn("获取当前激活任务的配置信息", route)
-
     def test_no_language_calls_that_load_the_settings(self) -> None:
         for lang, question, settings in (
             ("en", "current question", "settings"),

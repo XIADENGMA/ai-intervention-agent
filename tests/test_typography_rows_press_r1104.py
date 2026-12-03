@@ -29,6 +29,8 @@ that the helper ranks the selectors right); the rows are looked up by selector i
 the press rules are compared with the hover rules.
 
 Pattern: C (style read as the browser would) + a self-check of the specificity helper.
+
+The Rust cutover removed the Python code that this file tested. The test that read the document language in the removed page script is gone. The other tests stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -242,14 +244,6 @@ class TestNotesAreUprightInCjk:
     def test_every_kept_italic_has_a_reason(self):
         for selector, reason in ITALIC_KEPT.items():
             assert len(reason.split()) >= 5, selector
-
-    def test_the_language_of_the_document_is_what_the_rules_read(self):
-        # :lang() reads the lang attribute of the root, which the page and the panel set from the language
-        # of the UI and keep up to date when it changes.
-        page = (MAIN_CSS.parent.parent / "js" / "i18n.js").read_text(encoding="utf-8")
-        panel = (PANEL_CSS.parent / "i18n.js").read_text(encoding="utf-8")
-        assert "docEl.lang = currentLang" in page
-        assert "docEl.lang = currentLang" in panel
 
 
 # ---- (B) the rows -----------------------------------------------------------------------------------------

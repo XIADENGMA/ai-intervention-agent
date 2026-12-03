@@ -4,13 +4,13 @@ Filling transparent margins from a transparent sample pixel produced a black rin
 Locks: opaque PNG, dedicated ``icon-apple-touch.svg``, generator ``--check`` rejects
 translucent sources, HTML cache-busts ``/icons/*``, pre-commit hook ``files`` pattern matches
 real icon paths.
+
+The Rust cutover removed the Python code that this file tested. The two checks of the page link and of the file revision are gone, because the Python app computed the revision. The checks of the icon stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
 
-import html
 import importlib.util
-import os
 import re
 import shutil
 import subprocess
@@ -403,54 +403,6 @@ class TestTemplateLink:
             r'href="/icons/apple-touch-icon\.png\?v=\{\{ version \}\}&amp;r=\{\{ apple_touch_icon_version \}\}"',
             template,
         )
-
-    def test_rendered_page_links_the_icon_with_the_file_revision(self) -> None:
-        from ai_intervention_agent.web_ui import WebFeedbackUI, _compute_file_version
-
-        ui = WebFeedbackUI(prompt="r723 apple touch link", port=19005)
-        ui.app.config["TESTING"] = True
-        client = ui.app.test_client()
-        response = client.get("/")
-        page = response.get_data(as_text=True)
-        response.close()
-
-        match = re.search(r'<link\s+rel="apple-touch-icon"[^>]*\bhref="([^"]+)"', page)
-        assert match, "the rendered page must link an apple-touch-icon"
-        href = html.unescape(match.group(1))
-        version = ui._get_template_context()["version"]
-        revision = _compute_file_version(str(APPLE_TOUCH_PNG))
-        assert href == f"/icons/apple-touch-icon.png?v={version}&r={revision}"
-        assert revision and revision != "1"
-
-        served = client.get(href)
-        assert served.status_code == 200
-        assert served.mimetype == "image/png"
-        assert served.data == APPLE_TOUCH_PNG.read_bytes()
-        served.close()
-
-    def test_revision_follows_the_icon_file(self, tmp_path: Path) -> None:
-        from ai_intervention_agent.web_ui import WebFeedbackUI, _compute_file_version
-
-        static_dir = tmp_path / "static"
-        static_dir.mkdir()
-        icons_dir = tmp_path / "icons"
-        icons_dir.mkdir()
-        icon = icons_dir / "apple-touch-icon.png"
-        icon.write_bytes(b"icon")
-        os.utime(icon, (1_700_000_123, 1_700_000_123))
-
-        ui = WebFeedbackUI(prompt="r723 revision", port=19006)
-        ui._static_dir = static_dir
-        _compute_file_version.cache_clear()
-        try:
-            first = ui._get_template_context()["apple_touch_icon_version"]
-            os.utime(icon, (1_700_000_623, 1_700_000_623))
-            _compute_file_version.cache_clear()
-            second = ui._get_template_context()["apple_touch_icon_version"]
-        finally:
-            _compute_file_version.cache_clear()
-
-        assert (first, second) == ("00000123", "00000623")
 
 
 def _tracked_and_untracked_files() -> list[str] | None:

@@ -5,6 +5,8 @@ must schedule one fetch (reason ``sse-open``) before relying on the stream alone
 fetch when the leader's stream opens, not on every heartbeat. Hidden tabs still allow this reason.
 
 Tests use Node, a fake ``EventSource``, and a recording ``fetch``.
+
+The Rust cutover removed the Python code that this file tested. The tests that ran the removed page script are gone. The tests of the VS Code panel stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -350,67 +352,6 @@ def _results(target: str) -> dict[str, Any]:
     assert completed.returncode == 0, (completed.stdout, completed.stderr)
     assert completed.stderr == "", completed.stderr
     return json.loads(completed.stdout)
-
-
-TASKS = "/api/tasks"
-
-
-class TestPage:
-    def test_nothing_is_fetched_before_the_stream_is_open(self) -> None:
-        """Subscribe first, then fetch: a fetch that is sent before the server has subscribed the
-        stream would leave the same hole open."""
-        assert _results("page")["fetchesBeforeOpen"] == []
-
-    def test_opening_the_stream_fetches_the_task_list_once(self) -> None:
-        out = _results("page")
-        assert out["fetchPendingAfterOpen"] == 1
-        assert out["fetchesAfterOpen"] == [TASKS]
-
-    def test_the_poll_is_still_slowed_down_to_the_safety_net(self) -> None:
-        out = _results("page")
-        assert out["connectedAfterOpen"] is True
-        assert out["pollDelayAfterOpen"] == 30000
-
-    def test_every_open_fetches_not_only_the_first(self) -> None:
-        out = _results("page")["reopen"]
-        assert out["sources"] == 2
-        assert out["first"] == 1
-        assert out["beforeSecondOpen"] == 1
-        assert out["afterSecondOpen"] == 2
-
-    def test_two_opens_before_the_timer_runs_make_one_fetch(self) -> None:
-        assert _results("page")["doubleOpenFetches"] == 1
-
-    def test_a_hidden_tab_fetches_too(self) -> None:
-        assert _results("page")["hiddenFetches"] == [TASKS]
-
-    def test_a_stream_that_was_replaced_does_not_fetch(self) -> None:
-        assert _results("page")["staleOpenFetches"] == 0
-
-    def test_the_leader_of_a_group_fetches_and_announces_its_open_stream(self) -> None:
-        out = _results("page")["leader"]
-        assert out["fetches"] == [TASKS]
-        assert out["announced"] == 1
-
-    def test_a_follower_fetches_on_open_but_not_on_the_leaders_heartbeat(self) -> None:
-        out = _results("page")["follower"]
-        assert out["ownSources"] == 0
-        assert out["connected"] is True
-        assert out["afterBeacons"] == 0
-        assert out["afterOpen"] == [TASKS]
-
-    def test_a_leader_that_stays_does_not_fetch_for_the_open_of_another_tab(
-        self,
-    ) -> None:
-        out = _results("page")["leaderStays"]
-        assert out["stillLeader"] is True
-        assert out["after"] == out["own"] == 0
-
-    def test_a_leader_that_steps_down_reads_the_list_like_a_follower(self) -> None:
-        out = _results("page")["leaderSteps"]
-        assert out["stillLeader"] is False
-        assert out["before"] == 0
-        assert out["after"] == [TASKS]
 
 
 class TestPanel:

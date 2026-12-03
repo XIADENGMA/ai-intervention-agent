@@ -6,6 +6,8 @@ lists from ``web_ui.html`` and ``webview.ts`` and fails on any clash.
 
 No allow-list: helpers with different signatures (e.g. ``t`` vs ``tOrFallback``)
 cannot coexist.
+
+The Rust cutover removed the Python code that this file tested. The checks of the page script list are gone, because the page scripts are gone. The checks of the scripts that stay remain. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -109,23 +111,6 @@ def _format(found: dict[str, set[str]]) -> str:
 
 
 class TestScriptListsAreRead:
-    def test_web_ui_list_has_the_main_scripts(self) -> None:
-        scripts = web_ui_scripts()
-        for expected in (
-            "app.js",
-            "multi_task.js",
-            "notification-manager.js",
-            "settings-manager.js",
-            "image-upload.js",
-            "i18n.js",
-        ):
-            assert expected in scripts, f"{expected} not found in {scripts}"
-
-    def test_web_ui_list_skips_module_scripts(self) -> None:
-        scripts = web_ui_scripts()
-        assert "tri-state-panel-loader.js" not in scripts
-        assert "tri-state-panel-bootstrap.js" in scripts
-
     def test_vscode_list_has_the_main_scripts(self) -> None:
         scripts = vscode_scripts()
         for expected in (
@@ -186,15 +171,6 @@ class TestWebUiPage:
             "Top-level names declared by more than one script of the Web UI page "
             f"(the later script replaces or breaks the earlier one): {_format(found)}"
         )
-
-    def test_the_two_translation_helpers_each_have_their_own_name(self) -> None:
-        owners = declarations(WEB_JS_DIR, web_ui_scripts())
-        assert owners["t"] == {"app.js"}
-        assert owners["tOrFallback"] == {"notification-manager.js"}
-
-    def test_the_dead_mobile_check_is_gone(self) -> None:
-        owners = declarations(WEB_JS_DIR, web_ui_scripts())
-        assert owners["isMobileDevice"] == {"app.js"}
 
 
 class TestVsCodeWebview:

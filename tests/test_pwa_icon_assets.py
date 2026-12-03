@@ -5,6 +5,8 @@
 Apple-touch 细节见 ``tests/test_pwa_apple_touch_icon_r723.py``。
 
 仅校验磁盘资产，不重新渲染；改 SVG 后须跑 ``scripts/generate_pwa_icons.py``。
+
+The Rust cutover removed the Python code that this file tested. The default notification sound is now read from ``sound.rs``. The route scan skips the page build, which the binary embeds. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -24,7 +26,7 @@ TEMPLATE_PATH = (
 )
 STATIC_JS_DIR = REPO_ROOT / "src" / "ai_intervention_agent" / "static" / "js"
 VSCODE_PACKAGE_PATH = REPO_ROOT / "packages" / "vscode" / "package.json"
-NOTIFICATION_MANAGER_PATH = STATIC_JS_DIR / "notification-manager.js"
+SOUND_RS = REPO_ROOT / "crates" / "aiia-ui-core" / "src" / "sound.rs"
 
 WEB_ASSET_RE = re.compile(
     r"""["'](?P<path>/(?:static|icons|sounds|fonts)/[^"'?#]+|/manifest\.webmanifest|/notification-service-worker\.js)"""
@@ -181,6 +183,9 @@ def test_production_web_asset_routes_reference_existing_files() -> None:
         text = source.read_text(encoding="utf-8")
         for match in WEB_ASSET_RE.finditer(text):
             route = match.group("path")
+            if route.startswith("/static/js/wasm/"):
+                # the page build, embedded in the binary; ``s1b_wasm_route.rs`` holds it
+                continue
             path = _web_route_to_path(route)
             if not path.exists():
                 missing.append(f"{source.relative_to(REPO_ROOT)} -> {route}")
@@ -243,8 +248,8 @@ def test_default_notification_sound_asset_exists_and_is_wav() -> None:
         "sounds/deng.wav 必须是浏览器可解码的 WAV 文件"
     )
 
-    source = NOTIFICATION_MANAGER_PATH.read_text(encoding="utf-8")
-    assert "DEFAULT_NOTIFICATION_SOUND_URL = '/sounds/deng.wav'" in source
+    source = SOUND_RS.read_text(encoding="utf-8")
+    assert 'pub const DEFAULT_URL: &str = "/sounds/deng.wav";' in source
     assert "deng.mp3" not in source, "默认通知声音不应再引用缺失的 deng.mp3"
 
 

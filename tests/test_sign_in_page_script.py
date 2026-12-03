@@ -2,8 +2,11 @@
 
 The page that the token wall serves with its ``401`` has one inline script. It signs in with the
 token that the visitor types, or with the token in a link (``http://host:port/#token=<token>``).
-The tests render the real template, take the script out of it and run that script against
+The tests render the real template with Jinja2, take the script out of it and run that script against
 stand-ins for the document, the address bar and ``fetch``.
+
+The Rust cutover removed the Python code that this file tested. The Flask app that rendered the template is
+gone, so the template is rendered with Jinja2 directly. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 
 from __future__ import annotations
@@ -15,9 +18,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from flask import render_template
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from ai_intervention_agent.web_ui import WebFeedbackUI
+TEMPLATES = (
+    Path(__file__).resolve().parent.parent
+    / "src"
+    / "ai_intervention_agent"
+    / "templates"
+)
 
 pytestmark = pytest.mark.skipif(
     shutil.which("node") is None, reason="node is not installed"
@@ -123,16 +131,16 @@ def served_page(
     tmp_path: Path, *, token_configured: bool = True, wait_seconds: int = 0
 ) -> Path:
     """The page as the Web UI renders it, in a file."""
-    ui = WebFeedbackUI(prompt="sign-in", task_id="sign-in", host="0.0.0.0", port=19291)
-    with ui.app.test_request_context("/"):
-        html = render_template(
-            "sign_in.html",
-            token_configured=token_configured,
-            can_make_token_here=True,
-            port=19291,
-            wait_seconds=wait_seconds,
-            csp_nonce="nonce",
-        )
+    environment = Environment(
+        loader=FileSystemLoader(TEMPLATES), autoescape=select_autoescape(["html"])
+    )
+    html = environment.get_template("sign_in.html").render(
+        token_configured=token_configured,
+        can_make_token_here=True,
+        port=19291,
+        wait_seconds=wait_seconds,
+        csp_nonce="nonce",
+    )
     path = tmp_path / "sign_in.html"
     path.write_text(html, encoding="utf-8")
     return path
