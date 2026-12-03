@@ -262,12 +262,14 @@ impl Drop for Story {
         let Some(path) = std::env::var_os("AIIA_E2E_REPORT") else {
             return;
         };
+        // A line is a story and a tab ends a field, so the note may hold neither.
+        let note = self.skipped.as_deref().unwrap_or_default();
         let line = format!(
             "{}\t{result}\t{}\t{}\t{}\n",
             self.id,
             self.begun.elapsed().as_millis(),
             self.title,
-            self.skipped.as_deref().unwrap_or_default()
+            note.replace(['\t', '\n'], " ")
         );
         if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
             let _ = file.write_all(line.as_bytes());
