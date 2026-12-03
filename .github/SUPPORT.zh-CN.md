@@ -18,9 +18,9 @@
 ## 开 issue 前
 
 1. 搜索现有 issue 与 discussion。
-2. 确认在最新版本（`pip install -U ai-intervention-agent`；VS Code 从 Open VSX 或 [Releases](https://github.com/xiadengma/ai-intervention-agent/releases/latest) 安装）。
+2. 确认在最新版本（从最新的 `main` 重新构建；VS Code 从 Open VSX 或 [Releases](https://github.com/xiadengma/ai-intervention-agent/releases/latest) 安装）。
 3. 阅读 [`README.zh-CN.md`](../README.zh-CN.md)、[`docs/troubleshooting.zh-CN.md`](../docs/troubleshooting.zh-CN.md)、[`docs/configuration.zh-CN.md`](../docs/configuration.zh-CN.md)、[`docs/mcp_tools.zh-CN.md`](../docs/mcp_tools.zh-CN.md)。
-4. 在发布代码上复现：`uv run python scripts/manual_test.py --port 8080 --verbose`。
+4. 用最简单的服务复现：`ai-intervention-agent web --port 8080 --prompt "test"`。
 5. 准备日志：VS Code 设 `ai-intervention-agent.logLevel = "debug"`；独立 server 设 `AI_INTERVENTION_AGENT_LOG_LEVEL=DEBUG`。
 
 ## 响应预期
