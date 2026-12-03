@@ -203,11 +203,11 @@ await check("the log keeps errors and warnings and leaves out what Playwright it
       { type: "error", text: "Failed to load resource: net::ERR_CONNECTION_REFUSED" },
     ],
     errors: ["boom"],
-    failed: ["GET http://127.0.0.1:5001/x net::ERR_FAILED"],
+    failed: ["GET /x net::ERR_FAILED", "GET /api/tasks cancelled", "GET /api/tasks net::ERR_ABORTED"],
     http: [],
   };
   const all = logLines(logs);
-  assert.equal(all.length, 4);
+  assert.equal(all.length, 4, "a cancelled read is not a line");
   assert.ok(all.includes("console.warning: Config load failed: x at http://HOST/"));
   const quiet = logLines(logs, { network: false });
   assert.deepEqual(quiet, ["console.warning: Config load failed: x at http://HOST/", "pageerror: boom"]);
