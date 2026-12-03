@@ -122,6 +122,25 @@ function installSpy() {
     return removeListener.call(this, type, listener, options);
   };
 
+  // The requests in flight. A request holds the timer that stops it in its future, and the future
+  // outlives the context that `teardown()` drops. The teardown check needs to know which requests
+  // were still on their way.
+  const nativeTimeout = window.setTimeout;
+  const inflight = new Map();
+  let nextRequest = 1;
+  const nativeFetch = window.fetch;
+  window.fetch = function (input, init) {
+    const id = nextRequest;
+    nextRequest += 1;
+    inflight.set(id, typeof input === "string" ? input : (input && input.url) || String(input));
+    const finish = () => {
+      inflight.delete(id);
+    };
+    const promise = nativeFetch.call(window, input, init);
+    promise.then(finish, finish);
+    return promise;
+  };
+
   const timers = new Map();
   const wrap = (name, cancelName, once) => {
     const original = window[name];
@@ -137,7 +156,7 @@ function installSpy() {
             }
           : callback;
       id = original.call(window, run, ...rest);
-      timers.set(`${name}:${id}`, { glue, name });
+      timers.set(`${name}:${id}`, { glue, name, delay: typeof rest[0] === "number" ? rest[0] : null });
       return id;
     };
     window[cancelName] = function (id) {
@@ -167,14 +186,29 @@ function installSpy() {
     },
     timers() {
       const byName = {};
+      const delays = [];
       let glue = 0;
       for (const meta of timers.values()) {
         if (meta.glue) {
           glue += 1;
           byName[meta.name] = (byName[meta.name] || 0) + 1;
+          delays.push(meta.delay);
         }
       }
-      return { total: timers.size, glue, byName };
+      return { total: timers.size, glue, byName, delays };
+    },
+    // The paths of the requests that have not ended.
+    inflight() {
+      return [...inflight.values()];
+    },
+    // Wait until no request is in flight, at most `deadlineMs`. The wait uses the native timer, so
+    // that the spy does not count it.
+    async untilQuiet(deadlineMs) {
+      const end = performance.now() + deadlineMs;
+      while (inflight.size > 0 && performance.now() < end) {
+        await new Promise((resolve) => nativeTimeout.call(window, resolve, 50));
+      }
+      return { quiet: inflight.size === 0, inflight: [...inflight.values()], timers: window.__spy.timers() };
     },
   };
 }
@@ -403,6 +437,25 @@ function notBound() {
   return [...block.matchAll(/\(\s*"([^"]+)",\s*"([^"]+)",?\s*\)/g)].map((match) => ({ id: match[1], reason: match[2] }));
 }
 
+// Ids that the page makes while it runs, one for each item of a task. No code looks them up in a
+// table, so they cannot be in `NOT_BOUND`. The old page makes the same ids (`multi_task.js`).
+const MADE_BY_THE_PAGE = [
+  { pattern: /^option-\d+$/, reason: "the checkbox of one option of a task; the page makes one for each option, as the old page does" },
+];
+
+// The reason for an id that `Els::bind()` does not look up, or `undefined` if there is none.
+function reasonForUnbound(reasons, id) {
+  const listed = reasons.find((item) => item.id === id);
+  if (listed) return listed.reason;
+  const made = MADE_BY_THE_PAGE.find((item) => item.pattern.test(id));
+  return made ? made.reason : undefined;
+}
+
+// The timeouts of the requests of the page, from the constants in `aiia-ui` and `aiia-ui-core`:
+// the slash menu 5 s, the board reads 6 s, the other reads, the tab switch and the close 10 s,
+// the submit 30 s.
+const REQUEST_TIMEOUTS_MS = [5000, 6000, 10000, 30000];
+
 // The calls that the page may make: the request table of `api-usage.md`, as method and a pattern
 // for the path (`{id}` stands for one segment). The page may use no other API path.
 function documentedCalls() {
@@ -464,11 +517,11 @@ async function runEngine(engineName, oracle, site, waitingSite, taskSite) {
       const absent = bound.filter((id) => !domIds.includes(id));
       const unbound = domIds.filter((id) => !bound.includes(id));
       const reasons = notBound();
-      const explained = unbound.every((id) => reasons.some((item) => item.id === id));
+      const explained = unbound.every((id) => reasonForUnbound(reasons, id) !== undefined);
       check(E, "A-02", "Els::bind() finds every id of its table", absent.length === 0 && bound.length > 100,
         `${bound.length} bound, ${absent.length} absent: ${absent.join(", ")}`);
-      check(E, "A-02", "every id that is not bound has a reason", explained, unbound.map((id) => `${id}: ${(reasons.find((item) => item.id === id) || {}).reason}`).join(" | "));
-      report.ids = { dom: domIds.length, bound: bound.length, unbound: unbound.map((id) => ({ id, reason: (reasons.find((item) => item.id === id) || {}).reason })) };
+      check(E, "A-02", "every id that is not bound has a reason", explained, unbound.map((id) => `${id}: ${reasonForUnbound(reasons, id)}`).join(" | "));
+      report.ids = { dom: domIds.length, bound: bound.length, unbound: unbound.map((id) => ({ id, reason: reasonForUnbound(reasons, id) })) };
 
       const requests = site.state.log.slice(mark);
       const versions = requests
@@ -672,17 +725,31 @@ async function runEngine(engineName, oracle, site, waitingSite, taskSite) {
         const before = { listeners: window.__spy.listeners(), timers: window.__spy.timers() };
         const accepted = glue.show_status("Still pending", "warning");
         glue.teardown();
-        const after = { listeners: window.__spy.listeners(), timers: window.__spy.timers() };
+        const after = { listeners: window.__spy.listeners(), timers: window.__spy.timers(), inflight: window.__spy.inflight() };
         const refused = glue.show_status("After", "success");
         const select = document.getElementById("language-select");
         select.value = "zh-TW";
         select.dispatchEvent(new Event("change", { bubbles: true }));
         await new Promise((resolve) => setTimeout(resolve, 500));
         glue.teardown();
-        return { before, after, accepted, refused, lang: document.documentElement.lang, pill: document.getElementById("_aiia-toast")?.textContent };
+        // A request that was on its way answers into a context that is gone. That must be quiet.
+        const settled = await window.__spy.untilQuiet(8000);
+        return { before, after, settled, accepted, refused, lang: document.documentElement.lang, pill: document.getElementById("_aiia-toast")?.textContent };
       }, { appUrl });
       check(E, "S1-teardown", "before the teardown the glue holds listeners and timers", outcome.before.listeners.glue > 0 && outcome.before.timers.glue > 0, JSON.stringify(outcome.before));
-      check(E, "S1-teardown", "after the teardown the glue holds no listener and no timer", outcome.after.listeners.glue === 0 && outcome.after.timers.glue === 0, JSON.stringify(outcome.after));
+      // The timer that stops a request is held by the future of the request (`http.rs`), not by
+      // the context, so `teardown()` cannot drop it. It ends with the request. The page code holds
+      // it, not the generated glue. A boot request can still be on its way at the moment of the
+      // teardown, so the check allows one `setTimeout` with the delay of a request timeout for each
+      // request in flight, and the next check requires that none is left once the requests ended.
+      const heldByRequests =
+        outcome.after.timers.glue <= outcome.after.inflight.length &&
+        Object.keys(outcome.after.timers.byName).every((name) => name === "setTimeout") &&
+        outcome.after.timers.delays.every((delay) => REQUEST_TIMEOUTS_MS.includes(delay));
+      check(E, "S1-teardown", "after the teardown the glue holds no listener, and no timer except the abort timer of a request still in flight",
+        outcome.after.listeners.glue === 0 && (outcome.after.timers.glue === 0 || heldByRequests), JSON.stringify(outcome.after));
+      check(E, "S1-teardown", "when the requests in flight have ended (8 s at most) the glue holds no timer and the page said nothing",
+        outcome.settled.quiet && outcome.settled.timers.glue === 0 && logs.errors.length === 0 && logs.console.every((entry) => !["error", "warning"].includes(entry.type)), JSON.stringify(outcome.settled));
       check(E, "S1-teardown", "the teardown removes exactly the listeners that the glue added", outcome.after.listeners.total === outcome.before.listeners.total - outcome.before.listeners.glue, `${outcome.before.listeners.total} before, ${outcome.after.listeners.total} after, ${outcome.before.listeners.glue} from the glue`);
       check(E, "S1-teardown", "after the teardown a status is refused and a language change does nothing", outcome.accepted === true && outcome.refused === false && outcome.lang === "en", JSON.stringify({ accepted: outcome.accepted, refused: outcome.refused, lang: outcome.lang }));
       check(E, "S1-teardown", "no console error", logs.console.every((entry) => !["error", "warning"].includes(entry.type)) && logs.errors.length === 0, JSON.stringify(logs.console.filter((entry) => ["error", "warning"].includes(entry.type))));
