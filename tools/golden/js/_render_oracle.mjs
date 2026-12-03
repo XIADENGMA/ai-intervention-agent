@@ -67,7 +67,17 @@ const APP_FUNCTIONS = [
 ];
 
 // A page with the Markdown scripts loaded and `marked` configured the way `app.js` does it.
-export function createOldPage({ url = PAGE_URL } = {}) {
+//
+// With `prism: true` the page also has the real core of Prism, as the shell loads it. The page
+// runs `Prism.highlightAllUnder` before `processCodeBlocks`, and Prism rewrites the class of each
+// `<code>` that has a `language-` class (`getLanguage` and `setLanguage`). `processCodeBlocks`
+// then reads the label of the toolbar from the new class, so `language-TEXT` has no label and a
+// class that Prism's pattern rejects (`language-+x`) gets the label `NONE`. The grammars are
+// removed, so a block gets no token spans: the Rust crate writes the markup that the page hands
+// to Prism, and the page colours it afterwards. The class, the `tabindex` and the content that
+// Prism writes are put back at the end of `render` and `passes` for the same reason. The label
+// stays as `processCodeBlocks` made it from the rewritten class.
+export function createOldPage({ url = PAGE_URL, prism = false } = {}) {
   const { JSDOM, VirtualConsole } = requireFromRoot("jsdom");
   const dom = new JSDOM(
     '<!doctype html><html><head></head><body><div id="description" class="description markdown-content"></div></body></html>',
@@ -113,6 +123,42 @@ export function createOldPage({ url = PAGE_URL } = {}) {
 
   const document = win.document;
 
+  if (prism) {
+    // `Prism.manual` keeps the core from highlighting the document when it loads.
+    run("window.Prism = { manual: true };", "prism:manual");
+    run(readScript("prism.min.js"), "prism.min.js");
+    run(
+      `(function () {
+         for (const name of Object.keys(Prism.languages)) {
+           if (typeof Prism.languages[name] === "object") delete Prism.languages[name];
+         }
+         window.__prismSeen = [];
+         const original = Prism.highlightAllUnder;
+         Prism.highlightAllUnder = function (container, ...rest) {
+           for (const el of container.querySelectorAll("pre, code")) {
+             window.__prismSeen.push([el, el.getAttribute("class"), el.getAttribute("tabindex"), el.innerHTML]);
+           }
+           return original.call(this, container, ...rest);
+         };
+       })();`,
+      "prism:setup",
+    );
+  }
+
+  // Put back the class and the tabindex that Prism wrote, so that the recorded markup is the
+  // markup that the page hands to Prism.
+  function restorePrismAttributes() {
+    if (!prism) return;
+    for (const [el, className, tabindex, inner] of win.__prismSeen) {
+      if (className === null) el.removeAttribute("class");
+      else el.setAttribute("class", className);
+      if (tabindex === null) el.removeAttribute("tabindex");
+      else el.setAttribute("tabindex", tabindex);
+      if (el.innerHTML !== inner) el.innerHTML = inner;
+    }
+    win.__prismSeen.length = 0;
+  }
+
   // What the page shows for one prompt: the markup of `#description` after all passes, and the
   // facts that the page reads from it afterwards.
   function render(prompt) {
@@ -120,6 +166,7 @@ export function createOldPage({ url = PAGE_URL } = {}) {
       '<div id="description" class="description markdown-content"></div>';
     win.__copied.length = 0;
     win.updateDescriptionDisplay(prompt);
+    restorePrismAttributes();
     const element = document.getElementById("description");
     const zoomable = [...element.querySelectorAll('img[data-aiia-zoom="1"]')].map((image) => ({
       src: image.getAttribute("src"),
@@ -165,11 +212,13 @@ export function createOldPage({ url = PAGE_URL } = {}) {
     win.__copied.length = 0;
     const element = document.getElementById("description");
     element.innerHTML = markup;
+    if (prism) win.Prism.highlightAllUnder(element);
     win.processCodeBlocks(element);
     win.processStrikethrough(element);
     win.processLinks(element);
     win.processPromptImages(element);
     win.enablePromptImageZoom(element);
+    restorePrismAttributes();
     const zoomable = [...element.querySelectorAll('img[data-aiia-zoom="1"]')].map((image) => ({
       src: image.getAttribute("src"),
       alt: image.getAttribute("alt"),

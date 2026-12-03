@@ -16,7 +16,7 @@ import { createOldPage } from "./_render_oracle.mjs";
 import { FUZZ_SEED, LINES_SEED, corpusInputs, extraInputs, fuzzInputs, lineInputs } from "./_render_inputs.mjs";
 import { writeVectors } from "./_util.mjs";
 
-const page = createOldPage();
+const page = createOldPage({ prism: true });
 
 function record(cases, set) {
   return cases.map(({ name, text }) => {

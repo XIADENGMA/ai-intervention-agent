@@ -15,8 +15,8 @@
 // `AIIA_BROWSER_WORK`, which `run-all.sh` sets. Two runs that go at the same time need two
 // folders.
 //
-// The sections are labels, changes, overflow, resize, copy, links, switching, hint, unsent, state,
-// rotation and drafts.
+// The sections are labels, changes, overflow, resize, copy, links, switching, hint, plural, unsent,
+// state, rotation and drafts.
 // Prerequisites are in `tools/ui-dev/README.md`.
 
 import { createHash } from "node:crypto";
@@ -100,7 +100,7 @@ function watchScript() {
     const now = Date.now();
     const toast = document.getElementById("_aiia-toast");
     const shown = Boolean(toast) && Number.parseFloat(toast.style.opacity || "0") > 0.5;
-    if (shown && !lastToast) state.toasts.push({ t: now, text: toast.textContent });
+    if (shown && !lastToast) state.toasts.push({ t: now, text: toast.textContent, role: `${toast.getAttribute("role")}/${toast.getAttribute("aria-live")}` });
     lastToast = shown;
     const status = document.getElementById("status-message");
     const text = status ? status.textContent.trim() : null;
@@ -522,6 +522,7 @@ async function copy(env) {
       clipboard: seen.clipboard.map((text) => text.split(origin).join("<origin>")),
       fallback: seen.fallback.map((text) => text.split(origin).join("<origin>")),
       toasts: seen.toasts.map((toast) => toast.text),
+      toastRoles: seen.toasts.map((toast) => toast.role),
       flashes: runs.map((entry) => entry.kind),
       lasted,
       active: await activeOf(page),
@@ -529,13 +530,15 @@ async function copy(env) {
   };
   const kept = (seen) => ({ ...seen, lasted: undefined });
   const flashLasts = (seen) => seen.lasted?.length === 2 && seen.lasted.every((ms) => ms > 450 && ms < 900);
+  // A-09: the pill that says "copied" is a polite status for a screen reader.
+  const pillIsStatus = (seen) => seen.toastRoles?.length > 0 && seen.toastRoles.every((role) => role === "status/polite");
   await scenario(env, "B-07", "double-click copies the id, Shift plus double-click copies the link", (ctx) => copySteps(ctx, "ok"), {
     equal: kept,
-    expect: (seen) => (seen.clipboard?.length === 2 ? seen.clipboard[0] === "cp-one" && seen.clipboard[1] === "<origin>/?task_id=cp-one" : seen.fallback?.[0] === "cp-one" && seen.fallback[1] === "<origin>/?task_id=cp-one") && flashLasts(seen),
+    expect: (seen) => (seen.clipboard?.length === 2 ? seen.clipboard[0] === "cp-one" && seen.clipboard[1] === "<origin>/?task_id=cp-one" : seen.fallback?.[0] === "cp-one" && seen.fallback[1] === "<origin>/?task_id=cp-one") && flashLasts(seen) && pillIsStatus(seen),
   });
   await scenario(env, "B-10", "with the clipboard denied the copy works through the fallback", (ctx) => copySteps(ctx, "deny"), {
     equal: kept,
-    expect: (seen) => seen.fallback?.[0] === "cp-one" && seen.fallback[1] === "<origin>/?task_id=cp-one" && flashLasts(seen),
+    expect: (seen) => seen.fallback?.[0] === "cp-one" && seen.fallback[1] === "<origin>/?task_id=cp-one" && flashLasts(seen) && pillIsStatus(seen),
   });
 }
 
@@ -1079,7 +1082,54 @@ async function draftRows(env) {
   );
 }
 
-const SECTIONS = { labels, changes, overflow, resize, copy, links, switching, hint, unsent, state, rotation, drafts: draftRows };
+// G-12: the hint of new tasks counts in the language of the page. English has two forms, and the
+// two Chinese languages have one, so the texts for 1 and for 2 differ only by the number. The
+// language is the one in the config of the server. The oracle writes it into each page that it
+// serves, and the shell of the Rust page is drawn from the oracle in the same language.
+async function plural(env) {
+  const TEXTS = {
+    en: { one: "Received 1 new question", other: "Received 2 new questions" },
+    "zh-CN": { one: "收到 1 条新提问", other: "收到 2 条新提问" },
+    "zh-TW": { one: "收到 1 條新提問", other: "收到 2 條新提問" },
+  };
+  const shellIn = async (lang) => {
+    const rendered = await env.pair.oracle.render(lang);
+    env.pair.fresh.state.shells.set("auto", makeShell(rendered.html, rendered.csp, env.pair.version));
+  };
+  try {
+    for (const [lang, texts] of Object.entries(TEXTS)) {
+      await shellIn(lang);
+      await scenario(
+        env,
+        "G-12",
+        `${lang}: the hint shows the plural text for one new task and for two`,
+        async (ctx) => {
+          await ctx.pair.make(["pl-a"]);
+          const { page } = await openSide(ctx, "", { tabs: 1 });
+          await sleep(1500);
+          await ctx.pair.createTask("pl-b");
+          await waitFor(async () => (await watched(page)).hints.some((entry) => entry.text), { timeoutMs: 6000 });
+          await sleep(4500);
+          const one = await watched(page);
+          const mark = one.hints.length;
+          await Promise.all([ctx.pair.createTask("pl-c"), ctx.pair.createTask("pl-d")]);
+          await waitFor(async () => (await watched(page)).hints.slice(mark).some((entry) => entry.text), { timeoutMs: 6000 });
+          const two = await watched(page);
+          const said = (history) => history.map((entry) => entry.text).filter(Boolean);
+          return { lang: await page.evaluate(() => document.documentElement.lang), one: said(one.hints), two: said(two.hints.slice(mark)) };
+        },
+        {
+          equal: (seen) => ({ lang: seen.lang, one: seen.one, two: seen.two, error: seen.error }),
+          expect: (seen) => seen.lang === lang && isDeepStrictEqual(seen.one, [texts.one]) && isDeepStrictEqual(seen.two, [texts.other]),
+        },
+      );
+    }
+  } finally {
+    await shellIn("en");
+  }
+}
+
+const SECTIONS = { labels, changes, overflow, resize, copy, links, switching, hint, plural, unsent, state, rotation, drafts: draftRows };
 
 async function main() {
   const playwright = loadPlaywright();

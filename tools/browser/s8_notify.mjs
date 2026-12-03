@@ -783,6 +783,10 @@ const SCENARIOS = [
     steps: [...SETTLE, { do: "dispatch", count: 1, ids: ["t1"], summary: "Hello" }, wait(1500), snap("after")],
     ordered: false,
   },
+  // The title flash starts with a timer of one second and toggles at each tick. A snapshot taken
+  // 100 ms from a tick shows the old page or the Rust page one phase ahead, whichever the load
+  // favors, so the snapshots of the three rows that watch the title (here and at the test button)
+  // sit in the middle of a phase: 3.5 s after the dispatch, and 1.5 s after the test.
   {
     name: "new task, tab hidden, permission denied",
     row: "F-04",
@@ -792,7 +796,7 @@ const SCENARIOS = [
       { do: "dispatch", count: 1, ids: ["t1"], summary: "Please review the plan" },
       wait(500),
       snap("card"),
-      wait(2600),
+      wait(3000),
       snap("title flashing"),
       wait(3600),
       snap("card gone"),
@@ -954,14 +958,14 @@ const SCENARIOS = [
     name: "the test button, permission denied",
     row: "F-04",
     world: { permission: "denied", hidden: false },
-    steps: [...SETTLE, { do: "display", argv: ["none"] }, click, wait(200), { do: "test" }, wait(900), snap("status")],
+    steps: [...SETTLE, { do: "display", argv: ["none"] }, click, wait(200), { do: "test" }, wait(1500), snap("status")],
     ordered: false,
   },
   {
     name: "the test button on the waiting page",
     row: "F-04",
     world: { permission: "denied", hidden: false },
-    steps: [...SETTLE, { do: "display", argv: ["block"] }, click, wait(200), { do: "test" }, wait(900), snap("status")],
+    steps: [...SETTLE, { do: "display", argv: ["block"] }, click, wait(200), { do: "test" }, wait(1500), snap("status")],
     ordered: false,
   },
   {
@@ -1339,7 +1343,11 @@ async function checkIos(engine, browser, running) {
     check(engine, row, `${name}: the old page shows the hint about 1.5 s after DOMContentLoaded and the Rust page about 1.5 s after it starts`, oldDelay >= 1400 && oldDelay <= 2000 && rustFromInit >= 1400 && rustFromInit <= 2000, `old ${Math.round(oldDelay)} ms after DCL, Rust ${Math.round(rustFromInit)} ms after the start and ${Math.round(rustFromDcl)} ms after DCL`);
     const frameOld = old.first.visibleAt - old.first.addedAt;
     const frameRust = rust.first.visibleAt - rust.first.addedAt;
-    check(engine, row, `${name}: the fade-in class follows within a frame or two`, frameOld >= 0 && frameOld < 120 && frameRust >= 0 && frameRust < 120, `old ${Math.round(frameOld)} ms, Rust ${Math.round(frameRust)} ms`);
+    // Two frames are 33 ms. A busy machine stretches a frame, and it stretches the frames of the old
+    // page as much (the baseline run saw 123 ms on the old page and 121 ms on the Rust page). So the
+    // bound is 120 ms, or the delay of the old page plus 50 ms, and neither may pass 400 ms.
+    const followed = (delay, other) => delay >= 0 && delay < 400 && (delay < 120 || delay <= other + 50);
+    check(engine, row, `${name}: the fade-in class follows within a frame or two`, followed(frameOld, frameRust) && followed(frameRust, frameOld), `old ${Math.round(frameOld)} ms, Rust ${Math.round(frameRust)} ms`);
     if (!variant.dismiss) continue;
     const parse = (record) => {
       try {
