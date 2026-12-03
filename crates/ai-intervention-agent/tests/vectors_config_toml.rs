@@ -282,9 +282,10 @@ fn check_saves(name: &str, saves: &Saves, allowed: usize) {
 /// Saves where `toml_edit` lays the file out otherwise than tomlkit does, and where the file still
 /// means the same and keeps every comment. The causes are in `docs/rust-rewrite/api/config.md`.
 /// All of them start from a hand-written file of an unusual shape: CRLF line ends, dotted keys,
-/// inline tables, a table whose parent has no header, a header with spaces inside the brackets,
-/// or tables out of order. A file that this program wrote, or the shipped template, never has them.
-const SAVE_LAYOUT_DIFFERENCES: usize = 110;
+/// inline tables, a header with spaces inside the brackets, or tables out of order. A file that
+/// this program wrote, or the shipped template, never has them. The edits that move an item and
+/// the tables without a header of their own are exact, see `vectors_config_toml_edits.rs`.
+const SAVE_LAYOUT_DIFFERENCES: usize = 75;
 const NETWORK_SAVE_LAYOUT_DIFFERENCES: usize = 22;
 
 #[test]

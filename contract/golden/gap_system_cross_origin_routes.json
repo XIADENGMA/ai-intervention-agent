@@ -1,0 +1,973 @@
+{
+  "scenario": "gap_system_cross_origin_routes",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "step": "api_close",
+      "request": {
+        "method": "POST",
+        "path": "/api/close",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_lease",
+      "request": {
+        "method": "POST",
+        "path": "/api/lease",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_lease_release",
+      "request": {
+        "method": "POST",
+        "path": "/api/lease/release",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_notify_new_tasks",
+      "request": {
+        "method": "POST",
+        "path": "/api/notify-new-tasks",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_reset_feedback_config",
+      "request": {
+        "method": "POST",
+        "path": "/api/reset-feedback-config",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_session",
+      "request": {
+        "method": "POST",
+        "path": "/api/session",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_submit",
+      "request": {
+        "method": "POST",
+        "path": "/api/submit",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_system_ios_a2hs_dismiss",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/ios-a2hs-dismiss",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_system_log_level",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/log-level",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_system_notifications_test",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/notifications/test",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_system_open_config_file",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/open-config-file",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_system_rotate_api_token",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/rotate-api-token",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_tasks",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_tasks_t_1_activate",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/t-1/activate",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_tasks_t_1_close",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/t-1/close",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_tasks_t_1_extend",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/t-1/extend",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_tasks_t_1_freeze",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/t-1/freeze",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_tasks_t_1_submit",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/t-1/submit",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_test_bark",
+      "request": {
+        "method": "POST",
+        "path": "/api/test-bark",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_update",
+      "request": {
+        "method": "POST",
+        "path": "/api/update",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_update_feedback_config",
+      "request": {
+        "method": "POST",
+        "path": "/api/update-feedback-config",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_update_language",
+      "request": {
+        "method": "POST",
+        "path": "/api/update-language",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "api_update_notification_config",
+      "request": {
+        "method": "POST",
+        "path": "/api/update-notification-config",
+        "headers": {
+          "Content-Type": "application/json",
+          "Origin": "https://evil.example",
+          "Sec-Fetch-Site": "cross-site"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": [
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "success": false,
+            "error": "cross_origin_write_blocked",
+            "message": "State-changing requests must come from the Web UI's own origin. Behind a reverse proxy that rewrites Host, set web_ui.external_base_url to the public address."
+          }
+        }
+      }
+    },
+    {
+      "step": "probe_tasks",
+      "request": {
+        "method": "GET",
+        "path": "/api/tasks"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 300",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "server_time": 0,
+            "stats": {
+              "active": 0,
+              "completed": 0,
+              "max": 10,
+              "pending": 0,
+              "total": 0
+            },
+            "success": true,
+            "tasks": []
+          }
+        }
+      }
+    },
+    {
+      "step": "probe_token",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/api-token-info"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 30",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "age_seconds": null,
+            "has_token": false,
+            "rotated_at": "",
+            "success": true,
+            "token_length": null
+          }
+        }
+      }
+    },
+    {
+      "step": "probe_level",
+      "request": {
+        "method": "GET",
+        "path": "/api/system/log-level"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 60",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "aiia_level": "WARNING",
+            "root_level": "WARNING",
+            "success": true,
+            "valid_levels": [
+              "DEBUG",
+              "INFO",
+              "WARNING",
+              "ERROR",
+              "CRITICAL"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "step": "probe_feedback",
+      "request": {
+        "method": "GET",
+        "path": "/api/feedback"
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 10",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "feedback": null,
+            "status": "waiting"
+          }
+        }
+      }
+    }
+  ]
+}

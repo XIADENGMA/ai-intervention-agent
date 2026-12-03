@@ -1,0 +1,79 @@
+{
+  "scenario": "gap_system_self_test_failing_bark",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "step": "bark_that_fails",
+      "request": {
+        "method": "POST",
+        "path": "/api/system/notifications/test",
+        "body": {
+          "provider": "bark"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": [
+          "access-control-allow-origin: http://127.0.0.1:<port>",
+          "content-security-policy: base-uri 'self'; connect-src 'self'; default-src 'self'; font-src 'self' data:; frame-ancestors 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'self' 'nonce-<nonce>'; style-src 'self' 'unsafe-inline'; worker-src 'self'",
+          "content-type: application/json",
+          "cross-origin-opener-policy: same-origin",
+          "permissions-policy: camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+          "referrer-policy: strict-origin-when-cross-origin",
+          "vary: accept-encoding, origin",
+          "x-content-type-options: nosniff",
+          "x-frame-options: DENY",
+          "x-ratelimit-limit: 6",
+          "x-ratelimit-remaining: ",
+          "x-ratelimit-reset: ",
+          "x-xss-protection: 0"
+        ],
+        "body": {
+          "kind": "json",
+          "value": {
+            "event_id": "<var:event_failing>",
+            "message": "已触发 self-test 到 1 个 provider；投递结果请查看 /api/system/health 的 checks.notification 字段",
+            "providers_dispatched": [
+              "bark"
+            ],
+            "success": true
+          }
+        }
+      }
+    },
+    {
+      "step": "pushes",
+      "request": {
+        "method": "BARK",
+        "path": ""
+      },
+      "response": {
+        "status": 200,
+        "headers": [],
+        "body": {
+          "kind": "json",
+          "value": {
+            "requests": [
+              {
+                "method": "POST",
+                "path": "/push",
+                "headers": {
+                  "host": "<var:bark_host>",
+                  "content-type": "application/json",
+                  "user-agent": "AI-Intervention-Agent",
+                  "content-length": "164"
+                },
+                "body": {
+                  "title": "System self-test",
+                  "body": "System notification self-test triggered at <timestamp> via /api/system/notifications/test",
+                  "device_key": "key-self-test"
+                }
+              }
+            ],
+            "timed_out": false
+          }
+        }
+      }
+    }
+  ]
+}

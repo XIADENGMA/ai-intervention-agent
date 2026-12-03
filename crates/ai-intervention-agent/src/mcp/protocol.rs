@@ -55,9 +55,9 @@ const ICONS: [(&str, &str, &[u8]); 4] = [
     ),
 ];
 
-/// The instructions of the `initialize` answer. The file ends with one newline that the text
-/// does not have.
-fn instructions() -> &'static str {
+/// The instructions of the `initialize` answer and of `server/discover`. The file ends with one
+/// newline that the text does not have.
+pub(crate) fn instructions() -> &'static str {
     INSTRUCTIONS_FILE
         .strip_suffix('\n')
         .unwrap_or(INSTRUCTIONS_FILE)

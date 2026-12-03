@@ -1,3 +1,4 @@
+mod e2e;
 mod lottie_scan;
 
 use std::path::PathBuf;
@@ -57,6 +58,14 @@ enum Task {
     LottieScan {
         /// Files to scan. Without any, every `static/lottie/*.json`.
         files: Vec<PathBuf>,
+    },
+    /// Build the binary, run the end-to-end tests and print a table of the stories.
+    E2e {
+        /// Only tests whose name contains one of these words.
+        filter: Vec<String>,
+        /// How many tests of one test file run at once.
+        #[arg(long, default_value_t = e2e::DEFAULT_JOBS, value_parser = clap::value_parser!(u32).range(1..))]
+        jobs: u32,
     },
 }
 
@@ -132,6 +141,7 @@ fn main() -> Result<()> {
             ui::size_report(&Layout::discover()?.root, top, module)?;
         }
         Task::LottieScan { files } => lottie_scan::run(&Layout::discover()?, &files)?,
+        Task::E2e { filter, jobs } => e2e::run(&Layout::discover()?, &filter, jobs)?,
     }
     Ok(())
 }
