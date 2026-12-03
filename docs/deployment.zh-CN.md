@@ -1,54 +1,55 @@
 # 部署 Profile
 
-Web UI 的两种运行方式：默认桌面进程，或反向代理后的 WSGI。
+Web UI 的两种运行方式：由 MCP 服务启动的桌面进程，或放在反向代理后面长期运行的进程。
 
 ## 本地桌面 Profile
 
-这是默认方式。`WebFeedbackUI.run()` 使用 Flask 内置 server，`debug=False`、
-`use_reloader=False`。它启动快，绑定配置的本机或局域网地址，只服务一个用户，退出时干净。绑定到回环地址以外时，会启用[令牌墙](#令牌墙)。
+这是默认方式。MCP 服务把 Web UI 作为独立进程启动：同一个二进制文件，以 `ai-intervention-agent web` 运行，主机、端口等设置是 MCP 服务从 `config.toml` 读出来的。这个进程自己提供 HTTP 服务，所以不用选 Web 服务器，也不用另外安装东西。它绑定配置的本机或局域网地址，只服务一个用户，退出时干净。绑定到回环地址以外时，会启用[令牌墙](#令牌墙)。
 
 MCP 服务用 `--exit-when-unused` 启动 Web UI：没有 MCP 进程持有租约时，它自己退出
 （见 [`architecture.zh-CN.md`](architecture.zh-CN.md)）。你手动启动的 Web UI 不带这个参数，
 会一直运行到你停掉它。
 
-适用于本地 CLI、`uvx`、VS Code、Cursor、Claude Desktop 和 SSH 隧道。
+适用于本地 CLI、VS Code、Cursor、Claude Desktop 和 SSH 隧道。
 
-## WSGI / 反向代理 Profile
+## 长期运行与反向代理 Profile
 
-Web UI 需长期运行、远程访问、由 systemd 托管，或放在 nginx / Apache /
+Web UI 需长期运行、远程访问、由 systemd 等进程管理器托管，或放在 nginx / Apache /
 企业代理后面时使用。不要把普通 HTTP 成功当成 SSE 健康；用 `curl -N /api/events`
 验证事件流。
 
 ```bash
-python -m pip install ai-intervention-agent waitress
-waitress-serve --listen=127.0.0.1:8080 --threads=8 --call 'ai_intervention_agent.web_ui_wsgi:create_app'
+ai-intervention-agent web --host 127.0.0.1 --port 8080
 ```
 
-在 POSIX 上，长连接 SSE 优先用 Gunicorn 加 gevent。只开一个 worker，因为任务队列和 SSE
-bus 都在进程的内存里。
+二进制文件自己提供 HTTP 服务。不需要另外运行 Web 服务器，也没有 worker 或超时设置。
+用 SIGINT 或 SIGTERM 停止它。每个端口只运行一个进程，因为任务队列和 SSE bus 都在进程的内存里。
+同一端口上的第二个进程起不来：它会打印端口已被占用，并以状态 1 退出。
+
+代理有自己的地址时，传入公开地址，以及代理在 `Host` 里发送的名字：
 
 ```bash
-python -m pip install ai-intervention-agent gunicorn gevent
-gunicorn 'ai_intervention_agent.web_ui_wsgi:create_app()' \
-  --bind 127.0.0.1:8080 \
-  --workers 1 \
-  --worker-class gevent \
-  --worker-connections 100 \
-  --timeout 0
+ai-intervention-agent web --host 127.0.0.1 --port 8080 \
+  --external-base-url https://aiia.example.com \
+  --trusted-hosts aiia.example.com
 ```
 
-多 worker 会各自持有队列与 SSE bus，除非未来版本提供外部后端。
+`web` 从这些参数读取设置。它不读 `network_security.bind_interface`、`web_ui.port`、
+`mdns.hostname` 和 `network_security.trusted_hosts`，也忽略
+`AI_INTERVENTION_AGENT_WEB_UI_HOST` 和 `AI_INTERVENTION_AGENT_WEB_UI_PORT`。MCP 服务启动 Web UI 时，
+读这些配置项和环境变量，再把它们作为下面的参数传进去：
 
-`create_app` 读取与 MCP 自启 Web UI 相同的设置：
-`network_security.bind_interface`、`web_ui.port`、`web_ui.external_base_url`、
-`mdns.hostname`、`network_security.trusted_hosts`，以及
-`AI_INTERVENTION_AGENT_WEB_UI_HOST`、`AI_INTERVENTION_AGENT_WEB_UI_PORT`。
-绑定主机、`mdns.hostname`、`external_base_url` 和 `trusted_hosts` 决定接受的 `Host`；
-`bind_interface` 为 `0.0.0.0` 或 `::` 时，还接受本机网卡的 IP 地址，应用在每个请求到来时现查；
-端口和 `external_base_url` 决定哪些来源可以发写请求（见
+- `--host`（默认 `127.0.0.1`）和 `--port`（默认 `8080`）：监听地址和端口。
+- `--external-base-url`：代理或自定义域名后面的公开地址。
+- `--trusted-hosts`：另外接受的 `Host` 值，用逗号分隔。
+- `--mdns-hostname`（默认 `ai.local`）。
+
+主机、`--mdns-hostname`、`--external-base-url` 和 `--trusted-hosts` 决定接受的 `Host`；
+主机为 `0.0.0.0` 或 `::` 时，还接受本机网卡的 IP 地址，应用在每个请求到来时现查；
+端口、`--external-base-url` 和配置项 `web_ui.external_base_url` 决定哪些来源可以发写请求（见
 [troubleshooting.zh-CN.md](troubleshooting.zh-CN.md) 里的 `cross_origin_write_blocked`）。
-改后需重启 WSGI 服务。读不到配置时，应用回退到回环地址与 `ai.local`。
-监听地址和端口由 `--listen` / `--bind` 决定，不是 `bind_interface` 和 `web_ui.port`。
+改参数后需重启进程。`allowed_networks`、`blocked_ips`、`api_token` 和 `trusted_proxy_hops`
+会在 `config.toml` 变化时重新读取，修改它们不用重启。
 
 ## SSE 代理要求
 
@@ -75,7 +76,7 @@ location /api/events {
 `GET /api/feedback`）除非来自 Web UI 页面，否则返回
 `403 cross_origin_write_blocked`。纯 HTTP 且代理改写 `Host` 时，设置
 `web_ui.external_base_url`，或传原始 `Host` 并写入
-`network_security.trusted_hosts`（见
+`--trusted-hosts`（见
 [故障排查 §19](troubleshooting.zh-CN.md#19-web-ui-里的按钮没反应浏览器里看到-403-cross_origin_write_blocked)）。
 
 暴露到回环地址之外时，设置 `network_security.api_token`，尽量收窄
@@ -107,15 +108,7 @@ location / {
 
 原样传递 `$http_x_forwarded_for` 不安全。没有这个头时，每个访客看起来都是 `127.0.0.1`。
 
-Waitress 3.0+ 会去掉转发头，除非指定代理：
-
-```bash
-waitress-serve --listen=127.0.0.1:8080 --threads=8 \
-  --trusted-proxy=127.0.0.1 --trusted-proxy-headers=x-forwarded-for --trusted-proxy-count=1 \
-  --call 'ai_intervention_agent.web_ui_wsgi:create_app'
-```
-
-Gunicorn 与 Flask 内置 server 不修改 `X-Forwarded-For`。
+Web UI 不修改 `X-Forwarded-For`。它只在来自本机的连接上信任这个头。
 
 仅本机路由同样看该 IP：`POST /api/system/rotate-api-token`、
 `GET /api/system/api-token-info`，以及无有效 API token 时的
@@ -132,23 +125,24 @@ Gunicorn 与 Flask 内置 server 不修改 `X-Forwarded-For`。
 
 ## 令牌墙
 
-`network_security.bind_interface`（或 `AI_INTERVENTION_AGENT_WEB_UI_HOST`）不是回环地址时，
-Web UI 对每个不在本机的客户端回 `401`，直到客户端出示 `network_security.api_token`。监听回环地址时没有令牌墙。
+Web UI 监听的地址不是回环地址时，对每个不在本机的客户端回 `401`，直到客户端出示 `network_security.api_token`。
+监听回环地址时没有令牌墙。你手动启动的 Web UI，这个地址是 `--host`；MCP 服务启动的 Web UI，是
+`network_security.bind_interface` 或 `AI_INTERVENTION_AGENT_WEB_UI_HOST`。
 `allowed_networks` 和 `blocked_ips` 的检查在前：不在 `allowed_networks` 里的客户端（默认是本机加私有网段
 `192.168.0.0/16`、`10.0.0.0/8`、`172.16.0.0/12`），或在 `blocked_ips` 里的客户端，得到的是 `403`，不是 `401`。
 规则、登录步骤和开放的路径见 [`configuration.zh-CN.md`](configuration.zh-CN.md#令牌墙)。部署时：
 
-- **WSGI**：令牌墙看 `bind_interface`，不看 `--listen` 或 `--bind`。`bind_interface` 是
-  `127.0.0.1`、服务器却监听所有地址时，没有令牌墙。让服务器只监听 `127.0.0.1`，
-  或者把 `bind_interface` 设成服务器监听的地址。
+- **监听地址**：令牌墙看 `--host`，手动启动的 `web` 不读 `bind_interface`。配置里写 `0.0.0.0`，
+  不会为它开启令牌墙；`web --host 0.0.0.0` 则不管配置怎么写都会开启。让进程只监听 `127.0.0.1`，
+  或者传入它该监听的地址。
 - **本机上的代理**，Web UI 在 `127.0.0.1`：没有令牌墙。登录和 TLS 由代理负责。请让代理连 `127.0.0.1`。
   监听 `0.0.0.0` 的 Web UI 把这台电脑网卡的地址算作本机，所以代理若通过其中一个地址连接、
   又不发 `X-Forwarded-For`、`Forwarded` 或 `X-Real-IP`，看起来就像本机的浏览器，它的访问者不用 token 就能通过。
 - **另一台电脑上的代理**，Web UI 在局域网地址：客户端就是代理，所以代理要在每个请求里出示
   token：`proxy_set_header X-API-Token "<token>";`。这样代理的每个访问者都能通过，
   所以代理要自己让访问者登录。
-- **TLS 与 cookie**：WSGI 服务器告诉 Web UI 这条连接是 HTTPS 时，会话 cookie 带 `Secure`；
-  本机上的代理自己结束 TLS、并发 `X-Forwarded-Proto: https` 时也带（`trusted_proxy_hops` 是 1 或
+- **TLS 与 cookie**：Web UI 只说普通 HTTP，自己不结束 TLS。只有本机上的代理自己结束 TLS、
+  并发 `X-Forwarded-Proto: https` 时，会话 cookie 才带 `Secure`（`trusted_proxy_hops` 是 1 或
   更大，默认就是）。别的地址发来的这个头不信。另一台电脑上的代理，或不发这个头、再用普通 HTTP
   连 Web UI 的代理，cookie 就没有 `Secure`。这种部署里让 Web UI 留在 `127.0.0.1`，由代理负责登录。
 - **监控**：`/api/health` 和 `/api/system/health` 保持开放。另一台电脑上的采集器要为
@@ -159,8 +153,10 @@ Web UI 对每个不在本机的客户端回 `401`，直到客户端出示 `netwo
 ```bash
 curl -i http://127.0.0.1:8080/api/system/health
 curl -N http://127.0.0.1:8080/api/events
-uv run pytest -q tests/test_web_ui_wsgi_profile_r452.py tests/test_sse_last_event_id_r41.py
+cargo xtask contract verify sse
 ```
+
+最后一条命令需要一份仓库克隆。它把录制好的 SSE 场景对着二进制文件重放。
 
 从另一台机器（非服务器本机）：
 
