@@ -1,0 +1,922 @@
+{
+  "scenario": "mcp_modern_tool_errors",
+  "recorded_with": "python oracle @ 1e78d406",
+  "exchanges": [
+    {
+      "kind": "rpc",
+      "step": "unknown",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "arguments": {},
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown tool: 'nope'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "no_name",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "arguments": {},
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequest\nparams.name\n  Field required [type=missing, input_value={'arguments': {}, '_meta'...lientCapabilities': {}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "name_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": 5,
+          "arguments": {},
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequest\nparams.name\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "arguments_list",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": [],
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequest\nparams.arguments\n  Input should be a valid dictionary [type=dict_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "arguments_text",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "arguments": "x",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequest\nparams.arguments\n  Input should be a valid dictionary [type=dict_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "message_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": 5
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 15,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for call[interactive_feedback]\nmessage\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "message_list",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": [
+              "a"
+            ]
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 16,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for call[interactive_feedback]\nmessage\n  Input should be a valid string [type=string_type, input_value=['a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "options_text",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 17,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "hi",
+            "predefined_options": "a,b"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 17,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for call[interactive_feedback]\npredefined_options\n  Input should be a valid list [type=list_type, input_value='a,b', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "unknown_argument",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 18,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "message": "hi",
+            "nope": 1
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 18,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for call[interactive_feedback]\nnope\n  Unexpected keyword argument [type=unexpected_keyword_argument, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/unexpected_keyword_argument"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "two_unknown",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 19,
+        "method": "tools/call",
+        "params": {
+          "name": "interactive_feedback",
+          "arguments": {
+            "nope": 1,
+            "nada": 2
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 19,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 2 validation errors for call[interactive_feedback]\nnope\n  Unexpected keyword argument [type=unexpected_keyword_argument, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/unexpected_keyword_argument\nnada\n  Unexpected keyword argument [type=unexpected_keyword_argument, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/unexpected_keyword_argument"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "token_float",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 20,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": 1.5
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 20,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 2 validation errors for CallToolRequest\nparams._meta.progressToken.str\n  Input should be a valid string [type=string_type, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nparams._meta.progressToken.int\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "token_null",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 21,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": null
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 21,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 2 validation errors for CallToolRequestParams\n_meta.progressToken.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\n_meta.progressToken.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "token_list_and_name_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 22,
+        "method": "tools/call",
+        "params": {
+          "name": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": [
+              1
+            ]
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 22,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 3 validation errors for CallToolRequest\nparams._meta.progressToken.str\n  Input should be a valid string [type=string_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\nparams._meta.progressToken.int\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nparams.name\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "state_text",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 23,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "requestState": "abc",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 23,
+          "error": {
+            "code": -32602,
+            "message": "Invalid or expired requestState",
+            "data": {
+              "reason": "invalid_request_state"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "state_empty",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 24,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "requestState": "",
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 24,
+          "error": {
+            "code": -32602,
+            "message": "Invalid or expired requestState",
+            "data": {
+              "reason": "invalid_request_state"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "state_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 25,
+        "method": "tools/call",
+        "params": {
+          "name": 5,
+          "requestState": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 25,
+          "error": {
+            "code": -32602,
+            "message": "Invalid or expired requestState",
+            "data": {
+              "reason": "invalid_request_state"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "state_null",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 26,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "requestState": null,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 26,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown tool: 'nope'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "responses_empty",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 27,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "inputResponses": {},
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 27,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown tool: 'nope'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "responses_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 28,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "inputResponses": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 28,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequest\nparams.inputResponses\n  Input should be a valid dictionary [type=dict_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "responses_entry_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 29,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "inputResponses": {
+            "a": 5
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 29,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 3 validation errors for CallToolRequest\nparams.inputResponses.a.CreateMessageResult\n  Input should be a valid dictionary or instance of CreateMessageResult [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\nparams.inputResponses.a.ListRootsResult\n  Input should be a valid dictionary or instance of ListRootsResult [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\nparams.inputResponses.a.ElicitResult\n  Input should be a valid dictionary or instance of ElicitResult [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "responses_entry_empty",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 30,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "inputResponses": {
+            "a": {}
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 30,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 5 validation errors for CallToolRequest\nparams.inputResponses.a.CreateMessageResult.content\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nparams.inputResponses.a.CreateMessageResult.model\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nparams.inputResponses.a.CreateMessageResult.role\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nparams.inputResponses.a.ListRootsResult.roots\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nparams.inputResponses.a.ElicitResult.action\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "responses_roots",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 31,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "inputResponses": {
+            "a": {
+              "roots": []
+            }
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 31,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown tool: 'nope'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "task_number",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 32,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "task": 5,
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 32,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequestParams\ntask\n  Input should be a valid dictionary or instance of TaskMetadata [type=model_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "task_empty",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 33,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "task": {},
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 33,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown tool: 'nope'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "task_ttl_text",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 34,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "task": {
+            "ttl": "x"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 34,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequestParams\ntask.ttl\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "task_ttl_float",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 35,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "task": {
+            "ttl": 1.5
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 35,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 1 validation error for CallToolRequestParams\ntask.ttl\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "task_ttl_numeric_text",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 36,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "task": {
+            "ttl": "5"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {}
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 36,
+          "error": {
+            "code": -32001,
+            "message": "Not found: Unknown tool: 'nope'"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "rpc",
+      "step": "task_and_token",
+      "sent": {
+        "jsonrpc": "2.0",
+        "id": 37,
+        "method": "tools/call",
+        "params": {
+          "name": "nope",
+          "task": {
+            "ttl": "x"
+          },
+          "_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {
+              "name": "contract",
+              "version": "1"
+            },
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "progressToken": null
+          }
+        }
+      },
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 37,
+          "error": {
+            "code": -32602,
+            "message": "Invalid params: 3 validation errors for CallToolRequestParams\n_meta.progressToken.str\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\n_meta.progressToken.int\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\ntask.ttl\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "exit",
+      "step": "end",
+      "code": 0,
+      "replies": []
+    }
+  ]
+}

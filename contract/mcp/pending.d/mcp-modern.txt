@@ -1,0 +1,47 @@
+# Slice mcp-modern. Each scenario leaves this list when the Rust server matches its golden file.
+# A tool call of the 2026-07-28 era that waits for a Web UI answer.
+mcp_modern_call
+# The caller sends notifications/cancelled while the call waits: the task is removed, no reply.
+mcp_modern_call_cancelled
+# The input ends while the call waits: the call gets "Connection closed".
+mcp_modern_call_input_closed
+# The keepalive progress frame after 20 s of waiting (slow scenario).
+mcp_modern_call_progress
+# A call without a log level gets no log frames.
+mcp_modern_call_quiet
+# A call at level warning gets no info log frames.
+mcp_modern_call_warning
+# A key with a dot in an error location is quoted with backticks, in both eras.
+mcp_modern_dotted_keys
+# Non-request frames before the first request: more than eight are dropped, the era stays the handshake.
+mcp_modern_first_frames_dropped
+# An enveloped request after seven non-request frames decides the era although the frames come first.
+mcp_modern_first_frames_envelope
+# Eight frames made of blank lines and parse failures count as frames, and the ninth is dropped.
+mcp_modern_first_frames_lines
+# tools/list, resources/list, resources/templates/list in the new shape.
+mcp_modern_lists
+# The log level of the envelope decides which log frames the call sends.
+mcp_modern_log_level
+# Every way for params._meta to be wrong, in the order of the ladder.
+mcp_modern_meta_errors
+# A new-era connection refuses initialize and answers the new envelope.
+mcp_modern_mixed_envelope_first
+# A handshake connection refuses the new envelope and keeps answering plain requests.
+mcp_modern_mixed_handshake_first
+# Notifications get no reply in the new era.
+mcp_modern_notifications
+# prompts/list and prompts/get in the new shape and their parameter errors.
+mcp_modern_prompts
+# The rate limit counts requests of the new era and not the refusals before it.
+mcp_modern_rate_limit
+# Methods that the new era removed answer Method not found.
+mcp_modern_removed_methods
+# resources/list, resources/read and resources/templates/list in the new shape.
+mcp_modern_resources
+# subscriptions/listen: acknowledgement, cancel, close of the stream and parameter errors.
+mcp_modern_subscriptions
+# tools/call without a Web UI and with wrong arguments.
+mcp_modern_tool_errors
+# A protocol version that the server does not serve.
+mcp_modern_unsupported_version
