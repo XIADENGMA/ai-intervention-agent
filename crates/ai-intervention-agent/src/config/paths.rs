@@ -287,15 +287,39 @@ fn probe_path(ctx: &PathContext<'_>, path: &Path) -> PathBuf {
 
 /// The error numbers that `pathlib` ignores in `exists()`: ENOENT, ENOTDIR, EBADF and ELOOP.
 /// EBADF is 9 everywhere. ELOOP is 40 on Linux and 62 on the BSDs and macOS. The Windows codes
-/// are ERROR_NOT_READY, ERROR_INVALID_NAME and ERROR_CANT_RESOLVE_FILENAME.
+/// are ERROR_NOT_READY, ERROR_INVALID_NAME and ERROR_CANT_RESOLVE_FILENAME, and they are the
+/// only numbers that Windows has in this rule, because there an error number is the system's
+/// own and not an errno.
+///
+/// The platform is an argument so that a test can speak for a system that it does not run on.
+pub fn is_absent_on(error: &io::Error, platform: Platform) -> bool {
+    match platform {
+        Platform::Windows => absent_with(error, true, 0),
+        Platform::Linux => absent_with(error, false, 40),
+        Platform::MacOs => absent_with(error, false, 62),
+    }
+}
+
+/// [`is_absent_on`] for the system that this program runs on. The number of ELOOP is the one of
+/// the build target, which also covers the BSDs.
 pub(crate) fn is_absent(error: &io::Error) -> bool {
     const ELOOP: i32 = if cfg!(target_os = "linux") { 40 } else { 62 };
-    matches!(
+    absent_with(error, cfg!(windows), ELOOP)
+}
+
+fn absent_with(error: &io::Error, windows: bool, eloop: i32) -> bool {
+    if matches!(
         error.kind(),
         io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
-    ) || error.raw_os_error() == Some(9)
-        || (cfg!(unix) && error.raw_os_error() == Some(ELOOP))
-        || (cfg!(windows) && matches!(error.raw_os_error(), Some(21 | 123 | 1921)))
+    ) {
+        return true;
+    }
+    let code = error.raw_os_error();
+    if windows {
+        matches!(code, Some(21 | 123 | 1921))
+    } else {
+        code == Some(9) || code == Some(eloop)
+    }
 }
 
 /// What `strerror` says for the error: the text of the system without the Rust suffix
@@ -334,8 +358,18 @@ pub fn examination_problem(error: &io::Error) -> Option<String> {
     (!is_absent(error)).then(|| system_message(error))
 }
 
+/// [`examination_problem`] under the rules of a named system.
+pub fn examination_problem_on(error: &io::Error, platform: Platform) -> Option<String> {
+    (!is_absent_on(error, platform)).then(|| system_message(error))
+}
+
 /// Why a path cannot be examined, or `None` when it exists or is only missing.
 pub fn why_path_cannot_be_examined(path: &Path) -> Option<String> {
+    // `os.stat` raises `ValueError` for a path with a NUL, and the reason is its text. A
+    // variable cannot hold a NUL, but a path may come from elsewhere.
+    if path.as_os_str().as_encoded_bytes().contains(&0) {
+        return Some("embedded null byte".to_owned());
+    }
     match fs::metadata(path) {
         Ok(_) => None,
         Err(error) => examination_problem(&error),
@@ -351,6 +385,23 @@ pub fn config_file_from_env_override(
     config_filename: &str,
     ctx: &PathContext<'_>,
 ) -> Option<PathBuf> {
+    config_file_from_env_override_with(
+        override_text,
+        config_filename,
+        ctx,
+        &why_path_cannot_be_examined,
+    )
+}
+
+/// [`config_file_from_env_override`] with the check of the path as an argument. The check gets
+/// the path as it is asked of the file system. A test passes a check that fails for some paths,
+/// as Python patches `os.stat`.
+pub fn config_file_from_env_override_with(
+    override_text: &str,
+    config_filename: &str,
+    ctx: &PathContext<'_>,
+    examine: &dyn Fn(&Path) -> Option<String>,
+) -> Option<PathBuf> {
     let problem = match expand_home(override_text, ctx) {
         // The text of the `RuntimeError` of `Path.expanduser`.
         None => "Could not determine home directory.".to_owned(),
@@ -358,7 +409,7 @@ pub fn config_file_from_env_override(
             if probe_path(ctx, &path).is_dir() || override_text.ends_with(['/', '\\']) {
                 path = join_path(&path, config_filename);
             }
-            match why_path_cannot_be_examined(&probe_path(ctx, &path)) {
+            match examine(&probe_path(ctx, &path)) {
                 None => return Some(path),
                 Some(problem) => problem,
             }

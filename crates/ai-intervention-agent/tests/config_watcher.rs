@@ -374,3 +374,246 @@ async fn the_pace_of_the_program_waits_the_whole_interval() {
     quiet().await;
     assert_eq!(rig.calls(), 1);
 }
+
+// ---------------------------------------------------------------------------------------------
+// `tests/test_file_watcher.py`: the cases that the tests above do not make
+// ---------------------------------------------------------------------------------------------
+
+/// `test_stop_when_not_running`: a stop without a start does nothing and the flag stays down.
+#[test]
+fn stop_without_a_start_does_nothing() {
+    let rig = Rig::new();
+
+    rig.manager.stop_file_watcher();
+
+    assert!(!rig.manager.is_file_watcher_running());
+}
+
+/// A directory that nobody may search. Every look at a file in it fails with "Permission
+/// denied". The mode comes back when the guard drops, so the temp directory can be removed.
+#[cfg(unix)]
+struct NoSearch(PathBuf);
+
+#[cfg(unix)]
+impl NoSearch {
+    fn new(directory: &Path) -> Self {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(directory, fs::Permissions::from_mode(0o000)).expect("chmod 0");
+        Self(directory.to_path_buf())
+    }
+}
+
+#[cfg(unix)]
+impl Drop for NoSearch {
+    fn drop(&mut self) {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(0o755));
+    }
+}
+
+/// `test_loop_handles_exception`: Python makes `exists()` raise `OSError` twice, and the loop
+/// goes on. Here the looks fail because the stat of the file is refused, and the first look after
+/// the directory is open again sees the edit that was made meanwhile.
+#[cfg(unix)]
+#[tokio::test]
+async fn a_failing_stat_does_not_end_the_watcher() {
+    if rustix::process::geteuid().is_root() {
+        return; // root searches any directory
+    }
+    let mut rig = Rig::new();
+    let gate = rig.start_gated().await;
+    let directory = rig.path.parent().expect("a parent").to_path_buf();
+
+    let locked = NoSearch::new(&directory);
+    for look in 2..=3 {
+        gate.tick();
+        wait_for("a failing look", || gate.waits() == look).await;
+    }
+    assert_eq!(rig.calls(), 0);
+    assert!(
+        rig.manager.is_file_watcher_running(),
+        "a failing look ended the watcher"
+    );
+    drop(locked);
+
+    rig.edit(8081);
+    gate.tick();
+    wait_for("the look after the failures", || gate.waits() == 4).await;
+    assert_eq!(rig.calls(), 1);
+    assert_eq!(rig.port(), Some(json!(8081)));
+}
+
+/// `test_exception_handling`: the stat of the file fails while the manager notes its time, and
+/// nothing escapes. A manager on a file in a directory that nobody may search opens with the
+/// defaults.
+#[cfg(unix)]
+#[test]
+fn a_manager_on_a_directory_nobody_may_search_opens_with_the_defaults() {
+    if rustix::process::geteuid().is_root() {
+        return;
+    }
+    let dir = tempfile::Builder::new()
+        .prefix("aiia-nosearch-")
+        .tempdir()
+        .expect("temp dir");
+    let path = dir.path().join("config.toml");
+    write_at(&path, 9100, 0);
+    let _locked = NoSearch::new(dir.path());
+    let env = MapEnv::default();
+    let ctx = PathContext {
+        platform: Platform::current(),
+        env: &env,
+        cwd: std::env::current_dir().ok(),
+        exe: std::env::current_exe().ok(),
+    };
+
+    let manager = ConfigManager::open_in(
+        &path.to_string_lossy(),
+        &ctx,
+        Arc::new(ManualClock::new(1_800_000_000.0)),
+        Arc::new(ManualTimers::new()),
+    );
+
+    assert_eq!(manager.get("web_ui.port"), Some(json!(8080)));
+}
+
+// ---------------------------------------------------------------------------------------------
+// `tests/test_file_watcher_keeps_one_thread_r1120.py`
+// ---------------------------------------------------------------------------------------------
+
+const PATIENCE: Duration = Duration::from_secs(10);
+
+/// A callback that waits to be let go, and then starts the watcher again, as a callback that
+/// calls `get_config()` does.
+struct RestartingCallback {
+    callback: ConfigCallback,
+    inside: Arc<std::sync::atomic::AtomicBool>,
+    go: Arc<std::sync::atomic::AtomicBool>,
+    restarted: Arc<std::sync::atomic::AtomicBool>,
+}
+
+fn restarting_callback(manager: &ConfigManager, pace: GatedPace) -> RestartingCallback {
+    use std::sync::atomic::AtomicBool;
+    let inside = Arc::new(AtomicBool::new(false));
+    let go = Arc::new(AtomicBool::new(false));
+    let restarted = Arc::new(AtomicBool::new(false));
+    let pace = Arc::new(Mutex::new(Some(pace)));
+    let callback: ConfigCallback = {
+        let (inside, go, restarted) = (inside.clone(), go.clone(), restarted.clone());
+        let manager = manager.clone();
+        Arc::new(move || {
+            inside.store(true, Ordering::SeqCst);
+            let started = std::time::Instant::now();
+            while !go.load(Ordering::SeqCst) && started.elapsed() < PATIENCE {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            // Only the first call restarts. A later change finds the pace gone.
+            if let Some(pace) = pace.lock().expect("lock").take() {
+                manager
+                    .start_file_watcher_with(Duration::from_secs(600), pace)
+                    .expect("start the watcher again");
+            }
+            restarted.store(true, Ordering::SeqCst);
+        })
+    };
+    RestartingCallback {
+        callback,
+        inside,
+        go,
+        restarted,
+    }
+}
+
+/// `test_the_old_thread_leaves_and_one_thread_is_left`. The watcher is stopped while a callback
+/// of its own look is running, and the callback starts the watcher again. The old task must not
+/// come back to life with the flag, or two tasks would look at the file and run the callbacks.
+#[tokio::test]
+async fn a_restart_inside_a_callback_leaves_one_watcher() {
+    let mut rig = Rig::new();
+    let (second_pace, second) = gate();
+    let held = restarting_callback(&rig.manager, second_pace);
+    rig.manager.register_config_change_callback(held.callback);
+    let first = rig.start_gated().await;
+
+    rig.edit(8081);
+    first.tick();
+    wait_for("the callback to run", || held.inside.load(Ordering::SeqCst)).await;
+
+    // Stop while the callback runs, and let the callback go. It starts the watcher again.
+    rig.manager.stop_file_watcher();
+    held.go.store(true, Ordering::SeqCst);
+    wait_for("the restart", || held.restarted.load(Ordering::SeqCst)).await;
+
+    assert!(
+        rig.manager.is_file_watcher_running(),
+        "the callback starts the watcher again"
+    );
+    wait_for("the new watcher's first look", || second.waits() == 1).await;
+    first.tick();
+    first.tick();
+    quiet().await;
+    assert_eq!(first.waits(), 1, "the old task looked again");
+
+    // One watcher is left: a new edit is seen once, by the new task.
+    let before = rig.calls();
+    rig.edit(8082);
+    second.tick();
+    wait_for("the next look of the new watcher", || second.waits() == 2).await;
+    assert_eq!(rig.calls(), before + 1);
+    assert_eq!(first.waits(), 1);
+
+    rig.manager.stop_file_watcher();
+    second.tick();
+    quiet().await;
+    assert_eq!(second.waits(), 2, "the last task looked after the stop");
+}
+
+/// `test_each_start_gives_its_thread_a_stop_signal_of_its_own` and the two cases of
+/// `test_it_does_not_look_at_the_file`. A start can make the flag true again before an old task
+/// has run once. The old task must never look, whichever way the stop reached it. The test does
+/// not await between the calls, and the runtime runs one task at a time, so neither task has run
+/// when the second start is made.
+#[tokio::test]
+async fn a_task_that_was_stopped_before_its_first_look_never_looks() {
+    let mut rig = Rig::new();
+    let (old_pace, old) = gate();
+    rig.manager
+        .start_file_watcher_with(DEFAULT_INTERVAL, old_pace)
+        .expect("start");
+    rig.manager.stop_file_watcher();
+    rig.edit(8081);
+    let (new_pace, new) = gate();
+    rig.manager
+        .start_file_watcher_with(DEFAULT_INTERVAL, new_pace)
+        .expect("start again");
+
+    wait_for("the new task's first look", || new.waits() == 1).await;
+    quiet().await;
+
+    assert_eq!(old.waits(), 0, "the stopped task looked at the file");
+    assert_eq!(rig.calls(), 1, "the start read the edit, once");
+    // The second start does not bring the first task back.
+    old.tick();
+    quiet().await;
+    assert_eq!(old.waits(), 0);
+}
+
+/// `test_it_waits_one_interval_between_two_checks`: the wait that the watcher asks for is the
+/// interval that it was started with, once after every look.
+#[tokio::test]
+async fn the_loop_waits_one_interval_between_two_looks() {
+    let rig = Rig::new();
+    let (pace, gate) = gate();
+    let interval = Duration::from_millis(250);
+    rig.manager
+        .start_file_watcher_with(interval, pace)
+        .expect("start the watcher");
+
+    for look in 1..=3 {
+        wait_for("a look", || gate.waits() == look).await;
+        gate.tick();
+    }
+    wait_for("the look after the third wait", || gate.waits() == 4).await;
+
+    assert_eq!(gate.asked(), [interval; 4]);
+}
