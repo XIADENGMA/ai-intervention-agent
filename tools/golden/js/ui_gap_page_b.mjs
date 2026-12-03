@@ -287,6 +287,17 @@ add("r1035/wakes_in_time", { audio: "suspended", resume: "runs" }, [init, play()
 add("r1035/running_plays_at_once", { audio: "running" }, [init, play(), adv(1000)]);
 add("r1035/interrupted_is_resumed", { audio: "interrupted", resume: "runs" }, [init, play(), adv(1000)]);
 add("r1035/refused_resume_uses_the_element", { audio: "suspended", resume: "throws" }, [init, play(), adv(1000)]);
+// The synth buffer is the way out when no sound was decoded and the context runs. On a locked
+// context nothing is started, because the buffer would play at the unlock and long after the request.
+add("r1035/the_fallback_plays_its_buffer_on_a_running_context", { audio: "running", decode: [{ fails: "undecodable" }] }, [init, play(), adv(1000)]);
+add("r1035/a_refused_resume_leaves_nothing_held_for_the_unlock", { audio: "suspended", resume: "throws" }, [
+  init,
+  play(),
+  adv(1000),
+  click,
+  adv(10),
+  adv(1000),
+]);
 add("r1035/first_click_installs_and_removes_the_handlers", { audio: "suspended", resume: "runs" }, [
   init,
   click,
