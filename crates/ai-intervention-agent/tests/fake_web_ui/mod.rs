@@ -32,6 +32,7 @@ pub struct Shared {
     pub post_delay: Mutex<std::time::Duration>,
     pub close_status: Mutex<Option<u16>>,
     pub close_delay: Mutex<std::time::Duration>,
+    pub close_delays: Mutex<HashMap<String, std::time::Duration>>,
     pub subscribers: Mutex<Vec<mpsc::UnboundedSender<String>>>,
     pub get_hits: Mutex<usize>,
     pub logs: Mutex<Vec<Value>>,
@@ -152,6 +153,11 @@ impl MockWebUi {
         *lock(&self.shared.close_delay) = delay;
     }
 
+    /// How long the Web UI takes to answer the close of one task. It wins over `delay_close_reply`.
+    pub fn delay_close_reply_of(&self, task_id: &str, delay: std::time::Duration) {
+        lock(&self.shared.close_delays).insert(task_id.to_owned(), delay);
+    }
+
     pub fn answer_events_with(&self, status: u16) {
         *lock(&self.shared.events_status) = Some(status);
     }
@@ -211,7 +217,8 @@ async fn close_task(
     Path(id): Path<String>,
 ) -> impl IntoResponse {
     lock(&shared.closed).push(id.clone());
-    let delay = *lock(&shared.close_delay);
+    let own = lock(&shared.close_delays).get(&id).copied();
+    let delay = own.unwrap_or_else(|| *lock(&shared.close_delay));
     if !delay.is_zero() {
         tokio::time::sleep(delay).await;
     }
