@@ -1,0 +1,8 @@
+# original first line: #!/bin/bash
+# usage: linux-loop.sh <commit> <cpus> <runs>
+# Runs the target gap_mcp_wait <runs> times in the Linux container (stage 99-custom) with <cpus> CPUs.
+set -u
+commit="$1"; cpus="$2"; runs="$3"
+export CUSTOM='for i in $(seq 1 '"$runs"'); do echo "run $i"; cargo test -p ai-intervention-agent --test gap_mcp_wait 2>&1 | grep -E "^test result|FAILED|panicked"; done'
+export LINUX_CPUS="$cpus"
+cd /private/tmp/linux-check && exec bash run.sh "$commit"

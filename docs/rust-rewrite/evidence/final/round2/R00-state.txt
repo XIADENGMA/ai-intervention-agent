@@ -1,0 +1,13 @@
+6999fd1ed145872ef3c49b9f605c948a387c2c9c
+2026-12-04T19:25:41+08:00
+--- changed since the first round (5458cd2d):
+ docs/rust-rewrite/decisions.tsv                    |  1 +
+ docs/rust-rewrite/evidence/final-no-wasm-order.txt | 42 ++++++++++++++++++++++
+ tools/browser/s1_foundation.mjs                    | 11 ++++--
+ 3 files changed, 51 insertions(+), 3 deletions(-)
+--- changed in product code, contract and assets (none expected):
+--- binary:
+-rwxr-xr-x  1 xiadengma  wheel  20378848 Dec  4 15:32 /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+--- load:
+19:26  up 7 days,  1:49, 2 users, load averages: 19.06 28.85 19.85
+vm.swapusage: total = 8192.00M  used = 6684.12M  free = 1507.88M  (encrypted)

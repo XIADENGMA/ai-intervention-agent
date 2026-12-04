@@ -1,0 +1,27 @@
+# original first line: #!/usr/bin/env python3
+# Run in the Rust worktree after `cargo xtask contract mcp-record` (with AIIA_ORACLE_ROOT and
+# AIIA_ORACLE_PYTHON set) has written the 118 golden files of the fast set over contract/mcp/golden.
+# It compares every changed file with the committed one and says which keys differ. Afterwards:
+#   git checkout -- contract/mcp/golden
+import json
+import subprocess
+
+changed = subprocess.run(["git", "status", "--short", "contract"], capture_output=True, text=True).stdout.split("\n")
+files = [line[3:] for line in changed if line.strip()]
+print("modified files:", len(files))
+labels = {}
+real = []
+for f in files:
+    cur = json.load(open(f))
+    old = json.loads(subprocess.run(["git", "show", "HEAD:" + f], capture_output=True, text=True).stdout)
+    key = (old.get("recorded_with"), cur.get("recorded_with"))
+    labels[key] = labels.get(key, 0) + 1
+    a, b = dict(cur), dict(old)
+    a.pop("recorded_with", None)
+    b.pop("recorded_with", None)
+    if a != b:
+        real.append(f)
+print("recorded_with changes:", labels)
+print("files whose exchanges differ:", len(real))
+for f in real:
+    print("  ", f)

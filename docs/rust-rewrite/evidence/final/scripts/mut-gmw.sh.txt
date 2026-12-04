@@ -1,0 +1,54 @@
+# original first line: #!/bin/bash
+# Mutation proofs for the hardened cadence tests of gap_mcp_wait.rs. Each mutation breaks one rule of
+# crates/ai-intervention-agent/src/mcp/feedback.rs, runs the target and restores the file.
+set -u
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 1
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH" CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_RUST_BINARY
+F=crates/ai-intervention-agent/src/mcp/feedback.rs
+run() {
+  local name=$1
+  echo "== $name"
+  cargo test -p ai-intervention-agent --test gap_mcp_wait 2>&1 | grep -E "^test (a_slow|when_sse|with_sse|without_sse)|^test result"
+  git checkout -- "$F"
+}
+# M1: the flag is set when the listener starts, before the stream is open
+python3 - <<'PY'
+import pathlib
+p = pathlib.Path("crates/ai-intervention-agent/src/mcp/feedback.rs")
+s = p.read_text()
+old = '''    async fn listen_to_events(&self) -> Result<(), String> {
+        let mut stream = self'''
+new = '''    async fn listen_to_events(&self) -> Result<(), String> {
+        self.shared.sse_connected.set();
+        let mut stream = self'''
+assert s.count(old) == 1
+p.write_text(s.replace(old, new))
+PY
+run "M1 the flag is set before the stream is open"
+# M2: the end of the stream does not wake the poll
+python3 - <<'PY'
+import pathlib
+p = pathlib.Path("crates/ai-intervention-agent/src/mcp/feedback.rs")
+s = p.read_text()
+old = '''        self.shared.sse_connected.clear();
+        self.shared.sse_ended.set();
+    }'''
+new = '''        self.shared.sse_connected.clear();
+    }'''
+assert s.count(old) == 1
+p.write_text(s.replace(old, new))
+PY
+run "M2 the end of the stream does not wake the poll"
+# M3: the poll never slows down for a connected stream
+python3 - <<'PY'
+import pathlib
+p = pathlib.Path("crates/ai-intervention-agent/src/mcp/feedback.rs")
+s = p.read_text()
+old = "let interval = if self.shared.sse_connected.is_set() {"
+new = "let interval = if false && self.shared.sse_connected.is_set() {"
+assert s.count(old) == 1
+p.write_text(s.replace(old, new))
+PY
+run "M3 the poll keeps the fast interval with a connected stream"
+echo "== restored:"; git status --short -- "$F" | wc -l

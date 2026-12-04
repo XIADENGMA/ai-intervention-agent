@@ -1,0 +1,4 @@
+s1_foundation chromium 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 16 Rust pages
+s1_foundation webkit 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages

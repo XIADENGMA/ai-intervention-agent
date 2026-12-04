@@ -1,0 +1,63 @@
+== 00-state 15:30:40
+   exit 0 after 0 s
+== 01-main-untouched 15:30:40
+   exit 0 after 0 s
+== 02-no-python-files 15:30:40
+   exit 0 after 0 s
+== 03-fmt 15:30:40
+   exit 0 after 2 s
+== 04-clippy 15:30:42
+   exit 0 after 1 s
+== 05-build 15:30:43
+   exit 0 after 110 s
+== 05b-lottie-scan 15:32:33
+   exit 0 after 0 s
+== 06-test 15:32:33
+   exit 0 after 565 s
+== 07-contract-verify-release 15:41:58
+   exit 0 after 68 s
+== 08-contract-coverage 15:43:06
+   exit 0 after 0 s
+== 09-mcp-verify-release 15:43:06
+   exit 0 after 62 s
+== 10-e2e 15:44:08
+   exit 0 after 79 s
+== 10b-python-sdk-client 15:45:27
+   exit 0 after 1 s
+== 11-named-mcp 15:45:28
+   exit 0 after 4 s
+== 12-named-sse 15:45:32
+   exit 0 after 1 s
+== 13-named-config 15:45:33
+   exit 0 after 6 s
+== 15-browser-all 15:45:39
+   exit 1 after 7966 s
+== 16-browser-k-matrix 17:58:25
+   exit 1 after 890 s
+== 17-browser-k-matrix-control 18:13:15
+   exit 1 after 2662 s
+== 18-vscode-connect 18:57:37
+   exit 1 after 0 s
+== 19-cutover-evidence 18:57:37
+   exit 0 after 15 s
+== 20-pytest 18:57:52
+   exit 0 after 57 s
+== 21-pre-commit 18:58:49
+   exit 0 after 6 s
+== 21b-ci-tools-job 18:58:55
+   exit 0 after 10 s
+== 22-audit-links 18:59:05
+   exit 0 after 1 s
+== 23-flaky-1 18:59:06
+   exit 0 after 11 s
+== 23-flaky-2 18:59:17
+   exit 0 after 8 s
+== 23-flaky-3 18:59:25
+   exit 0 after 9 s
+== 23-flaky-4 18:59:34
+   exit 0 after 9 s
+== 23-flaky-5 18:59:43
+   exit 0 after 8 s
+== 24-state-after 18:59:51
+   exit 0 after 0 s
+== all stages ended 18:59:51

@@ -1,0 +1,58 @@
+# original first line: #!/bin/bash
+# Runs as the unprivileged user. Each stage writes /logs/<stage>.log and one line to /logs/summary.txt.
+cd /work
+: > /logs/summary.txt
+only="${*:-}"
+stage() {
+  local name="$1"; shift
+  if [ -n "$only" ] && ! [[ " $only " == *" $name "* ]]; then return 0; fi
+  local start code
+  start=$(date +%s)
+  "$@" >"/logs/$name.log" 2>&1
+  code=$?
+  echo "$name exit $code ($(( $(date +%s) - start ))s): $*" | tee -a /logs/summary.txt
+}
+setup() {
+  rustup toolchain install --no-self-update || return 1
+  rustc -V; cargo -V
+  version=$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/"/, "", $3); print $3; exit }' Cargo.lock)
+  echo "wasm-bindgen $version"
+  mkdir -p /opt/cargo/bin
+  if ! command -v wasm-bindgen >/dev/null || ! wasm-bindgen --version | grep -q "$version"; then
+    tmp=$(mktemp -d)
+    for base in "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$version" "https://github.com/rustwasm/wasm-bindgen/releases/download/$version"; do
+      if curl --fail --silent --show-error --location --retry 3 -o "$tmp/wb.tgz" "$base/wasm-bindgen-$version-aarch64-unknown-linux-gnu.tar.gz"; then
+        tar -xzf "$tmp/wb.tgz" -C "$tmp" && cp "$tmp"/wasm-bindgen-*/wasm-bindgen /opt/cargo/bin/ && break
+      fi
+    done
+    command -v wasm-bindgen >/dev/null || cargo install wasm-bindgen-cli --version "$version" --locked
+  fi
+  wasm-bindgen --version
+  if ! command -v wasm-opt >/dev/null; then
+    tag=version_133
+    tmp=$(mktemp -d)
+    curl --fail --silent --show-error --location --retry 3 -o "$tmp/b.tgz" \
+      "https://github.com/WebAssembly/binaryen/releases/download/$tag/binaryen-$tag-aarch64-linux.tar.gz"
+    tar -xzf "$tmp/b.tgz" -C "$tmp" "binaryen-$tag/bin/wasm-opt"
+    cp "$tmp/binaryen-$tag/bin/wasm-opt" /opt/cargo/bin/
+  fi
+  wasm-opt --version
+}
+if [ -n "${CUSTOM:-}" ]; then
+  stage 99-custom bash -c "$CUSTOM"
+  echo "custom stage done" | tee -a /logs/summary.txt
+  exit 0
+fi
+stage 00-setup setup
+stage 01-fmt cargo fmt --all --check
+stage 02-clippy cargo clippy --workspace --all-targets --keep-going -- -D warnings
+stage 03-build-ui cargo xtask build-ui
+stage 04-size-gate cargo xtask size-gate
+stage 05-lottie-scan cargo xtask lottie-scan
+stage 06-test cargo test --workspace --no-fail-fast
+stage 07-contract-verify cargo xtask contract verify
+stage 08-mcp-verify cargo xtask contract mcp-verify
+stage 09-mcp-slow cargo xtask contract mcp-verify --slow
+stage 10-coverage cargo xtask contract coverage
+stage 11-e2e cargo xtask e2e
+echo "all stages done" | tee -a /logs/summary.txt

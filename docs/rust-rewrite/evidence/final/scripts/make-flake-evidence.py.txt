@@ -1,0 +1,286 @@
+# original first line: #!/usr/bin/env python3
+"""Write docs/rust-rewrite/evidence/linux-flake-cadence.txt and mcp-wait-gap.txt from the raw logs.
+
+Every log excerpt is copied by this script, so nothing is typed by hand. Run it once the loops are
+done. The raw logs are the ones under /private/tmp on the lead's machine."""
+
+import pathlib
+import re
+
+REPO = pathlib.Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+OUT = REPO / "docs/rust-rewrite/evidence"
+P = pathlib.Path("/private/tmp")
+
+
+def read(path):
+    return pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
+
+
+def grep(path, pattern):
+    rx = re.compile(pattern)
+    return [line.rstrip() for line in read(path).splitlines() if rx.search(line)]
+
+
+def indent(lines, pad="    "):
+    return "".join(pad + line + "\n" for line in lines)
+
+
+def nonblank(path):
+    return [line for line in read(path).splitlines() if line.strip()]
+
+
+def ok_runs(log):
+    text = read(log)
+    return (
+        len(re.findall(r"^run \d+$", text, flags=re.M)),
+        len(re.findall(r"^test result: ok\. 30 passed", text, flags=re.M)),
+        len(re.findall(r"^test result: FAILED", text, flags=re.M)),
+    )
+
+
+def vl_runs(log):
+    runs = re.findall(r"^run (\d+) exit (\d+) \((\d+)s\) fails: (\d+)", read(log), flags=re.M)
+    return runs, [r for r in runs if r[1] != "0"]
+
+
+# ------------------------------------------------------------------------------------------
+# data
+# ------------------------------------------------------------------------------------------
+failing_run = P / "final-linux-out-run1/06-test.log"
+before = P / "linux-flake-before/99-custom.log"
+after_a = P / "linux-flake-after-a/99-custom.log"
+after_b = P / "linux-flake-after-b/99-custom.log"
+mutations = P / "aiia-rerun/mut-gmw.out"
+
+n_before, ok_before, failed_before = ok_runs(before)
+n_a, ok_a, failed_a = ok_runs(after_a)
+n_b, ok_b, failed_b = ok_runs(after_b)
+assert (n_before, ok_before, failed_before) == (12, 9, 3), (n_before, ok_before, failed_before)
+assert (n_a, ok_a, failed_a) == (30, 30, 0), (n_a, ok_a, failed_a)
+assert (n_b, ok_b, failed_b) == (20, 20, 0), (n_b, ok_b, failed_b)
+
+host_old = sorted((P / "aiia-rerun").glob("gmw-host-*.log"))
+host_new = sorted((P / "aiia-rerun").glob("gmw-new-host-*.log"))
+host_old_ok = sum("test result: ok. 30 passed" in read(f) for f in host_old)
+host_new_ok = sum("test result: ok. 30 passed" in read(f) for f in host_new)
+assert (len(host_old), host_old_ok) == (15, 15)
+assert (len(host_new), host_new_ok) == (10, 10)
+
+commit_before = read(P / "linux-flake-before/commit.txt").strip()
+commit_after = read(P / "linux-flake-after-a/commit.txt").strip()
+assert commit_before.startswith("2dfdf99a") and commit_after.startswith("6ec16ef9")
+
+panics = [
+    line.strip()
+    for line in read(failing_run).splitlines()
+    if "panicked at crates/ai-intervention-agent/tests/gap_mcp_wait.rs" in line or line.startswith("[0.000")
+]
+assert len(panics) == 4, panics
+
+
+def head_and_tail(path, head=4, tail=4):
+    lines = nonblank(path)
+    return lines[:head] + ["..."] + lines[-tail:]
+
+
+# ------------------------------------------------------------------------------------------
+# 1. the cadence tests
+# ------------------------------------------------------------------------------------------
+parts = []
+parts.append("Linux failures of the cadence tests of tests/gap_mcp_wait.rs\n")
+parts.append(
+    "Where this comes from\n"
+    "    The Linux run of the final verification on %s failed two tests of gap_mcp_wait in\n"
+    "    the stage 06-test. Two stages of that run failed: 06-test (this file) and 08-mcp-verify\n"
+    "    (see mcp-wait-gap.txt). The other ten passed. The same tests passed on the Mac every time.\n" % commit_before[:8]
+)
+parts.append(
+    "What failed\n"
+    "    The tests that check how often the wait asks the Web UI for the task. The fast interval of\n"
+    "    these tests is 100 ms. A test runs on one thread. The container has a quota of CPU, and a\n"
+    "    host that is busy stops that thread for a tenth of a second now and then. The windows of\n"
+    "    the four cadence tests were fixed in time and had thin margins, so a stall failed them.\n"
+)
+parts.append("The two panics of the Linux run (06-test.log), with the times of the polls in seconds:\n" + indent(panics))
+parts.append("    Several gaps between polls are 180 to 470 ms where the fast interval is 100 ms.\n")
+parts.append(
+    "Before the change: the same target 12 times in the container at 6 CPUs, on %s (99-custom.log):\n" % commit_before[:8]
+    + indent(nonblank(before))
+    + "    %d of %d runs failed, each time a_slow_event_stream_keeps_the_fast_interval_until_it_is_open,\n"
+    "    at gap_mcp_wait.rs:150 (twice) and :155. The host passed %d of %d runs of the old tests, so the\n"
+    "    failure shows only on a machine that stalls.\n" % (failed_before, n_before, host_old_ok, len(host_old))
+)
+parts.append(
+    "The change, commit 6ec16ef9 (tests only, product code unchanged)\n"
+    "    The fake Web UI of the test support now records when the stream of events first answered\n"
+    "    (FakeUi::stream_opened_at). The windows of the four tests follow that moment and not a fixed\n"
+    "    time. The bars are two or three polls where nine are due. A wrong cadence still fails every\n"
+    "    time: a poll that took the 30 s safety net too early finds no poll where two are due, and a\n"
+    "    poll that did not wake at the end of the stream finds none after it.\n"
+)
+parts.append(
+    "Mutation proofs (output of evidence/final/scripts/mut-gmw.sh.txt). Each mutation of\n"
+    "src/mcp/feedback.rs was undone with git checkout, and git status shows the file unchanged\n"
+    "afterwards:\n"
+    + indent(read(mutations).splitlines())
+    + "    M1 fails 1 test, M2 fails 9 and M3 fails 3. In each case the test that is named for the rule\n"
+    "    fails: a_slow_event_stream_keeps_the_fast_interval_until_it_is_open for M1,\n"
+    "    when_sse_ends_the_poll_wakes_and_returns_to_the_fast_interval for M2 and\n"
+    "    with_sse_connected_the_poll_waits_for_the_safety_net for M3.\n"
+)
+parts.append(
+    "After the change, on %s\n"
+    "    Host, the target 10 times:                  %d of %d runs passed\n"
+    "    Container, 6 CPUs, the target 30 times:     %d of %d runs passed (before: 9 of 12)\n"
+    "    Container, 1 CPU, the target 20 times:      %d of %d runs passed (22 s a run, because one\n"
+    "                                                thread runs the 30 tests one after the other)\n"
+    % (commit_after[:8], host_new_ok, len(host_new), ok_a, n_a, ok_b, n_b)
+)
+parts.append("The container loop at 6 CPUs, first and last lines (99-custom.log):\n" + indent(head_and_tail(after_a)))
+parts.append("The container loop at 1 CPU, first and last lines:\n" + indent(head_and_tail(after_b)))
+parts.append(
+    "Gates of the commit\n"
+    "    cargo fmt --all --check                                        passed\n"
+    "    cargo clippy --workspace --all-targets -- -D warnings          passed\n"
+)
+parts.append(
+    "What this does not show\n"
+    "    The new tests were not run for hours. 30 + 20 + 10 runs without a failure, against 3 of 12\n"
+    "    before, is the evidence. The full Linux run on the final commit is in evidence/final/linux/.\n"
+)
+(OUT / "linux-flake-cadence.txt").write_text("\n".join(parts), encoding="utf-8")
+print("wrote linux-flake-cadence.txt")
+
+# ------------------------------------------------------------------------------------------
+# 2. the MCP wait gap
+# ------------------------------------------------------------------------------------------
+run1_mv = P / "final-linux-out-run1/08-mcp-verify.log"
+vl_before = P / "linux-vl-before"
+vl_after = P / "linux-vl-after"
+runs_b4, failed_b4 = vl_runs(vl_before / "99-custom.log")
+runs_af, failed_af = vl_runs(vl_after / "99-custom.log")
+assert len(runs_b4) == 12 and len(failed_b4) == 3, (len(runs_b4), len(failed_b4))
+assert len(runs_af) == 24 and len(failed_af) == 0, (len(runs_af), len(failed_af))
+assert read(vl_before / "commit.txt").startswith("6ec16ef9")
+assert read(vl_after / "commit.txt").startswith("0c0d0dc4")
+assert "118 scenarios: 118 pass, 0 pending, 0 fail" in read(P / "aiia-rerun/mv-pause-host-1.log")
+assert len(re.findall(r"^recorded ", read(P / "aiia-rerun/mcp-record-pause.log"), flags=re.M)) == 118
+
+mv_lines = read(run1_mv).splitlines()
+mv_excerpt = [line for line in mv_lines if re.search(r'^FAIL |\] differs from the golden|"timed_out"|Connection closed|scenarios:', line)]
+
+
+def excerpt(n):
+    lines = read(vl_before / ("vl-%d.log" % n)).splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith("FAIL "))
+    return [lines[start]] + [
+        line for line in lines[start + 1:] if re.search(r'"timed_out"|Connection closed|\] differs from the golden', line)
+    ]
+
+
+parts = []
+parts.append("A gap at the start of the wait, and a pause in the MCP scenarios\n")
+parts.append(
+    "Where this comes from\n"
+    "    The Linux run of the final verification on %s failed one MCP scenario in the stage\n"
+    "    08-mcp-verify. Runs on the Mac never failed.\n" % commit_before[:8]
+)
+parts.append(
+    "The failure (08-mcp-verify.log of that run):\n"
+    + indent(mv_excerpt)
+    + "    The step recv waited for its full 20 s and got nothing, not even the notification that\n"
+    "    follows an answer. The stage took 20 s in all, so the other scenarios were done early.\n"
+)
+parts.append(
+    "What the code does (Rust and the Python baseline have the same order)\n"
+    "    1. The server writes \"Waiting for human feedback on task <id>\" first.\n"
+    "         Rust    crates/ai-intervention-agent/src/mcp/feedback.rs:1012\n"
+    "         Python  src/ai_intervention_agent/server_feedback.py:1711\n"
+    "    2. Only then does the wait start, with its two tasks: the stream of events and the poll.\n"
+    "         Rust    feedback.rs:1190-1191\n"
+    "         Python  server_feedback.py:995-996\n"
+    "    3. The stream marks itself connected when the head of its answer is in.\n"
+    "         Rust    feedback.rs:1428       Python  server_feedback.py:938\n"
+    "    4. The poll reads that mark after its request has been answered, and sleeps 30 s when the\n"
+    "       stream is connected and 2 s when it is not.\n"
+    "         Rust    feedback.rs:1476       Python  server_feedback.py:988\n"
+    "    5. The Web UI turns the changes of a task into events only from the first GET /api/events on.\n"
+    "       A change before that never reaches the stream, and a stream that joins without a last\n"
+    "       event id gets only the frames from then on (EventBus::subscribe(None)).\n"
+    "         Rust    crates/ai-intervention-agent/src/web/sse/forward.rs:45, web/routes/events.rs:41,\n"
+    "                 web/sse/bus.rs:286-295\n"
+    "         Python  src/ai_intervention_agent/web_ui_routes/task.py:849-866 and :936\n"
+    "    The test that pins step 4 on the wire is with_sse_connected_the_poll_waits_for_the_safety_net\n"
+    "    (tests/gap_mcp_wait.rs). It mirrors tests/test_server_feedback_poll_cadence_r22_1.py.\n"
+    "\n"
+    "    So an answer can be lost to the stream and found only at the 30 s of the poll, when all of\n"
+    "    this happens in one order: the poll asks and hears \"pending\", the answer is given, the stream\n"
+    "    joins, and the poll reads the mark. The harness reads the notification of step 1 and posts\n"
+    "    the answer at once. That is within the time the server needs for steps 2 and 3 when the\n"
+    "    machine is slow for a moment. A person needs seconds, so a person is very unlikely to meet\n"
+    "    it. Whether a real answer ever hit it was not measured.\n"
+)
+parts.append(
+    "The experiment\n"
+    "    A container with the cores pinned (taskset) to core 0 and four busy loops on that core, 16\n"
+    "    scenarios at once (AIIA_CONTRACT_JOBS=16), the whole fast set (118 scenarios) in each run.\n"
+    "    The scripts are in evidence/final/scripts/ (linux-verify-loop.sh.txt, linux-loop.sh.txt).\n"
+    "\n"
+    "    Before, on %s (no pause): %d of %d runs failed.\n" % (read(vl_before / "commit.txt")[:8], len(failed_b4), len(runs_b4))
+    + indent(nonblank(vl_before / "99-custom.log"))
+    + "    The three failures have the signature of the Linux run: a recv with \"timed_out\": true and no\n"
+    "    replies, then \"Connection closed\" at the end for the call that was not answered. Excerpts:\n"
+)
+parts.append("Run 9, mcp_call_auto_resubmit, step r1:\n" + indent(excerpt(9)))
+parts.append("Run 10, mcp_call_predefined_options, step result_blank_and_long (a later call of that scenario, JSON-RPC id 16):\n" + indent(excerpt(10)))
+parts.append("Run 11, mcp_call_auto_resubmit, step r1:\n" + indent(excerpt(11)))
+parts.append(
+    "    A run that passes takes 15 s here. A run that failed takes 22 to 26 s, because the failing\n"
+    "    step waits its 20 s while the others go on.\n"
+    "\n"
+    "    After, on %s (with the pause below): %d of %d runs failed, with the same load.\n" % (read(vl_after / "commit.txt")[:8], len(failed_af), len(runs_af))
+    + indent([l for l in nonblank(vl_after / "99-custom.log") if l.startswith("build") or l.split(" ")[:2] in (["run", "1"], ["run", "2"], ["run", "23"], ["run", "24"])])
+    + "    If the failure rate had stayed at 3 in 12, 24 runs without one would happen 0.1 % of the time\n"
+    "    (0.75 to the power of 24).\n"
+)
+parts.append(
+    "What was changed\n"
+    "    The scenario runner (crates/aiia-contract/src/mcp/scenario.rs and run.rs): await_message has\n"
+    "    a new field after_ms, 250 ms unless a scenario says otherwise. The runner sleeps that long\n"
+    "    after it has the message and before the next step. It reads nothing during the sleep. What\n"
+    "    the server writes meanwhile stays in the queue and goes to the next step that reads, so the\n"
+    "    recorded exchanges are the same. Product code is unchanged.\n"
+)
+parts.append(
+    "Does the pause change what the scenarios record\n"
+    "    On the Mac with the pause:\n"
+    "        cargo xtask contract mcp-verify      118 scenarios: 118 pass, 0 pending, 0 fail\n"
+    "    Against the Python oracle with the pause (cargo xtask contract mcp-record, the 118 scenarios\n"
+    "    of the fast set, written over the files of contract/mcp/golden and compared with git; the\n"
+    "    files were put back with git checkout afterwards; the comparison is\n"
+    "    evidence/final/scripts/mcp-record-compare.py.txt):\n"
+    "        recorded 118 of 118\n"
+    "        61 of the 118 files changed on disk, 57 did not\n"
+    "        in all 61 the key recorded_with changed (a79ceeb5 -> 1e78d406), because the src/ of the\n"
+    "        oracle moved after those goldens were recorded: the WASM switch in web_ui.html\n"
+    "        in 57 of them that was the only change\n"
+    "        in 4 of them the exchanges changed too, all four mcp_cli_print_config_*: the default\n"
+    "        config.toml of the oracle has two comment lines that the Rust binary words differently\n"
+    "        on purpose (decisions.tsv row 96, 2026-12-03T18:28:46Z). None of the 4 uses await_message.\n"
+    "    The two lines, from the config.toml that each server wrote into an empty state directory:\n"
+    "        python  # ... Desktop system notification (via plyer; macOS also needs pyobjus; off by default ...)\n"
+    "        rust    # ... Desktop system notification (through the OS notification service; off by default ...)\n"
+    "        python  # never runs in Flask debug mode, whatever this is set to; ...\n"
+    "        rust    # never runs in a debug mode, whatever this is set to; ...\n"
+)
+parts.append(
+    "What this does not show\n"
+    "    No log of the failed scenario of the Linux run was kept, so the order of steps 1 to 5 is\n"
+    "    read from the code and was not seen in a log. What is shown: the failure has the signature\n"
+    "    of that order (an answer that is found after 20 s), it comes back on a machine that is\n"
+    "    busy, and the pause removes it under the same load. The gap in the product itself was not\n"
+    "    closed. Closing it would change the product against the baseline. The audit lists it for\n"
+    "    the user.\n"
+)
+(OUT / "mcp-wait-gap.txt").write_text("\n".join(parts), encoding="utf-8")
+print("wrote mcp-wait-gap.txt")

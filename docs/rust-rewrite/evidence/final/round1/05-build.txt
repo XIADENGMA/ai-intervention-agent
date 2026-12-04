@@ -1,0 +1,45 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running `/private/tmp/aiia-target-lead-1100/debug/xtask build`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 133
+==> cargo build (release-wasm)
+    Finished `release-wasm` profile [optimized] target(s) in 0.12s
+  4609360 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1430180 bytes, app.js 137168 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1289077 bytes
+==> write the files
+  /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent/assets/wasm
+  version bc5c95e48027
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137168       20184       16601
+app_bg.wasm     1289077      505248      401551
+total           1427943      526338      418853
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget
+==> size gate
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137168       20184       16601
+app_bg.wasm     1289077      505248      401551
+total           1427943      526338      418853
+budget 430 KB = 430000 bytes brotli: ok
+==> cargo build --release
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[29708]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <0CD2A5EB-71C0-36E9-A5D6-21645D10A1A1> /Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/private/tmp/aiia-target-lead-1100/debug/build/aws-lc-sys/9f3294d5e8e51cf6/out/libLLVM.dylib' (no such file), '/private/tmp/aiia-target-lead-1100/debug/libLLVM.dylib' (no such file), '/Users/xiadengma/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/lib/libLLVM.dylib' (no such file), '/Users/xiadengma/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+
+
+warning: `ai-intervention-agent` (build script) generated 1 warning
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `release` profile [optimized] target(s) in 1m 31s
+/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent  20378848 bytes
+build exit: 0
+-rwxr-xr-x  1 xiadengma  wheel  20378848 Dec  4 15:32 /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+symbols:      255

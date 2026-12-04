@@ -1,0 +1,78 @@
+s1_foundation chromium 64/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 1 lines allowed; 16 Rust pages
+  [chromium] S1-no-wasm FAIL  a page whose code does not load shows the error screen with a Reload button  (null)
+  [chromium] S1-no-wasm FAIL  the console says so once and the app did not start  (["[tri-state-panel] mounted (state=ready, errorMode=unknown, emptyMode=default)","[aiia] started: foundation, live, tabs, submit, composer-widgets, images, descri"])
+  [chromium] S1-no-wasm FAIL  the Reload button loads the page again  (12 loads of / before, 12 after)
+s1b_server chromium 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 7 Rust pages
+s2_live chromium 45/45
+  K-02 Rust-page console: 53 errors, 7 warnings and 0 page errors that no check allowed; 21 lines allowed; 17 Rust pages
+s3_tabs chromium 32/32
+  K-02 Rust-page console: 3 errors, 14 warnings and 0 page errors that no check allowed; 43 lines allowed; 41 Rust pages
+s4_submit chromium 167/168
+  K-02 Rust-page console: 20 errors, 9 warnings and 0 page errors that no check allowed; 22 lines allowed; 21 Rust pages
+  [chromium] C-05 FAIL  old: the typed text goes out about 70 s in, with no auto_resubmit  ({"at":902.8,"fields":[["feedback_text","typed near the end"],["selected_options","[]"]]})
+s5_composer chromium 374/375
+  K-02 Rust-page console: 21 errors, 0 warnings and 0 page errors that no check allowed; 16 lines allowed; 27 Rust pages
+  [chromium] S5-height FAIL  the section height ran to its end  (page.goto: Timeout 30000ms exceeded. | Call log: |   - navigating to "http://127.0.0.1:50522/", waiting until "load")
+s6_images chromium 183/183
+  K-02 Rust-page console: 2 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 4 Rust pages
+s7_render chromium 98/98
+  K-02 Rust-page console: 7 errors, 0 warnings and 0 page errors that no check allowed; 6 lines allowed; 6 Rust pages
+s8_notify chromium 372/372
+  K-02 Rust-page console: 11 errors, 16 warnings and 0 page errors that no check allowed; 10 lines allowed; 46 Rust pages
+s9_settings chromium 345/345
+  K-02 Rust-page console: 20 errors, 21 warnings and 0 page errors that no check allowed; 0 lines allowed; 23 Rust pages
+s10_theme chromium 178/178
+  K-02 Rust-page console: 1 errors, 2 warnings and 0 page errors that no check allowed; 24 lines allowed; 26 Rust pages
+s11_story chromium 77/77
+  K-02 Rust-page console: 0 errors, 3 warnings and 0 page errors that no check allowed; 6 lines allowed; 4 Rust pages
+s12_pages chromium 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y chromium 24/24
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a chromium 231/231
+  K-02 Rust-page console: 32 errors, 0 warnings and 0 page errors that no check allowed; 12 lines allowed; 12 Rust pages
+g_page_b chromium 103/103
+  K-02 Rust-page console: 1 errors, 0 warnings and 0 page errors that no check allowed; 8 lines allowed; 8 Rust pages
+g_page_c chromium 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+s1_foundation webkit 64/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 1 lines allowed; 16 Rust pages
+  [webkit] S1-no-wasm FAIL  a page whose code does not load shows the error screen with a Reload button  (null)
+  [webkit] S1-no-wasm FAIL  the console says so once and the app did not start  (["[tri-state-panel] mounted (state=ready, errorMode=unknown, emptyMode=default)","[aiia] started: foundation, live, tabs, submit, composer-widgets, images, descri"])
+  [webkit] S1-no-wasm FAIL  the Reload button loads the page again  (12 loads of / before, 12 after)
+s1b_server webkit 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 7 Rust pages
+s2_live webkit 45/45
+  K-02 Rust-page console: 39 errors, 8 warnings and 0 page errors that no check allowed; 21 lines allowed; 17 Rust pages
+s3_tabs webkit 32/32
+  K-02 Rust-page console: 3 errors, 14 warnings and 0 page errors that no check allowed; 43 lines allowed; 41 Rust pages
+s4_submit webkit 164/164
+  K-02 Rust-page console: 14 errors, 9 warnings and 0 page errors that no check allowed; 21 lines allowed; 20 Rust pages
+s5_composer webkit 378/378
+  K-02 Rust-page console: 21 errors, 0 warnings and 0 page errors that no check allowed; 16 lines allowed; 33 Rust pages
+s6_images webkit 184/184
+  K-02 Rust-page console: 2 errors, 0 warnings and 0 page errors that no check allowed; 1 lines allowed; 4 Rust pages
+s7_render webkit 97/98
+  K-02 Rust-page console: 7 errors, 0 warnings and 0 page errors that no check allowed; 6 lines allowed; 6 Rust pages
+  [webkit] D-detail FAIL  the load of the details paints the description as the old page did  (token 83 of 139/139: rust "</ul> <p> <img alt=\"icon\" aria-label=\"View larger image: icon\" data-aiia-zoom=\"1\" role=\"button\" src=\"/icons/icon-96.png\" tabindex=\"0\"> </p> <p> \"Math: \" <span class=\"tex2jax_process\">" against old "</ul> <p> <img alt=\"icon\" aria-label=\"page.imageEnlargeNamed\" data-aiia-zoom=\"1\" role=\"button\" src=\"/icons/icon-96.png\" tabindex=\"0\"> </p> <p> \"Math: \" <span class=\"tex2jax_process\">")
+s8_notify webkit 372/372
+  K-02 Rust-page console: 11 errors, 16 warnings and 0 page errors that no check allowed; 10 lines allowed; 46 Rust pages
+s9_settings webkit 344/344
+  K-02 Rust-page console: 19 errors, 20 warnings and 0 page errors that no check allowed; 0 lines allowed; 23 Rust pages
+s10_theme webkit 177/178
+  K-02 Rust-page console: 0 errors, 2 warnings and 0 page errors that no check allowed; 21 lines allowed; 26 Rust pages
+  [webkit] I-03 FAIL  old light: no console error or warning  ([{"type":"warning","text":"Failed to fetch feedback prompts; using in-memory defaults: Error: HTTP 429"},{"type":"warning","text":"Failed to fetch feedback prompts; using in-memory defaults: Error: HTTP 429"}])
+s11_story webkit 77/77
+  K-02 Rust-page console: 0 errors, 4 warnings and 0 page errors that no check allowed; 6 lines allowed; 4 Rust pages
+s12_pages webkit 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y webkit 24/24
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a webkit 231/231
+  K-02 Rust-page console: 39 errors, 0 warnings and 0 page errors that no check allowed; 12 lines allowed; 12 Rust pages
+g_page_b webkit 103/103
+  K-02 Rust-page console: 3 errors, 0 warnings and 0 page errors that no check allowed; 8 lines allowed; 8 Rust pages
+g_page_c webkit 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages

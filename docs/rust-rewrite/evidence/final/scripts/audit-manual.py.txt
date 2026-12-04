@@ -1,0 +1,112 @@
+# original first line: #!/usr/bin/env python3
+"""Manual edits of docs/rust-rewrite/audit.md for the final verification. Run after audit-fill.py --apply.
+Every edit asserts that its anchor exists exactly once.
+
+usage: audit-manual.py <linux2-commit>      (the commit of the second Linux run, default 0c0d0dc4)
+"""
+
+import pathlib
+import subprocess
+import sys
+
+REPO = pathlib.Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+path = REPO / "docs/rust-rewrite/audit.md"
+text = path.read_text(encoding="utf-8")
+LINUX2 = sys.argv[1] if len(sys.argv) > 1 else "0c0d0dc4"
+
+
+def sub(old, new):
+    global text
+    n = text.count(old)
+    assert n == 1, (old[:70], n)
+    text = text.replace(old, new)
+
+
+def git(*args):
+    return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, check=True).stdout
+
+
+# the files that changed in code and tests since the first round, from git and not from memory
+changed = git("diff", "--name-only", "5458cd2d", LINUX2, "--", "crates", "src", "contract", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml").split()
+tools = git("diff", "--name-only", "5458cd2d", LINUX2, "--", "tools").split()
+assert changed, "no code or test files changed since 5458cd2d?"
+assert all(f.startswith("crates/ai-intervention-agent/tests/") or f.startswith("crates/aiia-contract/src/mcp/") for f in changed), changed
+changed_list = "、".join(f"`{pathlib.PurePosixPath(f).name}`" for f in changed)
+tools_list = "、".join(f"`{f}`" for f in tools)
+
+# 1. what the result blocks are
+sub(
+    "「结果」是原始输出，没有改写。",
+    "「结果」是原始日志里的整行摘录，一个字没改。摘录之外的部分在 `evidence/final/` 下的完整日志里（`round1`、`round2`、`round3`、`linux-run1`、`linux`），每个块的标题行写明来源文件。合计数（cargo 测试总数）由原始行加出来，文中说明了。",
+)
+
+# 2. the commits
+sub(
+    "| 取证提交 | `【待填】` |",
+    "| 取证提交 | 终版验证在四个提交上跑：第 1 轮 `5458cd2d`，第 2 轮 `6999fd1e`，第 3 轮和第 1 遍 Linux 运行 `2dfdf99a`，第 2 遍 Linux 运行 `" + LINUX2 + "`。每个结果块的标题行写明它来自哪一轮。"
+    "自 `5458cd2d` 起，产品代码（`src/`、`crates/` 里的产品 crate、`contract/`、`Cargo.toml`、`Cargo.lock`、`rust-toolchain.toml`）没有改动。"
+    "`git diff --name-only 5458cd2d " + LINUX2 + " -- crates src contract Cargo.toml Cargo.lock rust-toolchain.toml` 只列出测试与测试台的 " + str(len(changed)) + " 个文件：" + changed_list + "。"
+    "`tools/` 里改了 " + str(len(tools)) + " 个脚本：" + tools_list + "。"
+    "`" + LINUX2 + "` 之后的提交只改文档。 |",
+)
+
+# 3. the toolchain flaw: the warning still prints once
+sub(
+    "终版构建只在构建命令上设 `DYLD_LIBRARY_PATH=<工具链>/lib`，得到 20,378,848 字节。Linux 容器没有这个问题 |",
+    "终版构建只在构建命令上设 `DYLD_LIBRARY_PATH=<工具链>/lib`，得到 20,378,848 字节（255 个符号）。cargo 仍会为 `ai-intervention-agent` 的构建脚本打印一次同样的警告，那一份是构建脚本的，不是二进制的。Linux 容器没有这个问题 |",
+)
+
+# 3b. the Linux paragraph: two runs
+sub(
+    "决定行是 `decisions.tsv` 的 `review: linux run` 到 `review: ci order`。终版 Linux 运行：\n",
+    "决定行是 `decisions.tsv` 的 `review: linux run` 到 `review: ci order`。"
+    "\n\n终版 Linux 运行跑了两遍。第 1 遍在 `2dfdf99a`，12 个阶段里有两个失败："
+    "`06-test` 里 `gap_mcp_wait` 的两个定时测试，和 `08-mcp-verify` 里场景 `mcp_call_answer_texts` 的一步 `recv` 等满了 20 秒。"
+    "两处都是机器忙时才出的偶发失败，产品代码没有错，各有原因、改法和前后对比。"
+    "定时测试的窗口按固定时刻写，余量太薄，容器给的 CPU 配额让唯一的测试线程停个 100 毫秒就够它们失败；"
+    "改成跟着事件流打开的时刻走（`6ec16ef9`），三个变异都被抓住，改后 Mac 10/10、容器 6 核 30/30、1 核 20/20，改前容器里 12 次失败 3 次（`evidence/linux-flake-cadence.txt`）。"
+    "MCP 场景失败的原因是等待开头有一个窗口：服务器先写出「Waiting for human feedback」，之后才开事件流和第一次轮询，脚本立刻作答时，答案可能漏掉事件流，要等 30 秒的安全轮询才被发现（Python 基线同样，两边的行号在证据里）。"
+    "改法是测试台在等到的消息之后停 250 毫秒（`0c0d0dc4`）；同样的负载（一个核加四个空转循环）下，改前 12 次失败 3 次，改后 24 次 0 失败；"
+    "Python 基线重录 118 个场景，交换内容除 4 个已决定不同的 `mcp_cli_print_config_*` 外全部相同（`evidence/mcp-wait-gap.txt`）。"
+    "第 2 遍在 `" + LINUX2 + "`，所有阶段通过。两遍的日志都留着：`evidence/final/linux-run1/` 与 `evidence/final/linux/`。下面的块先列第 1 遍，再列第 2 遍：\n",
+)
+
+# 4. intended differences: the CSP row after the apidocs row, the console row after the comrak row
+sub(
+    "| HTTP | 倒计时回调由第一次处理的",
+    "| HTTP | `GET /` 与 `HEAD /` 的 200 应答，CSP 的 `script-src` 里多一个 `'wasm-unsafe-eval'`；基线没有。其他应答的头与基线相同 | 页面现在是 WebAssembly 模块，浏览器没有这个词就不编译它。`unsafe-eval` 仍被禁。`tools/vscode-connect/known.json` 的 C01 记着这一条 | `decisions/cutover-src.tsv:7`、`frontend.tsv:8`，`decisions.tsv` 里 `final verification` 的 C01 行，`evidence/final-vscode-c01.txt` |\n| HTTP | 倒计时回调由第一次处理的",
+)
+sub(
+    "| 浏览器引擎 | WebKit 的 Tab 键跳过按钮",
+    "| 页面 | 控制台里的诊断行比旧页面少。例：读反馈提示失败时，旧页面写一条 `console.warn`，Rust 页面什么也不写。旧页面里字面文字可查的 128 处 `console.warn`/`console.error`，在 Rust 页面源码里找得到前 28 个字符的有 58 处，找不到的有 70 处（静态扫描，只是下限） | 这些行只给开发者看，用户看不到，也没有检查拿它们当判据。为它们改产品代码会让终版验证作废 | `decisions.tsv` 里 `final verification` 的最后一行，`evidence/final-console-twins.txt` |\n| 浏览器引擎 | WebKit 的 Tab 键跳过按钮",
+)
+
+# 5. flaky tests
+sub(
+    "| `service_client` 的个别用例 | 端口与超时 | 同上 |\n",
+    "| `service_client` 的个别用例 | 端口与超时 | 同上 |\n"
+    "| 浏览器脚本里的 A-04（s1，Chromium） | 一次整套运行里 `GET /api/tasks` 报 `net::ERR_ABORTED` | 单独起页面 12 次（空闲）加 10 次（20 个满负荷循环同时跑）都没有重现，没有修，记为不稳 |\n"
+    "| 浏览器脚本里的 C-05（旧页面）、S5-height（`page.goto` 超时 30 秒）、`k_matrix` 里 WebKit 的一格（`phone light zh-TW viewer`）的 DOM 差 | 第 1 轮整套运行里各失败一次，当时机器在换页（交换区 6.7 GB / 8 GB，负载最高 51） | 第 2 轮与单独跑都通过。它们和负载有关，不和产品有关 |\n"
+    "| `gap_mcp_wait` 的四个定时测试（`cargo test`，Linux 容器） | 第 1 遍 Linux 运行失败 2 个；同一提交在容器里循环 12 次失败 3 次，Mac 上 15 次全过 | 已修（`6ec16ef9`）：窗口跟着事件流打开的时刻走。改后 Mac 10/10、容器 6 核 30/30、1 核 20/20；三个变异都被抓住。`evidence/linux-flake-cadence.txt` |\n"
+    "| MCP 验证器里等消息后立刻作答的场景（`mcp-verify`，Linux，机器忙时） | 一步 `recv` 等满 20 秒。第 1 遍 Linux 运行里是 `mcp_call_answer_texts`；一个核加四个空转循环下，12 次运行失败 3 次（`mcp_call_auto_resubmit` 两次，`mcp_call_predefined_options` 一次） | 已修（`0c0d0dc4`）：测试台在等到的消息之后停 250 毫秒。同样负载下 24 次 0 失败。等待开头的窗口在产品里没动，见「需要用户决定的事」第 11 项。`evidence/mcp-wait-gap.txt` |\n",
+)
+
+# 6. exceptions of process
+sub(
+    "- 一个构建环境的绕行：见「环境」里的 `rust-objcopy`。",
+    "- 我自己的一个测试（`c85ea065`，MCP 请求 id 超出 64 位）没过 clippy 的 `cmp_owned`。提交前我只跑了这个测试，没跑 clippy。终版验证的 clippy 一步抓到它（退出码 101，7 秒），我停掉那次运行，在 `5458cd2d` 修好，重新开始，这样每一步都只对应一个提交。此后凡是改了 Rust 的提交，提交前先跑整个工作区的 `cargo fmt` 与 `cargo clippy`。记录：`decisions.tsv` 里 `review: clippy miss`。\n"
+    "- 终版验证的第 1 轮有浏览器检查失败。其中 `S1-no-wasm`（三项）、`D-detail`、`I-03` 是测试台的错，每一个都有原因与证据（`evidence/final-no-wasm-order.txt`、`final-detail-late-label.txt`、`final-i03-old-warning.txt`），其余是机器忙造成的偶发失败（见「已知不稳定的测试」）。vscode-connect 第 1 轮起不来（没有 `tsc`），在仓库根目录跑 `npm ci --ignore-scripts` 之后第 2 轮才跑出 116 项。`node_modules/` 在 `.gitignore` 里。\n"
+    "- 终版 Linux 运行的第 1 遍没有全绿（见判据 2）。我没有把它当作偶发而重跑了事：先在容器里循环重现，找到原因，改测试，做变异，再用同样的负载比较前后，然后才在新提交上重跑整套 Linux 阶段。第 1 遍的日志原样留在 `evidence/final/linux-run1/`。\n"
+    "- 为了重现 MCP 验证器的失败，我在 Mac 上把 118 个场景用新测试台对 Python 基线重录了一遍，覆盖了 `contract/mcp/golden/` 里的文件，比较之后用 `git checkout -- contract/mcp/golden` 还原。`git status` 显示 `contract/` 没有改动。\n"
+    "- 一个构建环境的绕行：见「环境」里的 `rust-objcopy`。",
+)
+
+# 7. points for the user: the console lines and the gap in the wait, after item 9
+sub(
+    "\n\n## 过程中的例外\n",
+    "\n10. **控制台诊断行。** Rust 页面比旧页面少一部分 `console.warn` 与 `console.error`（见「有意与基线不同的地方」）。推荐：不动。要补的话，先补失败路径上的几条（读反馈提示、提交失败、切换任务失败）。补完要重跑浏览器矩阵与 Linux，估计三个小时。\n"
+    "11. **等待开头的窗口。** MCP 的等待先写出「Waiting for human feedback」，之后才开事件流和第一次轮询。答案若落在「第一次轮询得到 pending」与「事件流加入」之间，要到 30 秒的安全轮询才被发现。Python 基线同样如此（`evidence/mcp-wait-gap.txt` 有两边的行号）。人答题要几秒，几乎碰不到；脚本在毫秒内作答会碰到，所以测试台加了 250 毫秒的停顿。要在产品里关掉这个窗口：轮询在发请求之前先读「已连接」标记，请求期间事件流打开了就再问一次。这会让产品与基线有一处不同。推荐：不改。\n\n## 过程中的例外\n",
+)
+
+path.write_text(text, encoding="utf-8")
+print("manual edits applied")

@@ -1,0 +1,8 @@
+info: using existing install for 1.100.1-aarch64-unknown-linux-gnu
+info: the active toolchain `1.100.1-aarch64-unknown-linux-gnu` has been installed
+info: it's active because: overridden by '/work/rust-toolchain.toml'
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+wasm-bindgen 0.2.130
+wasm-bindgen 0.2.130
+wasm-opt version 133 (version_133)

@@ -1,0 +1,4 @@
+npm notice run ai-intervention-agent-root@1.9.2 vscode:lint
+npm notice run npm -w ai-intervention-agent run lint
+npm notice run ai-intervention-agent@1.9.2 lint
+npm notice run eslint .

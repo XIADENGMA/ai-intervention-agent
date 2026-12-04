@@ -1,0 +1,14 @@
+# original first line: #!/bin/bash
+# usage: launch.sh [commit] [stage ...]   Start the Linux check in its own session.
+args="$*"
+python3 - "$args" <<'PY'
+import subprocess, sys
+args = sys.argv[1].split()
+out = open("/private/tmp/linux-check/run.out", "w")
+subprocess.Popen(
+    ["/usr/bin/caffeinate", "-i", "/usr/bin/nice", "-n", "5", "env", "LINUX_CPUS=6", "bash", "/private/tmp/linux-check/run.sh", *args],
+    stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
+    start_new_session=True,
+)
+print("launched linux check", args)
+PY

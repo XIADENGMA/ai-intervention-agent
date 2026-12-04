@@ -1,0 +1,361 @@
+# original first line: #!/usr/bin/env python3
+"""Fill the result blocks of docs/rust-rewrite/audit.md from the logs of the final verification.
+
+usage: audit-fill.py [--apply] [--audit PATH]
+
+Without --apply it writes the result to /private/tmp/audit-filled.md and changes nothing else.
+With --apply it also copies the trimmed logs to docs/rust-rewrite/evidence/final/ and rewrites audit.md.
+
+The blocks are excerpts: whole lines of the raw logs, never changed, with a pointer to the file that
+holds the rest. The two sums (the number of cargo tests and the number of passing browser checks) are
+computed from the raw lines, and the text says so.
+"""
+
+import pathlib
+import re
+import shutil
+import sys
+
+REPO = pathlib.Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+R1 = pathlib.Path("/private/tmp/final-verify-out")
+R2 = pathlib.Path("/private/tmp/final-rerun-out")
+R3 = pathlib.Path("/private/tmp/final-rerun3-out")
+LINUX = pathlib.Path("/private/tmp/final-linux-out")
+LINUX1 = pathlib.Path("/private/tmp/final-linux-out-run1")
+EV = REPO / "docs/rust-rewrite/evidence/final"
+AUDIT = REPO / "docs/rust-rewrite/audit.md"
+
+APPLY = "--apply" in sys.argv
+if "--audit" in sys.argv:
+    AUDIT = pathlib.Path(sys.argv[sys.argv.index("--audit") + 1])
+
+
+def read(path):
+    return path.read_text(encoding="utf-8", errors="replace").splitlines()
+
+
+def summary(root):
+    """stage -> (exit code, seconds, start time)"""
+    result = {}
+    name = start = None
+    for line in read(root / "summary.txt"):
+        m = re.match(r"^== (\S+) (\d\d:\d\d:\d\d)$", line)
+        if m:
+            name, start = m.group(1), m.group(2)
+            continue
+        m = re.match(r"^\s+exit (\d+) after (\d+) s$", line)
+        if m and name:
+            result[name] = (int(m.group(1)), int(m.group(2)), start)
+    return result
+
+
+S1 = summary(R1)
+S2 = summary(R2) if (R2 / "summary.txt").exists() else {}
+S3 = summary(R3) if (R3 / "summary.txt").exists() else {}
+ROUNDS = {1: (R1, S1, "round1"), 2: (R2, S2, "round2"), 3: (R3, S3, "round3")}
+
+
+def head(round_, stage):
+    root, table, label = ROUNDS[round_]
+    code, secs, _ = table[stage]
+    return f"$ [{label}/{stage}] exit {code}, {secs} s"
+
+
+def lines_of(round_, stage):
+    return read(ROUNDS[round_][0] / f"{stage}.txt")
+
+
+def pick(round_, stage, pattern, limit=None):
+    out = [l for l in lines_of(round_, stage) if re.search(pattern, l)]
+    return out[:limit] if limit else out
+
+
+def cut(line, width=230):
+    return line if len(line) <= width else line[: width - 1] + "…"
+
+
+def block(parts):
+    return "\n".join(cut(p) for p in parts)
+
+
+# ---- the blocks -----------------------------------------------------------------------------
+
+def cargo_test_sum():
+    passed = failed = ignored = bins = 0
+    for l in lines_of(1, "06-test"):
+        m = re.match(r"^test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored", l)
+        if m:
+            bins += 1
+            passed += int(m.group(1))
+            failed += int(m.group(2))
+            ignored += int(m.group(3))
+    return bins, passed, failed, ignored
+
+
+def b1():
+    return block([head(1, "01-main-untouched")] + lines_of(1, "01-main-untouched"))
+
+
+def b2():
+    bins, passed, failed, ignored = cargo_test_sum()
+    build = lines_of(1, "05-build")
+    from_gate = build[build.index("==> size gate"):] if "==> size gate" in build else build
+    keep = [l for l in from_gate if not l.startswith(("  |", "  = note", "            ", "          "))]
+    return block(
+        [head(1, "05-build") + "   (cargo xtask build, the line `warning: stripping ...` and its note are cut here; the file has them)"]
+        + keep
+        + ["", head(1, "03-fmt") + "   (cargo fmt --all -- --check, no output)"]
+        + ["", head(1, "04-clippy") + "   (cargo clippy --workspace --all-targets -- -D warnings)"]
+        + lines_of(1, "04-clippy")
+        + ["", head(1, "05b-lottie-scan") + "   (cargo xtask lottie-scan)"]
+        + lines_of(1, "05b-lottie-scan")[-3:]
+        + ["", head(1, "06-test") + "   (cargo test --workspace --no-fail-fast; the sum is added up from the `test result:` lines)"]
+        + [f"{bins} test binaries and doc-test runs: {passed} passed, {failed} failed, {ignored} ignored"]
+        + pick(1, "06-test", r"^test result", 3)
+        + ["…"]
+    )
+
+
+def e2e_table(round_=1):
+    rows = lines_of(round_, "10-e2e")
+    start = next(i for i, l in enumerate(rows) if l.startswith("story "))
+    return rows[start:]
+
+
+def b3():
+    return block(
+        [head(1, "02-no-python-files") + "   (git ls-files src crates | rg '\\.py$'; the number is the exit status of rg: 1 is no match)"]
+        + lines_of(1, "02-no-python-files")
+        + ["", head(1, "10-e2e") + "   (cargo xtask e2e; PATH holds only a folder with a fake python and python3 that exit 127)"]
+        + pick(1, "10-e2e", r"^test result")
+        + e2e_table()
+    )
+
+
+def b4():
+    return block(
+        [head(1, "09-mcp-verify-release") + "   (cargo xtask contract mcp-verify --slow --binary <release>)"]
+        + pick(1, "09-mcp-verify-release", r"^\d+ scenarios")
+        + ["", head(1, "10-e2e") + "   (stories 4-rmcp and 4-rmcp-auto; the whole table is under criterion 3)"]
+        + pick(1, "10-e2e", r"^(4-rmcp|total 13)")
+        + ["", head(1, "10b-python-sdk-client") + "   (the official Python SDK as client)"]
+        + [l for l in lines_of(1, "10b-python-sdk-client") if not re.match(r"^\d{4}-\d\d-\d\dT", l)]
+        + ["", head(1, "11-named-mcp") + "   (gap_mcp_failures and mcp_feedback_flow)"]
+        + pick(1, "11-named-mcp", r"Running|^test result")
+    )
+
+
+def b5():
+    sc = lines_of(1, "07-contract-verify-release")
+    return block(
+        [head(1, "07-contract-verify-release") + "   (cargo xtask contract verify --binary <release>)"]
+        + [sc[-1]]
+        + ["", head(1, "08-contract-coverage") + "   (cargo xtask contract coverage)"]
+        + [l for l in lines_of(1, "08-contract-coverage") if re.match(r"^\d+ of \d+ routes", l)]
+        + [l for l in lines_of(1, "08-contract-coverage") if l.startswith("ok ")][:3]
+        + ["…"]
+    )
+
+
+def b6():
+    return block(
+        [head(1, "07-contract-verify-release") + "   (the scenarios sse_*, from the same run)"]
+        + pick(1, "07-contract-verify-release", r"^pass\s+sse_")
+        + ["", head(1, "12-named-sse") + "   (vectors_sse_bus and vectors_sse_format)"]
+        + pick(1, "12-named-sse", r"Running|^test result")
+    )
+
+
+def b7():
+    return block(
+        [head(1, "13-named-config") + "   (vectors_config_toml, _edits, _paths and vectors_tasks_restore)"]
+        + pick(1, "13-named-config", r"Running|^test result")
+        + ["", head(1, "10-e2e") + "   (stories config-edit, persist-kill, persist-restart)"]
+        + pick(1, "10-e2e", r"^(config-edit|persist-kill|persist-restart)")
+    )
+
+
+def b8():
+    return block(
+        [head(1, "10-e2e") + "   (stories 8a to 8f, from the same run)"]
+        + pick(1, "10-e2e", r"^(8[a-f]|rig)")
+        + pick(1, "10-e2e", r"^test result")
+    )
+
+
+def script_rows(round_, stage):
+    rows = []
+    last = None
+    for l in lines_of(round_, stage):
+        if re.match(r"^\S+ (chromium|webkit) \d+/\d+$", l):
+            rows.append(l)
+            last = l
+        elif "FAIL" in l:
+            rows.append(l)
+    return rows
+
+
+def b9():
+    out = [head(1, "15-browser-all") + "   (tools/browser/run-all.sh, both engines, all scripts; exit 1)"]
+    out += script_rows(1, "15-browser-all")
+    out += ["", head(1, "16-browser-k-matrix") + "   (run-all.sh --only k_matrix: 108 cells per engine)"]
+    out += script_rows(1, "16-browser-k-matrix")
+    out += ["", head(1, "17-browser-k-matrix-control") + "   (k_matrix.mjs --control: every cell must fail; exit 1 is the expected result)"]
+    out += pick(1, "17-browser-k-matrix-control", r"^cells \d+")
+    if S2:
+        out += ["", "# Second round, on commit 6999fd1e (a test fix; the product code is the same as in the first round)"]
+        for stage in ("R01-browser-s1-both", "R02-browser-s4-s5-chromium", "R03-browser-s7-s10-webkit", "R04-browser-k-matrix-webkit"):
+            if stage in S2:
+                out += [head(2, stage)]
+                out += script_rows(2, stage)
+    if S3:
+        out += ["", "# Third round, on the commit that fixes D-detail, I-03 and the C01 row (tests and harness only; the product code is the same)"]
+        for stage in ("T01-browser-s7-s10-both",):
+            if stage in S3:
+                out += [head(3, stage)]
+                out += script_rows(3, stage)
+    return block(out)
+
+
+def b10():
+    out = [head(1, "02-no-python-files") + "   (the same check as under criterion 3)"]
+    out += lines_of(1, "02-no-python-files")
+    out += ["", head(1, "19-cutover-evidence") + "   (tools/cutover/check_evidence.py --all, run.py files-check, run.py stats)"]
+    out += pick(1, "19-cutover-evidence", r"covered rows checked|paths outside tests|^  (remove|keep|rewrite|generate|defer):|^total\t")
+    out += ["", head(1, "20-pytest") + "   (uv run pytest -q -o log_cli=false -n 4 --dist=loadfile)"]
+    out += pick(1, "20-pytest", r"passed|failed")
+    out += ["", head(1, "21-pre-commit") + "   (uv run pre-commit run --all-files)"]
+    out += [f"{len(pick(1, '21-pre-commit', r'Passed$'))} hooks Passed, {len(pick(1, '21-pre-commit', r'Failed$'))} Failed, {len(pick(1, '21-pre-commit', r'Skipped$'))} Skipped"]
+    out += ["", head(1, "21b-ci-tools-job") + "   (the 22 commands of the tools job of .github/workflows/test.yml, one after the other)"]
+    out += lines_of(1, "21b-ci-tools-job")
+    if "R05-vscode-connect" in S2:
+        out += ["", head(2, "R05-vscode-connect") + "   (tools/vscode-connect/run.sh; the first round could not start it: no `tsc` before `npm ci`. Only the last line is kept here: one DIFF, the CSP row C01, which had no entry in known.json)"]
+        out += [lines_of(2, "R05-vscode-connect")[-1]]
+    if "T02-vscode-connect" in S3:
+        out += ["", head(3, "T02-vscode-connect") + "   (the same run on the commit with the C01 entry in known.json)"]
+        out += lines_of(3, "T02-vscode-connect")[-45:]
+        out += ["", head(3, "T03-vscode-lint") + "   (npm run vscode:lint)"]
+        out += lines_of(3, "T03-vscode-lint")[-8:]
+    return block(out)
+
+
+def flaky():
+    out = []
+    for i in range(1, 6):
+        stage = f"23-flaky-{i}"
+        out += [head(1, stage)]
+        out += pick(1, stage, r"Running|^test result")
+    return block(out)
+
+
+def linux_lines(name):
+    return read(LINUX / name)
+
+
+def linux1_block():
+    """Whole lines of the first Linux run of the final verification, which failed two stages."""
+    if not (LINUX1 / "summary.txt").exists():
+        return []
+    one = lambda name: read(LINUX1 / name)
+    out = ["$ [linux-run1] commit " + one("commit.txt")[0] + "  (the first Linux run of the final verification; the logs are in evidence/final/linux-run1/)"]
+    out += one("summary.txt")
+    out += ["", "06-test.log, the failed tests and the lines of their panics"]
+    out += [l for l in one("06-test.log") if re.match(r"^(failures:|    [a-z_]+$|thread .* panicked at |\[0\.0)", l)]
+    out += [l for l in one("06-test.log") if re.match(r"^test result: FAILED", l)]
+    out += ["", "08-mcp-verify.log"] + [l for l in one("08-mcp-verify.log") if re.match(r"^(FAIL |\d+ scenarios|\s+[+-]\s+\"(timed_out|message)\")", l)]
+    out += ["", "# ---- the second Linux run, on the final test commit ----", ""]
+    return out
+
+
+def linux_block():
+    """Whole lines of the Linux run on the final commit: the summary, then the sums."""
+    if not (LINUX / "summary.txt").exists():
+        return None
+    out = linux1_block()
+    out += ["$ [linux] commit " + linux_lines("commit.txt")[0] + "  (docker rust:1.94.0-trixie, user runner, 6 CPUs; /private/tmp/linux-check/run.sh)"]
+    out += linux_lines("summary.txt")
+    passed = failed = ignored = bins = 0
+    for l in linux_lines("06-test.log"):
+        m = re.match(r"^test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored", l)
+        if m:
+            bins += 1
+            passed += int(m.group(1))
+            failed += int(m.group(2))
+            ignored += int(m.group(3))
+    out += ["", "06-test.log (the sum is added up from the `test result:` lines)", f"{bins} test binaries and doc-test runs: {passed} passed, {failed} failed, {ignored} ignored"]
+    gate = [l for l in linux_lines("04-size-gate.log")]
+    out += ["", "04-size-gate.log"] + gate[-3:]
+    out += ["", "07-contract-verify.log"] + [linux_lines("07-contract-verify.log")[-1]]
+    out += ["", "08-mcp-verify.log and 09-mcp-slow.log"] + [l for l in linux_lines("08-mcp-verify.log") + linux_lines("09-mcp-slow.log") if re.match(r"^\d+ scenarios", l)]
+    out += ["", "10-coverage.log"] + [l for l in linux_lines("10-coverage.log") if re.match(r"^\d+ of \d+ routes", l)]
+    e2e = linux_lines("11-e2e.log")
+    start = next((i for i, l in enumerate(e2e) if l.startswith("story ")), None)
+    out += ["", "11-e2e.log"] + [l for l in e2e if l.startswith("test result")] + (e2e[start:] if start is not None else e2e[-20:])
+    return block(out)
+
+
+# ---- placing the blocks --------------------------------------------------------------------
+
+text = AUDIT.read_text(encoding="utf-8")
+FILL = "【待填】"
+
+
+def fill(after, content):
+    """Replace the first FILL after the string `after` by `content`."""
+    global text
+    start = text.index(after)
+    at = text.index(FILL, start)
+    text = text[:at] + content + text[at + len(FILL):]
+
+
+fill("### 1. 分支与 worktree", b1())
+fill("### 2. 构建、clippy、测试", b2())
+lb = linux_block()
+if lb is not None:
+    fill("终版 Linux 运行：", lb)
+fill("### 3. 运行时没有 Python", b3())
+fill("### 4. MCP", b4())
+fill("### 5. HTTP 契约", b5())
+fill("### 6. SSE 契约", b6())
+fill("### 7. 配置与任务文件", b7())
+fill("### 8. 进程协作", b8())
+fill("### 9. 前端", b9())
+fill("### 10. 收尾", b10())
+fill("重复运行的结果：", flaky())
+
+out_path = pathlib.Path("/private/tmp/audit-filled.md")
+out_path.write_text(text, encoding="utf-8")
+left = [i + 1 for i, l in enumerate(text.splitlines()) if FILL in l]
+print(f"wrote {out_path}; placeholders left on lines {left}")
+
+if APPLY:
+    for sub, root in (("round1", R1), ("round2", R2), ("round3", R3)):
+        if not (root / "summary.txt").exists():
+            continue
+        dest = EV / sub
+        dest.mkdir(parents=True, exist_ok=True)
+        for f in sorted(root.glob("*.txt")):
+            lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+            if f.name == "06-test.txt":
+                lines = [l for l in lines if not re.match(r"^test .+ \.\.\. ok$", l)]
+            (dest / f.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if (LINUX1 / "summary.txt").exists():
+        dest = EV / "linux-run1"
+        dest.mkdir(parents=True, exist_ok=True)
+        for f in sorted(LINUX1.glob("*")):
+            if f.is_file():
+                lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+                if f.name == "06-test.log":
+                    lines = [l for l in lines if not re.match(r"^test .+ \.\.\. ok$", l)]
+                (dest / f.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if (LINUX / "summary.txt").exists():
+        dest = EV / "linux"
+        dest.mkdir(parents=True, exist_ok=True)
+        for f in sorted(LINUX.glob("*")):
+            if f.is_file():
+                lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
+                if f.name == "06-test.log":
+                    lines = [l for l in lines if not re.match(r"^test .+ \.\.\. ok$", l)]
+                (dest / f.name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    AUDIT.write_text(text, encoding="utf-8")
+    print("applied to", AUDIT)

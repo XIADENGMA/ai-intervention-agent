@@ -1,0 +1,11 @@
+== T00-state 20:11:25
+   exit 0 after 0 s
+== T01-browser-s7-s10-both 20:11:25
+   exit 0 after 513 s
+== T02-vscode-connect 20:19:58
+   exit 0 after 99 s
+== T03-vscode-lint 20:21:37
+   exit 0 after 1 s
+== T04-state-after 20:21:38
+   exit 0 after 0 s
+== all stages ended 20:21:38

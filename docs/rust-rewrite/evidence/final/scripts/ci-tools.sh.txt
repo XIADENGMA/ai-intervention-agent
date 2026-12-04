@@ -1,0 +1,30 @@
+# original first line: #!/bin/bash
+# The commands of the "tools" job of .github/workflows/test.yml, one by one, with the exit code of each.
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 2
+export UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1
+fail=0
+run() { out=$(timeout 200 "$@" 2>&1); rc=$?; echo "[$rc] $*"; if [ $rc -ne 0 ]; then fail=$((fail+1)); echo "$out" | tail -6 | cut -c1-220; fi; }
+run uv run ruff format --check .
+run uv run ruff check .
+run uv run ty check .
+run uv run python scripts/check_i18n_locale_parity.py
+run uv run python scripts/check_locales.py
+run uv run python scripts/check_i18n_html_coverage.py
+run uv run python scripts/check_i18n_js_no_cjk.py --scope all
+run uv run python scripts/check_i18n_ts_no_cjk.py
+run uv run python scripts/check_i18n_rs_no_cjk.py
+run uv run python scripts/check_i18n_duplicate_values.py
+run uv run python scripts/check_i18n_locale_shape.py
+run uv run python scripts/check_i18n_orphan_keys.py
+run uv run python scripts/check_i18n_param_signatures.py --strict
+run uv run python scripts/check_brand_color_consistency.py --quiet
+run uv run python scripts/gen_pseudo_locale.py --check
+run uv run python scripts/gen_i18n_types.py --check
+run uv run python scripts/minify_assets.py --check
+run uv run python scripts/precompress_static.py --check
+run uv run python scripts/generate_pwa_icons.py --check
+run uv run python scripts/bump_version.py --check
+run uv run python scripts/dependency_audit.py --gate pr
+run node scripts/red_team_i18n_runtime.mjs --quiet
+echo "failed commands: $fail"
+exit $fail

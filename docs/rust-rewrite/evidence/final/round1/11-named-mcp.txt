@@ -1,0 +1,73 @@
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.11s
+     Running tests/gap_mcp_failures.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/986673f1e4eca37a/out/gap_mcp_failures-986673f1e4eca37a)
+
+running 35 tests
+test an_invalid_argument_neither_counts_nor_clears ... ok
+test an_unexpected_exception_is_failed ... ok
+test a_long_multiline_reason_is_one_short_line ... ok
+test another_exception_comes_with_its_class_name ... ok
+test an_unreachable_web_ui_is_failed ... ok
+test a_wait_error_is_failed ... ok
+test a_wait_timeout_is_failed ... ok
+test a_wait_that_ends_without_an_answer_clears_it ... ok
+test an_answered_call_is_completed ... ok
+test a_failure_after_recovery_starts_counting_from_one ... ok
+test an_answer_clears_it ... ok
+test every_exit_is_still_counted_once ... ok
+test the_count_is_thread_safe ... ok
+test the_explanation_tells_the_agent_to_stop_and_not_to_retry ... ok
+test a_401_names_the_setting_and_how_long_a_change_takes ... ok
+test a_401_without_json_is_still_explained_and_nothing_of_it_is_forwarded ... ok
+test a_plain_text_reply_from_another_program_is_not_forwarded ... ok
+test the_projects_own_exception_is_quoted_as_it_is ... ok
+test the_projects_own_exception_without_a_message_is_its_class_name ... ok
+test the_third_failure_logs_the_reason_as_a_warning ... ok
+test a_rejected_task_post_is_failed ... ok
+test the_first_two_failures_of_a_401_are_still_the_old_reply ... ok
+test the_hint_does_not_replace_what_the_web_ui_said ... ok
+test the_web_ui_coming_back_is_noticed_by_the_very_next_call ... ok
+test the_hint_is_one_line_and_short ... ok
+test the_message_of_the_web_ui_is_not_copied ... ok
+test a_failure_after_the_question_was_handed_over_does_not_say_it_was_not ... ok
+test the_web_uis_own_error_field_is_shortened ... ok
+test created_always_equals_completed_plus_failed ... ok
+test a_cancelled_call_neither_counts_nor_clears ... ok
+test a_long_wait_loop_is_never_reported_as_unavailable ... ok
+test another_refusal_gets_no_hint_about_the_token ... ok
+test the_first_two_failures_are_the_old_reply_and_the_third_is_an_explanation ... ok
+test the_count_keeps_growing ... ok
+test an_exception_without_a_message_is_just_its_class_name ... ok
+
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+
+     Running tests/mcp_feedback_flow.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/e0493cd5a3b66f5d/out/mcp_feedback_flow-e0493cd5a3b66f5d)
+
+running 25 tests
+test arguments_that_cannot_be_used_are_refused_before_a_task_exists ... ok
+test a_port_outside_the_range_fails_the_call_with_the_python_error_text ... ok
+test a_server_error_keeps_the_task_for_the_exit_path ... ok
+test a_task_the_web_ui_lost_counts_as_an_unanswered_round ... ok
+test a_refused_task_gives_the_resubmit_sentence_then_the_reason ... ok
+test the_exit_path_closes_the_tasks_that_are_still_open ... ok
+test an_answer_on_the_event_stream_ends_the_wait ... ok
+test the_token_wall_hint_follows_a_401 ... ok
+test cancelling_while_the_task_is_posted_takes_back_the_push_and_closes_it ... ok
+test aliases_stand_in_for_a_missing_message_and_options ... ok
+test an_image_the_parser_cannot_read_is_reported_inside_the_answer ... ok
+test a_typed_answer_clears_the_unanswered_rounds ... ok
+test a_web_ui_that_is_not_there_fails_the_call_with_the_reason ... ok
+test an_edit_of_the_config_while_the_task_waits_counts_for_the_answer ... ok
+test the_countdown_answer_takes_the_next_resubmit_sentence_each_round ... ok
+test with_the_event_stream_down_the_poll_is_quick ... ok
+test cancelling_the_call_closes_the_task_and_answers_nothing ... ok
+test polling_finds_the_answer_without_events ... ok
+test with_the_event_stream_up_the_poll_is_only_a_safety_net ... ok
+test the_client_hears_a_progress_beat_while_the_call_waits ... ok
+test a_dead_web_ui_is_revived_every_third_refusal_at_most_three_times ... ok
+test nobody_answering_closes_the_task_and_returns_the_resubmit_sentence ... ok
+test an_answer_that_comes_while_the_task_is_settled_is_still_returned ... ok
+test a_stretched_countdown_extends_the_wait ... ok
+test the_wait_floor_raises_a_short_timeout ... ok
+
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.04s
