@@ -43,6 +43,10 @@ struct Umask {
 }
 
 impl Umask {
+    #[allow(
+        clippy::useless_conversion,
+        reason = "mode_t is u16 on macOS and u32 on Linux"
+    )]
     fn set(mask: u32) -> Self {
         let lock = PROCESS.lock().unwrap_or_else(PoisonError::into_inner);
         let previous = rustix::process::umask(rustix::fs::Mode::from_bits_truncate(
@@ -56,6 +60,10 @@ impl Umask {
 }
 
 impl Drop for Umask {
+    #[allow(
+        clippy::useless_conversion,
+        reason = "mode_t is u16 on macOS and u32 on Linux"
+    )]
     fn drop(&mut self) {
         rustix::process::umask(rustix::fs::Mode::from_bits_truncate(
             self.previous.try_into().expect("a mode"),
