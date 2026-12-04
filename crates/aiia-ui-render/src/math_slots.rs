@@ -317,12 +317,10 @@ impl<'a> Scan<'a> {
     }
 
     fn starts_with(&self, needle: &str, position: usize) -> bool {
-        let mut at = position;
-        for unit in needle.encode_utf16() {
+        for (at, unit) in (position..).zip(needle.encode_utf16()) {
             if self.at(at) != Some(unit) {
                 return false;
             }
-            at += 1;
         }
         true
     }

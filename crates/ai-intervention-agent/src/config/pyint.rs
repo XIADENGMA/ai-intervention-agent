@@ -36,13 +36,12 @@ pub fn parse_int(text: &str) -> Option<i128> {
             if previous == '_' {
                 return None;
             }
-        } else if let Some(digit) = c.to_digit(10).filter(|_| c.is_ascii_digit()) {
+        } else {
+            let digit = c.to_digit(10).filter(|_| c.is_ascii_digit())?;
             value = value
                 .checked_mul(10)
                 .and_then(|v| v.checked_add(i128::from(digit)))
                 .unwrap_or(i128::MAX);
-        } else {
-            return None;
         }
         previous = c;
     }

@@ -11,7 +11,9 @@ publish = false
 [lib]
 crate-type = ["cdylib"]
 
-[dependencies]
+# The source is empty on the host (`#![cfg(target_arch = "wasm32")]`), so the dependencies are
+# declared for the target that uses them. A host build then sees no unused dependency.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
 aiia-ui-lottie.workspace = true
 wasm-bindgen.workspace = true
 js-sys.workspace = true

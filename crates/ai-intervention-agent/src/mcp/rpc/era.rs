@@ -37,11 +37,21 @@ impl Streams {
 
     /// Take a place for a stream. `false` when all places are taken.
     fn open(&self) -> bool {
-        self.0
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |open| {
-                (open < Self::MAX).then_some(open + 1)
-            })
-            .is_ok()
+        // `fetch_update` is renamed `try_update` in Rust 1.95, and the minimum version of this
+        // workspace is older. The loop below is what both of them do.
+        let mut open = self.0.load(Ordering::Acquire);
+        loop {
+            if open >= Self::MAX {
+                return false;
+            }
+            match self
+                .0
+                .compare_exchange_weak(open, open + 1, Ordering::AcqRel, Ordering::Acquire)
+            {
+                Ok(_) => return true,
+                Err(current) => open = current,
+            }
+        }
     }
 
     fn close(&self) {

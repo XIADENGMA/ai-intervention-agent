@@ -309,8 +309,10 @@ mod binary {
                             .ok_or(Invalid)?;
                         let raw = cursor.exact(size)?;
                         let units: Vec<u16> = raw
-                            .chunks_exact(2)
-                            .map(|pair| u16::from_be_bytes([pair[0], pair[1]]))
+                            .as_chunks::<2>()
+                            .0
+                            .iter()
+                            .map(|pair| u16::from_be_bytes(*pair))
                             .collect();
                         Node::Str(String::from_utf16(&units).map_err(|_| Invalid)?)
                     }
@@ -1237,7 +1239,7 @@ mod xml {
         let mut fields = vec![year];
         let mut at = 4;
         // Each further field is optional and needs its separator and two digits.
-        for separator in [b'-', b'-', b'T', b':', b':'] {
+        for separator in *b"--T::" {
             if bytes.get(at) == Some(&separator)
                 && let Some(value) = digits(at + 1, 2)
             {
