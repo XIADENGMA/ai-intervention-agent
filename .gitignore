@@ -6,25 +6,10 @@ __pycache__/
 # C 扩展
 *.so
 
-# 发布/打包产物
-.Python
+# Python 打包产物（``make clean`` 仍会清掉这三项）
 build/
-develop-eggs/
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
 *.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
 
 # PyInstaller（打包工具）
 *.manifest
@@ -62,10 +47,6 @@ local_settings.py
 db.sqlite3
 db.sqlite3-journal
 
-# Flask 相关：
-instance/
-.webassets-cache
-
 # Scrapy 相关：
 .scrapy
 
@@ -74,6 +55,8 @@ docs/_build/
 
 # PyBuilder（构建工具）
 .pybuilder/
+
+# Cargo 构建产物：Rust 工作区的 target/
 target/
 
 # Jupyter Notebook（笔记本）
@@ -188,12 +171,6 @@ logs/
 
 # 运行时数据（任务持久化、状态文件）
 data/
-# 例外：tests/data/ 下是固定测试夹具（含 perf gate baseline），必须随仓库分发。
-!tests/data/
-!tests/data/**
-# 包内 ``src/ai_intervention_agent/data/``、``logs/`` 是运行时输出，不是源码。
-src/ai_intervention_agent/data/
-src/ai_intervention_agent/logs/
 pids
 *.pid
 *.seed
@@ -261,7 +238,7 @@ TODO.md
 specs/
 .coveragerc
 
-# .min.js / .min.css 自 v1.8.1 起入库；fresh checkout 需带 .min，否则 ci_gate 的
+# .min.js / .min.css 自 v1.8.1 起入库；fresh checkout 需带 .min，否则 tools job 的
 # minify_assets.py --check 会失败。与 ``.gz``/``.br`` 一样，CI 校验与源文件一致。
 
 # Rust 工作区：cargo 别名文件要入库（上面的 config.toml 规则会把它挡掉）

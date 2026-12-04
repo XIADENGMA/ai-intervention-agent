@@ -67,13 +67,12 @@ Dockerfile  text eol=lf
 *.wav       binary
 *.ogg       binary
 *.vsix      binary
-*.whl       binary
 
 # 让 GitHub linguist 不把这些视为"主要语言"，避免污染语言统计
 docs/api/**     linguist-documentation
 docs/api.zh-CN/** linguist-documentation
 # Web UI locale 在 ``src/ai_intervention_agent/static/locales/``，
-# VS Code extension locale 在 ``packages/vscode/locales/``（PyPA src/ 布局）。
+# VS Code extension locale 在 ``packages/vscode/locales/``。
 src/ai_intervention_agent/static/locales/** linguist-generated
 packages/vscode/locales/**                  linguist-generated
 *.min.js        linguist-vendored
