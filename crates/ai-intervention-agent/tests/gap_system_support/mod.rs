@@ -38,6 +38,10 @@ impl Drop for Turn {
 
 pub async fn turn() -> Turn {
     let guard = TURN.lock().await;
+    // A test of this family may raise the level, and a switch to INFO or DEBUG writes a line to the
+    // stderr of the process, which the report of a test run would show. The tests read the ring and
+    // the lines of their own subscriber, never that stream.
+    logging::global().set_sink(Box::new(std::io::sink()));
     logging::clear_recent_logs();
     Turn {
         level: logging::current_level().root_level,

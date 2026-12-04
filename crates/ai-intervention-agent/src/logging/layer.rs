@@ -310,6 +310,42 @@ mod tests {
     }
 
     #[test]
+    fn a_new_sink_takes_the_lines_that_follow_and_the_ring_keeps_filling() {
+        let first = Sink::default();
+        let second = Sink::default();
+        let logging = Logging::new(
+            Arc::new(ManualClock::new(1_700_000_000.0)),
+            Box::new(first.clone()),
+            Zone::Fixed(0),
+        );
+        logging.set_runtime_level("INFO").unwrap();
+        let first_len = first.0.lock().unwrap().len();
+        assert!(first_len > 0, "the switch to INFO is a line of its own");
+
+        logging.set_sink(Box::new(second.clone()));
+        logging.set_runtime_level("DEBUG").unwrap();
+        let line = LogEvent {
+            logger: "ai_intervention_agent.t",
+            level: WARNING,
+            message: "after the swap",
+            source: Source::App,
+        };
+        assert!(logging.log(&line));
+
+        assert_eq!(
+            first.0.lock().unwrap().len(),
+            first_len,
+            "the old sink is done"
+        );
+        let text = String::from_utf8(second.0.lock().unwrap().clone()).unwrap();
+        assert!(text.contains("INFO -> DEBUG"), "{text}");
+        assert!(text.contains("WARNING - after the swap"), "{text}");
+        let ring = logging.recent_logs(None);
+        assert_eq!(ring.len(), 1, "{ring:?}");
+        assert!(ring[0].message.contains("after the swap"), "{ring:?}");
+    }
+
+    #[test]
     fn fields_follow_the_message_in_python_style() {
         type Case = (&'static str, fn(), &'static [&'static str]);
         let cases: [Case; 10] = [

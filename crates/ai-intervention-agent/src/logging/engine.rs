@@ -102,6 +102,14 @@ impl Logging {
         }
     }
 
+    /// Replaces the writer that takes the lines. The process-wide state writes to stderr, which a
+    /// test run cannot capture. A test that raises the level of that state calls this with a sink
+    /// that discards, so that its lines stay out of the report of the run. The ring is not
+    /// affected.
+    pub fn set_sink(&self, sink: Box<dyn Write + Send>) {
+        *locked(&self.inner.sink) = sink;
+    }
+
     /// The level number of the root logger.
     pub fn level(&self) -> i64 {
         self.inner.level.load(Ordering::Relaxed)

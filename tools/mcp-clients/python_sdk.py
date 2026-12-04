@@ -20,6 +20,10 @@ Then it
   5. calls the tool for real, answers it with the route that the page uses
      (`POST /api/tasks/<id>/submit`), and checks the text of the result.
 
+The server writes its log lines (the boot line, the refusal of the empty message) to stderr. The
+script keeps them in a file of the scratch room and prints them only when a check fails, so that
+the output of a good run holds no warning.
+
 The exit code is 0 when every check holds.
 """
 
@@ -37,6 +41,7 @@ import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from typing import TextIO
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -103,7 +108,7 @@ def check(failures: list[str], name: str, holds: bool, detail: str) -> None:
         failures.append(name)
 
 
-async def run(binary: Path, room: Path, port: int) -> list[str]:
+async def run(binary: Path, room: Path, port: int, server_log: TextIO) -> list[str]:
     failures: list[str] = []
     environment = {
         "PATH": "/usr/bin:/bin",
@@ -119,7 +124,7 @@ async def run(binary: Path, room: Path, port: int) -> list[str]:
     parameters = StdioServerParameters(
         command=str(binary), args=[], env=environment, cwd=str(room)
     )
-    async with stdio_client(parameters) as (read, write):
+    async with stdio_client(parameters, errlog=server_log) as (read, write):
         async with ClientSession(read, write) as session:
             init = await session.initialize()
             info = init.server_info
@@ -203,8 +208,15 @@ def main() -> int:
     print(f"binary {binary}")
     base = "/private/tmp" if Path("/private/tmp").is_dir() else None
     with tempfile.TemporaryDirectory(prefix="aiia-pysdk-", dir=base) as scratch:
-        failures = asyncio.run(run(binary, Path(scratch), free_port()))
+        room = Path(scratch)
+        with (room / "server-stderr.txt").open("w+", encoding="utf-8") as server_log:
+            failures = asyncio.run(run(binary, room, free_port(), server_log))
+            server_log.seek(0)
+            server_output = server_log.read()
     print("every check holds" if not failures else f"failed: {', '.join(failures)}")
+    if failures and server_output:
+        print("--- what the server wrote to stderr:")
+        print(server_output.rstrip())
     return 1 if failures else 0
 
 
