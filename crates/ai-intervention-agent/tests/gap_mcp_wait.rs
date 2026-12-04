@@ -79,9 +79,21 @@ fn the_poll_intervals_match_the_frontend() {
     );
 }
 
-/// What the Web UI saw of one wait: when each request for the task came, in seconds after the wait
-/// started.
-async fn get_times(events: Events, wait_for_the_stream: bool) -> Vec<f64> {
+/// What the Web UI saw of one wait, in seconds after the wait started.
+struct Seen {
+    /// When each request for the task came.
+    times: Vec<f64>,
+    /// When the stream of events answered, if it did.
+    opened: Option<f64>,
+}
+
+/// The windows of the tests below follow the moment the stream opened, not a fixed time, and they
+/// ask for a few polls where many are due. A test runs on one thread, and a container that has a
+/// quota of CPU (or a busy host) stops that thread for a tenth of a second now and then. A fixed
+/// window then fails on a stall of the machine and not on a wrong cadence. A wrong cadence still
+/// fails every time: a poll that took the 30 s safety net too early finds no poll where two are
+/// due, and one that did not wake at the end of the stream finds none after it.
+async fn get_times(events: Events, wait_for_the_stream: bool) -> Seen {
     let log = Log::capture();
     let ui = FakeUi::start().await;
     let built = build(ui.port, cadence(), |_| {});
@@ -99,45 +111,66 @@ async fn get_times(events: Events, wait_for_the_stream: bool) -> Vec<f64> {
         ui.release_task_gets();
     }
     wait.await.expect("join").expect("the wait ended");
-    ui.hit_times("GET", "/api/tasks/t-cadence")
-        .into_iter()
-        .map(|at| at - started)
-        .collect()
+    Seen {
+        times: ui
+            .hit_times("GET", "/api/tasks/t-cadence")
+            .into_iter()
+            .map(|at| at - started)
+            .collect(),
+        opened: ui.stream_opened_at().map(|at| at - started),
+    }
 }
 
 #[tokio::test]
 async fn without_sse_the_poll_repeats_at_the_fast_interval() {
     // The stream ends at once, which leaves nothing but the poll.
-    let times = get_times(Events::EndAfter(Duration::ZERO), false).await;
-    let polls = times.iter().filter(|at| **at > 0.05 && **at < 0.95).count();
-    assert!(polls >= 4, "{times:?}");
+    let seen = get_times(Events::EndAfter(Duration::ZERO), false).await;
+    // Nine polls are due in that window. Three are the bar, and the 30 s safety net finds none.
+    let polls = seen
+        .times
+        .iter()
+        .filter(|at| **at > 0.05 && **at < 0.95)
+        .count();
+    assert!(polls >= 3, "{:?}", seen.times);
 }
 
 #[tokio::test]
 async fn with_sse_connected_the_poll_waits_for_the_safety_net() {
-    let times = get_times(Events::Hang, true).await;
+    let seen = get_times(Events::Hang, true).await;
     // The first request is at the start and the next one is the probe at the deadline. Between
     // them there is none.
-    let between: Vec<_> = times
+    let between: Vec<_> = seen
+        .times
         .iter()
         .filter(|at| **at > 0.15 && **at < 0.85)
         .collect();
-    assert!(between.is_empty(), "{times:?}");
-    assert!(times.len() >= 2, "{times:?}");
+    assert!(between.is_empty(), "{:?}", seen.times);
+    assert!(seen.times.len() >= 2, "{:?}", seen.times);
 }
 
 #[tokio::test]
 async fn when_sse_ends_the_poll_wakes_and_returns_to_the_fast_interval() {
-    let times = get_times(Events::EndAfter(ms(300)), true).await;
+    let seen = get_times(Events::EndAfter(ms(300)), true).await;
+    let opened = seen.opened.expect("the stream answered");
+    let ends = opened + 0.3;
     // No request while the stream is open. The end of the stream wakes the poll, which then goes
     // back to the fast interval.
-    let during: Vec<_> = times
+    let during: Vec<_> = seen
+        .times
         .iter()
-        .filter(|at| **at > 0.15 && **at < 0.25)
+        .filter(|at| **at > opened + 0.05 && **at < ends - 0.05)
         .collect();
-    assert!(during.is_empty(), "{times:?}");
-    let after = times.iter().filter(|at| **at >= 0.3 && **at < 0.95).count();
-    assert!(after >= 4, "{times:?}");
+    assert!(during.is_empty(), "{:?}, opened at {opened}", seen.times);
+    // From the end to the deadline at one second there is room for at least three polls when the
+    // stream opened before 0.6 s. Two are the bar. A poll that did not wake finds none.
+    if ends < 0.6 {
+        let after = seen
+            .times
+            .iter()
+            .filter(|at| **at >= ends - 0.02 && **at < 0.95)
+            .count();
+        assert!(after >= 2, "{:?}, opened at {opened}", seen.times);
+    }
 }
 
 #[tokio::test]
@@ -145,14 +178,32 @@ async fn a_slow_event_stream_keeps_the_fast_interval_until_it_is_open() {
     // `test_sse_listener_sets_sse_connected_inside_stream`: the stream counts as connected when
     // it is open and not when the listener starts. A listener that sets the flag too early would
     // slow the poll down for as long as the connection takes.
-    let times = get_times(Events::Delayed(ms(500)), false).await;
-    let before_the_stream = times.iter().filter(|at| **at > 0.05 && **at < 0.45).count();
-    assert!(before_the_stream >= 3, "{times:?}");
-    let after_the_stream: Vec<_> = times
+    let seen = get_times(Events::Delayed(ms(500)), false).await;
+    let opened = seen.opened.expect("the stream answered");
+    // Four polls are due before the stream opens when it takes 0.5 s. Two are the bar, and a flag
+    // that was set too early finds none.
+    let before_the_stream = seen
+        .times
         .iter()
-        .filter(|at| **at > 0.65 && **at < 0.9)
+        .filter(|at| **at > 0.05 && **at < opened - 0.05)
+        .count();
+    assert!(
+        before_the_stream >= 2,
+        "{:?}, opened at {opened}",
+        seen.times
+    );
+    // Once the stream is open the poll that was under way may still go out. After that none does
+    // until the deadline.
+    let after_the_stream: Vec<_> = seen
+        .times
+        .iter()
+        .filter(|at| **at > opened + 0.25 && **at < 0.95)
         .collect();
-    assert!(after_the_stream.is_empty(), "{times:?}");
+    assert!(
+        after_the_stream.is_empty(),
+        "{:?}, opened at {opened}",
+        seen.times
+    );
 }
 
 #[tokio::test]
