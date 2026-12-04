@@ -481,12 +481,10 @@ impl Countdowns {
                     task.remaining_time = result.new_remaining_time;
                 }
             }
-            Some(result) => {
-                if result.code.as_deref() == Some(ExtendResult::LIMIT_REACHED) {
-                    self.blocked.insert(task_id, ());
-                }
+            Some(result) if result.code.as_deref() == Some(ExtendResult::LIMIT_REACHED) => {
+                self.blocked.insert(task_id, ());
             }
-            None => {}
+            Some(_) | None => {}
         }
         self.extend_in_flight = false;
     }

@@ -837,15 +837,13 @@ impl LiveSync {
                 }
             }
             Some(Kind::Event) => self.leader_passed_on(&incoming),
-            Some(Kind::Error) => {
-                if !self.is_leader {
-                    self.sse_connected = false;
-                    self.poll_backoff_ms = backoff::POLL_BASE_MS;
-                    self.status(SseStatus::Reconnecting);
-                    self.restart_poll_at(0);
-                }
+            Some(Kind::Error) if !self.is_leader => {
+                self.sse_connected = false;
+                self.poll_backoff_ms = backoff::POLL_BASE_MS;
+                self.status(SseStatus::Reconnecting);
+                self.restart_poll_at(0);
             }
-            None => {}
+            Some(Kind::Error) | None => {}
         }
     }
 

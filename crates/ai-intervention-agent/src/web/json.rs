@@ -155,12 +155,14 @@ fn decode_utf16(bytes: &[u8], big: bool) -> Result<String, JsonError> {
         return Err(JsonError::Encoding);
     }
     let units: Vec<u16> = bytes
-        .chunks_exact(2)
-        .map(|c| {
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&pair| {
             if big {
-                u16::from_be_bytes([c[0], c[1]])
+                u16::from_be_bytes(pair)
             } else {
-                u16::from_le_bytes([c[0], c[1]])
+                u16::from_le_bytes(pair)
             }
         })
         .collect();
@@ -174,8 +176,7 @@ fn decode_utf32(bytes: &[u8], big: bool) -> Result<String, JsonError> {
         return Err(JsonError::Encoding);
     }
     let mut out = String::with_capacity(bytes.len() / 4);
-    for c in bytes.chunks_exact(4) {
-        let word = [c[0], c[1], c[2], c[3]];
+    for &word in bytes.as_chunks::<4>().0 {
         let point = if big {
             u32::from_be_bytes(word)
         } else {
