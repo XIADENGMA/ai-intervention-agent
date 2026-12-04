@@ -105,6 +105,12 @@ unused_must_use = "deny"
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 
+# More than 300 test binaries link the whole library. With full debug information one target
+# directory grew to 120 GB (2026-12-04), and a clean Linux build to 68 GB. Line tables keep the
+# file and the line in a panic and in a backtrace, which is all the tests use.
+[profile.dev]
+debug = "line-tables-only"
+
 [profile.release]
 opt-level = 3
 lto = "fat"
