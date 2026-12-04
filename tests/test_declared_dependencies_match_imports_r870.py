@@ -4,7 +4,8 @@
 ``uv sync --frozen --all-groups`` installs. An AST scan (including function-local imports) of
 ``scripts``, ``tests`` and ``tools`` is compared to them. The recorders of ``tools/golden`` are
 left out: they import the Python product, which only the oracle tag holds, and they run in the
-environment of that tag. Each import needs a dependency unless listed in ``COMES_WITH`` or
+environment of that tag. So is the client of ``tools/mcp-clients``, which imports the Python SDK
+``mcp`` that only that environment holds. Each import needs a dependency unless listed in ``COMES_WITH`` or
 optional (``ImportError`` / ``TYPE_CHECKING``). Each declared dependency must be used or
 documented on the no-import allowlist. Scanner cases cover dotted imports, ``try``/``except``
 optional forms, and dynamic ``import_module`` calls. A ``pytest.importorskip`` call counts as an
@@ -33,8 +34,9 @@ PYPROJECT = REPO / "pyproject.toml"
 #: The directories of the Python that stays.
 SCANNED = ("scripts", "tests", "tools")
 #: What the scan leaves out, and why: the recorders import the Python product, which no
-#: environment of this repository installs, and ty leaves them out for the same reason.
-SKIPPED = ("tools/golden",)
+#: environment of this repository installs. The MCP client of tools/mcp-clients imports the Python
+#: SDK `mcp`, which only the environment of the oracle holds. ty leaves both out for the same reason.
+SKIPPED = ("tools/golden", "tools/mcp-clients")
 #: The files that say how the tools that no file imports are run.
 COMMAND_FILES = ("Makefile", ".github/workflows/test.yml", ".pre-commit-config.yaml")
 

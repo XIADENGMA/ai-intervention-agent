@@ -54,7 +54,8 @@ tools/browser/**	tool	keep	browser tests of the Rust page; the ones that compare
 tools/ui-dev/**	tool	keep	dev server and helpers of the browser tests; the proxy in front of the oracle needs `AIIA_ORACLE_ROOT`, the Rust server alone needs nothing	none
 tools/vscode-connect/**	tool	keep	connection checks of the unchanged VS Code extension against the Rust server; the oracle side runs only with `AIIA_ORACLE_ROOT` and is skipped without it	none
 tools/lottie-parity/**	tool	keep	draws frames with `static/js/lottie.min.js`, which stays	none
-tools/{decide.sh,cutover/**}	tool	keep	worker decision log and this inventory	none
+tools/{decide.sh,check-main-untouched.sh,cutover/**}	tool	keep	worker decision log, the read-only check that `main` is untouched, and this inventory	none
+tools/mcp-clients/**	tool	keep	a second real MCP client, the official Python SDK, against the Rust binary; it needs a Python that can `import mcp` (the environment of the oracle)	none
 packages/vscode/**	vscode	keep	host code stays TypeScript and the webview JavaScript stays (decision); the READMEs name no Python tool; its copies of page files do not read the Python tree	none
 docs/rust-rewrite/**	docs	keep	port plan, API maps, briefs and this inventory; the lead decides what to keep after the cutover	none
 docs/{api,api.zh-CN}/**	docs-generated	remove	generated from Python docstrings by `generate_docs.py`	none; `cargo doc` if wanted

@@ -155,8 +155,9 @@ python-version = "3.11"
 [tool.ty.src]
 # The recorders under tools/golden import the Python product. Only the oracle tag holds that
 # code, and the recorders run in the environment of that tag, so ty cannot resolve their imports
-# here. Their jobs are deferred in docs/rust-rewrite/cutover/files.tsv.
-exclude = ["tools/golden/"]
+# here. Their jobs are deferred in docs/rust-rewrite/cutover/files.tsv. The MCP client of
+# tools/mcp-clients imports the Python SDK `mcp`, which only the environment of the oracle holds.
+exclude = ["tools/golden/", "tools/mcp-clients/"]
 
 [tool.ty.terminal]
 # 更精简的输出，便于在 CI/终端阅读
