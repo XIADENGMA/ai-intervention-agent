@@ -169,7 +169,11 @@ fn set_owner_only(path: &Path) -> io::Result<()> {
     fs::set_permissions(path, fs::Permissions::from_mode(OWNER_ONLY_FILE_MODE))
 }
 
+/// Without modes the only bit to set is the read-only attribute, and the file has to be writable.
+/// The Clippy lint warns about Unix, where `set_readonly(false)` would make a file world
+/// writable. This function is not built there.
 #[cfg(not(unix))]
+#[allow(clippy::permissions_set_readonly_false)]
 fn set_owner_only(path: &Path) -> io::Result<()> {
     let mut permissions = fs::metadata(path)?.permissions();
     permissions.set_readonly(false);

@@ -18,20 +18,29 @@ use std::io;
 use std::panic::{self, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+#[cfg(unix)]
+use std::sync::MutexGuard;
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+#[cfg(unix)]
 use ai_intervention_agent::clock::SystemClock;
+#[cfg(unix)]
 use ai_intervention_agent::config::ConfigManager;
+#[cfg(unix)]
 use ai_intervention_agent::config::error::ConfigError;
 use ai_intervention_agent::config::files::{AtomicWrite, Probe, Step, atomic_write_text};
+#[cfg(unix)]
 use ai_intervention_agent::tasks::{NewTask, TaskQueue};
+#[cfg(unix)]
 use serde_json::{Value, json};
 
 /// The umask belongs to the process, so a test that sets it or reads a mode that it decides
 /// holds this lock.
+#[cfg(unix)]
 static PROCESS: Mutex<()> = Mutex::new(());
 
+#[cfg(unix)]
 fn process_lock() -> MutexGuard<'static, ()> {
     PROCESS.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -165,6 +174,7 @@ fn read(path: &Path) -> String {
 }
 
 /// The failure that an injected syscall reports.
+#[cfg(unix)]
 fn io_error() -> io::Error {
     io::Error::from_raw_os_error(5)
 }
@@ -752,9 +762,11 @@ fn a_write_that_copies_no_mode_still_writes() {
 // 3. the call sites, with real objects and real files
 // ---------------------------------------------------------------------------------------------
 
+#[cfg(unix)]
 const TOKEN: &str = "tok_0123456789abcdef0123456789abcdef";
 
 /// `update_network_security_config({"api_token": TOKEN})`, saved at once as Python does by default.
+#[cfg(unix)]
 fn store_token(manager: &ConfigManager) -> Result<(), ConfigError> {
     let Value::Object(updates) = json!({ "api_token": TOKEN }) else {
         unreachable!("an object literal");
@@ -763,14 +775,17 @@ fn store_token(manager: &ConfigManager) -> Result<(), ConfigError> {
 }
 
 /// A manager on `path` that shuts down when the test ends, so that no save timer is left.
+#[cfg(unix)]
 struct Manager(ConfigManager);
 
+#[cfg(unix)]
 impl Manager {
     fn open(path: &Path) -> Self {
         Self(ConfigManager::open(&path.to_string_lossy()))
     }
 }
 
+#[cfg(unix)]
 impl Drop for Manager {
     fn drop(&mut self) {
         self.0.shutdown();
@@ -882,6 +897,7 @@ fn a_restore_keeps_the_mode_of_the_file_it_replaces() {
     }
 }
 
+#[cfg(unix)]
 fn queue_at(path: &Path) -> Arc<TaskQueue> {
     Arc::new(TaskQueue::new(
         10,

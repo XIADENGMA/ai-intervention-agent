@@ -289,6 +289,19 @@ async fn started(on_terminate: Signal, on_kill: Signal) -> Started {
 // The port checks
 // ---------------------------------------------------------------------------------------------
 
+/// Root may bind any port. Windows has no such user, and a user binds port 80 there, so the case
+/// returns early on it anyway.
+fn is_root() -> bool {
+    #[cfg(unix)]
+    {
+        rustix::process::geteuid().is_root()
+    }
+    #[cfg(not(unix))]
+    {
+        false
+    }
+}
+
 #[tokio::test]
 async fn a_privileged_port_is_not_available_to_a_user() {
     // TestIsPortAvailable::test_returns_false_for_privileged_port_when_unprivileged. Python skips
@@ -297,9 +310,7 @@ async fn a_privileged_port_is_not_available_to_a_user() {
     let (_lines, _guard) = capture_lines(&[MANAGER]);
     // Root may bind the port. So may any user on a system that lowers `ip_unprivileged_port_start`,
     // which a container does by default. The case is about a refusal, so it needs one.
-    if rustix::process::geteuid().is_root()
-        || std::net::TcpListener::bind(("127.0.0.1", 80)).is_ok()
-    {
+    if is_root() || std::net::TcpListener::bind(("127.0.0.1", 80)).is_ok() {
         return;
     }
     assert!(!is_port_available("127.0.0.1", 80).await);

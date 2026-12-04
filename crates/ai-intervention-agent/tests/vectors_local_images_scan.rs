@@ -7,7 +7,9 @@
 mod local_images_support;
 
 use ai_intervention_agent::mcp::local_images::Reason;
-use ai_intervention_agent::mcp::local_images::paths::{local_spellings, spellings};
+#[cfg(unix)]
+use ai_intervention_agent::mcp::local_images::paths::local_spellings;
+use ai_intervention_agent::mcp::local_images::paths::spellings;
 use ai_intervention_agent::mcp::local_images::scan::{
     Ref, code_ranges, find_refs, html_attribute, markdown_image, placeholder,
 };

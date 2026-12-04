@@ -9,7 +9,9 @@ mod local_images_support;
 
 use ai_intervention_agent::mcp::backchannel::{Answer, BackChannel};
 use ai_intervention_agent::mcp::requests::{declares_roots, initialize};
-use ai_intervention_agent::mcp::roots::{list, roots_from_result};
+use ai_intervention_agent::mcp::roots::list;
+#[cfg(unix)]
+use ai_intervention_agent::mcp::roots::roots_from_result;
 use ai_intervention_agent::mcp::rpc::{Incoming, parse_line};
 use aiia_contract::vectors::{self, Replay};
 use local_images_support::{set, text};
