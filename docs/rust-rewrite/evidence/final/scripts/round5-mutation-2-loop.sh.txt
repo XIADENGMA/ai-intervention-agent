@@ -1,0 +1,33 @@
+# original first line: #!/bin/bash
+# usage: mut2-loop.sh OUT
+# Mutation 2 of round5-mutations.sh (the port helper does not look for a listener), 10 runs of ports_check, and the
+# listeners that other programs have in the range of the helper at that moment.
+out=$1
+export PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_RUST_BINARY AIIA_CANDIDATE_BIN
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 2
+C=crates/ai-intervention-agent
+: >"$out"
+say() { echo "$*" | tee -a "$out"; }
+if ! git --no-optional-locks diff --quiet -- crates; then say "the tracked files under crates are not clean: stop"; exit 3; fi
+say "# commit $(git rev-parse HEAD)"
+say "# TCP listeners between 20000 and 29999 on this Mac before the runs (other programs):"
+lsof -nP -iTCP -sTCP:LISTEN 2>/dev/null | awk 'NR>1 {n=split($9,a,":"); p=a[n]; if (p>=20000 && p<=29999) print "#   " $1, $9}' | tee -a "$out"
+python3 - <<'PY'
+import pathlib
+p = pathlib.Path("crates/ai-intervention-agent/tests/ports/mod.rs")
+s = p.read_text()
+old = """    if !nobody_listens(port) {
+        return false;
+    }
+    lock(&HELD).push((port, socket));"""
+assert s.count(old) == 1
+p.write_text(s.replace(old, "    lock(&HELD).push((port, socket));"))
+PY
+cargo test -p ai-intervention-agent --test ports_check --no-run 2>&1 | tail -1 | tee -a "$out"
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  say "run $i: $(cargo test -p ai-intervention-agent --test ports_check 2>&1 | rg '^test .*FAILED$|^test result' | sed -E 's/finished in [0-9.]+s//' | tr '\n' ' ')"
+done
+git checkout -- $C/tests/ports/mod.rs
+git --no-optional-locks diff --quiet -- crates && say "restored: tracked files under crates clean"

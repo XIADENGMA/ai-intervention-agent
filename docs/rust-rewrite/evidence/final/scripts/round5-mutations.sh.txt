@@ -1,0 +1,111 @@
+# original first line: #!/bin/bash
+# usage: round5-mutations.sh OUT.log
+# Proves, one by one, that the checks changed after the second review round fail on a wrong product or helper.
+# Each mutation edits one tracked file, runs the named test, and puts the file back with `git checkout --`.
+# Needs a clean tree of tracked files. Writes one log.
+out=$1
+export PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_RUST_BINARY AIIA_CANDIDATE_BIN
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 2
+C=crates/ai-intervention-agent
+: >"$out"
+say() { echo "$*" | tee -a "$out"; }
+if ! git --no-optional-locks diff --quiet; then say "the tracked files are not clean: stop"; exit 3; fi
+say "# commit $(git rev-parse HEAD)"
+
+edit() { # file old new
+  python3 - "$1" "$2" "$3" <<'PY'
+import os, pathlib, sys
+path, old, new = sys.argv[1:4]
+p = pathlib.Path(path)
+s = p.read_text()
+assert s.count(old) == 1, (path, old, s.count(old))
+if not os.environ.get("DRY"):
+    p.write_text(s.replace(old, new, 1))
+PY
+}
+restore() { git checkout -- "$@"; git --no-optional-locks diff --quiet && say "restored: tracked files clean"; }
+run() { # label, cargo args...
+  local label=$1; shift
+  say "---- $label"
+  [ -n "$DRY" ] && return
+  cargo test -p ai-intervention-agent "$@" 2>&1 | rg "^test .*(FAILED|ok)$|^test result|panicked at|^  left:|^ right:|was taken while|was not free after|no try of 20|only .second. stays listed|the lease is given back" | cut -c1-260 | tee -a "$out"
+}
+
+say "## 1. the floor is applied after the cap: the four older unit tests pass, the new one fails"
+edit $C/src/notify/providers/bark.rs "        Some(requested) => base.min(requested.max(MIN_RETRACT_TIMEOUT))," "        Some(requested) => base.min(requested).max(MIN_RETRACT_TIMEOUT),"
+run "unit tests of bark.rs" --lib notify::providers::bark
+restore $C/src/notify/providers/bark.rs
+
+HOLD_OLD="    if !nobody_listens(port) {
+        return false;
+    }
+    lock(&HELD).push((port, socket));"
+
+say "## 2. the port helper does not ask for a listener (3 runs): the listener test fails on its first check, with no second try"
+edit $C/tests/ports/mod.rs "$HOLD_OLD" "    lock(&HELD).push((port, socket));"
+for i in 1 2 3; do run "ports_check, run $i" --test ports_check; done
+restore $C/tests/ports/mod.rs
+
+say "## 3. the port helper never lets a number go (3 runs): the listener test fails after its 20 tries"
+edit $C/tests/ports/mod.rs "    lock(&HELD).retain(|(held, _)| *held != port);" "    let _ = port;"
+for i in 1 2 3; do run "ports_check, run $i" --test ports_check; done
+restore $C/tests/ports/mod.rs
+
+say "## 4. the helper says no once, in the first try, after a listener ended, as if another program had taken the number"
+edit $C/tests/ports/mod.rs "pub fn hold(port: u16) -> bool {
+    let Ok(socket) = UdpSocket::bind((\"127.0.0.1\", port)) else {
+        return false;
+    };
+    if !nobody_listens(port) {
+        return false;
+    }
+    lock(&HELD).push((port, socket));
+    true
+}" "pub fn hold(port: u16) -> bool {
+    static SEEN: Mutex<Option<u16>> = Mutex::new(None);
+    static FIRED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    let Ok(socket) = UdpSocket::bind((\"127.0.0.1\", port)) else {
+        return false;
+    };
+    if !nobody_listens(port) {
+        *lock(&SEEN) = Some(port);
+        return false;
+    }
+    if lock(&SEEN).take() == Some(port) && !FIRED.swap(true, Ordering::SeqCst) {
+        return false;
+    }
+    lock(&HELD).push((port, socket));
+    true
+}"
+run "ports_check as it is now: the second try gets through" --test ports_check
+[ -z "$DRY" ] && git show 1e457d02:$C/tests/ports_check.rs >$C/tests/ports_check.rs
+run "ports_check as it was in 1e457d02: no second try, so it fails" --test ports_check
+restore $C/tests/ports/mod.rs $C/tests/ports_check.rs
+
+say "## 5. the answer for one task loses to the answer for all tasks: the refused-close test fails"
+edit $C/tests/fake_web_ui/mod.rs "    let status = own.or_else(|| *lock(&shared.close_status));" "    let status = (*lock(&shared.close_status)).or(own);"
+run "mcp_exit_path" --test mcp_exit_path
+restore $C/tests/fake_web_ui/mod.rs
+
+say "## 6. the close loop stops at the first refused close: the refused-close test still fails"
+edit $C/src/mcp/feedback.rs '                Ok(reply) => tracing::debug!(
+                    target: LOGGER,
+                    "退出前关闭任务 {task_id} 收到非 200: HTTP {}",
+                    reply.status
+                ),' '                Ok(reply) => {
+                    tracing::debug!(
+                        target: LOGGER,
+                        "退出前关闭任务 {task_id} 收到非 200: HTTP {}",
+                        reply.status
+                    );
+                    break;
+                }'
+run "mcp_exit_path" --test mcp_exit_path
+restore $C/src/mcp/feedback.rs
+
+say "## the build and the three tests after the last restore"
+cargo test -p ai-intervention-agent --lib notify::providers::bark 2>&1 | rg "^test result|FAILED|error" | tee -a "$out"
+cargo test -p ai-intervention-agent --test ports_check --test mcp_exit_path 2>&1 | rg "^test result|FAILED|error" | tee -a "$out"
+say "done"

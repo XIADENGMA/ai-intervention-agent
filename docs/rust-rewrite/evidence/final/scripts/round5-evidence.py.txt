@@ -1,0 +1,113 @@
+# original first line: #!/usr/bin/env python3
+"""Write docs/rust-rewrite/evidence/test-review-round5.txt: what the second review round found and how each fix was proven.
+
+Reads the log of /private/tmp/round5-mutations.sh (the run that counts), the log of its first run (one mutation was wrong
+in it), and the lines of reqwest that the question about the comment on the close budget test turns on.
+"""
+import glob
+import pathlib
+import re
+import subprocess
+
+ROOT = pathlib.Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+OUT = ROOT / "docs/rust-rewrite/evidence/test-review-round5.txt"
+FINAL_LOG = pathlib.Path("/private/tmp/r5/round5-mutations.log")
+FIRST_LOG = pathlib.Path("/private/tmp/r5/round5-mutations-first-run.log")
+
+final = FINAL_LOG.read_text().splitlines()
+first = FIRST_LOG.read_text().splitlines()
+commit = final[0].removeprefix("# commit ").strip()
+assert re.fullmatch(r"[0-9a-f]{40}", commit), commit
+
+def section(lines, number):
+    start = next(i for i, l in enumerate(lines) if l.startswith(f"## {number}."))
+    end = next((i for i, l in enumerate(lines) if i > start and l.startswith("## ")), len(lines))
+    return lines[start:end]
+
+# the claim about the poll order of reqwest, read in the source that Cargo.lock names
+lock = (ROOT / "Cargo.lock").read_text()
+m = re.search(r'name = "reqwest"\nversion = "([^"]+)"', lock)
+version = m.group(1)
+paths = glob.glob(str(pathlib.Path.home() / f".cargo/registry/src/*/reqwest-{version}/src/async_impl/client.rs"))
+assert paths, version
+client = pathlib.Path(paths[0]).read_text().splitlines()
+start = next(i for i, l in enumerate(client) if l.strip() == "impl Future for PendingRequest {")
+poll = client[start : start + 22]
+timeout_at = next(i for i, l in enumerate(poll) if "total_timeout()" in l)
+in_flight_at = next(i for i, l in enumerate(poll) if "in_flight().get_mut()" in l)
+assert timeout_at < in_flight_at, (timeout_at, in_flight_at)
+
+text = f"""# The second review round of the test fixes (round 5): what was found and how each fix was proven
+
+GLM 5.3 Max and Muse Wonder Max read the four commits after round 4 (f0fa756b, b200aa9a, 2744e82a, 1e457d02; the diff
+is `git diff 47dba593 1e457d02 -- crates`, 9 files, 231 lines added, 31 removed). Both ended with the verdict
+"ok with notes". Their reports are in docs/rust-rewrite/evidence/reviews/round5-followups-glm.md and
+round5-followups-muse.md. Neither of them could run code. Each finding below was reproduced by reading before it was acted on.
+
+Findings and what was done
+--------------------------
+GLM 1, nit, 95%    ports_check.rs: the header says three child tests but describes two.            Fixed in 6d6d00ee.
+Muse 4, nit, 100%  ports_check.rs: a comment says "one of the two tests"; there are three.         Fixed in 6d6d00ee.
+GLM 2, nit, 70%    The listener child test did not try again when another program took the number between the end
+Muse 2, low, 70%   of the listener and `hold`. Reproduced by reading: only the failed bind was retried.
+                   Fixed in 6d6d00ee: it tries up to 20 numbers and retries only the check after the end of the
+                   listener. The check `hold` says no while the listener is open has no second try, because nobody
+                   else can make `hold` say yes there. Mutations 2, 3 and 4 below.
+Muse 1, nit, 95%   The four unit tests of `retract_limit` do not pin the order "lift, then cap": a version that caps first
+                   and lifts after passes all four and differs only for a base below 100 ms, which the caller never
+                   passes (`bark_timeout` is at least one second). Fixed in 6d6d00ee: a fifth unit test and a doc line.
+                   The product is unchanged. Mutation 1 below.
+Muse 3, nit, 90%   The refused-close test asserted that one task stays listed, not which, and never set the global
+                   answer, so it did not pin that the answer for one task wins. Fixed in 6d6d00ee: the global answer
+                   is 200, and the listed task must be `second`. Mutations 5 and 6 below.
+GLM 3, nit, 60%    The comment on the close budget test says the timer of the budget wins when a stall delays both
+                   timers; the reviewer thought the HTTP future might win, from memory of tokio's `Timeout`. The product
+                   does not use tokio's `Timeout` for this: it passes the limit to `reqwest` as a request timeout.
+                   `reqwest` polls that timeout before the in-flight future, so the limit wins (lines below). The claim
+                   of the comment holds. No code change; the comment now gives the reason.
+
+Nothing was found in the product. Both reviewers agree that `retract_limit(base, requested)` returns, for every input, what
+the four lines it replaced returned and what Python's `min(seconds, max(timeout, 0.1))` returns, that the restart story waits for
+`event=task.notified`, which the product writes only after the Web UI answered 200 (feedback.rs), that `dead_port` (10000 to 19999)
+and the helper (20000 to 29999) no longer overlap, that the lower bound of 550 ms cannot fail with a correct product, and that
+`TIGHT_CASES` is keyed correctly and `"runs": tries` is only part of the failure message.
+
+The order of polling in reqwest (reqwest {version}, src/async_impl/client.rs; the version is the one in Cargo.lock)
+-----------------------------------------------------------------------------------------------------------------
+$ sed -n '{start + 1},{start + 22}p' ~/.cargo/registry/src/*/reqwest-{version}/src/async_impl/client.rs
+""" + "\n".join(poll) + f"""
+
+Mutation proofs (script: docs/rust-rewrite/evidence/final/scripts/round5-mutations.sh.txt)
+------------------------------------------------------------------------------------
+Each mutation edits one tracked file, runs the named test and puts the file back with `git checkout --`; the log says
+"restored: tracked files clean" after each. The tree was clean and at {commit[:8]} when the script started.
+
+The first run of the script had a wrong mutation 4. It made the helper say no after the end of *every* listener, so every
+one of the 20 tries failed and the test failed, as it should for a helper like that. The mutation was meant to say no
+once, as one take-over of a number would. I corrected it to fire once (a flag in the helper), dry-ran all edits, and ran the
+whole script again. The log of the first run is final/round5-mutations/first-run.txt, the log of the run that counts is
+final/round5-mutations/second-run.txt, and its text is below. Mutations 1, 3, 5 and 6 gave the same result in both runs.
+Mutation 2 turned the listener test red at its first check in every run that I saved: 3 of 3 in each execution of the script and
+10 of 10 in a separate loop (final/round5-mutations/mutation-2-loop.txt; script: final/scripts/round5-mutation-2-loop.sh.txt). In two runs of the second execution a second test, `children_that_start_at_once_on_the_numbers_find_them_free`, was
+red as well. A helper that does not look for a listener can hand out a number that has a listener on it, and this Mac has two
+listeners of another program in the range of the helper (ports 21453 and 21454; the loop log lists them). The proof does not
+rest on those extra reds. A ten-run loop that I ran by hand before the saved one, and did not save, looked the same.
+
+""" + "\n".join(final) + """
+
+What the mutations show
+-----------------------
+1. A version of `retract_limit` that lifts after the cap: the four older unit tests pass, the new one fails (left 100 ms,
+   right 50 ms).
+2. A helper that does not look for a listener: the listener test fails on its first check, in 3 of 3 runs, with no second try.
+3. A helper that never lets a number go: the listener test fails after its 20 tries, in 3 of 3 runs, and so does the older test
+   `a_number_that_this_process_holds_is_not_free_for_another_process`.
+4. A helper that says no once after a listener ended, as if another program had taken the number: the test as it is now
+   passes (9 of 9), and the test as it was in 1e457d02, with no second try, fails.
+5. A fake Web UI where the answer for all tasks wins over the answer for one: the refused-close test fails (left [],
+   right ["second"]).
+6. A close loop that stops at the first refused close: the refused-close test still fails (left ["first", "second"], right all four).
+"""
+OUT.write_text(text)
+(OUT.parent / "final").mkdir(exist_ok=True)
+print("written", OUT, len(text.splitlines()), "lines")
