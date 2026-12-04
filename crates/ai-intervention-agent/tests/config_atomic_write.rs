@@ -974,6 +974,11 @@ fn function_at(code: &str, at: usize) -> String {
 /// call of the writer is that one. The probe file of the task queue (`prepare_directory`) is the
 /// answer to `os.access`, not a write, and is no copy of the sequence.
 ///
+/// The record of the notifications in flight is a caller that Python does not have. Python wrote
+/// it through its own copy of the sequence, with one fixed temporary name, and two processes that
+/// shared the folder could tear it (review round 3, finding B1, `notify_inflight_writers.rs`).
+/// It calls the writer now, and the sequence has no copy.
+///
 /// Covers `test_the_call_site_calls_the_helper_and_holds_no_copy_of_the_sequence` and
 /// `test_the_four_call_sites_are_the_only_callers`.
 #[test]
@@ -1032,6 +1037,7 @@ fn the_call_sites_call_the_helper_and_hold_no_copy_of_the_sequence() {
         [
             "config/manager.rs::write_config",
             "config/manager_netsec.rs::atomic_write_config",
+            "notify/inflight.rs::write_replacing",
             "tasks/persist.rs::store_probed",
         ],
         "the callers of the writer"
