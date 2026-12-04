@@ -1,0 +1,12 @@
+# original first line: #!/bin/bash
+# usage: linux-verify-loop.sh <commit> <build-cpus> <pin> <hogs> <jobs> <runs> [filter...]
+# Builds in the Linux container (stage 99-custom) with <build-cpus> CPUs, then runs
+# `cargo xtask contract mcp-verify` <runs> times pinned to the cores <pin> (for example 0,1) with
+# <jobs> scenarios at once, next to <hogs> busy loops pinned to the same cores.
+# One log per run goes to /logs/vl-<n>.log.
+set -u
+commit="$1"; cpus="$2"; pin="$3"; hogs="$4"; jobs="$5"; runs="$6"; shift 6
+filter="$*"
+export CUSTOM='cargo xtask build-ui > /logs/vl-build-ui.log 2>&1; cargo build -p ai-intervention-agent > /logs/vl-build.log 2>&1; echo "build exit $?"; cargo xtask contract mcp-verify nothing-matches > /logs/vl-xtask.log 2>&1; for h in $(seq 1 '"$hogs"'); do taskset -c '"$pin"' sh -c "while :; do :; done" & done; for i in $(seq 1 '"$runs"'); do s=$(date +%s); taskset -c '"$pin"' env AIIA_CONTRACT_JOBS='"$jobs"' cargo xtask contract mcp-verify '"$filter"' > /logs/vl-$i.log 2>&1; code=$?; echo "run $i exit $code ($(( $(date +%s) - s ))s) fails: $(grep -c "^FAIL" /logs/vl-$i.log) $(grep "^FAIL" /logs/vl-$i.log | tr -s " " | tr "\n" ",")"; done; kill $(jobs -p) 2>/dev/null; true'
+export LINUX_CPUS="$cpus"
+cd /private/tmp/linux-check && exec bash run.sh "$commit"

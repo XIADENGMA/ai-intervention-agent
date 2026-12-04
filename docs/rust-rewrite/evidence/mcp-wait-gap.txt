@@ -1,0 +1,134 @@
+A gap at the start of the wait, and a pause in the MCP scenarios
+
+Where this comes from
+    The Linux run of the final verification on 2dfdf99a failed one MCP scenario in the stage
+    08-mcp-verify. Runs on the Mac never failed.
+
+The failure (08-mcp-verify.log of that run):
+    FAIL    mcp_call_answer_texts
+        [r1] differs from the golden
+            +   "timed_out": true
+        [end] differs from the golden
+            +         "message": "Connection closed"
+    118 scenarios: 117 pass, 0 pending, 1 fail
+    The step recv waited for its full 20 s and got nothing, not even the notification that
+    follows an answer. The stage took 20 s in all, so the other scenarios were done early.
+
+What the code does (Rust and the Python baseline have the same order)
+    1. The server writes "Waiting for human feedback on task <id>" first.
+         Rust    crates/ai-intervention-agent/src/mcp/feedback.rs:1012
+         Python  src/ai_intervention_agent/server_feedback.py:1711
+    2. Only then does the wait start, with its two tasks: the stream of events and the poll.
+         Rust    feedback.rs:1190-1191
+         Python  server_feedback.py:995-996
+    3. The stream marks itself connected when the head of its answer is in.
+         Rust    feedback.rs:1428       Python  server_feedback.py:938
+    4. The poll reads that mark after its request has been answered, and sleeps 30 s when the
+       stream is connected and 2 s when it is not.
+         Rust    feedback.rs:1476       Python  server_feedback.py:988
+    5. The Web UI turns the changes of a task into events only from the first GET /api/events on.
+       A change before that never reaches the stream, and a stream that joins without a last
+       event id gets only the frames from then on (EventBus::subscribe(None)).
+         Rust    crates/ai-intervention-agent/src/web/sse/forward.rs:45, web/routes/events.rs:41,
+                 web/sse/bus.rs:286-295
+         Python  src/ai_intervention_agent/web_ui_routes/task.py:849-866 and :936
+    The test that pins step 4 on the wire is with_sse_connected_the_poll_waits_for_the_safety_net
+    (tests/gap_mcp_wait.rs). It mirrors tests/test_server_feedback_poll_cadence_r22_1.py.
+
+    So an answer can be lost to the stream and found only at the 30 s of the poll, when all of
+    this happens in one order: the poll asks and hears "pending", the answer is given, the stream
+    joins, and the poll reads the mark. The harness reads the notification of step 1 and posts
+    the answer at once. That is within the time the server needs for steps 2 and 3 when the
+    machine is slow for a moment. A person needs seconds, so a person is very unlikely to meet
+    it. Whether a real answer ever hit it was not measured.
+
+The experiment
+    A container with the cores pinned (taskset) to core 0 and four busy loops on that core, 16
+    scenarios at once (AIIA_CONTRACT_JOBS=16), the whole fast set (118 scenarios) in each run.
+    The scripts are in evidence/final/scripts/ (linux-verify-loop.sh.txt, linux-loop.sh.txt).
+
+    Before, on 6ec16ef9 (no pause): 3 of 12 runs failed.
+    build exit 0
+    run 1 exit 0 (15s) fails: 0
+    run 2 exit 0 (24s) fails: 0
+    run 3 exit 0 (24s) fails: 0
+    run 4 exit 0 (22s) fails: 0
+    run 5 exit 0 (16s) fails: 0
+    run 6 exit 0 (15s) fails: 0
+    run 7 exit 0 (16s) fails: 0
+    run 8 exit 0 (15s) fails: 0
+    run 9 exit 1 (25s) fails: 1 FAIL mcp_call_auto_resubmit,
+    run 10 exit 1 (26s) fails: 1 FAIL mcp_call_predefined_options,
+    run 11 exit 1 (22s) fails: 1 FAIL mcp_call_auto_resubmit,
+    run 12 exit 0 (16s) fails: 0
+    The three failures have the signature of the Linux run: a recv with "timed_out": true and no
+    replies, then "Connection closed" at the end for the call that was not answered. Excerpts:
+
+Run 9, mcp_call_auto_resubmit, step r1:
+    FAIL    mcp_call_auto_resubmit
+        [r1] differs from the golden
+            +   "timed_out": true
+        [end] differs from the golden
+            +         "message": "Connection closed"
+
+Run 10, mcp_call_predefined_options, step result_blank_and_long (a later call of that scenario, JSON-RPC id 16):
+    FAIL    mcp_call_predefined_options
+        [result_blank_and_long] differs from the golden
+            +   "timed_out": true
+        [end] differs from the golden
+            +         "message": "Connection closed"
+
+Run 11, mcp_call_auto_resubmit, step r1:
+    FAIL    mcp_call_auto_resubmit
+        [r1] differs from the golden
+            +   "timed_out": true
+        [end] differs from the golden
+            +         "message": "Connection closed"
+
+    A run that passes takes 15 s here. A run that failed takes 22 to 26 s, because the failing
+    step waits its 20 s while the others go on.
+
+    After, on 0c0d0dc4 (with the pause below): 0 of 24 runs failed, with the same load.
+    build exit 0
+    run 1 exit 0 (15s) fails: 0
+    run 2 exit 0 (16s) fails: 0
+    run 23 exit 0 (15s) fails: 0
+    run 24 exit 0 (14s) fails: 0
+    If the failure rate had stayed at 3 in 12, 24 runs without one would happen 0.1 % of the time
+    (0.75 to the power of 24).
+
+What was changed
+    The scenario runner (crates/aiia-contract/src/mcp/scenario.rs and run.rs): await_message has
+    a new field after_ms, 250 ms unless a scenario says otherwise. The runner sleeps that long
+    after it has the message and before the next step. It reads nothing during the sleep. What
+    the server writes meanwhile stays in the queue and goes to the next step that reads, so the
+    recorded exchanges are the same. Product code is unchanged.
+
+Does the pause change what the scenarios record
+    On the Mac with the pause:
+        cargo xtask contract mcp-verify      118 scenarios: 118 pass, 0 pending, 0 fail
+    Against the Python oracle with the pause (cargo xtask contract mcp-record, the 118 scenarios
+    of the fast set, written over the files of contract/mcp/golden and compared with git; the
+    files were put back with git checkout afterwards; the comparison is
+    evidence/final/scripts/mcp-record-compare.py.txt):
+        recorded 118 of 118
+        61 of the 118 files changed on disk, 57 did not
+        in all 61 the key recorded_with changed (a79ceeb5 -> 1e78d406), because the src/ of the
+        oracle moved after those goldens were recorded: the WASM switch in web_ui.html
+        in 57 of them that was the only change
+        in 4 of them the exchanges changed too, all four mcp_cli_print_config_*: the default
+        config.toml of the oracle has two comment lines that the Rust binary words differently
+        on purpose (decisions.tsv row 96, 2026-12-03T18:28:46Z). None of the 4 uses await_message.
+    The two lines, from the config.toml that each server wrote into an empty state directory:
+        python  # ... Desktop system notification (via plyer; macOS also needs pyobjus; off by default ...)
+        rust    # ... Desktop system notification (through the OS notification service; off by default ...)
+        python  # never runs in Flask debug mode, whatever this is set to; ...
+        rust    # never runs in a debug mode, whatever this is set to; ...
+
+What this does not show
+    No log of the failed scenario of the Linux run was kept, so the order of steps 1 to 5 is
+    read from the code and was not seen in a log. What is shown: the failure has the signature
+    of that order (an answer that is found after 20 s), it comes back on a machine that is
+    busy, and the pause removes it under the same load. The gap in the product itself was not
+    closed. Closing it would change the product against the baseline. The audit lists it for
+    the user.

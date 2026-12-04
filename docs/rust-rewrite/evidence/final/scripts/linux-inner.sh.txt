@@ -1,0 +1,20 @@
+# original first line: #!/bin/bash
+# Runs as root inside the container. Prepares an unprivileged user and a writable copy of the tree,
+# then hands over to stages.sh as that user (CI runs as a normal user, and some tests behave
+# differently for root).
+set -euo pipefail
+id runner >/dev/null 2>&1 || useradd -m -u 1000 runner
+mkdir -p /opt/rustup /opt/cargo /target /work /logs
+[ -e /opt/rustup/settings.toml ] || cp -a /usr/local/rustup/. /opt/rustup/
+[ -e /opt/cargo/bin/cargo ] || cp -a /usr/local/cargo/. /opt/cargo/
+find /work -mindepth 1 -delete
+cp -a /snap/. /work/
+# git archive gives every file the time of the commit, which is older than the artifacts of an earlier
+# run in the target volume. Cargo would take such a file as unchanged. A fresh time makes it rebuild.
+find /work -type f -exec touch {} +
+chown -R runner:runner /opt/rustup /opt/cargo /target /work
+chmod a+rwx /logs
+exec runuser -u runner -- env HOME=/home/runner RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo \
+  CUSTOM="${CUSTOM:-}" CARGO_TARGET_DIR=/target CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-8}" \
+  PATH=/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+  bash /checks/stages.sh "$@"

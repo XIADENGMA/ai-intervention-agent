@@ -302,6 +302,8 @@ The real client tests need the oracle Python with the `mcp` package. The Python 
 
 The scenario runner can read a value from the message it waits for. `await_message` takes `capture` with the same form as `http`. Scenarios that call the tool more than once use it, because the task list keeps answered tasks.
 
+`await_message` then pauses for `after_ms`, 250 ms unless the scenario says otherwise. The server writes "Waiting for human feedback" before it opens its event stream and before its first poll. An answer that comes at once can come before the stream is open. The change never reaches the stream, and the server finds the answer at its safety net of 30 s, which is longer than the 20 s of a `recv`. The Python server has the same gap, so no real user meets it, but a script that answers within a millisecond does. `evidence/mcp-wait-gap.txt` has the numbers.
+
 A scenario may also place files in the state directory with `files`: a text is written with mode 0644 and `null` removes the file. `{{state_dir}}` and `{{port}}` fill in the texts, and `{{state_dir}}` fills in the values of `env`. An `inspect` step reads files back after the process ended. The golden holds whether each exists, whether it is a directory, its mode and its text.
 
 A scenario may play a client that declares roots. `client.roots` makes `initialize` declare the capability. `client.roots_answer` says what the client does with `roots/list`: `{"how": "list", "roots": [...]}`, `{"how": "error", "code": N, "message": "..."}`, or silence, which is the default. `{{state_dir}}` fills in the roots. `blobs` writes binary files from base64 into the state directory. `api/local-images.md` lists the scenarios that use them.

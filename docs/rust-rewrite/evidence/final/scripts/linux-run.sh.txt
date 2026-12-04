@@ -1,0 +1,17 @@
+# original first line: #!/bin/bash
+# usage: run.sh [commit] [stage ...]
+# Snapshots a commit of the rust worktree and runs the CI jobs on Linux in a container.
+set -euo pipefail
+commit="${1:-HEAD}"; shift || true
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+base=/private/tmp/linux-check
+snap=$base/src
+if [ -d "$snap" ]; then mv "$snap" "$HOME/.Trash/linux-src-$(date +%s)"; fi
+mkdir -p "$snap" "$base/logs"
+git -C "$repo" archive "$commit" | tar -x -C "$snap"
+git -C "$repo" rev-parse "$commit" > "$base/logs/commit.txt"
+init_flag="--init"; [ -n "${NO_INIT:-}" ] && init_flag=""
+exec docker run --rm $init_flag --name aiia-linux-check -e CUSTOM --cpus "${LINUX_CPUS:-8}" --memory 12g \
+  -v "$snap":/snap:ro -v "$base":/checks:ro -v "$base/logs":/logs \
+  -v aiia-opt-rustup:/opt/rustup -v aiia-opt-cargo:/opt/cargo -v aiia-target:/target \
+  rust:1.94.0-trixie bash /checks/inner.sh "$@"

@@ -1,0 +1,100 @@
+# original first line: #!/usr/bin/env python3
+"""Apply the recounted numbers to audit.md. Safe to run again. Run it after the last code change.
+
+The numbers come from /private/tmp/audit-counts.py (git ls-files, no .min.js, .br, .gz).
+"""
+
+import pathlib
+import re
+import subprocess
+import sys
+
+root = pathlib.Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+path = root / "docs/rust-rewrite/audit.md"
+text = path.read_text()
+
+counts = subprocess.run(
+    ["python3", "/private/tmp/audit-counts.py"], capture_output=True, text=True, cwd=root, check=True
+).stdout
+table = {}
+for line in counts.splitlines():
+    if "files=" in line and "lines=" in line:
+        name, rest = line.rsplit("files=", 1)
+        files, lines = rest.split("lines=")
+        table[name.strip()] = (int(files.strip()), int(lines.replace(",", "").strip()))
+
+
+def n(value):
+    return f"{value:,}"
+
+
+def regex(pattern, new):
+    global text
+    text, count = re.subn(pattern, new, text)
+    if count != 1:
+        print("pattern matched", count, "times:", pattern, file=sys.stderr)
+        sys.exit(1)
+
+
+def literal(old, new):
+    """Replace a literal that must occur once. If `new` is already there, do nothing."""
+    global text
+    if old in text:
+        if text.count(old) != 1:
+            print("literal found", text.count(old), "times:", old[:80], file=sys.stderr)
+            sys.exit(1)
+        text = text.replace(old, new)
+    elif new not in text:
+        print("neither the old nor the new text is there:", old[:80], file=sys.stderr)
+        sys.exit(1)
+
+
+rust_files, rust_lines = table["Rust"]
+regex(r"Rust 有 \d+ 个文件，[\d,]+ 行", f"Rust 有 {rust_files} 个文件，{n(rust_lines)} 行")
+
+browser = table["node tools/browser/"]
+assert browser[0] == 25, browser
+regex(r"`tools/browser` 25 个 [\d,]+ 行", f"`tools/browser` 25 个 {n(browser[1])} 行")
+
+tests = table["python tests/"]
+regex(r"`tests/` \d+ 个文件 [\d,]+ 行", f"`tests/` {tests[0]} 个文件 {n(tests[1])} 行")
+
+mcp_clients = table["python tools/mcp-clients/"]
+assert mcp_clients == (1, 212), mcp_clients
+literal(
+    "`tools/cutover/` 17 个 2,754 行；`tools/ui-dev/` 3 个 578 行 |",
+    "`tools/cutover/` 17 个 2,754 行；`tools/ui-dev/` 3 个 578 行；`tools/mcp-clients/` 1 个 212 行 |",
+)
+literal(
+    "`scripts/*.py`、`tools/cutover/`、`tools/ui-dev/` |",
+    "`scripts/*.py`、`tools/cutover/`、`tools/ui-dev/`、`tools/mcp-clients/`（第二个真实 MCP 客户端，官方 Python SDK） |",
+)
+literal(
+    "| 录制器必须跑 Python 基线。其余服务于留下的前端资源脚本（i18n 检查、压缩、预压缩、版本检查） |",
+    "| 录制器必须跑 Python 基线。MCP 客户端要 `import mcp`，只有基线的环境装了它。其余服务于留下的前端资源脚本（i18n 检查、压缩、预压缩、版本检查） |",
+)
+
+# the numbers that did not change since the last count: fail loudly if they drift
+fixed = {
+    "static js (all tracked, no .min)": (23, 3612),
+    "vscode .js": (36, 18701),
+    "vscode .ts": (13, 6622),
+    "vscode .mjs": (3, 259),
+    "node tools/golden/": (68, 27114),
+    "node tools/vscode-connect/": (11, 3641),
+    "node tools/ui-dev/": (3, 630),
+    "node tools/lottie-parity/": (1, 503),
+    "node scripts/": (4, 1240),
+    "python tools/golden/": (204, 77249),
+    "python scripts/": (28, 8745),
+    "python tools/cutover/": (17, 2754),
+    "python tools/ui-dev/": (3, 578),
+    "boot.js": (1, 39),
+}
+for name, want in fixed.items():
+    if table[name] != want:
+        print("a number that the text states has changed:", name, table[name], "text has", want, file=sys.stderr)
+        sys.exit(1)
+
+path.write_text(text)
+print("applied", rust_files, rust_lines, browser, tests)

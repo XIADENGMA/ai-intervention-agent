@@ -1,0 +1,37 @@
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s
+     Running tests/vectors_config_paths.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/fe5570a5b2d321ad/out/vectors_config_paths-fe5570a5b2d321ad)
+
+running 3 tests
+test directory_rules_match_python ... ok
+test config_file_search_matches_python ... ok
+test user_mode_matches_python ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.32s
+
+     Running tests/vectors_config_toml.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/fa9e10a0d1f56787/out/vectors_config_toml-fa9e10a0d1f56787)
+
+running 7 tests
+test values_that_json_cannot_hold ... ok
+test parsing_matches_python ... ok
+test comparators_match_python ... ok
+test fresh_dump_matches_python ... ok
+test network_security_save_matches_python ... ok
+test check_of_written_text_matches_python ... ok
+test save_keeps_comments_like_python ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+     Running tests/vectors_config_toml_edits.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/74c68dea6415cf37/out/vectors_config_toml_edits-74c68dea6415cf37)
+
+running 1 test
+test saves_that_move_an_item_match_tomlkit ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+
+     Running tests/vectors_tasks_restore.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/abd2c63ce9291b67/out/vectors_tasks_restore-abd2c63ce9291b67)
+
+running 1 test
+test restores_match_python ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s

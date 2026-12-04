@@ -1,0 +1,70 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s
+     Running tests/service_client.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/24c1e9937b0afb99/out/service_client-24c1e9937b0afb99)
+
+running 8 tests
+test a_port_out_of_range_is_refused_and_named ... ok
+test a_listening_port_is_running_and_a_closed_one_is_not ... ok
+test a_dead_port_gets_no_http_request ... ok
+test the_update_posts_json_to_the_update_route_with_the_key_order_of_python ... ok
+test a_redirect_is_not_followed_by_a_check ... ok
+test a_wildcard_host_is_reached_through_localhost ... ok
+test the_health_check_wants_the_answer_of_this_service ... ok
+test the_state_of_the_port_is_up_gone_or_error ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.01s
+
+     Running tests/service_manager.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/705621ef207e201b/out/service_manager-705621ef207e201b)
+
+running 28 tests
+test a_port_that_is_out_of_range_is_a_value_error ... ok
+test a_program_that_may_not_run_is_permission_denied ... ok
+test a_program_that_is_not_there_is_file_not_found ... ok
+test a_process_that_ends_at_once_is_process_exited ... ok
+test an_older_web_ui_stays_when_replacing_is_switched_off ... ok
+test a_foreign_program_on_the_port_is_a_port_in_use_error ... ok
+test a_start_error_is_forgiven_when_a_web_ui_answers_after_all ... ok
+test a_process_that_ended_is_forgiven_when_another_web_ui_answers ... ok
+test a_second_call_finds_the_web_ui_that_the_first_one_started ... ok
+test terminating_an_unknown_name_is_a_success_that_does_nothing ... ok
+test any_other_start_error_is_start_failed ... ok
+test a_start_that_the_caller_gave_up_on_still_ends ... ok
+test calls_at_the_same_time_start_one_web_ui ... ok
+test a_web_ui_that_is_gone_before_the_close_counts_as_replaced ... ok
+test an_older_web_ui_that_refuses_to_close_is_asked_once ... ok
+test two_providers_of_one_user_start_one_web_ui_between_them ... ok
+test a_process_that_only_used_a_web_ui_has_nothing_to_clean ... ok
+test an_older_web_ui_that_holds_a_task_is_kept_for_now ... ok
+test starts_a_web_ui_when_none_runs ... ok
+test uses_a_web_ui_that_runs_and_takes_a_lease_on_it ... ok
+test cleanup_gives_the_lease_back_when_nobody_did ... ok
+test the_web_ui_that_this_process_started_is_stopped_at_the_end ... ok
+test a_process_that_ended_by_itself_is_cleaned_without_a_signal ... ok
+test an_older_web_ui_that_nobody_uses_is_replaced ... ok
+test the_web_ui_stays_while_another_process_holds_a_lease ... ok
+test an_older_web_ui_that_does_not_go_away_is_kept ... ok
+test a_process_that_never_listens_is_a_start_timeout_and_is_stopped ... ok
+test a_process_that_ignores_sigterm_is_killed ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.04s
+
+     Running tests/static_routes.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/7d066ed8daac9ddc/out/static_routes-7d066ed8daac9ddc)
+
+running 16 tests
+test doubled_slashes_redirect_to_the_merged_path ... ok
+test the_cut_loader_keeps_the_config_and_the_typeset_hook ... ok
+test options_is_answered_by_the_rule ... ok
+test a_directory_is_not_a_file ... ok
+test a_range_gets_206_and_a_bad_range_gets_416 ... ok
+test head_has_the_headers_of_get_and_no_body ... ok
+test a_missing_file_is_a_404_that_is_never_cached ... ok
+test a_path_that_leaves_the_directory_is_a_404 ... ok
+test a_method_the_rule_does_not_take_gets_405 ... ok
+test a_conditional_request_gets_304_with_the_entity_headers_dropped ... ok
+test the_cache_lifetime_follows_the_prefix_and_the_version ... ok
+test the_main_page_carries_the_nonce_of_its_csp_header ... ok
+test pages_are_compressed_like_flask_compress_does ... ok
+test every_shipped_file_is_served_with_the_bytes_on_disk ... ok
+test hostile_requests_never_panic_or_fail_with_a_5xx ... ok
+test every_shipped_file_answers_as_python_does ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.35s

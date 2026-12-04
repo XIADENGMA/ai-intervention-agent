@@ -1,0 +1,126 @@
+Linux failures of the cadence tests of tests/gap_mcp_wait.rs
+
+Where this comes from
+    The Linux run of the final verification on 2dfdf99a failed two tests of gap_mcp_wait in
+    the stage 06-test. Two stages of that run failed: 06-test (this file) and 08-mcp-verify
+    (see mcp-wait-gap.txt). The other ten passed. The same tests passed on the Mac every time.
+
+What failed
+    The tests that check how often the wait asks the Web UI for the task. The fast interval of
+    these tests is 100 ms. A test runs on one thread. The container has a quota of CPU, and a
+    host that is busy stops that thread for a tenth of a second now and then. The windows of
+    the four cadence tests were fixed in time and had thin margins, so a stall failed them.
+
+The two panics of the Linux run (06-test.log), with the times of the polls in seconds:
+    thread 'a_slow_event_stream_keeps_the_fast_interval_until_it_is_open' (11994) panicked at crates/ai-intervention-agent/tests/gap_mcp_wait.rs:150:5:
+    [0.0004957919999999984, 0.191110266, 0.441275966, 0.552695791, 1.026592266, 1.028718684]
+    thread 'when_sse_ends_the_poll_wakes_and_returns_to_the_fast_interval' (12017) panicked at crates/ai-intervention-agent/tests/gap_mcp_wait.rs:140:5:
+    [0.0004405420000000021, 0.354784315, 0.5648750029999999, 0.757668936, 0.950462077, 1.130245465, 1.130395798, 1.131292798]
+
+    Several gaps between polls are 180 to 470 ms where the fast interval is 100 ms.
+
+Before the change: the same target 12 times in the container at 6 CPUs, on 2dfdf99a (99-custom.log):
+    run 1
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.06s
+    run 2
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.13s
+    run 3
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.02s
+    run 4
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.01s
+    run 5
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.01s
+    run 6
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.01s
+    run 7
+    test a_slow_event_stream_keeps_the_fast_interval_until_it_is_open ... FAILED
+    thread 'a_slow_event_stream_keeps_the_fast_interval_until_it_is_open' (407) panicked at crates/ai-intervention-agent/tests/gap_mcp_wait.rs:150:5:
+    test result: FAILED. 29 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.09s
+    run 8
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.07s
+    run 9
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.05s
+    run 10
+    test a_slow_event_stream_keeps_the_fast_interval_until_it_is_open ... FAILED
+    thread 'a_slow_event_stream_keeps_the_fast_interval_until_it_is_open' (530) panicked at crates/ai-intervention-agent/tests/gap_mcp_wait.rs:150:5:
+    test result: FAILED. 29 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.98s
+    run 11
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.00s
+    run 12
+    test a_slow_event_stream_keeps_the_fast_interval_until_it_is_open ... FAILED
+    thread 'a_slow_event_stream_keeps_the_fast_interval_until_it_is_open' (612) panicked at crates/ai-intervention-agent/tests/gap_mcp_wait.rs:155:5:
+    test result: FAILED. 29 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.98s
+    3 of 12 runs failed, each time a_slow_event_stream_keeps_the_fast_interval_until_it_is_open,
+    at gap_mcp_wait.rs:150 (twice) and :155. The host passed 15 of 15 runs of the old tests, so the
+    failure shows only on a machine that stalls.
+
+The change, commit 6ec16ef9 (tests only, product code unchanged)
+    The fake Web UI of the test support now records when the stream of events first answered
+    (FakeUi::stream_opened_at). The windows of the four tests follow that moment and not a fixed
+    time. The bars are two or three polls where nine are due. A wrong cadence still fails every
+    time: a poll that took the 30 s safety net too early finds no poll where two are due, and a
+    poll that did not wake at the end of the stream finds none after it.
+
+Mutation proofs (output of evidence/final/scripts/mut-gmw.sh.txt). Each mutation of
+src/mcp/feedback.rs was undone with git checkout, and git status shows the file unchanged
+afterwards:
+    == M1 the flag is set before the stream is open
+    test when_sse_ends_the_poll_wakes_and_returns_to_the_fast_interval ... ok
+    test a_slow_event_stream_keeps_the_fast_interval_until_it_is_open ... FAILED
+    test with_sse_connected_the_poll_waits_for_the_safety_net ... ok
+    test without_sse_the_poll_repeats_at_the_fast_interval ... ok
+    test result: FAILED. 29 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.31s
+    == M2 the end of the stream does not wake the poll
+    test a_slow_event_stream_keeps_the_fast_interval_until_it_is_open ... ok
+    test when_sse_ends_the_poll_wakes_and_returns_to_the_fast_interval ... FAILED
+    test with_sse_connected_the_poll_waits_for_the_safety_net ... ok
+    test without_sse_the_poll_repeats_at_the_fast_interval ... FAILED
+    test result: FAILED. 21 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.02s
+    == M3 the poll keeps the fast interval with a connected stream
+    test a_slow_event_stream_keeps_the_fast_interval_until_it_is_open ... FAILED
+    test when_sse_ends_the_poll_wakes_and_returns_to_the_fast_interval ... FAILED
+    test with_sse_connected_the_poll_waits_for_the_safety_net ... FAILED
+    test without_sse_the_poll_repeats_at_the_fast_interval ... ok
+    test result: FAILED. 27 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.30s
+    == restored:
+           0
+    M1 fails 1 test, M2 fails 9 and M3 fails 3. In each case the test that is named for the rule
+    fails: a_slow_event_stream_keeps_the_fast_interval_until_it_is_open for M1,
+    when_sse_ends_the_poll_wakes_and_returns_to_the_fast_interval for M2 and
+    with_sse_connected_the_poll_waits_for_the_safety_net for M3.
+
+After the change, on 6ec16ef9
+    Host, the target 10 times:                  10 of 10 runs passed
+    Container, 6 CPUs, the target 30 times:     30 of 30 runs passed (before: 9 of 12)
+    Container, 1 CPU, the target 20 times:      20 of 20 runs passed (22 s a run, because one
+                                                thread runs the 30 tests one after the other)
+
+The container loop at 6 CPUs, first and last lines (99-custom.log):
+    run 1
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.03s
+    run 2
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.98s
+    ...
+    run 29
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.02s
+    run 30
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.04s
+
+The container loop at 1 CPU, first and last lines:
+    run 1
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.44s
+    run 2
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.41s
+    ...
+    run 19
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.48s
+    run 20
+    test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.67s
+
+Gates of the commit
+    cargo fmt --all --check                                        passed
+    cargo clippy --workspace --all-targets -- -D warnings          passed
+
+What this does not show
+    The new tests were not run for hours. 30 + 20 + 10 runs without a failure, against 3 of 12
+    before, is the evidence. The full Linux run on the final commit is in evidence/final/linux/.

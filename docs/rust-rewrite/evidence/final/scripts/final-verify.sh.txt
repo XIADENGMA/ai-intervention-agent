@@ -1,0 +1,75 @@
+# original first line: #!/bin/bash
+# usage: final-verify.sh <outdir>
+# The final verification of the Rust tree on a quiet machine, with the pinned toolchain.
+# Every stage writes its raw output to <outdir>/<stage>.txt. <outdir>/summary.txt has one line per
+# stage: the exit code and the seconds. The tree must be clean, so that the evidence names a commit.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+cd "$repo" || exit 1
+OUT=${1:?usage: final-verify.sh <outdir>}
+mkdir -p "$OUT"
+: > "$OUT/summary.txt"
+
+if [ -n "$(git status --porcelain)" ]; then
+  echo "the tree is not clean:" >&2
+  git status --porcelain >&2
+  exit 1
+fi
+
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH"
+hash -r
+export CARGO_TARGET_DIR=${AIIA_TARGET:-/private/tmp/aiia-target-lead-1100}
+export CARGO_BUILD_JOBS=8
+export UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw
+ORACLE_ROOT=/private/tmp/aiia-oracle
+ORACLE_PY=$repo/.venv/bin/python
+RELEASE=$CARGO_TARGET_DIR/release/ai-intervention-agent
+# The Rust checks run with no Python variable: a test that needs the oracle must skip, never pass.
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_CANDIDATE_BIN AIIA_RUST_BINARY
+
+stage() { # stage NAME COMMAND...   (the command is a bash string)
+  local name=$1; shift
+  local start=$SECONDS
+  echo "== $name $(date +%T)" >> "$OUT/summary.txt"
+  bash -c "$*" > "$OUT/$name.txt" 2>&1
+  local rc=$?
+  echo "   exit $rc after $((SECONDS - start)) s" >> "$OUT/summary.txt"
+  return 0
+}
+
+oracle='export AIIA_ORACLE_ROOT='"$ORACLE_ROOT"' AIIA_ORACLE_PYTHON='"$ORACLE_PY"' AIIA_RUST_BINARY='"$RELEASE"';'
+
+stage 00-state 'git rev-parse HEAD; git log -1 --format=%cI; git describe --tags --always; rustc -V; cargo -V; node -v; uname -a; sysctl -n hw.ncpu; uptime'
+stage 01-main-untouched 'tools/check-main-untouched.sh'
+stage 02-no-python-files 'git ls-files src crates | rg "\.py$"; echo "matches: $?  (1 means none)"'
+stage 03-fmt 'cargo fmt --all -- --check'
+stage 04-clippy 'cargo clippy --workspace --all-targets -- -D warnings'
+# The rust-objcopy of this toolchain looks for libLLVM.dylib next to rustlib and not in lib/, so cargo
+# cannot strip the binary unless it is told where lib/ is. Only the build gets the variable.
+stage 05-build "DYLD_LIBRARY_PATH=\$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib cargo xtask build; echo \"build exit: \$?\"; ls -l $RELEASE; echo \"symbols: \$(nm $RELEASE 2>/dev/null | wc -l)\""
+stage 05b-lottie-scan 'cargo xtask lottie-scan'
+stage 06-test 'cargo test --workspace --no-fail-fast'
+stage 07-contract-verify-release "cargo xtask contract verify --binary $RELEASE"
+stage 08-contract-coverage 'cargo xtask contract coverage'
+stage 09-mcp-verify-release "cargo xtask contract mcp-verify --slow --binary $RELEASE"
+stage 10-e2e 'cargo xtask e2e'
+stage 10b-python-sdk-client "$ORACLE_PY tools/mcp-clients/python_sdk.py $RELEASE"
+stage 11-named-mcp 'cargo test -p ai-intervention-agent --test gap_mcp_failures --test mcp_feedback_flow'
+stage 12-named-sse 'cargo test -p ai-intervention-agent --test vectors_sse_bus --test vectors_sse_format'
+stage 13-named-config 'cargo test -p ai-intervention-agent --test vectors_config_toml --test vectors_config_toml_edits --test vectors_config_paths --test vectors_tasks_restore'
+stage 15-browser-all "$oracle tools/browser/run-all.sh"
+stage 16-browser-k-matrix "$oracle tools/browser/run-all.sh --only k_matrix"
+stage 17-browser-k-matrix-control "$oracle node tools/browser/k_matrix.mjs --control"
+stage 18-vscode-connect "$oracle tools/vscode-connect/run.sh"
+stage 19-cutover-evidence 'uv run python tools/cutover/check_evidence.py --all; uv run python tools/cutover/run.py files-check; uv run python tools/cutover/run.py stats'
+stage 20-pytest 'uv run pytest -q -o log_cli=false -n 4 --dist=loadfile'
+stage 21-pre-commit 'uv run pre-commit run --all-files'
+# The commands of the tools job of .github/workflows/test.yml, one by one (not `make ci`: it runs `uv sync`).
+stage 21b-ci-tools-job '/private/tmp/ci-tools.sh'
+stage 22-audit-links 'python3 /private/tmp/audit-check/links.py'
+for i in 1 2 3 4 5; do
+  stage "23-flaky-$i" 'cargo test -p ai-intervention-agent --test static_routes --test service_manager --test service_client'
+done
+stage 24-state-after 'git status --porcelain; git rev-parse HEAD'
+echo "== all stages ended $(date +%T)" >> "$OUT/summary.txt"

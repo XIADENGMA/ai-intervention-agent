@@ -1,0 +1,71 @@
+# original first line: #!/usr/bin/env python3
+"""Recount the files and lines of the section 'still JavaScript or Python' of audit.md.
+
+Reads `git ls-files` only (never the working tree beyond those files). A line is a newline-terminated
+line of text. Prints one line per category, in the order of the table.
+"""
+
+import subprocess
+import sys
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+files = subprocess.run(
+    ["git", "-C", REPO, "ls-files", "-z"], capture_output=True, check=True
+).stdout.decode().split("\0")
+files = [f for f in files if f]
+
+
+def lines(path):
+    try:
+        data = open(f"{REPO}/{path}", "rb").read()
+    except OSError:
+        return 0
+    if not data:
+        return 0
+    return data.count(b"\n") + (0 if data.endswith(b"\n") else 1)
+
+
+def counted(selected):
+    selected = sorted(selected)
+    return len(selected), sum(lines(f) for f in selected)
+
+
+def skip_generated(path):
+    return path.endswith((".min.js", ".min.css", ".br", ".gz"))
+
+
+rows = {}
+rows["Rust"] = counted(f for f in files if f.endswith(".rs"))
+static_js = [f for f in files if "/static/js/" in f and f.endswith(".js") and not skip_generated(f)]
+rows["static js (all tracked, no .min)"] = counted(static_js)
+print("--- tracked JS under static/js (names):")
+for f in sorted(static_js):
+    print("   ", f, lines(f))
+
+vscode = [f for f in files if f.startswith("packages/vscode/")]
+rows["vscode .js"] = counted(f for f in vscode if f.endswith(".js") and not skip_generated(f))
+rows["vscode .ts"] = counted(f for f in vscode if f.endswith(".ts"))
+rows["vscode .mjs"] = counted(f for f in vscode if f.endswith(".mjs"))
+
+
+def node(prefix):
+    return counted(
+        f for f in files if f.startswith(prefix) and f.endswith((".mjs", ".js", ".cjs")) and not skip_generated(f)
+    )
+
+
+def py(prefix):
+    return counted(f for f in files if f.startswith(prefix) and f.endswith(".py"))
+
+
+for p in ("tools/golden/", "tools/browser/", "tools/vscode-connect/", "tools/ui-dev/", "tools/lottie-parity/", "scripts/"):
+    rows[f"node {p}"] = node(p)
+for p in ("tests/", "tools/golden/", "scripts/", "tools/cutover/", "tools/ui-dev/", "tools/mcp-clients/"):
+    rows[f"python {p}"] = py(p)
+
+rows["boot.js"] = counted(f for f in files if f == "crates/aiia-ui/loader/boot.js")
+rows["tools/lottie-parity (all js/mjs/rs excluded rs)"] = node("tools/lottie-parity/")
+
+width = max(len(k) for k in rows)
+for key, (n, total) in rows.items():
+    print(f"{key:<{width}}  files={n:<5} lines={total:,}")

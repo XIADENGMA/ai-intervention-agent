@@ -1,0 +1,29 @@
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running tests/vectors_sse_bus.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/cac8ad1fe76db766/out/vectors_sse_bus-cac8ad1fe76db766)
+
+running 10 tests
+test every_script_has_a_group ... ok
+test payloads_and_names_match_python ... ok
+test heartbeats_and_the_token_guard_match_python ... ok
+test backpressure_matches_python ... ok
+test latency_stats_match_python ... ok
+test last_event_id_inputs_match_python ... ok
+test head_and_the_stats_route_match_python ... ok
+test replay_and_ids_match_python ... ok
+test schema_modes_match_python ... ok
+test size_and_cardinality_limits_match_python ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/vectors_sse_format.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/cb1dfcb1cb27ac30/out/vectors_sse_format-cb1dfcb1cb27ac30)
+
+running 6 tests
+test gap_warning_payloads_match_python ... ok
+test the_schema_mode_matches_python ... ok
+test heartbeat_payloads_match_python ... ok
+test oversize_drop_payloads_match_python ... ok
+test serialized_payloads_match_python ... ok
+test the_byte_limit_matches_python ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

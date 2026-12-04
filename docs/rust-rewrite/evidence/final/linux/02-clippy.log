@@ -1,0 +1,11 @@
+    Checking aiia-types v1.9.2 (/work/crates/aiia-types)
+    Checking aiia-contract v1.9.2 (/work/crates/aiia-contract)
+   Compiling ai-intervention-agent v1.9.2 (/work/crates/ai-intervention-agent)
+    Checking aiia-ui-render v1.9.2 (/work/crates/aiia-ui-render)
+    Checking aiia-ui-lottie v1.9.2 (/work/crates/aiia-ui-lottie)
+    Checking aiia-ui-web v1.9.2 (/work/crates/aiia-ui-web)
+    Checking aiia-lottie-probe v1.9.2 (/work/tools/lottie-parity/probe)
+    Checking aiia-ui-core v1.9.2 (/work/crates/aiia-ui-core)
+    Checking xtask v1.9.2 (/work/xtask)
+    Checking aiia-ui v1.9.2 (/work/crates/aiia-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.20s

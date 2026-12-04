@@ -1,0 +1,4 @@
+s4_submit chromium 168/168
+  K-02 Rust-page console: 14 errors, 9 warnings and 0 page errors that no check allowed; 22 lines allowed; 21 Rust pages
+s5_composer chromium 383/383
+  K-02 Rust-page console: 21 errors, 0 warnings and 0 page errors that no check allowed; 16 lines allowed; 33 Rust pages
