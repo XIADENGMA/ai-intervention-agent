@@ -1,5 +1,9 @@
 [
   {
+    "id": "C01",
+    "why": "The 200 answer of GET / carries 'wasm-unsafe-eval' after 'self' in script-src of its Content-Security-Policy, for all five origins of the check (panel, self, localhost, foreign, null). The page is a WebAssembly module now, and a browser refuses to compile one without that token. 'unsafe-eval' stays blocked. The diff lists this header and no other. Every other answer keeps the header of the oracle. Decision rows: cutover-src (the server always serves the WebAssembly page and only GET / and HEAD / carry the token), frontend (the server must add the token)."
+  },
+  {
     "id": "C50",
     "why": "Vary names the same two fields in another order when Flask builds the answer in an error handler (the 404 of a font that is not there). Flask-CORS adds Origin first there and Flask-Compress then appends Accept-Encoding. The Rust pipeline puts Accept-Encoding first on every answer. The contract compares vary as a set, and HTTP gives the list no order. Decision row: vscode-connect, vary-order."
   },

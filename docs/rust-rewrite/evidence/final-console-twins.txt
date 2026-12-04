@@ -1,0 +1,128 @@
+Console lines of the old page that the Rust page does not print (static scan)
+=============================================================================
+
+Found while fixing I-03 (see final-i03-old-warning.txt): the old page prints "Failed to fetch feedback prompts; using
+in-memory defaults: Error: HTTP 429" when /api/get-feedback-prompts fails. The Rust page keeps its prompts and prints
+nothing (crates/aiia-ui/src/tasks_sync/net.rs, read_prompts). The question was how far this goes.
+
+The script below reads every console.warn and console.error call of the old page whose first argument is a string
+literal (the static/js files of the tag python-oracle-final, without the .min.js files and the vendor libraries).
+For each one it looks for the first 28 characters of the literal in the sources of the crates aiia-ui*. The scan is
+approximate: a text that is not found can have another wording in Rust, and a call that cannot happen in Rust (a
+browser API that Rust does not call) has no twin on purpose. It is a lower bound for the difference, not a verdict.
+
+"""For every console.warn / console.error call of the old page whose first argument is a string
+literal, look for the first 28 characters of that literal in the Rust UI sources. Static, approximate."""
+import pathlib, re, sys
+old = pathlib.Path("/private/tmp/aiia-oracle/src/ai_intervention_agent/static/js")
+rust_root = pathlib.Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates")
+skip = re.compile(r"(\.min\.js|lottie|tex-mml|marked|prism|mathjax\.js$)")
+rust_text = ""
+for p in rust_root.glob("aiia-ui*/src/**/*.rs"):
+    rust_text += p.read_text(errors="replace") + "\n"
+call = re.compile(r"console\.(warn|error)\(\s*(?:`([^`]*)`|\"((?:[^\"\\]|\\.)*)\"|'((?:[^'\\]|\\.)*)')", re.S)
+rows = []
+for p in sorted(old.glob("*.js")):
+    if skip.search(p.name):
+        continue
+    text = p.read_text(errors="replace")
+    for m in call.finditer(text):
+        lit = next(g for g in m.groups()[1:] if g is not None)
+        lit = re.sub(r"\$\{[^}]*\}", "", lit).strip()
+        key = lit[:28].strip()
+        if len(key) < 8:
+            continue
+        line = text.count("\n", 0, m.start()) + 1
+        found = key in rust_text
+        rows.append((p.name, line, m.group(1), key, found))
+total = len(rows)
+missing = [r for r in rows if not r[4]]
+print(f"old console.warn/error calls with a literal first argument: {total}")
+print(f"  text found in the Rust UI sources: {total - len(missing)}")
+print(f"  text not found: {len(missing)}")
+for name, line, kind, key, _ in missing:
+    print(f"    {name}:{line} {kind} {key!r}")
+
+Output:
+old console.warn/error calls with a literal first argument: 128
+  text found in the Rust UI sources: 58
+  text not found: 70
+    app.js:6 warn 'Detected 0.0.0.0 host; auto-'
+    app.js:17 error '[global error]'
+    app.js:20 error '[unhandled rejection]'
+    app.js:133 warn 'marked raw HTML config faile'
+    app.js:145 warn 'marked CJK emphasis config f'
+    app.js:524 error 'Lottie animation init failed'
+    app.js:727 warn 'MathJax render failed:'
+    app.js:1040 warn 'loadConfig: #description not'
+    app.js:1059 warn 'loadConfig: #options-contain'
+    app.js:1109 warn 'Page state update skipped: #'
+    app.js:1797 warn 'submitFeedback: feedback-tex'
+    app.js:1971 error 'Submit failed:'
+    app.js:2025 error 'Close UI failed:'
+    app.js:2507 warn 'Settings or notification man'
+    dom-security.js:101 warn 'Open image preview failed:'
+    image-upload.js:156 error 'createObjectURL failed:'
+    image-upload.js:173 error 'Revoke object URL failed:'
+    image-upload.js:185 error 'Revoke URL failed:'
+    image-upload.js:517 warn 'Image compression: max attem'
+    image-upload.js:795 error 'Image processing failed:'
+    image-upload.js:836 error 'Image preview container #ima'
+    image-upload.js:1045 error 'File processing failed:'
+    image-upload.js:1251 warn 'Clipboard data URI too large'
+    image-upload.js:1271 warn 'Failed to parse clipboard da'
+    keyboard-shortcuts.js:150 error '[KeyboardShortcuts] Error wh'
+    keyboard-shortcuts.js:180 warn '[KeyboardShortcuts] Shortcut'
+    mathjax-loader.js:51 warn 'MathJax render failed:'
+    mathjax-loader.js:61 warn 'MathJax render failed:'
+    multi_task.js:396 warn 'Saving the feedback form of'
+    multi_task.js:405 warn 'Loading the feedback form of'
+    multi_task.js:802 error 'Deep link task switch failed'
+    multi_task.js:831 warn 'Failed to fetch feedback pro'
+    multi_task.js:1808 error 'Failed to fetch task list:'
+    multi_task.js:1961 warn 'Task polling stopped; auto-r'
+    multi_task.js:2408 warn 'Tab bar container not found;'
+    multi_task.js:2418 error 'Retry failed; tab bar contai'
+    multi_task.js:2799 warn 'Load task details failed, bu'
+    multi_task.js:2805 error 'Switch task failed:'
+    multi_task.js:2887 warn 'Showing the options of the a'
+    multi_task.js:3066 warn 'MathJax render failed:'
+    multi_task.js:3070 error 'Update description failed:'
+    multi_task.js:3422 warn 'Typing auto-extend network e'
+    multi_task.js:3564 warn 'Skip auto-submit for : resub'
+    multi_task.js:3699 error 'Could not show the submit fa'
+    multi_task.js:3820 error 'Submit task failed:'
+    multi_task.js:3838 error 'Submit task feedback failed:'
+    multi_task.js:3964 warn 'Initial parallel fetch faile'
+    notification-manager.js:599 warn 'Audio file load failed :'
+    notification-manager.js:693 error 'Show notification failed:'
+    notification-manager.js:841 error 'Audio playback error:'
+    notification-manager.js:980 warn 'Notification execution error'
+    notification-manager.js:1017 warn 'dispatchEvent failed (fallin'
+    notification-manager.js:1388 warn 'Cannot monitor localStorage'
+    settings-manager.js:573 error 'Save settings failed:'
+    settings-manager.js:1433 warn 'Copy LAN url failed:'
+    settings-manager.js:1457 warn 'SettingsManager init failed'
+    settings-manager.js:1497 warn 'Refresh settings on open fai'
+    settings-manager.js:1503 warn 'Refresh feedback config on o'
+    settings-manager.js:2190 warn 'Apply language preference fa'
+    settings-manager.js:2227 warn 'Refresh status rows failed:'
+    theme.js:103 warn 'Cannot load theme preference'
+    theme.js:239 warn 'Invalid theme:'
+    tri-state-panel-bootstrap.js:19 warn '[tri-state-panel] window.AII'
+    tri-state-panel-bootstrap.js:84 warn '[tri-state-panel] no root el'
+    tri-state-panel-bootstrap.js:90 error '[tri-state-panel] loader pro'
+    tri-state-panel-bootstrap.js:110 error '[tri-state-panel] controller'
+    tri-state-panel-bootstrap.js:150 error '[tri-state-panel] loader fai'
+    tri-state-panel-bootstrap.js:165 error '[tri-state-panel] loader alr'
+    tri-state-panel-loader.js:20 error '@aiia/tri-state-panel loader'
+    tri-state-panel.js:100 error '@aiia/tri-state-panel onActi'
+
+What this means
+---------------
+- No check of the final verification compares the console of the old page with the console of the Rust page, apart
+  from the lines that single checks name (for example D-detail: "Load task details failed: Task not found", once).
+- The difference has no effect that a user sees: the lines are developer diagnostics. The Rust pages print their own
+  "[aiia]" lines, and the K-02 summary of every browser script counts the errors and warnings that no check allowed.
+- Severity low, confidence high for the one line that was read in the source, medium for the others (static scan).
+- The audit lists this under the points for the user: port the lines that make sense, or leave them out.

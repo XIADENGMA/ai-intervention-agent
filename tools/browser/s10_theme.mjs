@@ -180,14 +180,25 @@ const call = (page, name, ...rest) =>
 // the rows late in a minute get a 429 on that route. Both pages see it (the baseline run printed
 // the same console line for the old page in WebKit). The status is allowed for that route only: a
 // 429 line counts as allowed while this page has a 429 answer of the route that is not used up yet.
+// The old page also says it in its own words, one warning for each failed answer (`multi_task.js`,
+// `fetchFeedbackPromptsFresh`: "Failed to fetch feedback prompts; using in-memory defaults: Error:
+// HTTP 429"). WebKit prints that warning and may print no line for the status. The two kinds of
+// line have each their own count, and both counts are the number of 429 answers of the route.
 const LIMITED_ROUTE = "/api/get-feedback-prompts";
+const OLD_PROMPTS_WARNING = /^Failed to fetch feedback prompts; using in-memory defaults:[\s\S]*HTTP 429/;
 allowNoise(/status of 429/i, `the oracle limits ${LIMITED_ROUTE} and both pages ask for it three times at the start`);
 const noise = (logs) => {
-  let spare = ((logs.page && logs.page.limitedPaths) || []).filter((path) => path === LIMITED_ROUTE).length;
+  const limited = ((logs.page && logs.page.limitedPaths) || []).filter((path) => path === LIMITED_ROUTE).length;
+  let spareStatus = limited;
+  let spareWarning = limited;
   return logs.console.filter((entry) => {
     if (!["error", "warning"].includes(entry.type)) return false;
-    if (spare > 0 && /status of 429/i.test(entry.text)) {
-      spare -= 1;
+    if (spareStatus > 0 && /status of 429/i.test(entry.text)) {
+      spareStatus -= 1;
+      return false;
+    }
+    if (spareWarning > 0 && OLD_PROMPTS_WARNING.test(entry.text)) {
+      spareWarning -= 1;
       return false;
     }
     return true;

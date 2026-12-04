@@ -969,8 +969,16 @@ async function detailsSection(E, browser, running) {
     const ringAtLoad = await ringNow();
     await sleep(2200);
     const rustDescription = await pair.fresh.page.evaluate(() => window.__s7.tokens("description", "loose"));
-    const oldDescription = await pair.old.page.evaluate(() => window.__s7.tokens("description", "loose"));
-    check(E, "D-detail", "the load of the details paints the description as the old page did", done === true && JSON.stringify(rustDescription) === JSON.stringify(oldDescription), rustDescription && oldDescription ? tokenDiff(rustDescription, oldDescription) : "no box");
+    const oldPainted = await pair.old.page.evaluate(() => window.__s7.tokens("description", "loose"));
+    // The old page paints the description once, at its start, and it does not paint the same prompt
+    // again. In WebKit that first paint can come before its language table, and `t` then hands back
+    // the key as the label of the image. The Rust page paints after its table is there. So an image
+    // label of the old page that is still the key, while the table is there now, is read as the
+    // label that the table gives. Nothing else is changed, and the number of such labels is shown.
+    const named = await pair.old.page.evaluate(() => window.AIIA_I18N.t("page.imageEnlargeNamed", { name: "icon" }));
+    const oldDescription = oldPainted && oldPainted.map((token) => token.replace('aria-label="page.imageEnlargeNamed"', `aria-label="${named}"`));
+    const lateLabels = oldPainted ? oldPainted.filter((token, at) => token !== oldDescription[at]).length : 0;
+    check(E, "D-detail", "the load of the details paints the description as the old page did", done === true && JSON.stringify(rustDescription) === JSON.stringify(oldDescription), rustDescription && oldDescription ? `${tokenDiff(rustDescription, oldDescription)}; ${lateLabels} labels of the old page were the key when it painted` : "no box");
     const asked = pair.fresh.net.since(mark).filter((url) => /\/api\/tasks\//.test(url)).map((url) => url.replace(/^https?:\/\/[^/]+/, ""));
     check(E, "D-detail", "the load asked for the details of the task once", asked.length === 1 && asked[0] === `/api/tasks/${id}`, JSON.stringify(asked));
     const probe = await probeLog(pair.fresh.page);

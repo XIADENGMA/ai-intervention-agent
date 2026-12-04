@@ -1,0 +1,84 @@
+I-03 of tools/browser/s10_theme.mjs: the old page warns about a 429 in its own words
+===================================================================================
+
+1. The failure
+--------------
+The check "old light: no console error or warning" failed in WebKit in the first round of the final
+verification (5458cd2d) and in the second round (6999fd1e). Chromium passed. The two lines:
+
+  first round:  [webkit] I-03 FAIL  old light: no console error or warning  ([{"type":"warning","text":"Failed to fetch feedback prompts; using in-memory defaults: Error: HTTP 429"},{"type":"warning","text":"Failed to fetch feedback prompts; using in-memory defaults: Error: HTTP 429"}])
+  second round: [webkit] I-03 FAIL  old light: no console error or warning  ([{"type":"warning","text":"Failed to fetch feedback prompts; using in-memory defaults: Error: HTTP 429"},{"type":"warning","text":"Failed to fetch feedback prompts; using in-memory defaults: Error: HTTP 429"}])
+
+2. Cause
+--------
+The oracle limits a route that has no limit of its own to 60 answers a minute. Both pages ask for
+/api/get-feedback-prompts three times when they start, and the script loads a page of each kind for every row,
+so the rows late in a minute get a 429 for that route. The harness already counts the line that the browser
+prints for the status ("... the server responded with a status of 429"), as far as the page has a recorded 429
+answer of that route. The old page also says it in its own words, one warning for each failed answer
+(multi_task.js, fetchFeedbackPromptsFresh, "Failed to fetch feedback prompts; using in-memory defaults:" and the
+error "HTTP 429"). The allowance for the status lines was there, and nothing covered the warnings, so the check
+failed on the two warnings of the old page. The Rust page prints nothing in this case (read_prompts in
+crates/aiia-ui/src/tasks_sync/net.rs returns None and the page keeps its prompts). That is a console-only
+difference from the old page and it is listed in the audit. The K-02 count of the Rust pages is not changed.
+
+3. The fix
+----------
+noise() in the script has two counts now, the line for the status and the old warning. Each of them is allowed up
+to the number of recorded 429 answers of /api/get-feedback-prompts of that page. A warning beyond the count, a
+warning with another status (HTTP 500), an error of another kind and a 429 of another route all stay noise.
+
+4. Proof of the filter on made-up logs
+--------------------------------------
+The script below takes noise() out of the file and runs it on seven logs. Run against the file at 6999fd1e it is
+wrong in four cases, and the first case is the failure above. Run against the fixed file it is right in all seven.
+
+// Takes the filter `noise` out of tools/browser/s10_theme.mjs and runs it on made-up console logs.
+const fs = require("fs");
+const src = fs.readFileSync(process.argv[2] || "tools/browser/s10_theme.mjs", "utf8");
+const start = src.indexOf("const LIMITED_ROUTE");
+const end = src.indexOf("const themeState");
+const body = src.slice(start, end).replace(/allowNoise\([^\n]*\n/, "");
+const noise = new Function(`${body}; return noise;`)();
+const warn = { type: "warning", text: "Failed to fetch feedback prompts; using in-memory defaults: Error: HTTP 429" };
+const status = { type: "error", text: "Failed to load resource: the server responded with a status of 429 (TOO MANY REQUESTS)" };
+const other = { type: "warning", text: "Failed to fetch feedback prompts; using in-memory defaults: Error: HTTP 500" };
+const stray = { type: "error", text: "something else" };
+const mk = (n, c, route = "/api/get-feedback-prompts") => ({ page: { limitedPaths: Array(n).fill(route) }, console: c });
+const show = (label, expect, logs) => {
+  const got = noise(logs).map((e) => e.text.slice(0, 44));
+  console.log(`${label.padEnd(52)} expect ${String(expect).padEnd(2)} got ${got.length} ${got.length === expect ? "ok" : "WRONG"}`);
+};
+show("2 answers of the route, 2 old warnings", 0, mk(2, [warn, warn]));
+show("2 answers, 2 old warnings and 2 status lines", 0, mk(2, [warn, status, warn, status]));
+show("no answer of the route, 1 old warning", 1, mk(0, [warn]));
+show("1 answer, 2 old warnings", 1, mk(1, [warn, warn]));
+show("2 answers, a warning with HTTP 500", 1, mk(2, [other]));
+show("2 answers, an error of another kind and 1 warning", 1, mk(2, [stray, warn]));
+show("2 answers of another route, 2 old warnings", 2, mk(2, [warn, warn], "/api/config"));
+
+Output, file at 6999fd1e (before):
+  2 answers of the route, 2 old warnings               expect 0  got 2 WRONG
+  2 answers, 2 old warnings and 2 status lines         expect 0  got 2 WRONG
+  no answer of the route, 1 old warning                expect 1  got 1 ok
+  1 answer, 2 old warnings                             expect 1  got 2 WRONG
+  2 answers, a warning with HTTP 500                   expect 1  got 1 ok
+  2 answers, an error of another kind and 1 warning    expect 1  got 2 WRONG
+  2 answers of another route, 2 old warnings           expect 2  got 2 ok
+
+Output, fixed file (after):
+  2 answers of the route, 2 old warnings               expect 0  got 0 ok
+  2 answers, 2 old warnings and 2 status lines         expect 0  got 0 ok
+  no answer of the route, 1 old warning                expect 1  got 1 ok
+  1 answer, 2 old warnings                             expect 1  got 1 ok
+  2 answers, a warning with HTTP 500                   expect 1  got 1 ok
+  2 answers, an error of another kind and 1 warning    expect 1  got 1 ok
+  2 answers of another route, 2 old warnings           expect 2  got 2 ok
+
+5. A real run after the fix
+---------------------------
+node tools/browser/s10_theme.mjs --engine webkit (oracle and Rust binary as in tools/browser/run-all.sh):
+  [webkit] I-03 pass  old light: no console error or warning  ([])
+  178 of 178 checks pass. Report: /private/tmp/aiia-ui-s10-browser/report.json
+The oracle did not necessarily limit the route in this run: the answer of 429 depends on the load of the minute. The
+third round of the final verification runs the script again in both engines (see evidence/final/round3).
