@@ -1,0 +1,20 @@
+# Settings of `cargo audit`, which the release workflow runs on Cargo.lock.
+#
+# A vulnerability fails the run. The two notices below are known, and each one was judged. A new
+# notice that is not listed here shows up in the log as a warning, and someone has to read it.
+# Run it by hand with `cargo install cargo-audit --locked` and then `cargo audit`.
+
+[advisories]
+ignore = [
+    # chrono is marked unmaintained (all versions, no patched release). It is not a vulnerability.
+    # The product uses it for the local time in log lines and for the time of a notification, and
+    # nothing else. The successors named by the advisory are jiff and time. Look at it again when
+    # a vulnerability is reported against chrono, or when a release of the crate says it is back.
+    "RUSTSEC-2026-0543",
+
+    # paste is marked unmaintained. It arrives through leptos, reactive_graph, reactive_stores,
+    # tachys and either_of, the crates of the page (WebAssembly). It is a macro that runs at build
+    # time and is not in the page. No release of leptos 0.8 replaces it yet. Look at it again at the
+    # next leptos upgrade.
+    "RUSTSEC-2024-0436",
+]

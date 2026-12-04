@@ -100,18 +100,31 @@ def test_every_workflow_and_makefile_label_is_one_the_script_takes() -> None:
             assert dependency_audit._main(["--gate", label]) == 0
 
 
-def test_the_run_says_that_the_rust_crates_are_not_audited(
+def test_the_run_says_that_cargo_audit_audits_the_rust_crates(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    # cargo-audit is not set up. A pass must not read as a result for Cargo.lock.
+    # This script reads npm only. A pass must not read as a result for Cargo.lock.
     with mock.patch.object(
         dependency_audit, "_run_npm_audit", return_value=(True, [], [])
     ):
         assert dependency_audit._main([]) == 0
 
     out = capsys.readouterr().out
-    assert "NOTE: Rust crates (Cargo.lock) are not audited" in out
-    assert "cargo-audit" in (dependency_audit.__doc__ or "").replace("\n", " ")
+    assert "NOTE: Rust crates (Cargo.lock) are not audited by this script" in out
+    assert "`cargo audit`" in out
+    assert "``cargo audit``" in (dependency_audit.__doc__ or "")
+
+
+def test_the_two_places_that_run_cargo_audit_are_the_ones_the_script_names() -> None:
+    root = Path(dependency_audit.__file__).resolve().parents[1]
+    makefile = (root / "Makefile").read_text(encoding="utf-8")
+    recipe = makefile.split("\ndependency-audit:\n", 1)[1].split("\n\n", 1)[0]
+    assert "cargo audit" in recipe
+    workflow = (root / ".github" / "workflows" / "release.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "cargo-audit audit" in workflow
+    assert (root / ".cargo" / "audit.toml").is_file()
 
 
 def test_the_gate_starts_no_python_audit() -> None:
