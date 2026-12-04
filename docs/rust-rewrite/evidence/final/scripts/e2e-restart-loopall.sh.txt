@@ -1,0 +1,24 @@
+# original first line: #!/bin/bash
+# usage: loopall.sh EXE COPIES RUNS BURNERS OUTDIR [test args...]
+# Runs a whole test binary RUNS times in each of COPIES parallel copies, with BURNERS busy loops.
+exe=$1; copies=$2; runs=$3; burners=$4; out=$5; shift 5
+mkdir -p "$out"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent || exit 2
+burn=()
+for i in $(seq 1 "$burners"); do yes >/dev/null & burn+=($!); done
+start=$(date +%s)
+workers=()
+for c in $(seq 1 "$copies"); do
+  (
+    p=0; f=0
+    for r in $(seq 1 "$runs"); do
+      if "$exe" "$@" >"$out/c$c-r$r.txt" 2>&1; then p=$((p + 1)); else f=$((f + 1)); echo "c$c r$r FAILED" >>"$out/failed.txt"; fi
+    done
+    echo "copy $c: $p passed, $f failed" >>"$out/copies.txt"
+  ) &
+  workers+=($!)
+done
+for w in "${workers[@]}"; do wait "$w"; done
+end=$(date +%s)
+for p in "${burn[@]}"; do kill "$p" 2>/dev/null; done
+echo "took $((end - start)) s, $burners burners, $copies copies x $runs runs" >>"$out/copies.txt"

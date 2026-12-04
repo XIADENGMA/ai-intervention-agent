@@ -144,7 +144,7 @@ if (final / "linux-run5/06-test.log").exists():
     add("# That test has nothing to do with ports: the close budget test of tests/mcp_exit_path.rs had 100 ms of room. See evidence/test-timing-margins.txt.")
 
 section("what changed in the tests")
-add("# new: crates/ai-intervention-agent/tests/ports/mod.rs (the helper), crates/ai-intervention-agent/tests/ports_check.rs (7 tests of it)")
+add("# new: crates/ai-intervention-agent/tests/ports/mod.rs (the helper), crates/ai-intervention-agent/tests/ports_check.rs (7 tests of it; 9 after the follow-up of the review, evidence/test-review-followups.txt)")
 add("# the seven helpers that picked a port now call it: web_process.rs, s1b_wasm_start.rs, tasks_gap_web_start.rs, config_bind_interface.rs,")
 add("# open_b_inflight_directory.rs, e2e_support/mod.rs (3 test files use it), service_support/world.rs (21 test files use it)")
 add("# not changed, on purpose: tests/service_support/mod.rs dead_port() (a number that should be refused, not a number to serve on),")

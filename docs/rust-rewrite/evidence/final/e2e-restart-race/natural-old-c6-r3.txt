@@ -1,0 +1,43 @@
+
+running 1 test
+test a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task ... FAILED
+
+failures:
+
+---- a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task stdout ----
+
+thread 'a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task' (74587747) panicked at crates/ai-intervention-agent/tests/e2e_support/mod.rs:114:9:
+the manager did not start the Web UI again
+--- /var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/aiia-e2e-ovbqQ2/logs/web_ui.log
+2026-12-05 03:16:56,418 - ai_intervention_agent.logging - INFO - 日志级别已设置为: INFO
+2026-12-05 03:16:56,419 - ai_intervention_agent.config.watcher - INFO - config file watcher started, interval 2 s
+2026-12-05 03:16:56,428 - ai_intervention_agent.config.paths - INFO - config file from AI_INTERVENTION_AGENT_CONFIG_FILE: /var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/aiia-e2e-ovbqQ2/config.toml
+2026-12-05 03:16:56,428 - ai_intervention_agent.tasks.queue - INFO - task queue ready max_tasks=10 persistence=Some("/var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/aiia-e2e-ovbqQ2/tasks-25426.json")
+2026-12-05 03:16:56,429 - ai_intervention_agent.tasks.cleanup - INFO - task cleanup started
+2026-12-05 03:16:56,637 - ai_intervention_agent.tasks.queue - INFO - task added: aiia-e2e-ovbqQ2-b91d89f2-4427-4557-934f-d42fad616f10, unanswered 1/10
+--- /var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/aiia-e2e-ovbqQ2/waiting.log
+2026-12-04T19:16:56.388626Z  INFO ai_intervention_agent::config::paths: config file from AI_INTERVENTION_AGENT_CONFIG_FILE: /var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/aiia-e2e-ovbqQ2/config.toml
+2026-12-04T19:16:56.391754Z  INFO ai_intervention_agent::config::manager: config file loaded: /var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/aiia-e2e-ovbqQ2/config.toml
+2026-12-04T19:16:56.396200Z  INFO ai_intervention_agent::config::watcher: config file watcher started, interval 2 s
+2026-12-04T19:16:56.396622Z  WARN ai_intervention_agent.server: event=server.boot version=1.9.2 transport=stdio mcp_name='AI Intervention Agent MCP' middleware=ErrorHandlingMiddleware,RateLimitingMiddleware,ToolCallCounterMiddleware,DereferenceRefsMiddleware,TimingMiddleware,LoggingMiddleware
+2026-12-04T19:16:56.401012Z  INFO ai_intervention_agent.server_feedback: event=task.created task_id=aiia-e2e-ovbqQ2-b91d89f2-4427-4557-934f-d42fad616f10 message_len=15 options_count=0 has_defaults=False
+2026-12-04T19:16:56.401074Z  INFO ai_intervention_agent.server_feedback: 收到反馈请求: prompt_len=15 (自动生成task_id: aiia-e2e-ovbqQ2-b91d89f2-4427-4557-934f-d42fad616f10)
+2026-12-04T19:16:56.401629Z  INFO ai_intervention_agent::service_manager: Web UI 未运行，正在启动...
+2026-12-04T19:16:56.403237Z  INFO ai_intervention_agent::service_manager: Web UI 子进程日志将写入: /var/folders/j_/858rbb_50zqf8mnr_kv02vvw0000gn/T/aiia-e2e-ovbqQ2/logs/web_ui.log
+2026-12-04T19:16:56.403323Z  INFO ai_intervention_agent::service_manager: 启动 Web 服务进程: /private/tmp/aiia-target-lead-1100/debug/ai-intervention-agent web --prompt  --predefined-options  --host 127.0.0.1 --port 25426 --external-base-url  --mdns-hostname ai.local --trusted-hosts  --exit-when-unused
+2026-12-04T19:16:56.405912Z  INFO ai_intervention_agent::service_manager: Web 服务进程已启动，PID: 69890
+2026-12-04T19:16:56.407899Z  INFO ai_intervention_agent::service_manager: 已注册服务进程: web_ui_127.0.0.1_25426 (PID: 69890)
+2026-12-04T19:16:56.635209Z  INFO ai_intervention_agent::service_manager: 🌐 Web服务已启动: http://127.0.0.1:25426（0.2s）
+2026-12-04T19:16:56.635997Z  INFO ai_intervention_agent::notify::providers: the notification channels are created count=3
+2026-12-04T19:16:56.636071Z  INFO ai_intervention_agent::notify::manager: the notification system is initialized
+2026-12-04T19:16:56.639558Z  INFO ai_intervention_agent::web_ui_lease_keeper: 已向 Web UI 登记租约: http://127.0.0.1:25426
+2026-12-04T19:16:56.649174Z ERROR ai_intervention_agent.server_feedback: 添加任务请求失败，无法连接到 Web UI: RemoteProtocolError: error sending request for url (http://127.0.0.1:25426/api/tasks)
+2026-12-04T19:16:56.649320Z  INFO ai_intervention_agent.server_feedback: event=task.failed task_id=aiia-e2e-ovbqQ2-b91d89f2-4427-4557-934f-d42fad616f10 stage=notify reason=httpx_error:RemoteProtocolError
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 90.45s

@@ -1,0 +1,160 @@
+# the failing run: Linux run 6 on 47dba593cb75380b992aad5fbc3f4a06d4823300. The fix: commit f0fa756bbc8e61bac4b0347a296f35ea6330db1b (tests/e2e_stories.rs, nothing in src/).
+# machine of the experiments below: Darwin 27.2.0, 16 CPUs, the toolchain of rust-toolchain.toml (rustc 1.100.1)
+# scripts: docs/rust-rewrite/evidence/final/scripts/e2e-restart-*.txt; the failing runs that are cited: evidence/final/e2e-restart-race/
+
+## what failed
+# Linux run 6, stage 06 (cargo test --workspace --no-fail-fast), the only red test of the run. The other six stories of the file passed.
+# docs/rust-rewrite/evidence/final/linux-run6/06-test.log, lines 170 to 212 (the copy leaves out the lines `test <name> ... ok`)
+# The Web UI log has the task at 19:01:09.818 and .820. The MCP log has the failed POST at .821, then task.failed. Only one Web UI was ever started.
+test a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task has been running for over 60 seconds
+test a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task ... FAILED
+
+failures:
+
+---- a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task stdout ----
+
+thread 'a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task' (11209) panicked at crates/ai-intervention-agent/tests/e2e_support/mod.rs:114:9:
+the manager did not start the Web UI again
+--- /tmp/aiia-e2e-CCIxFr/logs/web_ui.log
+2026-12-04 19:01:09,614 - ai_intervention_agent.logging - INFO - 日志级别已设置为: INFO
+2026-12-04 19:01:09,614 - ai_intervention_agent.config.watcher - INFO - config file watcher started, interval 2 s
+2026-12-04 19:01:09,623 - ai_intervention_agent.config.paths - INFO - config file from AI_INTERVENTION_AGENT_CONFIG_FILE: /tmp/aiia-e2e-CCIxFr/config.toml
+2026-12-04 19:01:09,623 - ai_intervention_agent.tasks.queue - INFO - task queue ready max_tasks=10 persistence=Some("/tmp/aiia-e2e-CCIxFr/tasks-25014.json")
+2026-12-04 19:01:09,623 - ai_intervention_agent.tasks.cleanup - INFO - task cleanup started
+2026-12-04 19:01:09,818 - ai_intervention_agent.tasks.queue - INFO - task added: aiia-e2e-CCIxFr-b12ae721-30ae-40c3-84e3-b110dbcd2a63, unanswered 1/10
+2026-12-04 19:01:09,820 - ai_intervention_agent.web.routes.tasks.create - INFO - task added through the API: aiia-e2e-CCIxFr-b12ae721-30ae-40c3-84e3-b110dbcd2a63
+--- /tmp/aiia-e2e-CCIxFr/waiting.log
+2026-12-04T19:01:09.569877Z  INFO ai_intervention_agent::config::paths: config file from AI_INTERVENTION_AGENT_CONFIG_FILE: /tmp/aiia-e2e-CCIxFr/config.toml
+2026-12-04T19:01:09.570778Z  INFO ai_intervention_agent::config::manager: config file loaded: /tmp/aiia-e2e-CCIxFr/config.toml
+2026-12-04T19:01:09.571969Z  INFO ai_intervention_agent::config::watcher: config file watcher started, interval 2 s
+2026-12-04T19:01:09.604735Z  WARN ai_intervention_agent.server: event=server.boot version=1.9.2 transport=stdio mcp_name='AI Intervention Agent MCP' middleware=ErrorHandlingMiddleware,RateLimitingMiddleware,ToolCallCounterMiddleware,DereferenceRefsMiddleware,TimingMiddleware,LoggingMiddleware
+2026-12-04T19:01:09.608217Z  INFO ai_intervention_agent.server_feedback: event=task.created task_id=aiia-e2e-CCIxFr-b12ae721-30ae-40c3-84e3-b110dbcd2a63 message_len=15 options_count=0 has_defaults=False
+2026-12-04T19:01:09.608241Z  INFO ai_intervention_agent.server_feedback: 收到反馈请求: prompt_len=15 (自动生成task_id: aiia-e2e-CCIxFr-b12ae721-30ae-40c3-84e3-b110dbcd2a63)
+2026-12-04T19:01:09.608788Z  INFO ai_intervention_agent::service_manager: Web UI 未运行，正在启动...
+2026-12-04T19:01:09.608991Z  INFO ai_intervention_agent::service_manager: Web UI 子进程日志将写入: /tmp/aiia-e2e-CCIxFr/logs/web_ui.log
+2026-12-04T19:01:09.609013Z  INFO ai_intervention_agent::service_manager: 启动 Web 服务进程: /target/debug/ai-intervention-agent web --prompt  --predefined-options  --host 127.0.0.1 --port 25014 --external-base-url  --mdns-hostname ai.local --trusted-hosts  --exit-when-unused
+2026-12-04T19:01:09.609384Z  INFO ai_intervention_agent::service_manager: Web 服务进程已启动，PID: 11293
+2026-12-04T19:01:09.609395Z  INFO ai_intervention_agent::service_manager: 已注册服务进程: web_ui_127.0.0.1_25014 (PID: 11293)
+2026-12-04T19:01:09.817366Z  INFO ai_intervention_agent::service_manager: 🌐 Web服务已启动: http://127.0.0.1:25014（0.2s）
+2026-12-04T19:01:09.817557Z  INFO ai_intervention_agent::notify::providers: the notification channels are created count=3
+2026-12-04T19:01:09.817579Z  INFO ai_intervention_agent::notify::manager: the notification system is initialized
+2026-12-04T19:01:09.819052Z  INFO ai_intervention_agent::web_ui_lease_keeper: 已向 Web UI 登记租约: http://127.0.0.1:25014
+2026-12-04T19:01:09.821128Z ERROR ai_intervention_agent.server_feedback: 添加任务请求失败，无法连接到 Web UI: RemoteProtocolError: error sending request for url (http://127.0.0.1:25014/api/tasks)
+2026-12-04T19:01:09.821144Z  INFO ai_intervention_agent.server_feedback: event=task.failed task_id=aiia-e2e-CCIxFr-b12ae721-30ae-40c3-84e3-b110dbcd2a63 stage=notify reason=httpx_error:RemoteProtocolError
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 90.34s
+
+## the cause
+# The story kills the Web UI as soon as the task is in the queue and in the snapshot file. The queue lists the task a moment before the reply to
+# its POST reaches the caller. A kill in that moment cuts the reply. The MCP call gets RemoteProtocolError and fails at once: it logs
+# `添加任务请求失败，无法连接到 Web UI` and `event=task.failed ... stage=notify`, and returns a failed call. Nothing waits any more, so the process
+# has no reason to start a Web UI again, and the story waits for 90 s for a second Web UI and fails (e2e_support/mod.rs:114, the `until` helper).
+# The Python version does the same for the same event: server_feedback.py lines 1728 to 1741 of the tag python-oracle-final write the same two lines and
+# return a failed call. So the product is right and the story was wrong: it killed the Web UI before the call was a call that waits.
+# The fix: before the kill the story waits for the line `event=task.notified task_id=<id>` in the log of the MCP process. The product writes it after the
+# Web UI answered the POST with 200 (src/mcp/feedback.rs, the line `event=task.notified`), so from then on the call waits.
+
+## the fix, as committed
+f0fa756bbc8e61bac4b0347a296f35ea6330db1b
+test(e2e): kill the Web UI only after the waiting call has its task
+
+diff --git a/crates/ai-intervention-agent/tests/e2e_stories.rs b/crates/ai-intervention-agent/tests/e2e_stories.rs
+index 91422e56..d440e447 100644
+--- a/crates/ai-intervention-agent/tests/e2e_stories.rs
++++ b/crates/ai-intervention-agent/tests/e2e_stories.rs
+@@ -462,6 +462,21 @@ fn a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task() {
+                 .then_some(())
+         },
+     );
++    // The queue also lists the task a moment before the reply to its POST reaches the caller. A
++    // kill in that moment cuts the reply. The call then fails at once and nothing waits any more,
++    // so the process has no reason to start a Web UI again. The story wants a call that waits,
++    // so it waits until the call says that the Web UI has the task.
++    let notified = format!("event=task.notified task_id={task_id}");
++    until(
++        LONG,
++        || {
++            format!(
++                "the call never said that the Web UI has its task\n{}",
++                room.logs()
++            )
++        },
++        || mcp.log_text().contains(&notified).then_some(()),
++    );
+
+     send_signal(first[0], Signal::KILL);
+     // After three refused connections in a row the process starts a Web UI again.
+
+## proof 1: a Web UI that holds the reply of POST /api/tasks for 300 ms (section 7 of the log of scripts followups-mutations.sh.txt)
+# One line of the product is changed for the run: src/web/routes/tasks/create.rs sleeps 300 ms after the log line `task added through the API` and before it answers.
+# The script puts the file back with `git checkout --` and checks that no tracked file differs. The story polls every 100 ms (POLL in e2e_support/mod.rs), so its kill
+# comes at most about 100 ms after the snapshot is written, which is now inside the 300 ms. The old story is the file of 47dba593 (`git show 47dba593:...e2e_stories.rs`).
+## 7. the Web UI holds the reply of POST /api/tasks for 300 ms: the restart story as it was in 47dba593, and with the fix
+---- the story of 47dba593 against the slow reply
+test a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task ... FAILED
+thread 'a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task' (76343110) panicked at crates/ai-intervention-agent/tests/e2e_support/mod.rs:114:9:
+the manager did not start the Web UI again
+2026-12-04T20:52:57.244122Z ERROR ai_intervention_agent.server_feedback: 添加任务请求失败，无法连接到 Web UI: RemoteProtocolError: error sending request for url (http://127.0.0.1:25869/api/tasks)
+2026-12-04T20:52:57.244158Z  INFO ai_intervention_agent.server_feedback: event=task.failed task_id=aiia-e2e-9flskG-a9631a5f-02f5-465c-9159-f61c586a8043 stage=notify reason=httpx_error:RemoteProtocolError
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 90.46s
+---- the story with the fix against the slow reply
+test a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 7.03s
+restored: tracked files clean
+
+## proof 2: the real product, 8 copies of the story at once with 16 busy loops beside them (scripts e2e-restart-natural.sh.txt)
+# before the fix, 8 copies x 12 runs: 94 passed, 2 failed
+copy 1: 12 passed, 0 failed
+copy 2: 12 passed, 0 failed
+copy 3: 12 passed, 0 failed
+copy 4: 11 passed, 1 failed
+copy 5: 12 passed, 0 failed
+copy 6: 11 passed, 1 failed
+copy 7: 12 passed, 0 failed
+copy 8: 12 passed, 0 failed
+done
+took 165 s with 16 burners, 8 copies x 12 runs
+c6 r3 FAILED
+c4 r6 FAILED
+# with the fix, 8 copies x 12 runs: 96 passed, 0 failed
+copy 1: 12 passed, 0 failed
+copy 2: 12 passed, 0 failed
+copy 3: 12 passed, 0 failed
+copy 4: 12 passed, 0 failed
+copy 5: 12 passed, 0 failed
+copy 6: 12 passed, 0 failed
+copy 7: 12 passed, 0 failed
+copy 8: 12 passed, 0 failed
+done
+took 84 s with 16 burners, 8 copies x 12 runs
+# with the fix, 8 copies x 25 runs: 200 passed, 0 failed
+copy 1: 25 passed, 0 failed
+copy 2: 25 passed, 0 failed
+copy 3: 25 passed, 0 failed
+copy 4: 25 passed, 0 failed
+copy 5: 25 passed, 0 failed
+copy 6: 25 passed, 0 failed
+copy 7: 25 passed, 0 failed
+copy 8: 25 passed, 0 failed
+done
+took 174 s with 16 burners, 8 copies x 25 runs
+# the two natural failures before the fix have the signature of the Linux failure and of proof 1 (whole outputs in final/e2e-restart-race/):
+# natural-old/c6-r3.txt
+thread 'a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task' (74587747) panicked at crates/ai-intervention-agent/tests/e2e_support/mod.rs:114:9:
+the manager did not start the Web UI again
+2026-12-04T19:16:56.649174Z ERROR ai_intervention_agent.server_feedback: 添加任务请求失败，无法连接到 Web UI: RemoteProtocolError: error sending request for url (http://127.0.0.1:25426/api/tasks)
+2026-12-04T19:16:56.649320Z  INFO ai_intervention_agent.server_feedback: event=task.failed task_id=aiia-e2e-ovbqQ2-b91d89f2-4427-4557-934f-d42fad616f10 stage=notify reason=httpx_error:RemoteProtocolError
+# natural-old/c4-r6.txt
+thread 'a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task' (74589284) panicked at crates/ai-intervention-agent/tests/e2e_support/mod.rs:114:9:
+the manager did not start the Web UI again
+2026-12-04T19:17:16.654558Z ERROR ai_intervention_agent.server_feedback: 添加任务请求失败，无法连接到 Web UI: RemoteProtocolError: error sending request for url (http://127.0.0.1:23276/api/tasks)
+2026-12-04T19:17:16.654638Z  INFO ai_intervention_agent.server_feedback: event=task.failed task_id=aiia-e2e-CobLzM-bfb4afd7-beed-4188-8fae-8755a610c95e stage=notify reason=httpx_error:RemoteProtocolError
+# The failure is rare in the natural runs (2 of 96) because the window is short: the reply has to be cut between the write of the snapshot and its delivery.
+# Proof 1 widens the window, and the old story fails in it. Proof 2 shows the same failure without any change to the product.
+# One run of the whole file of the fixed story: 7 passed (finished in 42.35s). cargo fmt --check and clippy -D warnings on the test target: clean.

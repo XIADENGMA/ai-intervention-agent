@@ -1,0 +1,23 @@
+# original first line: #!/bin/bash
+# usage: loop.sh EXE COPIES RUNS OUTDIR
+# Runs the restart story RUNS times in each of COPIES parallel copies. Keeps every output.
+exe=$1; copies=$2; runs=$3; out=$4
+name=a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task
+mkdir -p "$out"
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent || exit 2
+for c in $(seq 1 "$copies"); do
+  (
+    pass=0; fail=0
+    for r in $(seq 1 "$runs"); do
+      if "$exe" --exact "$name" --test-threads 1 >"$out/c$c-r$r.txt" 2>&1; then
+        pass=$((pass + 1))
+      else
+        fail=$((fail + 1))
+        echo "c$c r$r FAILED" >>"$out/failed.txt"
+      fi
+    done
+    echo "copy $c: $pass passed, $fail failed" >>"$out/copies.txt"
+  ) &
+done
+wait
+echo "done" >>"$out/copies.txt"

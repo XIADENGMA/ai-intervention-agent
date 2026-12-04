@@ -1,0 +1,13 @@
+# original first line: #!/bin/bash
+# usage: natural.sh EXE COPIES RUNS BURNERS OUTDIR
+exe=$1; copies=$2; runs=$3; burners=$4; out=$5
+pids=()
+for i in $(seq 1 "$burners"); do
+  yes >/dev/null &
+  pids+=($!)
+done
+start=$(date +%s)
+/private/tmp/e2e-restart/loop.sh "$exe" "$copies" "$runs" "$out"
+end=$(date +%s)
+for p in "${pids[@]}"; do kill "$p" 2>/dev/null; done
+echo "took $((end - start)) s with $burners burners, $copies copies x $runs runs" >>"$out/copies.txt"
