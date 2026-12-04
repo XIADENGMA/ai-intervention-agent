@@ -959,6 +959,28 @@ mod tests {
         }
     }
 
+    /// An accepted difference (decision D1, row `review: accepted differences`). The oracle reads
+    /// an integer of any size and answers with it. `serde_json` reads one beyond 64 bits as a
+    /// float, which is no identifier, so the line is a notification and no answer follows. The
+    /// integers at the edges of 64 bits still name a request.
+    #[test]
+    fn an_integer_id_beyond_64_bits_is_no_identifier() {
+        for id in ["18446744073709551616", "-9223372036854775809"] {
+            let line = format!(r#"{{"jsonrpc":"2.0","id":{id},"method":"ping"}}"#);
+            assert!(
+                matches!(parse_line(&line), Incoming::Notification(_)),
+                "id {id}"
+            );
+        }
+        for id in ["18446744073709551615", "-9223372036854775808"] {
+            let line = format!(r#"{{"jsonrpc":"2.0","id":{id},"method":"ping"}}"#);
+            assert!(
+                matches!(parse_line(&line), Incoming::Request(request) if request.id.to_string() == id),
+                "id {id}"
+            );
+        }
+    }
+
     #[test]
     fn a_line_with_a_result_or_an_error_and_an_identifier_is_an_answer() {
         let success = r#"{"jsonrpc":"2.0","id":1,"result":{"roots":[]}}"#;
