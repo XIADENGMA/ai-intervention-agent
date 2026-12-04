@@ -15,11 +15,12 @@
 //! The line that a section which is not a table writes is read too, because the Python file asserts
 //! that this check still comes before the one of the list.
 
+mod open_b_log_support;
+
 use std::collections::BTreeMap;
-use std::fmt::Debug;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::Arc;
 
 use ai_intervention_agent::clock::ManualClock;
 use ai_intervention_agent::config::env::MapEnv;
@@ -30,11 +31,9 @@ use ai_intervention_agent::config::paths::{PathContext, Platform};
 use ai_intervention_agent::config::timers::ManualTimers;
 use ai_intervention_agent::config::{ConfigHandle, ConfigManager};
 use ai_intervention_agent::web::access::AccessPolicy;
+use open_b_log_support::{Line, capture};
 use serde_json::{Value, json};
-use tracing::field::{Field, Visit};
-use tracing::{Event, Level, Subscriber};
-use tracing_subscriber::Layer;
-use tracing_subscriber::layer::{Context, SubscriberExt};
+use tracing::Level;
 
 const PORT: i64 = 19920;
 const SUFFIX: &str = "R920-SUFFIX";
@@ -51,80 +50,11 @@ const PEERS: [&str; 6] = [
     "8.8.8.8",
 ];
 
-// ---- What the code under test logs --------------------------------------------------------------
-
-/// One logged line with the text of every field, so that a test can look for a word anywhere in it.
-#[derive(Clone, Debug)]
-struct Line {
-    level: Level,
-    message: String,
-    fields: Vec<(String, String)>,
-}
-
-impl Line {
-    /// Whether the line carries what Python's `exc_info` carries.
-    fn has_trace(&self) -> bool {
-        self.fields.iter().any(|(name, _)| name == "exc_info")
-    }
-
-    /// The message and the value of each field: everything that a reader of the log can see.
-    fn everything(&self) -> String {
-        let mut text = self.message.clone();
-        for (name, value) in &self.fields {
-            text.push_str(&format!(" {name}={value}"));
-        }
-        text
-    }
-}
-
-#[derive(Default)]
-struct Reader {
-    message: String,
-    fields: Vec<(String, String)>,
-}
-
-impl Visit for Reader {
-    fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
-        if field.name() == "message" {
-            self.message = format!("{value:?}");
-        } else {
-            self.fields
-                .push((field.name().to_owned(), format!("{value:?}")));
-        }
-    }
-}
-
-struct Keep(Arc<Mutex<Vec<Line>>>);
-
-impl<S: Subscriber> Layer<S> for Keep {
-    fn on_event(&self, event: &Event<'_>, _context: Context<'_, S>) {
-        let mut reader = Reader::default();
-        event.record(&mut reader);
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .push(Line {
-                level: *event.metadata().level(),
-                message: reader.message,
-                fields: reader.fields,
-            });
-    }
-}
-
-/// Runs `run` and gives back its value with every line that it logged on this thread, at any level.
-fn capture<T>(run: impl FnOnce() -> T) -> (T, Vec<Line>) {
-    let kept = Arc::new(Mutex::new(Vec::new()));
-    let subscriber = tracing_subscriber::registry().with(Keep(kept.clone()));
-    let value = tracing::subscriber::with_default(subscriber, run);
-    let lines = std::mem::take(&mut *kept.lock().unwrap_or_else(PoisonError::into_inner));
-    (value, lines)
-}
-
 /// The lines at `ERROR` that the reader of the section wrote.
 fn said_by_the_reader(lines: &[Line]) -> Vec<&Line> {
     lines
         .iter()
-        .filter(|line| line.level == Level::ERROR && line.message.contains(READER))
+        .filter(|line| line.level == Level::ERROR && line.text.contains(READER))
         .collect()
 }
 
@@ -576,7 +506,7 @@ fn a_first_load_logs_one_error_with_the_file_the_key_and_the_problem() {
         let said = said_by_the_reader(&lines);
         assert_eq!(said.len(), 1, "{}: {lines:#?}", shape.id);
         assert_eq!(
-            said[0].message,
+            said[0].text,
             closed_line(&path, &list_tail(&shape.problem)),
             "{}",
             shape.id
@@ -596,7 +526,7 @@ fn a_first_load_logs_one_error_with_the_file_the_key_and_the_problem() {
             .iter()
             .filter(|line| {
                 line.level == Level::DEBUG
-                    && line.message == "读取 network_security 配置失败的调用栈"
+                    && line.text == "读取 network_security 配置失败的调用栈"
                     && line.has_trace()
             })
             .count();
@@ -691,11 +621,11 @@ fn a_second_failure_still_says_that_nothing_was_ever_read() {
     let said = said_by_the_reader(&lines);
     assert_eq!(said.len(), 2, "{lines:#?}");
     for line in &said {
-        assert!(line.message.contains("又没有上一份可用的配置"));
+        assert!(line.text.contains("又没有上一份可用的配置"));
         assert!(
-            !line.message.contains("沿用上一次读到的配置"),
+            !line.text.contains("沿用上一次读到的配置"),
             "the closed answer of the start is not a configuration that was read: {}",
-            line.message
+            line.text
         );
     }
 }
@@ -864,7 +794,7 @@ fn the_log_says_that_the_previous_configuration_is_kept() {
         let said = said_by_the_reader(&lines);
         assert_eq!(said.len(), 1, "{}: {lines:#?}", shape.id);
         assert_eq!(
-            said[0].message,
+            said[0].text,
             kept_line(&path, &list_tail(&shape.problem)),
             "{}",
             shape.id
@@ -1362,11 +1292,11 @@ fn a_section_that_is_not_a_table_is_reported_as_such_and_not_as_a_list_problem()
         let said = said_by_the_reader(&lines);
         assert_eq!(said.len(), 1, "{name}: {lines:#?}");
         assert_eq!(
-            said[0].message,
+            said[0].text,
             closed_line(&path, &not_a_table_tail(type_name)),
             "{name}"
         );
-        assert!(!said[0].message.contains("blocked_ips"), "{name}");
+        assert!(!said[0].text.contains("blocked_ips"), "{name}");
         assert!(!said[0].has_trace(), "{name}");
     }
 }

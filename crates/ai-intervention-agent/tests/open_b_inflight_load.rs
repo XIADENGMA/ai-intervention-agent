@@ -11,13 +11,13 @@
 //! the way a system makes it. A directory stands in its place, and on Unix a file with no mode
 //! bits fails too.
 
-mod config_log_support;
+mod open_b_log_support;
 
 use std::fs;
 use std::path::Path;
 
 use ai_intervention_agent::notify::inflight::{FILE_NAME, InflightStore, SCHEMA_VERSION};
-use config_log_support::{Line, capture};
+use open_b_log_support::{Line, capture};
 use serde_json::{Value, json};
 use tracing::Level;
 
