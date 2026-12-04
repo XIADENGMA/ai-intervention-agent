@@ -1,0 +1,20 @@
+# original first line: #!/bin/bash
+# The Bark wire vector test must stay red when the product has no floor for the limit of a withdrawal,
+# although a mismatch of the tight case is run again. Run in the repository root of the branch.
+set -u
+F=crates/ai-intervention-agent/src/notify/providers/bark.rs
+python3 - <<'PY' || exit 1
+import pathlib
+p = pathlib.Path("crates/ai-intervention-agent/src/notify/providers/bark.rs")
+t = p.read_text()
+old = "const MIN_RETRACT_TIMEOUT: Duration = Duration::from_millis(100);"
+new = "const MIN_RETRACT_TIMEOUT: Duration = Duration::from_millis(0);"
+assert t.count(old) == 1
+p.write_text(t.replace(old, new))
+PY
+echo "== mutation (the product): the floor of the limit of a withdrawal is 0 ms instead of 100 ms: $(git --no-optional-locks diff --numstat -- $F | tr '\t' ' ')"
+cargo test -p ai-intervention-agent --test vectors_notify_bark_wire retractions_keep 2>&1 | grep -E -A3 "^test .*FAILED|differ from Python|input: \{\"name\"|test result" | cut -c1-170 | grep -v "^--$"
+git checkout -- "$F"
+if git --no-optional-locks diff --quiet -- "$F"; then echo "-- the file is restored"; else echo "-- THE FILE IS NOT RESTORED"; exit 1; fi
+echo "== no mutation"
+cargo test -p ai-intervention-agent --test vectors_notify_bark_wire retractions_keep 2>&1 | grep -E "^test |test result"

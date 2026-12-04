@@ -1,0 +1,18 @@
+   Compiling tokio-rustls v0.26.6
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+   Compiling aiia-contract v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/aiia-contract)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.11s
+     Running tests/ports_check.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1bf3e8bc6c63b16b/out/ports_check-1bf3e8bc6c63b16b)
+
+running 7 tests
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_that_this_process_holds_is_not_free_for_another_process ... ok
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s

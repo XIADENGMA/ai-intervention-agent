@@ -1,0 +1,332 @@
+# two tests with a thin margin of time.
+# Linux run 5 on ddf6e12b failed the first one, tests/mcp_exit_path.rs. A loaded pass of the whole suite then found the second, tests/vectors_notify_bark_wire.rs.
+# The fixes: 2b49b9ac (tests/mcp_exit_path.rs, tests/fake_web_ui/mod.rs) and 47dba593 (tests/vectors_notify_bark_wire.rs). No product code changed.
+# machine: Darwin 27.2.0, 16 CPUs. The Linux runs: the container of docs/rust-rewrite/evidence/final/README.md (rust:1.94.0-trixie, user runner).
+# files that the experiments use are in docs/rust-rewrite/evidence/final/scripts/ as timing-*.txt
+
+## the first failure: the close budget test in Linux run 5 (final/linux-run5/06-test.log, lines 498 to 514)
+test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on ... FAILED
+
+failures:
+
+---- the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on stdout ----
+
+thread 'the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on' (15051) panicked at crates/ai-intervention-agent/tests/mcp_exit_path.rs:225:5:
+assertion `left == right` failed
+  left: ["first"]
+ right: ["first", "second"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.18s
+
+## the cause
+# The test gave the shutdown a budget of 300 ms for closing three tasks. The fake Web UI answered each close after 200 ms.
+# `first` is closed after 200 ms and `second` gets what remains of the budget, 100 ms. In `close_inflight_tasks` (src/mcp/feedback.rs) a close that
+# comes late costs `second` its request: the loop takes the time that is left, and stops when none is left (`left.is_zero()`).
+# On a busy machine the first close took at least 100 ms longer than planned in Linux run 5, so only `first` was closed. That is the whole failure:
+# left ["first"], right ["first", "second"]. The product did what it should. The test left it 100 ms of room.
+# The same failure on the Mac, with no load: let the fake answer after 300 ms or more, so that `first` takes the whole budget (script timing-sweep-exit.sh.txt).
+# The test copy for the sweep differs from the committed test in one line: the delay is read from the environment (timing-sweep-exit-v3.rs.txt shows the last one).
+
+## how late may the first close be before the test fails (Mac, no load, 5 runs for each value)
+# version 1, the test of Linux run 5: budget 300 ms, every close answered after 200 ms. The room is 100 ms.
+old-300ms-budget reply delay 200 ms: passed 5, failed 0 of 5
+old-300ms-budget reply delay 240 ms: passed 5, failed 0 of 5
+old-300ms-budget reply delay 270 ms: passed 5, failed 0 of 5
+old-300ms-budget reply delay 290 ms: passed 5, failed 0 of 5
+old-300ms-budget reply delay 300 ms: passed 0, failed 5 of 5 |   left: ["first"]  right: ["first", "second"] test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.32s
+old-300ms-budget reply delay 350 ms: passed 0, failed 5 of 5 |   left: ["first"]  right: ["first", "second"] test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.31s
+# version 2, the first fix (amended away before it was run on all stages): budget 1000 ms, every close answered after 700 ms. The room is 300 ms.
+new-1000ms-budget reply delay 700 ms: passed 5, failed 0 of 5
+new-1000ms-budget reply delay 800 ms: passed 5, failed 0 of 5
+new-1000ms-budget reply delay 900 ms: passed 5, failed 0 of 5
+new-1000ms-budget reply delay 950 ms: passed 5, failed 0 of 5
+new-1000ms-budget reply delay 980 ms: passed 5, failed 0 of 5
+new-1000ms-budget reply delay 1000 ms: passed 0, failed 5 of 5 |   left: ["first"]  right: ["first", "second"] test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 1.01s
+new-1000ms-budget reply delay 1050 ms: passed 0, failed 5 of 5 |   left: ["first"]  right: ["first", "second"] test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 1.00s
+# version 3, the commit 2b49b9ac: budget 600 ms, `first` answered after the value shown, `second` after 850 ms. The room is 600 ms.
+new-600ms-budget-first-late reply delay 0 ms: passed 5, failed 0 of 5
+new-600ms-budget-first-late reply delay 300 ms: passed 5, failed 0 of 5
+new-600ms-budget-first-late reply delay 500 ms: passed 5, failed 0 of 5
+new-600ms-budget-first-late reply delay 550 ms: passed 5, failed 0 of 5
+new-600ms-budget-first-late reply delay 580 ms: passed 5, failed 0 of 5
+new-600ms-budget-first-late reply delay 600 ms: passed 0, failed 5 of 5 |   left: ["first"]  right: ["first", "second"] test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.60s
+new-600ms-budget-first-late reply delay 650 ms: passed 0, failed 5 of 5 |   left: ["first"]  right: ["first", "second"] test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.61s
+
+## the test in a container with fewer CPUs and busy loops (scripts timing-loaded-loop.sh.txt, 1 CPU, the test program run again and again)
+# 1 CPU and 2 busy loops, version 1 (ddf6e12b)
+passed 18, failed 12 of 30
+  failure: left: ["first"] right: ["first", "second"]
+# 1 CPU and 2 busy loops, version 2
+passed 29, failed 1 of 30
+  failure: left: ["first"] right: ["first", "second"]
+# 1 CPU and 2 busy loops, version 3 (2b49b9ac)
+passed 60, failed 0 of 60
+# 1 CPU and 4 busy loops, version 1 (ddf6e12b)
+passed 8, failed 22 of 30
+  failure: left: ["first"] right: ["first", "second"]
+# 1 CPU and 4 busy loops, version 2
+passed 29, failed 1 of 30
+  failure: left: ["first"] right: ["first", "second"]
+# 1 CPU and 4 busy loops, version 3 (2b49b9ac)
+passed 40, failed 0 of 40
+# Version 2 failed once in 30 runs in both loads. Its room of 300 ms was used by a stall of the first close. Version 3 gives `first` 580 ms of room,
+# and the close of `second` ends with the budget before its answer comes, so that a stall delays both timers and the earlier one wins.
+
+## the redesigned test still catches a product that ignores the budget (script timing-mutation-exit.sh.txt; the product file is put back by git checkout)
+# no-deadline: the loop takes no notice of the time that is left. no-limit: each close gets the full limit of 1 s, not the time that is left.
+== mutation no-deadline (the product): 2 4 crates/ai-intervention-agent/src/mcp/feedback.rs
+test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on ... FAILED
+failures:
+---- the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on stdout ----
+thread 'the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on' (74231790) panicked at crates/ai-intervention-agent/tests/mcp_exit_path.rs:233:5:
+assertion `left == right` failed
+  left: ["first", "second", "third"]
+ right: ["first", "second"]
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.86s
+-- the file is restored
+== mutation no-limit (the product): 2 1 crates/ai-intervention-agent/src/mcp/feedback.rs
+test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on ... FAILED
+failures:
+---- the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on stdout ----
+thread 'the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on' (74232772) panicked at crates/ai-intervention-agent/tests/mcp_exit_path.rs:234:5:
+assertion `left == right` failed
+  left: 1
+ right: 2
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.86s
+-- the file is restored
+== no mutation
+test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.61s
+
+## the second failure: a loaded pass of the whole suite (scripts timing-loaded-pass.sh.txt)
+# The container had 3 CPUs and 3 busy loops. `cargo test --workspace --no-fail-fast` ran once, on ddf6e12b.
+# The pass had no `cargo xtask build-ui` before it, so `contract` failed for that reason (it needs the built page: `index` answered 503). That is no finding.
+# The other failure: vectors_notify_bark_wire, one case of 46. Python recorded {"accepted":true}, this client had {"accepted":false}.
+# final/loaded-pass-1/99-custom.log: 407 test binaries and doc-test runs: 4397 passed, 2 failed
+test rust_server_matches_the_golden_contract ... FAILED
+FAIL    config_web_ui_static
+        expected 200, actual 503
+FAIL    pages_index_default
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_ios_dismissed
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_language_en
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_language_unlisted
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_language_zh_cn
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_language_zh_tw
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_options
+        expected 200, actual 503
+FAIL    pages_index_rate_limit
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_request_headers
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_wrong_method
+        expected 200, actual 503
+FAIL    pages_index_zh_cn_ios_dismissed
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    system_host_ios_dismiss_page
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    webcore_method_not_allowed_page
+        expected 200, actual 503
+FAIL    config_web_ui_static
+        expected 200, actual 503
+FAIL    pages_index_default
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_ios_dismissed
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_language_en
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_language_unlisted
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_language_zh_cn
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_language_zh_tw
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_options
+        expected 200, actual 503
+FAIL    pages_index_rate_limit
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_request_headers
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    pages_index_wrong_method
+        expected 200, actual 503
+FAIL    pages_index_zh_cn_ios_dismissed
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    system_host_ios_dismiss_page
+        expected 200, actual 503
+        expected 200, actual 503
+FAIL    webcore_method_not_allowed_page
+        expected 200, actual 503
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 225.63s
+test retractions_keep_the_order_of_python ... FAILED
+notify_bark_wire retract: 1 of 46 cases differ from Python. First ones:
+  input: {"name":"delete-time-limit-below-the-floor","config":{"bark_enabled":true,"bark_url":"@BASE1@/push","bark_device_key":"KEY123","bark_timeout":3,"bark_url_template":"","bark_retract":true},"st
+  rust:  {"results":[{"ok":true,"metadata":{"task_id":"t1"}},{"accepted":false}],"requests":[{"method":"POST","path":"/push","headers":{"host":"@HOSTPORT1@","content-type":"application/json","user-age
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.52s
+
+## the cause
+# The vector `delete-time-limit-below-the-floor` withdraws a push with a time limit of 0 s. The client lifts every limit to its floor,
+# MIN_RETRACT_TIMEOUT = 100 ms (src/notify/providers/bark.rs, the same floor as Python), and the recorded server answers after 20 ms.
+# The request must end inside 100 ms, connect and answer included, so the room is 80 ms. A client that is right misses it on a machine that stalls.
+# No other case of the group has an answer that depends on finishing inside a short limit: the others expect a timeout, so that a slow machine can only help.
+
+## the Bark retract test in a container with 3 CPUs and 3 busy loops, 20 and 40 runs (scripts timing-loaded-loop.sh.txt)
+# before the fix (2b49b9ac)
+passed 15, failed 5 of 20
+  the cases that differed: delete-time-limit-below-the-floor
+# after the fix (47dba593)
+passed 40, failed 0 of 40
+# With 1 CPU and 4 busy loops (version 3 of the exit test, the same Bark test, the loop stopped after 7 runs, all red) every run failed in several cases,
+# among them the checks of the waits of the retries (`elapsed <= waited + 1.0`):
+run 1: FAILED
+notify_bark_wire retract: 5 of 46 cases differ from Python. First ones:
+run 2: FAILED
+notify_bark_wire retract: 4 of 46 cases differ from Python. First ones:
+bark wire retry waits
+  input: {"name":"push-cannot-connect","waited":1.5,"elapsed":3.4121534860000002}
+run 3: FAILED
+notify_bark_wire retract: 3 of 46 cases differ from Python. First ones:
+bark wire retry waits
+  input: {"name":"push-cannot-connect","waited":1.5,"elapsed":6.010887935}
+run 4: FAILED
+notify_bark_wire retract: 5 of 46 cases differ from Python. First ones:
+bark wire retry waits
+  input: {"name":"push-cannot-connect","waited":1.5,"elapsed":6.48843168}
+run 5: FAILED
+notify_bark_wire retract: 2 of 46 cases differ from Python. First ones:
+bark wire retry waits
+  input: {"name":"push-cannot-connect","waited":1.5,"elapsed":4.98575053}
+run 6: FAILED
+notify_bark_wire retract: 3 of 46 cases differ from Python. First ones:
+bark wire retry waits
+  input: {"name":"push-cannot-connect","waited":1.5,"elapsed":5.198858794}
+run 7: FAILED
+notify_bark_wire retract: 6 of 46 cases differ from Python. First ones:
+bark wire retry waits
+  input: {"name":"push-cannot-connect","waited":1.5,"elapsed":5.84743376}
+# That load is beyond what a test of real sockets and real time can bear, so it is no basis for margins.
+
+## the fix keeps the test red for a client with the wrong floor (script timing-mutation-bark.sh.txt)
+== mutation (the product): the floor of the limit of a withdrawal is 0 ms instead of 100 ms: 1 1 crates/ai-intervention-agent/src/notify/providers/bark.rs
+test retractions_keep_the_order_of_python ... FAILED
+
+failures:
+
+notify_bark_wire retract: 1 of 46 cases differ from Python. First ones:
+bark wire retract
+  input: {"name":"delete-time-limit-below-the-floor","config":{"bark_enabled":true,"bark_url":"@BASE1@/push","bark_device_key":"KEY123","bark_timeout":3,"bark_url_templat
+  rust:  {"results":[{"ok":true,"metadata":{"task_id":"t1"}},{"accepted":false}],"requests":[{"method":"POST","path":"/push","headers":{"host":"@HOSTPORT1@","content-type
+  python: {"results":[{"ok":true,"metadata":{"task_id":"t1"}},{"accepted":true}],"requests":[{"method":"POST","path":"/push","headers":{"host":"@HOSTPORT1@","content-type
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 2.66s
+
+error: test failed, to rerun pass `-p ai-intervention-agent --test vectors_notify_bark_wire`
+-- the file is restored
+== no mutation
+test retractions_keep_the_order_of_python ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 2.65s
+
+## a second loaded pass, on the fix commit 47dba593
+# final/loaded-pass-2/99-custom.log, 3 CPUs and 3 busy loops, after `cargo xtask build-ui`: 407 test binaries and doc-test runs: 4399 passed, 0 failed
+
+## the whole suite on the fix commit
+
+## what changed
+# tests/fake_web_ui/mod.rs: delay_close_reply_of(task_id, delay), the delay of one task's close (it wins over delay_close_reply); 9 test files compile the fake
+# tests/mcp_exit_path.rs: the test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on: budget 600 ms, `first` at once, `second` after 850 ms
+# tests/vectors_notify_bark_wire.rs: TIGHT_CASES and TRIES: a mismatch in delete-time-limit-below-the-floor is run again, 5 runs in all; the name must exist in the recording
+# not changed: any product file

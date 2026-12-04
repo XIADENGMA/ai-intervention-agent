@@ -1,0 +1,12 @@
+99-custom exit 0 (1115s): bash -c
+cargo xtask build-ui 2>&1 | tail -2
+cargo test --workspace --no-run 2>&1 | tail -2
+echo COMPILED
+while [ ! -e /logs/go ]; do sleep 1; done
+for b in $(seq 1 3); do ( while :; do :; done ) & done
+date +%T
+cargo test --workspace --no-fail-fast 2>&1
+echo "ended $(date +%T)"
+kill $(jobs -p) 2>/dev/null
+
+custom stage done

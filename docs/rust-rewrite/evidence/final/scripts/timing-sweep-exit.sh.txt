@@ -1,0 +1,12 @@
+# original first line: #!/bin/bash
+# For the exit path test: how late may the reply of the first close be before the test fails?
+# usage: sweep-exit.sh <label> <executable> <runs> <delay ms>...
+label="$1"; exe="$2"; runs="$3"; shift 3
+for delay in "$@"; do
+  pass=0; fail=0; first=""
+  for i in $(seq 1 "$runs"); do
+    out=$(AIIA_SWEEP_MS=$delay "$exe" --exact the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on 2>&1)
+    if echo "$out" | grep -q "1 passed"; then pass=$((pass+1)); else fail=$((fail+1)); [ -z "$first" ] && first=$(echo "$out" | grep -E "left:|right:|elapsed|Duration|[0-9.]+(ms|s)$" | tr '\n' ' ' | cut -c1-150); fi
+  done
+  echo "$label reply delay ${delay} ms: passed $pass, failed $fail of $runs ${first:+| $first}"
+done

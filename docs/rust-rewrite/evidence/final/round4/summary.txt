@@ -1,0 +1,43 @@
+== Q00-state 23:17:29
+   exit 0 after 0 s
+== Q01-main-untouched 23:17:29
+   exit 0 after 0 s
+== Q02-no-python-files 23:17:29
+   exit 0 after 0 s
+== Q03-fmt 23:17:29
+   exit 0 after 3 s
+== Q04-clippy 23:17:32
+   exit 0 after 19 s
+== Q05-build 23:17:51
+   exit 0 after 140 s
+== Q05b-lottie-scan 23:20:11
+   exit 0 after 1 s
+== Q06-test 23:20:12
+   exit 101 after 561 s
+== Q07-contract-verify-release 23:29:33
+   exit 0 after 87 s
+== Q08-contract-coverage 23:31:00
+   exit 0 after 0 s
+== Q09-mcp-verify-release 23:31:00
+   exit 0 after 64 s
+== Q10-e2e 23:32:04
+   exit 0 after 62 s
+== Q10b-python-sdk-client 23:33:06
+   exit 0 after 1 s
+== Q11-b-review-targets 23:33:07
+   exit 0 after 16 s
+== Q12-browser-s1-s7-s10-both 23:33:23
+   exit 0 after 714 s
+== Q13-vscode-connect 23:45:17
+   exit 0 after 100 s
+== Q14-cutover-evidence 23:46:57
+   exit 0 after 14 s
+== Q15-pytest 23:47:11
+   exit 0 after 45 s
+== Q16-pre-commit 23:47:56
+   exit 0 after 5 s
+== Q17-audit-links 23:48:01
+   exit 0 after 2 s
+== Q18-state-after 23:48:03
+   exit 0 after 0 s
+== all stages ended 23:48:03

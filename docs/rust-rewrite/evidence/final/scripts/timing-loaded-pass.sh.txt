@@ -1,0 +1,27 @@
+# original first line: #!/bin/bash
+# usage: loaded-pass.sh <commit> <cpus> <burners>
+# Builds every test program of the workspace in the container with 6 CPUs, then lowers the container to <cpus> CPUs, starts
+# <burners> busy loops in it, and runs `cargo test --workspace --no-fail-fast` once. A test that has a thin margin of time fails here
+# and passes on an idle machine. The output is /private/tmp/linux-check/logs/99-custom.log. Run it detached (detach.sh).
+set -u
+commit="$1"; cpus="$2"; burners="$3"
+base=/private/tmp/linux-check
+rm -f "$base/logs/go"
+export CUSTOM='
+cargo xtask build-ui 2>&1 | tail -2
+cargo test --workspace --no-run 2>&1 | tail -2
+echo COMPILED
+while [ ! -e /logs/go ]; do sleep 1; done
+for b in $(seq 1 '"$burners"'); do ( while :; do :; done ) & done
+date +%T
+cargo test --workspace --no-fail-fast 2>&1
+echo "ended $(date +%T)"
+kill $(jobs -p) 2>/dev/null
+'
+export LINUX_CPUS=6
+( while ! grep -q COMPILED "$base/logs/99-custom.log" 2>/dev/null; do sleep 2; done
+  docker update --cpus "$cpus" aiia-linux-check
+  touch "$base/logs/go"
+  echo "lowered to $cpus CPUs at $(date +%T)" >> "$base/logs/loaded-pass.txt" ) &
+cd "$base" && bash run.sh "$commit"
+wait

@@ -1,0 +1,189 @@
+# original first line: #!/usr/bin/env python3
+"""Build docs/rust-rewrite/evidence/test-timing-margins.txt and copy the scripts of the experiments.
+
+usage: timing-evidence.py <repo>
+Reads the raw logs of the experiments (under /private/tmp) and of the runs in the repository, and
+writes one evidence file. Scripts are copied as .txt (a file with a shebang must be executable for
+the hooks of the repository). Trailing whitespace is stripped, because the hooks strip it anyway.
+"""
+import pathlib
+import re
+import subprocess
+import sys
+
+repo = pathlib.Path(sys.argv[1])
+P = pathlib.Path("/private/tmp/portrace")
+L = pathlib.Path("/private/tmp/exit-loops")
+FINAL = repo / "docs/rust-rewrite/evidence/final"
+out = []
+
+
+def add(text=""):
+    out.append(text)
+
+
+def section(title):
+    add()
+    add("## " + title)
+
+
+def raw(path, first=None, last=None):
+    lines = pathlib.Path(path).read_text().splitlines()
+    if first is not None:
+        lines = lines[first - 1 : last]
+    return [line.rstrip() for line in lines]
+
+
+def run(*cmd):
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=repo, check=False).stdout.strip()
+
+
+def test_sum(path):
+    passed = failed = runs = 0
+    for line in pathlib.Path(path).read_text(errors="replace").splitlines():
+        m = re.match(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed;", line)
+        if m:
+            runs += 1
+            passed += int(m.group(1))
+            failed += int(m.group(2))
+    return f"{runs} test binaries and doc-test runs: {passed} passed, {failed} failed"
+
+
+def loop_line(path):
+    """`passed 29, failed 1 of 30` and the distinct signatures of the failures of a loop."""
+    lines = raw(path)
+    final = [line for line in lines if re.match(r"passed \d+, failed \d+ of \d+", line)][-1]
+    signatures = sorted({line.strip() for line in lines if re.match(r"\s+(left|right): ", line)})
+    names = sorted({m for line in lines for m in re.findall(r'input: \{"name":"([a-z0-9-]+)"', line)})
+    extra = []
+    if signatures:
+        extra.append("  failure: " + " ".join(signatures))
+    if names:
+        extra.append("  the cases that differed: " + ", ".join(names))
+    return [final, *extra]
+
+
+FAILED_RUN = "ddf6e12bc95208cf5f7cf51cbfd58d0330195936"
+FIX_EXIT = "2b49b9ac92be43b376e349852a0a5a84e34f6749"
+FIX_BARK = "47dba593cb75380b992aad5fbc3f4a06d4823300"
+add("# two tests with a thin margin of time.")
+add(f"# Linux run 5 on {FAILED_RUN[:8]} failed the first one, tests/mcp_exit_path.rs. A loaded pass of the whole suite then found the second, tests/vectors_notify_bark_wire.rs.")
+add(f"# The fixes: {FIX_EXIT[:8]} (tests/mcp_exit_path.rs, tests/fake_web_ui/mod.rs) and {FIX_BARK[:8]} (tests/vectors_notify_bark_wire.rs). No product code changed.")
+add(f"# machine: {run('uname', '-sr')}, {run('sysctl', '-n', 'hw.ncpu')} CPUs. The Linux runs: the container of docs/rust-rewrite/evidence/final/README.md (rust:1.94.0-trixie, user runner).")
+add("# files that the experiments use are in docs/rust-rewrite/evidence/final/scripts/ as timing-*.txt")
+
+section("the first failure: the close budget test in Linux run 5 (final/linux-run5/06-test.log, lines 498 to 514)")
+out.extend(raw(FINAL / "linux-run5/06-test.log", 498, 514))
+
+section("the cause")
+add("# The test gave the shutdown a budget of 300 ms for closing three tasks. The fake Web UI answered each close after 200 ms.")
+add("# `first` is closed after 200 ms and `second` gets what remains of the budget, 100 ms. In `close_inflight_tasks` (src/mcp/feedback.rs) a close that")
+add("# comes late costs `second` its request: the loop takes the time that is left, and stops when none is left (`left.is_zero()`).")
+add("# On a busy machine the first close took at least 100 ms longer than planned in Linux run 5, so only `first` was closed. That is the whole failure:")
+add("# left [\"first\"], right [\"first\", \"second\"]. The product did what it should. The test left it 100 ms of room.")
+add("# The same failure on the Mac, with no load: let the fake answer after 300 ms or more, so that `first` takes the whole budget (script timing-sweep-exit.sh.txt).")
+add("# The test copy for the sweep differs from the committed test in one line: the delay is read from the environment (timing-sweep-exit-v3.rs.txt shows the last one).")
+
+section("how late may the first close be before the test fails (Mac, no load, 5 runs for each value)")
+add("# version 1, the test of Linux run 5: budget 300 ms, every close answered after 200 ms. The room is 100 ms.")
+out.extend(raw(P / "sweep-exit-old.log"))
+add("# version 2, the first fix (amended away before it was run on all stages): budget 1000 ms, every close answered after 700 ms. The room is 300 ms.")
+out.extend(raw(P / "sweep-exit-new.log"))
+add("# version 3, the commit " + FIX_EXIT[:8] + ": budget 600 ms, `first` answered after the value shown, `second` after 850 ms. The room is 600 ms.")
+out.extend(raw(P / "sweep-exit-v3.log"))
+
+section("the test in a container with fewer CPUs and busy loops (scripts timing-loaded-loop.sh.txt, 1 CPU, the test program run again and again)")
+for title, name in [
+    ("1 CPU and 2 busy loops, version 1 (" + FAILED_RUN[:8] + ")", "exit-before-1x2.log"),
+    ("1 CPU and 2 busy loops, version 2", "exit-after-f2old-1x2.log"),
+    ("1 CPU and 2 busy loops, version 3 (" + FIX_EXIT[:8] + ")", "exit-after-v3-1x2.log"),
+    ("1 CPU and 4 busy loops, version 1 (" + FAILED_RUN[:8] + ")", "exit-before-1x4.log"),
+    ("1 CPU and 4 busy loops, version 2", "exit-after-f2old-1x4.log"),
+    ("1 CPU and 4 busy loops, version 3 (" + FIX_EXIT[:8] + ")", "exit-after-v3-1x4.log"),
+]:
+    add(f"# {title}")
+    out.extend(loop_line(L / name))
+add("# Version 2 failed once in 30 runs in both loads. Its room of 300 ms was used by a stall of the first close. Version 3 gives `first` 580 ms of room,")
+add("# and the close of `second` ends with the budget before its answer comes, so that a stall delays both timers and the earlier one wins.")
+
+section("the redesigned test still catches a product that ignores the budget (script timing-mutation-exit.sh.txt; the product file is put back by git checkout)")
+add("# no-deadline: the loop takes no notice of the time that is left. no-limit: each close gets the full limit of 1 s, not the time that is left.")
+out.extend(raw(P / "mutation-exit-v3.log"))
+
+section("the second failure: a loaded pass of the whole suite (scripts timing-loaded-pass.sh.txt)")
+add("# The container had 3 CPUs and 3 busy loops. `cargo test --workspace --no-fail-fast` ran once, on " + FAILED_RUN[:8] + ".")
+add("# The pass had no `cargo xtask build-ui` before it, so `contract` failed for that reason (it needs the built page: `index` answered 503). That is no finding.")
+add("# The other failure: vectors_notify_bark_wire, one case of 46. Python recorded {\"accepted\":true}, this client had {\"accepted\":false}.")
+pass1 = FINAL / "loaded-pass-1/99-custom.log"
+add(f"# final/loaded-pass-1/99-custom.log: {test_sum(pass1)}")
+for line in raw(pass1):
+    if re.search(r"^test .* FAILED$|^test result: FAILED|^FAIL +\S+$|^ +expected 200, actual 503|differ from Python|input: \{\"name\"|^  (rust|python):  ", line):
+        add(line[:200])
+
+section("the cause")
+add("# The vector `delete-time-limit-below-the-floor` withdraws a push with a time limit of 0 s. The client lifts every limit to its floor,")
+add("# MIN_RETRACT_TIMEOUT = 100 ms (src/notify/providers/bark.rs, the same floor as Python), and the recorded server answers after 20 ms.")
+add("# The request must end inside 100 ms, connect and answer included, so the room is 80 ms. A client that is right misses it on a machine that stalls.")
+add("# No other case of the group has an answer that depends on finishing inside a short limit: the others expect a timeout, so that a slow machine can only help.")
+
+section("the Bark retract test in a container with 3 CPUs and 3 busy loops, 20 and 40 runs (scripts timing-loaded-loop.sh.txt)")
+add("# before the fix (" + FIX_EXIT[:8] + ")")
+out.extend(loop_line(L / "bark-before-3x3.log"))
+add("# after the fix (" + FIX_BARK[:8] + ")")
+out.extend(loop_line(L / "bark-after-3x3.log"))
+add("# With 1 CPU and 4 busy loops (version 3 of the exit test, the same Bark test, the loop stopped after 7 runs, all red) every run failed in several cases,")
+add("# among them the checks of the waits of the retries (`elapsed <= waited + 1.0`):")
+for line in raw("/private/tmp/loop-bark-before-1cpu/99-custom.log"):
+    if re.match(r"^run \d+: FAILED|notify_bark_wire retract: \d+ of \d+ cases differ|^bark wire retry waits|^  input: \{\"name\":\"push-cannot-connect\"", line):
+        add(line[:200])
+add("# That load is beyond what a test of real sockets and real time can bear, so it is no basis for margins.")
+
+section("the fix keeps the test red for a client with the wrong floor (script timing-mutation-bark.sh.txt)")
+out.extend(raw(P / "mutation-bark.log"))
+
+section("a second loaded pass, on the fix commit " + FIX_BARK[:8])
+pass2 = FINAL / "loaded-pass-2/99-custom.log"
+if pass2.exists():
+    add(f"# final/loaded-pass-2/99-custom.log, 3 CPUs and 3 busy loops, after `cargo xtask build-ui`: {test_sum(pass2)}")
+    for line in raw(pass2):
+        if re.search(r"^test .* FAILED$|^test result: FAILED|panicked at", line):
+            add(line[:200])
+
+section("the whole suite on the fix commit")
+for folder, label in [("linux-run6", "Linux run 6 (container rust:1.94.0-trixie, 6 CPUs, all 12 stages)"), ("round6", "Mac round 6")]:
+    d = FINAL / folder
+    if not d.exists():
+        continue
+    add(f"# {label}, final/{folder}/summary.txt:")
+    out.extend(raw(d / "summary.txt"))
+    test_log = d / ("06-test.log" if folder.startswith("linux") else "Q06-test.txt")
+    add(f"# {test_log.name}: {test_sum(test_log)}")
+
+section("what changed")
+add("# tests/fake_web_ui/mod.rs: delay_close_reply_of(task_id, delay), the delay of one task's close (it wins over delay_close_reply); 9 test files compile the fake")
+add("# tests/mcp_exit_path.rs: the test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on: budget 600 ms, `first` at once, `second` after 850 ms")
+add("# tests/vectors_notify_bark_wire.rs: TIGHT_CASES and TRIES: a mismatch in delete-time-limit-below-the-floor is run again, 5 runs in all; the name must exist in the recording")
+add("# not changed: any product file")
+
+text = "\n".join(out) + "\n"
+target = repo / "docs/rust-rewrite/evidence/test-timing-margins.txt"
+target.write_text(text)
+print(f"wrote {target} ({len(out)} lines)")
+
+scripts = repo / "docs/rust-rewrite/evidence/final/scripts"
+copies = {
+    "timing-sweep-exit.sh.txt": P / "sweep-exit.sh",
+    "timing-sweep-exit-v3.rs.txt": P / "exitpath_sweep_v3.rs.copy",
+    "timing-mutate-exit.py.txt": P / "mutate-exit.py",
+    "timing-mutation-exit.sh.txt": P / "mutation-exit.sh",
+    "timing-mutation-bark.sh.txt": P / "mutation-bark.sh",
+    "timing-loaded-loop.sh.txt": L / "loaded-loop.sh",
+    "timing-loaded-pass.sh.txt": L / "loaded-pass.sh",
+    "timing-evidence.py.txt": pathlib.Path("/private/tmp/timing-evidence.py"),
+}
+for name, source in copies.items():
+    lines = [line.rstrip() for line in source.read_text().splitlines()]
+    if lines and lines[0].startswith("#!"):
+        lines[0] = "# original first line: " + lines[0]
+    (scripts / name).write_text("\n".join(lines) + "\n")
+print(f"copied {len(copies)} scripts")

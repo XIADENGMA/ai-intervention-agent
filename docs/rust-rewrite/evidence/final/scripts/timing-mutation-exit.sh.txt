@@ -1,0 +1,14 @@
+# original first line: #!/bin/bash
+# The exit path test must fail when the product ignores the close budget. Run in the repository root of the branch.
+# Each mutation edits crates/ai-intervention-agent/src/mcp/feedback.rs (mutate-exit.py) and git checkout puts the file back.
+set -u
+F=crates/ai-intervention-agent/src/mcp/feedback.rs
+for m in no-deadline no-limit; do
+  python3 /private/tmp/portrace/mutate-exit.py "$m" || exit 1
+  echo "== mutation $m (the product): $(git --no-optional-locks diff --numstat -- $F | tr '\t' ' ')"
+  cargo test -p ai-intervention-agent --test mcp_exit_path the_close_budget 2>&1 | grep -E -A4 "^test .*FAILED|panicked at|test result" | grep -v "^--$" | grep -v "note: run with"
+  git checkout -- "$F"
+  if git --no-optional-locks diff --quiet -- "$F"; then echo "-- the file is restored"; else echo "-- THE FILE IS NOT RESTORED"; exit 1; fi
+done
+echo "== no mutation"
+cargo test -p ai-intervention-agent --test mcp_exit_path the_close_budget 2>&1 | grep -E "^test |test result"
