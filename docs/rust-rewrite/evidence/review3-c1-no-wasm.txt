@@ -1,0 +1,29 @@
+# C1 (third review round, GLM, area C): a page whose code does not load
+# The check is the section no-wasm of tools/browser/s1_foundation.mjs.
+# Run 1: the loader of the commit before the fix (git show HEAD:crates/aiia-ui/loader/boot.js). Both checks that look for the screen must fail.
+$ node tools/browser/s1_foundation.mjs --engine chromium --only no-wasm
+[chromium] S1-no-wasm FAIL  a page whose code does not load shows the error screen with a Reload button  (null)
+[chromium] S1-no-wasm pass  the console says so once and the app did not start  (["Failed to load resource: net::ERR_FAILED","[aiia] the page code did not load TypeError: Failed to fetch\n    at window.fetch"])
+[chromium] S1-no-wasm FAIL  the Reload button loads the page again  (1 loads of / before, 1 after)
+
+1 of 3 checks pass. Report: /private/tmp/aiia-ui-foundation-browser/report.json
+FAIL [chromium] S1-no-wasm a page whose code does not load shows the error screen with a Reload button  null
+FAIL [chromium] S1-no-wasm the Reload button loads the page again  1 loads of / before, 1 after
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 1 Rust pages
+
+# Run 2: the fixed loader, in both engines.
+(the build folder holds the loader of the source)
+$ node tools/browser/s1_foundation.mjs --engine chromium --only no-wasm
+[chromium] S1-no-wasm pass  a page whose code does not load shows the error screen with a Reload button  ({"role":"alert","text":"The page code did not load. Reload the page. If it fails again, check that the browser allows WebAssembly.Reload","button":"Reload"})
+[chromium] S1-no-wasm pass  the console says so once and the app did not start  (["Failed to load resource: net::ERR_FAILED","[aiia] the page code did not load TypeError: Failed to fetch\n    at window.fetch"])
+[chromium] S1-no-wasm pass  the Reload button loads the page again  (1 loads of / before, 2 after)
+
+3 of 3 checks pass. Report: /private/tmp/aiia-ui-foundation-browser/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 1 Rust pages
+$ node tools/browser/s1_foundation.mjs --engine webkit --only no-wasm
+[webkit] S1-no-wasm pass  a page whose code does not load shows the error screen with a Reload button  ({"role":"alert","text":"The page code did not load. Reload the page. If it fails again, check that the browser allows WebAssembly.Reload","button":"Reload"})
+[webkit] S1-no-wasm pass  the console says so once and the app did not start  (["Web Inspector blocked http://127.0.0.1:60830/static/js/wasm/app_bg.wasm?v=bc5c95","[aiia] the page code did not load TypeError: Load failed"])
+[webkit] S1-no-wasm pass  the Reload button loads the page again  (1 loads of / before, 2 after)
+
+3 of 3 checks pass. Report: /private/tmp/aiia-ui-foundation-browser/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 1 lines allowed; 1 Rust pages
