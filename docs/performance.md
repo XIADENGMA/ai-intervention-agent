@@ -24,7 +24,10 @@ cargo build --release -p ai-intervention-agent
 ls -l target/release/ai-intervention-agent
 ```
 
-The binary is 21,865,216 bytes. It needs no Python and no Node.js at run time.
+The binary is 20,378,848 bytes (Rust 1.100.1, macOS arm64). It needs no Python and no Node.js at
+run time. Cargo strips the symbols with `rust-objcopy`. When that tool cannot start, cargo prints
+`stripping debug info with rust-objcopy failed` and leaves them in. The same build gave 23,480,248
+bytes on a toolchain whose `rust-objcopy` could not find `libLLVM.dylib`.
 
 ### Startup time
 

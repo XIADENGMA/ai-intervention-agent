@@ -1,0 +1,80 @@
+Review round 3, area A: is an answered feedback call ever slow to return? (note of the Muse reviewer)
+
+Question. The Muse report says: in one loaded run only 43 of 50 answered feedback calls were
+matched by its checker within 10 s. It could not reproduce a lost result and did not report it.
+A lost or late wake-up between 'the user submitted' and 'the MCP call returns' would be a defect
+of area A, so the lead measured it. The oracle (tag python-oracle-final) is the baseline.
+
+Method. A probe starts the MCP server on stdio (the Rust debug binary of commit c85ea065, or the
+oracle), sends 50 to 60 tools/call requests one after the other, and answers each task through
+POST /api/tasks/<id>/submit from a second thread. Per call it records four moments:
+  t_send  the request goes to the server
+  t_seen  the answerer sees the task in GET /api/tasks
+  t_done  the submit request of the answerer returns
+  t_resp  the MCP response reaches the client
+  create = t_seen - t_send, wake = t_resp - t_done, total = t_resp - t_send
+The wake time is what the server controls: it is the time to notice that the task is completed
+(SSE event, or the poll at 2 s without SSE and at 30 s with SSE).
+
+Run 1: the answerer of the Muse driver (50 ms cadence). Its http() helper cuts every body at 3,000
+characters, so json.loads fails on a longer GET /api/tasks. The error line 'answerer error
+Unterminated string starting at: line 1 column 29xx' is that failure, and the answerer then waits
+for a shorter list. Completed tasks stay in the list and each one adds 424 characters. Measured
+with the Rust binary, the body after 1 to 6 answered calls: 549, 973, 1397, 1821, 2245, 2669
+characters (125 + 424 n). The seventh entry makes it 3,093. That is why the slow calls of run 1
+come every sixth call (6, 12, 18, ...): the list crosses 3,000 characters until the completed tasks
+leave it. The oracle does the same with the same answerer.
+
+  Rust: 50 calls, 8 calls with total > 1 s, answerer parse errors in the log: 793
+    SUMMARY kind=rust burners=0 answer_delay=0.0 calls=50 lost=0 wake>1s=0 wake_p50=0.00 wake_max=0.00 elapsed=140.3s
+    slow calls (all of the time is in 'create', none in 'wake'):
+      call  6 create= 14.46s wake= 0.00s total= 14.46s
+      call 12 create= 14.43s wake= 0.00s total= 14.43s
+      call 18 create= 21.61s wake= 0.00s total= 21.61s
+      call 24 create= 12.06s wake= 0.00s total= 12.06s
+      call 30 create= 14.38s wake= 0.00s total= 14.38s
+      call 36 create= 31.57s wake= 0.00s total= 31.57s
+      call 42 create= 12.27s wake= 0.00s total= 12.27s
+      call 48 create= 14.42s wake= 0.00s total= 14.43s
+  oracle: 50 calls, 11 calls with total > 1 s, answerer parse errors in the log: 684
+    SUMMARY kind=oracle burners=0 answer_delay=0.0 calls=50 lost=0 wake>1s=0 wake_p50=0.01 wake_max=0.02 elapsed=127.7s
+    slow calls (all of the time is in 'create', none in 'wake'):
+      call  6 create= 14.60s wake= 0.01s total= 14.61s
+      call 12 create=  9.42s wake= 0.01s total=  9.43s
+      call 13 create=  4.67s wake= 0.01s total=  4.69s
+      call 18 create=  4.85s wake= 0.01s total=  4.87s
+      call 19 create= 16.45s wake= 0.01s total= 16.47s
+      call 25 create= 13.36s wake= 0.01s total= 13.38s
+      call 31 create=  9.46s wake= 0.01s total=  9.47s
+      call 32 create=  5.04s wake= 0.01s total=  5.05s
+      call 37 create=  4.53s wake= 0.01s total=  4.54s
+      call 38 create= 25.84s wake= 0.00s total= 25.84s
+      call 44 create= 14.13s wake= 0.00s total= 14.14s
+
+Run 2: an answerer without the cut (full body, 2 ms cadence), so the task is answered within
+milliseconds of its creation. This is the hard case for 'SSE connects after the task completed'.
+
+  Rust: 60 calls, answerer parse errors: 0, slowest totals [0.01, 0.01, 0.22] s
+    SUMMARY kind=rust burners=0 answer_delay=0.0 calls=60 lost=0 wake>1s=0 wake_p50=nan wake_max=nan elapsed=0.4s
+  oracle: 60 calls, answerer parse errors: 0, slowest totals [0.02, 0.02, 0.43] s
+    SUMMARY kind=oracle burners=0 answer_delay=0.0 calls=60 lost=0 wake>1s=0 wake_p50=nan wake_max=nan elapsed=0.8s
+  (wake=nan in the summary: in most calls the MCP response reached the client before the submit
+   request of the answerer returned, so there is no t_done yet. The server was faster than the
+   client that answered.)
+
+Result. Run 1, Rust: wake is 0.00 s in all 50 calls. Oracle: at most 0.02 s. Every slow call is slow
+before the answerer sees the task, in both programs. Run 2: all 60 calls of each program return in
+0.02 s or less, except the first call, which starts the Web UI (Rust 0.22 s, oracle 0.43 s).
+There is no lost wake-up and no 30 s tail. The 43/50 of the Muse run and the first probe of the lead
+(Rust 49/50 with one call over 30 s: the answerer had the same cut) come from the cut of the helper,
+not from the product. The first probe's numbers, for the record: idle 49/50 answered, 7 calls over
+5 s, max 26.65 s; 24 CPU burners 50/50, 8 calls over 5 s, max 29.45 s. Both fit the cut: the delay
+is the time until the completed tasks leave the list.
+
+Design note, from reading the code and not measured. The wait of the server is a literal port of
+the oracle: one SSE listener and one poll loop, with a poll after 30 s when SSE is connected and
+after 2 s when it is not (feedback.rs, poll_fallback). A task that completes after the first poll
+and before the SSE stream connects has no event to wake the wait, so it would wait for the next
+poll, up to 30 s, in both programs. Run 2 answers within milliseconds of the creation and did
+not hit this window in 120 calls. A person cannot answer that fast. The window is recorded in
+decisions.tsv and not changed: the rewrite keeps the behavior of the oracle.

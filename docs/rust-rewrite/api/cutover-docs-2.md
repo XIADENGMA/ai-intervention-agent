@@ -75,7 +75,8 @@ Worker `cutover-docs-2` rewrote the contributor and process documents for the Ru
 
 Every number is in `docs/performance.md`. The commands are in the page.
 
-- The release binary is 21,865,216 bytes. `ls -l` of the binary gives it.
+- The release binary is 20,378,848 bytes. `ls -l` of the binary gives it. A toolchain whose
+  `rust-objcopy` cannot start leaves the symbols in: 23,480,248 bytes.
 - Startup to the first `/api/health` answer: median 21.5 ms in ten runs, from 15 ms to 82 ms.
 - Resident memory three seconds after the first answer: median 15,080 KiB in ten runs. After 120 requests it was 29,840 KiB.
 - Route answers: medians of 0.74 to 3.1 ms in 20 requests each.

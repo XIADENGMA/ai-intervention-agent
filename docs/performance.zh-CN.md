@@ -22,7 +22,10 @@ cargo build --release -p ai-intervention-agent
 ls -l target/release/ai-intervention-agent
 ```
 
-二进制为 21,865,216 字节。运行时不需要 Python，也不需要 Node.js。
+二进制为 20,378,848 字节（Rust 1.100.1，macOS arm64）。运行时不需要 Python，也不需要 Node.js。cargo 用
+`rust-objcopy` 去掉符号。这个工具起不来时，cargo 会打印 `stripping debug info with rust-objcopy
+failed`，符号留在文件里：同一份代码在 `rust-objcopy` 找不到 `libLLVM.dylib` 的工具链上编出 23,480,248
+字节。
 
 ### 启动时间
 
