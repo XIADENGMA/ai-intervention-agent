@@ -43,7 +43,6 @@ brotli.workspace = true
 ruzstd.workspace = true
 rust-embed.workspace = true
 tokio.workspace = true
-tokio-stream.workspace = true
 futures-util.workspace = true
 axum.workspace = true
 tower.workspace = true
@@ -72,6 +71,8 @@ aiia-ui-core.workspace = true
 reqwest = { workspace = true, features = ["blocking", "form", "multipart"] }
 rmcp = { workspace = true, features = ["client", "macros", "transport-child-process"] }
 tokio = { workspace = true, features = ["test-util"] }
+# `ReceiverStream`: tests stream a response body from a channel, like an event stream.
+tokio-stream.workspace = true
 
 [lints]
 workspace = true
