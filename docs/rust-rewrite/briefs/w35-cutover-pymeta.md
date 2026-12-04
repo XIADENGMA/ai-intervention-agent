@@ -18,6 +18,13 @@ The product is Rust and the Python product code is gone (job `cutover-src`). Pyt
 6. `tests/conftest.py` and `tests/data/`: the tests jobs left them (the lead only made `conftest.py` import without the package). Trim `conftest.py` to the fixtures that a remaining test uses (`rg -n "<fixture name>" tests` for each one; an autouse fixture stays only when a remaining test needs what it resets), and `git rm` each file under `tests/data/` that no remaining test reads. Keep `tests/__init__.py` while a kept test imports by package. Check the result with the full run of step 2.
 7. `docs/rust-rewrite/cutover/tests-done-a.tsv` and `tests-done-b.tsv` hold what the tests jobs did. Run `python3 tools/cutover/tests_done.py --half a` and `--half b`: both must exit 0. List every row that the checker prints as differing from the plan in your report, with the reason column of the row.
 
+8. The row of `tests/test_declared_dependencies_match_imports_r870.py` in `tests-done-a.tsv` is `open`. The test failed because `pyproject.toml` still declared the dependencies of the Python product. After step 1 it must pass. Close the row (`kept`, with an empty reason) and run `python3 tools/cutover/tests_done.py --half a`. When the test still fails after the trim, fix the declaration or the test with a reason in the decision log. Never weaken it.
+9. The tests of the two open-rows jobs are merged, so the only Python files that import the removed package are the ones the tables list. `ty check .` must pass over the whole tree at the end. During the job you may commit with `SKIP=ty-check git commit ...` (that skips this one hook only) until `ty` is configured. Your last commit must pass every hook with nothing skipped: run `uv run pre-commit run --all-files` first and show its output.
+
+## Known and not yours
+
+`tests/test_docs_links_no_rot.py::test_no_broken_relative_links_in_md` fails while `docs/rust-rewrite/audit.md` is missing. The lead writes that file. Ignore this one failure and say so in your report.
+
 ## Prove it
 
 The commands of step 2 pass in the throwaway environment. `uv run pre-commit run --all-files` passes. `python3 tools/cutover/run.py files-check` passes. `cargo xtask contract verify` and `cargo test --workspace --no-fail-fast` are not affected: run `cargo fmt --all --check` only.
