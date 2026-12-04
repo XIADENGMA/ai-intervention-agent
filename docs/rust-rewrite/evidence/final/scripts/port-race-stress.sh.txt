@@ -1,0 +1,28 @@
+# original first line: #!/bin/bash
+# usage: stress.sh <test binary> <parallel instances> <runs for each instance> <label>
+# Runs a test binary many times, several copies at once, and counts the runs that fail.
+# A failing run keeps its output in /private/tmp/portrace/out-<label>/fail-<n>.txt.
+bin=${1:?test binary}
+par=${2:-8}
+runs=${3:-25}
+label=${4:-run}
+out=/private/tmp/portrace/out-$label
+mkdir -p "$out"
+for p in $(seq 1 "$par"); do
+  (
+    for r in $(seq 1 "$runs"); do
+      if ! "$bin" > "$out/tmp-$p.txt" 2>&1; then
+        cp "$out/tmp-$p.txt" "$out/fail-$p-$r.txt"
+      fi
+    done
+  ) &
+done
+wait
+total=$((par * runs))
+failed=$(ls "$out" | grep -c '^fail-' || true)
+echo "$label: $total runs, $failed failed"
+for f in "$out"/fail-*.txt; do
+  [ -f "$f" ] || continue
+  echo "--- $f"
+  grep -E "FAILED|panicked at|in use|ended" "$f" | head -4
+done

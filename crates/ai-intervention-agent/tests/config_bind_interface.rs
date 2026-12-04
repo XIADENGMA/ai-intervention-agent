@@ -9,8 +9,10 @@
 //! the wildcard as a value, and every entry point takes its default from one constant) test text,
 //! not behavior. They have no Rust form.
 
+mod ports;
+
 use std::fs::{self, File};
-use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream, UdpSocket};
+use std::net::{IpAddr, SocketAddr, TcpStream, UdpSocket};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -387,11 +389,9 @@ fn lan_address() -> Option<IpAddr> {
     (!address.is_loopback() && !address.is_unspecified()).then_some(address)
 }
 
+/// A port for a start. `ports` explains why it is not a `bind("127.0.0.1:0")` that is dropped.
 fn free_port() -> u16 {
-    TcpListener::bind((LOOPBACK, 0))
-        .and_then(|probe| probe.local_addr())
-        .map(|addr| addr.port())
-        .expect("a free port")
+    ports::free_port()
 }
 
 fn accepts(address: IpAddr, port: u16) -> bool {

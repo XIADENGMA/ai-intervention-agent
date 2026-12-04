@@ -1,0 +1,7 @@
+# original first line: #!/bin/bash
+# usage: burn.sh <n burners> <seconds>   Busy loops that make the machine slow, for a fixed time.
+n=${1:-16}; secs=${2:-120}
+for i in $(seq 1 "$n"); do
+  ( end=$((SECONDS + secs)); while [ $SECONDS -lt $end ]; do :; done ) &
+done
+wait

@@ -1,0 +1,14 @@
+# original first line: #!/bin/bash
+# usage: micro.sh   The pick-and-spawn experiment: 8 threads, 300 rounds each, four ways to pick the port.
+# Each line is one run of 2400 children. A child that cannot bind its port counts as a failure.
+d=/private/tmp/portrace/target/release
+for mode in open locked udp range; do
+  for n in 1 2 3 4; do
+    printf '%-7s run %s: ' "$mode" "$n"
+    if [ "$mode" = open ]; then
+      $d/driver 8 300 $d/binder 2>/dev/null
+    else
+      $d/driver 8 300 $d/binder "$mode" 2>/dev/null
+    fi
+  done
+done

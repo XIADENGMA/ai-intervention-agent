@@ -1,0 +1,28 @@
+# original first line: #!/bin/bash
+# usage: port-race-mutation.sh   Change the helper so that it holds no number, run its checks, put the file back.
+# The checks of the helper must fail. The file is restored from a copy and compared with it.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+file=$repo/crates/ai-intervention-agent/tests/ports/mod.rs
+copy=/private/tmp/ports-mod-before-mutation.rs
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH"
+export CARGO_TARGET_DIR=${AIIA_TARGET:-/private/tmp/aiia-target-lead-1100}
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_RUST_BINARY AIIA_CANDIDATE_BIN
+cp "$file" "$copy"
+python3 - "$file" <<'PY'
+import pathlib, sys
+p = pathlib.Path(sys.argv[1])
+t = p.read_text()
+old = '''    let Ok(socket) = UdpSocket::bind(("127.0.0.1", port)) else {
+        return false;
+    };
+'''
+new = '''    let socket = UdpSocket::bind(("127.0.0.1", 0)).expect("a socket on a number of the system");
+'''
+assert t.count(old) == 1
+p.write_text(t.replace(old, new))
+PY
+echo "## the claim of hold() replaced by a socket on a number of the system (no number is held)"
+(cd "$repo" && cargo test -p ai-intervention-agent --test ports_check 2>&1 | grep -E "^test |test result|panicked|given out twice|another process could")
+cp "$copy" "$file"
+cmp "$copy" "$file" && echo "## the helper is restored (byte for byte)"

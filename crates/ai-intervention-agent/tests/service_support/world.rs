@@ -24,6 +24,9 @@ use tokio::sync::oneshot;
 
 use super::locked;
 
+#[path = "../ports/mod.rs"]
+mod ports;
+
 /// What `exit` holds while the Web UI runs.
 const RUNNING: i32 = i32::MIN;
 
@@ -438,8 +441,8 @@ fn port_of(launched: &Launched) -> u16 {
         .expect("a --port flag")
 }
 
-/// A free port on this computer.
+/// A free port on this computer. `ports` explains why it is not a `bind("127.0.0.1:0")` that is
+/// dropped.
 pub fn free_port() -> u16 {
-    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("bind");
-    listener.local_addr().expect("address").port()
+    ports::free_port()
 }

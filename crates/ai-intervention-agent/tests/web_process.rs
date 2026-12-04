@@ -11,6 +11,8 @@
 
 #![cfg(unix)]
 
+mod ports;
+
 use std::fs::{self, File};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
@@ -181,12 +183,9 @@ fn client() -> reqwest::Client {
         .expect("a client")
 }
 
+/// A port for a start. `ports` explains why it is not a `bind("127.0.0.1:0")` that is dropped.
 fn free_port() -> u16 {
-    TcpListener::bind("127.0.0.1:0")
-        .expect("a free port")
-        .local_addr()
-        .expect("an address")
-        .port()
+    ports::free_port()
 }
 
 /// The binary as `web` on `port`, with the home as its whole world. `label` names its logs.

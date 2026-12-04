@@ -1,0 +1,96 @@
+// The pattern of the tests: pick a free port with bind(0) and drop it, then start a child on it.
+// Many threads do this at once. Counts the children that could not bind.
+use std::net::TcpListener;
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn free_port() -> u16 {
+    TcpListener::bind("127.0.0.1:0").expect("a free port").local_addr().expect("an address").port()
+}
+
+/// A number from a range that no operating system hands out as an ephemeral port, found without a socket
+/// that a child could inherit. A connection that is refused says that nobody listens. The numbers that this
+/// process gave out are remembered, so that two threads never get the same one.
+fn free_port_range() -> u16 {
+    use std::collections::HashSet;
+    use std::sync::atomic::AtomicU64;
+    static TAKEN: Mutex<Option<HashSet<u16>>> = Mutex::new(None);
+    static STATE: AtomicU64 = AtomicU64::new(0);
+    loop {
+        let mut z = STATE.fetch_add(0x9E37_79B9_7F4A_7C15, Ordering::SeqCst).wrapping_add(
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos() as u64) ^ u64::from(std::process::id()),
+        );
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^= z >> 31;
+        let port = 20_000 + (z % 10_000) as u16;
+        let mut guard = TAKEN.lock().expect("the lock");
+        let taken = guard.get_or_insert_with(HashSet::new);
+        if taken.contains(&port) {
+            continue;
+        }
+        let address = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+        if std::net::TcpStream::connect_timeout(&address, std::time::Duration::from_millis(200)).is_ok() {
+            continue;
+        }
+        taken.insert(port);
+        return port;
+    }
+}
+
+/// The number comes from a UDP socket. A copy of a UDP socket in a child does not block a TCP bind.
+fn free_port_udp() -> u16 {
+    let port = std::net::UdpSocket::bind("127.0.0.1:0").expect("a free port").local_addr().expect("an address").port();
+    // Nothing may listen on the number.
+    let address = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+    if std::net::TcpStream::connect_timeout(&address, std::time::Duration::from_millis(200)).is_ok() {
+        return free_port_udp();
+    }
+    port
+}
+
+static SPAWN: Mutex<()> = Mutex::new(());
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let locked = args.get(4).is_some_and(|mode| mode == "locked");
+    let udp = args.get(4).is_some_and(|mode| mode == "udp");
+    let range = args.get(4).is_some_and(|mode| mode == "range");
+    let threads: usize = args.get(1).map_or(8, |v| v.parse().expect("threads"));
+    let rounds: usize = args.get(2).map_or(300, |v| v.parse().expect("rounds"));
+    let binder = args.get(3).cloned().unwrap_or_else(|| "/private/tmp/portrace/target/release/binder".into());
+    let failed = Arc::new(AtomicUsize::new(0));
+    let total = Arc::new(AtomicUsize::new(0));
+    let mut handles = Vec::new();
+    for _ in 0..threads {
+        let (failed, total, binder) = (failed.clone(), total.clone(), binder.clone());
+        handles.push(thread::spawn(move || {
+            for _ in 0..rounds {
+                // In locked mode the pick of the port and the start of the child happen under one lock, so no
+                // other thread starts a child while the listener of this thread is open.
+                let guard = locked.then(|| SPAWN.lock().expect("the lock"));
+                let port = if udp { free_port_udp() } else if range { free_port_range() } else { free_port() };
+                let mut child = Command::new(&binder)
+                    .arg(port.to_string())
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .spawn()
+                    .expect("the child starts");
+                drop(guard);
+                let status = child.wait().expect("the child ends");
+                total.fetch_add(1, Ordering::SeqCst);
+                if !status.success() {
+                    failed.fetch_add(1, Ordering::SeqCst);
+                    eprintln!("a child could not bind port {port}");
+                }
+            }
+        }));
+    }
+    for handle in handles {
+        handle.join().expect("a thread ends");
+    }
+    println!("threads {threads}, rounds {rounds}: {} children, {} could not bind", total.load(Ordering::SeqCst), failed.load(Ordering::SeqCst));
+}

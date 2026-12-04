@@ -1,0 +1,11 @@
+# original first line: #!/bin/bash
+# usage: cross.sh <v1|v2> <processes> <rounds> [startup ms] [hold ms]   Many processes at once, each picks a port and starts a child on it.
+# v1 is the helper without the UDP claim, v2 the helper with it. Prints the sum of the children that could not bind.
+v=${1:?v1 or v2}; n=${2:-8}; rounds=${3:-300}; startup=${4:-0}; hold=${5:-5}
+d=/private/tmp/portrace/target/release
+out=$(mktemp -d /private/tmp/portrace/cross-out.XXXXXX)
+for i in $(seq 1 "$n"); do
+  "$d/cross_$v" "$rounds" "$d/binder" "$startup" "$hold" > "$out/$i.txt" 2> "$out/$i.err" &
+done
+wait
+awk '{c += $1; f += $2} END {printf "%s: %d processes, %d children, %d could not bind\n", "'"$v"'", '"$n"', c, f}' "$out"/*.txt

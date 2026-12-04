@@ -1,0 +1,32 @@
+// One process: pick a port with the helper, start a child on it, wait, repeat. Many copies of this
+// program run at once (cross.sh), as the copies of a test program do. Counts the children that could not
+// bind. The helper is included from a file that the build names: ports_v1.rs or ports_v2.rs.
+#[cfg_attr(feature = "v1", path = "../ports_v1.rs")]
+#[cfg_attr(not(feature = "v1"), path = "../ports_v2.rs")]
+mod ports;
+
+use std::process::{Command, Stdio};
+
+fn main() {
+    let rounds: usize = std::env::args().nth(1).map_or(300, |v| v.parse().expect("rounds"));
+    let binder = std::env::args().nth(2).expect("the binder program");
+    // How long a child takes to start listening, and how long it listens, as in the tests that start the Web UI.
+    let startup = std::env::args().nth(3).unwrap_or_else(|| "0".into());
+    let hold = std::env::args().nth(4).unwrap_or_else(|| "5".into());
+    let mut failed = 0;
+    for _ in 0..rounds {
+        let port = ports::free_port();
+        let status = Command::new(&binder)
+            .args([port.to_string(), startup.clone(), hold.clone()])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .expect("the child runs");
+        if !status.success() {
+            failed += 1;
+            eprintln!("a child could not bind port {port}");
+        }
+    }
+    println!("{rounds} {failed}");
+}

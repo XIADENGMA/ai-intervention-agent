@@ -1,0 +1,19 @@
+[package]
+name = "portrace"
+version = "0.0.0"
+edition = "2021"
+
+[[bin]]
+name = "binder"
+path = "src/bin/binder.rs"
+
+[[bin]]
+name = "driver"
+path = "src/bin/driver.rs"
+
+[features]
+v1 = []
+
+[[bin]]
+name = "cross"
+path = "src/bin/cross.rs"

@@ -1,0 +1,232 @@
+# base commit 7aa7447a0bf382e693c612123006fe10b91e7d0c, the tree that the fix changes. The fix is the next commit.
+# machine: Darwin 27.2.0, 16 CPUs, rustc 1.100.1 (20ddd0171 2026-11-25)
+# files that the experiments use are in docs/rust-rewrite/evidence/final/scripts/ as port-race-*.txt
+
+## what failed
+# round 4 of the final verification on the Mac, stage Q06 (cargo test --workspace --no-fail-fast), the only red test of the round:
+# docs/rust-rewrite/evidence/final/round4/Q06-test.txt, lines 4720 to 4749
+     Running tests/web_process.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a8e691ebb7897666/out/web_process-a8e691ebb7897666)
+
+running 9 tests
+test a_port_in_use_stops_the_start_with_status_one_and_the_words_of_werkzeug ... ok
+test an_output_file_that_cannot_be_written_ends_the_run_with_status_one ... ok
+test the_config_stops_before_the_queue_cleanup ... ok
+test a_process_on_another_port_does_not_take_the_tasks_of_this_one ... FAILED
+test the_answer_goes_to_the_output_file_when_one_is_asked_for ... ok
+test a_task_that_waits_is_still_there_after_a_stop_and_a_start ... ok
+test a_session_over_ssh_or_in_wsl_gets_the_hint_for_a_loopback_host ... ok
+test a_stop_signal_ends_the_run_with_status_zero_and_the_summary ... ok
+test an_edit_of_the_config_file_reaches_the_events_and_the_open_tasks ... ok
+
+failures:
+
+---- a_process_on_another_port_does_not_take_the_tasks_of_this_one stdout ----
+
+thread 'a_process_on_another_port_does_not_take_the_tasks_of_this_one' (71751512) panicked at crates/ai-intervention-agent/tests/web_process.rs:155:13:
+the process ended before the server answered (exit status: 1): Address already in use
+Port 62293 is in use by another program. Either identify and stop that program, or start the server with a different port.
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_process_on_another_port_does_not_take_the_tasks_of_this_one
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.04s
+
+error: test failed, to rerun pass `-p ai-intervention-agent --test web_process`
+
+## the cause
+# The tests got a port with bind("127.0.0.1:0"), read the number and dropped the listener, then started the binary on the number.
+# While the listener is open, another thread of the same test program can start a child process. The child holds a copy of
+# every open descriptor until its exec closes them. A child of the first thread that binds the number in that time finds it
+# in use. The binary then says: "Port N is in use by another program" and ends with status 1. That is the designed answer of the
+# product to a port that is in use, so the product is not at fault.
+# The micro experiment (scripts port-race-driver.rs.txt, port-race-binder.rs.txt, port-race-micro.sh.txt): 8 threads, each picks a port
+# and starts a child that binds it, 300 times. open = bind(0) and drop. locked = pick and start under one lock. udp = the number
+# comes from a UDP socket. range = a random number from 20000 to 29999, asked with a connection (the first version of the fix).
+open    run 1: threads 8, rounds 300: 2400 children, 4 could not bind
+open    run 2: threads 8, rounds 300: 2400 children, 3 could not bind
+open    run 3: threads 8, rounds 300: 2400 children, 7 could not bind
+open    run 4: threads 8, rounds 300: 2400 children, 6 could not bind
+locked  run 1: threads 8, rounds 300: 2400 children, 0 could not bind
+locked  run 2: threads 8, rounds 300: 2400 children, 0 could not bind
+locked  run 3: threads 8, rounds 300: 2400 children, 0 could not bind
+locked  run 4: threads 8, rounds 300: 2400 children, 0 could not bind
+udp     run 1: threads 8, rounds 300: 2400 children, 0 could not bind
+udp     run 2: threads 8, rounds 300: 2400 children, 1 could not bind
+udp     run 3: threads 8, rounds 300: 2400 children, 0 could not bind
+udp     run 4: threads 8, rounds 300: 2400 children, 0 could not bind
+range   run 1: threads 8, rounds 300: 2400 children, 0 could not bind
+range   run 2: threads 8, rounds 300: 2400 children, 0 could not bind
+range   run 3: threads 8, rounds 300: 2400 children, 0 could not bind
+range   run 4: threads 8, rounds 300: 2400 children, 0 could not bind
+
+## the real tests before the fix: 8 copies of one test program at once, 25 runs each (scripts port-race-stress.sh.txt)
+web_process: 200 runs, 20 failed
+fail-2-11.txt: the_config_stops_before_the_queue_cleanup; port 51552
+fail-2-13.txt: a_stop_signal_ends_the_run_with_status_zero_and_the_summary; port 52389
+fail-3-11.txt: an_output_file_that_cannot_be_written_ends_the_run_with_status_one; port 51625
+fail-3-12.txt: the_config_stops_before_the_queue_cleanup; port 52099
+fail-3-18.txt: the_config_stops_before_the_queue_cleanup; port 54221
+fail-3-21.txt: the_answer_goes_to_the_output_file_when_one_is_asked_for; port 55372
+fail-4-17.txt: a_task_that_waits_is_still_there_after_a_stop_and_a_start; port 53748
+fail-5-3.txt: a_process_on_another_port_does_not_take_the_tasks_of_this_one; port 64457
+fail-5-20.txt: an_output_file_that_cannot_be_written_ends_the_run_with_status_one, a_process_on_another_port_does_not_take_the_tasks_of_this_one; port 55016, 55018
+fail-5-24.txt: a_task_that_waits_is_still_there_after_a_stop_and_a_start; port 56554
+fail-6-4.txt: a_session_over_ssh_or_in_wsl_gets_the_hint_for_a_loopback_host; port 64859
+fail-6-15.txt: a_session_over_ssh_or_in_wsl_gets_the_hint_for_a_loopback_host; port 52973
+fail-6-16.txt: a_stop_signal_ends_the_run_with_status_zero_and_the_summary; port 53336
+fail-7-6.txt: a_task_that_waits_is_still_there_after_a_stop_and_a_start; port 49257
+fail-7-7.txt: a_process_on_another_port_does_not_take_the_tasks_of_this_one; port 49627
+fail-8-3.txt: a_session_over_ssh_or_in_wsl_gets_the_hint_for_a_loopback_host, the_answer_goes_to_the_output_file_when_one_is_asked_for; port 64377, 64379
+fail-8-11.txt: a_task_that_waits_is_still_there_after_a_stop_and_a_start, the_config_stops_before_the_queue_cleanup; port 51447, 51450
+fail-8-13.txt: a_process_on_another_port_does_not_take_the_tasks_of_this_one; port 52233
+fail-8-20.txt: a_stop_signal_ends_the_run_with_status_zero_and_the_summary; port 54839
+fail-8-21.txt: a_session_over_ssh_or_in_wsl_gets_the_hint_for_a_loopback_host; port 55185
+
+## the real tests before the fix: one copy, 25 runs, 16 busy loops beside it (scripts port-race-burn.sh.txt)
+web_process: 25 runs, 2 failed
+fail-1-19.txt: an_edit_of_the_config_file_reaches_the_events_and_the_open_tasks; port 58905
+fail-1-21.txt: a_task_that_waits_is_still_there_after_a_stop_and_a_start; port 59095
+
+## the other test files before the fix: 8 copies at once, 10 runs each (port-race-stress-others.sh.txt)
+before-tasks_gap_web_start: 80 runs, 0 failed
+before-s1b_wasm_start: 80 runs, 1 failed
+--- /private/tmp/portrace/out-before-s1b_wasm_start/fail-1-5.txt
+thread 'the_variable_of_the_old_switch_changes_nothing' (72207965) panicked at crates/ai-intervention-agent/tests/s1b_wasm_start.rs:81:13:
+Port 59420 is in use by another program. Either identify and stop that program, or start the server with a different port.
+before-open_b_inflight_directory: 80 runs, 0 failed
+before-service_real: 80 runs, 0 failed
+before-service_gap_exits_by_itself: 80 runs, 1 failed
+--- /private/tmp/portrace/out-before-service_gap_exits_by_itself/fail-5-3.txt
+thread 'it_leaves_although_the_process_that_started_it_ignores_sigint' (72256210) panicked at crates/ai-intervention-agent/tests/service_gap_exits_by_itself.rs:135:13:
+Port 52360 is in use by another program. Either identify and stop that program, or start the server with a different port.
+before-config_bind_interface: 80 runs, 0 failed
+before-web_stop_signals: 80 runs, 0 failed
+before-mcp_exit_signals: 80 runs, 0 failed
+
+## the first version of the fix: a random number from 20000 to 29999, asked with a refused connection, never given twice by one process
+# 8 copies at once, 25 runs each, web_process: first run 0 of 200 failed (printed on the terminal, not logged), second run:
+after1: 200 runs, 1 failed
+--- /private/tmp/portrace/out-after1/fail-6-1.txt
+test an_output_file_that_cannot_be_written_ends_the_run_with_status_one ... FAILED
+thread 'an_output_file_that_cannot_be_written_ends_the_run_with_status_one' (72836214) panicked at crates/ai-intervention-agent/tests/web_process.rs:429:5:
+Address already in use
+Port 22171 is in use by another program. Either identify and stop that program, or start the server with a different port.
+# the whole output of that failing run:
+
+running 9 tests
+test a_port_in_use_stops_the_start_with_status_one_and_the_words_of_werkzeug ... ok
+test an_output_file_that_cannot_be_written_ends_the_run_with_status_one ... FAILED
+test the_config_stops_before_the_queue_cleanup ... ok
+test a_process_on_another_port_does_not_take_the_tasks_of_this_one ... ok
+test the_answer_goes_to_the_output_file_when_one_is_asked_for ... ok
+test a_task_that_waits_is_still_there_after_a_stop_and_a_start ... ok
+test a_session_over_ssh_or_in_wsl_gets_the_hint_for_a_loopback_host ... ok
+test a_stop_signal_ends_the_run_with_status_zero_and_the_summary ... ok
+test an_edit_of_the_config_file_reaches_the_events_and_the_open_tasks ... ok
+
+failures:
+
+---- an_output_file_that_cannot_be_written_ends_the_run_with_status_one stdout ----
+
+thread 'an_output_file_that_cannot_be_written_ends_the_run_with_status_one' (72836214) panicked at crates/ai-intervention-agent/tests/web_process.rs:429:5:
+Address already in use
+Port 22171 is in use by another program. Either identify and stop that program, or start the server with a different port.
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    an_output_file_that_cannot_be_written_ends_the_run_with_status_one
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.10s
+
+# Reading of it: `wait_serving` passed, because another copy of the test program served the same number, 22171, at that moment.
+# The child of this test could not bind and said "Port 22171 is in use" (status 1). So the number was picked by two programs.
+# One process never gives a number twice, so only another process can do this. The helper was exact inside one process and not between processes.
+# One copy with 16 busy loops, 50 runs, web_process, first version: 0 failed (twice).
+# The other test files with the first version (8 copies, 80 or 200 runs each):
+after-tasks_gap_web_start: 80 runs, 0 failed
+   (tasks_gap_web_start took 2 s)
+after-s1b_wasm_start: 200 runs, 0 failed
+   (s1b_wasm_start took 10 s)
+after-open_b_inflight_directory: 80 runs, 0 failed
+   (open_b_inflight_directory took 62 s)
+after-service_real: 80 runs, 0 failed
+   (service_real took 104 s)
+after-service_gap_exits_by_itself: 200 runs, 0 failed
+   (service_gap_exits_by_itself took 69 s)
+after-config_bind_interface: 80 runs, 0 failed
+   (config_bind_interface took 7 s)
+all done
+
+## two programs that pick at the same time (scripts port-race-cross.rs.txt, port-race-cross.sh.txt, port-race-ports-v1.rs.txt)
+# cross.sh <version> <processes> <rounds> [startup ms] [hold ms]: many programs, each picks a port with the helper and starts a child that binds it.
+# v1 = the first version (no claim between processes). v2 = the final version (the number is also held as a UDP socket for the life of the process).
+# Children that bind at once (0 ms) and hold 5 ms, 8 programs, 4 runs of 2400 children for each version:
+v1 run 1 -> v1: 8 processes, 2400 children, 0 could not bind
+v1 run 2 -> v1: 8 processes, 2400 children, 0 could not bind
+v1 run 3 -> v1: 8 processes, 2400 children, 0 could not bind
+v1 run 4 -> v1: 8 processes, 2400 children, 0 could not bind
+v2 run 1 -> v2: 8 processes, 2400 children, 0 could not bind
+v2 run 2 -> v2: 8 processes, 2400 children, 0 could not bind
+v2 run 3 -> v2: 8 processes, 2400 children, 0 could not bind
+v2 run 4 -> v2: 8 processes, 2400 children, 0 could not bind
+# Fast children hide the difference: a second program has to pick the same number within a few milliseconds.
+# Children that take 150 ms to start and hold the port 200 ms, as a Web UI does; 32 programs, 3200 children for each run:
+v1: 32 processes, 3200 children, 2 could not bind
+v1: 32 processes, 3200 children, 6 could not bind
+v2: 32 processes, 3200 children, 0 could not bind
+v2: 32 processes, 3200 children, 0 could not bind
+v2: 32 processes, 3200 children, 0 could not bind
+v1: 32 processes, 3200 children, 4 could not bind
+# (one more run of v1 on the terminal before the log was kept: 4 of 3200)
+
+## the final fix: v2, the number is also held as a UDP socket (tests/ports/mod.rs)
+# web_process, 8 copies at once, 25 runs each, two rounds (port-race-stress.sh.txt):
+v2-copies-a: 200 runs, 0 failed
+v2-copies-b: 200 runs, 0 failed
+# web_process, one copy, 16 busy loops beside it, 50 runs:
+v2-burn: 50 runs, 0 failed
+# the other test files, 8 copies at once (port-race-stress-after.sh.txt):
+v2-tasks_gap_web_start: 80 runs, 0 failed
+   (tasks_gap_web_start took 2 s)
+v2-s1b_wasm_start: 200 runs, 0 failed
+   (s1b_wasm_start took 9 s)
+v2-open_b_inflight_directory: 80 runs, 0 failed
+   (open_b_inflight_directory took 62 s)
+v2-service_real: 80 runs, 0 failed
+   (service_real took 102 s)
+v2-service_gap_exits_by_itself: 200 runs, 0 failed
+   (service_gap_exits_by_itself took 70 s)
+v2-config_bind_interface: 80 runs, 0 failed
+   (config_bind_interface took 6 s)
+all done
+
+## the checks of the helper catch a helper that holds nothing (port-race-mutation.sh.txt)
+## the claim of hold() replaced by a socket on a number of the system (no number is held)
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test a_number_that_this_process_holds_is_not_free_for_another_process ... FAILED
+test threads_that_ask_at_once_get_numbers_that_differ ... FAILED
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+thread 'a_number_that_this_process_holds_is_not_free_for_another_process' (73643601) panicked at crates/ai-intervention-agent/tests/ports_check.rs:98:5:
+thread 'threads_that_ask_at_once_get_numbers_that_differ' (73643603) panicked at crates/ai-intervention-agent/tests/ports_check.rs:68:5:
+assertion `left == right` failed: a number was given out twice
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+## the helper is restored (byte for byte)
+
+## what changed in the tests
+# new: crates/ai-intervention-agent/tests/ports/mod.rs (the helper), crates/ai-intervention-agent/tests/ports_check.rs (7 tests of it)
+# the seven helpers that picked a port now call it: web_process.rs, s1b_wasm_start.rs, tasks_gap_web_start.rs, config_bind_interface.rs,
+# open_b_inflight_directory.rs, e2e_support/mod.rs (3 test files use it), service_support/world.rs (21 test files use it)
+# not changed, on purpose: tests/service_support/mod.rs dead_port() (a number that should be refused, not a number to serve on),
+# the fakes that keep their own listener open (bind(0) and keep it), the closed_port() helpers (the test files that use them start no child process),
+# crates/aiia-contract (its harness retries on a taken port with PortClaim), and the product code (nothing in src/ changed).
+# the cost: one connection that is refused for each picked number, and one UDP descriptor for each number a test program holds.
+# known limit: a program that is not a test of this repository, and that starts to listen on the same number between the pick and
+# the start of the child. A listener that is already there is seen and skipped. Nothing in the tests can see one that is not there yet.
