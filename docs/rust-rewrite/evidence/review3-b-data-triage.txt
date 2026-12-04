@@ -1,0 +1,47 @@
+# commit 122e8464c58993168cc2e54f7482dccd454bb384, 2026-12-04T14:57:32Z
+# rustc rustc 1.100.1 (20ddd0171 2026-11-25)
+
+## B2 and B4: the same four config files through the Python baseline and the Rust binary
+## (python3 triage-b/repro.py; the Rust binary is target/debug/ai-intervention-agent of this commit)
+port-beyond-i64            oracle exit 0  web_ui/out: {"port": 65535, "host": "127.0.0.1", "language": "auto", "debug": false, "http_request_timeout": 30, "http_max_retries": 3, "http_retry_delay": 1.0, "  stderr tail: []
+port-beyond-i64            rust   exit 0  web_ui/out: {"host": "127.0.0.1", "port": 8080, "language": "auto", "debug": false, "http_request_timeout": 30, "http_max_retries": 3, "http_retry_delay": 1.0, "l  stderr tail: ['2026-12-04T14:57:32.820636Z ERROR ai_intervention_agent::config::manager_netsec: 读取 network_security 配置失败，又没有上一份可用的配置，按最保守的方式运行：只监听本机（127.0.0.1）、只放行本机访问。/private/tmp/triage-b/cases/rust-port-beyond-i64/config.toml 修好后访问控制自动恢复，监听地址在下次启动服务时恢复: integer number overflowed at line 2 col 8']
+unknown-key-beyond-i64     oracle exit 0  web_ui/out: {"port": 5001, "unknown": 99999999999999999999999999, "host": "127.0.0.1", "language": "auto", "debug": false, "http_request_timeout": 30, "http_max_r  stderr tail: []
+unknown-key-beyond-i64     rust   exit 0  web_ui/out: {"host": "127.0.0.1", "port": 8080, "language": "auto", "debug": false, "http_request_timeout": 30, "http_max_retries": 3, "http_retry_delay": 1.0, "l  stderr tail: ['2026-12-04T14:57:33.333881Z ERROR ai_intervention_agent::config::manager_netsec: 读取 network_security 配置失败，又没有上一份可用的配置，按最保守的方式运行：只监听本机（127.0.0.1）、只放行本机访问。/private/tmp/triage-b/cases/rust-unknown-key-beyond-i64/config.toml 修好后访问控制自动恢复，监听地址在下次启动服务时恢复: integer number overflowed at line 3 col 11']
+i64-max                    oracle exit 0  web_ui/out: {"port": 65535, "host": "127.0.0.1", "language": "auto", "debug": false, "http_request_timeout": 30, "http_max_retries": 3, "http_retry_delay": 1.0, "  stderr tail: []
+i64-max                    rust   exit 0  web_ui/out: {"port": 65535, "host": "127.0.0.1", "language": "auto", "debug": false, "http_request_timeout": 30, "http_max_retries": 3, "http_retry_delay": 1.0, "  stderr tail: []
+datetime-in-unknown-key    oracle exit 1  web_ui/out: ""  stderr tail: ['TypeError: Object of type datetime is not JSON serializable']
+datetime-in-unknown-key    rust   exit 0  web_ui/out: {"port": 5001, "x": "2026-01-01T00:00:00Z", "host": "127.0.0.1", "language": "auto", "debug": false, "http_request_timeout": 30, "http_max_retries": 3  stderr tail: []
+
+## B3: the snapshot test that pins the difference (it passes on this commit)
+test the_same_file_without_the_odd_value_restores ... ok
+test a_countdown_beyond_64_bits_drops_that_task_only ... ok
+test a_file_with_a_value_serde_refuses_is_quarantined_whole ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## B1: the two new tests on the fixed code, 20 runs of the whole target
+runs that failed with the fix: 0 of 20
+
+## B1 mutation: the write goes back to the one fixed temporary name (the code of e7bcfc74), 5 runs
+ 1 file changed, 13 insertions(+), 31 deletions(-)
+test a_write_does_not_depend_on_a_fixed_temporary_name ... FAILED test two_writers_and_a_reader_never_meet_a_half_written_record ... FAILED test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test a_write_does_not_depend_on_a_fixed_temporary_name ... FAILED test two_writers_and_a_reader_never_meet_a_half_written_record ... FAILED test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test a_write_does_not_depend_on_a_fixed_temporary_name ... FAILED test two_writers_and_a_reader_never_meet_a_half_written_record ... FAILED test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test a_write_does_not_depend_on_a_fixed_temporary_name ... FAILED test two_writers_and_a_reader_never_meet_a_half_written_record ... FAILED test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test a_write_does_not_depend_on_a_fixed_temporary_name ... FAILED test two_writers_and_a_reader_never_meet_a_half_written_record ... FAILED test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+## B4 mutation: a TOML date becomes null
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+test the_limits_of_64_bits_themselves_are_read ... ok
+test an_integer_beyond_64_bits_makes_the_whole_text_unreadable ... ok
+test a_date_or_time_becomes_its_text ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## B2 mutation: a text that cannot be read gives an empty map instead of an error
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+test the_limits_of_64_bits_themselves_are_read ... ok
+test a_date_or_time_becomes_its_text ... ok
+test an_integer_beyond_64_bits_makes_the_whole_text_unreadable ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+## the tree after the mutations
+(empty means every mutation is restored)

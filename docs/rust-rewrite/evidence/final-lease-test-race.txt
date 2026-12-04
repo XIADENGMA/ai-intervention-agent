@@ -1,0 +1,103 @@
+# commit 122e8464c58993168cc2e54f7482dccd454bb384, 2026-12-04T14:58:14Z, old test taken from 5b180c5e
+
+## the code of the keeper and of the Python baseline that make the gap
+# crates/ai-intervention-agent/src/service/keeper.rs, release(): the lease is taken before the worker is joined
+146:            (state.worker.take(), state.leased.take())
+# keeper.rs, renew(): a lease whose answer comes after the stop is not kept
+277-        let mut state = shared.state.lock().unwrap_or_else(PoisonError::into_inner);
+278:        if *stopped.borrow() {
+279-            return;
+280-        }
+# the Python baseline, web_ui_lease_keeper.py
+122:            worker, self._worker = self._worker, None
+123:            url, self._leased_url = self._leased_url, None
+139:            worker, self._worker = self._worker, None
+181:            if stop.is_set():
+
+## the fake Web UI answers a lease 300 ms late (edit of crates/ai-intervention-agent/tests/service_support/world.rs, restored at the end)
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+## 1. the old test (from 5b180c5e) against the slow fake, 3 runs
+test the_web_ui_stays_when_a_server_ends_while_another_lease_lives ... FAILED
+thread 'the_web_ui_stays_when_a_server_ends_while_another_lease_lives' (71515745) panicked at crates/ai-intervention-agent/tests/service_real.rs:618:5:
+assertion `left == right` failed: ["POST /api/lease", "GET /api/health", "POST /api/lease"]
+  left: 0
+ right: 1
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.79s
+--
+test the_web_ui_stays_when_a_server_ends_while_another_lease_lives ... FAILED
+thread 'the_web_ui_stays_when_a_server_ends_while_another_lease_lives' (71515815) panicked at crates/ai-intervention-agent/tests/service_real.rs:618:5:
+assertion `left == right` failed: ["POST /api/lease", "GET /api/health", "POST /api/lease"]
+  left: 0
+ right: 1
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.81s
+--
+test the_web_ui_stays_when_a_server_ends_while_another_lease_lives ... FAILED
+thread 'the_web_ui_stays_when_a_server_ends_while_another_lease_lives' (71515917) panicked at crates/ai-intervention-agent/tests/service_real.rs:618:5:
+assertion `left == right` failed: ["POST /api/lease", "GET /api/health", "POST /api/lease"]
+  left: 0
+ right: 1
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.84s
+--
+
+## 2. the new test against the slow fake, 3 runs
+test the_web_ui_stays_when_a_server_ends_while_another_lease_lives ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 2.03s
+--
+test the_web_ui_stays_when_a_server_ends_while_another_lease_lives ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 2.03s
+--
+test the_web_ui_stays_when_a_server_ends_while_another_lease_lives ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 2.09s
+--
+
+## the two files after the edits
+(empty means both are restored)
+
+## on a loaded Linux container: the old test, 40 runs
+## (commit 5b180c5e, docker rust:1.94.0-trixie, built with 6 CPUs, then `docker update --cpus 1` and 4 busy loops
+## beside the test; scripts/linux-loop-service.sh.txt). The race did not show in 40 runs, so the failure rate is low.
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.50s
+  Executable tests/service_real.rs (/target/debug/build/ai-intervention-agent/997e09d1ab442409/out/service_real-997e09d1ab442409)
+COMPILED
+run 1: ok
+run 2: ok
+run 3: ok
+run 4: ok
+run 5: ok
+run 6: ok
+run 7: ok
+run 8: ok
+run 9: ok
+run 10: ok
+run 11: ok
+run 12: ok
+run 13: ok
+run 14: ok
+run 15: ok
+run 16: ok
+run 17: ok
+run 18: ok
+run 19: ok
+run 20: ok
+run 21: ok
+run 22: ok
+run 23: ok
+run 24: ok
+run 25: ok
+run 26: ok
+run 27: ok
+run 28: ok
+run 29: ok
+run 30: ok
+run 31: ok
+run 32: ok
+run 33: ok
+run 34: ok
+run 35: ok
+run 36: ok
+run 37: ok
+run 38: ok
+run 39: ok
+run 40: ok
+passed 40, failed 0 of 40

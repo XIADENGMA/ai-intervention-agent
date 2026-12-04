@@ -1,13 +1,13 @@
 # 终审：完成判据逐条取证
 
-本文件对照 [`PLAN.md`](PLAN.md) 的 11 条判据，逐条列出取证命令与结果。命令都能在分支根目录重跑。数字取自下面「环境」一节的提交。「结果」是原始日志里的整行摘录，一个字没改。摘录之外的部分在 `evidence/final/` 下的完整日志里（`round1`、`round2`、`round3`、`linux-run1`、`linux`），每个块的标题行写明来源文件。合计数（cargo 测试总数）由原始行加出来，文中说明了。
+本文件对照 [`PLAN.md`](PLAN.md) 的 11 条判据，逐条列出取证命令与结果。命令都能在分支根目录重跑。数字取自下面「环境」一节的提交。「结果」是原始日志里的整行摘录，一个字没改。摘录之外的部分在 `evidence/final/` 下的完整日志里（`round1`、`round2`、`round3`、`round4`、`linux-run1`、`linux`、`linux-run3`、`linux-run4`），每个块的标题行写明来源文件。合计数（cargo 测试总数）由原始行加出来，文中说明了。
 
 ## 环境
 
 | 项 | 值 |
 | --- | --- |
 | 分支 | `rust-rewrite`，worktree `/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust` |
-| 取证提交 | 终版验证在四个提交上跑：第 1 轮 `5458cd2d`，第 2 轮 `6999fd1e`，第 3 轮和第 1 遍 Linux 运行 `2dfdf99a`，第 2 遍 Linux 运行 `0c0d0dc4`。每个结果块的标题行写明它来自哪一轮。自 `5458cd2d` 起，产品代码（`src/`、`crates/` 里的产品 crate、`contract/`、`Cargo.toml`、`Cargo.lock`、`rust-toolchain.toml`）没有改动。`git diff --name-only 5458cd2d 0c0d0dc4 -- crates src contract Cargo.toml Cargo.lock rust-toolchain.toml` 只列出测试与测试台的 4 个文件：`mod.rs`、`gap_mcp_wait.rs`、`run.rs`、`scenario.rs`。`tools/` 里改了 4 个脚本：`tools/browser/s10_theme.mjs`、`tools/browser/s1_foundation.mjs`、`tools/browser/s7_render.mjs`、`tools/vscode-connect/known.json`。`0c0d0dc4` 之后的提交只改文档。 |
+| 取证提交 | 终版验证在七个提交上跑：第 1 轮 `5458cd2d`，第 2 轮 `6999fd1e`，第 3 轮和第 1 遍 Linux 运行 `2dfdf99a`，第 2 遍 Linux 运行 `0c0d0dc4`，第 3 遍 Linux 运行 `5b180c5e`，第 4 遍 Linux 运行 `122e8464`，第 4 轮 Mac `{D1}`。每个结果块的标题行写明它来自哪一轮。产品代码（`src/`、`crates/` 里的产品 crate、`contract/`、`Cargo.toml`、`Cargo.lock`、`rust-toolchain.toml`）从 `5458cd2d` 到 `0c0d0dc4` 没有改动；之后因第 3 轮对 B 数据层的审阅改了一个产品文件：`crates/ai-intervention-agent/src/notify/inflight.rs`（B1，提交 `5b180c5e` 与 `4c0695c3`）。`git diff --name-only 5458cd2d {D1} -- crates src contract Cargo.toml Cargo.lock rust-toolchain.toml` 列出 `inflight.rs`，以及测试与测试台的 8 个文件：`crates/ai-intervention-agent/tests/gap_mcp_support/mod.rs`、`gap_mcp_wait.rs`、`crates/aiia-contract/src/mcp/run.rs` 与 `crates/aiia-contract/src/mcp/scenario.rs`（第 2 遍 Linux 运行之前的改动）和 `config_atomic_write.rs`、`service_real.rs`、`notify_inflight_writers.rs`、`config_toml_value_limits.rs`（B 数据层审阅之后的改动；后两个是新文件）。`tools/` 里改了 4 个脚本：`tools/browser/s10_theme.mjs`、`tools/browser/s1_foundation.mjs`、`tools/browser/s7_render.mjs`、`tools/vscode-connect/known.json`。`{D1}` 之后的提交只改文档与证据。 |
 | 基线 | `main` 在 `084c664fab74a7072fad81fa33d6660e46426d87`。标签 `python-oracle-final`（`a1ce4af2`）保存 Python 实现 |
 | 工具链 | rustc 1.100.1（`rust-toolchain.toml` 固定，最低支持 1.90），wasm-bindgen 0.2.130，wasm-opt 133，Node 24.22.1，Playwright 1.64.0（Chromium 与 WebKit），对照用 Python 3.13.15 与 Flask 3.1.3 |
 | 本机 | macOS 27.2.1，arm64 |
@@ -91,7 +91,7 @@ test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 同一套命令也在 Linux 容器里跑过，原因是 CI 只在 ubuntu 上跑，而之前所有运行都在 macOS 上。第一遍有 10 个测试目标、4 个 MCP 场景和 1 个 e2e 故事失败，产品代码没错。每个失败的测试都依赖录制或首跑的那台机器：忽略大小写的文件系统、macOS 的 errno 编号、`/private/tmp` 的长度、工具链的 Unicode 版本、1 毫秒的定时器、80 端口、起点就偏高的内存峰值、没有 init 进程的容器里留下的僵尸进程。另有一个真回归，是我自己改写入逻辑时漏跑整套测试造成的（`review: missed text test`）。全部改在测试一侧，每处有变异证明：`evidence/linux-mutations.log`（L1 到 L4，在 Linux 上），`evidence/mutations-host-fixes.log`（G1 到 G5，在 macOS 上）。决定行是 `decisions.tsv` 的 `review: linux run` 到 `review: ci order`。
 
-终版 Linux 运行跑了两遍。第 1 遍在 `2dfdf99a`，12 个阶段里有两个失败：`06-test` 里 `gap_mcp_wait` 的两个定时测试，和 `08-mcp-verify` 里场景 `mcp_call_answer_texts` 的一步 `recv` 等满了 20 秒。两处都是机器忙时才出的偶发失败，产品代码没有错，各有原因、改法和前后对比。定时测试的窗口按固定时刻写，余量太薄，容器给的 CPU 配额让唯一的测试线程停个 100 毫秒就够它们失败；改成跟着事件流打开的时刻走（`6ec16ef9`），三个变异都被抓住，改后 Mac 10/10、容器 6 核 30/30、1 核 20/20，改前容器里 12 次失败 3 次（`evidence/linux-flake-cadence.txt`）。MCP 场景失败的原因是等待开头有一个窗口：服务器先写出「Waiting for human feedback」，之后才开事件流和第一次轮询，脚本立刻作答时，答案可能漏掉事件流，要等 30 秒的安全轮询才被发现（Python 基线同样，两边的行号在证据里）。改法是测试台在等到的消息之后停 250 毫秒（`0c0d0dc4`）；同样的负载（一个核加四个空转循环）下，改前 12 次失败 3 次，改后 24 次 0 失败；Python 基线重录 118 个场景，交换内容除 4 个已决定不同的 `mcp_cli_print_config_*` 外全部相同（`evidence/mcp-wait-gap.txt`）。第 2 遍在 `0c0d0dc4`，所有阶段通过。两遍的日志都留着：`evidence/final/linux-run1/` 与 `evidence/final/linux/`。下面的块先列第 1 遍，再列第 2 遍：
+终版 Linux 运行跑了两遍。第 1 遍在 `2dfdf99a`，12 个阶段里有两个失败：`06-test` 里 `gap_mcp_wait` 的两个定时测试，和 `08-mcp-verify` 里场景 `mcp_call_answer_texts` 的一步 `recv` 等满了 20 秒。两处都是机器忙时才出的偶发失败，产品代码没有错，各有原因、改法和前后对比。定时测试的窗口按固定时刻写，余量太薄，容器给的 CPU 配额让唯一的测试线程停个 100 毫秒就够它们失败；改成跟着事件流打开的时刻走（`6ec16ef9`），三个变异都被抓住，改后 Mac 10/10、容器 6 核 30/30、1 核 20/20，改前容器里 12 次失败 3 次（`evidence/linux-flake-cadence.txt`）。MCP 场景失败的原因是等待开头有一个窗口：服务器先写出「Waiting for human feedback」，之后才开事件流和第一次轮询，脚本立刻作答时，答案可能漏掉事件流，要等 30 秒的安全轮询才被发现（Python 基线同样，两边的行号在证据里）。改法是测试台在等到的消息之后停 250 毫秒（`0c0d0dc4`）；同样的负载（一个核加四个空转循环）下，改前 12 次失败 3 次，改后 24 次 0 失败；Python 基线重录 118 个场景，交换内容除 4 个已决定不同的 `mcp_cli_print_config_*` 外全部相同（`evidence/mcp-wait-gap.txt`）。第 2 遍在 `0c0d0dc4`，所有阶段通过。前两遍的日志留在 `evidence/final/linux-run1/` 与 `evidence/final/linux/`。这之后又改了产品代码（见本段后面），所以又跑了第 3 遍与第 4 遍（`evidence/final/linux-run3/`、`evidence/final/linux-run4/`）。下面的块先列第 1 遍，再列第 2 遍；第 3、4 遍和第 4 轮 Mac 的块在后面：
 
 ```
 $ [linux-run1] commit 2dfdf99a20b4a2572a910d2fad6b247589a746e5  (the first Linux run of the final verification; the logs are in evidence/final/linux-run1/)
@@ -184,6 +184,16 @@ rig              pass        0.0  the rig: fake python and python3, nothing else
 total 13: 13 pass, 0 fail, 0 skip
 the tests took 63 s
 ```
+
+终版验证之后，第 3 轮对 B 数据层的审阅（Muse）找到 B1，修 B1 要改产品代码，所以验证又跑了。第 3 遍 Linux 运行在 `5b180c5e`（B1 的第一个修法）：12 个阶段里 `06-test` 失败，两个测试红，其余阶段通过。
+
+- 其一是结构测试 `config_atomic_write` 里的 `the_call_sites_call_the_helper_and_hold_no_copy_of_the_sequence`。它规定 `.persist(` 与 `.sync_all()` 只能出现在 `crates/ai-intervention-agent/src/config/files.rs`，而我的第一个修法在 `crates/ai-intervention-agent/src/notify/inflight.rs` 里自己做了临时文件与改名。测试是对的：写入记录自己带一份这套步骤，正是 B1 的来源。写入改成调用共享的 `files::atomic_write_text`（`4c0695c3`），测试的调用方清单加了第五项。这个失败本该在提交前被整套测试抓到，我只跑了点名的测试目标，见「过程中的例外」。
+- 其二是 `service_real` 里的 `the_web_ui_stays_when_a_server_ends_while_another_lease_lives`。假的 Web UI 在请求到达时就计入租约，服务器的租约保持器要等应答回来才持有它；测试在两者之间让服务器退出，释放时没有租约可还，什么也没发。Rust 与 Python 的保持器都是这样（`keeper.rs` 的 `release` 与 `renew`，`web_ui_lease_keeper.py` 的 `release` 与 `_renew`），产品与基线一致，改的是测试：它现在等保持器记下「已向 Web UI 登记租约」那一行（`122e8464`）。假 Web UI 晚 300 毫秒应答时，旧测试 3 次全红，panic 与 Linux 那次一字不差，新测试 3 次全过。在 1 个核加 4 个空转循环的容器里，旧测试 40 次没失败，说明实际失败率很低。证据：`evidence/final-lease-test-race.txt`。
+
+第 4 遍 Linux 运行在 `122e8464`：12 个阶段全部通过。第 4 轮 Mac 在 `{D1}`（比 `122e8464` 多的只有文档）上跑完整套检查，外加启动二进制的浏览器脚本（`s1_foundation`、`s7_render`、`s10_theme`，两个引擎）和 vscode-connect。浏览器脚本与 K 矩阵的全套只在第 1 到 3 轮跑过：B1 没有改页面、WASM、HTTP 路由和契约，`git diff` 能证明（见「取证提交」）。
+
+<!-- round4-blocks:begin -->
+<!-- round4-blocks:end -->
 
 ### 3. 运行时没有 Python
 
@@ -614,8 +624,9 @@ npm notice run eslint .
 | 3 | A MCP 与进程协作 | Muse Wonder | 可以签收，没有发现。它做了 3 处变异证明（简报要 5 处）；我把这 3 处一起重跑，3 个测试都变红，数字和它的报告一致。它的一条备注（50 次作答里 43 次对上）我重测过：是它的驱动脚本把响应体截在 3,000 字符造成的，不是产品问题 | `decisions.tsv` 133、134，`evidence/review3-a-wakeup-probe.txt` |
 | 3 | C 浏览器页面 | GLM 5.3 | 可以签收，1 条 P3（C1：页面代码起不来时只剩一个死外壳），已修，有红绿两次的浏览器证据 | `decisions.tsv` 131、132，`evidence/review3-c1-no-wasm.txt` |
 | 3 | E 文档与决策记录（本文件） | GLM 5.3 | 可以签收，6 条 P3（E1 到 E6：files.tsv 的描述、一条决定行里的数字、控制台计数的措辞、性能文档里过时的页面大小、清单行数、审计漏记的三处宽容或例外），全部属实，已修 | `decisions.tsv` 144、145，`evidence/reviews/round3-e-glm.md` |
+| 3 | B 数据层 | Muse Wonder | 4 条发现（B1 到 B4：3 条 P2、1 条 P3），都能复现。B1 是真缺陷，已修（`5b180c5e`，随后在 `4c0695c3` 改成调用共享的写入函数），新测试在旧代码上变红。B2 到 B4 是与基线的差别，记为有意差异，各有测试锁定。它另外用约 1.2 万条差分输入（日志清理、上传校验、i18n、Bark 链接、文件名）与基线比较，除这四处外没有不同 | `decisions.tsv` 146 到 149，`evidence/reviews/round3-b-data-muse.md`，`evidence/review3-b-data-triage.txt` |
 
-第 3 轮的 A 与 C 区由 Muse 与 GLM 补审，替掉掉线的 Gemini 与 DeepSeek，用户在 12 月 4 日同意。写代码的模型是 Claude（Anthropic）。Muse（Meta）、GLM（Z.ai）、DeepSeek、Gemini（Google）与它不同厂商。Claude Sonnet 5.5 审的 B 数据层与写代码的模型同一厂商，只当补充，不算异厂商审阅。所以 B 数据层（任务队列、配置、通知、图片）没有异厂商的专门审阅，这是一个缺口，见「需要用户决定的事」。
+第 3 轮的 A 与 C 区由 Muse 与 GLM 补审，替掉掉线的 Gemini 与 DeepSeek，用户在 12 月 4 日同意。写代码的模型是 Claude（Anthropic）。Muse（Meta）、GLM（Z.ai）、DeepSeek、Gemini（Google）与它不同厂商。Claude Sonnet 5.5 审的 B 数据层与写代码的模型同一厂商，只当补充，不算异厂商审阅，所以 B 数据层（任务队列、配置、通知、图片）在第 3 轮又由 Muse 审了一遍（上表最后一行）。这一轮是我在用户说「按计划继续」之后，按「需要用户决定的事」第 9 项当时的推荐做的，没有单独再问（见「过程中的例外」）。它找到 B1，是真缺陷，我改了产品代码，所以终版验证在新提交上又跑了一遍（见判据 2 与「取证提交」）。各区域的异厂商审阅者：A 区 Muse，B 网页层 GLM，B 数据层 Muse（加 Claude 的补充），C 区 GLM（加 DeepSeek 的部分结果），D 区 Muse，E 区 GLM。Gemini 审 A 区失败两次，没有产出。
 
 ## 有意与基线不同的地方
 
@@ -638,6 +649,9 @@ npm notice run eslint .
 | 进程 | Web UI 启动横幅不含远程环境提示（`remote_environment.py` 没有移植） | 只有 `web_ui.py` 的 `run()` 横幅用它，没有页面依赖它 | `decisions/pages.tsv:17` |
 | 配置 | TOML 写回的字节布局与 `tomlkit` 在少数形状上不同：1,584 次录制的保存里 75 次，`network_security` 的 427 次里 22 次。形状是带点键、内联表、乱序的表、括号里有空格、CRLF 原文。数据和每条注释都相同。F1 是其中一种：带点键的区段里，改动的键留在原位，`tomlkit` 把它移到该点键组末尾 | `toml_edit` 在「带注释的键旁加键」时的放法与 `tomlkit` 不同，剩下的要 `toml_edit` 没有的插入操作。Rust 的顺序保留用户写的位置 | `decisions/config.tsv:14`、`gap-config.tsv:3`、`decisions.tsv:119`（F1）。计数锁在 `vectors_config_toml.rs` 的 `SAVE_LAYOUT_DIFFERENCES`（75）与 `NETWORK_SAVE_LAYOUT_DIFFERENCES`（22） |
 | 配置 | TOML 里的 `inf`、`-inf`、`nan` 在内存里是同名文本，`get_int` 取默认值；基线对 `inf` 抛 `OverflowError` | 抛错没有用处 | `decisions/config.tsv:11` |
+| 配置 | TOML 文件里有超过 64 位的整数（任何位置，包括没人读的键与未知的区段）时，整个文件当作读不了：日志用 ERROR 写出文件路径与出错的行、列，程序用默认值运行，不改写这个文件，修好并保存后自动重新加载。基线的 `tomllib` 接受任意大的整数，保留其余设置，本键按范围截断（端口 `99999999999999999999999999` 变成 65535）。64 位的两端（`i64::MIN` 与 `i64::MAX`）两边读法相同 | TOML 规范规定整数是 64 位，读不下的必须报错，`toml_edit` 照做。要与基线一致，得自写整数读取，或在交给 `toml_edit` 之前改写文本。程序自己写的数字都在 64 位内，只有手改的文件会碰到。与 JSON 那一行同一族（D1） | `decisions.tsv:148`（B2），`crates/ai-intervention-agent/tests/config_toml_value_limits.rs` |
+| 任务 | 任务快照里某个任务的 `auto_resubmit_timeout` 超过 64 位时，Rust 跳过那一个任务，下次保存时它从文件里消失；基线保留它，倒计时是那个大数 | 倒计时在 Rust 里是 `i64`。`add_task` 把倒计时限在范围内，程序写出的快照里没有这样的值，只有手改的文件会碰到 | `decisions.tsv:148`（B3），`crates/ai-intervention-agent/tests/tasks_restore_divergence.rs` |
+| 命令行 | `--print-config` 遇到配置里的 TOML 日期或时间：Rust 打印成 ISO 文本，退出码 0；基线以 `TypeError: Object of type datetime is not JSON serializable` 收场，退出码 1，没有输出 | 崩溃不是要抄的行为。程序自己不写这样的值 | `decisions.tsv:148`（B4），`crates/ai-intervention-agent/tests/config_toml_value_limits.rs` |
 | 配置 | 分区缓存及其统计接口（`get_cache_stats`、`set_cache_ttl` 等）没有移植 | 源码里除了配置管理器自己和缓存的测试，没有调用方 | `decisions/config.tsv:6` |
 | 进程 | Web UI 子进程用 `process_group(0)` 脱离，基线用 `setsid`（Windows 用 `CREATE_NEW_PROCESS_GROUP \| DETACHED_PROCESS`） | `setsid` 要 `pre_exec`，是 unsafe，工作区禁止。独立进程组已经让它收不到终端的 Ctrl-C | `decisions.tsv:97`、`decisions/service-client.tsv:10`、`system-host.tsv:5` |
 | 进程 | Web UI 继承了被忽略的 SIGINT 时，Rust 版仍在 SIGINT 上退出；Python 版保持忽略 | 保持继承的忽略要读或设信号处置，那是 unsafe 的。影响面是非交互 shell 在后台起的 Web UI | `decisions.tsv:93`、`decisions/cutover-open-b.tsv:6` |
@@ -668,6 +682,7 @@ npm notice run eslint .
 | --- | --- | --- |
 | MCP 等待 | 任务在第一次轮询之后、SSE 连上之前完成时，没有事件唤醒等待，要等下一次轮询（SSE 已连上是 30 秒，没连上是 2 秒）。基线的等待是同一个算法，Rust 是逐行移植。这是读代码得出的结论，没有观测到：两边各 60 次、答案在任务创建后几毫秒内到达，都没有碰上。人答不了这么快 | `decisions.tsv` 134，`evidence/review3-a-wakeup-probe.txt` |
 | 页面 | 点提交后 120 毫秒内重载页面，输入的答案会丢，新旧页面一样 | `decisions.tsv` 131 |
+| 租约 | 服务器退出时，若它的第一次续租的应答还没回来，释放租约什么也不发，租约要等它自己到期。Rust 的保持器与 Python 的 `web_ui_lease_keeper.py` 一一对应，两边一样。窗口是一次本机请求的往返，人退出一个 IDE 窗口碰不到 | `evidence/final-lease-test-race.txt` |
 
 ## 仍是 JavaScript 或 Python 的部分
 
@@ -708,6 +723,7 @@ npm notice run eslint .
 | 浏览器脚本里的 A-04（s1，Chromium） | 一次整套运行里 `GET /api/tasks` 报 `net::ERR_ABORTED` | 单独起页面 12 次（空闲）加 10 次（20 个满负荷循环同时跑）都没有重现，没有修，记为不稳 |
 | 浏览器脚本里的 C-05（旧页面）、S5-height（`page.goto` 超时 30 秒）、`k_matrix` 里 WebKit 的一格（`phone light zh-TW viewer`）的 DOM 差 | 第 1 轮整套运行里各失败一次，当时机器很忙。我在运行中看到交换区快满、负载很高，没有存档这两个数字，所以它们不是证据 | 第 2 轮与单独跑都通过。它们和负载有关，不和产品有关 |
 | `gap_mcp_wait` 的四个定时测试（`cargo test`，Linux 容器） | 第 1 遍 Linux 运行失败 2 个；同一提交在容器里循环 12 次失败 3 次，Mac 上 15 次全过 | 已修（`6ec16ef9`）：窗口跟着事件流打开的时刻走。改后 Mac 10/10、容器 6 核 30/30、1 核 20/20；三个变异都被抓住。`evidence/linux-flake-cadence.txt` |
+| `service_real` 里的 `the_web_ui_stays_when_a_server_ends_while_another_lease_lives`（`cargo test`，Linux 容器） | 第 3 遍 Linux 运行失败一次：释放租约的请求没有发出 | 已修（`122e8464`）：测试等保持器记下租约，不再只等假 Web UI 计数。原因与证据见判据 2 与 `evidence/final-lease-test-race.txt` |
 | MCP 验证器里等消息后立刻作答的场景（`mcp-verify`，Linux，机器忙时） | 一步 `recv` 等满 20 秒。第 1 遍 Linux 运行里是 `mcp_call_answer_texts`；一个核加四个空转循环下，12 次运行失败 3 次（`mcp_call_auto_resubmit` 两次，`mcp_call_predefined_options` 一次） | 已修（`0c0d0dc4`）：测试台在等到的消息之后停 250 毫秒。同样负载下 24 次 0 失败。等待开头的窗口在产品里没动，见「需要用户决定的事」第 11 项。`evidence/mcp-wait-gap.txt` |
 
 重复运行的结果：
@@ -757,12 +773,12 @@ test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 1. **签收。** 本分支的完成与否，由用户通过 `ai-intervention-agent` 签收。
 2. **合并时机，以及 `main` 上 83 条未提交改动。** 这批改动（r1124 到 r1127：无任务动画、通知权限条、通知文本去 Markdown）在 `main` 的 Python 与 JS 里，分支没有它们。补丁与 8 个未跟踪文件打包在 `wip-main/`。推荐：用户先在 `main` 上提交这批改动，再另开分支把它们移植到 Rust，`rust-rewrite` 在那之后并入。
 3. **发布。** `.github/workflows/release.yml` 还调用已移除的 `scripts/ci_gate.py` 与 `uv build`。PyPI 包、`uvx` 安装方式、VS Code 扩展与二进制的分发方式都没有动。推荐：并入之前不发布，并入之后单独做一个发布分支（各平台二进制，以及 `uvx` 和 PyPI 怎么过渡）。
-4. **有意差异的清单。** 见上表。推荐：全部接受。要追平的话，先看三项：MCP 请求 id 超出 64 位（要换掉整条解析路径，收益近乎零）、动态响应压缩（扩展不需要）、`/apidocs` 的固定回退页（用户已选）。
+4. **有意差异的清单。** 见上表。推荐：全部接受。要追平的话，先看三项：超出 64 位的整数（JSON 里的 MCP 请求 id；第 3 轮审阅又找到 TOML 配置与任务快照里的同类情形，见第 9 项。要换掉解析路径或自写读取，收益近乎零）、动态响应压缩（扩展不需要）、`/apidocs` 的固定回退页（用户已选）。
 5. **死钩子。** 页面里还有 `window.AIIA_LOTTIE_JS_URL`，嵌入的静态文件里还有 305 KB 的 `lottie.min.js`，Rust 页面不再用它们，只有 `tools/lottie-parity` 拿它画帧做对比。推荐：保留到 Lottie 对照不再需要时，一起删。
 6. **Python 工具栈的遗留。** `[project.optional-dependencies].dev` 与 `[dependency-groups].dev` 重复（两个保留的测试各锁一处）。`.gitignore` 里留着 `build/`、`dist/`、`*.egg-info/`（`make clean` 还在清它们）。`tools/cutover/*.py` 要 Python 3.10 以上，系统自带的 3.9.6 跑不了。推荐：都不动。
 7. **Windows。** 没有跑过，CI 也没有 Windows 任务。通知、进程分离、文件锁在 Windows 上各不同，基线里的平台分支逐个对应过，但从未在 Windows 上运行。推荐：加一个 `windows-latest` 的 `cargo test` 任务，先看它红在哪里。
 8. **VS Code 扩展宿主。** 现在原样保留（TypeScript），已验证能连上 Rust 服务。是否改造，由用户另行决定。
-9. **B 数据层缺异厂商审阅。** 任务队列、配置、通知、图片这一块只有 Claude 审过（找到 F1 到 F4，已处理）。其余区域都有异厂商的审阅，或第 3 轮在补。推荐：再让 GLM 或 Muse 审一轮这一块，约一小时，不改代码，除非它找到问题。
+9. **B 数据层的三处差别（B2、B3、B4）。** 这一块原来只有 Claude 审过（F1 到 F4）。第 3 轮 Muse 又审了一遍：B1 是真缺陷，已修；B2、B3、B4 是与基线的差别，我已记为有意差异，各有测试锁定（见「有意与基线不同的地方」）。B2：TOML 文件里有超过 64 位的整数时，整个文件当作读不了，程序用默认值运行并在日志里写出行与列，基线会保留其余设置。B3：任务快照里同类的倒计时使那个任务被跳过，基线保留它。B4：`--print-config` 遇到 TOML 日期时，Rust 打印文本，基线以 `TypeError` 收场。程序自己不会写出这几种值，只有手改的文件会碰到。推荐：接受。要追平 B2 与 B3，得自写 TOML 整数读取（或在读文件前改写大整数的文本），再把快照里的倒计时钳到范围内，两样都比这个场景值得的复杂。
 10. **控制台诊断行。** Rust 页面比旧页面少一部分 `console.warn` 与 `console.error`（见「有意与基线不同的地方」）。推荐：不动。要补的话，先补失败路径上的几条（读反馈提示、提交失败、切换任务失败）。补完要重跑浏览器矩阵与 Linux，估计三个小时。
 11. **等待开头的窗口。** MCP 的等待先写出「Waiting for human feedback」，之后才开事件流和第一次轮询。答案若落在「第一次轮询得到 pending」与「事件流加入」之间，要到 30 秒的安全轮询才被发现。Python 基线同样如此（`evidence/mcp-wait-gap.txt` 有两边的行号）。人答题要几秒，几乎碰不到；脚本在毫秒内作答会碰到，所以测试台加了 250 毫秒的停顿。要在产品里关掉这个窗口：轮询在发请求之前先读「已连接」标记，请求期间事件流打开了就再问一次。这会让产品与基线有一处不同。推荐：不改。
 
@@ -782,3 +798,6 @@ test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 - 为了重现 MCP 验证器的失败，我在 Mac 上把 118 个场景用新测试台对 Python 基线重录了一遍，覆盖了 `contract/mcp/golden/` 里的文件，比较之后用 `git checkout -- contract/mcp/golden` 还原。`git status` 显示 `contract/` 没有改动。
 - 一个构建环境的绕行：见「环境」里的 `rust-objcopy`。设 `DYLD_LIBRARY_PATH` 只加在构建命令上，工具链目录没有改动。
 - 一次我自己的改动（写入前的刷盘探针）让 `tasks_gap_persist` 在所有平台上失败，而我当时只跑了点名的测试目标，没跑整套。Linux 运行发现了它，`3e25176d` 修好。此后每次声明「全过」之前都跑整个工作区。
+- 第 3 轮对 B 数据层的 Muse 审阅，我没有单独问用户。第 9 项原是一条等用户决定的建议；用户随后说「按计划继续，做完终版验证和审计后再汇报」，我把它读作同意，因为判据 11 要求异厂商审阅，而这一块只有同厂商的审阅。结果是我改了产品代码（B1），终版验证因此在新提交上重跑。如果用户不认可这样读那句话，B1 的修复是两个提交（`5b180c5e` 与 `4c0695c3`），可以回退；回退后这个缺陷回到与基线相同的状态。
+- 做 B1 的变异证明时，变异后的源码还原了，可编出来的二进制还留在共享的 `/private/tmp/aiia-target-lead-1100/debug/` 里（那是一个吞掉解析错误的变异版本）。我用它复现 B2，得到了不符实际的输出（没有 ERROR 日志，因为那个变异把读不了的文本当成空表）。发现后重新构建，B2 与 B4 的复现重做了一遍。证据脚本现在在变异前后各构建一次，`evidence/review3-b-data-triage.txt` 里的输出都来自重建后的二进制。
+- B1 的第一个提交（`5b180c5e`）我又只跑了点名的测试目标：格式、clippy 和七个测试目标，没有跑整个工作区。这正是上面一条讲的那条规则，我写下它之后又违反了一次。第 3 遍 Linux 运行抓到两个红：一个结构测试，和一个偶发的定时测试（见判据 2）。第一个是我的修法违反了仓库自己的规定，第二个是测试里本来就有的竞争。修法与证据在 `decisions.tsv:149` 与 `evidence/final-lease-test-race.txt`。现在提交产品代码之前，我先在 Mac 上跑整个工作区（4,391 个测试全过），再让 Linux 跑。

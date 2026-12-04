@@ -1,0 +1,78 @@
+# original first line: #!/bin/bash
+# Evidence for the triage of the round 3 review of the data layer (Muse Wonder, findings B1 to B4).
+# Run on the branch with the two files that it mutates clean. It prints everything to stdout.
+set -u
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH"
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_RUST_BINARY AIIA_CANDIDATE_BIN
+
+INFLIGHT=crates/ai-intervention-agent/src/notify/inflight.rs
+TOML=crates/ai-intervention-agent/src/config/toml_engine.rs
+BEFORE_FIX=e7bcfc74
+
+restore() { git checkout -q -- "$INFLIGHT" "$TOML"; }
+# A mutation run leaves a binary built from the mutated source in the target folder. Build the real one again at the end.
+finish() { restore; cargo build -q -p ai-intervention-agent 2>&1 | tail -2; }
+trap finish EXIT
+
+if [ -n "$(git status --porcelain -- "$INFLIGHT" "$TOML")" ]; then
+  echo "the two files that the mutations edit are not clean, stop"; exit 2
+fi
+
+cargo build -q -p ai-intervention-agent 2>&1 | tail -2
+echo "# commit $(git rev-parse HEAD), $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "# rustc $(rustc --version)"
+echo
+
+echo "## B2 and B4: the same four config files through the Python baseline and the Rust binary"
+echo "## (python3 triage-b/repro.py; the Rust binary is target/debug/ai-intervention-agent of this commit)"
+python3 /private/tmp/triage-b/repro.py
+echo
+
+echo "## B3: the snapshot test that pins the difference (it passes on this commit)"
+cargo test -p ai-intervention-agent --test tasks_restore_divergence 2>&1 | grep -E "^test |test result"
+echo
+
+echo "## B1: the two new tests on the fixed code, 20 runs of the whole target"
+fails=0
+for i in $(seq 1 20); do
+  cargo test -p ai-intervention-agent --test notify_inflight_writers 2>&1 | grep -q "test result: ok. 2 passed" || fails=$((fails+1))
+done
+echo "runs that failed with the fix: $fails of 20"
+echo
+
+echo "## B1 mutation: the write goes back to the one fixed temporary name (the code of $BEFORE_FIX), 5 runs"
+git show "$BEFORE_FIX:$INFLIGHT" > "$INFLIGHT"
+git diff --stat -- "$INFLIGHT" | tail -1
+for i in 1 2 3 4 5; do
+  cargo test -p ai-intervention-agent --test notify_inflight_writers 2>&1 | grep -E "^test |test result" | tr '\n' ' '
+  echo
+done
+restore
+echo
+
+echo "## B4 mutation: a TOML date becomes null"
+sed -i '' 's|toml_edit::Value::Datetime(stamp) => Value::String(stamp.value().to_string()),|toml_edit::Value::Datetime(_stamp) => Value::Null,|' "$TOML"
+git diff --stat -- "$TOML" | tail -1
+cargo test -p ai-intervention-agent --test config_toml_value_limits 2>&1 | grep -E "^test |test result"
+restore
+echo
+
+echo "## B2 mutation: a text that cannot be read gives an empty map instead of an error"
+python3 - <<'EOF'
+import pathlib
+p = pathlib.Path("crates/ai-intervention-agent/src/config/toml_engine.rs")
+t = p.read_text()
+old = "    let doc = parse_document(content)?;\n    Ok(table_to_map(doc.as_table()))"
+assert t.count(old) == 1
+p.write_text(t.replace(old, "    let doc = parse_document(content).unwrap_or_default();\n    Ok(table_to_map(doc.as_table()))"))
+EOF
+git diff --stat -- "$TOML" | tail -1
+cargo test -p ai-intervention-agent --test config_toml_value_limits 2>&1 | grep -E "^test |test result"
+restore
+echo
+
+echo "## the tree after the mutations"
+git status --short -- crates src contract Cargo.toml Cargo.lock
+echo "(empty means every mutation is restored)"

@@ -1,0 +1,41 @@
+import json, os, shutil, subprocess
+
+PYEXE = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python"
+RUST = "/private/tmp/aiia-target-lead-1100/debug/ai-intervention-agent"
+BASE = "/private/tmp/triage-b/cases"
+
+cases = {
+    "port-beyond-i64": b"[web_ui]\nport = 9223372036854775808\n",
+    "unknown-key-beyond-i64": b"[web_ui]\nport = 5001\nunknown = 99999999999999999999999999\n",
+    "i64-max": b"[web_ui]\nport = 9223372036854775807\n",
+    "datetime-in-unknown-key": b"[web_ui]\nport = 5001\nx = 2026-01-01T00:00:00Z\n",
+}
+
+
+def run(kind, name, data):
+    root = f"{BASE}/{kind}-{name}"
+    shutil.rmtree(root, ignore_errors=True)
+    os.makedirs(root + "/home")
+    cfg = root + "/config.toml"
+    open(cfg, "wb").write(data)
+    env = {"PATH": os.environ["PATH"], "HOME": root + "/home", "LANG": "en_US.UTF-8",
+           "AI_INTERVENTION_AGENT_CONFIG_FILE": cfg, "NO_COLOR": "1"}
+    if kind == "oracle":
+        env["PYTHONPATH"] = "/private/tmp/aiia-oracle/src"
+        cmd = [PYEXE, "-m", "ai_intervention_agent.server", "--print-config"]
+    else:
+        cmd = [RUST, "--print-config"]
+    p = subprocess.run(cmd, env=env, capture_output=True, timeout=60)
+    out = p.stdout.decode("utf-8", "replace")
+    try:
+        parsed = json.loads(out)
+    except Exception:
+        parsed = out[:200]
+    web = parsed.get("web_ui") if isinstance(parsed, dict) else None
+    return p.returncode, (web if web is not None else parsed), p.stderr.decode("utf-8", "replace").strip().splitlines()[-1:]
+
+
+for name, data in cases.items():
+    for kind in ("oracle", "rust"):
+        rc, out, err = run(kind, name, data)
+        print(f"{name:26} {kind:6} exit {rc}  web_ui/out: {json.dumps(out)[:150]}  stderr tail: {err}")

@@ -1,0 +1,78 @@
+# original first line: #!/bin/bash
+# Evidence for the race in the test `the_web_ui_stays_when_a_server_ends_while_another_lease_lives`.
+# The test waited until the fake Web UI had counted the lease of the server, then ended the server. The keeper
+# of the server holds the lease only when the answer has come back. A release in between finds no lease. The
+# Python keeper does the same. A fake that answers late makes the gap long, so the test fails every time.
+# Run on the branch with the files that it edits clean. It prints everything to stdout.
+set -u
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+export PATH="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH"
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_RUST_BINARY AIIA_CANDIDATE_BIN
+
+TEST=crates/ai-intervention-agent/tests/service_real.rs
+WORLD=crates/ai-intervention-agent/tests/service_support/world.rs
+FILTER=the_web_ui_stays_when_a_server_ends_while_another_lease_lives
+BEFORE=${1:?usage: make-lease-evidence.sh <commit that has the old test>}
+
+restore() { git checkout -q -- "$TEST" "$WORLD"; }
+trap restore EXIT
+if [ -n "$(git status --porcelain -- "$TEST" "$WORLD")" ]; then echo "the two files that this edits are not clean, stop"; exit 2; fi
+
+echo "# commit $(git rev-parse HEAD), $(date -u +%Y-%m-%dT%H:%M:%SZ), old test taken from $BEFORE"
+echo
+
+echo "## the code of the keeper and of the Python baseline that make the gap"
+echo "# crates/ai-intervention-agent/src/service/keeper.rs, release(): the lease is taken before the worker is joined"
+rg -n "state.worker.take\(\), state.leased.take\(\)" crates/ai-intervention-agent/src/service/keeper.rs
+echo "# keeper.rs, renew(): a lease whose answer comes after the stop is not kept"
+rg -n -B1 -A2 "if \*stopped.borrow\(\)" crates/ai-intervention-agent/src/service/keeper.rs
+echo "# the Python baseline, web_ui_lease_keeper.py"
+rg -n "worker, self._worker = self._worker, None|url, self._leased_url = self._leased_url, None|if stop.is_set\(\):" /private/tmp/aiia-oracle/src/ai_intervention_agent/web_ui_lease_keeper.py
+echo
+
+# The fake Web UI answers a lease 300 ms late. It has counted the lease when the request arrives.
+python3 - <<'EOF'
+import pathlib
+p = pathlib.Path("crates/ai-intervention-agent/tests/service_support/world.rs")
+t = p.read_text()
+old = '''    web.note("POST /api/lease");
+    let mut holders = locked(&web.holders);
+    holders.insert(holder_of(&body));
+    Json(json!({"status": "ok", "leases": holders.len(), "exiting": false}))'''
+new = '''    web.note("POST /api/lease");
+    let count = {
+        let mut holders = locked(&web.holders);
+        holders.insert(holder_of(&body));
+        holders.len()
+    };
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    Json(json!({"status": "ok", "leases": count, "exiting": false}))'''
+assert t.count(old) == 1
+p.write_text(t.replace(old, new))
+EOF
+echo "## the fake Web UI answers a lease 300 ms late (edit of $WORLD, restored at the end)"
+git diff --stat -- "$WORLD" | tail -1
+
+echo
+echo "## 1. the old test (from $BEFORE) against the slow fake, 3 runs"
+git show "$BEFORE:$TEST" > "$TEST"
+for i in 1 2 3; do
+  cargo test -p ai-intervention-agent --test service_real "$FILTER" 2>&1 | grep -E "^test |test result|panicked|left:|right:|assertion" | head -6
+  echo "--"
+done
+git checkout -q -- "$TEST"
+
+echo
+echo "## 2. the new test against the slow fake, 3 runs"
+git diff --stat -- "$TEST" | tail -1
+for i in 1 2 3; do
+  cargo test -p ai-intervention-agent --test service_real "$FILTER" 2>&1 | grep -E "^test |test result|panicked|left:|right:|assertion" | head -6
+  echo "--"
+done
+restore
+
+echo
+echo "## the two files after the edits"
+git status --short -- "$TEST" "$WORLD"
+echo "(empty means both are restored)"
