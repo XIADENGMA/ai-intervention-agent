@@ -1,0 +1,42 @@
+# The section no-wasm of tools/browser/s1_foundation.mjs depended on the sections before it
+# The final verification (stage 15, commit 5458cd2d) ran the whole script in both engines. The three checks of the section failed:
+# the page code was cut by a route, and the app started anyway.
+$ tools/browser/run-all.sh   (the lines of s1_foundation in 15-browser-all.txt)
+s1_foundation chromium 64/67
+  [chromium] S1-no-wasm FAIL  a page whose code does not load shows the error screen with a Reload button  (null)
+  [chromium] S1-no-wasm FAIL  the console says so once and the app did not start  (["[tri-state-panel] mounted (state=ready, errorMode=unknown, emptyMode=default)","[aiia] started: foundation, live, tabs, submit, composer-widgets, images, descri"])
+  [chromium] S1-no-wasm FAIL  the Reload button loads the page again  (12 loads of / before, 12 after)
+s1_foundation webkit 64/67
+  [webkit] S1-no-wasm FAIL  a page whose code does not load shows the error screen with a Reload button  (null)
+  [webkit] S1-no-wasm FAIL  the console says so once and the app did not start  (["[tri-state-panel] mounted (state=ready, errorMode=unknown, emptyMode=default)","[aiia] started: foundation, live, tabs, submit, composer-widgets, images, descri"])
+  [webkit] S1-no-wasm FAIL  the Reload button loads the page again  (12 loads of / before, 12 after)
+
+# The same on a script run alone, in Chromium. Same three failures, so it is not load:
+$ node tools/browser/s1_foundation.mjs --engine chromium
+[chromium] S1-no-wasm FAIL  a page whose code does not load shows the error screen with a Reload button  (null)
+[chromium] S1-no-wasm FAIL  the console says so once and the app did not start  (["[tri-state-panel] mounted (state=ready, errorMode=unknown, emptyMode=default)","[aiia] started: foundation, live, tabs, submit, composer-widgets, images, descri"])
+[chromium] S1-no-wasm FAIL  the Reload button loads the page again  (12 loads of / before, 12 after)
+64 of 67 checks pass. Report: /private/tmp/aiia-ui-foundation-browser/report.json
+node tools/browser/s1_foundation.mjs --engine chromium  10.80s user 2.56s system 12% cpu 1:50.65 total
+
+# Cause. A copy of the script with two console.log lines in the section, run with --only boot,no-wasm.
+# The section boot runs first and registers the service worker of the page (notification-service-worker.js).
+# The worker has a fetch handler, and Playwright does not route a request that a worker handles (its documentation says so).
+$ node tools/browser/s1_probe_tmp.mjs --engine chromium --only boot,no-wasm   (the copy was moved to the trash after the run)
+PROBE service workers of the context before the section: ["http://127.0.0.1:52389/notification-service-worker.js"]
+PROBE request tatic/js/wasm/app_bg.wasm?v=bc5c95e48027 from service worker: true
+PROBE request tatic/js/wasm/app_bg.wasm?v=bc5c95e48027 from service worker: false
+# (the first request is made by the worker and the second by the page; the route cut neither, and the file came through)
+# The evidence of C1 (review3-c1-no-wasm.txt) ran the section alone with --only no-wasm. Then no worker exists yet, and the route holds.
+
+# Fix. The section runs in a fresh context, like the sections lang and teardown that patch a file.
+$ node tools/browser/s1_foundation.mjs --engine chromium   (the whole script, after the fix)
+[chromium] S1-no-wasm pass  a page whose code does not load shows the error screen with a Reload button  ({"role":"alert","text":"The page code did not load. Reload the page. If it fails again, check that the browser allows WebAssembly.Reload","button":"Reload"})
+[chromium] S1-no-wasm pass  the console says so once and the app did not start  (["Failed to load resource: net::ERR_FAILED","[aiia] the page code did not load TypeError: Failed to fetch\n    at window.fetch"])
+[chromium] S1-no-wasm pass  the Reload button loads the page again  (12 loads of / before, 13 after)
+66 of 67 checks pass. Report: /private/tmp/aiia-ui-foundation-browser/report.json
+FAIL [chromium] A-04 no console error or warning at load  {"problems":[],"errors":[],"failed":[{"url":"http://127.0.0.1:52683/api/tasks","error":"net::ERR_ABORTED"}]}
+node tools/browser/s1_foundation.mjs --engine chromium  9.78s user 2.30s system 12% cpu 1:35.79 total
+# The one other failure of that run is A-04 (a GET /api/tasks that the browser reports as net::ERR_ABORTED during load).
+# It did not come again in 12 runs of --only boot on a quiet machine, nor in 10 runs with 20 busy loops (load average above 50).
+# It is recorded as a flaky check in docs/rust-rewrite/audit.md.

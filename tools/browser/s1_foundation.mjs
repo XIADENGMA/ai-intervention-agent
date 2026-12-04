@@ -855,15 +855,20 @@ async function runEngine(engineName, oracle, site, waitingSite, taskSite) {
     // -- the page code that does not load ----------------------------------------------------
     // A browser that does not run WebAssembly, or a file that the server lost, leaves the shell and
     // nothing else. boot.js then puts up the error screen, with a button that reloads the page.
+    // The section runs in a fresh context. The section boot has registered the service worker in
+    // the main one, and Playwright does not route a request that a worker handles, so the route
+    // cannot cut the file there: the page code came through and the app started. Alone, the
+    // section passed, because no worker existed yet.
     allowNoise(
       /\[aiia\] the page code did not load|Failed to load resource|Failed to fetch|Load failed|NetworkError|net::ERR_/,
       "the section no-wasm cuts the file of the page code on purpose",
     );
     await section("no-wasm", async () => {
       site.state.variant = "auto";
-      await context.route("**/app_bg.wasm*", (route) => route.abort());
+      const fresh = await freshContext();
+      await fresh.route("**/app_bg.wasm*", (route) => route.abort());
       try {
-        const { page, logs } = await openPage(context, `${site.base}/`, { waitStarted: false });
+        const { page, logs } = await openPage(fresh, `${site.base}/`, { waitStarted: false });
         let screen = null;
         try {
           await page.waitForSelector("#aiia-boot-error", { timeout: 15000 });
@@ -886,7 +891,7 @@ async function runEngine(engineName, oracle, site, waitingSite, taskSite) {
         check(E, "S1-no-wasm", "the Reload button loads the page again", loads() === before + 1, `${before} loads of / before, ${loads()} after`);
         await page.close();
       } finally {
-        await context.unroute("**/app_bg.wasm*");
+        await fresh.close();
       }
     });
   } finally {
