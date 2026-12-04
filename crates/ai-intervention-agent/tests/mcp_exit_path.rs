@@ -208,19 +208,27 @@ async fn with_no_task_open_the_exit_still_waits_for_the_pushes_in_flight() {
 
 #[tokio::test]
 async fn the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on() {
+    // The Web UI answers `first` at once and `second` after 850 ms. The budget is 600 ms, so the
+    // close of `second` ends with the budget, 250 ms before the answer comes. A machine that stalls
+    // delays both timers, and the timer of the budget is the earlier one. What can go wrong is
+    // `first`, which has the whole budget to get its answer. An earlier version answered every close
+    // after 200 ms in a budget of 300 ms, so `first` had 100 ms of room, and on a busy Linux
+    // container it was too late in 12 runs of 30. The limit of one close is 1 s, and 850 ms is below
+    // it, so a close that ignores the time left would succeed, and the test sees it.
     let timings = Timings {
-        shutdown_close_budget: ms(300),
+        shutdown_close_budget: ms(600),
         ..Timings::default()
     };
     let rig = Rig::start(timings).await;
-    rig.web.delay_close_reply(ms(200));
+    rig.web.delay_close_reply_of("second", ms(850));
     rig.track(&["first", "second", "third"]);
 
     let started = Instant::now();
     rig.service.shutdown().await;
-    assert!(started.elapsed() < ms(1200), "{:?}", started.elapsed());
+    // The exit takes about the budget and not much more.
+    assert!(started.elapsed() < ms(1500), "{:?}", started.elapsed());
 
-    // `first` is closed. `second` gets the 100 ms that remain and times out. `third` never gets a
+    // `first` is closed. `second` gets the time that remains and times out. `third` never gets a
     // request, because the budget is gone.
     assert_eq!(rig.web.closed(), ["first", "second"]);
     assert_eq!(rig.service.inflight().len(), 2);
