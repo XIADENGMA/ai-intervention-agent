@@ -172,13 +172,10 @@ def python_files() -> list[Path]:
 
 @functools.cache
 def own_modules() -> frozenset[str]:
-    """The modules of this repository that a file may import by name: the top-level directories and
-    files of the repository, and every scanned file by its stem (the tests put ``scripts`` on
-    ``sys.path``, and a script imports its neighbour by name)."""
-    top = {
-        path.stem for path in REPO.iterdir() if path.is_dir() or path.suffix == ".py"
-    }
-    return frozenset(top | {path.stem for path in python_files()})
+    """The modules of this repository that a file may import by name: the scanned directories, and
+    every scanned file by its stem (the tests put ``scripts`` on ``sys.path``, and a script imports
+    its neighbour by name)."""
+    return frozenset(SCANNED) | {path.stem for path in python_files()}
 
 
 def third_party(imports: list[Import]) -> list[Import]:
