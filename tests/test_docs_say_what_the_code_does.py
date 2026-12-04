@@ -640,10 +640,9 @@ class TestTheRoutesThatTakeTheApiToken:
 class TestTheReleaseBuildJob:
     COMMANDS = [
         "scripts/bump_version.py --check",
-        "scripts/ci_gate.py --ci --skip-version-check",
-        "uv build",
         "twine check",
         "npm ci",
+        "cargo-audit audit",
         "scripts/dependency_audit.py --gate release",
         "npm run vscode:check",
     ]
@@ -661,7 +660,7 @@ class TestTheReleaseBuildJob:
         line = next(
             row
             for row in _read(DOCS / doc).splitlines()
-            if row.startswith("1. **Build (sdist + wheel)**")
+            if row.startswith("4. **Build (wheels + VSIX)**")
         )
         positions = [line.index(command) for command in self.COMMANDS]
         assert positions == sorted(positions)
@@ -782,7 +781,8 @@ class TestTheMakefileEquivalents:
         ],
         "test": ["cargo test --workspace --no-fail-fast", "uv run --frozen pytest -q"],
         "dependency-audit": [
-            "uv run --frozen python scripts/dependency_audit.py --gate local"
+            "uv run --frozen python scripts/dependency_audit.py --gate local",
+            "cargo audit",
         ],
         "pre-commit": ["uv run --frozen pre-commit run --all-files"],
     }

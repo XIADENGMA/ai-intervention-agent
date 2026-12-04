@@ -1,27 +1,50 @@
 # Release 恢复手册
 
-> **发布暂缓。** 本页描述 Python 包的发布流程。没有工作流发布 Rust 二进制，`.github/workflows/release.yml` 仍然描述 Python 发布。本页作为该流程的记录保留，其中有些命令需要 Python 产品，而切换完成后它会被移除。版本号变更时仍然有效的步骤见 `workflow.zh-CN.md` 的[发布](workflow.zh-CN.md#发布)一节。
+> **发布暂缓。** `.github/workflows/release.yml` 把 Rust 二进制打成 wheel 并发布，但它还没有在 GitHub 上跑过。第一次打 tag 之前，先手动跑一次（见[第一次打 tag 之前](#第一次打-tag-之前)）。`macos-x86_64` 与 `windows-x86_64` 两格在别处也没有跑过。版本号变更时仍然有效的步骤见 `workflow.zh-CN.md` 的[发布](workflow.zh-CN.md#发布)一节。
 
 `v*.*.*` tag 推送触发 `.github/workflows/release.yml` 后，某个 job 失败或只发布了一部分时按本页操作。英文版：[`release-recovery.md`](release-recovery.md)。
 
 `release.yml` 的 job，以及各自等待的前置 job：
 
-1. **Build (sdist + wheel)**：依次跑 `scripts/bump_version.py --check`、`scripts/ci_gate.py --ci --skip-version-check`、`uv build`、`twine check`、`npm ci`、`scripts/dependency_audit.py --gate release`，以及 `npm run vscode:check`（测试与 VSIX，在 `xvfb-run` 下）。上传 `dist` 与 `vsix`。
-2. **Publish to PyPI (Trusted Publisher)**：依赖 Build。上传 `dist/*`，附带 attestation。
-3. **Publish VSCode Extension to Open VSX**：依赖 Build，所以和 PyPI job 并行，不在它之后。`npx --yes ovsx@0.10.9 publish`（仅 Open VSX）。
-4. **Create GitHub Release**：只依赖 PyPI job，不等 Open VSX。草稿、上传 sdist / wheel / VSIX 与 `ai-intervention-agent-<version>.sigstore.json`，核对 sha256 后发布。说明由两部分组成：`CHANGELOG.md` 里这个 tag 的段落（`scripts/release_notes.py`），后面接 GitHub 自动生成的说明（`--generate-notes`）。没有这个段落时，Release 只有自动生成的说明。
+1. **Tests (test.yml)**：不等任何 job。它调用整个 `Tests` workflow：fmt、clippy（本机目标和 Windows 目标）、test、contract、ui、tools。
+2. **ui**：不等任何 job。它不用缓存重新构建页面（`cargo xtask build-ui`、`size-gate`、`lottie-scan`），上传为 `release-page`。wheel 用这份页面，不用 `Tests` 那次运行里的。
+3. **Wheel (linux-x86_64, linux-aarch64, macos-arm64, macos-x86_64, windows-x86_64)**：五格，每格等 `ui`。每格构建一个 wheel（Linux 两格在 `manylinux_2_28` 容器里，所以二进制只要求 glibc 2.28），装进新的虚拟环境，再跑 `packaging/pypi/smoke_wheel.py`：`--version`、`--print-config`、页面和它的 WebAssembly 文件，Windows 以外还有一个真实的 MCP 客户端。上传 `wheel-<平台>`。
+4. **Build (wheels + VSIX)**：依赖 `Tests (test.yml)` 和全部五格。依次跑 `scripts/bump_version.py --check`、检查 `dist` 里是这五个 wheel 且版本等于 tag、`twine check`、`npm ci`、`cargo-audit audit`、`scripts/dependency_audit.py --gate release`，以及 `npm run vscode:check`（测试与 VSIX，在 `xvfb-run` 下）。上传 `dist` 与 `vsix`。
+5. **Publish to PyPI (Trusted Publisher)**：依赖 Build。上传 `dist/*`，附带 attestation。
+6. **Publish VSCode Extension to Open VSX**：依赖 Build，所以和 PyPI job 并行，不在它之后。`npx --yes ovsx@0.10.9 publish`（仅 Open VSX）。
+7. **Create GitHub Release**：只依赖 PyPI job，不等 Open VSX。草稿、上传五个 wheel / VSIX 与 `ai-intervention-agent-<version>.sigstore.json`，核对 sha256 后发布。说明由两部分组成：`CHANGELOG.md` 里这个 tag 的段落（`scripts/release_notes.py`），后面接 GitHub 自动生成的说明（`--generate-notes`）。没有这个段落时，Release 只有自动生成的说明。
 
 规则：PyPI 或 Open VSX 一旦接收某个版本号，该号即作废，不能重复上传。改为 bump 下一个 patch。
 
-## Build job 失败（未跑任何 Publish）
+wheel 旁边没有源码包。没有 wheel 的平台（例如使用 musl libc 的 Linux）在 `pip` 和 `uvx` 里会得到一条错误，不会改为从源码构建。
 
-**现象：** `Build (sdist + wheel)` 红；PyPI、Open VSX、GitHub Release 为 skip；没有 Release。
+## 第一次打 tag 之前
 
-**处理：** 在 `main` 修好后删 tag 再重打是安全的。
+只做一次。这个 workflow 还没有在 GitHub 上跑过，`macos-x86_64` 与 `windows-x86_64` 两格在别处也没有跑过。手动跑一次不会发布任何东西，因为发布 job 只在 tag 推送时运行。
+
+```bash
+gh workflow run release.yml --ref <branch>
+gh run watch
+```
+
+全绿说明每个 wheel 都能构建、装进新的虚拟环境、启动并提供页面。某一格失败时，那一格的日志会指出停在哪一步。修好原因，推送，再跑一次。全绿之后，自己看一个 wheel：
+
+```bash
+gh run download <run-id> --name wheel-linux-x86_64 --dir wheel
+uvx --from wheel/*.whl ai-intervention-agent --version
+```
+
+## Tests、某个 Wheel 或 Build 失败（未跑任何 Publish）
+
+**现象：** `Tests (test.yml)`、某个 `Wheel (...)` job 或 `Build (wheels + VSIX)` 红；PyPI、Open VSX、GitHub Release 为 skip；没有 Release。
+
+**处理：** 先看红色 job 的日志。`gh run rerun <run-id> --failed` 重跑失败的 job，它们后面的 job 随之运行：原因在 runner 或网络时用它。冒烟测试失败时，每项检查打印一行，`ok` 或 `FAIL`。`FAIL` 且写着 `GET / answered 503`，说明 wheel 里没有页面：去看 `ui` job 和它的 `release-page` 制品。
+
+原因在代码里时，在 `main` 修好后删 tag 再重打。这是安全的，因为没有发布任何东西。
 
 ```bash
 gh run view <run-id> --log-failed | head -200
-uv run python scripts/ci_gate.py
+make ci
 
 git checkout main
 # 提交修复
@@ -37,6 +60,8 @@ uv run python scripts/check_tag_push_safety.py
 
 git push origin vX.Y.Z
 ```
+
+`Cargo.lock` 里有漏洞时，`cargo-audit audit` 会让 Build job 失败。把那个 crate 升上去（`cargo update -p <crate>`），再跑 `make ci`。不是漏洞的提示（不再维护、已撤回）不会让 job 失败。`.cargo/audit.toml` 列出了已读过并接受的两条提示，每条带理由。
 
 ## Build 成功，Publish 失败
 
@@ -99,9 +124,9 @@ gh release create vX.Y.Z --verify-tag --title vX.Y.Z \
 
 ```bash
 gh release verify vX.Y.Z --repo XIADENGMA/ai-intervention-agent
-gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-any.whl \
+gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-manylinux_2_28_x86_64.whl \
   --repo XIADENGMA/ai-intervention-agent
-gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-any.whl \
+gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-manylinux_2_28_x86_64.whl \
   --bundle ./ai-intervention-agent-X.Y.Z.sigstore.json \
   --repo XIADENGMA/ai-intervention-agent \
   --signer-workflow XIADENGMA/ai-intervention-agent/.github/workflows/release.yml
@@ -111,7 +136,7 @@ gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-any.whl \
 
 ## Tag 推送前清单
 
-在 `git push v*.*.*` 前本地执行。`Tests` workflow 在提交推到 `main` 时运行，单推 tag 不会触发它。提交和 tag 一起推时，`Tests` 与 `Release` 同时启动，`Tests` 失败会留下一个 CI 红的 tag（v1.7.2 因 docs 检查未过，将 `36222a3` retag 到 `35f9671`）。
+在 `git push v*.*.*` 前本地执行。`Tests` workflow 在提交推到 `main` 时运行，单推 tag 不会触发它。release 的第一个 job 会再调用它一次，它不绿就不发布任何东西，所以有问题的提交不会再到达 PyPI。但仍会留下一次红色的 `Release` 运行和一个要移动的 tag（v1.7.2 因 docs 检查未过，将 `36222a3` retag 到 `35f9671`），这份清单就是为了省掉这件事。
 
 一次性安装：`make install-hooks`（`pre-commit install --hook-type pre-commit --hook-type pre-push`）。pre-push hook 会跑 `check_tag_push_safety.py`。绕过：`git push --no-verify`。
 
@@ -123,14 +148,9 @@ git checkout main
 git pull --ff-only origin main
 git status --short
 
-uv run ruff check .
-uv run ruff format --check .
-uv run ty check .
-
-uv run python scripts/generate_docs.py --lang en --check
-uv run python scripts/generate_docs.py --lang zh-CN --check
-
-uv run pytest -q
+make ci
+cargo xtask contract mcp-verify --slow
+make dependency-audit
 env -u UV_FROZEN uv lock --check --default-index https://pypi.org/simple   # --check 不接受冻结；指定公共索引，镜像才不会让锁文件显得过期
 
 uv run python scripts/check_tag_push_safety.py
@@ -181,10 +201,16 @@ gh run watch
 gh api repos/$OWNER/$REPO/dependabot/alerts --jq \
   '.[] | select(.state == "open") | {pkg: .security_vulnerability.package.name, severity: .security_vulnerability.severity, ghsa: .security_advisory.ghsa_id}'
 
+# Rust crate：只把这一个 crate 在 Cargo.lock 里升上去。
+cargo update -p <crate>
+cargo audit
+
+# Python 开发工具：
 env -u UV_FROZEN uv lock --default-index https://pypi.org/simple --upgrade-package <pkg>
 uv sync --dev
 uv run pytest -W error -q
-uv run python scripts/ci_gate.py
+
+make ci
 
 git commit -m ":lock: security(deps): bump <pkg> ..."
 git push origin main
@@ -196,6 +222,8 @@ uv run python scripts/bump_version.py X.Y.<Z+1>
 ## 相关入口
 
 - `make release-check` / `make release-check-cve`：`scripts/check_tag_push_safety.py`（`--check-cve` 可选）
+- `make dependency-audit`：先 npm audit，再 `cargo audit`（需要 `cargo install cargo-audit --locked`）
 - `scripts/bump_version.py`：版本同步；`[Unreleased]` 为空时警告；从 changelog 标题写 `CITATION.cff` `date-released`
 - `scripts/release_notes.py`：打印 `CHANGELOG.md` 里成为 GitHub Release 页正文的那一段
+- `packaging/pypi/`：wheel 的配方（`pyproject.toml`）、Linux 容器构建（`build_manylinux.sh`）和冒烟测试（`smoke_wheel.py`）
 - [`docs/release-checklist.md`](release-checklist.md)：按顺序的发布步骤

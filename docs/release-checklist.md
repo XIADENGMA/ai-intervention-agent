@@ -1,6 +1,6 @@
 # Release checklist
 
-> **Publishing is deferred.** This checklist describes the release of the Python package. No workflow publishes the Rust binary, and `.github/workflows/release.yml` still describes the Python release. The checklist stays as the record of that flow, and some commands in it need the Python product, which the cutover removes. The steps that still hold for a version bump are under [Release](workflow.md#release) in `workflow.md`.
+> **Publishing is deferred.** `.github/workflows/release.yml` builds the Rust binary into wheels and publishes them, but it has not run on GitHub yet. Before the first tag, run it once by hand: see [Before the first tag](release-recovery.md#before-the-first-tag) in `release-recovery.md`. The `macos-x86_64` and `windows-x86_64` legs have not run anywhere else.
 
 Run these steps in order before you push tag `vX.Y.Z`. Each step lists one command and what you should see when it succeeds.
 
@@ -27,22 +27,26 @@ The command exits 1 when the section is missing or empty. The workflow then stil
 ## 2. Tests
 
 ```sh
-uv run pytest --timeout=60
+make ci
+cargo xtask contract mcp-verify --slow
+make dependency-audit
 ```
 
-0 failures and 0 errors. Skips are fine only if they predate this release.
+`make ci` runs the jobs of `test.yml` (fmt, clippy for the host and the Windows target, the page build and its size gate, `cargo test`, the contract replay, and the Python tools with the whole pytest suite). It needs the wasm tools and mingw-w64: `make help` names them. The second command adds the MCP scenarios that take many seconds, which CI runs on `main`. `make dependency-audit` runs the npm audit and `cargo audit` (install it with `cargo install cargo-audit --locked`).
+
+0 failures and 0 errors, and no warning in the output. Skips are fine only if they predate this release.
 
 ## 3. Generated and static assets
 
-Pre-commit runs the `--check` form of the minify, precompress, pseudo-locale and API docs generators, and fails when an output is stale. It does not check zh-TW. Run the commands by hand if the release commit skipped hooks, or when a check fails.
+`make ci` runs the `--check` form of the minify, precompress, pseudo-locale, i18n type and PWA icon generators, and fails when an output is stale. It does not check zh-TW. Run the commands by hand when a check fails.
 
 ```sh
 uv run python scripts/minify_assets.py
 uv run python scripts/precompress_static.py
 uv run python scripts/gen_zhtw_from_zhcn.py --all --check
 uv run python scripts/gen_pseudo_locale.py
-uv run python scripts/generate_docs.py --lang en
-uv run python scripts/generate_docs.py --lang zh-CN
+uv run python scripts/gen_i18n_types.py
+uv run python scripts/generate_pwa_icons.py
 ```
 
 `gen_zhtw_from_zhcn.py --check` exits 0 when zh-TW has every key. Without `--check`, missing keys are added from zh-CN.
@@ -57,7 +61,7 @@ uv run python scripts/bump_version.py X.Y.Z
 uv run python scripts/bump_version.py --check
 ```
 
-The script updates `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json` (three `version` fields: the top one, `packages[""]` and `packages["packages/vscode"]`), `packages/vscode/package.json`, `CITATION.cff` (`version` and `date-released`), and `.github/ISSUE_TEMPLATE/bug_report.yml` (`placeholder: e.g. X.Y.Z`).
+The script updates `Cargo.toml` (`version` under `[workspace.package]`), `Cargo.lock` (the entries of the workspace crates), `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json` (three `version` fields: the top one, `packages[""]` and `packages["packages/vscode"]`), `packages/vscode/package.json`, `CITATION.cff` (`version` and `date-released`), and `.github/ISSUE_TEMPLATE/bug_report.yml` (`placeholder: e.g. X.Y.Z`). The wheel recipe `packaging/pypi/pyproject.toml` holds no version: maturin reads it from `Cargo.toml`.
 
 If `npm install` fails silently under fnm lazy-load, patch the three `version` fields in `package-lock.json` by hand for a metadata-only bump. Do not hand-patch when dependencies changed.
 
@@ -73,7 +77,7 @@ Use an annotated tag so `git tag -n` shows the message.
 
 ```sh
 uv run python scripts/check_changelog_freshness.py --strict
-uv run pytest --timeout=60
+make ci
 ```
 
 Both pass with HEAD at the tag. If tests fail, fix in a new commit. Do not move the tag with `git tag -f`.
@@ -92,8 +96,18 @@ git push --follow-tags origin main
 
 If `make release-check` reported four or more unpushed tags, push one tag at a time: `git push origin vX.Y.Z`.
 
-Watch Actions until `Tests` and `Release` finish green. Confirm PyPI, Open VSX, and the GitHub Release for `vX.Y.Z`. The Open VSX job publishes only when the repository has the `OPEN_VSX_TOKEN` secret. Without it, the job skips and prints a notice.
+Watch Actions until `Tests` (on `main`) and `Release` finish green. `Release` runs `Tests` again as its first job and builds five wheels from a cold start, so it takes the longest. Each wheel leg has a limit of 45 minutes. Then confirm PyPI, Open VSX, and the GitHub Release for `vX.Y.Z`. The Open VSX job publishes only when the repository has the `OPEN_VSX_TOKEN` secret. Without it, the job skips and prints a notice.
 
-## 7. If a published release is bad
+## 7. Check the package that was published
+
+On a computer with no checkout and no Rust, as soon as PyPI shows the version:
+
+```sh
+uvx ai-intervention-agent@X.Y.Z --version
+```
+
+It prints `X.Y.Z`. If uv finds no such version right after the release, add `--refresh` to skip its cached index. The package holds one executable and no Python code, so this run proves the wheel of this computer's platform and nothing else.
+
+## 8. If a published release is bad
 
 Do not delete the public tag. Ship `X.Y.Z+1` with a `### Fixed` entry. Yank on PyPI only when the build is dangerous.

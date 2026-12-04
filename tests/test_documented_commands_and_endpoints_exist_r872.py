@@ -106,6 +106,13 @@ SKIPPED_DIRS = frozenset(
     {"node_modules", "dist", "out", "__pycache__", "test", "tests", "target"}
 )
 
+#: Switches that the code does not read any more. The scan of the code counts a name in a comment
+#: as read, and a comment may name a removed switch as history, so a doc that still names one
+#: would pass that scan. This list closes the hole for the names that are known to be gone.
+REMOVED_SWITCHES = {
+    "AIIA_WASM_UI": "the page switch left when the earlier page scripts stopped being served",
+}
+
 #: Names that docs may use although no code reads them, because the doc says right there that
 #: they are not implemented.  ``{(doc, name): the sentence the doc must still contain}``.  The
 #: sentence has to be in the same section as the mention (one under the next heading, a fenced
@@ -421,6 +428,22 @@ class TestSwitches:
     def test_every_name_a_doc_gives_is_read_by_the_code(self) -> None:
         docs = {rel(doc): read(doc) for doc in living_docs()}
         assert unread_switches(docs, code_text(), NOT_IMPLEMENTED) == []
+
+    def test_no_doc_names_a_switch_that_was_taken_out(self) -> None:
+        named = [
+            f"{rel(doc)}:{line}: {name} ({REMOVED_SWITCHES[name]})"
+            for doc in living_docs()
+            for line, name in switch_mentions(read(doc))
+            if name in REMOVED_SWITCHES
+        ]
+        assert named == []
+
+    def test_every_removed_switch_is_still_unread_by_the_code(self) -> None:
+        code = code_text()
+        for name in REMOVED_SWITCHES:
+            assert f'"{name}"' not in code, (
+                f"the code reads {name} again: drop it from REMOVED_SWITCHES"
+            )
 
     def test_every_not_implemented_entry_is_still_true(self) -> None:
         code = code_text()
