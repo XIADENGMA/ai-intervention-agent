@@ -462,6 +462,21 @@ fn a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task() {
                 .then_some(())
         },
     );
+    // The queue also lists the task a moment before the reply to its POST reaches the caller. A
+    // kill in that moment cuts the reply. The call then fails at once and nothing waits any more,
+    // so the process has no reason to start a Web UI again. The story wants a call that waits,
+    // so it waits until the call says that the Web UI has the task.
+    let notified = format!("event=task.notified task_id={task_id}");
+    until(
+        LONG,
+        || {
+            format!(
+                "the call never said that the Web UI has its task\n{}",
+                room.logs()
+            )
+        },
+        || mcp.log_text().contains(&notified).then_some(()),
+    );
 
     send_signal(first[0], Signal::KILL);
     // After three refused connections in a row the process starts a Web UI again.
