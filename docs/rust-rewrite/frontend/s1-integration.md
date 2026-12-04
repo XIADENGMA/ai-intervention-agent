@@ -130,7 +130,7 @@ cargo xtask build-ui
 mkdir -p /private/tmp/aiia-pw && cd /private/tmp/aiia-pw && npm i playwright@1.64.0
 cd REPO
 PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_PYTHON=PATH_TO_PYTHON \
-  node tools/browser/s1_foundation.mjs [--engine chromium|webkit] [--only boot,status,lang,teardown,broken,old]
+  node tools/browser/s1_foundation.mjs [--engine chromium|webkit] [--only boot,status,lang,teardown,broken,no-wasm,old]
 ```
 
 The version 1.64.0 matches the browsers in `~/Library/Caches/ms-playwright` (`chromium-1248`, `webkit-2370`). A newer Playwright wants other builds. The script starts the oracle with `tools/golden/serve.py`, renders its shell four times, swaps the scripts for the loader, and serves the copy with the oracle CSP plus `'wasm-unsafe-eval'`. It prints one line per check and writes `report.json`. It runs 59 checks in each engine. A section that throws is one failed check, so the other sections still run.

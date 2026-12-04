@@ -851,6 +851,44 @@ async function runEngine(engineName, oracle, site, waitingSite, taskSite) {
       check(E, "S1-error", "the console has the same text and the page did not start", logs.console.some((entry) => entry.type === "error" && entry.text.includes("submit-btn")) && !logs.console.some((entry) => entry.text.startsWith("[aiia] started")));
       await page.close();
     });
+
+    // -- the page code that does not load ----------------------------------------------------
+    // A browser that does not run WebAssembly, or a file that the server lost, leaves the shell and
+    // nothing else. boot.js then puts up the error screen, with a button that reloads the page.
+    allowNoise(
+      /\[aiia\] the page code did not load|Failed to load resource|Failed to fetch|Load failed|NetworkError|net::ERR_/,
+      "the section no-wasm cuts the file of the page code on purpose",
+    );
+    await section("no-wasm", async () => {
+      site.state.variant = "auto";
+      await context.route("**/app_bg.wasm*", (route) => route.abort());
+      try {
+        const { page, logs } = await openPage(context, `${site.base}/`, { waitStarted: false });
+        let screen = null;
+        try {
+          await page.waitForSelector("#aiia-boot-error", { timeout: 15000 });
+          screen = await page.evaluate(() => {
+            const element = document.getElementById("aiia-boot-error");
+            const button = element.querySelector("button");
+            return { role: element.getAttribute("role"), text: element.textContent, button: button && button.textContent };
+          });
+        } catch {
+          // reported below
+        }
+        check(E, "S1-no-wasm", "a page whose code does not load shows the error screen with a Reload button",
+          Boolean(screen) && screen.role === "alert" && screen.button === "Reload" && screen.text.includes("did not load"), JSON.stringify(screen));
+        check(E, "S1-no-wasm", "the console says so once and the app did not start",
+          logs.console.filter((entry) => entry.type === "error" && entry.text.startsWith("[aiia] the page code did not load")).length === 1
+            && !logs.console.some((entry) => entry.text.startsWith("[aiia] started")), JSON.stringify(logs.console.map((entry) => entry.text.slice(0, 80))));
+        const loads = () => site.state.log.filter((request) => request.method === "GET" && request.path === "/").length;
+        const before = loads();
+        if (screen) await Promise.all([page.waitForEvent("load"), page.click("#aiia-boot-error button")]);
+        check(E, "S1-no-wasm", "the Reload button loads the page again", loads() === before + 1, `${before} loads of / before, ${loads()} after`);
+        await page.close();
+      } finally {
+        await context.unroute("**/app_bg.wasm*");
+      }
+    });
   } finally {
     await context.close();
     await browser.close();
