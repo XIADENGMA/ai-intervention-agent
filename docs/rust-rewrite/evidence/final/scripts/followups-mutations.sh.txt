@@ -1,0 +1,97 @@
+# original first line: #!/bin/bash
+# usage: mutations.sh OUT.log
+# Proves, one by one, that the checks added after the review of the timing fixes fail on a wrong product or helper.
+# Each mutation edits one tracked file, runs the named test, and puts the file back with `git checkout --`.
+# Needs a clean tree of tracked files. Writes one log.
+out=$1
+export PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export CARGO_TARGET_DIR=/private/tmp/aiia-target-lead-1100
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_RUST_BINARY AIIA_CANDIDATE_BIN
+cd /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust || exit 2
+C=crates/ai-intervention-agent
+: >"$out"
+say() { echo "$*" | tee -a "$out"; }
+if ! git --no-optional-locks diff --quiet; then say "the tracked files are not clean: stop"; exit 3; fi
+say "# commit $(git rev-parse HEAD)"
+
+edit() { # file old new
+  python3 - "$1" "$2" "$3" <<'PY'
+import os, pathlib, sys
+path, old, new = sys.argv[1:4]
+p = pathlib.Path(path)
+s = p.read_text()
+assert s.count(old) == 1, (path, old, s.count(old))
+if not os.environ.get("DRY"):
+    p.write_text(s.replace(old, new, 1))
+PY
+}
+restore() { git checkout -- "$@"; git --no-optional-locks diff --quiet && say "restored: tracked files clean"; }
+run() { # label, cargo args...
+  local label=$1; shift
+  say "---- $label"
+  [ -n "$DRY" ] && return
+  cargo test -p ai-intervention-agent "$@" 2>&1 | rg "^test .*(FAILED|ok)$|^test result|panicked at|^  left:|^ right:|was taken|took [0-9]+ runs|the recording has no case|the manager did not start|RemoteProtocolError|event=task\.(failed|notified)" | cut -c1-260 | tee -a "$out"
+}
+
+say "## 1. the port helper: a hold that does not ask for a listener (3 runs)"
+edit $C/tests/ports/mod.rs "    if !nobody_listens(port) {
+        return false;
+    }
+    lock(&HELD).push((port, socket));" "    lock(&HELD).push((port, socket));"
+for i in 1 2 3; do run "ports_check, run $i" --test ports_check; done
+restore $C/tests/ports/mod.rs
+
+say "## 2. the close loop of the exit path stops at the first refused close"
+edit $C/src/mcp/feedback.rs '                Ok(reply) => tracing::debug!(
+                    target: LOGGER,
+                    "退出前关闭任务 {task_id} 收到非 200: HTTP {}",
+                    reply.status
+                ),' '                Ok(reply) => {
+                    tracing::debug!(
+                        target: LOGGER,
+                        "退出前关闭任务 {task_id} 收到非 200: HTTP {}",
+                        reply.status
+                    );
+                    break;
+                }'
+run "mcp_exit_path" --test mcp_exit_path
+restore $C/src/mcp/feedback.rs
+
+say "## 3. the close budget is a sixth of what is configured, with the test as it is now"
+edit $C/src/mcp/feedback.rs "let deadline = Instant::now() + self.timings.shutdown_close_budget;" "let deadline = Instant::now() + self.timings.shutdown_close_budget / 6;"
+run "mcp_exit_path" --test mcp_exit_path
+say "## 3b. the same product, with the lower bound taken out of the test (the test as it was before)"
+edit $C/tests/mcp_exit_path.rs '    assert!(started.elapsed() >= ms(550), "{:?}", started.elapsed());
+' ''
+run "mcp_exit_path without the lower bound" --test mcp_exit_path
+restore $C/src/mcp/feedback.rs $C/tests/mcp_exit_path.rs
+
+say "## 4. the floor of a delete is 50 ms: the unit tests and the wire tests"
+edit $C/src/notify/providers/bark.rs "const MIN_RETRACT_TIMEOUT: Duration = Duration::from_millis(100);" "const MIN_RETRACT_TIMEOUT: Duration = Duration::from_millis(50);"
+run "unit tests of bark.rs" --lib notify::providers::bark
+run "vectors_notify_bark_wire" --test vectors_notify_bark_wire
+restore $C/src/notify/providers/bark.rs
+
+say "## 5. no floor at all: the wire test runs the tight case five times and fails"
+edit $C/src/notify/providers/bark.rs "const MIN_RETRACT_TIMEOUT: Duration = Duration::from_millis(100);" "const MIN_RETRACT_TIMEOUT: Duration = Duration::from_millis(0);"
+run "vectors_notify_bark_wire" --test vectors_notify_bark_wire
+restore $C/src/notify/providers/bark.rs
+
+say "## 6. the recording has no case with the name of the tight case"
+edit $C/tests/vectors_notify_bark_wire.rs '[("retract", "delete-time-limit-below-the-floor")]' '[("retract", "a-name-the-recording-does-not-have")]'
+run "vectors_notify_bark_wire" --test vectors_notify_bark_wire
+restore $C/tests/vectors_notify_bark_wire.rs
+
+say "## 7. the Web UI holds the reply of POST /api/tasks for 300 ms: the restart story as it was in 47dba593, and with the fix"
+story=a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task
+edit $C/src/web/routes/tasks/create.rs '            tracing::info!("task added through the API: {task_id}");' '            tracing::info!("task added through the API: {task_id}");
+            tokio::time::sleep(std::time::Duration::from_millis(300)).await;'
+[ -z "$DRY" ] && git show 47dba593:$C/tests/e2e_stories.rs >$C/tests/e2e_stories.rs
+run "the story of 47dba593 against the slow reply" --test e2e_stories -- --exact $story
+git checkout -- $C/tests/e2e_stories.rs
+run "the story with the fix against the slow reply" --test e2e_stories -- --exact $story
+restore $C/src/web/routes/tasks/create.rs $C/tests/e2e_stories.rs
+
+say "## the build after the last restore"
+cargo test -p ai-intervention-agent --test mcp_exit_path --test ports_check --test vectors_notify_bark_wire --test e2e_stories --no-run 2>&1 | tail -3 | tee -a "$out"
+say "done"

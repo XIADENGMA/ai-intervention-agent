@@ -1,6 +1,7 @@
 # two tests with a thin margin of time.
 # Linux run 5 on ddf6e12b failed the first one, tests/mcp_exit_path.rs. A loaded pass of the whole suite then found the second, tests/vectors_notify_bark_wire.rs.
-# The fixes: 2b49b9ac (tests/mcp_exit_path.rs, tests/fake_web_ui/mod.rs) and 47dba593 (tests/vectors_notify_bark_wire.rs). No product code changed.
+# The fixes: 2b49b9ac (tests/mcp_exit_path.rs, tests/fake_web_ui/mod.rs) and 47dba593 (tests/vectors_notify_bark_wire.rs). No product code changed in them.
+# The review of these three commits by GLM 5.3 and Muse Wonder 1.0 led to three follow-ups (b200aa9a, 2744e82a, 1e457d02); they are in evidence/test-review-followups.txt.
 # machine: Darwin 27.2.0, 16 CPUs. The Linux runs: the container of docs/rust-rewrite/evidence/final/README.md (rust:1.94.0-trixie, user runner).
 # files that the experiments use are in docs/rust-rewrite/evidence/final/scripts/ as timing-*.txt
 
@@ -112,151 +113,39 @@ test rust_server_matches_the_golden_contract ... FAILED
 FAIL    config_web_ui_static
         expected 200, actual 503
 FAIL    pages_index_default
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_ios_dismissed
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_language_en
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_language_unlisted
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_language_zh_cn
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_language_zh_tw
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_options
-        expected 200, actual 503
 FAIL    pages_index_rate_limit
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_request_headers
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_wrong_method
-        expected 200, actual 503
 FAIL    pages_index_zh_cn_ios_dismissed
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    system_host_ios_dismiss_page
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    webcore_method_not_allowed_page
-        expected 200, actual 503
 FAIL    config_web_ui_static
-        expected 200, actual 503
 FAIL    pages_index_default
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_ios_dismissed
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_language_en
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_language_unlisted
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_language_zh_cn
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_language_zh_tw
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_options
-        expected 200, actual 503
 FAIL    pages_index_rate_limit
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_request_headers
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    pages_index_wrong_method
-        expected 200, actual 503
 FAIL    pages_index_zh_cn_ios_dismissed
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    system_host_ios_dismiss_page
-        expected 200, actual 503
-        expected 200, actual 503
 FAIL    webcore_method_not_allowed_page
-        expected 200, actual 503
 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 225.63s
 test retractions_keep_the_order_of_python ... FAILED
 notify_bark_wire retract: 1 of 46 cases differ from Python. First ones:
   input: {"name":"delete-time-limit-below-the-floor","config":{"bark_enabled":true,"bark_url":"@BASE1@/push","bark_device_key":"KEY123","bark_timeout":3,"bark_url_template":"","bark_retract":true},"st
   rust:  {"results":[{"ok":true,"metadata":{"task_id":"t1"}},{"accepted":false}],"requests":[{"method":"POST","path":"/push","headers":{"host":"@HOSTPORT1@","content-type":"application/json","user-age
 test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.52s
+# (the line `expected 200, actual 503` appears 114 times in the log; the first one is shown)
 
 ## the cause
 # The vector `delete-time-limit-below-the-floor` withdraws a push with a time limit of 0 s. The client lifts every limit to its floor,
@@ -324,9 +213,43 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; fini
 # final/loaded-pass-2/99-custom.log, 3 CPUs and 3 busy loops, after `cargo xtask build-ui`: 407 test binaries and doc-test runs: 4399 passed, 0 failed
 
 ## the whole suite on the fix commit
+# Linux run 6 on 47dba593 (container rust:1.94.0-trixie, 6 CPUs, all 12 stages; stage 06 red on the e2e restart story, see test-e2e-restart-race.txt), final/linux-run6/summary.txt:
+00-setup exit 0 (0s): setup
+01-fmt exit 0 (1s): cargo fmt --all --check
+02-clippy exit 0 (14s): cargo clippy --workspace --all-targets --keep-going -- -D warnings
+03-build-ui exit 0 (24s): cargo xtask build-ui
+04-size-gate exit 0 (6s): cargo xtask size-gate
+05-lottie-scan exit 0 (0s): cargo xtask lottie-scan
+06-test exit 101 (686s): cargo test --workspace --no-fail-fast
+07-contract-verify exit 0 (110s): cargo xtask contract verify
+08-mcp-verify exit 0 (17s): cargo xtask contract mcp-verify
+09-mcp-slow exit 0 (64s): cargo xtask contract mcp-verify --slow
+10-coverage exit 0 (1s): cargo xtask contract coverage
+11-e2e exit 0 (64s): cargo xtask e2e
+all stages done
+# 06-test.log: 407 test binaries and doc-test runs: 4398 passed, 1 failed
+# Linux run 7 on 1e457d02 (the same container, all 12 stages), final/linux-run7/summary.txt:
+00-setup exit 0 (0s): setup
+01-fmt exit 0 (1s): cargo fmt --all --check
+02-clippy exit 0 (15s): cargo clippy --workspace --all-targets --keep-going -- -D warnings
+03-build-ui exit 0 (25s): cargo xtask build-ui
+04-size-gate exit 0 (6s): cargo xtask size-gate
+05-lottie-scan exit 0 (0s): cargo xtask lottie-scan
+06-test exit 0 (657s): cargo test --workspace --no-fail-fast
+07-contract-verify exit 0 (115s): cargo xtask contract verify
+08-mcp-verify exit 0 (18s): cargo xtask contract mcp-verify
+09-mcp-slow exit 0 (65s): cargo xtask contract mcp-verify --slow
+10-coverage exit 0 (0s): cargo xtask contract coverage
+11-e2e exit 0 (63s): cargo xtask e2e
+all stages done
+# 06-test.log: 407 test binaries and doc-test runs: 4406 passed, 0 failed
 
 ## what changed
 # tests/fake_web_ui/mod.rs: delay_close_reply_of(task_id, delay), the delay of one task's close (it wins over delay_close_reply); 9 test files compile the fake
 # tests/mcp_exit_path.rs: the test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on: budget 600 ms, `first` at once, `second` after 850 ms
 # tests/vectors_notify_bark_wire.rs: TIGHT_CASES and TRIES: a mismatch in delete-time-limit-below-the-floor is run again, 5 runs in all; the name must exist in the recording
-# not changed: any product file
+# not changed in these two commits: any product file
+# the follow-ups after the review (evidence/test-review-followups.txt):
+# tests/mcp_exit_path.rs: the same test has a lower bound now (>= 550 ms), and a new test: a refused close does not stop the closes after it; tests/fake_web_ui: answer_close_of(task_id, status)
+# src/notify/providers/bark.rs: `retract_limit(base, requested)` is the old `min(base, max(requested, 100 ms))` in one function, with four unit tests; the results are the same for every input
+# tests/vectors_notify_bark_wire.rs: TIGHT_CASES is keyed by group and name, and the number of runs is reported

@@ -1,0 +1,229 @@
+# original first line: #!/usr/bin/env python3
+"""Build the evidence files of the e2e restart race and of the follow-ups of the timing-fix review.
+
+usage: followups-evidence.py <repo>
+Writes docs/rust-rewrite/evidence/test-e2e-restart-race.txt and test-review-followups.txt, copies the
+failing runs that the first file cites to evidence/final/e2e-restart-race/, and copies the scripts as
+.txt (a file with a shebang must be executable for the hooks of the repository). Trailing whitespace is
+stripped, because the hooks strip it anyway.
+"""
+import pathlib
+import re
+import subprocess
+import sys
+
+repo = pathlib.Path(sys.argv[1])
+R = pathlib.Path("/private/tmp/e2e-restart")
+EV = repo / "docs/rust-rewrite/evidence"
+FINAL = EV / "final"
+
+
+def run(*cmd):
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=repo, check=False).stdout
+
+
+def raw(path, first=None, last=None):
+    lines = pathlib.Path(path).read_text(errors="replace").splitlines()
+    if first is not None:
+        lines = lines[first - 1 : last]
+    return [line.rstrip() for line in lines]
+
+
+def grep(path, pattern, limit=None):
+    rows = [line.rstrip() for line in pathlib.Path(path).read_text(errors="replace").splitlines() if re.search(pattern, line)]
+    return rows[:limit] if limit else rows
+
+
+def full(rev):
+    return run("git", "rev-parse", rev).strip()
+
+
+def machine():
+    return f"{run('uname', '-sr').strip()}, {run('sysctl', '-n', 'hw.ncpu').strip()} CPUs"
+
+
+def summary(directory):
+    """The lines `copy N: P passed, F failed` of a loop, sorted, and the line that says how long it took."""
+    rows = raw(pathlib.Path(directory) / "copies.txt")
+    copies = sorted([r for r in rows if r.startswith("copy ")], key=lambda r: int(re.match(r"copy (\d+)", r).group(1)))
+    others = [r for r in rows if not r.startswith("copy ")]
+    passed = sum(int(re.search(r": (\d+) passed", r).group(1)) for r in copies)
+    failed = sum(int(re.search(r", (\d+) failed", r).group(1)) for r in copies)
+    return copies, others, passed, failed
+
+
+# ---------------------------------------------------------------------------------------------------
+out = []
+
+
+def add(text=""):
+    out.append(text)
+
+
+def section(title):
+    add()
+    add("## " + title)
+
+
+FAILED_RUN = full("47dba593")
+FIX = full("f0fa756b")
+add(f"# the failing run: Linux run 6 on {FAILED_RUN}. The fix: commit {FIX} (tests/e2e_stories.rs, nothing in src/).")
+add(f"# machine of the experiments below: {machine()}, the toolchain of rust-toolchain.toml (rustc 1.100.1)")
+add("# scripts: docs/rust-rewrite/evidence/final/scripts/e2e-restart-*.txt; the failing runs that are cited: evidence/final/e2e-restart-race/")
+
+section("what failed")
+add("# Linux run 6, stage 06 (cargo test --workspace --no-fail-fast), the only red test of the run. The other six stories of the file passed.")
+add("# docs/rust-rewrite/evidence/final/linux-run6/06-test.log, lines 170 to 212 (the copy leaves out the lines `test <name> ... ok`)")
+add("# The Web UI log has the task at 19:01:09.818 and .820. The MCP log has the failed POST at .821, then task.failed. Only one Web UI was ever started.")
+out.extend(raw(FINAL / "linux-run6/06-test.log", 170, 212))
+
+section("the cause")
+add("# The story kills the Web UI as soon as the task is in the queue and in the snapshot file. The queue lists the task a moment before the reply to")
+add("# its POST reaches the caller. A kill in that moment cuts the reply. The MCP call gets RemoteProtocolError and fails at once: it logs")
+add("# `添加任务请求失败，无法连接到 Web UI` and `event=task.failed ... stage=notify`, and returns a failed call. Nothing waits any more, so the process")
+add("# has no reason to start a Web UI again, and the story waits for 90 s for a second Web UI and fails (e2e_support/mod.rs:114, the `until` helper).")
+add("# The Python version does the same for the same event: server_feedback.py lines 1728 to 1741 of the tag python-oracle-final write the same two lines and")
+add("# return a failed call. So the product is right and the story was wrong: it killed the Web UI before the call was a call that waits.")
+add("# The fix: before the kill the story waits for the line `event=task.notified task_id=<id>` in the log of the MCP process. The product writes it after the")
+add("# Web UI answered the POST with 200 (src/mcp/feedback.rs, the line `event=task.notified`), so from then on the call waits.")
+
+section("the fix, as committed")
+out.extend(l.rstrip() for l in run("git", "show", "--format=%H%n%s", FIX, "--", "crates/ai-intervention-agent/tests/e2e_stories.rs").splitlines())
+
+section("proof 1: a Web UI that holds the reply of POST /api/tasks for 300 ms (section 7 of the log of scripts followups-mutations.sh.txt)")
+add("# One line of the product is changed for the run: src/web/routes/tasks/create.rs sleeps 300 ms after the log line `task added through the API` and before it answers.")
+add("# The script puts the file back with `git checkout --` and checks that no tracked file differs. The story polls every 100 ms (POLL in e2e_support/mod.rs), so its kill")
+add("# comes at most about 100 ms after the snapshot is written, which is now inside the 300 ms. The old story is the file of 47dba593 (`git show 47dba593:...e2e_stories.rs`).")
+mutation_text = (R / "mutations.log").read_text()
+section7 = mutation_text[mutation_text.index("## 7."):mutation_text.index("## the build after the last restore")]
+out.extend(line.rstrip() for line in section7.splitlines())
+
+section("proof 2: the real product, 8 copies of the story at once with 16 busy loops beside them (scripts e2e-restart-natural.sh.txt)")
+for label, folder in (("before the fix, 8 copies x 12 runs", "natural-old"), ("with the fix, 8 copies x 12 runs", "natural-new"), ("with the fix, 8 copies x 25 runs", "natural-new-200")):
+    copies, others, passed, failed = summary(R / folder)
+    add(f"# {label}: {passed} passed, {failed} failed")
+    out.extend(copies)
+    out.extend(others)
+    if (R / folder / "failed.txt").exists():
+        out.extend(raw(R / folder / "failed.txt"))
+add("# the two natural failures before the fix have the signature of the Linux failure and of proof 1 (whole outputs in final/e2e-restart-race/):")
+for name in ("c6-r3", "c4-r6"):
+    add(f"# natural-old/{name}.txt")
+    out.extend(grep(R / "natural-old" / f"{name}.txt", r"panicked at|the manager did not|RemoteProtocolError|task\.failed"))
+add("# The failure is rare in the natural runs (2 of 96) because the window is short: the reply has to be cut between the write of the snapshot and its delivery.")
+add("# Proof 1 widens the window, and the old story fails in it. Proof 2 shows the same failure without any change to the product.")
+add("# One run of the whole file of the fixed story: 7 passed (finished in 42.35s). cargo fmt --check and clippy -D warnings on the test target: clean.")
+
+target = EV / "test-e2e-restart-race.txt"
+target.write_text("\n".join(out) + "\n")
+print(f"wrote {target} ({len(out)} lines)")
+
+# the failing runs that the file cites
+dest = FINAL / "e2e-restart-race"
+dest.mkdir(parents=True, exist_ok=True)
+for name, source in {
+    "natural-old-c6-r3.txt": R / "natural-old/c6-r3.txt",
+    "natural-old-c4-r6.txt": R / "natural-old/c4-r6.txt",
+}.items():
+    (dest / name).write_text("\n".join(raw(source)) + "\n")
+print("copied 2 failing runs")
+
+# ---------------------------------------------------------------------------------------------------
+out = []
+add(f"# the follow-ups of the review of the three timing fixes (GLM 5.3 and Muse Wonder 1.0 on ddf6e12b, 2b49b9ac and 47dba593): commits")
+add(f"# {full('b200aa9a')} (ports), {full('2744e82a')} (exit path), {full('1e457d02')} (Bark) and {FIX} (the e2e story, see test-e2e-restart-race.txt)")
+add(f"# machine: {machine()}, rustc 1.100.1. scripts: evidence/final/scripts/followups-*.txt and e2e-restart-*.txt")
+add("# reports: evidence/reviews/round4-test-fixes-glm.md and round4-test-fixes-muse.md")
+
+section("the ports follow-up (commit b200aa9a): a listener on a number of the range must stop `hold`")
+add("# A first version of the test ran in the test program itself: it takes a number with free_port, lets it go, binds a TCP listener on it, asks `hold`, ends the")
+add("# listener and asks `hold` again. 4 copies of the test file at once, 40 runs each, no busy loops (a shell loop of the kind of e2e-restart-loopall.sh.txt):")
+copies, others, passed, failed = summary(R / "ports-loop")
+add(f"# first version: {passed} passed, {failed} failed; the failing test was this one in all {failed} of them (`was not free after the end of the listener`)")
+out.extend(copies)
+add("# Reason (the mechanism is the one of test-port-race.txt): other tests of the file start children all the time. A child that starts while a socket of this program is open keeps a")
+add("# copy of it until its `exec`. So `hold` says no for another reason, and the check after the end of the listener fails. That is the race that the helper exists to avoid.")
+add("# I did not keep a log of the diagnosis. What supports the reason is the effect of the change: the check now runs in a child process of the test program (one test thread,")
+add("# nothing else starts children), as the other two child checks of the file do, and the failures of this test went from 137 of 160 to 0 of 160.")
+add("# Second version, 4 copies x 40 runs:")
+copies, others, passed, failed = summary(R / "ports-loop2")
+add(f"# {passed} passed, {failed} failed")
+out.extend(copies)
+add("# The one failure was an older test, `a_number_that_this_process_holds_is_not_free_for_another_process`: after `release` a child process asked `hold` and did not get the")
+add("# number, because a child that another thread started kept a copy of the UDP socket. The check for a free number now waits up to 3 s; the check of the older listener test")
+add("# for the end of its listener waits up to 2 s. Both end at once when the number is free, and a helper that never lets a number go still fails.")
+out.extend(grep(R / "ports-loop2/c1-r1.txt", r"^test .*FAILED|panicked at|another process could not hold|^test result"))
+add("# Final version: 8 copies x 40 runs with 16 busy loops, four times over in the same folder by mistake of the loop script (it waited for its own busy loops and ran")
+add("# until I stopped it), so 4 x 8 x 40 = 1,280 runs of the whole file; the 32 lines of the summary are:")
+copies, others, passed, failed = summary(R / "ports-loop3")
+add(f"# {passed} passed, {failed} failed")
+out.extend(copies)
+
+section("mutations of the follow-ups, on the final code (script followups-mutations.sh.txt)")
+mutation_log = R / "mutations.log"
+if mutation_log.exists():
+    out.extend(raw(mutation_log))
+else:
+    add("# (the mutation log is missing)")
+
+section("loops of the exit path tests and of the Bark wire test (script e2e-restart-loopall.sh.txt)")
+copies, others, passed, failed = summary(R / "exit-loop")
+add(f"# mcp_exit_path, 8 copies x 20 runs, 16 busy loops: {passed} passed, {failed} failed")
+out.extend(copies)
+out.extend(others)
+add("# (A first loop of this test ran a binary that was still built from a mutated product, so it proved nothing and its folder was set aside. This one was run after the rebuild.)")
+add("# vectors_notify_bark_wire, 1 copy x 5 runs, 8 busy loops: 5 passed, 0 failed (14 s).")
+add("# Longer loops of the Bark wire test on the Mac fail mostly for a reason that is not the test: it opens about 2,000 loopback connections in each run, each one leaves a socket")
+add("# in TIME_WAIT for 30 s on macOS (net.inet.tcp.msl = 15000), and the range of ephemeral ports (49152 to 65535) has 16,384 numbers. After about 8 runs within 30 s `bind` says")
+add("# `Can't assign requested address` (EADDRNOTAVAIL).")
+add("# The three loops below are beyond what the test is made for; they are listed so that nobody takes them for a flake of the test. `panics` counts the lines `panicked at`;")
+add("# `EADDRNOTAVAIL` counts those whose message is `Can't assign requested address`; the others are `fewer than N requests arrived` and `N of M cases differ from Python`,")
+add("# the results of a connect that failed or stalled under the same condition (I did not separate them further).")
+for folder in ("bark-loop-heavy-port-exhaustion", "bark-loop-3x10-port-exhaustion", "bark-loop-1x12-port-exhaustion"):
+    path = R / folder
+    if path.exists():
+        copies, others, passed, failed = summary(path)
+        panics = 0
+        notavail = 0
+        for f in path.glob("c*-r*.txt"):
+            lines = f.read_text(errors="replace").splitlines()
+            for i, line in enumerate(lines):
+                if "panicked at" in line:
+                    panics += 1
+                    if i + 1 < len(lines) and "Can't assign requested address" in lines[i + 1]:
+                        notavail += 1
+        label = {"bark-loop-heavy-port-exhaustion": "8 copies x 15 runs, 16 busy loops", "bark-loop-3x10-port-exhaustion": "3 copies x 10 runs, 6 busy loops", "bark-loop-1x12-port-exhaustion": "1 copy x 12 runs, 8 busy loops"}[folder]
+        add(f"# {label}: {passed} passed, {failed} failed; {panics} panics, {notavail} of them EADDRNOTAVAIL")
+add("# One whole `cargo test --workspace` on the Mac runs the Bark wire test once, so it stays far below the limit (rounds 1 to 5 and the loaded passes had no such failure).")
+
+section("what changed in the tests and in the product")
+add("# product: crates/ai-intervention-agent/src/notify/providers/bark.rs: `retract_limit(base, requested)` replaces four lines of `delete_push` and gets four unit tests.")
+add("# The result is the same for every input (Python: min(seconds, max(timeout, 0.1))). The rest of the product is unchanged.")
+add("# tests: gap_mcp_token.rs, ports/mod.rs (doc), ports_check.rs (9 tests now), service_support/mod.rs (dead_port 10000 to 19999), fake_web_ui/mod.rs (answer_close_of),")
+add("# mcp_exit_path.rs (lower bound; a refused close does not stop the closes after it), vectors_notify_bark_wire.rs (TIGHT_CASES keyed by group; the number of runs is reported).")
+add("# Noted by the reviewers and not changed:")
+add("# - mcp_exit_path.rs: the journal records `release lease` before the inner provider is called, so a release that failed would still pass (Muse B2, pre-existing).")
+add("# - vectors_notify_bark_wire.rs: the retry-waits check of `push-cannot-connect` (elapsed <= waited + 1.0 s) fails at one CPU plus four busy loops, which is beyond")
+add("#   what these tests are made for (both reviewers, pre-existing; evidence/test-timing-margins.txt has the numbers).")
+add("# - the retry of the tight case would let a defect that shows in one run of five pass; the doc of TIGHT_CASES now says that it is sound only for a defect that shows in every run.")
+add("# - tests/ports/mod.rs probes 127.0.0.1 only; the module doc now says so, and what else a number does not promise (GLM and Muse A3).")
+
+target = EV / "test-review-followups.txt"
+target.write_text("\n".join(out) + "\n")
+print(f"wrote {target} ({len(out)} lines)")
+
+# ---------------------------------------------------------------------------------------------------
+scripts = FINAL / "scripts"
+copies = {
+    "e2e-restart-loop.sh.txt": R / "loop.sh",
+    "e2e-restart-natural.sh.txt": R / "natural.sh",
+    "e2e-restart-loopall.sh.txt": R / "loopall.sh",
+    "followups-mutations.sh.txt": R / "mutations.sh",
+    "followups-evidence.py.txt": pathlib.Path("/private/tmp/followups-evidence.py"),
+}
+for name, source in copies.items():
+    lines = [line.rstrip() for line in source.read_text().splitlines()]
+    if lines and lines[0].startswith("#!"):
+        lines[0] = "# original first line: " + lines[0]
+    (scripts / name).write_text("\n".join(lines) + "\n")
+print(f"copied {len(copies)} scripts")

@@ -1,0 +1,241 @@
+# the follow-ups of the review of the three timing fixes (GLM 5.3 and Muse Wonder 1.0 on ddf6e12b, 2b49b9ac and 47dba593): commits
+# b200aa9aefc158d21361da9c64599746cb2f32ac (ports), 2744e82ad0c88c55398c095f70b8bc57a129d0c7 (exit path), 1e457d025e239748c1a14d248a1f2aaa8513ece4 (Bark) and f0fa756bbc8e61bac4b0347a296f35ea6330db1b (the e2e story, see test-e2e-restart-race.txt)
+# machine: Darwin 27.2.0, 16 CPUs, rustc 1.100.1. scripts: evidence/final/scripts/followups-*.txt and e2e-restart-*.txt
+# reports: evidence/reviews/round4-test-fixes-glm.md and round4-test-fixes-muse.md
+
+## the ports follow-up (commit b200aa9a): a listener on a number of the range must stop `hold`
+# A first version of the test ran in the test program itself: it takes a number with free_port, lets it go, binds a TCP listener on it, asks `hold`, ends the
+# listener and asks `hold` again. 4 copies of the test file at once, 40 runs each, no busy loops (a shell loop of the kind of e2e-restart-loopall.sh.txt):
+# first version: 23 passed, 137 failed; the failing test was this one in all 137 of them (`was not free after the end of the listener`)
+copy 1: 8 passed, 32 failed
+copy 2: 7 passed, 33 failed
+copy 3: 3 passed, 37 failed
+copy 4: 5 passed, 35 failed
+# Reason (the mechanism is the one of test-port-race.txt): other tests of the file start children all the time. A child that starts while a socket of this program is open keeps a
+# copy of it until its `exec`. So `hold` says no for another reason, and the check after the end of the listener fails. That is the race that the helper exists to avoid.
+# I did not keep a log of the diagnosis. What supports the reason is the effect of the change: the check now runs in a child process of the test program (one test thread,
+# nothing else starts children), as the other two child checks of the file do, and the failures of this test went from 137 of 160 to 0 of 160.
+# Second version, 4 copies x 40 runs:
+# 159 passed, 1 failed
+copy 1: 39 passed, 1 failed
+copy 2: 40 passed, 0 failed
+copy 3: 40 passed, 0 failed
+copy 4: 40 passed, 0 failed
+# The one failure was an older test, `a_number_that_this_process_holds_is_not_free_for_another_process`: after `release` a child process asked `hold` and did not get the
+# number, because a child that another thread started kept a copy of the UDP socket. The check for a free number now waits up to 3 s; the check of the older listener test
+# for the end of its listener waits up to 2 s. Both end at once when the number is free, and a helper that never lets a number go still fails.
+test a_number_that_this_process_holds_is_not_free_for_another_process ... FAILED
+thread 'a_number_that_this_process_holds_is_not_free_for_another_process' (74882319) panicked at crates/ai-intervention-agent/tests/ports_check.rs:161:5:
+another process could not hold 24773 after this one let it go
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+# Final version: 8 copies x 40 runs with 16 busy loops, four times over in the same folder by mistake of the loop script (it waited for its own busy loops and ran
+# until I stopped it), so 4 x 8 x 40 = 1,280 runs of the whole file; the 32 lines of the summary are:
+# 1280 passed, 0 failed
+copy 1: 40 passed, 0 failed
+copy 1: 40 passed, 0 failed
+copy 1: 40 passed, 0 failed
+copy 1: 40 passed, 0 failed
+copy 2: 40 passed, 0 failed
+copy 2: 40 passed, 0 failed
+copy 2: 40 passed, 0 failed
+copy 2: 40 passed, 0 failed
+copy 3: 40 passed, 0 failed
+copy 3: 40 passed, 0 failed
+copy 3: 40 passed, 0 failed
+copy 3: 40 passed, 0 failed
+copy 4: 40 passed, 0 failed
+copy 4: 40 passed, 0 failed
+copy 4: 40 passed, 0 failed
+copy 4: 40 passed, 0 failed
+copy 5: 40 passed, 0 failed
+copy 5: 40 passed, 0 failed
+copy 5: 40 passed, 0 failed
+copy 5: 40 passed, 0 failed
+copy 6: 40 passed, 0 failed
+copy 6: 40 passed, 0 failed
+copy 6: 40 passed, 0 failed
+copy 6: 40 passed, 0 failed
+copy 7: 40 passed, 0 failed
+copy 7: 40 passed, 0 failed
+copy 7: 40 passed, 0 failed
+copy 7: 40 passed, 0 failed
+copy 8: 40 passed, 0 failed
+copy 8: 40 passed, 0 failed
+copy 8: 40 passed, 0 failed
+copy 8: 40 passed, 0 failed
+
+## mutations of the follow-ups, on the final code (script followups-mutations.sh.txt)
+# commit 58daf2721fc9777a95f6551d5ffa14087be4656a
+## 1. the port helper: a hold that does not ask for a listener (3 runs)
+---- ports_check, run 1
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... FAILED
+test a_number_that_this_process_holds_is_not_free_for_another_process ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+thread 'a_number_of_the_range_with_a_listener_on_it_is_not_taken' (76332330) panicked at crates/ai-intervention-agent/tests/ports_check.rs:131:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+---- ports_check, run 2
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... FAILED
+test a_number_that_this_process_holds_is_not_free_for_another_process ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+thread 'a_number_of_the_range_with_a_listener_on_it_is_not_taken' (76333042) panicked at crates/ai-intervention-agent/tests/ports_check.rs:131:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+---- ports_check, run 3
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... FAILED
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test a_number_that_this_process_holds_is_not_free_for_another_process ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+thread 'a_number_of_the_range_with_a_listener_on_it_is_not_taken' (76333736) panicked at crates/ai-intervention-agent/tests/ports_check.rs:131:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.55s
+restored: tracked files clean
+## 2. the close loop of the exit path stops at the first refused close
+---- mcp_exit_path
+test with_no_task_open_the_exit_still_waits_for_the_pushes_in_flight ... ok
+test a_task_the_web_ui_no_longer_knows_counts_as_closed ... ok
+test a_task_the_web_ui_refuses_to_close_stays_listed_and_still_has_its_push_taken_back ... ok
+test the_exit_closes_the_tasks_then_takes_back_their_pushes_then_gives_the_lease_back ... ok
+test a_refused_close_does_not_stop_the_closes_that_follow ... FAILED
+test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on ... ok
+test a_push_that_will_not_retract_does_not_hold_the_exit_past_its_budget ... ok
+thread 'a_refused_close_does_not_stop_the_closes_that_follow' (76335436) panicked at crates/ai-intervention-agent/tests/mcp_exit_path.rs:189:5:
+  left: ["first", "second"]
+ right: ["first", "second", "third", "fourth"]
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.14s
+restored: tracked files clean
+## 3. the close budget is a sixth of what is configured, with the test as it is now
+---- mcp_exit_path
+test with_no_task_open_the_exit_still_waits_for_the_pushes_in_flight ... ok
+test a_task_the_web_ui_no_longer_knows_counts_as_closed ... ok
+test a_task_the_web_ui_refuses_to_close_stays_listed_and_still_has_its_push_taken_back ... ok
+test the_exit_closes_the_tasks_then_takes_back_their_pushes_then_gives_the_lease_back ... ok
+test a_refused_close_does_not_stop_the_closes_that_follow ... ok
+test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on ... FAILED
+test a_push_that_will_not_retract_does_not_hold_the_exit_past_its_budget ... ok
+thread 'the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on' (76336754) panicked at crates/ai-intervention-agent/tests/mcp_exit_path.rs:260:5:
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.09s
+## 3b. the same product, with the lower bound taken out of the test (the test as it was before)
+---- mcp_exit_path without the lower bound
+test with_no_task_open_the_exit_still_waits_for_the_pushes_in_flight ... ok
+test a_task_the_web_ui_no_longer_knows_counts_as_closed ... ok
+test a_task_the_web_ui_refuses_to_close_stays_listed_and_still_has_its_push_taken_back ... ok
+test the_exit_closes_the_tasks_then_takes_back_their_pushes_then_gives_the_lease_back ... ok
+test a_refused_close_does_not_stop_the_closes_that_follow ... ok
+test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on ... ok
+test a_push_that_will_not_retract_does_not_hold_the_exit_past_its_budget ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.10s
+restored: tracked files clean
+## 4. the floor of a delete is 50 ms: the unit tests and the wire tests
+---- unit tests of bark.rs
+test notify::providers::bark::tests::a_time_limit_from_the_floor_up_is_kept_and_bark_timeout_caps_it ... ok
+test notify::providers::bark::tests::a_delete_without_a_time_limit_waits_for_bark_timeout ... ok
+test notify::providers::bark::tests::the_floor_of_a_time_limit_is_100_ms_as_in_python ... FAILED
+test notify::providers::bark::tests::a_time_limit_below_the_floor_is_lifted_to_it ... FAILED
+thread 'notify::providers::bark::tests::the_floor_of_a_time_limit_is_100_ms_as_in_python' (76338095) panicked at crates/ai-intervention-agent/src/notify/providers/bark.rs:930:9:
+  left: 50ms
+ right: 100ms
+thread 'notify::providers::bark::tests::a_time_limit_below_the_floor_is_lifted_to_it' (76338093) panicked at crates/ai-intervention-agent/src/notify/providers/bark.rs:942:13:
+  left: 50ms
+ right: 100ms
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.00s
+---- vectors_notify_bark_wire
+test a_dropped_push_still_gets_its_delete ... ok
+test answers_are_judged_as_python_judges_them ... ok
+test payloads_match_python ... ok
+test addresses_reach_the_server_as_python_sends_them ... ok
+test failures_end_as_python_ends_them ... ok
+test retractions_keep_the_order_of_python ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+restored: tracked files clean
+## 5. no floor at all: the wire test runs the tight case five times and fails
+---- vectors_notify_bark_wire
+test a_dropped_push_still_gets_its_delete ... ok
+test answers_are_judged_as_python_judges_them ... ok
+test payloads_match_python ... ok
+test addresses_reach_the_server_as_python_sends_them ... ok
+test failures_end_as_python_ends_them ... ok
+test retractions_keep_the_order_of_python ... FAILED
+bark wire retract: "delete-time-limit-below-the-floor" took 5 runs
+thread 'retractions_keep_the_order_of_python' (76340371) panicked at crates/aiia-contract/src/vectors.rs:109:13:
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.69s
+restored: tracked files clean
+## 6. the recording has no case with the name of the tight case
+---- vectors_notify_bark_wire
+test a_dropped_push_still_gets_its_delete ... ok
+test answers_are_judged_as_python_judges_them ... ok
+test payloads_match_python ... ok
+test addresses_reach_the_server_as_python_sends_them ... ok
+test failures_end_as_python_ends_them ... ok
+test retractions_keep_the_order_of_python ... FAILED
+thread 'retractions_keep_the_order_of_python' (76341558) panicked at crates/ai-intervention-agent/tests/vectors_notify_bark_wire.rs:577:9:
+the recording has no case called a-name-the-recording-does-not-have in the group retract
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+restored: tracked files clean
+## 7. the Web UI holds the reply of POST /api/tasks for 300 ms: the restart story as it was in 47dba593, and with the fix
+---- the story of 47dba593 against the slow reply
+test a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task ... FAILED
+thread 'a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task' (76343110) panicked at crates/ai-intervention-agent/tests/e2e_support/mod.rs:114:9:
+the manager did not start the Web UI again
+2026-12-04T20:52:57.244122Z ERROR ai_intervention_agent.server_feedback: 添加任务请求失败，无法连接到 Web UI: RemoteProtocolError: error sending request for url (http://127.0.0.1:25869/api/tasks)
+2026-12-04T20:52:57.244158Z  INFO ai_intervention_agent.server_feedback: event=task.failed task_id=aiia-e2e-9flskG-a9631a5f-02f5-465c-9159-f61c586a8043 stage=notify reason=httpx_error:RemoteProtocolError
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 90.46s
+---- the story with the fix against the slow reply
+test a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 7.03s
+restored: tracked files clean
+## the build after the last restore
+  Executable tests/mcp_exit_path.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1264f4b44aec061d/out/mcp_exit_path-1264f4b44aec061d)
+  Executable tests/ports_check.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1bf3e8bc6c63b16b/out/ports_check-1bf3e8bc6c63b16b)
+  Executable tests/vectors_notify_bark_wire.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/597df56fa7406ae3/out/vectors_notify_bark_wire-597df56fa7406ae3)
+done
+
+## loops of the exit path tests and of the Bark wire test (script e2e-restart-loopall.sh.txt)
+# mcp_exit_path, 8 copies x 20 runs, 16 busy loops: 160 passed, 0 failed
+copy 1: 20 passed, 0 failed
+copy 2: 20 passed, 0 failed
+copy 3: 20 passed, 0 failed
+copy 4: 20 passed, 0 failed
+copy 5: 20 passed, 0 failed
+copy 6: 20 passed, 0 failed
+copy 7: 20 passed, 0 failed
+copy 8: 20 passed, 0 failed
+took 63 s, 16 burners, 8 copies x 20 runs
+# (A first loop of this test ran a binary that was still built from a mutated product, so it proved nothing and its folder was set aside. This one was run after the rebuild.)
+# vectors_notify_bark_wire, 1 copy x 5 runs, 8 busy loops: 5 passed, 0 failed (14 s).
+# Longer loops of the Bark wire test on the Mac fail mostly for a reason that is not the test: it opens about 2,000 loopback connections in each run, each one leaves a socket
+# in TIME_WAIT for 30 s on macOS (net.inet.tcp.msl = 15000), and the range of ephemeral ports (49152 to 65535) has 16,384 numbers. After about 8 runs within 30 s `bind` says
+# `Can't assign requested address` (EADDRNOTAVAIL).
+# The three loops below are beyond what the test is made for; they are listed so that nobody takes them for a flake of the test. `panics` counts the lines `panicked at`;
+# `EADDRNOTAVAIL` counts those whose message is `Can't assign requested address`; the others are `fewer than N requests arrived` and `N of M cases differ from Python`,
+# the results of a connect that failed or stalled under the same condition (I did not separate them further).
+# 8 copies x 15 runs, 16 busy loops: 2 passed, 118 failed; 511 panics, 485 of them EADDRNOTAVAIL
+# 3 copies x 10 runs, 6 busy loops: 9 passed, 21 failed; 73 panics, 68 of them EADDRNOTAVAIL
+# 1 copy x 12 runs, 8 busy loops: 8 passed, 4 failed; 18 panics, 17 of them EADDRNOTAVAIL
+# One whole `cargo test --workspace` on the Mac runs the Bark wire test once, so it stays far below the limit (rounds 1 to 5 and the loaded passes had no such failure).
+
+## what changed in the tests and in the product
+# product: crates/ai-intervention-agent/src/notify/providers/bark.rs: `retract_limit(base, requested)` replaces four lines of `delete_push` and gets four unit tests.
+# The result is the same for every input (Python: min(seconds, max(timeout, 0.1))). The rest of the product is unchanged.
+# tests: gap_mcp_token.rs, ports/mod.rs (doc), ports_check.rs (9 tests now), service_support/mod.rs (dead_port 10000 to 19999), fake_web_ui/mod.rs (answer_close_of),
+# mcp_exit_path.rs (lower bound; a refused close does not stop the closes after it), vectors_notify_bark_wire.rs (TIGHT_CASES keyed by group; the number of runs is reported).
+# Noted by the reviewers and not changed:
+# - mcp_exit_path.rs: the journal records `release lease` before the inner provider is called, so a release that failed would still pass (Muse B2, pre-existing).
+# - vectors_notify_bark_wire.rs: the retry-waits check of `push-cannot-connect` (elapsed <= waited + 1.0 s) fails at one CPU plus four busy loops, which is beyond
+#   what these tests are made for (both reviewers, pre-existing; evidence/test-timing-margins.txt has the numbers).
+# - the retry of the tight case would let a defect that shows in one run of five pass; the doc of TIGHT_CASES now says that it is sound only for a defect that shows in every run.
+# - tests/ports/mod.rs probes 127.0.0.1 only; the module doc now says so, and what else a number does not promise (GLM and Muse A3).

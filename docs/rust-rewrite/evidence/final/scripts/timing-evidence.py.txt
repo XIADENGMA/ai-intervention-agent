@@ -68,7 +68,8 @@ FIX_EXIT = "2b49b9ac92be43b376e349852a0a5a84e34f6749"
 FIX_BARK = "47dba593cb75380b992aad5fbc3f4a06d4823300"
 add("# two tests with a thin margin of time.")
 add(f"# Linux run 5 on {FAILED_RUN[:8]} failed the first one, tests/mcp_exit_path.rs. A loaded pass of the whole suite then found the second, tests/vectors_notify_bark_wire.rs.")
-add(f"# The fixes: {FIX_EXIT[:8]} (tests/mcp_exit_path.rs, tests/fake_web_ui/mod.rs) and {FIX_BARK[:8]} (tests/vectors_notify_bark_wire.rs). No product code changed.")
+add(f"# The fixes: {FIX_EXIT[:8]} (tests/mcp_exit_path.rs, tests/fake_web_ui/mod.rs) and {FIX_BARK[:8]} (tests/vectors_notify_bark_wire.rs). No product code changed in them.")
+add("# The review of these three commits by GLM 5.3 and Muse Wonder 1.0 led to three follow-ups (b200aa9a, 2744e82a, 1e457d02); they are in evidence/test-review-followups.txt.")
 add(f"# machine: {run('uname', '-sr')}, {run('sysctl', '-n', 'hw.ncpu')} CPUs. The Linux runs: the container of docs/rust-rewrite/evidence/final/README.md (rust:1.94.0-trixie, user runner).")
 add("# files that the experiments use are in docs/rust-rewrite/evidence/final/scripts/ as timing-*.txt")
 
@@ -116,9 +117,15 @@ add("# The pass had no `cargo xtask build-ui` before it, so `contract` failed fo
 add("# The other failure: vectors_notify_bark_wire, one case of 46. Python recorded {\"accepted\":true}, this client had {\"accepted\":false}.")
 pass1 = FINAL / "loaded-pass-1/99-custom.log"
 add(f"# final/loaded-pass-1/99-custom.log: {test_sum(pass1)}")
+shown_503 = 0
 for line in raw(pass1):
+    if re.search(r"^ +expected 200, actual 503", line):
+        shown_503 += 1
+        if shown_503 > 1:
+            continue
     if re.search(r"^test .* FAILED$|^test result: FAILED|^FAIL +\S+$|^ +expected 200, actual 503|differ from Python|input: \{\"name\"|^  (rust|python):  ", line):
         add(line[:200])
+add(f"# (the line `expected 200, actual 503` appears {shown_503} times in the log; the first one is shown)")
 
 section("the cause")
 add("# The vector `delete-time-limit-below-the-floor` withdraws a push with a time limit of 0 s. The client lifts every limit to its floor,")
@@ -150,7 +157,11 @@ if pass2.exists():
             add(line[:200])
 
 section("the whole suite on the fix commit")
-for folder, label in [("linux-run6", "Linux run 6 (container rust:1.94.0-trixie, 6 CPUs, all 12 stages)"), ("round6", "Mac round 6")]:
+for folder, label in [
+    ("linux-run6", "Linux run 6 on 47dba593 (container rust:1.94.0-trixie, 6 CPUs, all 12 stages; stage 06 red on the e2e restart story, see test-e2e-restart-race.txt)"),
+    ("linux-run7", "Linux run 7 on 1e457d02 (the same container, all 12 stages)"),
+    ("round6", "Mac round 6 on 1e457d02"),
+]:
     d = FINAL / folder
     if not d.exists():
         continue
@@ -163,7 +174,11 @@ section("what changed")
 add("# tests/fake_web_ui/mod.rs: delay_close_reply_of(task_id, delay), the delay of one task's close (it wins over delay_close_reply); 9 test files compile the fake")
 add("# tests/mcp_exit_path.rs: the test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on: budget 600 ms, `first` at once, `second` after 850 ms")
 add("# tests/vectors_notify_bark_wire.rs: TIGHT_CASES and TRIES: a mismatch in delete-time-limit-below-the-floor is run again, 5 runs in all; the name must exist in the recording")
-add("# not changed: any product file")
+add("# not changed in these two commits: any product file")
+add("# the follow-ups after the review (evidence/test-review-followups.txt):")
+add("# tests/mcp_exit_path.rs: the same test has a lower bound now (>= 550 ms), and a new test: a refused close does not stop the closes after it; tests/fake_web_ui: answer_close_of(task_id, status)")
+add("# src/notify/providers/bark.rs: `retract_limit(base, requested)` is the old `min(base, max(requested, 100 ms))` in one function, with four unit tests; the results are the same for every input")
+add("# tests/vectors_notify_bark_wire.rs: TIGHT_CASES is keyed by group and name, and the number of runs is reported")
 
 text = "\n".join(out) + "\n"
 target = repo / "docs/rust-rewrite/evidence/test-timing-margins.txt"
