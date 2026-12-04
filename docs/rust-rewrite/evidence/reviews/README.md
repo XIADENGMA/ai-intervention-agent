@@ -20,6 +20,8 @@ criterion 11.
 | `round3-b-data-muse.md` | 3 | B, the data layer (tasks, config, notification, images) | Muse Wonder Max | `34625295` |
 | `round4-test-fixes-glm.md` | 4 | the three test-only fixes: the port helper (`ddf6e12b`), the exit path test (`2b49b9ac`), the Bark retry (`47dba593`) | GLM 5.3 Max | `47dba593` |
 | `round4-test-fixes-muse.md` | 4 | the same three fixes | Muse Wonder Max | `47dba593` |
+| `round5-followups-glm.md` | 5 | the four commits after round 4: the restart story (`f0fa756b`), the port helper (`b200aa9a`), the exit path test (`2744e82a`), the Bark floor function and the wire test (`1e457d02`) | GLM 5.3 Max | `1e457d02` |
+| `round5-followups-muse.md` | 5 | the same four commits | Muse Wonder Max | `1e457d02` |
 
 The Claude report is of the same vendor as the model that wrote most of the code, so it counts as
 a supplement and not as a cross-vendor review. The Muse report on the data layer is the
@@ -36,6 +38,22 @@ results for every input). What was done with each finding is in `docs/rust-rewri
 criterion 11, and the evidence is in `docs/rust-rewrite/evidence/test-review-followups.txt`.
 Both reports are as the workers returned them. The first line of the log of each job names the
 model: `GLM 5.3 Max` and `Muse Wonder Max`.
+
+The two reports of round 5 review the four commits that answered round 4 and the sixth Linux run: three change tests only, and
+one (`1e457d02`) also moves four lines of `notify/providers/bark.rs` into a function. The reviewers read the tree at `8a92ba0d`, which
+differs from `1e457d02` in docs only. Both end with the verdict "ok with notes". Both found no defect in the product and
+agree that the function `retract_limit` gives, for every input, the result of the four lines that it replaced and of the Python
+expression. GLM has three nits, Muse one low and three nits. Both found, on their own, that the listener test of the port helper
+did not try again when another program took the number after the end of the listener, and that a comment in `ports_check.rs`
+counted two child tests where there are three. The rest of the findings: the unit tests did not pin the case of a
+`bark_timeout` below the floor (Muse), the refused-close test did not pin which task stays listed or that the answer for one task
+wins over the answer for all (Muse), and a comment on the close budget test relied on the poll order of an HTTP time limit (GLM).
+All were reproduced by reading the code before anything was changed. One commit, `6d6d00ee`, fixes the findings that were right,
+with six mutation proofs (`docs/rust-rewrite/evidence/test-review-round5.txt`). The GLM finding about the comment was checked in the
+source of `reqwest` and the claim of the comment holds; the comment now says why. What was done with each finding is in
+`docs/rust-rewrite/audit.md`, criterion 11. Both reports are as the workers returned them. The first line of the log of each job
+names the model: `GLM 5.3 Max` (788 s) and `Muse Wonder Max` (640 s). The commit `6d6d00ee` that answers round 5 has no review of
+its own: it is 52 lines added and 21 removed in three files, and the six mutation proofs and the final runs cover it.
 
 A report of the first round (Muse Wonder, area D), the partial report of DeepSeek on area C and
 the failed runs of Gemini on area A are not here. They are described in the decision rows.

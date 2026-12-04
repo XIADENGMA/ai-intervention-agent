@@ -1,0 +1,152 @@
+# commit 6d6d00ee060c2945182d1325871dce28deece118
+## 1. the floor is applied after the cap: the four older unit tests pass, the new one fails
+---- unit tests of bark.rs
+test notify::providers::bark::tests::a_delete_without_a_time_limit_waits_for_bark_timeout ... ok
+test notify::providers::bark::tests::the_floor_of_a_time_limit_is_100_ms_as_in_python ... ok
+test notify::providers::bark::tests::a_time_limit_from_the_floor_up_is_kept_and_bark_timeout_caps_it ... ok
+test notify::providers::bark::tests::a_time_limit_below_the_floor_is_lifted_to_it ... ok
+test notify::providers::bark::tests::the_floor_lifts_a_time_limit_and_never_bark_timeout ... FAILED
+thread 'notify::providers::bark::tests::the_floor_lifts_a_time_limit_and_never_bark_timeout' (78045162) panicked at crates/ai-intervention-agent/src/notify/providers/bark.rs:968:13:
+  left: 100ms
+ right: 50ms
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.00s
+restored: tracked files clean
+## 2. the port helper does not ask for a listener (3 runs): the listener test fails on its first check, with no second try
+---- ports_check, run 1
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... FAILED
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test a_number_that_this_process_holds_is_not_free_for_another_process ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+thread 'a_number_of_the_range_with_a_listener_on_it_is_not_taken' (78046250) panicked at crates/ai-intervention-agent/tests/ports_check.rs:132:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+---- ports_check, run 2
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... FAILED
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test a_number_that_this_process_holds_is_not_free_for_another_process ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+thread 'a_number_of_the_range_with_a_listener_on_it_is_not_taken' (78046980) panicked at crates/ai-intervention-agent/tests/ports_check.rs:132:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.55s
+---- ports_check, run 3
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... FAILED
+test a_number_that_this_process_holds_is_not_free_for_another_process ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+thread 'a_number_of_the_range_with_a_listener_on_it_is_not_taken' (78047696) panicked at crates/ai-intervention-agent/tests/ports_check.rs:132:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+restored: tracked files clean
+## 3. the port helper never lets a number go (3 runs): the listener test fails after its 20 tries
+---- ports_check, run 1
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... FAILED
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+test a_number_that_this_process_holds_is_not_free_for_another_process ... FAILED
+thread 'a_number_of_the_range_with_a_listener_on_it_is_not_taken' (78048865) panicked at crates/ai-intervention-agent/tests/ports_check.rs:132:5:
+thread 'a_number_that_this_process_holds_is_not_free_for_another_process' (78048866) panicked at crates/ai-intervention-agent/tests/ports_check.rs:184:5:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.07s
+---- ports_check, run 2
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... FAILED
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+test a_number_that_this_process_holds_is_not_free_for_another_process ... FAILED
+thread 'a_number_of_the_range_with_a_listener_on_it_is_not_taken' (78049691) panicked at crates/ai-intervention-agent/tests/ports_check.rs:132:5:
+thread 'a_number_that_this_process_holds_is_not_free_for_another_process' (78049692) panicked at crates/ai-intervention-agent/tests/ports_check.rs:184:5:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.01s
+---- ports_check, run 3
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... FAILED
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+test a_number_that_this_process_holds_is_not_free_for_another_process ... FAILED
+thread 'a_number_of_the_range_with_a_listener_on_it_is_not_taken' (78050556) panicked at crates/ai-intervention-agent/tests/ports_check.rs:132:5:
+thread 'a_number_that_this_process_holds_is_not_free_for_another_process' (78050557) panicked at crates/ai-intervention-agent/tests/ports_check.rs:184:5:
+test result: FAILED. 7 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.08s
+restored: tracked files clean
+## 4. the helper says no once after a listener ended, as if another program had taken the number
+---- ports_check as it is now: the second try gets through
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_that_this_process_holds_is_not_free_for_another_process ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... FAILED
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+thread 'a_number_of_the_range_with_a_listener_on_it_is_not_taken' (78051836) panicked at crates/ai-intervention-agent/tests/ports_check.rs:132:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+---- ports_check as it was in 1e457d02: no second try, so it fails
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... FAILED
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_that_this_process_holds_is_not_free_for_another_process ... ok
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+thread 'a_number_of_the_range_with_a_listener_on_it_is_not_taken' (78052889) panicked at crates/ai-intervention-agent/tests/ports_check.rs:131:5:
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.56s
+restored: tracked files clean
+## 5. the answer for one task loses to the answer for all tasks: the refused-close test fails
+---- mcp_exit_path
+test with_no_task_open_the_exit_still_waits_for_the_pushes_in_flight ... ok
+test a_task_the_web_ui_refuses_to_close_stays_listed_and_still_has_its_push_taken_back ... ok
+test a_task_the_web_ui_no_longer_knows_counts_as_closed ... ok
+test the_exit_closes_the_tasks_then_takes_back_their_pushes_then_gives_the_lease_back ... ok
+test a_refused_close_does_not_stop_the_closes_that_follow ... FAILED
+test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on ... ok
+test a_push_that_will_not_retract_does_not_hold_the_exit_past_its_budget ... ok
+thread 'a_refused_close_does_not_stop_the_closes_that_follow' (78054060) panicked at crates/ai-intervention-agent/tests/mcp_exit_path.rs:200:5:
+assertion `left == right` failed: only `second` stays listed
+  left: []
+ right: ["second"]
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
+restored: tracked files clean
+## 6. the close loop stops at the first refused close: the refused-close test still fails
+---- mcp_exit_path
+test with_no_task_open_the_exit_still_waits_for_the_pushes_in_flight ... ok
+test a_task_the_web_ui_no_longer_knows_counts_as_closed ... ok
+test a_task_the_web_ui_refuses_to_close_stays_listed_and_still_has_its_push_taken_back ... ok
+test the_exit_closes_the_tasks_then_takes_back_their_pushes_then_gives_the_lease_back ... ok
+test a_refused_close_does_not_stop_the_closes_that_follow ... FAILED
+test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on ... ok
+test a_push_that_will_not_retract_does_not_hold_the_exit_past_its_budget ... ok
+thread 'a_refused_close_does_not_stop_the_closes_that_follow' (78055208) panicked at crates/ai-intervention-agent/tests/mcp_exit_path.rs:192:5:
+  left: ["first", "second"]
+ right: ["first", "second", "third", "fourth"]
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.15s
+restored: tracked files clean
+## the build and the three tests after the last restore
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 657 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+done

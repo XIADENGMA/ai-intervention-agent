@@ -1,0 +1,56 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running `/target/debug/xtask e2e`
+built /target/debug/ai-intervention-agent
+   Compiling aiia-types v1.9.2 (/work/crates/aiia-types)
+   Compiling aiia-contract v1.9.2 (/work/crates/aiia-contract)
+   Compiling ai-intervention-agent v1.9.2 (/work/crates/ai-intervention-agent)
+   Compiling aiia-ui-core v1.9.2 (/work/crates/aiia-ui-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.46s
+     Running tests/e2e_session.rs (/target/debug/build/ai-intervention-agent/ccdbc0a862cb7352/out/e2e_session-ccdbc0a862cb7352)
+
+running 3 tests
+test the_rig_is_the_whole_world_of_a_process_and_it_notices_a_python_call ... ok
+test rmcp_client_runs_the_session_against_the_rust_web_ui ... ok
+test rmcp_client_in_auto_mode_runs_the_same_session ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.52s
+
+     Running tests/e2e_state.rs (/target/debug/build/ai-intervention-agent/605c7ea0faf21ce1/out/e2e_state-605c7ea0faf21ce1)
+
+running 3 tests
+test a_kill_while_tasks_are_added_leaves_a_snapshot_that_the_next_start_reads ... ok
+test a_restart_brings_back_the_open_task_and_not_the_answered_one ... ok
+test an_edit_of_the_config_reaches_the_page_the_tasks_and_the_mcp_process ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.95s
+
+     Running tests/e2e_stories.rs (/target/debug/build/ai-intervention-agent/1d12256f02df79d6/out/e2e_stories-1d12256f02df79d6)
+
+running 7 tests
+test an_older_web_ui_with_an_open_task_is_kept_and_used ... ok
+test a_start_lock_holder_that_dies_does_not_make_the_next_process_wait_the_whole_timeout ... ok
+test an_older_web_ui_without_a_task_is_replaced ... ok
+test two_mcp_processes_that_start_at_once_start_one_web_ui ... ok
+test a_web_ui_that_dies_while_a_call_waits_is_started_again_with_the_task ... ok
+test the_web_ui_stays_for_the_last_lease_and_ends_after_it ... ok
+test a_killed_mcp_process_loses_its_lease_and_the_web_ui_ends_by_itself ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 41.95s
+
+
+story            result  seconds  title
+4-rmcp           pass        1.3  rmcp client, handshake: list, read, three calls with text, options and an image
+4-rmcp-auto      pass        1.5  rmcp client, auto mode: discovers the 2026-07-28 era, same session
+8a               pass        1.2  two MCP processes start at once: the start lock lets one Web UI start
+8b               pass        2.8  the start lock holder dies with SIGKILL: the next process goes on, not after 20 s
+8c               pass        5.2  two leases: the first process ends and the Web UI stays, the second ends and it follows
+8d-keep          pass        0.8  an older Web UI with an open task is kept and the new process attaches to it
+8d-replace       pass        2.0  an older Web UI that no task uses is replaced
+8e               pass       41.9  an MCP process dies with SIGKILL: its lease runs out and the Web UI ends by itself
+8f               pass        7.1  the Web UI dies while a call waits: the manager starts it again and the task is back
+config-edit      pass        7.9  an edit of config.toml reaches an SSE client, the next page, the tasks and the MCP process
+persist-kill     pass        0.3  SIGKILL while tasks are added: every task that was acknowledged comes back
+persist-restart  pass        0.7  SIGTERM and a start on the same port and state directory: the open task is listed
+rig              pass        0.0  the rig: fake python and python3, nothing else on PATH or in the environment
+total 13: 13 pass, 0 fail, 0 skip
+the tests took 63 s
