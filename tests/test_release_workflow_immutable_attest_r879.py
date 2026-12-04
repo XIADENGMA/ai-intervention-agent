@@ -246,7 +246,7 @@ def test_the_release_is_a_draft_without_files_and_published_after_the_check() ->
 
 def test_nothing_overwrites_a_release_and_the_clean_up_keeps_the_tags() -> None:
     for name, job in _jobs().items():
-        for step in job["steps"]:
+        for step in job.get("steps", []):
             assert "--clobber" not in (step.get("run") or ""), (
                 f"{name}: {step.get('name')}"
             )

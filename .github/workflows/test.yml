@@ -18,6 +18,8 @@ on:
       - ".github/ISSUE_TEMPLATE/**"
       - "LICENSE"
   workflow_dispatch:
+  # release.yml 在发布前整套调用这个文件：tag 的提交必须是绿的。
+  workflow_call:
 
 # 同一分支只保留最新一次运行，避免排队浪费
 concurrency:

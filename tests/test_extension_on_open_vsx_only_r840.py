@@ -69,9 +69,19 @@ def text_files_that_may_link() -> list[Path]:
 
 
 class TestTheReleaseWorkflowPublishesToOpenVsxOnly:
-    def test_four_jobs_and_none_of_them_is_a_marketplace_job(self) -> None:
+    def test_the_jobs_are_the_known_ones_and_none_of_them_is_a_marketplace_job(
+        self,
+    ) -> None:
         jobs = yaml.safe_load(RELEASE_WORKFLOW.read_text(encoding="utf-8"))["jobs"]
-        assert set(jobs) == {"build", "publish", "github-release", "open-vsx"}
+        assert set(jobs) == {
+            "ci",
+            "ui",
+            "wheels",
+            "build",
+            "publish",
+            "github-release",
+            "open-vsx",
+        }
 
     def test_no_step_publishes_with_vsce_or_reads_vsce_pat(self) -> None:
         text = RELEASE_WORKFLOW.read_text(encoding="utf-8")
