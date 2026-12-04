@@ -1,0 +1,28 @@
+# original first line: #!/usr/bin/env python3
+"""Copy the logs of one Mac round into the evidence folder.
+
+usage: copy-mac-logs.py SRC_DIR DEST_DIR
+
+The lines `test <name> ... ok` of Q06-test.txt are dropped (one line for each passing test; the lines
+`test result:` stay). Trailing spaces go and each file ends with one newline, which is what the
+repository's pre-commit hooks do anyway. Nothing else is changed.
+"""
+import pathlib
+import re
+import sys
+
+src = pathlib.Path(sys.argv[1])
+dest = pathlib.Path(sys.argv[2])
+dest.mkdir(parents=True, exist_ok=True)
+OK_LINE = re.compile(r"^test .* \.\.\. ok$")
+for path in sorted(src.iterdir()):
+    if not path.is_file():
+        continue
+    name = path.name
+    text = path.read_text(errors="replace")
+    lines = [line.rstrip() for line in text.splitlines()]
+    if name == "Q06-test.txt":
+        lines = [line for line in lines if not OK_LINE.match(line)]
+    body = "\n".join(lines).rstrip("\n")
+    (dest / name).write_text(body + "\n" if body else "")
+    print(f"{name}: {len(text.splitlines())} -> {len(lines)} lines")

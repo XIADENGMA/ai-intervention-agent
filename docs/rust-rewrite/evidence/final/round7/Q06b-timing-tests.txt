@@ -1,0 +1,41 @@
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.41s
+     Running tests/mcp_exit_path.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1264f4b44aec061d/out/mcp_exit_path-1264f4b44aec061d)
+
+running 7 tests
+test with_no_task_open_the_exit_still_waits_for_the_pushes_in_flight ... ok
+test a_task_the_web_ui_no_longer_knows_counts_as_closed ... ok
+test a_task_the_web_ui_refuses_to_close_stays_listed_and_still_has_its_push_taken_back ... ok
+test the_exit_closes_the_tasks_then_takes_back_their_pushes_then_gives_the_lease_back ... ok
+test a_refused_close_does_not_stop_the_closes_that_follow ... ok
+test the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on ... ok
+test a_push_that_will_not_retract_does_not_hold_the_exit_past_its_budget ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.16s
+
+     Running tests/ports_check.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1bf3e8bc6c63b16b/out/ports_check-1bf3e8bc6c63b16b)
+
+running 9 tests
+test a_child_binds_the_port_that_the_environment_names ... ok
+test a_child_tries_to_hold_the_number_that_the_environment_names ... ok
+test a_child_puts_a_listener_on_a_number_of_the_range ... ok
+test a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it ... ok
+test a_number_of_the_range_with_a_listener_on_it_is_not_taken ... ok
+test threads_that_ask_at_once_get_numbers_that_differ ... ok
+test a_number_that_this_process_holds_is_not_free_for_another_process ... ok
+test a_number_is_in_the_range_and_nothing_holds_it ... ok
+test children_that_start_at_once_on_the_numbers_find_them_free ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+
+     Running tests/vectors_notify_bark_wire.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/597df56fa7406ae3/out/vectors_notify_bark_wire-597df56fa7406ae3)
+
+running 6 tests
+test a_dropped_push_still_gets_its_delete ... ok
+test answers_are_judged_as_python_judges_them ... ok
+test payloads_match_python ... ok
+test addresses_reach_the_server_as_python_sends_them ... ok
+test failures_end_as_python_ends_them ... ok
+test retractions_keep_the_order_of_python ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
