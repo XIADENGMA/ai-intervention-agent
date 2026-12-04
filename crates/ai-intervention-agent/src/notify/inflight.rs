@@ -5,10 +5,12 @@
 //! again. The file holds the titles and bodies of notifications, so only the owner may read it.
 
 use std::fs;
-use std::io::{self, Write};
+use std::io;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
+
+use crate::config::files::{self, AtomicWrite};
 
 use super::models::NotificationEvent;
 use super::pyjson::dumps_compact;
@@ -147,11 +149,15 @@ fn is_schema_version(value: &Value) -> bool {
 
 /// Write beside the file and rename over it, so that a reader never sees half a file.
 ///
-/// Each write has a temporary file of its own. The Python version used one fixed name, and two
-/// processes that share the folder (the MCP process and a Web UI) could write into that one file
-/// and rename a half written copy into place (review round 3, finding B1). The temporary file
-/// is created with mode 0600, and so is the file that replaces the real one: the file holds the
-/// titles and bodies of notifications (`test_files_with_secrets_are_owner_only_r827`).
+/// The write is the one that the config and the task file use ([`files::atomic_write_text`]):
+/// each write has a temporary file of its own, created with mode 0600, flushed to the disk and
+/// renamed over the real file. The file holds the titles and bodies of notifications, so the file
+/// that replaces the real one is 0600 as well, whatever mode the old one had
+/// (`test_files_with_secrets_are_owner_only_r827`).
+///
+/// The Python version, and the first port of it, wrote through one fixed name. Two processes that
+/// share the folder (the MCP process and a Web UI) could then write into that one file and
+/// rename a half written copy into place (review round 3, finding B1).
 ///
 /// The fixed name is still removed. A version that used it and was killed before the rename
 /// left a file under it, and the old code got rid of that file by renaming it away at the next
@@ -165,14 +171,14 @@ fn write_replacing(path: &Path, text: &str) -> io::Result<()> {
     let mut fixed_name = path.as_os_str().to_owned();
     fixed_name.push(".tmp");
     let _ = fs::remove_file(PathBuf::from(fixed_name));
-    let mut temporary = tempfile::Builder::new()
-        .prefix(".notification_inflight_")
-        .suffix(".tmp")
-        .tempfile_in(directory)?;
-    temporary.write_all(text.as_bytes())?;
-    temporary.flush()?;
-    temporary.persist(path).map_err(|failed| failed.error)?;
-    Ok(())
+    files::atomic_write_text(
+        path,
+        text,
+        AtomicWrite {
+            temp_prefix: ".notification_inflight_",
+            ..AtomicWrite::default()
+        },
+    )
 }
 
 /// `datetime.fromtimestamp(timestamp, UTC).isoformat()`: the microseconds are rounded half to
