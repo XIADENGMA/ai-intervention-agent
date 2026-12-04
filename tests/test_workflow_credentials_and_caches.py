@@ -9,6 +9,9 @@ it, or the push fails.
 would put its content into them, so that workflow restores and saves no cache. The default
 of ``astral-sh/setup-uv`` already skips the cache on a tag push. Writing ``enable-cache:
 true`` switched that off.
+
+One job of ``release.yml`` has no steps: ``ci`` calls ``test.yml``, which does use caches. That
+is a gate. Its result is pass or fail, and none of the files that get published come from it.
 """
 
 from __future__ import annotations
@@ -35,7 +38,7 @@ def uses(step: dict[str, Any], action: str) -> bool:
 
 
 def runs_git_push(job: dict[str, Any]) -> bool:
-    return any("git push" in step.get("run", "") for step in job["steps"])
+    return any("git push" in step.get("run", "") for step in job.get("steps", []))
 
 
 def checkouts(workflow: dict[Any, Any]) -> list[tuple[str, dict[str, Any], bool]]:
@@ -45,7 +48,7 @@ def checkouts(workflow: dict[Any, Any]) -> list[tuple[str, dict[str, Any], bool]
         pushes = runs_git_push(job)
         found.extend(
             (name, step, pushes)
-            for step in job["steps"]
+            for step in job.get("steps", [])
             if uses(step, "actions/checkout")
         )
     return found
@@ -55,7 +58,7 @@ def release_steps(action: str) -> list[dict[str, Any]]:
     return [
         step
         for job in load(RELEASE)["jobs"].values()
-        for step in job["steps"]
+        for step in job.get("steps", [])
         if uses(step, action)
     ]
 
@@ -112,3 +115,12 @@ def test_the_release_build_reads_and_writes_no_node_or_python_cache() -> None:
 
 def test_the_release_workflow_has_no_cache_step() -> None:
     assert release_steps("actions/cache") == []
+
+
+def test_the_only_job_without_steps_is_the_call_of_the_test_workflow() -> None:
+    without_steps = {
+        name: job.get("uses")
+        for name, job in load(RELEASE)["jobs"].items()
+        if "steps" not in job
+    }
+    assert without_steps == {"ci": "./.github/workflows/test.yml"}

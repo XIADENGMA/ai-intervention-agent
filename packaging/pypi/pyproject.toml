@@ -1,0 +1,66 @@
+# The PyPI package of AI Intervention Agent: one wheel per platform that holds the Rust binary.
+#
+# The root `pyproject.toml` describes the Python tools of the repository and builds nothing. This
+# file builds the package that `uvx ai-intervention-agent` installs. `maturin` compiles the binary
+# of `crates/ai-intervention-agent` and puts it into the `bin/` folder of the wheel, so no Python
+# code runs when the tool starts. Build it from this folder:
+#
+#     cargo xtask build-ui                                  # once: the binary embeds the page
+#     (cd packaging/pypi && uvx maturin build --release)
+#
+# The version is the one of `Cargo.toml` (`[workspace.package]`); `scripts/bump_version.py` changes
+# it there and nowhere in this folder.
+
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "ai-intervention-agent"
+dynamic = ["version"]
+description = "MCP server with a Web UI. An AI agent calls interactive_feedback to ask you a question and waits for your reply, screenshots or option picks before it continues."
+readme = "../../README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+# The wheel holds a native program. Python only unpacks it, so any Python that can run `uv` will do.
+requires-python = ">=3.8"
+authors = [
+    { name = "xiadengma", email = "52972447+XIADENGMA@users.noreply.github.com" },
+]
+keywords = [
+    "mcp",
+    "ai",
+    "intervention",
+    "feedback",
+    "agent",
+    "claude",
+    "cursor",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Natural Language :: Chinese (Simplified)",
+    "Natural Language :: Chinese (Traditional)",
+    "Natural Language :: English",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/xiadengma/ai-intervention-agent"
+Repository = "https://github.com/xiadengma/ai-intervention-agent"
+Issues = "https://github.com/xiadengma/ai-intervention-agent/issues"
+Discussions = "https://github.com/xiadengma/ai-intervention-agent/discussions"
+Documentation = "https://github.com/xiadengma/ai-intervention-agent#readme"
+Changelog = "https://github.com/xiadengma/ai-intervention-agent/blob/main/CHANGELOG.md"
+"Release notes" = "https://github.com/xiadengma/ai-intervention-agent/releases"
+
+[tool.maturin]
+# A program, not an extension module: the wheel carries the binary and nothing else.
+bindings = "bin"
+manifest-path = "../../crates/ai-intervention-agent/Cargo.toml"
+strip = true

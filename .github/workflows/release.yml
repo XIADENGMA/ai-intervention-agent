@@ -13,15 +13,228 @@ permissions:
   actions: read
   contents: read
 
+# 发布的是 Rust 二进制。每个平台一个 wheel，wheel 里只有一个可执行文件，
+# 用户端 `uvx ai-intervention-agent` 不运行任何 Python 代码。
+#
+# 任务顺序：
+#   ci      整套 test.yml（fmt、clippy、test、contract、ui、tools），tag 的提交必须是绿的
+#   ui      在这里重新构建页面 wasm：发布的文件不读缓存，所以不用 ci 里带缓存的那份
+#   wheels  每个平台一个 wheel，装进新虚拟环境启动一次，通过才上传
+#   build   收齐 wheel 并检查，再构建 VS Code 扩展（VSIX）；publish 与 open-vsx 都等它
+#   publish、github-release、open-vsx  只在 tag 推送时跑
 jobs:
-  build:
-    name: Build (sdist + wheel)
+  ci:
+    name: Tests (test.yml)
+    uses: ./.github/workflows/test.yml
+
+  ui:
+    name: ui
     runs-on: ubuntu-latest
-    # 这个任务跑完整的 CI gate。v1.9.1 时整个任务用了 12 分钟（15,815 个用例）。
-    # 现在有约 23,700 个用例，在 GitHub 上实测 23 分钟（2026-11-28）。
-    # 40 分钟给 1.8 倍余量，CI 慢 50% 也跑得完。
-    # 构建被掐掉，整次发布就失败。
-    timeout-minutes: 40
+    timeout-minutes: 45
+
+    steps:
+      # 审计模式下 harden-runner 仅记录 egress，不 block；样本够了再切 block
+      - name: Harden runner（audit）
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: 检出代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 安装 Rust 工具链（读 rust-toolchain.toml）
+        run: rustup toolchain install --no-self-update
+
+      # 以下几步与 test.yml 的 ui 任务相同，只是不用 rust-cache。
+      # tests/test_release_page_build_matches_ci.py 检查两处没有走样。
+      - name: 读取锁定的 wasm-bindgen 版本
+        id: wasm-bindgen
+        run: |
+          version=$(awk '/^name = "wasm-bindgen"$/ { getline; gsub(/"/, "", $3); print $3; exit }' Cargo.lock)
+          if [ -z "$version" ]; then
+            echo "Cargo.lock 里找不到 wasm-bindgen" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: 安装 wasm-bindgen CLI（预编译二进制）
+        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+
+      - name: 安装 wasm-opt（binaryen version_133）
+        env:
+          BINARYEN_TAG: version_133
+          BINARYEN_SHA256: 2dc9c7813f5375db93d96ead4b78222fcc3e2677bbb832297af4797782a37489
+        run: |
+          archive="binaryen-${BINARYEN_TAG}-x86_64-linux.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "${RUNNER_TEMP}/${archive}" \
+            "https://github.com/WebAssembly/binaryen/releases/download/${BINARYEN_TAG}/${archive}"
+          echo "${BINARYEN_SHA256}  ${RUNNER_TEMP}/${archive}" | sha256sum --check -
+          mkdir -p "${RUNNER_TEMP}/binaryen"
+          tar --extract --gzip --file "${RUNNER_TEMP}/${archive}" \
+            --strip-components=1 --directory "${RUNNER_TEMP}/binaryen" \
+            "binaryen-${BINARYEN_TAG}/bin/wasm-opt"
+          echo "${RUNNER_TEMP}/binaryen/bin" >> "$GITHUB_PATH"
+
+      - name: 构建页面 wasm（cargo xtask build-ui）
+        run: cargo xtask build-ui
+
+      - name: 体积门（cargo xtask size-gate）
+        run: cargo xtask size-gate
+
+      - name: Lottie 扫描（cargo xtask lottie-scan）
+        run: cargo xtask lottie-scan
+
+      # 名字不能是 page-build：ci 任务里 test.yml 已经用了这个名字，
+      # 同一次运行里两个制品重名，后一个上传会失败。
+      - name: 存页面构建（给 wheels 任务）
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-page
+          path: crates/ai-intervention-agent/assets/wasm
+          if-no-files-found: error
+          retention-days: 1
+
+  wheels:
+    name: Wheel (${{ matrix.name }})
+    needs: ui
+    runs-on: ${{ matrix.os }}
+    # 本机冷编译发布版（fat LTO）：macOS arm64 约 2 分钟。45 分钟给容器里的 Linux 构建
+    # 和 Windows 的首次编译留足余量。
+    timeout-minutes: 45
+
+    strategy:
+      # 一格失败不拦住其余几格：一次运行就能看到所有平台的结果。
+      fail-fast: false
+      matrix:
+        include:
+          # Linux 在 manylinux_2_28 容器里构建（glibc 2.28，Debian 10 / Ubuntu 18.10 / RHEL 8
+          # 以上都能跑）。镜像按摘要固定；换版本时去 quay.io/pypa 取新摘要，
+          # 并重跑 packaging/pypi/build_manylinux.sh 验证。
+          - name: linux-x86_64
+            os: ubuntu-24.04
+            manylinux_image: quay.io/pypa/manylinux_2_28_x86_64@sha256:d9d8d09287b28dfe379b4398704f96753344924da416bbabacbdbf953993a05a
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            manylinux_image: quay.io/pypa/manylinux_2_28_aarch64@sha256:cb1598d0a8474ca62933a8c28b46e187bd09a56dc3795e688e1ef0f03750b3b7
+          - name: macos-arm64
+            os: macos-15
+            manylinux_image: ""
+          - name: macos-x86_64
+            os: macos-15-intel
+            manylinux_image: ""
+          - name: windows-x86_64
+            os: windows-2025
+            manylinux_image: ""
+
+    env:
+      # maturin 的版本写在这一处。packaging/pypi/pyproject.toml 的 build-system 只给范围。
+      MATURIN_VERSION: "1.16.0"
+
+    steps:
+      # harden-runner 仅支持 Linux GitHub-hosted runner；其余行静默跳过
+      - name: Harden runner（audit）
+        if: runner.os == 'Linux'
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: 检出代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # 二进制在编译时把页面嵌进去。页面不在，二进制照样编得出来，只是 GET / 回 503；
+      # 冒烟测试会发现这种情况。
+      - name: 取页面构建（ui 任务的制品）
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-page
+          path: crates/ai-intervention-agent/assets/wasm
+
+      - name: 设置 Python（冒烟测试用）
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # 构建要发布的文件，所以不读也不写缓存。
+      - name: 安装 uv（不用缓存）
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.11.9"
+          enable-cache: false
+
+      - name: 构建 wheel（manylinux 容器）
+        if: matrix.manylinux_image != ''
+        env:
+          MANYLINUX_IMAGE: ${{ matrix.manylinux_image }}
+        run: |
+          docker run --rm --init \
+            --volume "$PWD:/io" \
+            --env MATURIN_VERSION \
+            --env OUT_DIR=/io/dist \
+            "$MANYLINUX_IMAGE" \
+            bash /io/packaging/pypi/build_manylinux.sh
+
+      - name: 安装 Rust 工具链（读 rust-toolchain.toml）
+        if: matrix.manylinux_image == ''
+        run: rustup toolchain install --profile minimal --no-self-update
+
+      # AWS_LC_SYS_PREBUILT_NASM 只在 Windows x86-64 上起作用：镜像里没有 NASM，
+      # aws-lc 的构建脚本改用 crate 自带的预编译汇编对象（aws-lc-rs 文档的
+      # Windows 构建要求一节）。其余平台忽略这个变量。
+      - name: 构建 wheel（maturin）
+        if: matrix.manylinux_image == ''
+        shell: bash
+        working-directory: packaging/pypi
+        env:
+          AWS_LC_SYS_PREBUILT_NASM: "1"
+        run: uvx --from "maturin==${MATURIN_VERSION}" maturin build --release --locked --out ../../dist
+
+      # 装进新虚拟环境，启动，读页面和 wasm。tag 推送时还要核对版本号与 tag 一致。
+      # Windows 上不跑 MCP 客户端：那个脚本只在 Unix 上跑过。
+      - name: 冒烟测试（packaging/pypi/smoke_wheel.py）
+        shell: bash
+        env:
+          TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          MCP_CLIENT: ${{ runner.os != 'Windows' && 'tools/mcp-clients/python_sdk.py' || '' }}
+        run: |
+          set -euo pipefail
+          wheels=(dist/*.whl)
+          if [ "${#wheels[@]}" -ne 1 ]; then
+            echo "::error::dist 里应该正好有一个 wheel，实际有 ${#wheels[@]} 个"
+            exit 1
+          fi
+          args=("${wheels[0]}")
+          if [ -n "$TAG_NAME" ]; then
+            args+=(--expect-version "${TAG_NAME#v}")
+          fi
+          if [ -n "$MCP_CLIENT" ]; then
+            args+=(--mcp-client "$MCP_CLIENT")
+          fi
+          python packaging/pypi/smoke_wheel.py "${args[@]}"
+
+      - name: 上传 wheel
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel-${{ matrix.name }}
+          path: dist/*.whl
+          if-no-files-found: error
+          retention-days: 7
+
+  build:
+    name: Build (wheels + VSIX)
+    needs: [ci, wheels]
+    runs-on: ubuntu-latest
+    # 这个任务不编译，只收 wheel 和打 VSIX。VSIX 的测试在 xvfb 下跑，约几分钟。
+    timeout-minutes: 30
+    env:
+      # 所有 uv run 都按 uv.lock 原样用，不重新锁（与 test.yml 的 tools 任务一致）。
+      UV_FROZEN: "1"
 
     steps:
       # 审计模式下 harden-runner 仅记录 egress，不 block；样本够了再切 block
@@ -40,7 +253,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      # 这个任务构建要发布的文件，所以不读也不写缓存：缓存里的包被换掉，发布的文件就会带上。
+      # 这个任务收齐要发布的文件，所以不读也不写缓存：缓存里的包被换掉，发布的文件就会带上。
       # setup-uv 的默认值 auto 在 tag 推送时本来就不用缓存，显式写 true 会盖掉它。
       - name: 安装 uv（不用缓存）
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
@@ -51,11 +264,49 @@ jobs:
       - name: 版本一致性检查（bump_version.py --check）
         run: uv run python scripts/bump_version.py --check
 
-      - name: Python CI Gate（ruff/ty/i18n/API 文档/pytest/minify 等）
-        run: uv run python scripts/ci_gate.py --ci --skip-version-check
+      - name: 取各平台的 wheel
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheel-*
+          merge-multiple: true
+          path: dist/
 
-      - name: 构建（uv build）
-        run: uv build --sdist --wheel --out-dir dist --clear
+      # 五个平台各一个 wheel，不多不少；tag 推送时版本号必须与 tag 一致，
+      # 否则会把 1.9.2 的文件发到 v1.9.3 的名下。
+      - name: 检查 wheel 的集合与版本
+        env:
+          TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          set -euo pipefail
+          expected=(
+            'manylinux_2_28_x86_64'
+            'manylinux_2_28_aarch64'
+            'macosx_*_arm64'
+            'macosx_*_x86_64'
+            'win_amd64'
+          )
+          ls -l dist
+          for pattern in "${expected[@]}"; do
+            count="$(find dist -maxdepth 1 -name "*-${pattern}.whl" | wc -l | tr -d ' ')"
+            if [ "$count" != "1" ]; then
+              echo "::error::平台 ${pattern} 应该有一个 wheel，实际有 ${count} 个"
+              exit 1
+            fi
+          done
+          total="$(find dist -maxdepth 1 -name '*.whl' | wc -l | tr -d ' ')"
+          if [ "$total" != "${#expected[@]}" ]; then
+            echo "::error::dist 里应该有 ${#expected[@]} 个 wheel，实际有 ${total} 个"
+            exit 1
+          fi
+          if [ -n "$TAG_NAME" ]; then
+            for wheel in dist/*.whl; do
+              version="$(basename "$wheel" | cut -d- -f2)"
+              if [ "$version" != "${TAG_NAME#v}" ]; then
+                echo "::error::$(basename "$wheel") 的版本是 ${version}，tag 是 ${TAG_NAME}"
+                exit 1
+              fi
+            done
+          fi
 
       - name: 校验产物（twine check）
         run: uv tool run twine check dist/*
@@ -69,7 +320,18 @@ jobs:
       - name: 安装 Node 依赖（npm workspaces）
         run: npm ci
 
-      - name: 依赖安全审计（release gate）
+      # Rust 依赖的 RustSec 审计。只有漏洞会让这一步失败；已知并记录过的
+      # 「不再维护」提示写在 .cargo/audit.toml 里，每条带理由。
+      - name: 安装 cargo-audit
+        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        with:
+          tool: cargo-audit
+
+      # 直接调 cargo-audit：这个任务没装 rust-toolchain.toml 里的工具链，`cargo audit` 会先去找它。
+      - name: 依赖安全审计（cargo-audit，Cargo.lock）
+        run: cargo-audit audit
+
+      - name: 依赖安全审计（npm，release gate）
         run: uv run python scripts/dependency_audit.py --gate release
 
       - name: 安装 xvfb（VS Code 测试无头环境需要）
@@ -140,7 +402,7 @@ jobs:
       contents: write
       # actions/attest 需要这两项：id-token 向 Sigstore 申请短期签名证书，
       # attestations 把证明写回 GitHub。只给这个不安装第三方依赖的 job；
-      # build job（跑 npm ci / ci_gate）仍然没有它们。
+      # build job（跑 npm ci、cargo audit）仍然没有它们。
       id-token: write
       attestations: write
 
@@ -195,7 +457,7 @@ jobs:
             echo "state=none" >> "$GITHUB_OUTPUT"
           fi
 
-      # 给 sdist / wheel / VSIX 生成 SLSA 构建来源证明（artifact attestation）。
+      # 给 wheel / VSIX 生成 SLSA 构建来源证明（artifact attestation）。
       # 证明绑定这次 workflow run 里每个文件的 sha256，所以用户拿到 PyPI 或
       # GitHub Release 上的同一份文件后可以自己核对：
       #   gh attestation verify <文件> --repo XIADENGMA/ai-intervention-agent
