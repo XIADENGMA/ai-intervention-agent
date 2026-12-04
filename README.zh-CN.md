@@ -51,10 +51,10 @@ AI Intervention Agent 是一个带 Web UI 的 MCP 服务。AI 智能体需要你
 
 还没有可下载的二进制文件。PyPI 上的 `ai-intervention-agent` 包是更早的 Python 版本，不是这个构建。请从源码构建二进制文件，它运行时不需要 Python 和 Node.js。
 
-构建需要 Rust 1.90 及以上（[rustup](https://rustup.rs)）。页面是 WebAssembly 构建产物，所以 `cargo xtask build-ui` 还需要 `wasm32-unknown-unknown` 目标、`wasm-bindgen-cli` 0.2.130（`Cargo.lock` 锁定的版本），以及 [Binaryen](https://github.com/WebAssembly/binaryen) 的 `wasm-opt`：
+构建需要 Rust 1.90 及以上（[rustup](https://rustup.rs)）。`rust-toolchain.toml` 固定了测过的版本 1.100.1，并带上 `wasm32-unknown-unknown` 目标。页面是 WebAssembly 构建产物，所以 `cargo xtask build-ui` 还需要 `wasm32-unknown-unknown` 目标、`wasm-bindgen-cli` 0.2.130（`Cargo.lock` 锁定的版本），以及 [Binaryen](https://github.com/WebAssembly/binaryen) 的 `wasm-opt`：
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup toolchain install   # 读 rust-toolchain.toml：Rust 1.100.1 和 wasm32 目标
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
 brew install binaryen   # 或你系统里的 Binaryen 包
 git clone https://github.com/xiadengma/ai-intervention-agent.git

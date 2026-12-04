@@ -184,7 +184,7 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 
 **原因和修复**：
 
-- 你的 Rust 工具链和 CI 不同：仓库要求 `stable` 通道（`rust-toolchain.toml`），以及 Rust 1.90 或更新（`Cargo.toml` 里的 `rust-version`）。新的 stable 版本可能带来新的 lint。运行 `rustup update stable`。
+- 你的 Rust 工具链和 CI 不同：`rust-toolchain.toml` 固定了一个版本（1.100.1）和 `wasm32-unknown-unknown` 目标，`Cargo.toml` 里的 `rust-version` 是代码接受的最旧版本（1.90）。在仓库里运行 `rustup toolchain install` 取得固定版本。新版本会带来新的 lint，所以升级固定版本是单独的一次改动：先用新版本跑 clippy 和测试。
 - 你的依赖和锁文件不一致：给 `cargo` 命令加上 `--locked`，让它原样使用 `Cargo.lock`。Python 工具则运行 `make install`（即 `uv sync --frozen --all-groups`）。CI 同样用 `--frozen`。
 - 你的 Node 版本和 CI 不同：CI 用 v24。运行 `fnm exec --using v24.14.0 -- npm run vscode:check`。
 
