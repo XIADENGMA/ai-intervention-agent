@@ -1,0 +1,32 @@
+   Compiling aiia-contract v1.9.2 (/work/crates/aiia-contract)
+   Compiling aiia-ui-lottie v1.9.2 (/work/crates/aiia-ui-lottie)
+   Compiling xtask v1.9.2 (/work/xtask)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.10s
+     Running `/target/debug/xtask build-ui`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 133 (version_133)
+==> cargo build (release-wasm)
+   Compiling aiia-types v1.9.2 (/work/crates/aiia-types)
+   Compiling aiia-ui-render v1.9.2 (/work/crates/aiia-ui-render)
+   Compiling aiia-ui-web v1.9.2 (/work/crates/aiia-ui-web)
+   Compiling aiia-ui-lottie v1.9.2 (/work/crates/aiia-ui-lottie)
+   Compiling aiia-ui-core v1.9.2 (/work/crates/aiia-ui-core)
+   Compiling aiia-ui v1.9.2 (/work/crates/aiia-ui)
+    Finished `release-wasm` profile [optimized] target(s) in 8.15s
+  4605815 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1428342 bytes, app.js 137123 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1287969 bytes
+==> write the files
+  /work/crates/ai-intervention-agent/assets/wasm
+  version 09646d79094e
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137123       20181       16608
+app_bg.wasm     1287969      505341      402180
+total           1426790      526428      419489
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget
