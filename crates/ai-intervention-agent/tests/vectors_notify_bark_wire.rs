@@ -32,9 +32,16 @@ const STEP_TIMEOUT: Duration = Duration::from_secs(20);
 /// Cases whose recorded answer needs a request to end inside a limit of 100 ms: the limit of a
 /// withdrawal is lifted to that floor, and the server answers after 20 ms. A client that is right
 /// still misses a limit like that now and then on a machine that stalls (a Linux container with
-/// 3 CPUs and 3 busy loops: 5 runs of 20). A client that is wrong about the floor misses it every
-/// time. So a mismatch in these cases is run again, up to `TRIES` runs in all.
-const TIGHT_CASES: [&str; 1] = ["delete-time-limit-below-the-floor"];
+/// 3 CPUs and 3 busy loops: 5 runs of 20). So a mismatch in these cases is run again, up to
+/// `TRIES` runs in all, and the number of runs is part of the report of a failure.
+///
+/// The retry is sound for a case only when a defect of the client shows in every run and only the
+/// machine is unsteady. A defect that shows in some runs would pass with a chance of one in
+/// `TRIES` powers. Each entry says the group and the name of the case.
+///
+/// This case also cannot tell a floor of 100 ms from one of 50 ms, because the server answers
+/// after 20 ms in both. The floor itself is pinned by the unit tests of `providers/bark.rs`.
+const TIGHT_CASES: [(&str, &str); 1] = [("retract", "delete-time-limit-below-the-floor")];
 const TRIES: usize = 5;
 
 /// The request headers that the log keeps, in this order.
@@ -561,13 +568,16 @@ async fn replay_group(group: &str, parallel: usize) {
         .await;
     finished.sort_by_key(|(index, _)| *index);
 
-    if group == "retract" {
-        for name in TIGHT_CASES {
-            assert!(
-                cases.iter().any(|case| case["name"] == name),
-                "the recording has no case called {name}"
-            );
-        }
+    let tight: Vec<&str> = TIGHT_CASES
+        .iter()
+        .filter(|(of, _)| *of == group)
+        .map(|(_, name)| *name)
+        .collect();
+    for name in &tight {
+        assert!(
+            cases.iter().any(|case| case["name"] == *name),
+            "the recording has no case called {name} in the group {group}"
+        );
     }
     let mut replay = Replay::new();
     for (index, mut done) in finished {
@@ -577,17 +587,21 @@ async fn replay_group(group: &str, parallel: usize) {
             "requests": written_by_this_client(&case["requests"]),
             "requests2": written_by_this_client(&case["requests2"]),
         });
-        if TIGHT_CASES.iter().any(|name| case["name"] == *name) {
-            let mut tries = 1;
+        let mut tries = 1;
+        if tight.iter().any(|name| case["name"] == *name) {
             while !same_text(&done.got, &want) && tries < TRIES {
                 done = run_case(case).await;
                 tries += 1;
+            }
+            if tries > 1 {
+                eprintln!("bark wire {group}: {} took {tries} runs", case["name"]);
             }
         }
         let input = json!({
             "name": case["name"],
             "config": case["config"],
             "steps": case["steps"],
+            "runs": tries,
         });
         replay.check(&format!("bark wire {group}"), &input, &done.got, &want);
         if let Some(sleeps) = case["retry_sleeps"].as_array() {

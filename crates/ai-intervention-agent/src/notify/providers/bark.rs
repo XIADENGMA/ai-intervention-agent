@@ -285,6 +285,16 @@ fn timeout_seconds(config: &NotificationConfig) -> u64 {
     u64::try_from(config.bark_timeout.max(1)).unwrap_or(1)
 }
 
+/// How long each request of a delete waits. Without a time limit it is `base`, which is
+/// `bark_timeout`. With one it is that limit, never less than `MIN_RETRACT_TIMEOUT` and never
+/// more than `base`. Python: `min(seconds, max(timeout, 0.1))`.
+fn retract_limit(base: Duration, requested: Option<Duration>) -> Duration {
+    match requested {
+        Some(requested) => base.min(requested.max(MIN_RETRACT_TIMEOUT)),
+        None => base,
+    }
+}
+
 /// The wait before retry number `retry` (counted from zero): `0, 0.5, 1.0` seconds.
 fn retry_delay(retry: usize) -> Duration {
     if retry == 0 {
@@ -484,10 +494,7 @@ impl Inner {
     /// no longer than `bark_timeout`).
     async fn delete_push(&self, target: &Target, push_id: &str, timeout: Option<Duration>) -> bool {
         let config = self.settings.snapshot();
-        let mut limit = Duration::from_secs(timeout_seconds(&config));
-        if let Some(requested) = timeout {
-            limit = limit.min(requested.max(MIN_RETRACT_TIMEOUT));
-        }
+        let limit = retract_limit(Duration::from_secs(timeout_seconds(&config)), timeout);
         let body = json!({"device_key": target.device_key, "id": push_id, "delete": "1"});
         match self.post(&target.url, &body, limit).await {
             Err(failure) => {
@@ -907,5 +914,46 @@ impl NotificationProvider for BarkNotificationProvider {
                 }
             }
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ms(value: u64) -> Duration {
+        Duration::from_millis(value)
+    }
+
+    #[test]
+    fn the_floor_of_a_time_limit_is_100_ms_as_in_python() {
+        assert_eq!(MIN_RETRACT_TIMEOUT, ms(100));
+    }
+
+    #[test]
+    fn a_delete_without_a_time_limit_waits_for_bark_timeout() {
+        assert_eq!(retract_limit(Duration::from_secs(10), None), ms(10_000));
+    }
+
+    #[test]
+    fn a_time_limit_below_the_floor_is_lifted_to_it() {
+        let base = Duration::from_secs(10);
+        for requested in [ms(0), ms(1), ms(50), ms(99)] {
+            assert_eq!(
+                retract_limit(base, Some(requested)),
+                ms(100),
+                "{requested:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_time_limit_from_the_floor_up_is_kept_and_bark_timeout_caps_it() {
+        let base = Duration::from_secs(3);
+        assert_eq!(retract_limit(base, Some(ms(100))), ms(100));
+        assert_eq!(retract_limit(base, Some(ms(101))), ms(101));
+        assert_eq!(retract_limit(base, Some(ms(2_999))), ms(2_999));
+        assert_eq!(retract_limit(base, Some(ms(3_000))), base);
+        assert_eq!(retract_limit(base, Some(Duration::from_secs(60))), base);
     }
 }
