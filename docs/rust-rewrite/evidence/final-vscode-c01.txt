@@ -1,0 +1,33 @@
+C01 of tools/vscode-connect/run.sh: the CSP of GET / has 'wasm-unsafe-eval'
+=======================================================================
+
+1. The finding
+--------------
+The second round of the final verification (6999fd1e) ran 116 checks of the unchanged VS Code extension against the
+Rust server and against the oracle. Both passed all 116. One check differed between the two servers and had no entry
+in tools/vscode-connect/known.json, so the runner exited 1:
+
+  C01  node     rust=pass oracle=pass DIFF  GET /: preflight and answer for the origins of a panel, the page itself and strangers
+    $.panel.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-s ...
+  $.self.request.headers.content-security-policy: rust "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-<n>'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"  |  oracle "default-sr ...
+  ... (the same difference for the origins self, localhost, foreign and null)
+
+  checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 1 known 3
+
+2. Why the difference is on purpose
+-----------------------------------
+C01 is the CORS row of the route GET /. The answer of that route is the page itself, so its headers include the CSP. The page is a
+WebAssembly module, and a browser refuses to compile one if script-src has no 'wasm-unsafe-eval'. 'unsafe-eval' stays blocked. Only
+the 200 answer of GET / and HEAD / carries the token, and every other answer keeps the header of the oracle (decision rows
+cutover-src line 7 and frontend line 8; the tests s1b_wasm_start and s1b_wasm_route and the browser script s1b_server check it).
+The diff of C01 lists the CSP header and no other header or field: the CORS headers of GET / are equal for all five origins.
+
+3. The change
+-------------
+known.json gets the entry C01 with this reason. The runner counts the check as known, not as same, and still fails
+on any other difference.
+
+4. After the change
+-------------------
+tools/vscode-connect/run.sh on the same binary:
+  checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4

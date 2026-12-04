@@ -1,0 +1,72 @@
+D-detail of tools/browser/s7_render.mjs: the old page can paint an image label as the raw key in WebKit
+=====================================================================================================
+Check: "the load of the details paints the description as the old page did". It compares the tokens of
+the description box of the Rust page with those of the old page (oracle, tag python-oracle-final).
+
+1. The failure
+--------------
+The check failed in WebKit in the first round of the final verification (commit 5458cd2d), again in
+the second round (6999fd1e), and alone with `node tools/browser/s7_render.mjs --engine webkit --only details`.
+Chromium passed every time. The difference is one attribute of the image in the description:
+the Rust page has aria-label="View larger image: icon", the old page has aria-label="page.imageEnlargeNamed",
+which is the key of the string, not the string.
+
+Alone, before the fix (/private/tmp/aiia-rerun/s7-webkit-details.log):
+  [webkit] D-detail FAIL  the load of the details paints the description as the old page did  (token 83 of 139/139: rust "</ul> <p> <img alt=\"icon\" aria-label=\"View larger image: icon\" data-aiia-zoom=\"1\" role=\"button\" src=\"/icons/icon-96.png\" tabindex=\"0\"> </p> <p> \"Math: \" <span class=\"tex2jax_process\">" against old "</ul> <p> <img alt=\"icon\" aria-label=\"page.imageEnlargeNamed\" data-aiia-zoom=\"1\" role=\"button\" src=\"/icons/icon-96.png\" tabindex=\"0\"> </p> <p> \"Math: \" <span class=\"tex2jax_process\">")
+
+2. Cause
+--------
+The old page paints the description once, at its start. Its t() hands back the key while the language
+table is not loaded (static/js/app.js:81 calls window.AIIA_I18N.t, i18n.js:659 returns the key). In
+WebKit the first paint can come before the table. updateDescriptionDisplay (multi_task.js:2954) does not paint
+the same prompt again (dataset.renderedPrompt === prompt), so the key stays. The Rust page paints after its
+table is there. The old page does this by race, so it is a property of the baseline, not of the Rust page.
+Whether the race is lost varies from run to run (see 4).
+
+3. A first fix that did not work
+--------------------------------
+The edit cleared dataset.renderedPrompt on the old page, waited for its table and called loadTaskDetails
+again, so that the old page paints the same description a second time. It made the label equal and broke
+the check in both engines: MathJax runs a second time on the old page, and its container then has
+ctxtmenu_counter="1" where the Rust page has "0" (token 88 of 139). Chromium, which had passed, failed too.
+The edit was dropped.
+
+First fix, WebKit (s7-webkit-details-after.log):
+  [webkit] D-detail FAIL  the load of the details paints the description as the old page did  (token 88 of 139/139: rust "\"Math: \" <span class=\"tex2jax_process\"> <mjx-container class=\"MathJax CtxtMenu_Attached_0\" ctxtmenu_counter=\"0\" jax=\"CHTML\" style=\"font-size: 119%; position: relative;\" tabindex=\"0\"> <mjx-math aria-hidden=\"true\" class=\"MJX-TEX\"> <mjx-mi class=\"mjx-i\"> <mjx-c class=\"mjx-c1D438 TEX-I\"> </mjx-c>" against old "\"Math: \" <span class=\"tex2jax_process\"> <mjx-container class=\"MathJax CtxtMenu_Attached_0\" ctxtmenu_counter=\"1\" jax=\"CHTML\" style=\"font-size: 119%; position: relative;\" tabindex=\"0\"> <mjx-math aria-hidden=\"true\" class=\"MJX-TEX\"> <mjx-mi class=\"mjx-i\"> <mjx-c class=\"mjx-c1D438 TEX-I\"> </mjx-c>")
+First fix, Chromium (s7-chromium-details-after.log):
+  [chromium] D-detail FAIL  the load of the details paints the description as the old page did  (token 88 of 139/139: rust "\"Math: \" <span class=\"tex2jax_process\"> <mjx-container class=\"MathJax CtxtMenu_Attached_0\" ctxtmenu_counter=\"0\" jax=\"CHTML\" style=\"font-size: 119%; position: relative;\" tabindex=\"0\"> <mjx-math aria-hidden=\"true\" class=\"MJX-TEX\"> <mjx-mi class=\"mjx-i\"> <mjx-c class=\"mjx-c1D438 TEX-I\"> </mjx-c>" against old "\"Math: \" <span class=\"tex2jax_process\"> <mjx-container class=\"MathJax CtxtMenu_Attached_0\" ctxtmenu_counter=\"1\" jax=\"CHTML\" style=\"font-size: 119%; position: relative;\" tabindex=\"0\"> <mjx-math aria-hidden=\"true\" class=\"MJX-TEX\"> <mjx-mi class=\"mjx-i\"> <mjx-c class=\"mjx-c1D438 TEX-I\"> </mjx-c>")
+
+4. The fix that stays
+---------------------
+The check reads an image label of the old page that is still the key as the label that the table gives,
+once the old page's table is there (window.AIIA_I18N.t("page.imageEnlargeNamed", {name: "icon"})). Nothing
+else in the tokens changes, and the detail of the check says how many labels it read that way.
+The Rust page is never read like this: if it painted the key, its token would differ from the old
+token with the label and the check would fail.
+
+After the fix, both engines, section details (12 of 12 checks in each):
+
+  [webkit] D-detail pass  the load of the details paints the description as the old page did  (equal; 0 labels of the old page were the key when it painted)
+  [chromium] D-detail pass  the load of the details paints the description as the old page did  (equal; 0 labels of the old page were the key when it painted)
+
+WebKit, section details, eight runs one after the other:
+  run 1: D-detail pass  the load of the details paints the description as the old page did  (equal; 1 labels of the old page were the key when it painted)
+  run 2: D-detail pass  the load of the details paints the description as the old page did  (equal; 0 labels of the old page were the key when it painted)
+  run 3: D-detail pass  the load of the details paints the description as the old page did  (equal; 1 labels of the old page were the key when it painted)
+  run 4: D-detail pass  the load of the details paints the description as the old page did  (equal; 1 labels of the old page were the key when it painted)
+  run 5: D-detail pass  the load of the details paints the description as the old page did  (equal; 1 labels of the old page were the key when it painted)
+  run 6: D-detail pass  the load of the details paints the description as the old page did  (equal; 1 labels of the old page were the key when it painted)
+  run 7: D-detail pass  the load of the details paints the description as the old page did  (equal; 1 labels of the old page were the key when it painted)
+  run 8: D-detail pass  the load of the details paints the description as the old page did  (equal; 1 labels of the old page were the key when it painted)
+  -> 8 of 8 pass. The old page painted a key label in 7 of the 8 runs, so the race is real and the fix covers both outcomes.
+
+5. Mutation proof
+-----------------
+The label that the check puts in place of the key was changed to "MUTANT <label>" in a copy of the script
+that was restored afterwards. Three WebKit runs of the section details:
+  run 1: D-detail pass  the load of the details paints the description as the old page did  (equal; 0 labels of the old page were the key when it painted)
+  run 2: D-detail FAIL  the load of the details paints the description as the old page did  (token 83 of 139/139: rust "</ul> <p> <img alt=\"icon\" aria-label=\"View larger image: icon\" data-aiia-zoom=\"1\" role=\"button\" src=\"/icons/icon-96.png\" tabindex=\"0\"> </p> <p> \"Math: \" <span class=\"tex2jax_process\">" against old "</ul> <p> <img alt=\"icon\" aria-label=\"MUTANT View larger image: icon\" data-aiia-zoom=\"1\"  ...
+  run 3: D-detail pass  the load of the details paints the description as the old page did  (equal; 0 labels of the old page were the key when it painted)
+  The run that lost the race (run 2) fails on the label token, so the reading is the only thing that makes the
+  late label pass and the comparison sees that token. The two runs that did not lose the race pass: the mutated
+  reading had nothing to change there.
