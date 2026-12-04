@@ -1,5 +1,5 @@
 file	action	reason	cases_after
-tests/test_names_in_comments_resolve_r1089.py	split	Only the checks over files that stay remain. The checks of routes and files of the removed package are gone.	84
+tests/test_names_in_comments_resolve_r1089.py	split	Only the checks over files that stay remain. The checks of routes and files of the removed package are gone. The pymeta job took the lookup from six names that only a removed library could check. The four annotation names are checked in the recorded tools/list reply.	78
 tests/test_negative_countdown_turns_it_off_r972.py	removed	rust:crates/ai-intervention-agent/tests/gap_notify_update_routes.rs;vector:config_sections;vector:notify_settings_feedback	0
 tests/test_network_security_config.py	removed	vector:config_netsec;vector:config_network	0
 tests/test_network_security_not_a_table_fails_closed_r919.py	split	Only the check that the guides state the rule stays.	2
@@ -159,9 +159,9 @@ tests/test_pyproject_classifiers_name_the_shipped_languages_r1079.py	kept	The pl
 tests/test_pyproject_dependency_groups_consistency.py	kept	The plan said rewrite. The file passes unchanged. It reads pyproject.toml.	1
 tests/test_pytest_9_1_compat_r763.py	split	The three tests that changed the log level through the removed logging module are gone. The tests that need no product code stay.	12
 tests/test_pytest_default_run_is_quiet.py	split	The two tests of the exit callback ran a nested pytest that imported the removed package, so they are gone. The checks of the pytest config and of the log capture stay.	4
-tests/test_pytest_process_leaves_quietly_r1041.py	split	Only the checks of the test session itself stay.	2
-tests/test_pytest_refuses_a_config_outside_temp_r1053.py	kept	The plan said drop with Python. The file locks tests/conftest.py, which stays until the pymeta job trims it, and it passes without the product.	20
-tests/test_pytest_worker_config_isolation_r798.py	kept	The plan said drop with Python. The file locks tests/conftest.py, which stays until the pymeta job trims it, and it passes without the product.	11
+tests/test_pytest_process_leaves_quietly_r1041.py	removed	The plan said drop with Python. The file locked the session temp dir and the fake-process cleanup of tests/conftest.py. The pymeta job removed both with the Python product.	0
+tests/test_pytest_refuses_a_config_outside_temp_r1053.py	removed	The plan said drop with Python. The file locked the refusal of a config path outside the temp dir in tests/conftest.py. The pymeta job removed that code with the Python product.	0
+tests/test_pytest_worker_config_isolation_r798.py	removed	The plan said drop with Python. The file locked how tests/conftest.py picks the config path for xdist workers. The pymeta job removed that code with the Python product.	0
 tests/test_r185_docs_sync.py	kept	The plan said rewrite. The file passes unchanged. It reads the Makefile, the README and the release playbooks.	8
 tests/test_rate_limiter_prune_period_cache_r662.py	removed	n/a: period cache form in Python	0
 tests/test_rate_limiter_refusal_outranks_pass_r914.py	removed	vector:web_limiter;scenario:webcore_order_limit_first;scenario:webcore_rate_limit	0
@@ -205,7 +205,7 @@ tests/test_rotate_api_token_r195.py	removed	vector:gap_system_token;rust:crates/
 tests/test_rs_source_scan.py	kept		43
 tests/test_runtime_behavior.py	split	The tests that called the removed Flask app and the Python modules are gone. The checks of design tokens, locales and config files stay.	32
 tests/test_runtime_counters_r47.py	removed	vector:sse_bus;mcp:mcp_resources_read_info;scenario:sse_stats_idle	0
-tests/test_runtime_texts_say_what_the_code_does.py	split	Only the checks of scripts, locales, docs and the VS Code bundles stay.	33
+tests/test_runtime_texts_say_what_the_code_does.py	split	Only the checks of scripts, locales, docs and the VS Code bundles stay. The pymeta job removed the two checks of the hatch sdist comment and the coverage comment, because pyproject.toml has neither table now.	31
 tests/test_saves_do_not_overwrite_newer_edits_r1003.py	removed	vector:config_manager	0
 tests/test_script_output_has_no_dash_or_rst_backticks.py	kept	The plan said rewrite. The file passes unchanged. It scans scripts/*.py.	57
 tests/test_scripts_answer_help.py	removed	n/a: audit and smoke scripts answer --help; both scripts go	0
@@ -373,7 +373,7 @@ tests/test_template_context_hot_path_r26_2.py	removed	n/a: cache form of the Pyt
 tests/test_terminal_notifier_value_escape_r824.py	kept		87
 tests/test_test_bark_aiia_test_sentinel_r63a.py	removed	rust:crates/ai-intervention-agent/tests/gap_notify_test_bark_route.rs;vector:ui_s2_live;vector:ui_board;vector:notify_template	0
 tests/test_test_bark_closes_its_provider_r909.py	removed	rust:crates/ai-intervention-agent/tests/gap_notify_test_bark_route.rs	0
-tests/test_test_servers_ignore_dropped_connections_r1114.py	kept	The plan said drop with Python. The file locks the handle_error replacement in tests/conftest.py, which stays until the pymeta job trims it. Commit 77438b43 removed it by mistake and it is restored, uncommitted.	6
+tests/test_test_servers_ignore_dropped_connections_r1114.py	removed	The plan said drop with Python. The file locked the handle_error replacement in tests/conftest.py. The pymeta job removed that code with the Python product.	0
 tests/test_test_workflow_coverage_once_r457.py	kept	The plan said rewrite. The file passes unchanged. It reads the Tests workflow.	2
 tests/test_text_files_utf8_r785.py	removed	n/a: scan of Python text I/O calls	0
 tests/test_textarea_height_is_saved_only_after_a_drag_r1036.py	removed	vector:ui_textarea_height;rust:tools/browser/s5_composer.mjs	0

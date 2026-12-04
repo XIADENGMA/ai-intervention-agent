@@ -27,6 +27,9 @@ TEST_YML = REPO_ROOT / ".github" / "workflows" / "test.yml"
 
 PUBLIC_HOSTS = {"pypi.org", "files.pythonhosted.org"}
 PUBLIC_REGISTRY = "https://pypi.org/simple"
+# A package comes from the public registry, or it is this checkout. The checkout is a virtual
+# project (``package = false`` in pyproject.toml), so uv writes ``virtual`` and not ``editable``.
+ALLOWED_SOURCES = {f'{{ registry = "{PUBLIC_REGISTRY}" }}', '{ virtual = "." }'}
 # The uv subcommands that lock the project again unless they get ``--frozen``.
 LOCKING_SUBCOMMANDS = {"run", "sync", "export", "tree"}
 # The tools job runs `uv sync` and about twenty `uv run` commands.
@@ -93,9 +96,8 @@ class TestTheCommittedLockIsPublic:
     def test_every_package_comes_from_pypi_or_this_checkout(self) -> None:
         sources = re.findall(r"^source = (\{.*\})$", self.LOCK, flags=re.MULTILINE)
 
-        assert len(sources) > 50, "uv.lock lists too few packages; the parse is wrong"
-        allowed = {f'{{ registry = "{PUBLIC_REGISTRY}" }}', '{ editable = "." }'}
-        odd = sorted(set(sources) - allowed)
+        assert len(sources) > 20, "uv.lock lists too few packages; the parse is wrong"
+        odd = sorted(set(sources) - ALLOWED_SOURCES)
         assert not odd, f"packages with another source: {odd}"
 
     def test_the_lock_keeps_the_size_and_upload_time_of_its_files(self) -> None:
@@ -105,7 +107,7 @@ class TestTheCommittedLockIsPublic:
             entry for entry in files if "size = " in entry and "upload-time = " in entry
         ]
 
-        assert len(files) > 500
+        assert len(files) > 300
         assert len(complete) / len(files) > 0.95, (
             f"only {len(complete)} of {len(files)} files carry size and upload-time"
         )
@@ -121,7 +123,6 @@ class TestTheCommittedLockIsPublic:
 )
 def test_the_source_check_rejects_a_mirror_line(line: str) -> None:
     """Guard the guard: the allowed set must not accept a mirror or a near miss."""
-    allowed = {f'{{ registry = "{PUBLIC_REGISTRY}" }}', '{ editable = "." }'}
     (source,) = re.findall(r"^source = (\{.*\})$", line, flags=re.MULTILINE)
 
-    assert source not in allowed
+    assert source not in ALLOWED_SOURCES

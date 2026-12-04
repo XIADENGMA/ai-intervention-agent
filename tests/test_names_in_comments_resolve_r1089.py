@@ -278,42 +278,18 @@ def _source_says(module: str, word: str) -> Callable[[], bool]:
     return lambda: word in inspect.getsource(importlib.import_module(module))
 
 
-def _rust_says(path: str, word: str) -> Callable[[], bool]:
-    """Whether the Rust source file at ``path`` (from the repository root) contains ``word``."""
+def _file_says(path: str, word: str) -> Callable[[], bool]:
+    """Whether the file at ``path`` (from the repository root) contains ``word``."""
     return lambda: word in (REPO / path).read_text(encoding="utf-8")
 
 
-def _annotation_wire_name(name: str) -> Callable[[], bool]:
-    def check() -> bool:
-        types = importlib.import_module("mcp.types")
-        schema = types.ToolAnnotations.model_json_schema(by_alias=True)
-        return name in schema["properties"]
-
-    return check
-
-
-def _gone_from(path: str) -> Callable[[], bool]:
-    """Whether ``path`` can no longer be reached by import and attribute access, as a page says."""
-    reachable = _importable(path)
-    return lambda: not reachable()
-
-
-def _pydantic_error_says_input_value() -> bool:
-    pydantic = importlib.import_module("pydantic")
-
-    class Model(pydantic.BaseModel):
-        number: int
-
-    try:
-        Model.model_validate({"number": "x"})
-    except pydantic.ValidationError as exc:
-        return "input_value" in str(exc)
-    return False
+#: The recorded reply to ``tools/list``: the wire names of the tool annotations are in it.
+MCP_TOOL_LIST = "contract/mcp/golden/mcp_modern_lists.json"
 
 
 #: Names a page or a comment uses that are not the repo's: somebody else's library, product or API
-#: (looked up in the installed library where it is one, or checked to be gone where a page says it
-#: is), a term the pages define, a name from the history a page recounts, or a name a page proposes
+#: (looked up in the installed library where it is one and the tools environment installs it,
+#: or in the recorded reply of the server), a term the pages define, a name from the history a page recounts, or a name a page proposes
 #: for a change that has not been made.  Each is checked to be still written somewhere and still
 #: unknown to the code.
 EXTERNAL: dict[str, tuple[str, Callable[[], bool] | None]] = {
@@ -322,44 +298,50 @@ EXTERNAL: dict[str, tuple[str, Callable[[], bool] | None]] = {
         _importable("werkzeug.exceptions.UnsupportedMediaType"),
     ),
     "ServerSession.list_roots": (
-        "the session method of the MCP SDK that asks the client for its roots (deprecated in mcp 2)",
-        _importable("mcp.server.session.ServerSession.list_roots"),
+        "the session method of the MCP SDK that asks the client for its roots (deprecated in mcp 2). "
+        "The SDK is not installed in the tools environment, so nothing looks it up",
+        None,
     ),
     "Context.list_roots": (
-        "the method of the FastMCP request context that fastmcp 4 dropped",
-        _gone_from("fastmcp.Context.list_roots"),
+        "the method of the FastMCP request context that fastmcp 4 dropped. "
+        "FastMCP is not installed in the tools environment, so nothing looks it up",
+        None,
     ),
     "stdout_writer": (
-        "the task of the MCP SDK's stdio server that writes the replies",
-        _source_says("mcp.server.stdio", "stdout_writer"),
+        "the task of the MCP SDK's stdio server that writes the replies. "
+        "The SDK is not installed in the tools environment, so nothing looks it up",
+        None,
     ),
     "input_value": (
-        "a field of the text of a pydantic validation error",
-        _pydantic_error_says_input_value,
+        "a field of the text of a pydantic validation error. "
+        "pydantic is not installed in the tools environment, so nothing looks it up",
+        None,
     ),
     "DereferenceRefsMiddleware": (
-        "the middleware FastMCP adds to every server for itself",
-        _importable("fastmcp.server.middleware.dereference.DereferenceRefsMiddleware"),
+        "the middleware FastMCP adds to every server for itself. "
+        "FastMCP is not installed in the tools environment, so nothing looks it up",
+        None,
     ),
     "readOnlyHint": (
-        "the wire name of an MCP tool annotation (the Python field is snake_case)",
-        _annotation_wire_name("readOnlyHint"),
+        "the wire name of an MCP tool annotation",
+        _file_says(MCP_TOOL_LIST, '"readOnlyHint"'),
     ),
     "destructiveHint": (
         "the wire name of an MCP tool annotation",
-        _annotation_wire_name("destructiveHint"),
+        _file_says(MCP_TOOL_LIST, '"destructiveHint"'),
     ),
     "idempotentHint": (
         "the wire name of an MCP tool annotation",
-        _annotation_wire_name("idempotentHint"),
+        _file_says(MCP_TOOL_LIST, '"idempotentHint"'),
     ),
     "openWorldHint": (
         "the wire name of an MCP tool annotation",
-        _annotation_wire_name("openWorldHint"),
+        _file_says(MCP_TOOL_LIST, '"openWorldHint"'),
     ),
     "static_folder": (
-        "the Flask setting for the folder of static files",
-        _importable("flask.Flask.static_folder"),
+        "the Flask setting for the folder of static files. "
+        "Flask is not installed in the tools environment, so nothing looks it up",
+        None,
     ),
     "HTTP_PROXY": (
         "a standard proxy variable, which the code deliberately does not read",
@@ -391,7 +373,7 @@ EXTERNAL: dict[str, tuple[str, Callable[[], bool] | None]] = {
     "backend_wait": (
         "the name the configuration template and pages give to the first wait of a call, which "
         "``calculate_backend_timeout`` computes",
-        _rust_says(
+        _file_says(
             "crates/ai-intervention-agent/src/mcp/settings.rs",
             "pub fn calculate_backend_timeout(",
         ),
@@ -461,11 +443,7 @@ def unresolved_identifiers(
 class TestPrivateNamesNamedAreUsed:
     def test_the_names_of_the_tests_are_those_they_define(self) -> None:
         defined = defined_in_tests()
-        assert {
-            "_isolate_config_and_notification_singletons",
-            "_importable",
-            "_JS_T_CALL_RE",
-        } <= defined
+        assert {"_FallbackScan", "_importable", "_JS_T_CALL_RE"} <= defined
         # a name that is only called, or only mentioned in a string, is not defined
         assert "_send_to_provider" not in defined
 
