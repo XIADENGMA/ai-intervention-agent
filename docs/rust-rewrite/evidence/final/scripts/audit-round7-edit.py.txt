@@ -353,6 +353,15 @@ replace(
     "由六个变异证明和第 8 遍 Linux、第 7 轮 Mac 覆盖。Gemini 审 A 区失败两次，没有产出。",
 )
 
+# 10. the count of Rust lines grew by the 31 lines of the last code commit
+rust_files = git("ls-files", "*.rs").split("\n")
+rust_files = [f for f in rust_files if f]
+rust_lines = sum(len((ROOT / f).read_text(errors="replace").splitlines()) for f in rust_files)
+replace(
+    "Rust 有 958 个文件，287,742 行（含测试与 xtask）。",
+    f"Rust 有 {len(rust_files)} 个文件，{comma(rust_lines)} 行（含测试与 xtask；数到 `{LAST_CODE}`，第 5 轮审阅的修法加了 31 行）。",
+)
+
 AUDIT.write_text(text)
 print(
     "audit edited;",
