@@ -34,7 +34,7 @@ Development and release steps for this repo. Reusable notes live here because `T
   - `uv run python scripts/minify_assets.py` and `uv run python scripts/precompress_static.py` write the `.min.*`, `.br` and `.gz` copies beside the files under `src/ai_intervention_agent/static/`. Run both after you edit a CSS or JS file there. The pre-commit hooks check that the copies are fresh.
   - `uv run python scripts/check_i18n_locale_parity.py`; `uv run python scripts/check_locales.py` covers VS Code manifest strings (`package.nls*.json`) and shared `aiia.*` keys
   - `uv run python scripts/bump_version.py --check`
-  - `make dependency-audit` ≡ `uv run --frozen python scripts/dependency_audit.py --gate local` audits the npm lockfile only (see [`security/dependency-audit.md`](security/dependency-audit.md))
+  - `make dependency-audit` ≡ `uv run --frozen python scripts/dependency_audit.py --gate local`, then `cargo audit`: the first audits the npm lockfile (see [`security/dependency-audit.md`](security/dependency-audit.md)), the second `Cargo.lock` (`cargo install cargo-audit --locked` installs it; `.cargo/audit.toml` lists the notices that were read and accepted)
 - VS Code: `npm run vscode:check` (headless Linux: `xvfb-run -a npm run vscode:check`; fnm: `fnm exec --using 24 -- npm run vscode:check`)
   - Creates a `.vsix` under `packages/vscode/` (gitignored). After a manual run: `rm -f packages/vscode/*.vsix`
 - Hooks:
@@ -43,7 +43,7 @@ Development and release steps for this repo. Reusable notes live here because `T
 
 ## Release
 
-Publishing is deferred. No workflow publishes the Rust binary, and `.github/workflows/release.yml` and the release pages still describe the Python release (see the notice at the top of [`release-checklist.md`](release-checklist.md)). These steps stay valid for a version bump:
+Publishing is deferred. `.github/workflows/release.yml` builds the Rust binary into one wheel for each of five platforms and publishes them when a tag is pushed, but it has not run on GitHub yet (see [Before the first tag](release-recovery.md#before-the-first-tag)). A tag push runs `Tests` again, builds and smoke-tests the five wheels, and then publishes. [`release-checklist.md`](release-checklist.md) lists the steps in order. In short:
 
 - Run `export UV_FROZEN=1` first and keep it set for the whole bump. With it set, `uv` never rewrites `uv.lock`. Without it, a uv config that makes a package mirror the default index rewrites the lock.
 - Sync versions (no `v` prefix on the argument): `uv run python scripts/bump_version.py X.Y.Z`

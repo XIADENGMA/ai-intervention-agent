@@ -1,27 +1,50 @@
 # Release recovery
 
-> **Publishing is deferred.** This page describes the release of the Python package. No workflow publishes the Rust binary, and `.github/workflows/release.yml` still describes the Python release. The page stays as the record of that flow, and some commands in it need the Python product, which the cutover removes. The steps that still hold for a version bump are under [Release](workflow.md#release) in `workflow.md`.
+> **Publishing is deferred.** `.github/workflows/release.yml` builds the Rust binary into wheels and publishes them, but it has not run on GitHub yet. Run it once by hand before the first tag (see [Before the first tag](#before-the-first-tag)). The `macos-x86_64` and `windows-x86_64` legs have not run anywhere else. The steps that still hold for a version bump are under [Release](workflow.md#release) in `workflow.md`.
 
 What to do when pushing `v*.*.*` starts `.github/workflows/release.yml` and a job fails or only part of the release ships. Chinese mirror: [`release-recovery.zh-CN.md`](release-recovery.zh-CN.md).
 
 `release.yml` jobs and the job each one waits for:
 
-1. **Build (sdist + wheel)**: in this order, `scripts/bump_version.py --check`, `scripts/ci_gate.py --ci --skip-version-check`, `uv build`, `twine check`, `npm ci`, `scripts/dependency_audit.py --gate release`, and `npm run vscode:check` (tests and VSIX, under `xvfb-run`). Uploads `dist` and `vsix`.
-2. **Publish to PyPI (Trusted Publisher)**: needs Build. Uploads `dist/*` with attestations.
-3. **Publish VSCode Extension to Open VSX**: needs Build, so it runs next to the PyPI job, not after it. `npx --yes ovsx@0.10.9 publish` (Open VSX only).
-4. **Create GitHub Release**: needs the PyPI job only; it does not wait for Open VSX. Draft, upload sdist, wheel, VSIX, and `ai-intervention-agent-<version>.sigstore.json`, verify sha256, publish. The notes are the `CHANGELOG.md` section of the tag (`scripts/release_notes.py`), then the notes that GitHub generates (`--generate-notes`). If the section is missing, the Release has only the generated notes.
+1. **Tests (test.yml)**: waits for nothing. It calls the whole `Tests` workflow: fmt, clippy (for the host and for the Windows target), test, contract, ui and tools.
+2. **ui**: waits for nothing. It builds the page again with no cache (`cargo xtask build-ui`, `size-gate`, `lottie-scan`) and uploads it as `release-page`. The wheels take this page, not the one of the `Tests` run.
+3. **Wheel (linux-x86_64, linux-aarch64, macos-arm64, macos-x86_64, windows-x86_64)**: five legs, each waits for `ui`. A leg builds one wheel (the Linux legs in a `manylinux_2_28` container, so the binary needs glibc 2.28), installs it into a new virtual environment and runs `packaging/pypi/smoke_wheel.py`: `--version`, `--print-config`, the page and its WebAssembly file, and, except on Windows, a real MCP client. It uploads `wheel-<platform>`.
+4. **Build (wheels + VSIX)**: needs `Tests (test.yml)` and all five legs. In this order, `scripts/bump_version.py --check`, a check that `dist` holds the five wheels and that their version is the tag, `twine check`, `npm ci`, `cargo-audit audit`, `scripts/dependency_audit.py --gate release`, and `npm run vscode:check` (tests and VSIX, under `xvfb-run`). Uploads `dist` and `vsix`.
+5. **Publish to PyPI (Trusted Publisher)**: needs Build. Uploads `dist/*` with attestations.
+6. **Publish VSCode Extension to Open VSX**: needs Build, so it runs next to the PyPI job, not after it. `npx --yes ovsx@0.10.9 publish` (Open VSX only).
+7. **Create GitHub Release**: needs the PyPI job only; it does not wait for Open VSX. Draft, upload the five wheels, the VSIX, and `ai-intervention-agent-<version>.sigstore.json`, verify sha256, publish. The notes are the `CHANGELOG.md` section of the tag (`scripts/release_notes.py`), then the notes that GitHub generates (`--generate-notes`). If the section is missing, the Release has only the generated notes.
 
 Rule: once PyPI or Open VSX accepts a version, that number is burned. Do not upload the same version again. Bump the patch instead.
 
-## Build job failed (no publish ran)
+The wheels have no source distribution beside them. A platform that has no wheel (Linux with musl libc, for example) gets an error from `pip` and `uvx`, not a build from source.
 
-**Detect:** `Build (sdist + wheel)` is red. PyPI, Open VSX, and GitHub Release show skipped. No Release exists.
+## Before the first tag
 
-**Fix:** Fix the cause on `main`, then delete the tag and tag again. This is safe because nothing was published.
+Do this once. The workflow has not run on GitHub yet, and the `macos-x86_64` and `windows-x86_64` legs have not run anywhere. A run by hand publishes nothing, because the publish jobs run on a tag push only.
+
+```bash
+gh workflow run release.yml --ref <branch>
+gh run watch
+```
+
+A green run shows that every wheel builds, installs into a new virtual environment, starts, and serves the page. If a leg fails, the log of that leg names the step that stopped. Fix the cause, push, and run it again. When the run is green, look at one wheel yourself:
+
+```bash
+gh run download <run-id> --name wheel-linux-x86_64 --dir wheel
+uvx --from wheel/*.whl ai-intervention-agent --version
+```
+
+## Tests, a wheel or Build failed (no publish ran)
+
+**Detect:** `Tests (test.yml)`, a `Wheel (...)` job or `Build (wheels + VSIX)` is red. PyPI, Open VSX, and GitHub Release show skipped. No Release exists.
+
+**Fix:** Read the log of the red job first. `gh run rerun <run-id> --failed` runs the failed jobs again, and the jobs after them follow: use it when the cause was the runner or the network. A failed smoke test prints one line per check, `ok` or `FAIL`. A `FAIL` with `GET / answered 503` means the wheel holds no page: look at the `ui` job and its `release-page` artifact.
+
+When the cause is in the code, fix it on `main`, then delete the tag and tag again. This is safe because nothing was published.
 
 ```bash
 gh run view <run-id> --log-failed | head -200
-uv run python scripts/ci_gate.py
+make ci
 
 git checkout main
 # commit fix
@@ -37,6 +60,8 @@ uv run python scripts/check_tag_push_safety.py
 
 git push origin vX.Y.Z
 ```
+
+`cargo-audit audit` fails the Build job on a vulnerability in `Cargo.lock`. Raise the crate (`cargo update -p <crate>`), then run `make ci`. A notice that is not a vulnerability (unmaintained, yanked) does not fail the job. `.cargo/audit.toml` lists the two notices that were read and accepted, each with its reason.
 
 ## Build passed, a publish job failed
 
@@ -99,9 +124,9 @@ Check downloads with `gh`:
 
 ```bash
 gh release verify vX.Y.Z --repo XIADENGMA/ai-intervention-agent
-gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-any.whl \
+gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-manylinux_2_28_x86_64.whl \
   --repo XIADENGMA/ai-intervention-agent
-gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-any.whl \
+gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-manylinux_2_28_x86_64.whl \
   --bundle ./ai-intervention-agent-X.Y.Z.sigstore.json \
   --repo XIADENGMA/ai-intervention-agent \
   --signer-workflow XIADENGMA/ai-intervention-agent/.github/workflows/release.yml
@@ -111,7 +136,7 @@ gh attestation verify ./ai_intervention_agent-X.Y.Z-py3-none-any.whl \
 
 ## Pre-tag-push checklist
 
-Run locally before `git push v*.*.*`. The `Tests` workflow runs when a commit reaches `main`, not when you push a tag. If the commit and the tag arrive together, `Tests` and `Release` start at the same time, and a failed `Tests` run can leave a red tag (v1.7.2 retagged `36222a3` → `35f9671` after a docs check miss).
+Run locally before `git push v*.*.*`. The `Tests` workflow runs when a commit reaches `main`, not when you push a tag. The release calls it again as its first job, and nothing is published until it is green, so a red commit no longer reaches PyPI. It still leaves a red `Release` run and a tag to move (v1.7.2 retagged `36222a3` → `35f9671` after a docs check miss), and this checklist saves that.
 
 Install once: `make install-hooks` (`pre-commit install --hook-type pre-commit --hook-type pre-push`). The pre-push hook runs `check_tag_push_safety.py`. Bypass: `git push --no-verify`.
 
@@ -123,14 +148,9 @@ git checkout main
 git pull --ff-only origin main
 git status --short
 
-uv run ruff check .
-uv run ruff format --check .
-uv run ty check .
-
-uv run python scripts/generate_docs.py --lang en --check
-uv run python scripts/generate_docs.py --lang zh-CN --check
-
-uv run pytest -q
+make ci
+cargo xtask contract mcp-verify --slow
+make dependency-audit
 env -u UV_FROZEN uv lock --check --default-index https://pypi.org/simple   # --check refuses the freeze; the index keeps a mirror from calling the lock outdated
 
 uv run python scripts/check_tag_push_safety.py
@@ -181,10 +201,16 @@ After **30 minutes**, or after any publish job succeeds, bump patch and document
 gh api repos/$OWNER/$REPO/dependabot/alerts --jq \
   '.[] | select(.state == "open") | {pkg: .security_vulnerability.package.name, severity: .security_vulnerability.severity, ghsa: .security_advisory.ghsa_id}'
 
+# A Rust crate: raise that one crate in Cargo.lock.
+cargo update -p <crate>
+cargo audit
+
+# A Python development tool:
 env -u UV_FROZEN uv lock --default-index https://pypi.org/simple --upgrade-package <pkg>
 uv sync --dev
 uv run pytest -W error -q
-uv run python scripts/ci_gate.py
+
+make ci
 
 git commit -m ":lock: security(deps): bump <pkg> ..."
 git push origin main
@@ -196,6 +222,8 @@ Dependabot opens security PRs immediately; merge by hand. Routine updates run mo
 ## Related entry points
 
 - `make release-check` / `make release-check-cve`: `scripts/check_tag_push_safety.py` (`--check-cve` is opt-in)
+- `make dependency-audit`: npm audit, then `cargo audit` (needs `cargo install cargo-audit --locked`)
 - `scripts/bump_version.py`: version sync; warns on empty `[Unreleased]`; sets `CITATION.cff` `date-released` from the changelog heading
 - `scripts/release_notes.py`: prints the `CHANGELOG.md` section that becomes the text of the GitHub Release page
+- `packaging/pypi/`: the wheel recipe (`pyproject.toml`), the Linux container build (`build_manylinux.sh`) and the smoke test (`smoke_wheel.py`)
 - [`docs/release-checklist.md`](release-checklist.md): ordered cut-release steps

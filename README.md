@@ -83,7 +83,7 @@ cargo install --locked --path crates/ai-intervention-agent
 The `command` is a name that the tool looks up on `PATH`. If the tool cannot find `~/.cargo/bin`, use the absolute path that `which ai-intervention-agent` prints. The two buttons add the entry above, so they need the same lookup to work.
 
 > [!NOTE]
-> The server still shows the earlier page, built from HTML templates and JavaScript files, unless `AIIA_WASM_UI=1` is set in its environment (the `env` of the MCP entry). With the variable set, it serves the WebAssembly page that `cargo xtask build-ui` builds, and it refuses to start when that build is missing. The variable lasts only until the earlier page scripts are removed.
+> The binary embeds the page when it is compiled, so run `cargo xtask build-ui` before `cargo install` or `cargo build`. A binary built without the page still starts and its API works, but `GET /` answers 503 with a short page that tells you to build it.
 
 Add the prompt snippet below to your agent rules so the agent uses `interactive_feedback` instead of ending tasks silently.
 

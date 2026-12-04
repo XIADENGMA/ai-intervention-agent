@@ -83,7 +83,7 @@ cargo install --locked --path crates/ai-intervention-agent
 `command` 是工具在 `PATH` 里查找的名字。如果工具找不到 `~/.cargo/bin`，请改用 `which ai-intervention-agent` 打印出的绝对路径。上面两个按钮添加的就是这一项，同样依赖这个查找。
 
 > [!NOTE]
-> 服务端默认仍显示旧页面（由 HTML 模板和 JavaScript 文件构成），除非在它的环境里设置 `AIIA_WASM_UI=1`（即 MCP 配置项的 `env`）。设置后，服务端提供 `cargo xtask build-ui` 构建出的 WebAssembly 页面，缺少这个构建产物时会拒绝启动。这个变量只在旧页面脚本移除之前有效。
+> 二进制在编译时把页面嵌进去，所以在 `cargo install` 或 `cargo build` 之前先运行 `cargo xtask build-ui`。没有页面就编出来的二进制照样能启动，API 也能用，但 `GET /` 会回 503，并用一个简短的页面告诉你去构建。
 
 把下面的提示词追加到智能体规则，让智能体通过 `interactive_feedback` 询问你，而不是自行结束任务。
 

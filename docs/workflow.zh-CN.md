@@ -34,7 +34,7 @@
   - `uv run python scripts/minify_assets.py` 与 `uv run python scripts/precompress_static.py` 会在 `src/ai_intervention_agent/static/` 下的文件旁写出 `.min.*`、`.br`、`.gz` 副本。改了那里的 CSS 或 JS 后两个都要跑。pre-commit 钩子会检查副本是否最新。
   - `uv run python scripts/check_i18n_locale_parity.py`；`uv run python scripts/check_locales.py` 检查 VS Code 清单文案（`package.nls*.json`）与 Web UI / 扩展共用的 `aiia.*` key
   - `uv run python scripts/bump_version.py --check`
-  - `make dependency-audit` ≡ `uv run --frozen python scripts/dependency_audit.py --gate local` 只审计 npm 锁文件（见 [`security/dependency-audit.md`](security/dependency-audit.md)）
+  - `make dependency-audit` ≡ `uv run --frozen python scripts/dependency_audit.py --gate local`，再跑 `cargo audit`：前者审计 npm 锁文件（见 [`security/dependency-audit.md`](security/dependency-audit.md)），后者审计 `Cargo.lock`（用 `cargo install cargo-audit --locked` 安装；`.cargo/audit.toml` 列出已读过并接受的提示）
 - VS Code：`npm run vscode:check`（无头 Linux：`xvfb-run -a npm run vscode:check`；fnm：`fnm exec --using 24 -- npm run vscode:check`）
   - 会在 `packages/vscode/` 生成 `.vsix`（已 gitignore）。手动跑完后：`rm -f packages/vscode/*.vsix`
 - 钩子：
@@ -43,7 +43,7 @@
 
 ## 发布
 
-发布已推迟。没有工作流会发布 Rust 二进制，`.github/workflows/release.yml` 和发布页面仍在描述 Python 版发布（见 [`release-checklist.md`](release-checklist.md) 顶部的说明）。下面这些步骤对升版本号仍然有效：
+发布已推迟。`.github/workflows/release.yml` 把 Rust 二进制打成五个平台各一个 wheel，推送 tag 时发布，但它还没有在 GitHub 上跑过（见[第一次打 tag 之前](release-recovery.zh-CN.md#第一次打-tag-之前)）。推送 tag 会再跑一遍 `Tests`，构建并冒烟测试这五个 wheel，然后发布。按顺序的步骤见 [`release-checklist.md`](release-checklist.md)。简要如下：
 
 - 先执行 `export UV_FROZEN=1`，整个升版本过程一直保留。设了它，`uv` 不会改写 `uv.lock`。不设的话，本机的 uv 配置若把某个包镜像设成默认索引，就会改写锁文件。
 - 同步版本（参数不带 `v`）：`uv run python scripts/bump_version.py X.Y.Z`
