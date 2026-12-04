@@ -178,6 +178,36 @@ async fn a_task_the_web_ui_refuses_to_close_stays_listed_and_still_has_its_push_
 }
 
 #[tokio::test]
+async fn a_refused_close_does_not_stop_the_closes_that_follow() {
+    // The exit may stop for one reason only: the budget is gone. Here the Web UI refuses the close
+    // of `second` at once, with the whole budget left, and `third` and `fourth` are still asked.
+    let rig = Rig::start(Timings::default()).await;
+    rig.web.answer_close_of("second", 500);
+    rig.track(&["first", "second", "third", "fourth"]);
+    rig.service.shutdown().await;
+
+    assert_eq!(rig.web.closed(), ["first", "second", "third", "fourth"]);
+    assert_eq!(
+        rig.service.inflight().len(),
+        1,
+        "only `second` stays listed"
+    );
+    let events = rig.journal.events();
+    let retracted: Vec<&str> = events
+        .iter()
+        .filter_map(|event| event.strip_prefix("retract "))
+        .map(|event| event.split(' ').next().unwrap_or_default())
+        .collect();
+    assert_eq!(retracted, ["first", "second", "third", "fourth"]);
+    assert!(
+        events
+            .last()
+            .is_some_and(|last| last.starts_with("release lease")),
+        "the lease is given back after a refused close: {events:?}"
+    );
+}
+
+#[tokio::test]
 async fn a_task_the_web_ui_no_longer_knows_counts_as_closed() {
     let rig = Rig::start(Timings::default()).await;
     rig.web.answer_close_with(404);
@@ -225,7 +255,9 @@ async fn the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on() {
 
     let started = Instant::now();
     rig.service.shutdown().await;
-    // The exit takes about the budget and not much more.
+    // The exit takes about the budget and not much more. A timer never ends early, so the lower
+    // bound holds on any machine: `second` is given what is left of the budget, not less.
+    assert!(started.elapsed() >= ms(550), "{:?}", started.elapsed());
     assert!(started.elapsed() < ms(1500), "{:?}", started.elapsed());
 
     // `first` is closed. `second` gets the time that remains and times out. `third` never gets a
