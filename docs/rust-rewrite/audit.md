@@ -449,7 +449,7 @@ g_page_a webkit 231/231
 g_page_b webkit 103/103
 g_page_c webkit 66/66
 
-$ [round1/16-browser-k-matrix] exit 1, 890 s   (run-all.sh --only k_matrix: 108 cells per engine)
+$ [round1/16-browser-k-matrix] exit 1, 890 s   (run-all.sh --only k_matrix: 108 cells per engine; Chromium also runs the K-03 measure, which is why it counts 109)
 k_matrix chromium 109/109
 k_matrix webkit 107/108
   [webkit] K-matrix FAIL  phone light zh-TW viewer  (dom: 1 differences)
@@ -594,7 +594,7 @@ npm notice run ai-intervention-agent@1.9.2 lint
 npm notice run eslint .
 ```
 
-- Python 后端与手写页面 JS 已从分支移除。清单在 `cutover/files.tsv`（每个路径一行：保留、移除、改写、拆分），测试清单在 `cutover/tests-done-a.tsv`、`tests-done-b.tsv`。
+- Python 后端与手写页面 JS 已从分支移除。清单在 `cutover/files.tsv`（一条规则一行，按路径模式，共 87 行：保留 54、改写 17、生成 13、推迟 2、移除 1），测试清单在 `cutover/tests-done-a.tsv`、`tests-done-b.tsv`。
 - 构建、CI、文档与安装说明已更新：`.github/workflows/test.yml`（fmt、clippy、ui、test、contract、tools 六个任务），`Makefile`，`README` 的安装一节（从源码构建：`cargo xtask build-ui`，再 `cargo install --locked --path crates/ai-intervention-agent`），`docs/deployment`（长驻用 `ai-intervention-agent web --host --port`）与其余 `docs/`，记录在 `docs/rust-rewrite/api/cutover-docs-*.md`。
 - **没有更新的是发布。** `.github/workflows/release.yml`、`docs/release-checklist.md`、`docs/release-recovery*.md` 还是 Python 时代的 sdist、wheel、PyPI 流程，`release.yml` 里调用已移除的 `scripts/ci_gate.py` 与 `uv build`。两份文档的开头有一条「发布暂缓」的横幅，说明它们记录的是 Python 包的发布，不是 Rust 二进制的发布。发布本身延后（用户的话是「先不发布，在分支里面继续」），见「需要用户决定的事」第 3 条。
 - VS Code 扩展（TypeScript，原样保留）连得上 Rust 服务。`tools/vscode-connect/run.sh` 同时对 Rust 服务和 Python 基线跑扩展宿主的辅助函数和 webview 页面，并并排打印两边的回答。
@@ -613,7 +613,7 @@ npm notice run eslint .
 | 2 | A MCP 与进程协作 | Gemini 3.1 Pro | 失败两次（超时，然后连接中断），没有发现。区域 A 没有被审过 | `decisions.tsv` 120 |
 | 3 | A MCP 与进程协作 | Muse Wonder | 可以签收，没有发现。它做了 3 处变异证明（简报要 5 处）；我把这 3 处一起重跑，3 个测试都变红，数字和它的报告一致。它的一条备注（50 次作答里 43 次对上）我重测过：是它的驱动脚本把响应体截在 3,000 字符造成的，不是产品问题 | `decisions.tsv` 133、134，`evidence/review3-a-wakeup-probe.txt` |
 | 3 | C 浏览器页面 | GLM 5.3 | 可以签收，1 条 P3（C1：页面代码起不来时只剩一个死外壳），已修，有红绿两次的浏览器证据 | `decisions.tsv` 131、132，`evidence/review3-c1-no-wasm.txt` |
-| 3 | E 文档与决策记录（本文件） | 【待填】 | 【待填】 | 【待填】 |
+| 3 | E 文档与决策记录（本文件） | GLM 5.3 | 可以签收，6 条 P3（E1 到 E6：files.tsv 的描述、一条决定行里的数字、控制台计数的措辞、性能文档里过时的页面大小、清单行数、审计漏记的三处宽容或例外），全部属实，已修 | `decisions.tsv` 144、145，`evidence/reviews/round3-e-glm.md` |
 
 第 3 轮的 A 与 C 区由 Muse 与 GLM 补审，替掉掉线的 Gemini 与 DeepSeek，用户在 12 月 4 日同意。写代码的模型是 Claude（Anthropic）。Muse（Meta）、GLM（Z.ai）、DeepSeek、Gemini（Google）与它不同厂商。Claude Sonnet 5.5 审的 B 数据层与写代码的模型同一厂商，只当补充，不算异厂商审阅。所以 B 数据层（任务队列、配置、通知、图片）没有异厂商的专门审阅，这是一个缺口，见「需要用户决定的事」。
 
@@ -655,7 +655,7 @@ npm notice run eslint .
 | 页面 | `theme-color` 的 meta 在 WASM 页面启动时设置，旧页面在 `DOMContentLoaded` 里设置。页面从第一帧起都是深色，只有手机浏览器的工具栏颜色晚一会儿才变 | 修它要在 HTML 外壳里放一段内联脚本 | `decisions/ui-parity-a.tsv:12` |
 | 页面 | 控制台里读取失败的行把名字和消息写成一段文字；`&notanentity;` 的解析；一个答案缺少 `remaining_time` 与 `auto_resubmit_timeout` | 209 个回放场景里唯一接受的差别，页面在这种情况下不起倒计时并记一行 | `decisions/ui-s5-composer.tsv:39`、`ui-s7-render.tsv:19`、`29` |
 | 页面 | `comrak`（只在主机测试里用）保留含图片或链接的 alt 文本，`marked` 把它压平 | 两者都只给出一张没有链接、旁边没有文字的图 | `decisions/gap-images.tsv:11` |
-| 页面 | 控制台里的诊断行比旧页面少。例：读反馈提示失败时，旧页面写一条 `console.warn`，Rust 页面什么也不写。旧页面里字面文字可查的 128 处 `console.warn`/`console.error`，在 Rust 页面源码里找得到前 28 个字符的有 58 处，找不到的有 70 处（静态扫描，只是下限） | 这些行只给开发者看，用户看不到，也没有检查拿它们当判据。为它们改产品代码会让终版验证作废 | `decisions.tsv` 里 `final verification` 的最后一行，`evidence/final-console-twins.txt` |
+| 页面 | 控制台里的诊断行比旧页面少。例：读反馈提示失败时，旧页面写一条 `console.warn`，Rust 页面什么也不写。旧页面里字面文字可查的 128 处 `console.warn`/`console.error`：在 Rust 页面源码里找得到前 28 个字符的有 58 处；另有 4 处是 `MathJax render failed:`，页面仍加载的 `mathjax-loader.js` 照旧打印；其余 66 处找不到。这是静态近似计数，既不是下限也不是上限：换了措辞的会算成找不到，首参不是字面量的没有扫 | 这些行只给开发者看，用户看不到，也没有检查拿它们当判据。为它们改产品代码会让终版验证作废 | `decisions.tsv` 里 `final verification` 的最后一行，`evidence/final-console-twins.txt` |
 | 浏览器引擎 | WebKit 的 Tab 键跳过按钮；WebKit 给宽 JPEG 的字节数相差 10 字节 | 引擎在 Playwright 下的设置，旧页面一样 | `decisions/ui-s5-composer.tsv:41`、`ui-s6-images.tsv:16` |
 
 测试一侧还有一组为了在 Linux 与新版 Unicode 上通过而做的改动：大小写不敏感文件系统的别名、errno 对照、状态目录长度补齐、Unicode 18 与 Node 的 Unicode 17 之间 41 个字母的允许名单。它们不改变产品行为，记在 `decisions.tsv` 122 到 128。工具链固定在 1.100.1 的一个后果是：`vectors_ui_jscompat` 在 Unicode 17 的工具链（1.94.0）上也通过，在更新的 Unicode 上会失败并给出提示，要再录向量。
@@ -688,6 +688,14 @@ npm notice run eslint .
 
 产品运行时没有一行 Python，也不需要 Python。`pyproject.toml` 没有构建后端（`[tool.uv] package = false`），只管开发工具的依赖。
 
+## 测试台的宽容之处
+
+下面三处让一次验证比字面上更容易通过，或者让输入写得更短。每一处都有决定行。
+
+- **契约验证器对慢场景重试。** 一个场景失败，且这次运行超过 10 秒时，验证器再跑一次，最多两次（`crates/aiia-contract/src/suite.rs` 的 `SLOW_RETRIES`）。原因是限流窗口从第一个请求起算 60 秒，慢场景会跨过窗口，而这不是行为差异（`decisions.tsv:56`）。快的运行失败一次就算失败。每次重试会向 stderr 打一行 `failed after a slow run`。终版验证的全部日志里没有这一行（`rg -c "failed after a slow run" docs/rust-rewrite/evidence/final` 没有输出），所以「284 个全过」没有靠重试。
+- **MCP 场景的 `$repeat`。** 场景文件里可以写 `{"$repeat": [文本, 次数]}`，运行时展开成文本重复相应次数（上限 64 MiB）。原因是一个 1 MB 的字面量超过预提交钩子的 500 KB 上限（`decisions.tsv:33`）。展开后与字面量一样。
+- **MCP 验证器在等到的消息之后停 250 毫秒。** 见「已知不稳定的测试」里讲 MCP 验证器的那一行，以及「需要用户决定的事」第 11 项。
+
 ## 已知不稳定的测试
 
 下面这些在机器忙的时候偶尔失败，单独跑都通过。
@@ -698,7 +706,7 @@ npm notice run eslint .
 | `service_manager` 的个别用例 | 定时器竞争 | 已改成轮询一次，不再和 1 毫秒的定时器赛跑，但整套并行跑得很满时仍可能超时 |
 | `service_client` 的个别用例 | 端口与超时 | 同上 |
 | 浏览器脚本里的 A-04（s1，Chromium） | 一次整套运行里 `GET /api/tasks` 报 `net::ERR_ABORTED` | 单独起页面 12 次（空闲）加 10 次（20 个满负荷循环同时跑）都没有重现，没有修，记为不稳 |
-| 浏览器脚本里的 C-05（旧页面）、S5-height（`page.goto` 超时 30 秒）、`k_matrix` 里 WebKit 的一格（`phone light zh-TW viewer`）的 DOM 差 | 第 1 轮整套运行里各失败一次，当时机器在换页（交换区 6.7 GB / 8 GB，负载最高 51） | 第 2 轮与单独跑都通过。它们和负载有关，不和产品有关 |
+| 浏览器脚本里的 C-05（旧页面）、S5-height（`page.goto` 超时 30 秒）、`k_matrix` 里 WebKit 的一格（`phone light zh-TW viewer`）的 DOM 差 | 第 1 轮整套运行里各失败一次，当时机器很忙。我在运行中看到交换区快满、负载很高，没有存档这两个数字，所以它们不是证据 | 第 2 轮与单独跑都通过。它们和负载有关，不和产品有关 |
 | `gap_mcp_wait` 的四个定时测试（`cargo test`，Linux 容器） | 第 1 遍 Linux 运行失败 2 个；同一提交在容器里循环 12 次失败 3 次，Mac 上 15 次全过 | 已修（`6ec16ef9`）：窗口跟着事件流打开的时刻走。改后 Mac 10/10、容器 6 核 30/30、1 核 20/20；三个变异都被抓住。`evidence/linux-flake-cadence.txt` |
 | MCP 验证器里等消息后立刻作答的场景（`mcp-verify`，Linux，机器忙时） | 一步 `recv` 等满 20 秒。第 1 遍 Linux 运行里是 `mcp_call_answer_texts`；一个核加四个空转循环下，12 次运行失败 3 次（`mcp_call_auto_resubmit` 两次，`mcp_call_predefined_options` 一次） | 已修（`0c0d0dc4`）：测试台在等到的消息之后停 250 毫秒。同样负载下 24 次 0 失败。等待开头的窗口在产品里没动，见「需要用户决定的事」第 11 项。`evidence/mcp-wait-gap.txt` |
 
@@ -764,6 +772,7 @@ test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 - 清理构建缓存时，对 `/private/tmp` 下陈旧的 target 目录用了 `rm -rf`。目录都在仓库之外，移到废纸篓不会释放磁盘空间，而磁盘当时已经紧张（一个 target 目录长到 122 GB，见 `decisions.tsv:117`）。后来又有一次：比较重录结果的临时目录（也在 `/private/tmp`，里面只有这次比较的临时文件）同样用了 `rm -rf`。那次没有理由，应该移到废纸篓。
 - 一个工作者在仓库里用 `rm` 删了自己生成的未跟踪备份文件 `.bak`（`decisions/cutover-pymeta.tsv` 的 `quirk` 行）。按规则应该移到废纸篓。被删的是它自己的副本，没有跟踪文件受影响。
+- 一个工作者的运行因超时被取消时，在产品代码里留下了一处试探性改动：`crates/ai-intervention-agent/src/config/model.rs` 里默认的 `bind_interface` 被改成 `0.0.0.0`（它在试一把锁：改产品，看测试变红）。基线的默认值是 `127.0.0.1`。我在提交遗留文件之前把它还原了，并在后续简报里加了规则：试探改动要在读结果的同一条命令里撤销，每次提交前看 `git diff --stat`。记录：`decisions.tsv:79`。
 - 在 `ty` 钩子还会因为录制器导入已移除的包而失败的阶段，若干提交用了 `SKIP=ty-check`（逐次跳过一个钩子）。没有用过 `--no-verify`。合并 pymeta 之后，25 个钩子不跳过任何一个就全绿。
 - 没有升级版本号（仍是 1.9.2），没有 `git push`，没有碰 `main` 的目录。
 - 审阅者的运行记录，不隐瞒失败：第 2 轮 Gemini 审 A 区失败两次，没有发现；第 2 轮 DeepSeek 审 C 区只完成一部分；第 3 轮 Muse 审 A 区第一次以「Model not available. This model provider is not supported in your region」结束（退出码 1），GLM 审 C 区第一次以「Connection failed repeatedly」结束（退出码 1，1595 秒）。随后两个重试被 agent-worker 的常驻进程重启取消（退出码 143，不是模型的问题），改用 `--no-daemon` 重跑后都跑完了。这些失败的运行没有产出，不计入上表。

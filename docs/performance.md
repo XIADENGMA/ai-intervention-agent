@@ -108,14 +108,15 @@ cargo xtask size-gate
 
 ```text
 file                raw        gzip      brotli
-boot.js             634         403         323
-app.js           132707       20052       16509
-app_bg.wasm     1317415      516054      408136
-total           1450756      536509      424968
+boot.js            1698         906         701
+app.js           137168       20184       16601
+app_bg.wasm     1289077      505248      401551
+total           1427943      526338      418853
 budget 430 KB = 430000 bytes brotli: ok
 ```
 
-The total is 5,032 bytes under the budget. `--budget-kb N` tries another budget, and `--dir DIR`
+The total is 11,147 bytes under the budget. The numbers depend on the compiler and the platform:
+the same commit gives 419,489 on Linux. `--budget-kb N` tries another budget, and `--dir DIR`
 reads another folder.
 
 `cargo xtask size-report` builds the page once more with its function names kept and prints where

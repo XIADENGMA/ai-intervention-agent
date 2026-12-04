@@ -9,7 +9,8 @@ The script below reads every console.warn and console.error call of the old page
 literal (the static/js files of the tag python-oracle-final, without the .min.js files and the vendor libraries).
 For each one it looks for the first 28 characters of the literal in the sources of the crates aiia-ui*. The scan is
 approximate: a text that is not found can have another wording in Rust, and a call that cannot happen in Rust (a
-browser API that Rust does not call) has no twin on purpose. It is a lower bound for the difference, not a verdict.
+browser API that Rust does not call) has no twin on purpose. It is an approximate count, not a verdict. It is not a
+lower bound either (see "Review E3" at the end of this file).
 
 """For every console.warn / console.error call of the old page whose first argument is a string
 literal, look for the first 28 characters of that literal in the Rust UI sources. Static, approximate."""
@@ -126,3 +127,52 @@ What this means
   "[aiia]" lines, and the K-02 summary of every browser script counts the errors and warnings that no check allowed.
 - Severity low, confidence high for the one line that was read in the source, medium for the others (static scan).
 - The audit lists this under the points for the user: port the lines that make sense, or leave them out.
+
+Review E3 (GLM 5.3, round 3, area E)
+------------------------------------
+The review found that "lower bound" was the wrong word. The scan above reads only the Rust sources of the crates
+`aiia-ui*`. The Rust page also loads JavaScript that prints console lines: `src/ai_intervention_agent/static/js/
+mathjax-loader.js` prints "MathJax render failed:" at lines 51 and 61. A text that only such a file prints counts as
+"not found". A text whose wording changed in Rust counts as "not found" too, and a call whose first argument is not a
+literal is not scanned. The first two errors make the count of differences too high, the last one makes it too low.
+So the count is neither a lower nor an upper bound. It is approximate.
+
+The same scan with the shipped JavaScript of the Rust page added to the text that it searches (`mathjax-loader.js`,
+`notification-service-worker.js`, `crates/aiia-ui/loader/boot.js`):
+
+"""Same scan, run from the root of the branch. The old page is the oracle worktree."""
+import pathlib, re
+old = pathlib.Path("/private/tmp/aiia-oracle/src/ai_intervention_agent/static/js")
+skip = re.compile(r"(\.min\.js|lottie|tex-mml|marked|prism|mathjax\.js$)")
+rust_text = "\n".join(p.read_text(errors="replace") for p in pathlib.Path("crates").glob("aiia-ui*/src/**/*.rs"))
+shipped = ["src/ai_intervention_agent/static/js/mathjax-loader.js",
+           "src/ai_intervention_agent/static/js/notification-service-worker.js",
+           "crates/aiia-ui/loader/boot.js"]
+js_text = "\n".join(pathlib.Path(s).read_text(errors="replace") for s in shipped)
+call = re.compile(r"console\.(warn|error)\(\s*(?:`([^`]*)`|\"((?:[^\"\\]|\\.)*)\"|'((?:[^'\\]|\\.)*)')", re.S)
+rows = []
+for p in sorted(old.glob("*.js")):
+    if skip.search(p.name):
+        continue
+    text = p.read_text(errors="replace")
+    for m in call.finditer(text):
+        lit = re.sub(r"\$\{[^}]*\}", "", next(g for g in m.groups()[1:] if g is not None)).strip()
+        key = lit[:28].strip()
+        if len(key) >= 8:
+            rows.append((p.name, text.count("\n", 0, m.start()) + 1, key, key in rust_text, key in js_text))
+missing = [r for r in rows if not r[3]]
+print("total", len(rows), "found in rust", len(rows) - len(missing), "not found", len(missing),
+      "of these found in shipped JS", sum(1 for r in missing if r[4]))
+for r in missing:
+    if r[4]:
+        print("  ", r[:3])
+
+Output:
+total 128 found in rust 58 not found 70 of these found in shipped JS 4
+   ('app.js', 727, 'MathJax render failed:')
+   ('mathjax-loader.js', 51, 'MathJax render failed:')
+   ('mathjax-loader.js', 61, 'MathJax render failed:')
+   ('multi_task.js', 3066, 'MathJax render failed:')
+
+So 58 of the 128 have a twin in the Rust sources, 4 more print through the shipped `mathjax-loader.js`, and 66 have
+no twin by this count. The audit states these three numbers.

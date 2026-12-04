@@ -13,6 +13,8 @@
 | `linux/` | `0c0d0dc4` | The second Linux run, on the commit with the two test-bench fixes. All 12 stages exit 0. |
 | `scripts/` | | The scripts that produced the logs, and the helpers that wrote the audit. They have the suffix `.txt` so that nothing runs by accident. In each copy the first line `#!...` is turned into a comment that starts with `# original first line:`, because the repository's hook `check-shebang-scripts-are-executable` refuses a shebang in a file that is not executable. To run one, copy it, drop the suffix, put the original first line back, and read it first: the paths in it are the paths of the machine that ran it. |
 
+The audit was filled from these logs by `scripts/audit-fill.py.txt` and `audit-manual.py.txt`, and its counts were refreshed by `audit-apply-counts.py.txt`. After the review of area E it was edited by hand in a few places (the decision rows `decisions.tsv:144` and `:145` say where).
+
 Between the first and the second Linux run, product code did not change. Only four test and test-bench files changed (`crates/ai-intervention-agent/tests/gap_mcp_support/mod.rs`, `crates/ai-intervention-agent/tests/gap_mcp_wait.rs`, `crates/aiia-contract/src/mcp/run.rs`, `crates/aiia-contract/src/mcp/scenario.rs`). The audit has the command that proves it.
 
 ## Cuts

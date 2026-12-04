@@ -100,14 +100,14 @@ cargo xtask size-gate
 
 ```text
 file                raw        gzip      brotli
-boot.js             634         403         323
-app.js           132707       20052       16509
-app_bg.wasm     1317415      516054      408136
-total           1450756      536509      424968
+boot.js            1698         906         701
+app.js           137168       20184       16601
+app_bg.wasm     1289077      505248      401551
+total           1427943      526338      418853
 budget 430 KB = 430000 bytes brotli: ok
 ```
 
-总量比预算少 5,032 字节。`--budget-kb N` 可换一个预算试试，`--dir DIR` 可读取另一个目录。
+总量比预算少 11,147 字节。数字随编译器与平台变化：同一提交在 Linux 上是 419,489。`--budget-kb N` 可换一个预算试试，`--dir DIR` 可读取另一个目录。
 
 `cargo xtask size-report` 会再构建一次页面并保留函数名，然后打印字节的去向：按段看代码和数据，
 按 crate 和模块看代码，以及最大的函数和最大的数据段。`-n N` 设定每个列表显示的行数。它不写
