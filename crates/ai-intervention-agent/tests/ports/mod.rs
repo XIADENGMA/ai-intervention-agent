@@ -20,6 +20,14 @@
 //! of this module in the same process, cannot hold the number and takes another one. The system
 //! lets the number go when the process ends.
 //!
+//! What a number does not promise. The probe asks `127.0.0.1` only, so a listener that is bound to
+//! another address of this computer is not seen. A socket that is bound and does not listen makes
+//! Linux refuse the connection, so it counts as free. The range is free of ephemeral ports where
+//! the default ranges apply, and a system that widens them can hand the number to a connection.
+//! A program that is not a test of this crate can still take the number between the pick and the
+//! start of the child. Each held number keeps one descriptor until `release` or the end of the
+//! process, so a loop that takes many numbers should release them.
+//!
 //! The module is included by `mod ports;` in the root of a test file, or with a `#[path]` from a
 //! support module that many files share.
 

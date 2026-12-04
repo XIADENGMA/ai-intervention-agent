@@ -1,6 +1,6 @@
 //! What the port helper of the tests promises (`tests/ports/mod.rs`).
 //!
-//! Two tests start child processes. The first one is the case that failed before the helper: many
+//! Three tests start child processes. The first one is the case that failed before the helper: many
 //! threads pick a port and start a child on it at the same moment, as the tests that start the Web
 //! UI do. With a port from `bind("127.0.0.1:0")` that is dropped, a few children in a thousand find
 //! their port still bound, because a child that a thread started in that moment holds a copy of the
@@ -14,15 +14,17 @@ use std::net::TcpListener;
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// A child process runs one of the two tests below that are not tests of their own. The test name
 /// and the variable that tells it what to do. In an ordinary run the variable is not set and the
 /// test does nothing.
 const CHILD_BIND: &str = "a_child_binds_the_port_that_the_environment_names";
 const CHILD_HOLD: &str = "a_child_tries_to_hold_the_number_that_the_environment_names";
+const CHILD_LISTENER: &str = "a_child_puts_a_listener_on_a_number_of_the_range";
 const BIND_PORT: &str = "AIIA_PORTS_CHECK_CHILD_PORT";
 const HOLD_PORT: &str = "AIIA_PORTS_CHECK_CHILD_HOLD";
+const LISTENER_RUN: &str = "AIIA_PORTS_CHECK_CHILD_LISTENER";
 
 /// Run one test of this program in a child process, with one variable. True when the test ran and
 /// passed. A name that no test has makes the harness run nothing and end with success, which is why
@@ -75,6 +77,20 @@ fn threads_that_ask_at_once_get_numbers_that_differ() {
     }
 }
 
+/// Wait until nobody listens on the number, for two seconds at most. A child process that another
+/// thread of this program started while a listener was open keeps a copy of the listener until its
+/// `exec`. So in this program the end of a listener frees its number a few milliseconds later.
+fn nobody_listens_soon(port: u16) -> bool {
+    let end = Instant::now() + Duration::from_secs(2);
+    while !ports::nobody_listens(port) {
+        if Instant::now() >= end {
+            return false;
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    true
+}
+
 #[test]
 fn a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it() {
     let listener = TcpListener::bind(("127.0.0.1", 0)).expect("a listener");
@@ -85,9 +101,66 @@ fn a_listener_makes_a_number_one_that_is_in_use_and_its_end_frees_it() {
     );
     drop(listener);
     assert!(
-        ports::nobody_listens(port),
+        nobody_listens_soon(port),
         "{port} counts as in use after the end of the listener"
     );
+}
+
+/// [`child_passes`] again and again, for three seconds at most, until it says yes. A child process
+/// that another thread of this program started while the number was held keeps a copy of the
+/// socket that holds it until its `exec`. So in this program a number that was let go is free for
+/// another process a few milliseconds later. A helper that never lets a number go says no every
+/// time, and the wait ends.
+fn child_passes_soon(test: &str, variable: &str, value: &str) -> bool {
+    let end = Instant::now() + Duration::from_secs(3);
+    while !child_passes(test, variable, value) {
+        if Instant::now() >= end {
+            return false;
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    true
+}
+
+#[test]
+fn a_number_of_the_range_with_a_listener_on_it_is_not_taken() {
+    // `hold` must see the listener, and nothing else may be the reason why it says no. In this
+    // program another test starts children, and a child that starts while the number is held or
+    // listened on keeps a copy of the socket until its `exec`, which makes `hold` say no for
+    // another reason. So a child process of its own makes the check, with no other thread in it.
+    assert!(
+        child_passes(CHILD_LISTENER, LISTENER_RUN, "1"),
+        "a listener on a number of the range did not stop `hold`, or its end did not free the number"
+    );
+}
+
+/// Not a test of its own. A child process of the test above runs it: a listener goes on a number
+/// of the range, `hold` must say no, and after the end of the listener it must say yes.
+#[test]
+fn a_child_puts_a_listener_on_a_number_of_the_range() {
+    if std::env::var(LISTENER_RUN).is_err() {
+        return;
+    }
+    for _ in 0..20 {
+        let port = ports::free_port();
+        ports::release(port);
+        let Ok(listener) = TcpListener::bind(("127.0.0.1", port)) else {
+            // Another program took the number between the release and the bind.
+            continue;
+        };
+        assert!(
+            !ports::hold(port),
+            "{port} was taken while a listener was on it"
+        );
+        drop(listener);
+        assert!(
+            ports::hold(port),
+            "{port} was not free after the end of the listener"
+        );
+        ports::release(port);
+        return;
+    }
+    panic!("no number of the range could be bound for the listener");
 }
 
 #[test]
@@ -102,7 +175,7 @@ fn a_number_that_this_process_holds_is_not_free_for_another_process() {
     );
     ports::release(port);
     assert!(
-        child_passes(CHILD_HOLD, HOLD_PORT, &format!("{port}:free")),
+        child_passes_soon(CHILD_HOLD, HOLD_PORT, &format!("{port}:free")),
         "another process could not hold {port} after this one let it go"
     );
 }

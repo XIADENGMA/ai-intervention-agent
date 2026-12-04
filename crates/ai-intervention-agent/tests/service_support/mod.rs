@@ -215,7 +215,9 @@ async fn any_request(State(shared): State<Arc<Shared>>, request: Request<Body>) 
 /// The number is below the range of ephemeral ports of every system (macOS and Windows start at
 /// 49152, Linux at 32768), so the `bind(0)` of another test never hands it out between the check
 /// and the use. A port that was only free a moment ago, taken from that range, can be taken by
-/// such a test, and then the check for a dead port finds a server. A socket that is bound and
+/// such a test, and then the check for a dead port finds a server. It is also below the range of
+/// the port helper of the tests (`ports`: 20000 to 29999), so it is never a number that another
+/// test program holds for a child that is about to listen on it. A socket that is bound and
 /// does not listen would hold the number, but macOS drops a connection to it without an answer,
 /// so the client waits for its timeout instead of being refused.
 pub fn dead_port() -> u16 {
@@ -224,12 +226,12 @@ pub fn dead_port() -> u16 {
     for _ in 0..500 {
         let call = CALLS.fetch_add(1, Ordering::Relaxed);
         let seed = std::process::id().wrapping_mul(2_654_435_761) ^ call.wrapping_mul(40_503);
-        let port = u16::try_from(10_000 + seed % 20_000).expect("below 30000");
+        let port = u16::try_from(10_000 + seed % 10_000).expect("below 20000");
         if std::net::TcpListener::bind(("127.0.0.1", port)).is_ok() {
             return port;
         }
     }
-    panic!("no free port between 10000 and 30000");
+    panic!("no free port between 10000 and 20000");
 }
 
 /// A target on this computer at `port`, with the settings of a default configuration.
