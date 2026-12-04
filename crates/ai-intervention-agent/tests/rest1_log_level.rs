@@ -106,6 +106,8 @@ async fn post_level(app: &Router, level: &str) -> (u16, String) {
 #[tokio::test]
 async fn a_bus_that_fails_does_not_undo_the_level_or_turn_the_answer_into_an_error() {
     capture_logs();
+    // The level goes to DEBUG, and the switch writes a line to the stderr of the process.
+    logging::global().set_sink(Box::new(std::io::sink()));
     let before = logging::current_level().root_level;
     let _restore = LevelGuard(before.clone());
     let clock = Arc::new(BreaksTheBus {
