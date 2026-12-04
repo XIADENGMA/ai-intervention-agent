@@ -1,0 +1,30 @@
+# original first line: #!/bin/bash
+# usage: loaded-loop.sh <commit> <runs> <cpus> <burners> <test target> <test filter>
+# Builds the test program of one target in the container with 6 CPUs, then lowers the container to <cpus> CPUs, starts <burners>
+# busy loops in it and runs the test program <runs> times with the filter. The output is logs/99-custom.log. Run it detached.
+set -u
+commit="$1"; runs="$2"; cpus="$3"; burners="$4"; target="$5"; filter="$6"
+base=/private/tmp/linux-check
+rm -f "$base/logs/go"
+export CUSTOM='
+cargo test -p ai-intervention-agent --test '"$target"' --no-run 2>&1 | tail -2
+exe=$(cargo test -p ai-intervention-agent --test '"$target"' --no-run 2>&1 | grep -o "(/target[^)]*/'"$target"'-[0-9a-f]*)" | tr -d "()" | head -1)
+echo "executable $exe"
+echo COMPILED
+while [ ! -e /logs/go ]; do sleep 1; done
+for b in $(seq 1 '"$burners"'); do ( while :; do :; done ) & done
+pass=0; fail=0
+for i in $(seq 1 '"$runs"'); do
+  out=$("$exe" '"$filter"' --exact 2>&1)
+  if echo "$out" | grep -q "test result: ok. 1 passed"; then pass=$((pass+1)); else fail=$((fail+1)); echo "run $i: FAILED"; echo "$out" | grep -E -A3 "panicked at" | head -6; fi
+done
+echo "passed $pass, failed $fail of '"$runs"'"
+kill $(jobs -p) 2>/dev/null
+'
+export LINUX_CPUS=6
+( while ! grep -q COMPILED "$base/logs/99-custom.log" 2>/dev/null; do sleep 2; done
+  docker update --cpus "$cpus" aiia-linux-check
+  touch "$base/logs/go"
+  echo "lowered to $cpus CPUs at $(date +%T)" >> "$base/logs/loaded-loop.txt" ) &
+cd "$base" && bash run.sh "$commit"
+wait

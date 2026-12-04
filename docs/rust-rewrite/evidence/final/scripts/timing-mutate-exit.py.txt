@@ -1,0 +1,20 @@
+import pathlib, sys
+p = pathlib.Path("crates/ai-intervention-agent/src/mcp/feedback.rs")
+t = p.read_text()
+kind = sys.argv[1]
+if kind == "no-deadline":
+    old = """            let left = deadline.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                break;
+            }
+"""
+    new = """            let _ = deadline;
+            let left = SHUTDOWN_CLOSE_REQUEST_TIMEOUT;
+"""
+elif kind == "no-limit":
+    old = "            let limit = left.min(SHUTDOWN_CLOSE_REQUEST_TIMEOUT);\n"
+    new = "            let _ = left;\n            let limit = SHUTDOWN_CLOSE_REQUEST_TIMEOUT;\n"
+else:
+    raise SystemExit("unknown mutation")
+assert t.count(old) == 1
+p.write_text(t.replace(old, new))

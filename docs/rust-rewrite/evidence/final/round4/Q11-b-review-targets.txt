@@ -1,0 +1,121 @@
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.88s
+     Running tests/config_atomic_write.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/08341d772f6b5192/out/config_atomic_write-08341d772f6b5192)
+
+running 26 tests
+test a_missing_directory_is_the_callers_to_create ... ok
+test a_failed_flush_fails_the_write_and_leaves_the_old_file ... ok
+test a_failing_cleanup_does_not_hide_the_error ... ok
+test a_platform_other_than_windows_never_waits ... ok
+test a_busy_target_is_retried_until_it_is_free ... ok
+test an_interrupt_during_the_wait_leaves_no_temporary_file ... ok
+test a_target_that_stays_busy_fails_with_its_own_error_in_under_half_a_second ... ok
+test a_refused_write_of_the_network_security_section_leaves_nothing_behind ... ok
+test a_write_that_copies_no_mode_still_writes ... ok
+test a_new_file_is_owner_only_whatever_the_umask ... ok
+test a_network_security_save_keeps_the_mode_of_the_file_it_replaces ... ok
+test the_call_sites_call_the_helper_and_hold_no_copy_of_the_sequence ... ok
+test a_bare_file_name_works ... ok
+test the_data_is_flushed_and_synced_before_the_rename ... ok
+test the_new_content_replaces_the_old_and_nothing_else_is_left ... ok
+test the_temporary_file_is_named_after_the_caller_and_sits_beside_the_target ... ok
+test without_it_the_new_file_is_owner_only ... ok
+test the_task_file_is_always_owner_only ... ok
+test the_encoding_does_not_depend_on_the_locale ... ok
+test any_other_failure_is_raised_at_once ... ok
+test the_file_is_flushed_once_after_the_write_and_before_the_rename ... ok
+test a_failure_at_any_step_leaves_the_old_file_and_nothing_else ... ok
+test the_bytes_on_disk_are_the_text_in_utf8 ... ok
+test a_config_save_keeps_the_mode_of_the_file_it_replaces ... ok
+test keep_existing_mode_keeps_the_mode_of_the_file_it_replaces ... ok
+test a_restore_keeps_the_mode_of_the_file_it_replaces ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/config_owner_only.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/5cbcd7e6766d5273/out/config_owner_only-5cbcd7e6766d5273)
+
+running 21 tests
+test restrict_to_owner_narrows_and_never_raises ... ok
+test an_existing_file_is_rewritten_in_full_and_keeps_its_mode_by_default ... ok
+test an_existing_file_is_tightened_before_the_first_byte_is_written ... ok
+test no_temporary_file_is_left_beside_the_inflight_file ... ok
+test tighten_existing_narrows_an_existing_file ... ok
+test a_new_backup_with_the_api_token_is_owner_only ... ok
+test when_the_open_file_cannot_be_narrowed_the_path_is_narrowed_after_the_write ... ok
+test a_world_readable_inflight_file_from_an_older_version_is_replaced_by_a_private_one ... ok
+test the_backup_still_restores ... ok
+test an_api_token_saved_through_network_security ... ok
+test a_bark_key_saved_through_the_manager ... ok
+test a_leftover_temporary_file_from_an_older_version_does_not_leak_its_mode ... ok
+test an_older_world_readable_backup_is_tightened_when_it_is_overwritten ... ok
+test just_loading_it_changes_nothing ... ok
+test saving_a_secret_keeps_the_mode_the_user_or_an_older_version_left ... ok
+test a_new_file_is_created_owner_only_whatever_the_umask ... ok
+test a_backup_is_owner_only_under_umask_zero ... ok
+test a_json_default_file_is_owner_only ... ok
+test the_file_with_the_notification_text_is_owner_only ... ok
+test a_file_made_from_the_template_is_owner_only ... ok
+test the_toml_written_by_the_migration_is_owner_only ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/config_toml_value_limits.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/1b11495ce96d9543/out/config_toml_value_limits-1b11495ce96d9543)
+
+running 3 tests
+test the_limits_of_64_bits_themselves_are_read ... ok
+test a_date_or_time_becomes_its_text ... ok
+test an_integer_beyond_64_bits_makes_the_whole_text_unreadable ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/notify_inflight_writers.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a55ebecbfbf5ce1a/out/notify_inflight_writers-a55ebecbfbf5ce1a)
+
+running 2 tests
+test a_write_does_not_depend_on_a_fixed_temporary_name ... ok
+test two_writers_and_a_reader_never_meet_a_half_written_record ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/open_b_inflight_directory.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/bc19576727ad7d95/out/open_b_inflight_directory-bc19576727ad7d95)
+
+running 7 tests
+test a_config_without_a_file_gives_the_manager_no_folder ... ok
+test a_folder_without_write_permission_never_hurts_a_send ... ok
+test a_folder_that_cannot_be_written_never_hurts_a_send ... ok
+test a_restart_after_a_crash_sees_what_was_in_flight ... ok
+test the_mcp_process_keeps_the_file_beside_its_config_file ... ok
+test two_events_in_flight_and_one_finishes_leave_the_other_on_disk ... ok
+test real_process::the_web_ui_keeps_the_file_beside_its_config_file ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.20s
+
+     Running tests/open_b_inflight_load.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/fe4034a7749255fc/out/open_b_inflight_load-fe4034a7749255fc)
+
+running 5 tests
+test a_file_that_is_not_there_gives_an_empty_list_and_no_warning ... ok
+test a_valid_file_still_loads_a_fresh_event_without_a_warning ... ok
+test a_file_that_the_owner_may_not_read_gives_an_empty_list_and_one_warning ... ok
+test a_directory_in_the_place_of_the_file_gives_an_empty_list_and_one_warning ... ok
+test a_file_that_is_damaged_or_of_another_layout_is_told_once_or_not_at_all ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tasks_restore_divergence.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/09d210c658872de0/out/tasks_restore_divergence-09d210c658872de0)
+
+running 3 tests
+test the_same_file_without_the_odd_value_restores ... ok
+test a_countdown_beyond_64_bits_drops_that_task_only ... ok
+test a_file_with_a_value_serde_refuses_is_quarantined_whole ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vectors_notify_manager.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/ada210377d89ca88/out/vectors_notify_manager-ada210377d89ca88)
+
+running 5 tests
+test time_stamps_are_written_as_python_writes_them ... ok
+test latency_buckets_count_as_python_counts ... ok
+test rates_are_rounded_as_python_rounds ... ok
+test old_files_are_read_as_python_reads_them ... ok
+test scenarios_run_as_in_python ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.47s

@@ -1,22 +1,14 @@
-# base commit 7aa7447a0bf382e693c612123006fe10b91e7d0c, the tree that the fix changes. The fix is the next commit.
+# the failing run: round 4 on 7aa7447a0bf382e693c612123006fe10b91e7d0c. The fix: commit ddf6e12bc95208cf5f7cf51cbfd58d0330195936 (tests/ports/mod.rs and the seven helpers that call it).
 # machine: Darwin 27.2.0, 16 CPUs, rustc 1.100.1 (20ddd0171 2026-11-25)
 # files that the experiments use are in docs/rust-rewrite/evidence/final/scripts/ as port-race-*.txt
 
 ## what failed
 # round 4 of the final verification on the Mac, stage Q06 (cargo test --workspace --no-fail-fast), the only red test of the round:
-# docs/rust-rewrite/evidence/final/round4/Q06-test.txt, lines 4720 to 4749
+# docs/rust-rewrite/evidence/final/round4/Q06-test.txt, lines 1861 to 1882 (the copy leaves out the lines `test <name> ... ok`)
      Running tests/web_process.rs (/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent/a8e691ebb7897666/out/web_process-a8e691ebb7897666)
 
 running 9 tests
-test a_port_in_use_stops_the_start_with_status_one_and_the_words_of_werkzeug ... ok
-test an_output_file_that_cannot_be_written_ends_the_run_with_status_one ... ok
-test the_config_stops_before_the_queue_cleanup ... ok
 test a_process_on_another_port_does_not_take_the_tasks_of_this_one ... FAILED
-test the_answer_goes_to_the_output_file_when_one_is_asked_for ... ok
-test a_task_that_waits_is_still_there_after_a_stop_and_a_start ... ok
-test a_session_over_ssh_or_in_wsl_gets_the_hint_for_a_loopback_host ... ok
-test a_stop_signal_ends_the_run_with_status_zero_and_the_summary ... ok
-test an_edit_of_the_config_file_reaches_the_events_and_the_open_tasks ... ok
 
 failures:
 
@@ -219,6 +211,27 @@ thread 'threads_that_ask_at_once_get_numbers_that_differ' (73643603) panicked at
 assertion `left == right` failed: a number was given out twice
 test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
 ## the helper is restored (byte for byte)
+
+## the whole suite on the fix commit ddf6e12b
+# Mac round 5 (final/round5/Q06-test.txt, cargo test --workspace --no-fail-fast): 407 test binaries and doc-test runs: 4398 passed, 0 failed
+# for comparison, Mac round 4 on 7aa7447a (final/round4/Q06-test.txt): 406 test binaries and doc-test runs: 4390 passed, 1 failed
+# Linux run 5 (final/linux-run5/06-test.log, container rust:1.94.0-trixie, 6 CPUs): 407 test binaries and doc-test runs: 4398 passed, 1 failed
+# Linux run 5 stages:
+00-setup exit 0 (0s): setup
+01-fmt exit 0 (1s): cargo fmt --all --check
+02-clippy exit 0 (14s): cargo clippy --workspace --all-targets --keep-going -- -D warnings
+03-build-ui exit 0 (25s): cargo xtask build-ui
+04-size-gate exit 0 (6s): cargo xtask size-gate
+05-lottie-scan exit 0 (0s): cargo xtask lottie-scan
+06-test exit 101 (643s): cargo test --workspace --no-fail-fast
+07-contract-verify exit 0 (110s): cargo xtask contract verify
+08-mcp-verify exit 0 (18s): cargo xtask contract mcp-verify
+09-mcp-slow exit 0 (65s): cargo xtask contract mcp-verify --slow
+10-coverage exit 0 (1s): cargo xtask contract coverage
+11-e2e exit 0 (62s): cargo xtask e2e
+all stages done
+# the failed tests of Linux run 5: the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on
+# That test has nothing to do with ports: the close budget test of tests/mcp_exit_path.rs had 100 ms of room. See evidence/test-timing-margins.txt.
 
 ## what changed in the tests
 # new: crates/ai-intervention-agent/tests/ports/mod.rs (the helper), crates/ai-intervention-agent/tests/ports_check.rs (7 tests of it)

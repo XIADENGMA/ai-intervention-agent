@@ -14,7 +14,7 @@ import sys
 repo = pathlib.Path(sys.argv[1])
 P = pathlib.Path("/private/tmp/portrace")
 TRASH = sorted(pathlib.Path.home().glob(".Trash/portrace-old-outs-*"))[-1]
-ROUND4 = pathlib.Path("/private/tmp/final-rerun4-out/Q06-test.txt")
+ROUND4 = repo / "docs/rust-rewrite/evidence/final/round4/Q06-test.txt"
 out = []
 
 
@@ -49,15 +49,16 @@ def run(*cmd):
     return subprocess.run(cmd, capture_output=True, text=True, cwd=repo, check=False).stdout.strip()
 
 
-base = run("git", "rev-parse", "HEAD")
-add(f"# base commit {base}, the tree that the fix changes. The fix is the next commit.")
+FAILED_RUN = "7aa7447a0bf382e693c612123006fe10b91e7d0c"
+FIX = "ddf6e12bc95208cf5f7cf51cbfd58d0330195936"
+add(f"# the failing run: round 4 on {FAILED_RUN}. The fix: commit {FIX} (tests/ports/mod.rs and the seven helpers that call it).")
 add(f"# machine: {run('uname', '-sr')}, {run('sysctl', '-n', 'hw.ncpu')} CPUs, {run('rustc', '--version') or 'rustc 1.100.1 (the toolchain of rust-toolchain.toml)'}")
 add("# files that the experiments use are in docs/rust-rewrite/evidence/final/scripts/ as port-race-*.txt")
 
 section("what failed")
 add("# round 4 of the final verification on the Mac, stage Q06 (cargo test --workspace --no-fail-fast), the only red test of the round:")
-add("# docs/rust-rewrite/evidence/final/round4/Q06-test.txt, lines 4720 to 4749")
-out.extend(raw(ROUND4, 4720, 4749))
+add("# docs/rust-rewrite/evidence/final/round4/Q06-test.txt, lines 1861 to 1882 (the copy leaves out the lines `test <name> ... ok`)")
+out.extend(raw(ROUND4, 1861, 1882))
 
 section("the cause")
 add("# The tests got a port with bind(\"127.0.0.1:0\"), read the number and dropped the listener, then started the binary on the number.")
@@ -118,6 +119,29 @@ out.extend(raw(P / "stress-v2-others.log"))
 
 section("the checks of the helper catch a helper that holds nothing (port-race-mutation.sh.txt)")
 out.extend(raw(P / "mutation.log"))
+
+def test_sum(path):
+    passed = failed = runs = 0
+    for line in pathlib.Path(path).read_text(errors="replace").splitlines():
+        m = re.match(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed;", line)
+        if m:
+            runs += 1
+            passed += int(m.group(1))
+            failed += int(m.group(2))
+    return f"{runs} test binaries and doc-test runs: {passed} passed, {failed} failed"
+
+
+section(f"the whole suite on the fix commit {FIX[:8]}")
+final = repo / "docs/rust-rewrite/evidence/final"
+add(f"# Mac round 5 (final/round5/Q06-test.txt, cargo test --workspace --no-fail-fast): {test_sum(final / 'round5/Q06-test.txt')}")
+add(f"# for comparison, Mac round 4 on {FAILED_RUN[:8]} (final/round4/Q06-test.txt): {test_sum(final / 'round4/Q06-test.txt')}")
+if (final / "linux-run5/06-test.log").exists():
+    add(f"# Linux run 5 (final/linux-run5/06-test.log, container rust:1.94.0-trixie, 6 CPUs): {test_sum(final / 'linux-run5/06-test.log')}")
+    add("# Linux run 5 stages:")
+    out.extend(raw(final / "linux-run5/summary.txt"))
+    failed_tests = re.findall(r"^test (\S+) \.\.\. FAILED$", (final / "linux-run5/06-test.log").read_text(), re.M)
+    add("# the failed tests of Linux run 5: " + (", ".join(failed_tests) or "none"))
+    add("# That test has nothing to do with ports: the close budget test of tests/mcp_exit_path.rs had 100 ms of room. See evidence/test-timing-margins.txt.")
 
 section("what changed in the tests")
 add("# new: crates/ai-intervention-agent/tests/ports/mod.rs (the helper), crates/ai-intervention-agent/tests/ports_check.rs (7 tests of it)")

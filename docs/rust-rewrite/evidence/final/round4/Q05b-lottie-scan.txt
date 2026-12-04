@@ -1,0 +1,31 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running `/private/tmp/aiia-target-lead-1100/debug/xtask lottie-scan`
+hourglass.json  26518 bytes  200x200  60 fps  300 frames
+  loaded by: no page
+  used (supported)                     count
+    fill                                  10
+    group                                 12
+    group transform                       12
+    path                                   6
+  not supported                        count  first at
+    animated property                      6  /layers/0/ks
+    ellipse                                2  /layers/5/shapes/0/it/0
+    parenting                              6  /layers/1
+    rectangle                              2  /layers/1/shapes/2/it/0
+    stroke                                 5  /layers/0/shapes/2/it/1
+  result: NOT SUPPORTED, allowed: no page loads it; it has animated properties and strokes, which the player does not draw
+
+sprout.json  445285 bytes  1200x1200  12 fps  72 frames
+  loaded by: crates/aiia-ui/src/animations.rs, crates/aiia-ui-lottie/src/player.rs
+  used (supported)                     count
+    fill                                 184
+    group                                184
+    group transform                      184
+    merge paths (no effect)               72
+    path                                 362
+    precomposition                         2
+    precomposition layer                   2
+    shape layer                          135
+  result: supported
+
+2 file(s) scanned, 0 failed

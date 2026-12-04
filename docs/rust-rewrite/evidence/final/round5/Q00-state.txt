@@ -1,0 +1,21 @@
+ddf6e12bc95208cf5f7cf51cbfd58d0330195936
+2026-12-05T00:54:16+08:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+v24.22.1
+Darwin Sigma 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+16
+ 0:54  up 7 days,  7:18, 2 users, load averages: 4.59 8.81 11.62
+--- files under crates, src, contract, Cargo.toml, Cargo.lock and rust-toolchain.toml that differ from round 4 (7aa7447a):
+ .../tests/config_bind_interface.rs                 |  10 +-
+ .../ai-intervention-agent/tests/e2e_support/mod.rs |  12 +-
+ .../tests/open_b_inflight_directory.rs             |   8 +-
+ crates/ai-intervention-agent/tests/ports/mod.rs    | 110 ++++++++++++++
+ crates/ai-intervention-agent/tests/ports_check.rs  | 165 +++++++++++++++++++++
+ .../ai-intervention-agent/tests/s1b_wasm_start.rs  |  10 +-
+ .../tests/service_support/world.rs                 |   9 +-
+ .../tests/tasks_gap_web_start.rs                   |  11 +-
+ crates/ai-intervention-agent/tests/web_process.rs  |   9 +-
+ 9 files changed, 310 insertions(+), 34 deletions(-)
+--- the same, but only the names that are not under tests/:
+(nothing above means that only tests changed; rg exit: 1)
