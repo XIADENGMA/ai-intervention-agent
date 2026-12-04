@@ -35,16 +35,6 @@ src/ai_intervention_agent/sounds/*	page-sound	keep	notification sounds; rust-emb
 src/ai_intervention_agent/templates/web_ui.html	page-template	keep	the template of the WASM page: the old script tags and the `wasm_ui` switch are gone, the loader tag is the last script; ids and classes stay	none
 src/ai_intervention_agent/templates/*.html	page-template	keep	standalone page rendered by the Rust engine; rust-embed reads `templates/` by path; `sign_in` and `not_found` also have identical copies under `web/templates/`	none
 scripts/README.md	docs	rewrite	index of scripts; it lists scripts that go and names Python tools	none
-scripts/ci_gate.py	script	remove	runs uv sync, ruff, ty, i18n checks, docs check, version check, minify, pytest and the VS Code check in one go; reads the Python package	the jobs of `.github/workflows/test.yml` (see `ci.md`)
-scripts/run_coverage.sh	script	remove	pytest coverage report for the Python package	none
-scripts/generate_docs.py	script	remove	builds `docs/api*` from Python docstrings; imports nothing but reads `src/ai_intervention_agent`	none; `cargo doc` if wanted
-scripts/silent_failure_audit.py	script	remove	counts `except Exception: pass` in `src/ai_intervention_agent` against `tests/data/silent_failure_baseline_r120.json`	cargo clippy
-scripts/perf_e2e_bench.py	script	remove	benchmarks the Python Flask app in process	none; a Rust bench is not written
-scripts/perf_gate.py	script	remove	compares bench output with the Python baseline JSON; reads no repo path	none; a Rust bench is not written
-scripts/perf_report.py	script	remove	wraps `perf_e2e_bench.py` and `perf_gate.py`	none; a Rust bench is not written
-scripts/manual_test.py	script	remove	manual run against the Python server and the `mcp` client	`ai-intervention-agent web --prompt ...` (same flags)
-scripts/smoke_test_r50.py	script	remove	starts the Python Web UI in process and reads `/api/system/sse-stats` and `/api/events`	`cargo xtask contract verify sse`
-scripts/test_mcp_client.py	script	remove	drives the Python MCP server with `fastmcp` and `httpx`	`cargo xtask contract mcp-verify`; tools/golden/mcp_client_check.py
 scripts/dependency_audit.py	script	rewrite	runs pip-audit on `uv.lock` and npm audit; the pip half goes	none yet; `cargo audit` plus the npm half
 scripts/bump_version.py	script	rewrite	bumps and checks the version in `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json` and `CITATION.cff`; add `Cargo.toml`	none; `cargo xtask bump-version` is not written
 scripts/check_i18n_orphan_keys.py	script	rewrite	finds unused locale keys by scanning `templates/` and `static/js/*.js`; the page code moves to Rust	none; scan `crates/aiia-ui*/src` instead
@@ -53,7 +43,8 @@ scripts/red_team_i18n_runtime.mjs	script	rewrite	runs `static/js/i18n.js` and `p
 scripts/{audit_todo_status,release_notes,check_changelog_diff_scope,check_changelog_freshness,check_changelog_inline_code_style,check_tag_push_safety}.py	script	keep	reads `CHANGELOG.md`, git or tags only; stdlib	none
 scripts/{check_brand_color_consistency,check_css_quote_consistency}.py	script	keep	reads the CSS files only; stdlib	none
 scripts/{check_i18n_duplicate_values,check_i18n_html_coverage,check_i18n_locale_parity,check_i18n_locale_shape,check_locales,gen_i18n_types,gen_pseudo_locale,gen_zhtw_from_zhcn}.py	script	keep	reads the locale files, the templates or the extension locales only; stdlib	none
-scripts/{check_i18n_js_no_cjk,check_i18n_ts_no_cjk,js_source_scan}.py	script	keep	scans kept page JavaScript and the extension for CJK text; stdlib. The Rust page needs its own scan	none; scan `crates/aiia-ui*/src` is not written
+scripts/{check_i18n_js_no_cjk,check_i18n_ts_no_cjk,js_source_scan}.py	script	keep	scans kept page JavaScript and the extension for CJK text; stdlib. The Rust page needs its own scan	none; `check_i18n_rs_no_cjk.py` scans `crates/aiia-ui*/src`
+scripts/{check_i18n_rs_no_cjk,rs_source_scan}.py	script	keep	scans the Rust page sources under `crates/aiia-ui*/src` for CJK text in string literals; stdlib. `rs_source_scan.py` is the Rust lexer that this check and the orphan-key and parameter checks share	none
 scripts/generate_pwa_icons.py	script	keep	builds the raster icons from the SVG files; runs a subprocess	none
 scripts/minify_assets.py	script	keep	writes `.min.js` and `.min.css` beside the sources; needs rcssmin and rjsmin	none
 scripts/precompress_static.py	script	keep	writes `.br` and `.gz` beside static files; needs brotli	none
@@ -74,7 +65,6 @@ docs/{release-checklist.md,release-recovery.md,release-recovery.zh-CN.md}	docs	d
 docs/**	docs	rewrite	names Python tools, files or commands; see docs.md	docs.md
 .github/workflows/test.yml	ci	rewrite	Python matrix 3.11-3.15 running `ci_gate.py`	new jobs; see ci.md
 .github/workflows/release.yml	ci	defer	builds wheel and sdist, publishes to PyPI and Open VSX; publishing is deferred	none
-.github/workflows/latest-deps.yml	ci	remove	runs pytest against the newest Python dependencies	none
 .github/workflows/bump_version.yml	ci	keep	runs `scripts/bump_version.py`, which stays	none
 .github/workflows/codeql.yml	ci	rewrite	analyses `python` and `javascript-typescript`	analyse `rust` and `javascript-typescript`
 .github/workflows/{actionlint,dependency-review,scorecard,vscode}.yml	ci	keep	does not read the Python package	none
@@ -85,7 +75,6 @@ docs/**	docs	rewrite	names Python tools, files or commands; see docs.md	docs.md
 .github/**	docs	keep	owners, conduct, screenshots	none
 pyproject.toml	build-config	rewrite	package metadata, build backend, dependencies and tool settings; Python stays for scripts and kept tests, so it shrinks to a tools-only project	Cargo.toml for the product
 uv.lock	build-config	rewrite	lock of the Python dependencies; regenerate after the trim	none
-MANIFEST.in	build-config	remove	sdist manifest of the Python package	none
 pytest.ini	build-config	keep	settings for the kept pytest tests (`filterwarnings = error`)	none
 .pre-commit-config.yaml	build-config	rewrite	runs ruff, ty and uv hooks; add cargo fmt and clippy hooks	see ci.md
 Makefile	build-config	rewrite	targets call `uv run` and `ci_gate.py`	cargo targets; see ci.md

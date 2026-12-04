@@ -2,7 +2,7 @@
 
 Class-scoped fixtures must be classmethods (``filterwarnings=error``).
 Pytest live-log on non-propagating loggers can hijack ``redirect_stdout``; conftest
-``snapshot_global_log_levels`` restores levels after each test.
+``snapshot_global_log_levels`` records the levels and returns the function that restores them.
 
 The Rust cutover removed the Python code that this file tested. The three tests that changed the log level through the removed logging module are gone. The tests that need no product code stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """

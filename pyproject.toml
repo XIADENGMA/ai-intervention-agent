@@ -1,7 +1,3 @@
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
 [project]
 name = "ai-intervention-agent"
 version = "1.9.2"
@@ -24,62 +20,20 @@ keywords = [
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Web Environment",
-    "Framework :: Flask",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Natural Language :: Chinese (Simplified)",
     "Natural Language :: Chinese (Traditional)",
     "Natural Language :: English",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Programming Language :: Python :: 3.15",
-    "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    # MCP SDK stack. fastmcp 4 runs on mcp 2, and ``mcp`` is imported directly
-    # (``mcp.types``, ``mcp.shared.exceptions``), so it is declared instead of
-    # being left to arrive through fastmcp. The upper bounds matter because
-    # ``uvx`` re-resolves on every start: a major SDK release renames public
-    # names (fastmcp 4 / mcp 2 dropped ``Context.list_roots`` and the camelCase
-    # attributes), and an open range would hand users a stack the tests never ran.
-    # fastmcp 4.1.2 fixes GHSA-7xgj-8392-5q4r (component authorization skipped
-    # on direct calls) and GHSA-vqqp-x5qm-5qp4 (OAuth client secret sent to an
-    # unbound issuer), so the floor sits there.
-    "fastmcp>=4.1.2,<5",
-    "mcp>=2.3.0,<3",
-    "flask>=3.1.3",
-    "flask-compress>=1.15.0",
-    # 6.0.0 fixes three CORS matching flaws: case sensitivity, inconsistent
-    # matching and regex path matching (GHSA-43qf-4rqw-9q2g, GHSA-8vgw-p6qm-5gr7,
-    # GHSA-7rxf-gvfg-47g4).
-    "flask-cors>=6.0.0",
-    "httpx>=0.28.1",
-    "platformdirs>=4.3.0",
-    "pydantic>=2.0.0",
-    "plyer>=2.1.0",
-    "psutil>=6.1.0",
-    "tomlkit>=0.14.0",
-    # 0.149.16 fixes five flaws that let a LAN peer exhaust memory, recurse without
-    # bound or corrupt the record cache (GHSA-9pgc-3ccv-5297, GHSA-phvx-9mgw-67r5,
-    # GHSA-rfg2-pjw2-56x2, GHSA-9663-mqmp-p9mm, GHSA-qc2x-6f54-m6h9). The Web UI
-    # advertises ``ai.local`` with this package.
-    "zeroconf>=0.149.16",
-    "loguru>=0.7.3",
-    "flasgger>=0.9.7",
-    # brotli precompression for static assets (br > gzip > identity in
-    # `web_ui_routes/static.py` negotiation). Saves additional 17-23% on top of
-    # gzip on our largest assets (tex-mml-chtml.js: 264 KB gz → 204 KB br).
-    # Already pulled in transitively via flask-compress[brotli], but declared
-    # here as a first-class dep so `uv sync` / `pip install ai-intervention-agent`
-    # always installs it explicitly.
+    # brotli precompression of the static assets. scripts/precompress_static.py writes the
+    # .br files and checks them, and tools/ui-dev/wasm-sizes.py sizes the page with it.
     # 1.2.1+ fixes an out-of-bounds write in the Brotli decoder
-    # (GHSA-9v8h-qqgm-4m35 / CVE-2026-111497, critical). httpx decodes
-    # ``Content-Encoding: br`` replies with this package, so the floor moves up.
+    # (GHSA-9v8h-qqgm-4m35 / CVE-2026-111497, critical). The check decompresses every .br
+    # file it reads with this package, so the floor moves up.
     "brotli>=1.2.1",
 ]
 
@@ -92,8 +46,6 @@ dev = [
     # 9.x 唯一 breaking 变更是私有 ``config.inicfg``（9.0.2 已加
     # 兼容 shim），本仓无引用，安全升级。
     "pytest>=9.0.3",
-    "pytest-cov>=6.2.1",
-    "pytest-timeout>=2.3.0",
     # pytest-xdist：CI 用 ``-n 4 --dist=loadfile``，同文件测试留在同一 worker。
     # pytest.ini 默认不开 -n，减轻本地单文件运行开销。
     "pytest-xdist>=3.6.0",
@@ -101,6 +53,17 @@ dev = [
     "ty",
     "rcssmin>=1.1.2",
     "rjsmin>=1.2.5",
+    # Kept tests import the next five, and no other dependency brings them.
+    # tests/test_declared_dependencies_match_imports_r870.py checks that each one is used.
+    # The two markdown tests skip without markdown-it-py, and a skip hides the whole file.
+    "jinja2>=3.1.2",
+    "jsonschema>=4.20.0",
+    "markdown-it-py>=4.0.0",
+    "werkzeug>=3.1.0",
+    # 0.149.16 fixes five flaws that let a LAN peer exhaust memory, recurse without
+    # bound or corrupt the record cache (GHSA-9pgc-3ccv-5297, GHSA-phvx-9mgw-67r5,
+    # GHSA-rfg2-pjw2-56x2, GHSA-9663-mqmp-p9mm, GHSA-qc2x-6f54-m6h9).
+    "zeroconf>=0.149.16",
 ]
 
 [project.urls]
@@ -112,99 +75,28 @@ Documentation = "https://github.com/xiadengma/ai-intervention-agent#readme"
 Changelog = "https://github.com/xiadengma/ai-intervention-agent/blob/main/CHANGELOG.md"
 "Release notes" = "https://github.com/xiadengma/ai-intervention-agent/releases"
 
-[project.scripts]
-# 入口指向 ``_cli_main``（不是 ``main``）：前者负责把 ``sys.argv[1:]``
-# 显式传给 ``main()``，让 argparse 解析 ``--version`` / ``--help``；
-# ``main()`` 自身保留"无参数调用 = 直接 stdio loop"的老契约，方便
-# 历史测试套件和 ``python -m ai_intervention_agent.server`` 用法。
-ai-intervention-agent = "ai_intervention_agent.server:_cli_main"
-
-# PyPA src layout：editable 与 wheel 的 import 路径一致。
-# - wheel: 单一包 ``ai_intervention_agent``，对应 ``src/ai_intervention_agent/``
-# - sdist: 见下面 ``[tool.hatch.build.targets.sdist]``：整个 ``src/ai_intervention_agent``
-#   （含 templates/static 等运行时资产）加上仓库根的模板和说明文档
-[tool.hatch.build.targets.wheel]
-packages = ["src/ai_intervention_agent"]
-
-# 首次运行把带注释的模板复制到用户配置目录（config_manager.find_default_config_template）
-[tool.hatch.build.targets.wheel.force-include]
-"config.toml.default" = "ai_intervention_agent/config.toml.default"
-
-[tool.hatch.build.targets.sdist]
-# 运行时资产在 ``src/ai_intervention_agent/``，随 wheel.packages 打进 sdist。
-# 此处再列仓库根的 TOML 模板与说明文档。
-include = [
-    "/src/ai_intervention_agent",
-    "/config.toml.default",
-    "/README.md",
-    "/LICENSE",
-]
-
-[tool.mypy]
-python_version = "3.11"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = false
-
-[[tool.mypy.overrides]]
-module = [
-    "flasgger",
-    "flasgger.*",
-    "flask_compress",
-    "flask_compress.*",
-    "flask_cors",
-    "flask_cors.*",
-    "loguru",
-    "loguru.*",
-    "plyer",
-    "plyer.*",
-    "psutil",
-    "psutil.*",
-    "rcssmin",
-    "rjsmin",
-]
-ignore_missing_imports = true
+[tool.uv]
+# The product is the Rust workspace. This file describes the Python tools only: the scripts,
+# the pytest files that stay, ruff and ty. Nothing builds or installs a Python package, so
+# uv installs the dependencies and leaves the project itself out.
+package = false
 
 [dependency-groups]
 dev = [
     "pre-commit>=4.0.0",
     # 与 ``[project.optional-dependencies].dev`` 同步（pytest 9.0.3+）。
     "pytest>=9.0.3",
-    "pytest-cov>=6.2.1",
-    "pytest-timeout>=2.3.0",
     "pytest-xdist>=3.6.0",
     "rcssmin>=1.1.2",
     "rjsmin>=1.2.5",
     "ruff>=0.8.0",
     "ty",
+    "jinja2>=3.1.2",
+    "jsonschema>=4.20.0",
+    "markdown-it-py>=4.0.0",
+    "werkzeug>=3.1.0",
+    "zeroconf>=0.149.16",
     # NOTE: 与 [project.optional-dependencies].dev 保持同步
-]
-
-[tool.coverage.run]
-# src layout：源码在 ``src/ai_intervention_agent/``，coverage 需显式列源码根。
-source = ["src/ai_intervention_agent"]
-# 测试时排除一次性 / 离线脚本，避免被算进 fail_under 红线（它们独立跑）
-omit = ["scripts/*", "tests/*", "*/test_*.py", "manual_test.py"]
-# 让 pytest-xdist / xfail 等场景正确合并多次 run 的 .coverage 数据
-parallel = true
-# 并行 coverage 中间文件写到 ``.coverage_data/``（见 .gitignore）。
-data_file = ".coverage_data/coverage"
-
-[tool.coverage.report]
-# 红线 88 是 v1.5.22 定的：当时实测约 91%，留约 3% 的退化容差，再低就阻塞 CI。
-# v1.9.1 实测约 96.9%，红线没有跟着提高。
-# 修订建议：每次主版本提升红线 +1%，但保持比实测值低至少 2%，防止偶发抖动。
-fail_under = 88
-# 报告里不再展示已 100% 覆盖的文件，把注意力收敛到真有缺口的模块
-skip_covered = true
-# 显示未覆盖的具体行号，让 reviewer 一眼定位需要补测试的位置
-show_missing = true
-# 把 pragma 注释（如 `# pragma: no cover`）当成第一类公民，便于审阅排除路径
-exclude_lines = [
-    "pragma: no cover",
-    "raise NotImplementedError",
-    "if TYPE_CHECKING:",
-    "if __name__ == .__main__.:",
 ]
 
 [tool.ruff]
@@ -245,8 +137,12 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # 测试文件允许导入不在顶部（需要先修改 sys.path）
 "tests/*.py" = ["E402", "F841"]
-# server.py 入口：允许在 import 前改 sys.path
-"src/ai_intervention_agent/server.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+# The recorders under tools/golden import the Python product and some of the test files that
+# the cutover removed. This tree holds neither, so ruff cannot see that they are first-party.
+# Name them, and the recorders keep the import order they had before the cutover.
+known-first-party = ["ai_intervention_agent", "tests"]
 
 [tool.ruff.format]
 # 使用双引号
@@ -257,6 +153,12 @@ indent-style = "space"
 [tool.ty.environment]
 # 与项目 requires-python 保持一致
 python-version = "3.11"
+
+[tool.ty.src]
+# The recorders under tools/golden import the Python product. Only the oracle tag holds that
+# code, and the recorders run in the environment of that tag, so ty cannot resolve their imports
+# here. Their jobs are deferred in docs/rust-rewrite/cutover/files.tsv.
+exclude = ["tools/golden/"]
 
 [tool.ty.terminal]
 # 更精简的输出，便于在 CI/终端阅读

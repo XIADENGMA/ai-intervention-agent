@@ -83,7 +83,7 @@ tests/test_check_tag_push_safety.py	kept		16
 tests/test_check_tag_push_safety_cve_gate_r185.py	kept		34
 tests/test_chinese_texts_keep_the_names_of_the_english_text.py	kept		17
 tests/test_ci_gate_brand_color_r103.py	kept		4
-tests/test_ci_gate_keeps_the_lock_r1112.py	kept		9
+tests/test_ci_gate_keeps_the_lock_r1112.py	kept	The lock names the checkout as virtual now, so the allowed sources say virtual instead of editable. The sanity floors fit a lock of 35 packages. Every other check is unchanged.	9
 tests/test_ci_gate_node_redteam.py	kept		5
 tests/test_ci_gate_static_asset_check_only_r456.py	kept		4
 tests/test_ci_gate_version_check_dedup_r455.py	removed	removed before this job; plan fate drop-with-python/n/a	0
@@ -140,7 +140,7 @@ tests/test_custom_sound_takes_m4a_as_browsers_report_it_r963.py	split	kept 1 of 
 tests/test_custom_sound_works_under_the_pages_csp_r1022.py	removed	covered: vector:ui_gap_page_b, vector:web_headers	0
 tests/test_cut_option_can_be_ticked_r858.py	removed	covered: vector:submit_options, rust:crates/ai-intervention-agent/tests/submit_options.rs	0
 tests/test_debounce_save_feedback_accumulates.py	split	kept 1 of 1 top-level tests or classes that read files that stay (TestDebounceSaveFeedbackAccumulates); removed the rest: they read the removed Python product or page scripts	1
-tests/test_declared_dependencies_match_imports_r870.py	open	8 of 47 fail: pyproject.toml still declares the Python dependencies that nothing imports now (pyproject cleanup is the lead)	47
+tests/test_declared_dependencies_match_imports_r870.py	rewritten	The test scanned src/ai_intervention_agent, which holds no Python now. It scans scripts, tests and tools (not tools/golden) against [project].dependencies and the dev group. The rules are the same, and a stray import of the removed package and a pytest.importorskip call are caught now. pyproject.toml declares only what these files import or run.	52
 tests/test_decorative_svgs_aria_hidden_invariant_r230.py	kept		4
 tests/test_default_config_range_parity.py	removed	rewritten in Rust: rust:crates/ai-intervention-agent/tests/config_docs_parity.rs (the template case, the countdown case and the sanity check of more than 5 ranges). The range and 范围 comments of config.toml.default are parsed the same way as before and compared with the model by the four-point probe. A field that allows zero (frontend_countdown) needs no special rule for its edges, because lo-1 is 9; what zero does is a case of its own: 0, -5, 1, 9, 10, 3600, 4000 become 0, 0, 10, 10, 10, 3600, 3600, and the guides and the template say so. Mutations that fail: a range in the template, the countdown rule IntOrOff changed to Int, the countdown sentence in the template. Recorded behavior of the model: vector:config_sections	0
 tests/test_delete_key_edits_the_text_r944.py	removed	both cases run the removed page script and fail on a missing file; behavior is in the recorded UI vectors named in the plan; covered: vector:ui_shortcuts	0
