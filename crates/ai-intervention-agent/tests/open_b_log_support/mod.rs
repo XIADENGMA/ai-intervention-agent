@@ -39,7 +39,7 @@ impl Line {
         self.fields.iter().any(|name| name == "exc_info")
     }
 
-    /// The text and the value of each field: everything that a reader of the log can see.
+    /// The text and the value of each field. This is everything that a reader of the log can see.
     pub fn everything(&self) -> String {
         let mut all = self.text.clone();
         for (name, value) in self.fields.iter().zip(&self.values) {
