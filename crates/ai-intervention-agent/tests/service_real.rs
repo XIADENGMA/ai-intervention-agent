@@ -607,11 +607,22 @@ fn the_web_ui_stays_when_a_server_ends_while_another_lease_lives() {
     let mut mcp = Mcp::start(&room, "leaving", INFO);
     mcp.open_and_ask("Leave while another window stays");
     mcp.response(2, LONG);
+    // The fake counts the lease when the request arrives. The keeper of the server holds it when
+    // the answer arrives, and its log says so at that moment. A release in between has nothing to
+    // give back (the Python keeper does the same), so the test waits for the line, not for the
+    // fake. Waiting for the fake alone failed once on a loaded Linux container.
     until(
         Duration::from_secs(10),
-        || format!("the server took no lease: {:?}", web.requests()),
-        || (web.leases() == 2).then_some(()),
+        || {
+            format!(
+                "the server did not hold its lease: {:?}\n{}",
+                web.requests(),
+                mcp.log_text()
+            )
+        },
+        || (mcp.count("已向 Web UI 登记租约") >= 1).then_some(()),
     );
+    assert_eq!(web.leases(), 2, "{:?}", web.requests());
 
     mcp.end_input();
     assert_eq!(mcp.wait(LONG).code(), Some(0), "{}", room.logs());
