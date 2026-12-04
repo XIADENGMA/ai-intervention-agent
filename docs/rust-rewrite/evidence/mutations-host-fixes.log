@@ -1,0 +1,39 @@
+Mutation proofs on the host (macOS, toolchain 1.100.1) of the fixes that came out of the Linux run
+==================================================================================================
+
+Commit: 3e25176d plus the merge of cutover-pymeta (the files named below are unchanged by the merge).
+Script: mutate-g.py and mutate-g4.py. Each mutation edits one tracked file, runs the named test
+targets, and restores the file with `git checkout -- <file>`.
+
+G1 to G3 change the code that reads the peak memory of the process (`mcp/server_info.rs`):
+the unit of the peak is wrong by a factor of 1024 in either direction, or the peak is the one of
+the children. The relaxed test (the peak is in a range, and it never falls) still fails on all three.
+G4 and G5 change the lists of letters that the case mapping test allows for Unicode 18.
+
+PROVEN: G1: the peak is multiplied by 1024 on macOS, where it is in bytes
+  file: crates/ai-intervention-agent/src/mcp/server_info.rs
+  expected to fail: ['the_peak_follows_the_memory_that_the_process_touched_and_never_falls']
+  expected to pass: ['the_pid_is_the_process_that_answers']
+  failed: ['the_block_has_the_keys_and_types_that_python_writes', 'the_peak_follows_the_memory_that_the_process_touched_and_never_falls']
+PROVEN: G2: the peak is read as KiB on macOS (divided by 1024)
+  file: crates/ai-intervention-agent/src/mcp/server_info.rs
+  expected to fail: ['the_peak_follows_the_memory_that_the_process_touched_and_never_falls']
+  expected to pass: ['the_pid_is_the_process_that_answers']
+  failed: ['the_block_has_the_keys_and_types_that_python_writes', 'the_peak_follows_the_memory_that_the_process_touched_and_never_falls']
+PROVEN: G3: the peak is the one of the children of the process
+  file: crates/ai-intervention-agent/src/mcp/server_info.rs
+  expected to fail: ['the_peak_follows_the_memory_that_the_process_touched_and_never_falls']
+  expected to pass: ['the_pid_is_the_process_that_answers']
+  failed: ['the_peak_follows_the_memory_that_the_process_touched_and_never_falls']
+(first G4 attempt: the edit left the array length at 20, so the test did not compile. G4 and G5 below edit the length too.)
+PROVEN: G4: a letter that Unicode 18 cased is dropped from the allowed list of the lower-case test
+  file: crates/aiia-ui-core/tests/vectors_ui_jscompat.rs
+  expected to fail: ['to_lower_case_matches_javascript']
+  expected to pass: ['to_upper_case_matches_javascript']
+  failed: ['to_lower_case_matches_javascript']
+PROVEN: G5: a letter is added to the allowed list of the upper-case test that the build does not differ on
+  file: crates/aiia-ui-core/tests/vectors_ui_jscompat.rs
+  expected to fail: ['to_upper_case_matches_javascript']
+  expected to pass: ['to_lower_case_matches_javascript']
+  failed: ['to_upper_case_matches_javascript']
+ALL PROVEN

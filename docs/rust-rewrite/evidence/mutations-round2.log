@@ -1,0 +1,40 @@
+# Mutation proof for the locks of the second review round (F2, F3, F4, 2026-12-04, Rust 1.100.1).
+# Each block edits one tracked file, runs the named tests and restores the file with git checkout.
+# Script: /private/tmp/mutate-f.py (kept in the log of the decision, not in the repository).
+PROVEN: F2: no O_NOFOLLOW in the open of a local image
+  file: crates/ai-intervention-agent/src/mcp/local_images/read.rs
+  expected to fail: ['the_open_alone_refuses_a_link']
+  expected to pass: ['a_link_is_not_followed']
+  failed: ['the_open_alone_refuses_a_link']
+PROVEN: F3: the Bark client follows redirects
+  file: crates/ai-intervention-agent/src/notify/providers/bark.rs
+  expected to fail: ['a_redirect_is_an_answer_and_not_a_place_to_go']
+  expected to pass: []
+  failed: ['a_redirect_is_an_answer_and_not_a_place_to_go']
+PROVEN: F4a: the writer does not flush at all
+  file: crates/ai-intervention-agent/src/config/files.rs
+  expected to fail: ['the_file_is_flushed_once_after_the_write_and_before_the_rename', 'the_data_is_flushed_and_synced_before_the_rename']
+  expected to pass: []
+  failed: ['a_failed_flush_fails_the_write_and_leaves_the_old_file', 'a_failing_cleanup_does_not_hide_the_error', 'a_failure_at_any_step_leaves_the_old_file_and_nothing_else', 'the_data_is_flushed_and_synced_before_the_rename', 'the_file_is_flushed_once_after_the_write_and_before_the_rename']
+PROVEN: F4b: the step is announced and the flush call is dropped (the old blind spot)
+  file: crates/ai-intervention-agent/src/config/files.rs
+  expected to fail: ['the_file_is_flushed_once_after_the_write_and_before_the_rename']
+  expected to pass: ['the_data_is_flushed_and_synced_before_the_rename']
+  failed: ['a_failed_flush_fails_the_write_and_leaves_the_old_file', 'the_file_is_flushed_once_after_the_write_and_before_the_rename']
+PROVEN: F4c: the flush of the program (no probe) is dropped
+  file: crates/ai-intervention-agent/src/config/files.rs
+  expected to fail: ['the_call_sites_call_the_helper_and_hold_no_copy_of_the_sequence']
+  expected to pass: []
+  failed: ['the_call_sites_call_the_helper_and_hold_no_copy_of_the_sequence']
+PROVEN: F4d: the flush error is dropped
+  file: crates/ai-intervention-agent/src/config/files.rs
+  expected to fail: ['a_failed_flush_fails_the_write_and_leaves_the_old_file']
+  expected to pass: []
+  failed: ['a_failed_flush_fails_the_write_and_leaves_the_old_file']
+PROVEN (the checker compared the short name of a unit test with its module path): F4e: the queue's temporary file loses its prefix
+  file: crates/ai-intervention-agent/src/tasks/persist.rs
+  expected to fail: ['the_temporary_file_keeps_its_hidden_prefix_and_sits_beside_the_target']
+  expected to pass: []
+  failed: ['tasks::persist::tests::the_temporary_file_keeps_its_hidden_prefix_and_sits_beside_the_target']
+ALL PROVEN
+tree after the runs: clean (only the untracked draft docs/rust-rewrite/audit.md)

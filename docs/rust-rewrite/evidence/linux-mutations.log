@@ -1,0 +1,73 @@
+Mutation proofs of the Linux fixes
+==================================
+
+Where: a Linux container (rust:1.94.0-trixie image, aarch64, toolchain 1.100.1 from
+rust-toolchain.toml, an unprivileged user, CARGO_TARGET_DIR on a volume).
+Commit: 3e25176d (the snapshot is `git archive` of that commit; /work is a copy).
+Script: the rig's mut.sh. Each mutation edits one file, runs the named test targets with
+--no-fail-fast, and restores the file. A clean run of the same targets comes first.
+
+The archive gives every file the time of the commit. A restored file is then older than the build
+of its mutant, and cargo reuses that build. The script touches each restored file, and a first
+version that did not do this showed a clean run that failed (it ran the mutant of the run before).
+
+L1 removes `alias_by_case`: the vectors that ask for `a.PNG` and `tool.COM` fail again.
+L2 maps no errno: the port probe lines have the numbers of Linux.
+L3 pads nothing: the state directory is shorter than the recorded one and `message_len` differs.
+L4 counts a zombie as alive. It runs in a container without an init process (`docker run`
+without `--init`), where the Web UI that lost its parent stays a zombie for good.
+
+---- set 1 (with an init process) ----
+### CLEAN: the same tests without a mutation
+test encoded_images_match_python ... ok
+test prompts_in_the_small_tree_match_python ... ok
+test prompts_in_the_big_tree_match_python ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.50s
+test the_limit_is_the_one_of_the_recorder ... ok
+test the_detachment_table_matches_python ... ok
+test the_child_environment_matches_python ... ok
+test the_port_probe_matches_python ... ok
+test the_log_path_matches_python ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test splitting_matches_python ... ok
+test posix_lookups_match_python ... ok
+test windows_rules_match_python ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+### MUTATION L1 no alias is made
+test encoded_images_match_python ... ok
+test prompts_in_the_small_tree_match_python ... FAILED
+test prompts_in_the_big_tree_match_python ... ok
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.48s
+error: test failed, to rerun pass `-p ai-intervention-agent --test vectors_local_images_prepare`
+test splitting_matches_python ... ok
+test posix_lookups_match_python ... ok
+test windows_rules_match_python ... FAILED
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+error: test failed, to rerun pass `-p ai-intervention-agent --test vectors_system_host_which`
+error: 2 targets failed:
+### MUTATION L2 the errno of Linux are not mapped
+test the_limit_is_the_one_of_the_recorder ... ok
+test the_detachment_table_matches_python ... ok
+test the_child_environment_matches_python ... ok
+test the_port_probe_matches_python ... FAILED
+test the_log_path_matches_python ... ok
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+error: test failed, to rerun pass `-p ai-intervention-agent --test vectors_service_spawn`
+error: 1 target failed:
+### MUTATION L3 the state directory gets no padding
+test rust_mcp_server_matches_the_golden_contract ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.33s
+error: test failed, to rerun pass `-p ai-intervention-agent --test mcp_contract`
+error: 1 target failed:
+### done
+
+---- set 2 (no init process) ----
+### CLEAN (no init process): the story of the killed MCP process
+test a_killed_mcp_process_loses_its_lease_and_the_web_ui_ends_by_itself ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 40.91s
+### MUTATION L4 a zombie counts as alive
+test a_killed_mcp_process_loses_its_lease_and_the_web_ui_ends_by_itself ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 65.65s
+error: test failed, to rerun pass `-p ai-intervention-agent --test e2e_stories`
+error: 1 target failed:
+### done
