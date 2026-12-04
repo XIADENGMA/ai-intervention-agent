@@ -1,0 +1,9 @@
+# original first line: #!/bin/bash
+base=/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent
+for pair in tasks_gap_web_start:b5bbf948785e7bc5 s1b_wasm_start:d41443952855537f open_b_inflight_directory:bc19576727ad7d95 service_real:8714bc394702373c service_gap_exits_by_itself:43bef33d3fd5eeb3 config_bind_interface:df5eabebf93d1e80 web_stop_signals:bf9826dd718459a0 mcp_exit_signals:dc71513d9e8a49a9; do
+  n=${pair%%:*}; h=${pair##*:}
+  start=$SECONDS
+  /private/tmp/portrace/stress.sh $base/$h/out/$n-$h 8 10 before-$n 2>&1 | head -12
+  echo "   ($n took $((SECONDS - start)) s)"
+done
+echo "all done"

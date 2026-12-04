@@ -18,9 +18,12 @@
 pub mod events;
 pub mod older;
 
+#[path = "../ports/mod.rs"]
+mod ports;
+
 use std::fs::{self, File, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
-use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::net::{SocketAddr, TcpStream};
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
@@ -71,12 +74,9 @@ pub fn binary() -> PathBuf {
     PathBuf::from(env!("CARGO_BIN_EXE_ai-intervention-agent"))
 }
 
+/// A port for a start. `ports` explains why it is not a `bind("127.0.0.1:0")` that is dropped.
 pub fn free_port() -> u16 {
-    TcpListener::bind("127.0.0.1:0")
-        .expect("a free port")
-        .local_addr()
-        .expect("an address")
-        .port()
+    ports::free_port()
 }
 
 /// Does anything listen on the port? A connection tells it without a request, so the rate limit

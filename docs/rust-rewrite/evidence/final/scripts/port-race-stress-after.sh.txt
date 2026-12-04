@@ -1,0 +1,10 @@
+# original first line: #!/bin/bash
+# usage: stress-after.sh   Runs the test files whose port helper changed, 8 copies at once, on the new binaries.
+base=/private/tmp/aiia-target-lead-1100/debug/build/ai-intervention-agent
+for spec in tasks_gap_web_start:17e6ef14e6f30d66:10 s1b_wasm_start:40094b2a5b46f658:25 open_b_inflight_directory:bc19576727ad7d95:10 service_real:817661ab283d15df:10 service_gap_exits_by_itself:85e076dd25f3b687:25 config_bind_interface:354c9dc47cbb0eda:10; do
+  IFS=: read -r n h runs <<< "$spec"
+  start=$SECONDS
+  /private/tmp/portrace/stress.sh $base/$h/out/$n-$h 8 "$runs" "v2-$n" 2>&1 | head -12
+  echo "   ($n took $((SECONDS - start)) s)"
+done
+echo "all done"

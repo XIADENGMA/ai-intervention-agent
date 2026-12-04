@@ -9,8 +9,10 @@
 
 #![cfg(unix)]
 
+mod ports;
+
 use std::io::{Read, Write};
-use std::net::{TcpListener, TcpStream};
+use std::net::TcpStream;
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -41,12 +43,9 @@ impl Drop for WebProcess {
     }
 }
 
+/// A port for a start. `ports` explains why it is not a `bind("127.0.0.1:0")` that is dropped.
 fn free_port() -> u16 {
-    TcpListener::bind(("127.0.0.1", 0))
-        .expect("bind")
-        .local_addr()
-        .expect("address")
-        .port()
+    ports::free_port()
 }
 
 /// A state directory with a configuration, a home and a temp directory, as the contract harness

@@ -1,0 +1,160 @@
+# original first line: #!/usr/bin/env python3
+"""Build docs/rust-rewrite/evidence/test-port-race.txt and copy the scripts of the experiments.
+
+usage: port-race-evidence.py <repo>
+Reads the raw logs of /private/tmp/portrace and of round 4, and writes one evidence file. Scripts are
+copied as .txt (a file with a shebang must be executable for the hooks of the repository). Trailing
+whitespace is stripped, because the hooks strip it anyway.
+"""
+import pathlib
+import re
+import subprocess
+import sys
+
+repo = pathlib.Path(sys.argv[1])
+P = pathlib.Path("/private/tmp/portrace")
+TRASH = sorted(pathlib.Path.home().glob(".Trash/portrace-old-outs-*"))[-1]
+ROUND4 = pathlib.Path("/private/tmp/final-rerun4-out/Q06-test.txt")
+out = []
+
+
+def add(text=""):
+    out.append(text)
+
+
+def section(title):
+    add()
+    add("## " + title)
+
+
+def raw(path, first=None, last=None):
+    lines = pathlib.Path(path).read_text().splitlines()
+    if first is not None:
+        lines = lines[first - 1 : last]
+    return [line.rstrip() for line in lines]
+
+
+def fail_lines(directory):
+    """One line for each failing run: the file, the failing tests and the ports in the messages."""
+    rows = []
+    for path in sorted(pathlib.Path(directory).glob("fail-*.txt"), key=lambda p: [int(n) for n in re.findall(r"\d+", p.name)]):
+        text = path.read_text()
+        tests = re.findall(r"^test (\S+) \.\.\. FAILED", text, re.M)
+        ports = sorted(set(re.findall(r"Port (\d+) is in use", text)))
+        rows.append(f"{path.name}: {', '.join(tests)}; port {', '.join(ports) if ports else '-'}")
+    return rows
+
+
+def run(*cmd):
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=repo, check=False).stdout.strip()
+
+
+base = run("git", "rev-parse", "HEAD")
+add(f"# base commit {base}, the tree that the fix changes. The fix is the next commit.")
+add(f"# machine: {run('uname', '-sr')}, {run('sysctl', '-n', 'hw.ncpu')} CPUs, {run('rustc', '--version') or 'rustc 1.100.1 (the toolchain of rust-toolchain.toml)'}")
+add("# files that the experiments use are in docs/rust-rewrite/evidence/final/scripts/ as port-race-*.txt")
+
+section("what failed")
+add("# round 4 of the final verification on the Mac, stage Q06 (cargo test --workspace --no-fail-fast), the only red test of the round:")
+add("# docs/rust-rewrite/evidence/final/round4/Q06-test.txt, lines 4720 to 4749")
+out.extend(raw(ROUND4, 4720, 4749))
+
+section("the cause")
+add("# The tests got a port with bind(\"127.0.0.1:0\"), read the number and dropped the listener, then started the binary on the number.")
+add("# While the listener is open, another thread of the same test program can start a child process. The child holds a copy of")
+add("# every open descriptor until its exec closes them. A child of the first thread that binds the number in that time finds it")
+add("# in use. The binary then says: \"Port N is in use by another program\" and ends with status 1. That is the designed answer of the")
+add("# product to a port that is in use, so the product is not at fault.")
+add("# The micro experiment (scripts port-race-driver.rs.txt, port-race-binder.rs.txt, port-race-micro.sh.txt): 8 threads, each picks a port")
+add("# and starts a child that binds it, 300 times. open = bind(0) and drop. locked = pick and start under one lock. udp = the number")
+add("# comes from a UDP socket. range = a random number from 20000 to 29999, asked with a connection (the first version of the fix).")
+out.extend(raw(P / "micro.log"))
+
+section("the real tests before the fix: 8 copies of one test program at once, 25 runs each (scripts port-race-stress.sh.txt)")
+before1 = P / "out-before1"
+rows = fail_lines(before1)
+add(f"web_process: 200 runs, {len(rows)} failed")
+out.extend(rows)
+
+section("the real tests before the fix: one copy, 25 runs, 16 busy loops beside it (scripts port-race-burn.sh.txt)")
+rows = fail_lines(P / "out-before-burn")
+add(f"web_process: 25 runs, {len(rows)} failed")
+out.extend(rows)
+
+section("the other test files before the fix: 8 copies at once, 10 runs each (port-race-stress-others.sh.txt)")
+for line in raw(P / "stress-others.log"):
+    if re.search(r"runs, \d+ failed|^---|Port \d+ is in use|panicked", line):
+        add(line)
+
+section("the first version of the fix: a random number from 20000 to 29999, asked with a refused connection, never given twice by one process")
+add("# 8 copies at once, 25 runs each, web_process: first run 0 of 200 failed (printed on the terminal, not logged), second run:")
+out.extend(raw(P / "stress-after1.log"))
+add("# the whole output of that failing run:")
+out.extend(raw(TRASH / "out-after1" / "fail-6-1.txt"))
+add("# Reading of it: `wait_serving` passed, because another copy of the test program served the same number, 22171, at that moment.")
+add("# The child of this test could not bind and said \"Port 22171 is in use\" (status 1). So the number was picked by two programs.")
+add("# One process never gives a number twice, so only another process can do this. The helper was exact inside one process and not between processes.")
+add("# One copy with 16 busy loops, 50 runs, web_process, first version: 0 failed (twice).")
+add("# The other test files with the first version (8 copies, 80 or 200 runs each):")
+out.extend(raw(TRASH / "stress-after-v1.log"))
+
+section("two programs that pick at the same time (scripts port-race-cross.rs.txt, port-race-cross.sh.txt, port-race-ports-v1.rs.txt)")
+add("# cross.sh <version> <processes> <rounds> [startup ms] [hold ms]: many programs, each picks a port with the helper and starts a child that binds it.")
+add("# v1 = the first version (no claim between processes). v2 = the final version (the number is also held as a UDP socket for the life of the process).")
+add("# Children that bind at once (0 ms) and hold 5 ms, 8 programs, 4 runs of 2400 children for each version:")
+out.extend(raw(P / "cross.log"))
+add("# Fast children hide the difference: a second program has to pick the same number within a few milliseconds.")
+add("# Children that take 150 ms to start and hold the port 200 ms, as a Web UI does; 32 programs, 3200 children for each run:")
+out.extend(raw(P / "cross-slow.log"))
+add("# (one more run of v1 on the terminal before the log was kept: 4 of 3200)")
+
+section("the final fix: v2, the number is also held as a UDP socket (tests/ports/mod.rs)")
+add("# web_process, 8 copies at once, 25 runs each, two rounds (port-race-stress.sh.txt):")
+out.extend(raw(P / "stress-v2-copies.log"))
+add("# web_process, one copy, 16 busy loops beside it, 50 runs:")
+out.extend(raw(P / "stress-v2-burn.log"))
+add("# the other test files, 8 copies at once (port-race-stress-after.sh.txt):")
+out.extend(raw(P / "stress-v2-others.log"))
+
+section("the checks of the helper catch a helper that holds nothing (port-race-mutation.sh.txt)")
+out.extend(raw(P / "mutation.log"))
+
+section("what changed in the tests")
+add("# new: crates/ai-intervention-agent/tests/ports/mod.rs (the helper), crates/ai-intervention-agent/tests/ports_check.rs (7 tests of it)")
+add("# the seven helpers that picked a port now call it: web_process.rs, s1b_wasm_start.rs, tasks_gap_web_start.rs, config_bind_interface.rs,")
+add("# open_b_inflight_directory.rs, e2e_support/mod.rs (3 test files use it), service_support/world.rs (21 test files use it)")
+add("# not changed, on purpose: tests/service_support/mod.rs dead_port() (a number that should be refused, not a number to serve on),")
+add("# the fakes that keep their own listener open (bind(0) and keep it), the closed_port() helpers (the test files that use them start no child process),")
+add("# crates/aiia-contract (its harness retries on a taken port with PortClaim), and the product code (nothing in src/ changed).")
+add("# the cost: one connection that is refused for each picked number, and one UDP descriptor for each number a test program holds.")
+add("# known limit: a program that is not a test of this repository, and that starts to listen on the same number between the pick and")
+add("# the start of the child. A listener that is already there is seen and skipped. Nothing in the tests can see one that is not there yet.")
+
+text = "\n".join(out) + "\n"
+target = repo / "docs/rust-rewrite/evidence/test-port-race.txt"
+target.write_text(text)
+print(f"wrote {target} ({len(out)} lines)")
+
+# The scripts, as .txt.
+scripts = repo / "docs/rust-rewrite/evidence/final/scripts"
+copies = {
+    "port-race-driver.rs.txt": P / "src/bin/driver.rs",
+    "port-race-binder.rs.txt": P / "src/bin/binder.rs",
+    "port-race-cross.rs.txt": P / "src/bin/cross.rs",
+    "port-race-ports-v1.rs.txt": P / "src/ports_v1.rs",
+    "port-race-micro.sh.txt": P / "micro.sh",
+    "port-race-cross.sh.txt": P / "cross.sh",
+    "port-race-stress.sh.txt": P / "stress.sh",
+    "port-race-stress-others.sh.txt": P / "stress-others.sh",
+    "port-race-stress-after.sh.txt": P / "stress-after.sh",
+    "port-race-burn.sh.txt": P / "burn.sh",
+    "port-race-mutation.sh.txt": pathlib.Path("/private/tmp/port-race-mutation.sh"),
+    "port-race-evidence.py.txt": pathlib.Path("/private/tmp/port-race-evidence.py"),
+    "port-race-Cargo.toml.txt": P / "Cargo.toml",
+}
+for name, source in copies.items():
+    lines = [line.rstrip() for line in source.read_text().splitlines()]
+    if lines and lines[0].startswith("#!"):
+        lines[0] = "# original first line: " + lines[0]
+    (scripts / name).write_text("\n".join(lines) + "\n")
+print(f"copied {len(copies)} scripts")

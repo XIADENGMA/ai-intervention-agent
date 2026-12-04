@@ -1,0 +1,22 @@
+// Binds 127.0.0.1:<port> the way std does (SO_REUSEADDR on Unix), after <startup ms> and for <hold ms>
+// (defaults 0 and 5), exits 0. Exit 1 and a line on stderr when the port is in use.
+use std::net::TcpListener;
+use std::{thread, time::Duration};
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let port: u16 = args.get(1).expect("a port").parse().expect("a number");
+    let startup: u64 = args.get(2).map_or(0, |v| v.parse().expect("startup ms"));
+    let hold: u64 = args.get(3).map_or(5, |v| v.parse().expect("hold ms"));
+    thread::sleep(Duration::from_millis(startup));
+    match TcpListener::bind(("127.0.0.1", port)) {
+        Ok(listener) => {
+            thread::sleep(Duration::from_millis(hold));
+            drop(listener);
+        }
+        Err(error) => {
+            eprintln!("bind {port}: {error}");
+            std::process::exit(1);
+        }
+    }
+}

@@ -6,7 +6,8 @@
 //! `Build::embedded`, which reads the same folder, so that they hold with a build and without
 //! one.
 
-use std::net::TcpListener;
+mod ports;
+
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -32,12 +33,9 @@ impl Drop for Started {
     }
 }
 
+/// A port for a start. `ports` explains why it is not a `bind("127.0.0.1:0")` that is dropped.
 fn free_port() -> u16 {
-    TcpListener::bind("127.0.0.1:0")
-        .expect("a free port")
-        .local_addr()
-        .expect("an address")
-        .port()
+    ports::free_port()
 }
 
 /// The binary on a free port, with a home of its own, and a variable of the environment if given.

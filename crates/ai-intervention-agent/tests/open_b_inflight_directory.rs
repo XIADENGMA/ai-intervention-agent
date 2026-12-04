@@ -354,9 +354,11 @@ async fn a_folder_without_write_permission_never_hurts_a_send() {
 }
 
 #[cfg(unix)]
+mod ports;
+
+#[cfg(unix)]
 mod real_process {
     use std::fs::File;
-    use std::net::TcpListener;
     use std::process::{Child, Command, Stdio};
     use std::time::Instant;
 
@@ -381,9 +383,9 @@ mod real_process {
         }
     }
 
+    /// A port for a start. `ports` explains why it is not a `bind("127.0.0.1:0")` that is dropped.
     fn free_port() -> u16 {
-        let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
-        listener.local_addr().expect("address").port()
+        crate::ports::free_port()
     }
 
     impl WebUi {
