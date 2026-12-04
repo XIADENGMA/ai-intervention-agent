@@ -226,7 +226,7 @@ took 63 s, 16 burners, 8 copies x 20 runs
 # 8 copies x 15 runs, 16 busy loops: 2 passed, 118 failed; 511 panics, 485 of them EADDRNOTAVAIL
 # 3 copies x 10 runs, 6 busy loops: 9 passed, 21 failed; 73 panics, 68 of them EADDRNOTAVAIL
 # 1 copy x 12 runs, 8 busy loops: 8 passed, 4 failed; 18 panics, 17 of them EADDRNOTAVAIL
-# One whole `cargo test --workspace` on the Mac runs the Bark wire test once, so it stays far below the limit (rounds 1 to 5 and the loaded passes had no such failure).
+# One whole `cargo test --workspace` on the Mac runs the Bark wire test once, so it stays far below the limit (Mac rounds 1 to 6 and the loaded passes had no such failure).
 
 ## what changed in the tests and in the product
 # product: crates/ai-intervention-agent/src/notify/providers/bark.rs: `retract_limit(base, requested)` replaces four lines of `delete_push` and gets four unit tests.

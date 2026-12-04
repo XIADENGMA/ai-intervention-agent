@@ -243,6 +243,45 @@ all stages done
 11-e2e exit 0 (63s): cargo xtask e2e
 all stages done
 # 06-test.log: 407 test binaries and doc-test runs: 4406 passed, 0 failed
+# Mac round 6 on f0d20b3c (it differs from 1e457d02 in docs only), stages Q00 to Q18, final/round6/summary.txt:
+== Q00-state 04:57:37
+   exit 0 after 0 s
+== Q01-main-untouched 04:57:37
+   exit 0 after 0 s
+== Q02-no-python-files 04:57:37
+   exit 0 after 0 s
+== Q03-fmt 04:57:37
+   exit 0 after 2 s
+== Q04-clippy 04:57:39
+   exit 0 after 9 s
+== Q05-build 04:57:48
+   exit 0 after 128 s
+== Q06-test 04:59:56
+   exit 0 after 488 s
+== Q06b-timing-tests 05:08:04
+   exit 0 after 11 s
+== Q07-contract-verify-release 05:08:15
+   exit 0 after 105 s
+== Q08-contract-coverage 05:10:00
+   exit 0 after 0 s
+== Q09-mcp-verify-release 05:10:00
+   exit 0 after 65 s
+== Q10-e2e 05:11:05
+   exit 0 after 57 s
+== Q10b-python-sdk-client 05:12:02
+   exit 0 after 1 s
+== Q14-cutover-evidence 05:12:03
+   exit 0 after 12 s
+== Q15-pytest 05:12:15
+   exit 0 after 41 s
+== Q16-pre-commit 05:12:56
+   exit 0 after 4 s
+== Q17-audit-links 05:13:00
+   exit 0 after 2 s
+== Q18-state-after 05:13:02
+   exit 0 after 0 s
+== all stages ended 05:13:02
+# Q06-test.txt: 407 test binaries and doc-test runs: 4405 passed, 0 failed
 
 ## what changed
 # tests/fake_web_ui/mod.rs: delay_close_reply_of(task_id, delay), the delay of one task's close (it wins over delay_close_reply); 9 test files compile the fake

@@ -160,7 +160,7 @@ section("the whole suite on the fix commit")
 for folder, label in [
     ("linux-run6", "Linux run 6 on 47dba593 (container rust:1.94.0-trixie, 6 CPUs, all 12 stages; stage 06 red on the e2e restart story, see test-e2e-restart-race.txt)"),
     ("linux-run7", "Linux run 7 on 1e457d02 (the same container, all 12 stages)"),
-    ("round6", "Mac round 6 on 1e457d02"),
+    ("round6", "Mac round 6 on f0d20b3c (it differs from 1e457d02 in docs only), stages Q00 to Q18"),
 ]:
     d = FINAL / folder
     if not d.exists():

@@ -194,7 +194,7 @@ for folder in ("bark-loop-heavy-port-exhaustion", "bark-loop-3x10-port-exhaustio
                         notavail += 1
         label = {"bark-loop-heavy-port-exhaustion": "8 copies x 15 runs, 16 busy loops", "bark-loop-3x10-port-exhaustion": "3 copies x 10 runs, 6 busy loops", "bark-loop-1x12-port-exhaustion": "1 copy x 12 runs, 8 busy loops"}[folder]
         add(f"# {label}: {passed} passed, {failed} failed; {panics} panics, {notavail} of them EADDRNOTAVAIL")
-add("# One whole `cargo test --workspace` on the Mac runs the Bark wire test once, so it stays far below the limit (rounds 1 to 5 and the loaded passes had no such failure).")
+add("# One whole `cargo test --workspace` on the Mac runs the Bark wire test once, so it stays far below the limit (Mac rounds 1 to 6 and the loaded passes had no such failure).")
 
 section("what changed in the tests and in the product")
 add("# product: crates/ai-intervention-agent/src/notify/providers/bark.rs: `retract_limit(base, requested)` replaces four lines of `delete_push` and gets four unit tests.")

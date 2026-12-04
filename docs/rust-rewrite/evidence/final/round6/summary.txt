@@ -1,0 +1,37 @@
+== Q00-state 04:57:37
+   exit 0 after 0 s
+== Q01-main-untouched 04:57:37
+   exit 0 after 0 s
+== Q02-no-python-files 04:57:37
+   exit 0 after 0 s
+== Q03-fmt 04:57:37
+   exit 0 after 2 s
+== Q04-clippy 04:57:39
+   exit 0 after 9 s
+== Q05-build 04:57:48
+   exit 0 after 128 s
+== Q06-test 04:59:56
+   exit 0 after 488 s
+== Q06b-timing-tests 05:08:04
+   exit 0 after 11 s
+== Q07-contract-verify-release 05:08:15
+   exit 0 after 105 s
+== Q08-contract-coverage 05:10:00
+   exit 0 after 0 s
+== Q09-mcp-verify-release 05:10:00
+   exit 0 after 65 s
+== Q10-e2e 05:11:05
+   exit 0 after 57 s
+== Q10b-python-sdk-client 05:12:02
+   exit 0 after 1 s
+== Q14-cutover-evidence 05:12:03
+   exit 0 after 12 s
+== Q15-pytest 05:12:15
+   exit 0 after 41 s
+== Q16-pre-commit 05:12:56
+   exit 0 after 4 s
+== Q17-audit-links 05:13:00
+   exit 0 after 2 s
+== Q18-state-after 05:13:02
+   exit 0 after 0 s
+== all stages ended 05:13:02
