@@ -181,17 +181,23 @@ async fn a_task_the_web_ui_refuses_to_close_stays_listed_and_still_has_its_push_
 async fn a_refused_close_does_not_stop_the_closes_that_follow() {
     // The exit may stop for one reason only: the budget is gone. Here the Web UI refuses the close
     // of `second` at once, with the whole budget left, and `third` and `fourth` are still asked.
+    // The Web UI answers every other close with 200, and what it says about `second` wins over
+    // that: if it did not, `second` would be closed and the list below would be empty.
     let rig = Rig::start(Timings::default()).await;
+    rig.web.answer_close_with(200);
     rig.web.answer_close_of("second", 500);
     rig.track(&["first", "second", "third", "fourth"]);
     rig.service.shutdown().await;
 
     assert_eq!(rig.web.closed(), ["first", "second", "third", "fourth"]);
-    assert_eq!(
-        rig.service.inflight().len(),
-        1,
-        "only `second` stays listed"
-    );
+    let listed: Vec<String> = rig
+        .service
+        .inflight()
+        .snapshot()
+        .into_iter()
+        .map(|(id, _)| id)
+        .collect();
+    assert_eq!(listed, ["second"], "only `second` stays listed");
     let events = rig.journal.events();
     let retracted: Vec<&str> = events
         .iter()
@@ -240,11 +246,13 @@ async fn with_no_task_open_the_exit_still_waits_for_the_pushes_in_flight() {
 async fn the_close_budget_leaves_the_slow_tasks_open_and_the_exit_goes_on() {
     // The Web UI answers `first` at once and `second` after 850 ms. The budget is 600 ms, so the
     // close of `second` ends with the budget, 250 ms before the answer comes. A machine that stalls
-    // delays both timers, and the timer of the budget is the earlier one. What can go wrong is
-    // `first`, which has the whole budget to get its answer. An earlier version answered every close
-    // after 200 ms in a budget of 300 ms, so `first` had 100 ms of room, and on a busy Linux
-    // container it was too late in 12 runs of 30. The limit of one close is 1 s, and 850 ms is below
-    // it, so a close that ignores the time left would succeed, and the test sees it.
+    // delays both timers. When both are due, `reqwest` looks at the time limit of a request before
+    // it looks at the answer (`PendingRequest::poll`), so the limit wins and the test still sees a
+    // timeout. What can go wrong is `first`, which has the whole budget to get its answer. An
+    // earlier version answered every close after 200 ms in a budget of 300 ms, so `first` had
+    // 100 ms of room, and on a busy Linux container it was too late in 12 runs of 30. The limit of
+    // one close is 1 s, and 850 ms is below it, so a close that ignores the time left would
+    // succeed, and the test sees it.
     let timings = Timings {
         shutdown_close_budget: ms(600),
         ..Timings::default()

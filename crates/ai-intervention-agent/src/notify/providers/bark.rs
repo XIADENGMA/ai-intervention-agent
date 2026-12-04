@@ -287,7 +287,8 @@ fn timeout_seconds(config: &NotificationConfig) -> u64 {
 
 /// How long each request of a delete waits. Without a time limit it is `base`, which is
 /// `bark_timeout`. With one it is that limit, never less than `MIN_RETRACT_TIMEOUT` and never
-/// more than `base`. Python: `min(seconds, max(timeout, 0.1))`.
+/// more than `base`. The cap wins when `base` is below the floor, which cannot happen because
+/// `bark_timeout` is at least one second. Python: `min(seconds, max(timeout, 0.1))`.
 fn retract_limit(base: Duration, requested: Option<Duration>) -> Duration {
     match requested {
         Some(requested) => base.min(requested.max(MIN_RETRACT_TIMEOUT)),
@@ -955,5 +956,20 @@ mod tests {
         assert_eq!(retract_limit(base, Some(ms(2_999))), ms(2_999));
         assert_eq!(retract_limit(base, Some(ms(3_000))), base);
         assert_eq!(retract_limit(base, Some(Duration::from_secs(60))), base);
+    }
+
+    #[test]
+    fn the_floor_lifts_a_time_limit_and_never_bark_timeout() {
+        // A `bark_timeout` below the floor cannot happen: it is at least one second. If it did, the
+        // cap would still win, because Python lifts the limit first and caps it after.
+        let base = ms(50);
+        assert_eq!(retract_limit(base, None), ms(50));
+        for requested in [ms(0), ms(70), ms(500)] {
+            assert_eq!(
+                retract_limit(base, Some(requested)),
+                ms(50),
+                "{requested:?}"
+            );
+        }
     }
 }

@@ -5,7 +5,8 @@
 //! UI do. With a port from `bind("127.0.0.1:0")` that is dropped, a few children in a thousand find
 //! their port still bound, because a child that a thread started in that moment holds a copy of the
 //! open listener until its `exec`. The second one shows that a number that this process holds is
-//! not given to another test program.
+//! not given to another test program. The third one puts a listener on a number of the range:
+//! while it is open the helper must not hold that number, and after its end it must.
 
 mod ports;
 
@@ -16,7 +17,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
-/// A child process runs one of the two tests below that are not tests of their own. The test name
+/// A child process runs one of the three tests below that are not tests of their own. The test name
 /// and the variable that tells it what to do. In an ordinary run the variable is not set and the
 /// test does nothing.
 const CHILD_BIND: &str = "a_child_binds_the_port_that_the_environment_names";
@@ -136,16 +137,23 @@ fn a_number_of_the_range_with_a_listener_on_it_is_not_taken() {
 
 /// Not a test of its own. A child process of the test above runs it: a listener goes on a number
 /// of the range, `hold` must say no, and after the end of the listener it must say yes.
+///
+/// Another program can take the number at two moments: after `release`, so that the listener
+/// cannot bind, and after the end of the listener, so that `hold` says no for a good reason. Both
+/// are another number and another try, up to 20 in all. A helper that is wrong fails every try.
+/// While the listener is open nobody else can make `hold` say yes, so that check has no second
+/// try.
 #[test]
 fn a_child_puts_a_listener_on_a_number_of_the_range() {
     if std::env::var(LISTENER_RUN).is_err() {
         return;
     }
+    let mut last = String::from("no try ran");
     for _ in 0..20 {
         let port = ports::free_port();
         ports::release(port);
         let Ok(listener) = TcpListener::bind(("127.0.0.1", port)) else {
-            // Another program took the number between the release and the bind.
+            last = format!("{port} could not be bound for the listener");
             continue;
         };
         assert!(
@@ -153,14 +161,13 @@ fn a_child_puts_a_listener_on_a_number_of_the_range() {
             "{port} was taken while a listener was on it"
         );
         drop(listener);
-        assert!(
-            ports::hold(port),
-            "{port} was not free after the end of the listener"
-        );
-        ports::release(port);
-        return;
+        if ports::hold(port) {
+            ports::release(port);
+            return;
+        }
+        last = format!("{port} was not free after the end of the listener");
     }
-    panic!("no number of the range could be bound for the listener");
+    panic!("no try of 20 got through: {last}");
 }
 
 #[test]
