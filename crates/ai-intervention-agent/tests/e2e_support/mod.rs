@@ -143,9 +143,30 @@ pub fn send_signal(pid: u32, signal: Signal) {
     let _ = kill_process(pid_of(pid), signal);
 }
 
-/// Does the process exist? A process that ended but was not waited for still exists.
+/// Does the process run? A process that ended and was not waited for yet is a zombie. Signal 0
+/// still reaches it, though nothing runs. On Linux its state says so. This matters for a Web UI
+/// whose parent was killed: the system hands it to the first process of the machine, and a
+/// container whose first process does not wait for orphans keeps it as a zombie for good.
 pub fn is_alive(pid: u32) -> bool {
-    test_kill_process(pid_of(pid)).is_ok()
+    test_kill_process(pid_of(pid)).is_ok() && !is_zombie(pid)
+}
+
+#[cfg(target_os = "linux")]
+fn is_zombie(pid: u32) -> bool {
+    // `/proc/<pid>/stat` reads `pid (name) S ...`. The name may hold a `)`, so the state is the
+    // first letter after the last one.
+    fs::read_to_string(format!("/proc/{pid}/stat"))
+        .ok()
+        .and_then(|stat| {
+            let rest = stat.get(stat.rfind(')')? + 1..)?;
+            Some(rest.trim_start().starts_with('Z'))
+        })
+        .unwrap_or(false)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn is_zombie(_pid: u32) -> bool {
+    false
 }
 
 /// The pids that a log names as started Web UIs, oldest first.

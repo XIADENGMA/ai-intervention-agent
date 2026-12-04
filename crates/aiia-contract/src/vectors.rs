@@ -33,6 +33,40 @@ pub fn load(name: &str) -> Result<Value> {
     serde_json::from_slice(&bytes).with_context(|| format!("parse the vectors of {name}"))
 }
 
+/// Give the file that `wanted` names a second name, when a file system that ignores case would
+/// have found it under another one. Returns whether it made the name.
+///
+/// The recorders ran on macOS, whose default file system ignores case, so a vector can ask for
+/// `a.PNG` and hold the answer for the file `a.png`. A Linux file system does not, and a test that
+/// replays such a vector there makes the name that is asked for, as a hard link. It shares the
+/// content and the mode of the file, which is what the other file system finds. Where the name
+/// exists already, as on macOS itself, nothing is done. Only the last part of the path is looked up.
+#[cfg(unix)]
+pub fn alias_by_case(wanted: &std::path::Path) -> std::io::Result<bool> {
+    if wanted.symlink_metadata().is_ok() {
+        return Ok(false);
+    }
+    let (Some(dir), Some(name)) = (wanted.parent(), wanted.file_name()) else {
+        return Ok(false);
+    };
+    let Ok(entries) = fs::read_dir(dir) else {
+        return Ok(false);
+    };
+    let name = name.to_string_lossy();
+    for entry in entries {
+        let entry = entry?;
+        if entry
+            .file_name()
+            .to_string_lossy()
+            .eq_ignore_ascii_case(&name)
+        {
+            fs::hard_link(entry.path(), wanted)?;
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 /// Collects the cases where Rust and the recorded Python output differ, so that one test run
 /// shows many failures and not only the first.
 #[derive(Debug, Default)]

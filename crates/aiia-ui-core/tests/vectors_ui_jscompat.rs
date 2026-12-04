@@ -12,6 +12,43 @@ fn load() -> Value {
     vectors::load("ui_jscompat").expect("load vectors")
 }
 
+/// The Unicode version of the Node that recorded the vectors: `process.versions.unicode` of
+/// v24.22.1 (ICU 78.3).
+const RECORDED_UNICODE: (u8, u8, u8) = (17, 0, 0);
+
+/// Letters that Unicode 18.0 gave a lower-case form and Unicode 17.0 did not. The standard library
+/// of Rust 1.100 has Unicode 18.0, so it maps them and the recorded Node does not.
+const NEWLY_LOWER_IN_18: [u32; 20] = [
+    0xA7DD, 0xA7E2, 0xAB6C, 0xAB6D, 0x1DF40, 0x1DF48, 0x1DF4A, 0x1DF4D, 0x1DF51, 0x1DF68, 0x1DF6A,
+    0x1DF6C, 0x1DF6E, 0x1DF72, 0x1DF74, 0x1DF76, 0x1DF78, 0x1DF7A, 0x1DF7C, 0x1DF7E,
+];
+
+/// The same for the upper-case form.
+const NEWLY_UPPER_IN_18: [u32; 21] = [
+    0x0277, 0x027C, 0xAB4B, 0xAB4C, 0x1DF41, 0x1DF49, 0x1DF4B, 0x1DF4E, 0x1DF52, 0x1DF69, 0x1DF6B,
+    0x1DF6D, 0x1DF6F, 0x1DF73, 0x1DF75, 0x1DF77, 0x1DF79, 0x1DF7B, 0x1DF7D, 0x1DF7F, 0x1DF95,
+];
+
+/// The code points where this build may differ from the recording. The tables of the standard
+/// library move with the toolchain and those of Node move with Node, so the two can know
+/// different versions of Unicode. With the same version, or an older one, nothing may differ. With
+/// the next one the letters that it cased may, and only those. A newer version than any listed
+/// fails the test, so that whoever moves the toolchain has to record the vectors again with a Node
+/// that knows the version, or to list the new letters here.
+fn allowed_differences(newly_cased_in_18: &[u32]) -> Vec<String> {
+    match std::char::UNICODE_VERSION {
+        version if version <= RECORDED_UNICODE => Vec::new(),
+        (18, 0, 0) => newly_cased_in_18
+            .iter()
+            .map(|code| format!("U+{code:04X}"))
+            .collect(),
+        other => panic!(
+            "the standard library has Unicode {other:?}, which no list here covers: record the \
+             vectors with a Node that has it, or list the letters that it cased"
+        ),
+    }
+}
+
 #[test]
 fn white_space_matches_javascript_for_every_code_point() {
     let data = load();
@@ -68,11 +105,10 @@ fn to_lower_case_matches_javascript() {
             bad.push(format!("U+{code:04X}"));
         }
     }
-    assert!(
-        bad.is_empty(),
-        "{} differ, first: {:?}",
-        bad.len(),
-        &bad[..bad.len().min(10)]
+    assert_eq!(
+        bad,
+        allowed_differences(&NEWLY_LOWER_IN_18),
+        "the code points whose lower case differs from Node"
     );
     let mut replay = Replay::new();
     for case in cases(&data, "lower_strings") {
@@ -108,11 +144,10 @@ fn to_upper_case_matches_javascript() {
             bad.push(format!("U+{code:04X}"));
         }
     }
-    assert!(
-        bad.is_empty(),
-        "{} differ, first: {:?}",
-        bad.len(),
-        &bad[..bad.len().min(10)]
+    assert_eq!(
+        bad,
+        allowed_differences(&NEWLY_UPPER_IN_18),
+        "the code points whose upper case differs from Node"
     );
     let mut replay = Replay::new();
     for case in cases(&data, "upper_strings") {
