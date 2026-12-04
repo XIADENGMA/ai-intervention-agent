@@ -16,6 +16,7 @@
 //! ```
 
 pub mod normalize;
+#[cfg(unix)]
 pub mod run;
 pub mod scenario;
 pub mod suite;
@@ -32,6 +33,27 @@ pub use transcript::McpTranscript;
 use crate::Layout;
 use crate::compare::Mismatch;
 use crate::server::Target;
+
+/// The runner needs a Unix system, because it sends signals and reads exit signals. Elsewhere
+/// the crate still builds, and a run stops at once with a message that says so.
+#[cfg(not(unix))]
+mod run {
+    use anyhow::{Result, bail};
+
+    use super::{McpScenario, McpTranscript};
+    use crate::Layout;
+    use crate::server::Target;
+
+    pub fn run_once(
+        _layout: &Layout,
+        _target: &Target,
+        _scenario: &McpScenario,
+    ) -> Result<McpTranscript> {
+        bail!(
+            "the MCP scenarios run on a Unix system only: they send signals and read exit signals"
+        )
+    }
+}
 
 impl Layout {
     pub fn mcp_dir(&self) -> PathBuf {

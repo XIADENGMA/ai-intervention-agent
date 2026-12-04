@@ -14,7 +14,9 @@
 
 use std::time::Duration;
 
+#[cfg(unix)]
 use ai_intervention_agent::mcp::local_images::prepare::prepare_prompt_images;
+#[cfg(unix)]
 use ai_intervention_agent::mcp::local_images::read::RealDisk;
 use ai_intervention_agent::mcp::local_images::scan::inline_code_spans;
 use aiia_contract::vectors::{self, Replay};

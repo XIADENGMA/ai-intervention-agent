@@ -4,7 +4,9 @@
 // Every test crate compiles this file on its own and uses a part of it.
 #![allow(dead_code)]
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(unix)]
+use std::path::PathBuf;
 
 use ai_intervention_agent::mcp::local_images::Reason;
 use ai_intervention_agent::mcp::local_images::prepare::Prepared;

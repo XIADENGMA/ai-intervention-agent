@@ -19,6 +19,7 @@ mod fake_web_ui;
 mod service_gap_support;
 mod service_support;
 
+#[cfg(unix)]
 use std::fs::File;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -30,7 +31,9 @@ use ai_intervention_agent::mcp::notifier::NoNotifier;
 use ai_intervention_agent::mcp::web_client::{Target, WebClient};
 use ai_intervention_agent::mcp::webui::{AttachOnly, EnvLookup, WebUiError, WebUiProvider};
 use ai_intervention_agent::service::manager::ManagedWebUi;
-use ai_intervention_agent::service::spawn::{Detach, Launch, OsSpawner, Spawner, detach_for};
+use ai_intervention_agent::service::spawn::{Detach, Spawner, detach_for};
+#[cfg(unix)]
+use ai_intervention_agent::service::spawn::{Launch, OsSpawner};
 use ai_intervention_agent::service::version::own_version;
 use fake_web_ui::{MockWebUi, Shared};
 use futures_util::future::BoxFuture;

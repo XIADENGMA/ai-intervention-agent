@@ -26,6 +26,7 @@
 mod gap_mcp_support;
 
 use std::sync::Arc;
+#[cfg(unix)]
 use std::time::{Duration, Instant};
 
 use ai_intervention_agent::mcp::logring::LogRing;
@@ -35,8 +36,10 @@ use gap_mcp_support::{build, closed_port, fast};
 use serde_json::{Map, Value};
 
 /// How long a test waits for something that must happen. A debug build on a busy machine is slow.
+#[cfg(unix)]
 const LIMIT: Duration = Duration::from_secs(30);
 
+#[cfg(unix)]
 const MIB: u64 = 1024 * 1024;
 
 /// An info source with no Web UI behind it: the port is closed, and the block does not care.
@@ -63,6 +66,7 @@ async fn block(source: &InfoSource) -> Map<String, Value> {
 }
 
 /// The user and the system CPU seconds of the block.
+#[cfg(unix)]
 async fn cpu(source: &InfoSource) -> (f64, f64) {
     let block = block(source).await;
     (
@@ -72,6 +76,7 @@ async fn cpu(source: &InfoSource) -> (f64, f64) {
 }
 
 /// Work that costs CPU time for about `span` of wall time.
+#[cfg(unix)]
 fn burn(span: Duration) {
     let start = Instant::now();
     let mut value = 1_u64;

@@ -8,13 +8,17 @@
 mod service_support;
 
 use std::ffi::OsString;
+#[cfg(unix)]
 use std::fs;
 use std::net::TcpListener;
+#[cfg(unix)]
 use std::path::Path;
 
+#[cfg(unix)]
+use ai_intervention_agent::service::spawn::web_ui_log_path;
 use ai_intervention_agent::service::spawn::{
     CREATE_NEW_PROCESS_GROUP, DETACHED_PROCESS, Detach, LOG_LIMIT_BYTES, child_env, detach_for,
-    is_port_available, web_ui_log_path,
+    is_port_available,
 };
 use aiia_contract::vectors::{self, Replay};
 use serde_json::{Value, json};

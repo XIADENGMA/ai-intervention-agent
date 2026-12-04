@@ -19,10 +19,13 @@
 //!   runs the binary with the variable set.
 //! - The two cases below need a real host and cannot be a vector.
 
+#[cfg(unix)]
 use std::fs;
 use std::path::Path;
 
-use ai_intervention_agent::config::env::{MapEnv, ProcessEnv};
+#[cfg(unix)]
+use ai_intervention_agent::config::env::MapEnv;
+use ai_intervention_agent::config::env::ProcessEnv;
 use ai_intervention_agent::web::remote_environment::{
     PROC_VERSION_PATH, detect_remote_environment,
 };

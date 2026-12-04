@@ -35,7 +35,8 @@ help:
 	@echo "                         it fixes the format; CI only checks"
 	@echo "  make test              cargo test --workspace, then pytest (no i18n / minify gates)"
 	@echo "  make ci                the six jobs of test.yml: fmt, clippy, ui, test, contract, tools"
-	@echo "                         it writes no tracked file (build-ui fills an ignored folder); needs the wasm tools"
+	@echo "                         it writes no tracked file (build-ui fills an ignored folder)"
+	@echo "                         needs the wasm tools and, for clippy, the Windows target and mingw-w64"
 	@echo "  make vscode-check      VS Code extension test + VSIX build"
 	@echo "  make dependency-audit  npm audit with documented exception handling"
 	@echo "  make pre-commit        run all pre-commit hooks against all files"
@@ -80,11 +81,15 @@ test:
 # CI also runs `cargo xtask contract mcp-verify --slow` on `main`; run it by hand when needed.
 # `build-ui` needs the wasm32 target, a `wasm-bindgen` CLI of the version in `Cargo.lock`
 # and `wasm-opt` on the PATH.
+# The second clippy line checks the Windows target. It compiles and lints, and runs nothing. It
+# needs the target (`rustup target add x86_64-pc-windows-gnu`) and a mingw-w64 C compiler on the
+# PATH for the C part of `aws-lc` (Debian: `gcc-mingw-w64-x86-64`, macOS: `brew install mingw-w64`).
 ci:
 	@echo "==> fmt"
 	cargo fmt --all --check
 	@echo "==> clippy"
 	cargo clippy --workspace --all-targets -- -D warnings
+	cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
 	@echo "==> ui"
 	cargo xtask build-ui
 	cargo xtask size-gate

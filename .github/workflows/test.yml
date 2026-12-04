@@ -89,6 +89,20 @@ jobs:
       - name: 静态检查（cargo clippy，警告即失败）
         run: cargo clippy --workspace --all-targets -- -D warnings
 
+      # Windows 一次也没跑过（见 test 任务），但编译和静态检查可以在 Linux 上做：
+      # 目标 x86_64-pc-windows-gnu，C 依赖（aws-lc）由 mingw-w64 编译。这一步只检查，
+      # 不链接也不运行，抓的是 `cfg(windows)` 分支里的编译错误和警告。
+      - name: 安装 mingw-w64（Windows 目标的 C 编译器）
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends gcc-mingw-w64-x86-64
+
+      - name: 添加 Windows 目标
+        run: rustup target add x86_64-pc-windows-gnu
+
+      - name: 静态检查 Windows 目标（cargo clippy --target x86_64-pc-windows-gnu）
+        run: cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+
   test:
     name: cargo test
     needs: ui
