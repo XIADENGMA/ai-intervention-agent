@@ -6,7 +6,7 @@ The cutover is the last step of the port. After the contract is green, the lead 
 
 | File | Content |
 | --- | --- |
-| `tests.tsv` | One row per file under `tests/` (1,158 rows). Columns: `file`, `cases`, `class`, `subject`, `fate`, `covered_by`, `status`, `notes`. |
+| `tests.tsv` | One row per file under `tests/` (1,161 rows). Columns: `file`, `cases`, `class`, `subject`, `fate`, `covered_by`, `status`, `notes`. |
 | `gaps.md` | The `port-to-rust` rows by area, then the 20 gaps to close first. Generated from `tests.tsv` and `priorities.tsv`. |
 | `priorities.tsv` | The 20 test files behind the closing order, with the reason for each. |
 | `files.tsv` | One rule per file pattern outside `tests/`: class, action, reason and Rust replacement. |
