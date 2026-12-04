@@ -29,6 +29,14 @@ use tokio::task::JoinHandle;
 /// How long a step waits for a server before the case is called broken.
 const STEP_TIMEOUT: Duration = Duration::from_secs(20);
 
+/// Cases whose recorded answer needs a request to end inside a limit of 100 ms: the limit of a
+/// withdrawal is lifted to that floor, and the server answers after 20 ms. A client that is right
+/// still misses a limit like that now and then on a machine that stalls (a Linux container with
+/// 3 CPUs and 3 busy loops: 5 runs of 20). A client that is wrong about the floor misses it every
+/// time. So a mismatch in these cases is run again, up to `TRIES` runs in all.
+const TIGHT_CASES: [&str; 1] = ["delete-time-limit-below-the-floor"];
+const TRIES: usize = 5;
+
 /// The request headers that the log keeps, in this order.
 const LOGGED_HEADERS: [&str; 5] = [
     "host",
@@ -534,6 +542,12 @@ fn written_by_this_client(log: &Value) -> Value {
     log
 }
 
+/// Whether two values read the same as JSON text, which is how `Replay::check` compares them.
+fn same_text(left: &Value, right: &Value) -> bool {
+    let (left, right) = (left.to_string(), right.to_string());
+    left == right
+}
+
 /// Run every case of a group, `parallel` at a time, and compare each log with the recording.
 async fn replay_group(group: &str, parallel: usize) {
     let data = vectors::load("notify_bark_wire").expect("load vectors");
@@ -547,14 +561,29 @@ async fn replay_group(group: &str, parallel: usize) {
         .await;
     finished.sort_by_key(|(index, _)| *index);
 
+    if group == "retract" {
+        for name in TIGHT_CASES {
+            assert!(
+                cases.iter().any(|case| case["name"] == name),
+                "the recording has no case called {name}"
+            );
+        }
+    }
     let mut replay = Replay::new();
-    for (index, done) in finished {
+    for (index, mut done) in finished {
         let case = &cases[index];
         let want = json!({
             "results": case["results"],
             "requests": written_by_this_client(&case["requests"]),
             "requests2": written_by_this_client(&case["requests2"]),
         });
+        if TIGHT_CASES.iter().any(|name| case["name"] == *name) {
+            let mut tries = 1;
+            while !same_text(&done.got, &want) && tries < TRIES {
+                done = run_case(case).await;
+                tries += 1;
+            }
+        }
         let input = json!({
             "name": case["name"],
             "config": case["config"],
