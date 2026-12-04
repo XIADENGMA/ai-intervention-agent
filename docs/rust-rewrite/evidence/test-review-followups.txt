@@ -226,11 +226,12 @@ took 63 s, 16 burners, 8 copies x 20 runs
 # 8 copies x 15 runs, 16 busy loops: 2 passed, 118 failed; 511 panics, 485 of them EADDRNOTAVAIL
 # 3 copies x 10 runs, 6 busy loops: 9 passed, 21 failed; 73 panics, 68 of them EADDRNOTAVAIL
 # 1 copy x 12 runs, 8 busy loops: 8 passed, 4 failed; 18 panics, 17 of them EADDRNOTAVAIL
-# One whole `cargo test --workspace` on the Mac runs the Bark wire test once, so it stays far below the limit (Mac rounds 1 to 6 and the loaded passes had no such failure).
+# One whole `cargo test --workspace` on the Mac runs the Bark wire test once, so it stays far below the limit (Mac rounds 1 to 7 and the loaded passes had no such failure).
 
 ## what changed in the tests and in the product
 # product: crates/ai-intervention-agent/src/notify/providers/bark.rs: `retract_limit(base, requested)` replaces four lines of `delete_push` and gets four unit tests.
 # The result is the same for every input (Python: min(seconds, max(timeout, 0.1))). The rest of the product is unchanged.
+# The second review round (evidence/test-review-round5.txt, commit 6d6d00ee) added a fifth unit test and one doc line; the body of retract_limit is unchanged.
 # tests: gap_mcp_token.rs, ports/mod.rs (doc), ports_check.rs (9 tests now), service_support/mod.rs (dead_port 10000 to 19999), fake_web_ui/mod.rs (answer_close_of),
 # mcp_exit_path.rs (lower bound; a refused close does not stop the closes after it), vectors_notify_bark_wire.rs (TIGHT_CASES keyed by group; the number of runs is reported).
 # Noted by the reviewers and not changed:

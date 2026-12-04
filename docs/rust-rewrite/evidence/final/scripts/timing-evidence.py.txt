@@ -70,6 +70,7 @@ add("# two tests with a thin margin of time.")
 add(f"# Linux run 5 on {FAILED_RUN[:8]} failed the first one, tests/mcp_exit_path.rs. A loaded pass of the whole suite then found the second, tests/vectors_notify_bark_wire.rs.")
 add(f"# The fixes: {FIX_EXIT[:8]} (tests/mcp_exit_path.rs, tests/fake_web_ui/mod.rs) and {FIX_BARK[:8]} (tests/vectors_notify_bark_wire.rs). No product code changed in them.")
 add("# The review of these three commits by GLM 5.3 and Muse Wonder 1.0 led to three follow-ups (b200aa9a, 2744e82a, 1e457d02); they are in evidence/test-review-followups.txt.")
+add("# A second review round (round 5) of the four commits after round 4 led to one more commit, 6d6d00ee; it is in evidence/test-review-round5.txt.")
 add(f"# machine: {run('uname', '-sr')}, {run('sysctl', '-n', 'hw.ncpu')} CPUs. The Linux runs: the container of docs/rust-rewrite/evidence/final/README.md (rust:1.94.0-trixie, user runner).")
 add("# files that the experiments use are in docs/rust-rewrite/evidence/final/scripts/ as timing-*.txt")
 
@@ -156,11 +157,16 @@ if pass2.exists():
         if re.search(r"^test .* FAILED$|^test result: FAILED|panicked at", line):
             add(line[:200])
 
+_q00 = FINAL / "round7/Q00-state.txt"
+M7 = _q00.read_text().splitlines()[0].strip()[:8] if _q00.exists() else "(not run)"
+
 section("the whole suite on the fix commit")
 for folder, label in [
     ("linux-run6", "Linux run 6 on 47dba593 (container rust:1.94.0-trixie, 6 CPUs, all 12 stages; stage 06 red on the e2e restart story, see test-e2e-restart-race.txt)"),
     ("linux-run7", "Linux run 7 on 1e457d02 (the same container, all 12 stages)"),
     ("round6", "Mac round 6 on f0d20b3c (it differs from 1e457d02 in docs only), stages Q00 to Q18"),
+    ("linux-run8", "Linux run 8 on 6d6d00ee (the same container, all 12 stages; the last commit of code)"),
+    ("round7", f"Mac round 7 on {M7} (it differs from 6d6d00ee in docs only), stages Q00 to Q18"),
 ]:
     d = FINAL / folder
     if not d.exists():
@@ -179,6 +185,7 @@ add("# the follow-ups after the review (evidence/test-review-followups.txt):")
 add("# tests/mcp_exit_path.rs: the same test has a lower bound now (>= 550 ms), and a new test: a refused close does not stop the closes after it; tests/fake_web_ui: answer_close_of(task_id, status)")
 add("# src/notify/providers/bark.rs: `retract_limit(base, requested)` is the old `min(base, max(requested, 100 ms))` in one function, with four unit tests; the results are the same for every input")
 add("# tests/vectors_notify_bark_wire.rs: TIGHT_CASES is keyed by group and name, and the number of runs is reported")
+add("# after the second review round (evidence/test-review-round5.txt, commit 6d6d00ee): src/notify/providers/bark.rs gets a fifth unit test and one doc line; the body of retract_limit is unchanged")
 
 text = "\n".join(out) + "\n"
 target = repo / "docs/rust-rewrite/evidence/test-timing-margins.txt"

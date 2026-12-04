@@ -1,0 +1,33 @@
+f2de4ab45756c4724d8ed56f70c879b40d67c112
+2026-12-05T06:01:02+08:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+v24.22.1
+Darwin Sigma 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+16
+ 6:01  up 7 days, 12:24, 2 users, load averages: 3.72 4.25 5.23
+--- files under crates, src, contract, Cargo.toml, Cargo.lock and rust-toolchain.toml that differ from round 4 (7aa7447a):
+ .../src/notify/providers/bark.rs                   |  72 +++++-
+ .../tests/config_bind_interface.rs                 |  10 +-
+ crates/ai-intervention-agent/tests/e2e_stories.rs  |  15 ++
+ .../ai-intervention-agent/tests/e2e_support/mod.rs |  12 +-
+ .../ai-intervention-agent/tests/fake_web_ui/mod.rs |  19 +-
+ .../ai-intervention-agent/tests/gap_mcp_token.rs   |  12 +-
+ .../ai-intervention-agent/tests/mcp_exit_path.rs   |  56 ++++-
+ .../tests/open_b_inflight_directory.rs             |   8 +-
+ crates/ai-intervention-agent/tests/ports/mod.rs    | 118 ++++++++++
+ crates/ai-intervention-agent/tests/ports_check.rs  | 245 +++++++++++++++++++++
+ .../ai-intervention-agent/tests/s1b_wasm_start.rs  |  10 +-
+ .../tests/service_support/mod.rs                   |   8 +-
+ .../tests/service_support/world.rs                 |   9 +-
+ .../tests/tasks_gap_web_start.rs                   |  11 +-
+ .../tests/vectors_notify_bark_wire.rs              |  45 +++-
+ crates/ai-intervention-agent/tests/web_process.rs  |   9 +-
+ 16 files changed, 605 insertions(+), 54 deletions(-)
+--- the same, but only the names that are not under tests/ (only the Bark provider may be named):
+crates/ai-intervention-agent/src/notify/providers/bark.rs
+(rg exit: 0)
+--- files that differ from the last commit of code (6d6d00ee) and are not under docs/:
+(nothing above means that only docs changed; rg exit: 1)
+--- the commits after 6d6d00ee:
+f2de4ab4 docs(rust-rewrite): Linux run 8 on 6d6d00ee, the second review round and its mutation proofs
