@@ -199,7 +199,7 @@ export AI_INTERVENTION_AGENT_OPEN_WITH=cursor
 
 **Cause and fix**:
 
-- Your Rust toolchain differs from CI. The repository asks for the `stable` channel (`rust-toolchain.toml`) and for Rust 1.90 or newer (`rust-version` in `Cargo.toml`). A new stable release can add lints. Run `rustup update stable`.
+- Your Rust toolchain differs from CI. `rust-toolchain.toml` pins one version (1.100.1) with the `wasm32-unknown-unknown` target. `rust-version` in `Cargo.toml` is the oldest Rust that the code accepts (1.90). Run `rustup toolchain install` in the repository to get the pinned version. A newer release adds lints, so moving the pin is a change of its own: run clippy and the tests with the new version first.
 - Your dependencies differ from the lock file. Add `--locked` to the `cargo` command, so that it uses `Cargo.lock` as it is. For the Python tools, run `make install` (`uv sync --frozen --all-groups`). CI also uses `--frozen`.
 - Your Node version differs from CI. CI uses v24. Run `fnm exec --using v24.14.0 -- npm run vscode:check`.
 

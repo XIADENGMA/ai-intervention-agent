@@ -1,5 +1,8 @@
 [toolchain]
-channel = "stable"
+# The version that the checks of 2026-12-04 ran with (macOS and Linux). A newer release adds lints,
+# so the move to one is a change of its own. `rust-version` in Cargo.toml stays the oldest Rust
+# that the code accepts.
+channel = "1.100.1"
 components = ["clippy", "rustfmt"]
 targets = ["wasm32-unknown-unknown"]
 profile = "minimal"

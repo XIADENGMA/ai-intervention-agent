@@ -51,10 +51,10 @@ It helps when an agent skips confirmation, picks the wrong branch because a requ
 
 There are no binaries to download yet. The `ai-intervention-agent` package on PyPI is the earlier Python release, not this build. Build the binary from source. It needs no Python and no Node.js at run time.
 
-The build needs Rust 1.90 or newer ([rustup](https://rustup.rs)). The page is a WebAssembly build, so `cargo xtask build-ui` also needs the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` 0.2.130 (the version locked in `Cargo.lock`), and `wasm-opt` from [Binaryen](https://github.com/WebAssembly/binaryen):
+The build needs Rust 1.90 or newer ([rustup](https://rustup.rs)). `rust-toolchain.toml` pins the tested version, 1.100.1, with the `wasm32-unknown-unknown` target. The page is a WebAssembly build, so `cargo xtask build-ui` also needs the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` 0.2.130 (the version locked in `Cargo.lock`), and `wasm-opt` from [Binaryen](https://github.com/WebAssembly/binaryen):
 
 ```bash
-rustup target add wasm32-unknown-unknown
+rustup toolchain install   # reads rust-toolchain.toml: Rust 1.100.1 and the wasm32 target
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
 brew install binaryen   # or the Binaryen package of your system
 git clone https://github.com/xiadengma/ai-intervention-agent.git
