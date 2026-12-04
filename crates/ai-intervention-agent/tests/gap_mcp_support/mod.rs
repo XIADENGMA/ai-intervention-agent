@@ -342,6 +342,8 @@ pub struct Shared {
     pub task_gets: AtomicUsize,
     /// While it is `false`, a request for a task waits before it is answered.
     gate: watch::Sender<bool>,
+    /// The seconds after the start at which the stream of events answered for the first time.
+    stream_opened: Mutex<Option<f64>>,
     dead: watch::Sender<bool>,
     started: Instant,
 }
@@ -388,6 +390,7 @@ impl FakeUi {
             get_script: Mutex::new(VecDeque::new()),
             task_gets: AtomicUsize::new(0),
             gate: watch::channel(true).0,
+            stream_opened: Mutex::new(None),
             dead,
             started: Instant::now(),
         });
@@ -549,6 +552,13 @@ impl FakeUi {
 
     pub fn seconds(&self) -> f64 {
         self.shared.started.elapsed().as_secs_f64()
+    }
+
+    /// The seconds after the start at which the stream of events answered, the first time. A
+    /// test that checks a cadence against the moment the stream opened reads it, so that a
+    /// machine that is slow to connect does not move the window that the test looks at.
+    pub fn stream_opened_at(&self) -> Option<f64> {
+        *lock(&self.shared.stream_opened)
     }
 
     pub async fn until(&self, what: &str, mut condition: impl FnMut(&Self) -> bool) {
@@ -744,6 +754,9 @@ async fn events(shared: &Shared) -> Response {
     }
     let first =
         futures_util::stream::once(async { Ok::<_, io::Error>(": connected\n\n".to_owned()) });
+    if !matches!(events, Events::Status(_)) {
+        lock(&shared.stream_opened).get_or_insert(shared.started.elapsed().as_secs_f64());
+    }
     let body = match events {
         Events::Status(status) => {
             return Reply::Text(status, String::new()).respond();
