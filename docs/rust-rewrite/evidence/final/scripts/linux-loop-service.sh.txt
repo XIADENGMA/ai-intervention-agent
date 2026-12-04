@@ -1,0 +1,23 @@
+# original first line: #!/bin/bash
+# usage: loop-service.sh <commit> <runs> <burners> [test filter]
+# Starts the Linux container with 6 CPUs, builds the test target, then waits for the file logs/go.
+# The host then lowers the container to 1 CPU (docker update --cpus 1) and creates logs/go. The script runs
+# one test of the target service_real <runs> times with <burners> busy loops beside it (stage 99-custom).
+set -u
+commit="$1"; runs="$2"; burners="$3"; filter="${4:-the_web_ui_stays_when_a_server_ends_while_another_lease_lives}"
+rm -f /private/tmp/linux-check/logs/go
+export CUSTOM='
+cargo test -p ai-intervention-agent --test service_real --no-run 2>&1 | tail -2
+echo COMPILED
+while [ ! -e /logs/go ]; do sleep 1; done
+for b in $(seq 1 '"$burners"'); do ( while :; do :; done ) & done
+pass=0; fail=0
+for i in $(seq 1 '"$runs"'); do
+  out=$(cargo test -p ai-intervention-agent --test service_real '"$filter"' 2>&1)
+  if echo "$out" | grep -q "test result: ok. 1 passed"; then pass=$((pass+1)); echo "run $i: ok"; else fail=$((fail+1)); echo "run $i: FAILED"; echo "$out" | grep -E "panicked|assertion|left:|right:" | head -4; fi
+done
+echo "passed $pass, failed $fail of '"$runs"'"
+kill $(jobs -p) 2>/dev/null
+'
+export LINUX_CPUS=6
+cd /private/tmp/linux-check && exec bash run.sh "$commit"

@@ -1,0 +1,118 @@
+# original first line: #!/usr/bin/env python3
+"""Add the third and fourth Linux runs and the fourth Mac round to docs/rust-rewrite/audit.md.
+
+Reads the raw logs under docs/rust-rewrite/evidence/final/{linux-run3,linux-run4,round4} and writes
+whole lines of them into the audit, as the earlier blocks do. It is safe to run again: the block
+between the markers is replaced.
+"""
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+FINAL = ROOT / "docs/rust-rewrite/evidence/final"
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+BEGIN = "<!-- round4-blocks:begin -->"
+END = "<!-- round4-blocks:end -->"
+
+
+def lines(path):
+    return path.read_text(errors="replace").splitlines()
+
+
+def test_sum(path):
+    passed = failed = ignored = runs = 0
+    for line in lines(path):
+        m = re.match(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;", line)
+        if m:
+            runs += 1
+            passed += int(m.group(1))
+            failed += int(m.group(2))
+            ignored += int(m.group(3))
+    return f"{runs} test binaries and doc-test runs: {passed} passed, {failed} failed, {ignored} ignored"
+
+
+def grep(path, pattern, limit=None):
+    out = [line for line in lines(path) if re.search(pattern, line)]
+    return out[:limit] if limit else out
+
+
+def linux_block(folder, title, note):
+    d = FINAL / folder
+    out = [f"$ [{folder}] commit {(d / 'commit.txt').read_text().strip()}  ({note}; the logs are in evidence/final/{folder}/)"]
+    out += lines(d / "summary.txt")
+    out.append("")
+    out.append("06-test.log (the sum is added up from the `test result:` lines)")
+    out.append(test_sum(d / "06-test.log"))
+    failing = grep(d / "06-test.log", r"^test .* FAILED$|panicked at|^assertion|^\s+left:|^\s+right:")
+    if failing:
+        out.append("the failed tests and the lines of their panics")
+        out += failing
+    out.append("")
+    out.append("04-size-gate.log")
+    out += lines(d / "04-size-gate.log")[-3:]
+    out.append("")
+    out.append("07-contract-verify.log")
+    out += grep(d / "07-contract-verify.log", r"scenarios: ")
+    out.append("")
+    out.append("08-mcp-verify.log and 09-mcp-slow.log")
+    out += grep(d / "08-mcp-verify.log", r"scenarios: ")
+    out += grep(d / "09-mcp-slow.log", r"scenarios: ")
+    out.append("")
+    out.append("10-coverage.log")
+    out += grep(d / "10-coverage.log", r"^\d+ of \d+ routes")
+    out.append("")
+    out.append("11-e2e.log")
+    out += grep(d / "11-e2e.log", r"^total \d+")
+    return out
+
+
+def mac_block(folder):
+    d = FINAL / folder
+    out = [f"$ [{folder}] the fourth Mac round (final-rerun4.sh), the summary of its stages (evidence/final/{folder}/)"]
+    out += lines(d / "summary.txt")
+    out.append("")
+    for name, pattern, limit in [
+        ("Q00-state", r"^[0-9a-f]{40}$|^ M |^ crates|^ \d+ files? changed", 12),
+        ("Q06-test", None, None),
+        ("Q07-contract-verify-release", r"scenarios: ", None),
+        ("Q09-mcp-verify-release", r"scenarios: ", None),
+        ("Q10-e2e", r"^total \d+", None),
+        ("Q11-b-review-targets", r"^test result:", None),
+    ]:
+        path = d / f"{name}.txt"
+        if not path.exists():
+            continue
+        out.append(f"{name}.txt")
+        if name == "Q06-test":
+            out.append(test_sum(path))
+        else:
+            out += grep(path, pattern, limit)
+        out.append("")
+    return out
+
+
+def main():
+    block = [BEGIN, ""]
+    block += ["第 3 遍 Linux 运行和第 4 遍 Linux 运行的结果如下，随后是第 4 轮 Mac 的结果。", ""]
+    block += ["```"]
+    block += linux_block("linux-run3", "", "the third Linux run, on the first fix of B1")
+    block += ["", "# ---- the fourth Linux run, on the commit that reworks the fix and the test ----", ""]
+    block += linux_block("linux-run4", "", "the fourth Linux run, docker rust:1.94.0-trixie, user runner, 6 CPUs")
+    block += ["", "# ---- the fourth Mac round ----", ""]
+    block += mac_block("round4")
+    block += ["```", "", END]
+    text = AUDIT.read_text()
+    if BEGIN in text and END in text:
+        head = text[: text.index(BEGIN)]
+        tail = text[text.index(END) + len(END):]
+        text = head + "\n".join(block) + tail
+    else:
+        print("the markers are not in the audit yet; print the block instead", file=sys.stderr)
+        print("\n".join(block))
+        return
+    AUDIT.write_text(text)
+    print("block written")
+
+
+main()
