@@ -132,9 +132,10 @@ impl Run {
             }
         };
 
+        let root = short_tmp_root();
         let state = tempfile::Builder::new()
-            .prefix("aiia-mcp-contract-")
-            .tempdir_in(short_tmp_root())
+            .prefix(&state_dir_prefix(&root))
+            .tempdir_in(&root)
             .context("create state dir")?;
         let state_path = state
             .path()
@@ -910,6 +911,26 @@ fn with_web_port(overlay: &Map<String, Value>, port: u16) -> Map<String, Value> 
 fn free_port() -> Result<u16> {
     let listener = TcpListener::bind("127.0.0.1:0").context("find a free port")?;
     Ok(listener.local_addr()?.port())
+}
+
+/// The root under which the goldens were recorded, on macOS. The length of the state directory is in
+/// the goldens: a prompt that names a file under it has that many more characters, and the server
+/// writes the length of the prompt to its log (`message_len`).
+const RECORDED_ROOT: &str = "/private/tmp";
+
+/// The start of the name of the state directory. On a system whose short temporary root is shorter
+/// than the recorded one (`/tmp` on Linux), the name is padded by the difference, so that the path
+/// has the length that the goldens have. A longer root cannot be shortened and gets no padding.
+fn state_dir_prefix(root: &Path) -> String {
+    let length = root
+        .canonicalize()
+        .unwrap_or_else(|_| root.to_path_buf())
+        .as_os_str()
+        .len();
+    format!(
+        "aiia-mcp-contract-{}",
+        "_".repeat(RECORDED_ROOT.len().saturating_sub(length))
+    )
 }
 
 fn short_tmp_root() -> PathBuf {

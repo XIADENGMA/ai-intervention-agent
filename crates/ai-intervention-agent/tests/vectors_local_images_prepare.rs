@@ -27,6 +27,8 @@ fn replay_tree(name: &str) {
     let data = vectors::load("local_images_prepare").expect("load vectors");
     let (_folder, root) = fresh_root();
     build_tree(&root, &data["trees"][name]);
+    // Prompts ask for `a.PNG`, and the recorder found `a.png` for it (see `alias_by_case`).
+    vectors::alias_by_case(&root.join("work/a.PNG")).expect("name a file again");
     let can_open_locked = fs::File::open(root.join("work/locked.png")).is_ok();
     let home_of = |case: &Value| root.join(text(case, "home"));
     let mut replay = Replay::new();

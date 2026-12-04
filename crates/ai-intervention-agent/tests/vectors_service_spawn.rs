@@ -179,6 +179,23 @@ fn port_for(held: bool) -> (u16, Option<TcpListener>) {
     }
 }
 
+/// The recorder ran on macOS. A line of the probe holds the number and the text of the error, and
+/// Linux has other ones for the two errors that the cases cause.
+fn as_recorded(line: &str) -> String {
+    if cfg!(target_os = "linux") {
+        line.replace(
+            "errno=99, [Errno 99] Cannot assign requested address",
+            "errno=49, [Errno 49] Can't assign requested address",
+        )
+        .replace(
+            "errno=98, [Errno 98] Address already in use",
+            "errno=48, [Errno 48] Address already in use",
+        )
+    } else {
+        line.to_owned()
+    }
+}
+
 #[tokio::test]
 async fn the_port_probe_matches_python() {
     let data = vectors::load("service_spawn").expect("load vectors");
@@ -203,10 +220,12 @@ async fn the_port_probe_matches_python() {
             .map(|line| {
                 json!([
                     line[0],
-                    line[1]
-                        .as_str()
-                        .expect("text")
-                        .replace(&format!(":{port},"), ":{port},")
+                    as_recorded(
+                        &line[1]
+                            .as_str()
+                            .expect("text")
+                            .replace(&format!(":{port},"), ":{port},")
+                    )
                 ])
             })
             .collect();

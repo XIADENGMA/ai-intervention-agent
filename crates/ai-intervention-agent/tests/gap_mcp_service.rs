@@ -295,7 +295,11 @@ async fn a_privileged_port_is_not_available_to_a_user() {
     // the case for root, and so does this. The vector `service_spawn` holds the other three
     // cases of the class: a free port, a held one and an address that is not on this computer.
     let (_lines, _guard) = capture_lines(&[MANAGER]);
-    if rustix::process::geteuid().is_root() {
+    // Root may bind the port. So may any user on a system that lowers `ip_unprivileged_port_start`,
+    // which a container does by default. The case is about a refusal, so it needs one.
+    if rustix::process::geteuid().is_root()
+        || std::net::TcpListener::bind(("127.0.0.1", 80)).is_ok()
+    {
         return;
     }
     assert!(!is_port_available("127.0.0.1", 80).await);

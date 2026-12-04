@@ -180,13 +180,18 @@ async fn the_peak_follows_the_memory_that_the_process_touched_and_never_falls() 
     drop(held);
     let after = peak(block(&source).await);
 
-    // The memory that other tests of the file hold at the same time is a few megabytes. A unit
-    // that is off by a factor of two falls out of the range.
-    let grew = during.saturating_sub(before);
+    // The growth since `before` is no measure here. A process can have had a peak at its start
+    // (the loader, a test binary of 100 MB) that is above its size when the test begins, and then
+    // the first 40 MB of what the test touches do not raise the peak at all: a run on Linux read
+    // 91 MB before and 143 MB during. What holds on every system is that the process held the
+    // touched memory, so the peak is at least that, and that it is not larger by orders of
+    // magnitude. A unit that is wrong by 1024 (KiB read as bytes, or bytes read as KiB) falls out
+    // of the range at one end or the other.
     assert!(
-        (TOUCHED * 3 / 4..=TOUCHED * 3 / 2).contains(&grew),
-        "128 MiB touched and the peak grew by {grew} bytes ({before} then {during})"
+        (TOUCHED..=TOUCHED + 1024 * MIB).contains(&during),
+        "128 MiB touched and the peak is {during} bytes (it was {before} before)"
     );
+    assert!(during >= before, "the peak fell: {before} then {during}");
     assert!(after >= during, "the peak fell: {during} then {after}");
 }
 

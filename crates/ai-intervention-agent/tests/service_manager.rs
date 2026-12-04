@@ -20,6 +20,7 @@ use ai_intervention_agent::service::keeper::{LeaseKeeper, TokenSource};
 use ai_intervention_agent::service::manager::{ManagedWebUi, Parts, Timing};
 use ai_intervention_agent::service::spawn::{Detach, WebUiCommand};
 use ai_intervention_agent::service::version::own_version;
+use futures_util::FutureExt;
 use serde_json::{Value, json};
 use service_support::world::{FakeSpawner, Script, Web, free_port};
 use service_support::{MANAGER, Scripted, capture_lines, taken};
@@ -261,11 +262,11 @@ async fn a_start_that_the_caller_gave_up_on_still_ends() {
     let dir = tempfile::tempdir().expect("temp dir");
     let manager = manager_in(dir.path(), port, &spawner, |_| {});
 
-    let outcome = tokio::time::timeout(Duration::from_millis(1), manager.ensure_running()).await;
-    assert!(
-        outcome.is_err(),
-        "the call should not be done in a millisecond"
-    );
+    // One poll starts the work, and dropping the call is the caller giving up. A timer of a
+    // millisecond would race the start: on a fast machine the whole start fits into it, and the
+    // test failed on Linux for that reason.
+    let call = manager.ensure_running().now_or_never();
+    assert!(call.is_none(), "the call cannot be done at its first poll");
 
     wait_until(|| !spawner.webs().is_empty()).await;
     let web = Arc::clone(&spawner.webs()[0]);

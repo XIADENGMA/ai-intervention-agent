@@ -57,6 +57,16 @@ fn posix_lookups_match_python() {
 fn windows_rules_match_python() {
     let data = vectors::load("system_host_which").expect("load vectors");
     let tree = Tree::build(&data["windows_tree"]);
+    // Windows ignores case in a file name, and so did the file system that recorded the answers.
+    // The answer names a file as the rules wrote it (`tool.COM`) and the tree holds `tool.com`.
+    for case in list(&data["windows"], "windows") {
+        let cwd = tree.path(text(&case["cwd"], "cwd"));
+        for pair in list(&case["answers"], "answers") {
+            if let Some(found) = pair[1].as_str() {
+                vectors::alias_by_case(&cwd.join(tree.fill(found))).expect("name a file again");
+            }
+        }
+    }
     let mut replay = Replay::new();
     for case in list(&data["windows"], "windows") {
         replay_case(

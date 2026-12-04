@@ -31,8 +31,9 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
 
-# 六个 job 各管一类检查。contract 要等 ui：二进制编译时把页面嵌进去，
-# 没有页面构建，`GET /` 回 503，页面金样全红。其余四个互不依赖，并行跑。
+# 六个 job 各管一类检查。contract 和 test 要等 ui：二进制编译时把页面嵌进去，
+# 没有页面构建，`GET /` 回 503，页面金样和进程内的金样测试全红。
+# fmt、clippy、tools 互不依赖，并行跑。
 # 本地同一套命令按同样顺序放在 `make ci`；改这里时要同步改 Makefile。
 jobs:
   fmt:
@@ -90,8 +91,10 @@ jobs:
 
   test:
     name: cargo test
+    needs: ui
     runs-on: ubuntu-latest
-    # 只跑 ubuntu：macOS 与 Windows 没有任何一次本地或 CI 运行证明测试能过，不凭猜测加。
+    # 只跑 ubuntu。macOS 上本地全量跑过，同一套命令也在 Linux 容器里跑过；
+    # Windows 一次也没跑过，不凭猜测加。
     timeout-minutes: 45
 
     steps:
@@ -110,6 +113,13 @@ jobs:
 
       - name: 缓存 cargo 产物
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # 进程内的金样测试（tests/contract.rs）要在编译时嵌入页面，见 contract 任务的同名步骤。
+      - name: 取页面构建（ui 任务的制品）
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: page-build
+          path: crates/ai-intervention-agent/assets/wasm
 
       # --no-fail-fast：一个 crate 失败后其余 crate 照跑，一次运行就能看到全部失败。
       - name: 运行测试（cargo test --workspace）
