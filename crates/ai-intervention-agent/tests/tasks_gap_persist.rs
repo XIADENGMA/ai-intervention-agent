@@ -264,16 +264,19 @@ fn a_write_that_fails_leaves_the_old_file_as_it_was() {
     );
 }
 
-/// The text of the function `atomic_write_text` in `source`.
-fn writer_of(source: &str) -> &str {
-    let start = source.find("fn atomic_write_text").expect("the writer");
+/// The text of the function that starts with `signature` in `source`.
+fn function_in<'a>(source: &'a str, signature: &str) -> &'a str {
+    let start = source
+        .find(signature)
+        .unwrap_or_else(|| panic!("`{signature}` is missing"));
     let rest = &source[start..];
     let end = rest.find("\n}\n").map_or(rest.len(), |end| end + 3);
     &rest[..end]
 }
 
-/// The steps of a write, in the order of the statements: the data is written, flushed and synced,
-/// and only then does the rename make the name point at it. A rename before the sync leaves an
+/// The steps of a write, in the order of the statements: the data is written, flushed and synced
+/// (the sync is the call of `flush_to_disk`, which a test can watch through a probe), and only
+/// then does the rename make the name point at it. A rename before the sync leaves an
 /// empty file after a power cut. No test can see the order of the calls to the disk without a
 /// tracer, so it is read from the text, as the Python test reads it. Locks
 /// `TestPersistFsyncContract::test_persist_calls_fsync_before_replace` and
@@ -288,7 +291,7 @@ fn writer_of(source: &str) -> &str {
 fn the_data_is_flushed_and_synced_before_the_rename() {
     let sources = [("config/files.rs", include_str!("../src/config/files.rs"))];
     for (name, source) in sources {
-        let body = writer_of(source);
+        let body = function_in(source, "fn atomic_write_text");
         let position = |token: &str| {
             body.find(token)
                 .unwrap_or_else(|| panic!("{name}: `{token}` is missing"))
@@ -296,14 +299,14 @@ fn the_data_is_flushed_and_synced_before_the_rename() {
         let steps = [
             position(".write_all("),
             position(".flush()"),
-            position(".sync_all()"),
+            position("flush_to_disk("),
             position(".persist("),
         ];
         assert!(
             steps.windows(2).all(|pair| pair[0] < pair[1]),
             "{name}: write, flush, sync and rename are out of order: {steps:?}"
         );
-        for token in [".write_all(", ".flush()", ".sync_all()"] {
+        for token in [".write_all(", ".flush()", "flush_to_disk("] {
             let from = position(token);
             let statement = &body[from..from + body[from..].find(';').expect("a statement")];
             assert!(
@@ -311,5 +314,11 @@ fn the_data_is_flushed_and_synced_before_the_rename() {
                 "{name}: a failure of `{token}` must leave before the rename: `{statement}`"
             );
         }
+        // The helper is where the data goes to the disk, with a probe and without one.
+        let helper = function_in(source, "fn flush_to_disk");
+        assert!(
+            helper.contains(".sync_all()") && helper.contains("probe.sync(file)"),
+            "{name}: `flush_to_disk` must sync the file, through the probe when there is one"
+        );
     }
 }
