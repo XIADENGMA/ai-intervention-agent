@@ -1,15 +1,22 @@
-"""``[project].dependencies`` must match third-party imports under ``src/ai_intervention_agent``.
+"""The declared Python dependencies must match the third-party imports of the Python that stays.
 
-AST scan (including function-local imports) is compared to declared packages.
-Each import needs a dependency unless listed in ``COMES_WITH`` or optional
-(``ImportError`` / ``TYPE_CHECKING``). Each declared dependency must be used
-or documented on the no-import allowlist. Scanner cases cover dotted imports,
-``try``/``except`` optional forms, and dynamic ``import_module`` calls.
+``[project].dependencies`` and the ``dev`` group of ``[dependency-groups]`` are what
+``uv sync --frozen --all-groups`` installs. An AST scan (including function-local imports) of
+``scripts``, ``tests`` and ``tools`` is compared to them. The recorders of ``tools/golden`` are
+left out: they import the Python product, which only the oracle tag holds, and they run in the
+environment of that tag. Each import needs a dependency unless listed in ``COMES_WITH`` or
+optional (``ImportError`` / ``TYPE_CHECKING``). Each declared dependency must be used or
+documented on the no-import allowlist. Scanner cases cover dotted imports, ``try``/``except``
+optional forms, and dynamic ``import_module`` calls. A ``pytest.importorskip`` call counts as an
+import too: a test that skips for a missing package hides itself, and the run stays green.
+
+The Rust cutover removed the Python package that this file scanned, so the scan reads the files that stay. The record is docs/rust-rewrite/cutover/tests-done-a.tsv.
 """
 
 from __future__ import annotations
 
 import ast
+import functools
 import importlib.metadata
 import os
 import re
@@ -23,24 +30,30 @@ from packaging.requirements import Requirement
 
 REPO = Path(__file__).resolve().parents[1]
 PYPROJECT = REPO / "pyproject.toml"
-PACKAGE = REPO / "src" / "ai_intervention_agent"
-OWN_MODULE = "ai_intervention_agent"
+#: The directories of the Python that stays.
+SCANNED = ("scripts", "tests", "tools")
+#: What the scan leaves out, and why: the recorders import the Python product, which no
+#: environment of this repository installs, and ty leaves them out for the same reason.
+SKIPPED = ("tools/golden",)
+#: The files that say how the tools that no file imports are run.
+COMMAND_FILES = ("Makefile", ".github/workflows/test.yml", ".pre-commit-config.yaml")
 
 #: Imported distributions that are not declared themselves, each with the declared one it comes with.
 COMES_WITH: dict[str, str] = {
-    "werkzeug": "flask",
-    "jinja2": "flask",
-    "markupsafe": "flask",
-    "fastmcp-slim": "fastmcp",
+    "packaging": "pytest",
+    "pyyaml": "pre-commit",
 }
 
-#: Declared dependencies that run without any ``import`` in the package, each with the reason and
-#: a phrase that has to stay in the source for the reason to be true.
+#: Declared dependencies that run without any ``import`` in the scanned files, each with the reason
+#: and a phrase that has to stay in ``COMMAND_FILES`` for the reason to be true.
 RUNS_WITHOUT_AN_IMPORT: dict[str, tuple[str, str]] = {
-    "brotli": (
-        "Flask-Compress compresses with it when the client accepts br",
-        "Compress(self.app)",
+    "pre-commit": ("make pre-commit runs the hooks", "pre-commit run --all-files"),
+    "pytest-xdist": (
+        "CI and make test run the tests on four workers, one file to a worker",
+        "-n 4 --dist=loadfile",
     ),
+    "ruff": ("CI and make lint check the style of the Python files", "ruff check ."),
+    "ty": ("CI and make lint check the types of the Python files", "ty check ."),
 }
 
 
@@ -130,7 +143,7 @@ class _Collector(ast.NodeVisitor):
         name = function.attr if isinstance(function, ast.Attribute) else None
         if isinstance(function, ast.Name):
             name = function.id
-        if name in {"import_module", "__import__"} and node.args:
+        if name in {"import_module", "__import__", "importorskip"} and node.args:
             first = node.args[0]
             if isinstance(first, ast.Constant) and isinstance(first.value, str):
                 self._add(first.value)
@@ -143,22 +156,44 @@ def scan(source: str, file: str = "<memory>") -> list[Import]:
     return collector.found
 
 
+def is_skipped(path: Path) -> bool:
+    return any(path.is_relative_to(REPO / name) for name in SKIPPED)
+
+
+def python_files() -> list[Path]:
+    """Every Python file that stays: the ``SCANNED`` directories without the ``SKIPPED`` ones."""
+    return sorted(
+        path
+        for top in SCANNED
+        for path in (REPO / top).rglob("*.py")
+        if not is_skipped(path)
+    )
+
+
+@functools.cache
+def own_modules() -> frozenset[str]:
+    """The modules of this repository that a file may import by name: the top-level directories and
+    files of the repository, and every scanned file by its stem (the tests put ``scripts`` on
+    ``sys.path``, and a script imports its neighbour by name)."""
+    top = {
+        path.stem for path in REPO.iterdir() if path.is_dir() or path.suffix == ".py"
+    }
+    return frozenset(top | {path.stem for path in python_files()})
+
+
 def third_party(imports: list[Import]) -> list[Import]:
+    own = own_modules()
     return [
         i
         for i in imports
-        if i.module not in sys.stdlib_module_names and i.module != OWN_MODULE
+        if i.module not in sys.stdlib_module_names and i.module not in own
     ]
 
 
-def package_files() -> list[Path]:
-    """Every Python file of the shipped package, the sub-packages included."""
-    return sorted(PACKAGE.rglob("*.py"))
-
-
-def package_imports() -> list[Import]:
+@functools.cache
+def python_imports() -> list[Import]:
     found: list[Import] = []
-    for file in package_files():
+    for file in python_files():
         found += scan(file.read_text(encoding="utf-8"), str(file.relative_to(REPO)))
     return third_party(found)
 
@@ -172,10 +207,11 @@ def normalise(name: str) -> str:
 
 
 def declared(lines: list[str] | None = None) -> dict[str, Requirement]:
-    """The requirements of ``[project].dependencies`` that apply to this interpreter."""
+    """The requirements of ``[project].dependencies`` and of the ``dev`` group that apply to this
+    interpreter."""
     if lines is None:
         data = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))
-        lines = data["project"]["dependencies"]
+        lines = [*data["project"]["dependencies"], *data["dependency-groups"]["dev"]]
     found: dict[str, Requirement] = {}
     for line in lines:
         requirement = Requirement(line)
@@ -219,15 +255,17 @@ def covered_by(declared_dists: set[str]) -> set[str]:
 
 
 def source_text() -> str:
-    return "\n".join(f.read_text(encoding="utf-8") for f in package_files())
+    return "\n".join(
+        (REPO / name).read_text(encoding="utf-8") for name in COMMAND_FILES
+    )
 
 
 def distributions_in_use() -> set[str]:
     owners = modules_provided_by()
-    return {d for i in package_imports() for d in owners.get(i.module, set())}
+    return {d for i in python_imports() for d in owners.get(i.module, set())}
 
 
-# --------------------------------------------------------------------------- the package
+# --------------------------------------------------------------------------- the files that stay
 
 
 class TestDeclaredDependenciesAgainstImports:
@@ -235,30 +273,35 @@ class TestDeclaredDependenciesAgainstImports:
         """The comparison below reads the installed metadata, so it needs all of them."""
         missing = sorted(set(declared()) - installed())
         assert not missing, (
-            f"declared in [project].dependencies but not installed: {missing}; "
-            "run `uv sync` (or remove the entry if the package no longer needs it)"
+            f"declared in pyproject.toml but not installed: {missing}; "
+            "run `uv sync --frozen --all-groups` (or remove the entry if nothing needs it)"
         )
 
-    def test_the_scan_reads_every_python_file_of_the_package(self) -> None:
+    def test_the_scan_reads_every_python_file_that_stays(self) -> None:
         walked = sorted(
             Path(root) / name
-            for root, _dirs, names in os.walk(PACKAGE)
+            for top in SCANNED
+            for root, _dirs, names in os.walk(REPO / top)
             for name in names
-            if name.endswith(".py")
+            if name.endswith(".py") and not is_skipped(Path(root) / name)
         )
-        assert package_files() == walked
-        assert {"web_ui_routes", "config_modules"} <= {f.parent.name for f in walked}
+        assert python_files() == walked
+        assert {f.relative_to(REPO).parts[0] for f in walked} == set(SCANNED)
 
-    def test_the_package_has_something_to_scan(self) -> None:
-        imports = package_imports()
-        assert len(imports) > 30
-        assert {"flask", "mcp", "pydantic"} <= {i.module for i in imports}
+    def test_the_scan_leaves_out_the_recorders_that_import_the_product(self) -> None:
+        for file in python_files():
+            assert "golden" not in file.relative_to(REPO).parts, file
+
+    def test_the_files_have_something_to_scan(self) -> None:
+        imports = python_imports()
+        assert len(imports) > 100
+        assert {"pytest", "yaml", "brotli"} <= {i.module for i in imports}
 
     def test_every_required_import_comes_from_a_declared_dependency(self) -> None:
         owners = modules_provided_by()
         allowed = covered_by(set(declared()))
         problems: list[str] = []
-        for imp in package_imports():
+        for imp in python_imports():
             if not imp.required:
                 continue
             providers = owners.get(imp.module, set())
@@ -269,7 +312,7 @@ class TestDeclaredDependenciesAgainstImports:
             elif not providers & allowed:
                 problems.append(
                     f"{imp.file}: `{imp.module}` ({', '.join(sorted(providers))}) is not "
-                    "in [project].dependencies"
+                    "declared in pyproject.toml"
                 )
         assert not problems, "\n".join(sorted(set(problems)))
 
@@ -286,7 +329,7 @@ class TestDeclaredDependenciesAgainstImports:
                 continue
             unused.append(dist)
         assert not unused, (
-            f"declared in [project].dependencies, but no module of it is imported: {unused}.  "
+            f"declared in pyproject.toml, but no module of it is imported: {unused}.  "
             "Remove the entry (and refresh uv.lock), or add it to RUNS_WITHOUT_AN_IMPORT with "
             "the reason it is needed"
         )
@@ -301,7 +344,7 @@ class TestDeclaredDependenciesAgainstImports:
         )
         assert child in requirements_of(parent), f"{parent} no longer requires {child}"
         assert child in distributions_in_use(), (
-            f"the package no longer imports {child}; take it off COMES_WITH"
+            f"no file that stays imports {child} any more; take it off COMES_WITH"
         )
 
     @pytest.mark.parametrize("dist", sorted(RUNS_WITHOUT_AN_IMPORT))
@@ -316,7 +359,8 @@ class TestDeclaredDependenciesAgainstImports:
             f"{dist} is imported after all; take it off RUNS_WITHOUT_AN_IMPORT"
         )
         assert phrase in source_text(), (
-            f"`{phrase}` no longer appears in the package, so this is no longer true: {reason}"
+            f"`{phrase}` no longer appears in {', '.join(COMMAND_FILES)}, "
+            f"so this is no longer true: {reason}"
         )
 
 
@@ -337,12 +381,20 @@ class TestTheScanner:
         )
         assert modules(source) == ["a", "b", "e", "h", "j"]
 
-    def test_standard_library_and_the_package_itself_are_not_third_party(self) -> None:
+    def test_standard_library_and_the_repository_itself_are_not_third_party(
+        self,
+    ) -> None:
         source = (
-            "from __future__ import annotations\nimport os, json\nimport ai_intervention_agent.x\n"
-            "import flask\n"
+            "from __future__ import annotations\nimport os, json\nimport tests.conftest\n"
+            "from scripts import bump_version\nimport tests_plan\nimport flask\n"
         )
         assert [i.module for i in third_party(scan(source))] == ["flask"]
+
+    def test_the_removed_package_is_third_party_now(self) -> None:
+        source = "import ai_intervention_agent.server\n"
+        assert [i.module for i in third_party(scan(source))] == [
+            "ai_intervention_agent"
+        ]
 
     def test_an_import_in_a_function_or_a_class_counts(self) -> None:
         source = (
@@ -425,7 +477,13 @@ class TestTheScanner:
 
     @pytest.mark.parametrize(
         "call",
-        ['importlib.import_module("a.b")', 'import_module("a.b")', '__import__("a.b")'],
+        [
+            'importlib.import_module("a.b")',
+            'import_module("a.b")',
+            '__import__("a.b")',
+            'pytest.importorskip("a.b")',
+            'importorskip("a.b")',
+        ],
     )
     def test_import_calls_with_a_literal_name_count(self, call: str) -> None:
         assert modules(f"x = {call}\n") == ["a"]
@@ -461,18 +519,18 @@ class TestTheMetadataHelpers:
         assert sorted(declared(lines)) == ["flask-cors", "modern"]
 
     def test_a_package_with_its_own_requirements(self) -> None:
-        assert {"werkzeug", "jinja2", "markupsafe"} <= requirements_of("flask")
+        assert {"iniconfig", "packaging", "pluggy"} <= requirements_of("pytest")
 
     def test_a_package_that_is_not_installed_requires_nothing(self) -> None:
         assert requirements_of("no-such-distribution-r870") == set()
 
     def test_extras_are_not_part_of_what_comes_along(self) -> None:
-        """Flask lists ``asgiref`` and ``python-dotenv`` under extras only."""
-        requirements = requirements_of("flask")
-        assert "asgiref" not in requirements
-        assert "python-dotenv" not in requirements
+        """pytest lists ``hypothesis`` and ``argcomplete`` under its ``dev`` extra only."""
+        requirements = requirements_of("pytest")
+        assert "hypothesis" not in requirements
+        assert "argcomplete" not in requirements
 
     def test_what_is_covered_is_the_declared_and_what_comes_with_them(self) -> None:
-        assert covered_by({"flask"}) == {"flask", "werkzeug", "jinja2", "markupsafe"}
-        assert covered_by({"fastmcp", "httpx"}) == {"fastmcp", "httpx", "fastmcp-slim"}
-        assert covered_by({"httpx"}) == {"httpx"}
+        assert covered_by({"pytest"}) == {"pytest", "packaging"}
+        assert covered_by({"pre-commit", "ruff"}) == {"pre-commit", "ruff", "pyyaml"}
+        assert covered_by({"ruff"}) == {"ruff"}

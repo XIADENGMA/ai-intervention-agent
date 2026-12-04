@@ -5,11 +5,6 @@ lines (some with a traceback) for it. With live logging on, a run in which every
 looked as if it had failed. ``pytest.ini`` keeps live logging off. A test that fails still prints
 the log it captured, because that log is what explains the failure.
 
-The process also stays quiet when it exits. A test that reloads ``enhanced_logging`` puts the
-``stderr`` sink back, and the exit callback of the service manager then wrote its ``DEBUG`` and
-``INFO`` lines to the terminal, in some ``xdist`` workers only. The session fixture of ``conftest``
-removes the sinks again when the session ends.
-
 The Rust cutover removed the Python code that this file tested. The two tests of the exit callback ran a nested pytest that imported the removed package, so they are gone. The checks of the pytest config and of the log capture stay. The record is docs/rust-rewrite/cutover/tests-done-b.tsv.
 """
 

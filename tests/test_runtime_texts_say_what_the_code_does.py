@@ -446,22 +446,6 @@ class TestTheMetaTextsThatTheCodeDidNotBack:
         if "main" in package:
             assert (REPO_ROOT / package["main"]).is_file()
 
-    def test_the_sdist_comment_matches_what_the_sdist_includes(self) -> None:
-        import tomllib
-
-        raw = _read(REPO_ROOT / "pyproject.toml")
-        config = tomllib.loads(raw)
-        include = config["tool"]["hatch"]["build"]["targets"]["sdist"]["include"]
-        assert include == [
-            "/src/ai_intervention_agent",
-            "/config.toml.default",
-            "/README.md",
-            "/LICENSE",
-        ]
-        assert not (REPO_ROOT / "templates").exists()
-        assert "仓库根的 templates/static/sounds/icons/config 模板" not in raw
-        assert "整个 ``src/ai_intervention_agent``" in raw
-
     def test_security_names_the_heading_of_the_extension_readme(self) -> None:
         pages = {
             "SECURITY.md": (
@@ -476,18 +460,6 @@ class TestTheMetaTextsThatTheCodeDidNotBack:
         for security, (readme, heading) in pages.items():
             assert f"## {heading}\n" in _read(VSCODE / readme), readme
             assert f"**{heading}**" in _read(REPO_ROOT / ".github" / security), security
-
-    def test_the_coverage_comment_names_the_threshold_that_it_sits_above(self) -> None:
-        import tomllib
-
-        raw = _read(REPO_ROOT / "pyproject.toml")
-        floor = tomllib.loads(raw)["tool"]["coverage"]["report"]["fail_under"]
-        lines = raw.splitlines()
-        at = lines.index(f"fail_under = {floor}")
-        comment = "\n".join(lines[at - 3 : at])
-        # Change the threshold and you change this comment as well.
-        assert f"红线 {floor} 是 v1.5.22 定的" in comment
-        assert "当前实测" not in raw
 
 
 class _FallbackScan(HTMLParser):
