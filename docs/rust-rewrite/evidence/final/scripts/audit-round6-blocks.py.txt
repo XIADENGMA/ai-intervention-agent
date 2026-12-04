@@ -1,0 +1,153 @@
+# original first line: #!/usr/bin/env python3
+"""Add the third to seventh Linux runs and the fourth to sixth Mac rounds to docs/rust-rewrite/audit.md.
+
+Reads the raw logs under docs/rust-rewrite/evidence/final/{linux-run3..linux-run7,round4,round5,round6}
+and writes whole lines of them into the audit, as the earlier blocks do. It is safe to run again: the
+block between the markers is replaced.
+"""
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+FINAL = ROOT / "docs/rust-rewrite/evidence/final"
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+BEGIN = "<!-- round4-blocks:begin -->"
+END = "<!-- round4-blocks:end -->"
+
+
+def lines(path):
+    return path.read_text(errors="replace").splitlines()
+
+
+def test_sum(path):
+    passed = failed = ignored = runs = 0
+    for line in lines(path):
+        m = re.match(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;", line)
+        if m:
+            runs += 1
+            passed += int(m.group(1))
+            failed += int(m.group(2))
+            ignored += int(m.group(3))
+    return f"{runs} test binaries and doc-test runs: {passed} passed, {failed} failed, {ignored} ignored"
+
+
+def grep(path, pattern, limit=None):
+    out = [line for line in lines(path) if re.search(pattern, line)]
+    return out[:limit] if limit else out
+
+
+def linux_block(folder, title, note):
+    d = FINAL / folder
+    out = [f"$ [{folder}] commit {(d / 'commit.txt').read_text().strip()}  ({note}; the logs are in evidence/final/{folder}/)"]
+    out += lines(d / "summary.txt")
+    out.append("")
+    out.append("06-test.log (the sum is added up from the `test result:` lines)")
+    out.append(test_sum(d / "06-test.log"))
+    failing = grep(d / "06-test.log", r"^test .* FAILED$|panicked at|^assertion|^\s+left:|^\s+right:|^the manager did not start the Web UI again")
+    if failing:
+        out.append("the failed tests and the lines of their panics")
+        out += failing
+    out.append("")
+    out.append("04-size-gate.log")
+    out += lines(d / "04-size-gate.log")[-3:]
+    out.append("")
+    out.append("07-contract-verify.log")
+    out += grep(d / "07-contract-verify.log", r"scenarios: ")
+    out.append("")
+    out.append("08-mcp-verify.log and 09-mcp-slow.log")
+    out += grep(d / "08-mcp-verify.log", r"scenarios: ")
+    out += grep(d / "09-mcp-slow.log", r"scenarios: ")
+    out.append("")
+    out.append("10-coverage.log")
+    out += grep(d / "10-coverage.log", r"^\d+ of \d+ routes")
+    out.append("")
+    out.append("11-e2e.log")
+    out += grep(d / "11-e2e.log", r"^total \d+")
+    return out
+
+
+FAILING = r"^test .* FAILED$|panicked at|Address already in use|^Port \d+ is in use|^test result: FAILED"
+
+
+def mac_block(folder, title, stages):
+    d = FINAL / folder
+    out = [f"$ [{folder}] {title}, the summary of its stages (evidence/final/{folder}/)"]
+    out += lines(d / "summary.txt")
+    out.append("")
+    for name, pattern, limit in stages:
+        path = d / f"{name}.txt"
+        if not path.exists():
+            continue
+        out.append(f"{name}.txt")
+        if pattern == "SUM":
+            out.append(test_sum(path))
+            out += grep(path, FAILING)
+        elif pattern == "ALL":
+            out += lines(path)
+        else:
+            out += grep(path, pattern, limit)
+        out.append("")
+    return out
+
+
+def main():
+    round4 = [
+        ("Q00-state", r"^[0-9a-f]{40}$|^ M |^ crates|^ \d+ files? changed", 12),
+        ("Q06-test", "SUM", None),
+        ("Q07-contract-verify-release", r"scenarios: ", None),
+        ("Q09-mcp-verify-release", r"scenarios: ", None),
+        ("Q10-e2e", r"^total \d+", None),
+        ("Q11-b-review-targets", r"^test result:", None),
+    ]
+    round6 = [
+        ("Q00-state", "ALL", None),
+        ("Q06-test", "SUM", None),
+        ("Q06b-timing-tests", r"^test result:", None),
+        ("Q07-contract-verify-release", r"scenarios: ", None),
+        ("Q09-mcp-verify-release", r"scenarios: ", None),
+        ("Q10-e2e", r"^total \d+", None),
+        ("Q15-pytest", r"\d+ passed", None),
+    ]
+    round5 = [
+        ("Q00-state", "ALL", None),
+        ("Q06-test", "SUM", None),
+        ("Q06b-ports-check", r"^test result:", None),
+        ("Q07-contract-verify-release", r"scenarios: ", None),
+        ("Q09-mcp-verify-release", r"scenarios: ", None),
+        ("Q10-e2e", r"^total \d+", None),
+        ("Q15-pytest", r"\d+ passed", None),
+    ]
+    block = [BEGIN, ""]
+    block += ["第 3 到 7 遍 Linux 运行的结果如下，随后是第 4、5、6 轮 Mac 的结果。第 5 遍和第 6 遍的 `06-test` 各有一个红的测试，原样列在下面，原因与修法在判据 2 的正文里。", ""]
+    block += ["```"]
+    block += linux_block("linux-run3", "", "the third Linux run, on the first fix of B1")
+    block += ["", "# ---- the fourth Linux run, on the commit that reworks the fix and the test ----", ""]
+    block += linux_block("linux-run4", "", "the fourth Linux run, docker rust:1.94.0-trixie, user runner, 6 CPUs")
+    block += ["", "# ---- the fifth Linux run, on the commit that fixes the port helpers of the tests ----", ""]
+    block += linux_block("linux-run5", "", "the fifth Linux run, docker rust:1.94.0-trixie, user runner, 6 CPUs")
+    block += ["", "# ---- the sixth Linux run, on the commit that fixes the Bark floor case; the e2e restart story failed ----", ""]
+    block += linux_block("linux-run6", "", "the sixth Linux run, docker rust:1.94.0-trixie, user runner, 6 CPUs")
+    block += ["", "# ---- the seventh Linux run, on the last commit of code ----", ""]
+    block += linux_block("linux-run7", "", "the seventh Linux run, docker rust:1.94.0-trixie, user runner, 6 CPUs")
+    block += ["", "# ---- the fourth Mac round ----", ""]
+    block += mac_block("round4", "the fourth Mac round (final-rerun4.sh)", round4)
+    block += ["# ---- the fifth Mac round, a partial one: the stages that a test file can change ----", ""]
+    block += mac_block("round5", "the fifth Mac round (final-rerun5.sh)", round5)
+    block += ["# ---- the sixth Mac round, a partial one: the stages that a test file or the Bark floor can change ----", ""]
+    block += mac_block("round6", "the sixth Mac round (final-rerun6.sh)", round6)
+    block += ["```", "", END]
+    text = AUDIT.read_text()
+    if BEGIN in text and END in text:
+        head = text[: text.index(BEGIN)]
+        tail = text[text.index(END) + len(END):]
+        text = head + "\n".join(block) + tail
+    else:
+        print("the markers are not in the audit yet; print the block instead", file=sys.stderr)
+        print("\n".join(block))
+        return
+    AUDIT.write_text(text)
+    print("block written")
+
+
+main()
