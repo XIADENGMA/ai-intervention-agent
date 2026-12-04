@@ -147,14 +147,16 @@ fn table_c() -> Value {
     })
 }
 
-/// What the reader gives for a table that was written: the same items and an empty rotation time.
+/// What the reader gives for a table that was written. It has the same items and an empty
+/// rotation time.
 fn expected(table: &Value) -> Value {
     let mut table = table.clone();
     table["api_token_rotated_at"] = json!("");
     table
 }
 
-/// Nothing could be read and nothing was in force: this computer only, the rest as default.
+/// Nothing could be read and nothing was in force. Only this computer gets in, and the rest is
+/// default.
 fn fail_closed() -> Value {
     json!({
         "bind_interface": "127.0.0.1",
@@ -168,7 +170,7 @@ fn fail_closed() -> Value {
     })
 }
 
-/// No file or no section: the defaults, which let the private networks in.
+/// No file or no section gives the defaults, which let the private networks in.
 fn defaults() -> Value {
     json!({
         "bind_interface": "127.0.0.1",
@@ -401,7 +403,7 @@ const HEADER_NEVER_CLOSED: &[u8] = b"[network_security\nbind_interface = \"127.0
 const ARRAY_NEVER_CLOSED: &[u8] = b"[network_security]\nallowed_networks = [\"127.0.0.0/8\"\n";
 const NOT_UTF8: &[u8] = b"[network_security]\nbind_interface = \"127.0.0.1\"\n\xff\xfe\x00 junk\n";
 
-/// Replaces the file the way an editor that saves safely does: the new content is complete when
+/// Replaces the file the way an editor that saves safely does. The new content is complete when
 /// the name points at it.
 fn put(path: &Path, content: impl AsRef<[u8]>) {
     let name = path.file_name().expect("a file name").to_string_lossy();
@@ -1186,7 +1188,8 @@ fn up_to_five_positions_are_listed_and_then_a_count() {
 
 #[test]
 fn the_positions_count_from_one_in_the_list_as_written() {
-    // A blank entry and a duplicate also take a place: the number that the user counts in the file.
+    // A blank entry and a duplicate also take a place. That is the number that the user counts in
+    // the file.
     let list = json!(["10.0.0.1", "", "10.0.0.1", "bad", "  ", "worse"]);
 
     assert_eq!(
