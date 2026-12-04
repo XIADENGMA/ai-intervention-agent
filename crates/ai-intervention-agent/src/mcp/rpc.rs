@@ -974,8 +974,9 @@ mod tests {
         }
         for id in ["18446744073709551615", "-9223372036854775808"] {
             let line = format!(r#"{{"jsonrpc":"2.0","id":{id},"method":"ping"}}"#);
+            let expected: Value = serde_json::from_str(id).expect("the id is an integer");
             assert!(
-                matches!(parse_line(&line), Incoming::Request(request) if request.id.to_string() == id),
+                matches!(parse_line(&line), Incoming::Request(request) if request.id == expected),
                 "id {id}"
             );
         }
