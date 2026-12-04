@@ -21,7 +21,7 @@ version bump, release notes, packaging of the VS Code extension.
 | `make test` | `cargo test --workspace --no-fail-fast` + `uv run --frozen pytest -q` (no i18n / minify gates) |
 | `make ci` | the six jobs of test.yml in order: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --no-fail-fast`, `cargo xtask contract verify` + `cargo xtask contract mcp-verify`, `cargo xtask build-ui` + `cargo xtask size-gate` + `cargo xtask lottie-scan`, then the Python and Node tools commands (see CI jobs) |
 | `make vscode-check` | `npm run vscode:check` |
-| `make dependency-audit` | `uv run --frozen python scripts/dependency_audit.py --gate local` |
+| `make dependency-audit` | `uv run --frozen python scripts/dependency_audit.py --gate local` + `cargo audit` (install cargo-audit first, as the Makefile says) |
 | `make pre-commit` | `uv run --frozen pre-commit run --all-files` |
 | `make clean` | `cargo clean` and remove `dist/`, coverage files, `.vsix`, ruff cache, etc. |
 | `make help` | print targets (default `make`) |
@@ -153,7 +153,9 @@ The other workflows call `release_notes.py`, `package_vscode_vsix.mjs`,
   bypass `--allow-cve` with stderr warning). Without `gh` or Dependabot, passes
   with a log line. `make release-check-cve` passes `--check-cve`.
 - [`dependency_audit.py`](dependency_audit.py): `npm audit --audit-level=moderate` for
-  npm only. It says in its output that the Rust dependencies are not audited here. Documented
+  npm only. It says in its output that `cargo audit` covers the Rust dependencies
+  (`make dependency-audit` runs both, and the `build` job of `release.yml` too; the accepted
+  notices are in `.cargo/audit.toml`). Documented
   exceptions (e.g. triaged `brace-expansion` GHSA IDs) live in
   `docs/security/dependency-audit.md`; accepted npm findings trigger a pack
   dry-run to prove they are not shipped. `--gate local|pr|release` labels context;

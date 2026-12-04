@@ -18,12 +18,10 @@ Anything else is a hard failure. The exception is tied to
 ``docs/security/dependency-audit.md`` and a package dry-run check so it does not silently
 become a runtime/package exposure.
 
-Rust crates are NOT audited here. ``cargo audit`` is not installed on the machine that
-rewrote this script, and no workflow installs it, so the gate says nothing about
-``Cargo.lock`` and prints a note in every run so that nobody reads a pass as a Rust result.
-To close the gap, install ``cargo-audit`` (``cargo install cargo-audit --locked``) and run
-``cargo audit`` in the repository root, or add a RustSec audit step to ``test.yml``. Then
-add that command to this script, and delete this paragraph and ``RUST_NOT_AUDITED_NOTE``.
+Rust crates are NOT audited by this script. ``cargo audit`` does that. It reads ``Cargo.lock``
+and ``.cargo/audit.toml``, and only a vulnerability fails it. ``make dependency-audit`` runs it
+after this script, and the ``build`` job of ``release.yml`` runs it too. This script prints a
+note in every run so that nobody reads its pass as a Rust result.
 """
 
 from __future__ import annotations
@@ -63,9 +61,10 @@ FORBIDDEN_PACKAGED_TOKENS = (
     "brace-expansion",
 )
 
-RUST_NOT_AUDITED_NOTE = (
-    "Rust crates (Cargo.lock) are not audited: cargo-audit is not set up. "
-    "A pass here says nothing about them. See the docstring of scripts/dependency_audit.py."
+RUST_AUDITED_ELSEWHERE_NOTE = (
+    "Rust crates (Cargo.lock) are not audited by this script. "
+    "Run `cargo audit` for them (make dependency-audit does, and so does release.yml). "
+    "A pass here says nothing about them."
 )
 
 
@@ -267,7 +266,7 @@ def _main(argv: list[str]) -> int:
             f"({', '.join(unaccepted)})"
         )
 
-    print(f"[dependency-audit] NOTE: {RUST_NOT_AUDITED_NOTE}")
+    print(f"[dependency-audit] NOTE: {RUST_AUDITED_ELSEWHERE_NOTE}")
     return 0 if ok else 1
 
 
