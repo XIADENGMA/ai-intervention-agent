@@ -15,7 +15,6 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 aiia-types.workspace = true
 aiia-ui-core.workspace = true
-aiia-ui-lottie.workspace = true
 aiia-ui-render.workspace = true
 aiia-ui-web.workspace = true
 futures-util.workspace = true
@@ -29,8 +28,16 @@ serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 
+# The sprout of the no-task page lives in `animations.rs`, in a `cfg(target_arch = "wasm32")`
+# module. The host build never reaches it, so on the host the crate is a dev-dependency only (the
+# unit tests read `ANIMATION_URL` and the parser from it). Listed under `[dependencies]` the
+# unused-dependency lint of Cargo 1.100 warns on every host `cargo test`.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+aiia-ui-lottie.workspace = true
+
 [dev-dependencies]
 aiia-contract.workspace = true
+aiia-ui-lottie.workspace = true
 
 [lints]
 workspace = true
