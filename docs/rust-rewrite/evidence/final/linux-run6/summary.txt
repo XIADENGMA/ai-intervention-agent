@@ -1,0 +1,13 @@
+00-setup exit 0 (0s): setup
+01-fmt exit 0 (1s): cargo fmt --all --check
+02-clippy exit 0 (14s): cargo clippy --workspace --all-targets --keep-going -- -D warnings
+03-build-ui exit 0 (24s): cargo xtask build-ui
+04-size-gate exit 0 (6s): cargo xtask size-gate
+05-lottie-scan exit 0 (0s): cargo xtask lottie-scan
+06-test exit 101 (686s): cargo test --workspace --no-fail-fast
+07-contract-verify exit 0 (110s): cargo xtask contract verify
+08-mcp-verify exit 0 (17s): cargo xtask contract mcp-verify
+09-mcp-slow exit 0 (64s): cargo xtask contract mcp-verify --slow
+10-coverage exit 0 (1s): cargo xtask contract coverage
+11-e2e exit 0 (64s): cargo xtask e2e
+all stages done
