@@ -31,6 +31,7 @@ pub struct Shared {
     pub events_status: Mutex<Option<u16>>,
     pub post_delay: Mutex<std::time::Duration>,
     pub close_status: Mutex<Option<u16>>,
+    pub close_statuses: Mutex<HashMap<String, u16>>,
     pub close_delay: Mutex<std::time::Duration>,
     pub close_delays: Mutex<HashMap<String, std::time::Duration>>,
     pub subscribers: Mutex<Vec<mpsc::UnboundedSender<String>>>,
@@ -148,6 +149,11 @@ impl MockWebUi {
         *lock(&self.shared.close_status) = Some(status);
     }
 
+    /// The status of the close of one task. It wins over `answer_close_with`.
+    pub fn answer_close_of(&self, task_id: &str, status: u16) {
+        lock(&self.shared.close_statuses).insert(task_id.to_owned(), status);
+    }
+
     /// How long the Web UI takes to answer a close. The close is counted when it arrives.
     pub fn delay_close_reply(&self, delay: std::time::Duration) {
         *lock(&self.shared.close_delay) = delay;
@@ -222,7 +228,9 @@ async fn close_task(
     if !delay.is_zero() {
         tokio::time::sleep(delay).await;
     }
-    if let Some(status) = *lock(&shared.close_status) {
+    let own = lock(&shared.close_statuses).get(&id).copied();
+    let status = own.or_else(|| *lock(&shared.close_status));
+    if let Some(status) = status {
         return (
             StatusCode::from_u16(status).expect("status"),
             Json(json!({"success": false})),
