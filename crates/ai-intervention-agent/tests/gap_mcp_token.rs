@@ -35,9 +35,10 @@
 //!   configuration is a value that was read before, so it cannot fail at the moment of a request.
 
 mod gap_mcp_support;
+mod ports;
 
 use std::fs;
-use std::net::{IpAddr, TcpListener, UdpSocket};
+use std::net::{IpAddr, UdpSocket};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -530,11 +531,10 @@ impl RealUi {
         let home = tempfile::tempdir().expect("a home");
         let config = home.path().join("config.toml");
         fs::write(&config, Self::config_text(host, token)).expect("a config");
-        let port = TcpListener::bind((host, 0))
-            .expect("a free port")
-            .local_addr()
-            .expect("an address")
-            .port();
+        // The number comes from the helper of the tests. A listener on `host` that was opened and
+        // dropped here would be copied into a child that another test of this program starts at the
+        // same moment, and the Web UI would find its port still bound.
+        let port = ports::free_port();
         let errors = fs::File::create(home.path().join("stderr")).expect("a log");
         let child = Command::new(env!("CARGO_BIN_EXE_ai-intervention-agent"))
             .args(["web", "--host", host, "--port", &port.to_string()])
