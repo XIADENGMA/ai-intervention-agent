@@ -5,12 +5,10 @@
 //! again. The file holds the titles and bodies of notifications, so only the owner may read it.
 
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
-
-use crate::config::files;
 
 use super::models::NotificationEvent;
 use super::pyjson::dumps_compact;
@@ -147,20 +145,34 @@ fn is_schema_version(value: &Value) -> bool {
     }
 }
 
-/// Write beside the file and rename over it, so that a reader never sees half a file. The
-/// temporary file goes through the helper of the config module: it is created with mode 0600, and
-/// one that an older version left behind is narrowed before the first byte goes in, so the mode
-/// does not follow the old inode into the file that replaces the real one
-/// (`test_files_with_secrets_are_owner_only_r827`).
+/// Write beside the file and rename over it, so that a reader never sees half a file.
+///
+/// Each write has a temporary file of its own. The Python version used one fixed name, and two
+/// processes that share the folder (the MCP process and a Web UI) could write into that one file
+/// and rename a half written copy into place (review round 3, finding B1). The temporary file
+/// is created with mode 0600, and so is the file that replaces the real one: the file holds the
+/// titles and bodies of notifications (`test_files_with_secrets_are_owner_only_r827`).
+///
+/// The fixed name is still removed. A version that used it and was killed before the rename
+/// left a file under it, and the old code got rid of that file by renaming it away at the next
+/// write (`a_leftover_temporary_file_from_an_older_version_does_not_leak_its_mode`).
 fn write_replacing(path: &Path, text: &str) -> io::Result<()> {
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    let mut tmp_name = path.as_os_str().to_owned();
-    tmp_name.push(".tmp");
-    let tmp = PathBuf::from(tmp_name);
-    files::write_text_owner_only(&tmp, text, true)?;
-    fs::rename(&tmp, path)
+    let directory = match path.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent,
+        _ => Path::new("."),
+    };
+    fs::create_dir_all(directory)?;
+    let mut fixed_name = path.as_os_str().to_owned();
+    fixed_name.push(".tmp");
+    let _ = fs::remove_file(PathBuf::from(fixed_name));
+    let mut temporary = tempfile::Builder::new()
+        .prefix(".notification_inflight_")
+        .suffix(".tmp")
+        .tempfile_in(directory)?;
+    temporary.write_all(text.as_bytes())?;
+    temporary.flush()?;
+    temporary.persist(path).map_err(|failed| failed.error)?;
+    Ok(())
 }
 
 /// `datetime.fromtimestamp(timestamp, UTC).isoformat()`: the microseconds are rounded half to
