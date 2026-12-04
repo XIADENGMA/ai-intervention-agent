@@ -143,7 +143,7 @@ pub enum Step {
     Settle(SettleStep),
     /// Wait until the server writes a message that contains this text, then record everything
     /// up to it. This pins the script to a point of the server's work that the script cannot
-    /// see over HTTP.
+    /// see over HTTP. A short pause follows, see `AwaitStep::after_ms`.
     AwaitMessage(AwaitStep),
     /// An HTTP request to the Web UI.
     Http(Box<HttpStep>),
@@ -220,6 +220,17 @@ pub struct AwaitStep {
     pub capture: BTreeMap<String, String>,
     #[serde(default = "default_timeout")]
     pub timeout_ms: u64,
+    /// A pause after the message came and before the next step. Nothing is read during it: what
+    /// the server writes in the meantime is left for the next step.
+    ///
+    /// The server writes "Waiting for human feedback" before it starts to wait: its event stream
+    /// and its first poll come after. A script that answers at once can answer before the stream
+    /// is open. The change then never reaches the stream, and the server finds the answer only
+    /// at its safety net of 30 s. The Python server has the same gap. On a machine that is slow
+    /// for a moment it was enough to fail a scenario on the 20 s limit of its `recv`. The pause
+    /// keeps the script behind the start of the wait. `0` removes it.
+    #[serde(default = "default_after", skip_serializing_if = "is_default_after")]
+    pub after_ms: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -365,6 +376,14 @@ fn default_exit_timeout() -> u64 {
 
 fn default_settle() -> u64 {
     500
+}
+
+fn default_after() -> u64 {
+    250
+}
+
+fn is_default_after(value: &u64) -> bool {
+    *value == default_after()
 }
 
 fn default_until_timeout() -> u64 {

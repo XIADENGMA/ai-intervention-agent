@@ -455,6 +455,7 @@ impl Run {
             timed_out: false,
             eof: false,
         });
+        std::thread::sleep(Duration::from_millis(step.after_ms));
         Ok(())
     }
 
