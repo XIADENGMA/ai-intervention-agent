@@ -188,13 +188,45 @@ fn a_file_replaced_while_it_is_open_is_refused() {
 
 #[test]
 fn a_link_is_not_followed() {
-    // O_NOFOLLOW: a path that is a link is refused, though its target is an image.
+    // A path that is a link is refused, though its target is an image. Two checks refuse it: the
+    // open (`O_NOFOLLOW`) and the second resolution of the path. This test cannot tell which one
+    // did. The next test can.
     let fence = fence();
     let link = fence.inside.join("link.png");
     std::os::unix::fs::symlink(fence.outside.join("secret.png"), &link).expect("symlink");
     assert_eq!(
         refusal(&link, MAX_TOTAL_BYTES, &RealDisk),
         Reason::Unreadable
+    );
+}
+
+#[test]
+fn the_open_alone_refuses_a_link() {
+    // `O_NOFOLLOW` is the first line of defence, and the later checks of the reader refuse a
+    // link as well. A test that leaves them in place passes without the flag. So this one looks
+    // at the open on its own, and then at the reader with the second resolution made to agree
+    // with the path, which leaves the open as the only check that can refuse the link.
+    let fence = fence();
+    let target = fence.outside.join("secret.png");
+    let link = fence.inside.join("link.png");
+    std::os::unix::fs::symlink(&target, &link).expect("symlink");
+
+    assert!(RealDisk.open(&link).is_err(), "the open followed a link");
+    assert!(
+        RealDisk.open(&target).is_ok(),
+        "the control: a file that is no link opens"
+    );
+
+    let agree: Resolver<'_> = Box::new(|path: &Path| Some(path.to_path_buf()));
+    let disk = Tweaked {
+        real_path: Some(agree),
+        ..Tweaked::default()
+    };
+    assert_eq!(refusal(&link, MAX_TOTAL_BYTES, &disk), Reason::Unreadable);
+    assert_eq!(
+        disk.reads.get(),
+        0,
+        "no byte of the target was read through the link"
     );
 }
 

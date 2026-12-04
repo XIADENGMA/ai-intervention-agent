@@ -403,6 +403,23 @@ async function session(kind, context, running) {
       }
       await sleep(400);
     },
+    // Wait until no new status line has come for `quietMs`. A batch of many files goes in groups
+    // of three with a pause between the groups. Between two groups no picture is being shrunk,
+    // so `idle` can end inside the pause, and the summary line is written after it has read.
+    // Both pages are read after the same quiet time.
+    async quiet(quietMs = 1200, limitMs = 20000) {
+      const end = Date.now() + limitMs;
+      let last = JSON.stringify(await d.status());
+      let since = Date.now();
+      while (Date.now() < end && Date.now() - since < quietMs) {
+        await sleep(100);
+        const now = JSON.stringify(await d.status());
+        if (now !== last) {
+          last = now;
+          since = Date.now();
+        }
+      }
+    },
     async reset() {
       await page.evaluate(() => {
         window.__status.length = 0;
@@ -681,6 +698,7 @@ async function limitsSection(E, browser, running, getPair) {
       await d.reset();
       await act(d);
       await d.idle();
+      await d.quiet();
       return { status: await d.status(), list: trim(await d.list()), tiles: await d.tiles(), chrome: await d.chrome() };
     });
     check(E, row, `${name}: same status lines`, same(seen.old.status, seen.fresh.status), show({ old: seen.old.status, new: seen.fresh.status }));

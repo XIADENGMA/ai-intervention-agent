@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value, json};
 
-use crate::config::files::{self, AtomicWrite};
+use crate::config::files::{self, AtomicWrite, Probe};
 
 use super::pydatetime::PyDateTime;
 use super::pyvalue::dumps;
@@ -93,12 +93,19 @@ fn task_json(task: &Task) -> Value {
 /// hidden prefix `.tasks_`, and the file ends up private to its owner (0600) whatever it was
 /// before, because it holds what the user typed (`test_atomic_write_single_home_r844`).
 pub(super) fn store(path: &Path, text: Option<&str>) -> io::Result<()> {
+    store_probed(path, text, None)
+}
+
+/// [`store`], with a probe that a test uses to look at the temporary file. The program passes
+/// none.
+fn store_probed(path: &Path, text: Option<&str>, probe: Option<&dyn Probe>) -> io::Result<()> {
     match text {
         Some(text) => files::atomic_write_text(
             path,
             text,
             AtomicWrite {
-                temp_prefix: ".tasks_",
+                temp_prefix: TEMP_PREFIX,
+                probe,
                 ..AtomicWrite::default()
             },
         ),
@@ -106,5 +113,65 @@ pub(super) fn store(path: &Path, text: Option<&str>) -> io::Result<()> {
             Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
             _ => Ok(()),
         },
+    }
+}
+
+/// The start of the name of the temporary file of a save. The dot hides it from a listing, and
+/// the prefix names the owner, so that a stray file can be traced.
+const TEMP_PREFIX: &str = ".tasks_";
+
+#[cfg(test)]
+mod tests {
+    use std::sync::{Mutex, PoisonError};
+
+    use super::*;
+    use crate::config::files::Step;
+
+    /// Writes down the step and the temporary file of every call that the writer makes.
+    #[derive(Debug, Default)]
+    struct Names(Mutex<Vec<(Step, PathBuf)>>);
+
+    impl Probe for Names {
+        fn before(&self, step: Step, file: &Path) -> io::Result<()> {
+            self.0
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push((step, file.to_path_buf()));
+            Ok(())
+        }
+    }
+
+    /// `TestTaskQueueFile::test_the_temporary_file_keeps_its_hidden_prefix`. The queue writes
+    /// through [`store`], and [`store`] is [`store_probed`] without a probe, so the probe sees the
+    /// file that the queue makes. At every step it exists, it sits beside the target, and its name
+    /// starts with the hidden prefix. Nothing depends on how long the write takes.
+    #[test]
+    fn the_temporary_file_keeps_its_hidden_prefix_and_sits_beside_the_target() {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let target = dir.path().join("tasks.json");
+        let probe = Names::default();
+
+        store_probed(&target, Some("{}"), Some(&probe)).expect("store");
+
+        let heard = probe.0.lock().unwrap_or_else(PoisonError::into_inner);
+        let steps: Vec<Step> = heard.iter().map(|(step, _)| *step).collect();
+        assert_eq!(
+            steps,
+            [Step::Write, Step::Sync, Step::Replace],
+            "a probe that heard nothing would pass the checks below for the wrong reason"
+        );
+        for (step, file) in heard.iter() {
+            assert_eq!(
+                file.parent(),
+                Some(dir.path()),
+                "{step:?}: beside the target"
+            );
+            let name = file.file_name().expect("a name").to_string_lossy();
+            assert!(
+                name.starts_with(".tasks_") && name.ends_with(".tmp"),
+                "{step:?}: the temporary file is named {name}"
+            );
+        }
+        assert_eq!(fs::read_to_string(&target).expect("read"), "{}");
     }
 }

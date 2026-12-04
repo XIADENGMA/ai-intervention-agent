@@ -27,7 +27,9 @@ pub enum Step {
     TightenOpenFile,
     /// The text goes into the file.
     Write,
-    /// The text is flushed to the disk.
+    /// The text is flushed to the disk. A probe that is given hears this step and then makes
+    /// the flush itself, through [`Probe::sync`], so that a test sees the flush and its place
+    /// in the order.
     Sync,
     /// The temporary file is renamed over the target. Each try of a busy target is one step.
     Replace,
@@ -50,6 +52,18 @@ pub trait Probe: std::fmt::Debug {
         Ok(())
     }
 
+    /// Flush `file` to the disk. [`atomic_write_text`] calls this once, after the text is in the
+    /// file and before the rename. A probe that overrides it can count the call, see the files
+    /// at that moment or make it fail. It has to flush as well, or the guarantee of the write is
+    /// gone.
+    ///
+    /// # Errors
+    ///
+    /// The error of the flush.
+    fn sync(&self, file: &File) -> io::Result<()> {
+        file.sync_all()
+    }
+
     /// Wait before the next try of a busy rename.
     fn pause(&self, delay: Duration) {
         std::thread::sleep(delay);
@@ -63,6 +77,20 @@ pub trait Probe: std::fmt::Debug {
 
 fn hear(probe: Option<&dyn Probe>, step: Step, file: &Path) -> io::Result<()> {
     probe.map_or(Ok(()), |probe| probe.before(step, file))
+}
+
+/// The [`Step::Sync`] step. The announcement and the flush are one call here. A probe hears the
+/// step and then flushes through its own [`Probe::sync`]. Without a probe the file is flushed
+/// directly. A test that sees the step announced therefore also sees the flush made, and a
+/// change that drops the flush drops the step with it.
+fn flush_to_disk(probe: Option<&dyn Probe>, path: &Path, file: &File) -> io::Result<()> {
+    match probe {
+        Some(probe) => {
+            probe.before(Step::Sync, path)?;
+            probe.sync(file)
+        }
+        None => file.sync_all(),
+    }
 }
 
 /// What a text read can fail on.
@@ -301,8 +329,7 @@ pub fn atomic_write_text(path: &Path, text: &str, options: AtomicWrite<'_>) -> i
     hear(probe, Step::Write, temp.path())?;
     temp.write_all(native_newlines(text).as_bytes())?;
     temp.flush()?;
-    hear(probe, Step::Sync, temp.path())?;
-    temp.as_file().sync_all()?;
+    flush_to_disk(probe, temp.path(), temp.as_file())?;
     let windows = probe.map_or(cfg!(windows), |probe| probe.windows());
     let mut delays = REPLACE_RETRY_DELAYS_SECONDS.iter();
     loop {
