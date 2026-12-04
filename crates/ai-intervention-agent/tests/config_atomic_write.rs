@@ -13,12 +13,11 @@
 //! are replaced by a read of the sources.
 
 use std::fmt;
-use std::fs;
+use std::fs::{self, File};
 use std::io;
 use std::panic::{self, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
@@ -43,6 +42,8 @@ type Hook = Box<dyn Fn(Step, &Path) -> io::Result<()> + Send + Sync>;
 struct Script {
     seen: Mutex<Vec<(Step, PathBuf)>>,
     hook: Hook,
+    /// The steps that had been heard each time that the file was flushed.
+    flushed_after: Mutex<Vec<Vec<Step>>>,
     pauses: Mutex<Vec<Duration>>,
     on_pause: Option<Box<dyn Fn(Duration) + Send + Sync>>,
     windows: bool,
@@ -59,6 +60,7 @@ impl Script {
         Self {
             seen: Mutex::new(Vec::new()),
             hook: Box::new(hook),
+            flushed_after: Mutex::new(Vec::new()),
             pauses: Mutex::new(Vec::new()),
             on_pause: None,
             windows: false,
@@ -83,6 +85,13 @@ impl Script {
         self.steps().iter().filter(|seen| **seen == step).count()
     }
 
+    fn flushes(&self) -> Vec<Vec<Step>> {
+        self.flushed_after
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
     fn waits(&self) -> Vec<Duration> {
         self.pauses
             .lock()
@@ -98,6 +107,15 @@ impl Probe for Script {
             .unwrap_or_else(PoisonError::into_inner)
             .push((step, file.to_path_buf()));
         (self.hook)(step, file)
+    }
+
+    fn sync(&self, file: &File) -> io::Result<()> {
+        let heard = self.steps();
+        self.flushed_after
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(heard);
+        file.sync_all()
     }
 
     fn pause(&self, delay: Duration) {
@@ -219,6 +237,85 @@ fn the_data_is_flushed_and_synced_before_the_rename() {
     }
     assert_eq!(events[1].directory, dir.path());
     assert_eq!(read(&target), "new");
+}
+
+/// The step that the test above hears is only an announcement. This test looks at the call that
+/// the announcement stands for: the file is flushed once, with the whole text in it, after the
+/// write and before the rename. A change that drops the flush, or moves it behind the rename,
+/// leaves the test above green, because it never sees the call. This one sees it.
+#[test]
+fn the_file_is_flushed_once_after_the_write_and_before_the_rename() {
+    for keep_existing_mode in [false, true] {
+        let dir = tempfile::tempdir().expect("temp dir");
+        let target = dir.path().join("config.toml");
+        fs::write(&target, "old").expect("seed");
+        let probe = Script::watching();
+
+        write_with(&target, "new", with_probe(&probe, keep_existing_mode)).expect("write");
+
+        let heard_at_the_flush = probe.flushes();
+        assert_eq!(
+            heard_at_the_flush.len(),
+            1,
+            "keep_existing_mode={keep_existing_mode}: one flush per write"
+        );
+        let before_it = &heard_at_the_flush[0];
+        assert_eq!(
+            before_it.last(),
+            Some(&Step::Sync),
+            "keep_existing_mode={keep_existing_mode}: the step is announced, then the flush runs"
+        );
+        assert!(
+            before_it.contains(&Step::Write),
+            "keep_existing_mode={keep_existing_mode}: the text is written before the flush"
+        );
+        assert!(
+            !before_it.contains(&Step::Replace),
+            "keep_existing_mode={keep_existing_mode}: the flush is not behind the rename"
+        );
+        assert_eq!(probe.steps().last(), Some(&Step::Replace));
+    }
+}
+
+/// A flush that fails fails the write. The old file stays whole and no temporary file remains.
+/// The error is the one of the flush: it is not dropped on the way.
+#[test]
+fn a_failed_flush_fails_the_write_and_leaves_the_old_file() {
+    #[derive(Debug)]
+    struct FailingFlush {
+        steps: Mutex<Vec<Step>>,
+    }
+    impl Probe for FailingFlush {
+        fn before(&self, step: Step, _file: &Path) -> io::Result<()> {
+            self.steps
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(step);
+            Ok(())
+        }
+        fn sync(&self, _file: &File) -> io::Result<()> {
+            // ENOSPC on Linux and macOS alike.
+            Err(io::Error::from_raw_os_error(28))
+        }
+    }
+
+    let dir = tempfile::tempdir().expect("temp dir");
+    let target = dir.path().join("config.toml");
+    fs::write(&target, "old").expect("seed");
+    let probe = FailingFlush {
+        steps: Mutex::new(Vec::new()),
+    };
+
+    let error = write_with(&target, "new", with_probe(&probe, false)).expect_err("the flush fails");
+
+    assert_eq!(error.raw_os_error(), Some(28), "the error of the flush");
+    assert_eq!(read(&target), "old");
+    assert_eq!(names_in(dir.path()), ["config.toml"]);
+    let steps = probe.steps.lock().expect("lock");
+    assert!(
+        !steps.contains(&Step::Replace),
+        "the rename must not happen after a failed flush: {steps:?}"
+    );
 }
 
 /// `test_the_temporary_file_is_named_after_the_caller_and_sits_beside_the_target`
@@ -814,52 +911,11 @@ fn the_task_file_is_always_owner_only() {
     assert_eq!(mode_of(&persist), 0o600);
 }
 
-/// `TestTaskQueueFile::test_the_temporary_file_keeps_its_hidden_prefix`. A queue takes no probe,
-/// so a writer thread of the test looks at the directory while the queue writes a big prompt, and
-/// every temporary file that it sees must start with `.tasks_` and sit beside the target.
-#[cfg(unix)]
-#[test]
-fn the_task_queue_temporary_file_keeps_its_hidden_prefix() {
-    // The prompt is just under the limit of the queue, so that the write lasts long enough to see.
-    const BIG_PROMPT_BYTES: usize = 10 * 1024 * 1024 - 1024;
-    let dir = tempfile::tempdir().expect("temp dir");
-    let persist = dir.path().join("tasks.json");
-    let queue = queue_at(&persist);
-    let finished = Arc::new(AtomicBool::new(false));
-    let seen: Arc<Mutex<Vec<String>>> = Arc::default();
-    let watcher = {
-        let (finished, seen, folder) = (
-            Arc::clone(&finished),
-            Arc::clone(&seen),
-            dir.path().to_path_buf(),
-        );
-        std::thread::spawn(move || {
-            while !finished.load(Ordering::SeqCst) {
-                for name in names_in(&folder) {
-                    if name.ends_with(".tmp") {
-                        seen.lock().expect("lock").push(name);
-                    }
-                }
-                std::thread::sleep(Duration::from_millis(1));
-            }
-        })
-    };
-
-    let prompt = "x".repeat(BIG_PROMPT_BYTES);
-    queue.add_task(NewTask::new("big", &prompt)).expect("add");
-    finished.store(true, Ordering::SeqCst);
-    watcher.join().expect("the watcher ends");
-
-    let seen = seen.lock().expect("lock");
-    assert!(
-        !seen.is_empty(),
-        "no temporary file was seen during a 10 MiB write"
-    );
-    assert!(
-        seen.iter().all(|name| name.starts_with(".tasks_")),
-        "the temporary files are named {seen:?}"
-    );
-}
+// `TestTaskQueueFile::test_the_temporary_file_keeps_its_hidden_prefix` has its Rust form inside the
+// crate, in `src/tasks/persist.rs` (`the_temporary_file_keeps_its_hidden_prefix_and_sits_beside_the_target`).
+// A queue takes no probe, so a test here could only look at the directory while the queue writes,
+// and that depends on how long the write lasts: it failed once under load. The unit test hears
+// the steps of the writer that the queue uses, and it does not depend on time.
 
 // ---------------------------------------------------------------------------------------------
 // 4. structure: the call sites call the helper and hold no copy of the sequence (`TestOneHome`)
@@ -946,6 +1002,19 @@ fn the_call_sites_call_the_helper_and_hold_no_copy_of_the_sequence() {
             "`{token}` belongs to config/files.rs alone"
         );
     }
+    // The flush has two forms in `config/files.rs`: the default of `Probe::sync`, which a probe
+    // sees, and the direct call that the program runs when it has no probe. The tests above see
+    // the first. Nothing but a read of the source can see the second.
+    let files = sources
+        .iter()
+        .find(|(name, _)| name == "config/files.rs")
+        .map(|(_, text)| code_of(text))
+        .expect("config/files.rs");
+    assert_eq!(
+        files.matches(".sync_all()").count(),
+        2,
+        "the writer flushes in two places: the default of `Probe::sync` and the call without a probe"
+    );
 
     let mut callers = Vec::new();
     for (name, text) in &sources {
@@ -963,7 +1032,7 @@ fn the_call_sites_call_the_helper_and_hold_no_copy_of_the_sequence() {
         [
             "config/manager.rs::write_config",
             "config/manager_netsec.rs::atomic_write_config",
-            "tasks/persist.rs::store",
+            "tasks/persist.rs::store_probed",
         ],
         "the callers of the writer"
     );
