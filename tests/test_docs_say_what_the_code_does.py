@@ -738,6 +738,10 @@ class TestTheRecoveryPageOnAPartialUpload:
                 "open_vsx": "If the Open VSX job is red",
                 "answers_404": "**Open VSX answers 404**",
                 "answers_200": "**It answers 200**",
+                "answer_404_does": "run that job again alone (see **To run one job** below), or publish by hand (below)",
+                "answer_200_does": "the VSIX is there, and nothing is left to do.",
+                "pypi_first": "Decide for PyPI first, because a partial upload there ends the release number.",
+                "yank_then_bump": "yank the version as its bullet says, bump the patch and tag again",
                 "both": "**Both jobs red.**",
                 "one_job": "**To run one job.**",
                 "one_job_ref": "**To run one job**",
@@ -757,6 +761,10 @@ class TestTheRecoveryPageOnAPartialUpload:
                 "open_vsx": "如果 Open VSX 的 job 红了",
                 "answers_404": "**Open VSX 回 404**",
                 "answers_200": "**回 200**",
+                "answer_404_does": "单独重跑那个 job（见下面的 **单独重跑一个 job**），或者手动发布（见下）",
+                "answer_200_does": "VSIX 已经在那里，不用再做什么。",
+                "pypi_first": "先定 PyPI 的事，因为那里的部分上传会让这个版本号作废。",
+                "yank_then_bump": "按它的条目撤回（yank）这个版本，bump 下一个 patch，重新打 tag",
                 "both": "**两个 job 都红了。**",
                 "one_job": "**单独重跑一个 job。**",
                 "one_job_ref": "**单独重跑一个 job**",
@@ -793,6 +801,10 @@ class TestTheRecoveryPageOnAPartialUpload:
         assert page["answers_404"] in bullets
         assert page["answers_200"] in bullets
         assert page["one_job_ref"] in bullets
+        # The marker alone left the guard green when the advice after it was reversed ("run that
+        # job again alone" after an answer of 200). The sentences are pinned too.
+        assert page["answer_404_does"] in bullets
+        assert page["answer_200_does"] in bullets
 
     @pytest.mark.parametrize("page", REGISTRY_PAGES)
     def test_the_page_decides_two_red_jobs_by_pypi_first(self, page: dict) -> None:
@@ -803,6 +815,8 @@ class TestTheRecoveryPageOnAPartialUpload:
         assert section.index(page["open_vsx"]) < both < section.index(page["one_job"])
         assert section.index(page["one_job"]) < section.index(page["manual"])
         paragraph = section[both : section.index(page["one_job"])]
+        assert page["pypi_first"] in paragraph
+        assert page["yank_then_bump"] in paragraph
         assert page["bump"] in paragraph
         assert page["no_rerun"] in paragraph
         assert "VSIX" in paragraph
@@ -856,6 +870,12 @@ class TestTheRecoveryPageOnAPartialUpload:
             assert all(in_text), (
                 f"release.yml takes any macOS tag, but {doc} does not say so"
             )
+            # The page tells the reader where the real names are: the line `ls -l dist` in the
+            # log of the Build job, and the artifact of the macOS arm64 wheel.
+            assert "ls -l dist" in workflow
+            assert "wheel-${{ matrix.name }}" in workflow
+            assert "ls -l dist" in text, f"{doc} does not say where the names are"
+            assert "gh run download <run-id> --name wheel-macos-arm64" in text
         else:
             assert not any(in_text), (
                 f"release.yml pins the macOS tags: drop the paragraph about them in {doc}"
@@ -1912,3 +1932,36 @@ class TestTheReadmesTellAWindowsBuilderAboutNasm:
         assert "AWS_LC_SYS_PREBUILT_NASM=1" in text
         assert "NASM" in text
         assert "https://www.nasm.us/" in text
+
+    @pytest.mark.parametrize(
+        ("name", "said"),
+        [
+            (
+                "README.md",
+                (
+                    "needs [NASM](https://www.nasm.us/) on `PATH`",
+                    "When NASM is not installed, set `AWS_LC_SYS_PREBUILT_NASM=1` before `cargo install`",
+                    '`$env:AWS_LC_SYS_PREBUILT_NASM = "1"`',
+                    "`set AWS_LC_SYS_PREBUILT_NASM=1`",
+                ),
+            ),
+            (
+                "README.zh-CN.md",
+                (
+                    "`aws-lc-sys`）需要 `PATH` 里有 [NASM](https://www.nasm.us/)",
+                    "没装 NASM 时，在 `cargo install` 之前设置 `AWS_LC_SYS_PREBUILT_NASM=1`",
+                    '`$env:AWS_LC_SYS_PREBUILT_NASM = "1"`',
+                    "`set AWS_LC_SYS_PREBUILT_NASM=1`",
+                ),
+            ),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_both_readmes_say_when_it_is_needed_and_how_to_set_it(
+        self, name: str, said: tuple[str, ...]
+    ) -> None:
+        # A substring check on the variable alone stayed green when a README said that NASM is
+        # not needed. The sentences are pinned, with the set command of each Windows shell.
+        text = _read(REPO_ROOT / name)
+        for sentence in said:
+            assert sentence in text, f"{name} lost: {sentence}"

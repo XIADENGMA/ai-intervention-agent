@@ -95,7 +95,7 @@ If the Open VSX job is red, the same rule holds for its registry. It does not de
 
 - **Open VSX answers 404**: run that job again alone (see **To run one job** below), or publish by hand (below). **It answers 200**: the VSIX is there, and nothing is left to do.
 
-**Both jobs red.** Decide for PyPI first, because a partial upload there ends the release number. When PyPI holds some of the five wheels, bump the patch and tag again. Do not re-run the Open VSX job and do not publish the old VSIX by hand: the new tag publishes the VSIX again with the new number. In the other two cases, follow the PyPI bullet for PyPI and the Open VSX bullet for Open VSX.
+**Both jobs red.** Decide for PyPI first, because a partial upload there ends the release number. When PyPI holds some of the five wheels, yank the version as its bullet says, bump the patch and tag again. Do not re-run the Open VSX job and do not publish the old VSIX by hand: the new tag publishes the VSIX again with the new number. In the other two cases, follow the PyPI bullet for PyPI and the Open VSX bullet for Open VSX.
 
 **To run one job.** `gh run rerun <run-id> --failed` runs every red job again. To run one job, give its id (the `databaseId`, not the number in the address of the job page):
 

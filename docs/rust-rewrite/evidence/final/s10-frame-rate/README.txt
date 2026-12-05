@@ -34,8 +34,9 @@ Where the failure came from
       (s10-probe.diff.txt). before-fix-whole-script.txt: the whole script in Chromium, 77 to 101 ticks in 7.5 s
       (10 to 13 a second); the checks fail. before-fix-two-sections-summary.txt: the sprout section together
       with one of the sections first-paint, theme, tri-state; all three runs fail, with 80 to 125 ticks.
-      before-fix-ps-*.txt: the number of Playwright browser processes and their CPU use every 3 seconds during
-      those runs: 6 processes and a mean of 8 % CPU, so the browser was not short of CPU.
+      before-fix-ps-*.txt: the number of Playwright browser processes and their summed CPU use (ps pcpu, in
+      percent of one core) every 3 seconds during those runs: 6 processes in most samples, a mean of 8.5, 9.2
+      and 11.0 % in the three files and a peak of 60, 51 and 57 %, so the browser was not short of CPU.
       later-sprout-only.txt, later-sections-summary.txt, later-ps-*.txt: the same scripts about 45 minutes
       later. At 11:33 the Mac reported keyboard input (HID idle time 0.0 to 0.2 s), and `UserIsActive` was 1 at
       11:34. Every run passes, with 121 to 262 ticks in 7.5 s. The summary file lists the three cases twice.
@@ -55,8 +56,10 @@ Where the failure came from
 
   before-fix-user-active/
       The same script, Chromium, with the user declared active (caffeinate -u): 178/178, 178/178, 176/178.
-      The last run has one I-04 failure (56 frames in the Rust page, 52 in the old page, 49 equal). Declaring
-      the user active was not enough: at 23 to 31 frames a second a page still skips a frame now and then.
+      The last run has two I-04 failures, one in each theme (light: 56 frames in the Rust page, 52 in the old
+      page, 49 equal; dark: 54, 57, 53). Declaring the user active was not enough. With the assertion held,
+      a page that draws a canvas got 21 to 30 frames a second in raf-measure.txt (part 3), and a page that
+      gets fewer than 24 can skip a frame now and then.
       This series is the second try. The first try started the script from a command that ended, and the
       script was gone before it printed a result.
 

@@ -35,15 +35,24 @@ def test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before() -> 
 
 
 def test_every_browser_start_of_the_script_goes_through_launch_options() -> None:
-    launches = re.findall(r"playwright\[[^\]]+\]\.launch\(([^\n]*)\)", _script())
+    # Every call of `launch(`, in the bracket form, the dot form (`playwright.chromium.launch`)
+    # and a call that the line breaks, not only the one that is there now.
+    text = _script()
+    starts = re.findall(r"\blaunch\(", text)
+    assert len(starts) == 1, f"the script starts a browser {len(starts)} times"
+    launches = re.findall(r"\blaunch\(([^\n]*)\)", text)
     assert launches == ["launchOptions(engine)"], launches
 
 
-def test_the_readme_names_the_flag_the_script_and_the_test() -> None:
+def _readme_section() -> str:
     text = README.read_text(encoding="utf-8")
     section = text.split("## Frames in Chromium", 1)
     assert len(section) == 2, "the README has no section 'Frames in Chromium'"
-    body = section[1].split("\n## ", 1)[0]
+    return section[1].split("\n## ", 1)[0]
+
+
+def test_the_readme_names_the_flag_the_script_and_the_test() -> None:
+    body = _readme_section()
     for needle in (
         FLAG,
         "s10_theme.mjs",
@@ -53,3 +62,19 @@ def test_the_readme_names_the_flag_the_script_and_the_test() -> None:
         "tests/test_browser_scripts_frame_rate.py",
     ):
         assert needle in body, f"the section does not mention {needle}"
+
+
+def test_the_readme_keeps_the_figures_and_names_a_folder_that_exists() -> None:
+    body = _readme_section()
+    for figure in (
+        "between 10 and 35 frames a second",
+        "54 to 60",
+        "12 fps",
+        "59 frames in both pages",
+        "7,000 a second",
+        "12 busy loops",
+    ):
+        assert figure in body, f"the section lost the figure {figure!r}"
+    named = re.search(r"`(docs/rust-rewrite/evidence/final/[^`]+/)`", body)
+    assert named, "the section names no folder of evidence"
+    assert (ROOT / named[1] / "README.txt").is_file(), named[1]
