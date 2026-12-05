@@ -42,11 +42,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, captureConsole, fetchReadable, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
+
+// K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
+// a section injects. A line that no pattern names is listed at the end and counts as a finding.
+allowNoise(/^Clipboard read failed: /, "the test makes the clipboard refuse, so that the code dialog opens at once and empty");
+allowNoise(/^Notification prompting can only be done from a user gesture\./, "both pages ask for the permission at the start, and WebKit refuses a request that no gesture made");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-gpa-browser";
 
@@ -127,7 +132,7 @@ function pretendWindows() {
 async function openOld(context, url) {
   const page = await context.newPage();
   const logs = { console: [], errors: [] };
-  page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
+  captureConsole(page, logs);
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const response = await page.goto(url, { waitUntil: "load" });
@@ -178,7 +183,7 @@ async function openBoth(browser, running, { variant = "mac", html = null } = {})
     await context.route(
       (url) => url.pathname === "/",
       async (route) => {
-        const response = await route.fetch();
+        const response = await fetchReadable(route);
         await route.fulfill({ response, body: html(await response.text()) });
       },
     );
@@ -855,8 +860,9 @@ async function trapSection(E, browser, running) {
       // WebKit does not move the focus to buttons and boxes with the Tab key unless the person
       // turns that on. The trap then never sees the Tab key at the true last control, and the
       // focus walks out of the dialog on the old page too. The two pages must still walk alike.
-      const stays = E === "chromium" ? f.inside : true;
-      check(E, "GPA-07", `${dialog}: the focus never leaves the dialog${E === "chromium" ? "" : " (Chromium only)"} and never reaches a hidden control`, stays && !all.some((label) => label && label.startsWith("#gpa-ghost")) && new Set(f.forward).size >= Math.min(2, f.total), show({ total: f.total, outside: f.outside, forward: f.forward }));
+      // Chromium and Firefox move the focus to buttons and boxes, so the trap holds in them.
+      const stays = E === "webkit" ? true : f.inside;
+      check(E, "GPA-07", `${dialog}: the focus never leaves the dialog${E === "webkit" ? " (not in WebKit)" : ""} and never reaches a hidden control`, stays && !all.some((label) => label && label.startsWith("#gpa-ghost")) && new Set(f.forward).size >= Math.min(2, f.total), show({ total: f.total, outside: f.outside, forward: f.forward }));
     }
     check(E, "GPA-07", "no page error on the Rust page", open.logs.fresh.errors.length === 0, show(open.logs.fresh.errors));
   } finally {

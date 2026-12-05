@@ -14,7 +14,7 @@
 // k_matrix/states.mjs for what each one does and how it is made steady.
 //
 // Usage: node tools/browser/k_matrix.mjs [options]
-//   --engine chromium|webkit   default: both
+//   --engine chromium|webkit|firefox   default: chromium and webkit
 //   --only a,b                 states by name; `perf` runs the K-03 measure (Chromium only)
 //   --lang en|zh-CN|zh-TW      default: all three
 //   --theme light|dark         default: both
@@ -33,7 +33,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { loadPlaywright, skipWithoutOracle } from "../ui-dev/lib.mjs";
 import { diffSnapshots, pageSnapshot } from "./k_matrix/dom.mjs";
-import { ENGINES, LANGS, THEMES, VIEWPORTS, logLines, newContext, openSide, settle, startPair, steadyShot } from "./k_matrix/harness.mjs";
+import { DEFAULT_ENGINES, ENGINES, LANGS, THEMES, VIEWPORTS, logLines, newContext, openSide, settle, startPair, steadyShot } from "./k_matrix/harness.mjs";
 import { comparePixels, decodePng, diffPicture, failsRule } from "./k_matrix/png.mjs";
 import { formatPerf, measure } from "./k_matrix/perf.mjs";
 import { STATES, writeSkills } from "./k_matrix/states.mjs";
@@ -47,7 +47,7 @@ skipWithoutOracle();
 const DEFAULT_OUT = "/private/tmp/aiia-parity-b";
 
 function parseArgs(argv) {
-  const options = { engine: ENGINES, only: null, lang: LANGS, theme: THEMES, viewport: Object.keys(VIEWPORTS), out: process.env.AIIA_BROWSER_WORK || DEFAULT_OUT, keepAll: false, retries: 2, control: false };
+  const options = { engine: DEFAULT_ENGINES, only: null, lang: LANGS, theme: THEMES, viewport: Object.keys(VIEWPORTS), out: process.env.AIIA_BROWSER_WORK || DEFAULT_OUT, keepAll: false, retries: 2, control: false };
   const pick = (name, value, allowed) => {
     const list = value.split(",");
     for (const item of list) if (!allowed.includes(item)) throw new Error(`--${name} ${item}: expected one of ${allowed.join(", ")}`);

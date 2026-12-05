@@ -25,11 +25,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { FAILED_LOAD, allowNoise, captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
+
+// K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
+// a section injects. A line that no pattern names is listed at the end and counts as a finding.
+allowNoise(/^Clipboard read failed: /, "the code section makes the clipboard fail in each way that the page names");
+allowNoise(FAILED_LOAD, "a section makes the server answer 500");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s5-browser";
 
@@ -117,7 +122,7 @@ async function servedTask(base, id) {
 async function openOld(context, base, { options = 0 } = {}) {
   const page = await context.newPage();
   const logs = { console: [], errors: [] };
-  page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
+  captureConsole(page, logs);
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const response = await page.goto(`${base}/`, { waitUntil: "load" });
@@ -1141,8 +1146,23 @@ async function codeSection(E, browser) {
       // ---- D-30: the button of the answer box, with the browser's own clipboard ----
       await reset();
       await both((kind, page) => setClip(page, { shape: "real" }));
-      await both((kind, page) => page.click("#insert-code-btn"));
-      seen = await snapshots(1900);
+      if (E === "firefox") {
+        // Firefox keeps one paste prompt for the whole browser. A page that reads the clipboard
+        // without permission waits for the prompt, and while it is open the read of every other
+        // page is refused at once (NotAllowedError). So the pages go one at a time, and a page
+        // that has had its turn goes to a blank page, which closes its prompt. Each page then
+        // meets the prompt alone, as a person with one page would.
+        seen = {};
+        for (const kind of KINDS) {
+          await pages[kind].click("#insert-code-btn");
+          await settle(1900);
+          seen[kind] = await codeSnapshot(pages[kind]);
+          await pages[kind].goto("about:blank");
+        }
+      } else {
+        await both((kind, page) => page.click("#insert-code-btn"));
+        seen = await snapshots(1900);
+      }
       compare("D-30", "a click on the insert button with the browser's own clipboard (no permission): the same dialog", seen, seen.new.show && seen.new.hintKey !== null, seen.new.hintKey);
       await both((kind, page) => page.keyboard.press("Escape"));
       if (E === "chromium") {
@@ -1465,8 +1485,11 @@ async function slashSection(E, browser) {
     seen = await pair.snap();
     compare("D-25", "a shorter word still shows the list", seen, seen.new.hidden === false);
 
-    // Keys the list leaves to the page.
-    for (const key of ["Shift+Enter", "Alt+Enter", "Shift+Tab", "ArrowLeft", "ArrowRight", "Home", "End", "x"]) {
+    // Keys the list leaves to the page. On a Mac, Home and End do not move the caret of a box in WebKit
+    // or Firefox, so the two pages would do nothing in either; the keys that move it there (Cmd+Left,
+    // Cmd+Right, and Ctrl+Left, Ctrl+Right on other systems) go in as well.
+    const jump = await mod(pair);
+    for (const key of ["Shift+Enter", "Alt+Enter", "Shift+Tab", "ArrowLeft", "ArrowRight", "Home", "End", `${jump}+ArrowLeft`, `${jump}+ArrowRight`, "x"]) {
       await prepare(pair, "");
       await type(pair, "/re");
       await pair.snap(150);

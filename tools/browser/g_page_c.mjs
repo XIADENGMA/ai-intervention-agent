@@ -41,7 +41,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -128,7 +128,7 @@ function installHelpers() {
 async function openOld(context, url) {
   const page = await context.newPage();
   const logs = { console: [], errors: [] };
-  page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
+  captureConsole(page, logs);
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const response = await page.goto(url, { waitUntil: "load" });

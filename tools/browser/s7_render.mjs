@@ -33,11 +33,17 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { FIXED_NONCE, REPO, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { FIXED_NONCE, FAILED_LOAD, REPO, allowNoise, captureConsole, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
+
+// K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
+// a section injects. A line that no pattern names is listed at the end and counts as a finding.
+allowNoise(FAILED_LOAD, "a section asks for a task that does not exist");
+allowNoise(/^Load task details failed: Task not found$/, "a section opens the details of a task that is gone");
+allowNoise(/http:\/\/x\/y\.png/, "the security section tries an image from another origin and the policy blocks it, and each engine words the line its own way");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s7-browser";
 
@@ -288,7 +294,7 @@ const TRIMMED_MATHJAX = `${fs.readFileSync(path.join(REPO, "src/ai_intervention_
 async function openOld(context, url) {
   const page = await context.newPage();
   const logs = { console: [], errors: [] };
-  page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
+  captureConsole(page, logs);
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const response = await page.goto(url, { waitUntil: "load" });
@@ -800,8 +806,14 @@ async function codeSection(E, browser, running) {
     };
     await Promise.all([pair.fresh.page, pair.old.page].map((page) => page.evaluate(spy)));
     const select = "#py1 .copy-button";
+    // Firefox gives the clipboard back without a question to the origin that wrote it, and asks for
+    // the Paste button when another origin wrote it. So each page reads the clipboard right after its
+    // own copy, and not both after the second copy.
+    const readClipboard = (page) => page.evaluate(() => navigator.clipboard.readText().catch(() => null));
     const rust = await copyTimeline(pair.fresh.page, select);
+    const rustClipboard = await readClipboard(pair.fresh.page);
     const old = await copyTimeline(pair.old.page, select);
+    const oldClipboard = await readClipboard(pair.old.page);
     const written = await Promise.all([pair.fresh.page, pair.old.page].map((page) => page.evaluate(() => window.__written)));
     check(E, "E-08", "the text handed to the clipboard is the code of the block, on both pages", written[0].length === 1 && written[0][0] === written[1][0] && written[0][0].startsWith("import os\n\ndef greet(name):"), JSON.stringify(written.map((list) => list.map((text) => text.slice(0, 24)))));
     const states = (timeline) => timeline.map((step) => step.html);
@@ -809,7 +821,7 @@ async function codeSection(E, browser, running) {
     const shownFor = (timeline) => (timeline.length === 3 ? timeline[2].at - timeline[1].at : null);
     check(E, "E-08", "the copy button shows copied and goes back to idle, as the oracle's does", JSON.stringify(states(rust)) === JSON.stringify(states(old)) && idleBack(rust), JSON.stringify({ rust: rust.map((step) => step.at), old: old.map((step) => step.at) }));
     check(E, "E-08", "the copied state lasts 2 s", shownFor(rust) !== null && Math.abs(shownFor(rust) - 2000) < 200 && Math.abs(shownFor(old) - 2000) < 200, `Rust ${shownFor(rust)} ms, old ${shownFor(old)} ms`);
-    const clipboard = await Promise.all([pair.fresh.page, pair.old.page].map((page) => page.evaluate(() => navigator.clipboard.readText().catch(() => null))));
+    const clipboard = [rustClipboard, oldClipboard];
     check(E, "E-08", "the clipboard holds the code of the block", clipboard[0] === clipboard[1] && (clipboard[0] === null || clipboard[0].startsWith("import os")), JSON.stringify(clipboard.map((text) => (text === null ? null : text.slice(0, 20)))));
 
     // The browser refuses both ways to copy: the button shows the failure and goes back.

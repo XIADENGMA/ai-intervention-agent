@@ -23,11 +23,16 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 
-import { loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { FAILED_LOAD, allowNoise, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
+
+// K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
+// a section injects. A line that no pattern names is listed at the end and counts as a finding.
+allowNoise(FAILED_LOAD, "a section makes the server answer 500 and cuts the network");
+allowNoise(/^Activate task failed: boom$/, "a section makes the activation fail with the message boom");
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {

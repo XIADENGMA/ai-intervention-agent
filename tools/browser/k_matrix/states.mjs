@@ -14,7 +14,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { sleep, wasmManifest } from "../../ui-dev/lib.mjs";
+import { fetchReadable, sleep, wasmManifest } from "../../ui-dev/lib.mjs";
 import { FIXED_TIME, freezeDate, stretchToastTimer } from "./harness.mjs";
 import { markdownPrompt, OPTIONS, OPTION_DEFAULTS, PASTED_PICTURE, PROMPT_PICTURE } from "./fixtures.mjs";
 
@@ -139,6 +139,8 @@ async function pastePicture(page, name = "pasted.png") {
       const transfer = new DataTransfer();
       transfer.items.add(new File([Uint8Array.from(list)], fileName, { type: "image/png", lastModified: 1_700_000_000_000 }));
       const event = new ClipboardEvent("paste", { clipboardData: transfer, bubbles: true, cancelable: true });
+      // Firefox ignores `clipboardData` in the constructor, so the instance gets the property.
+      if (event.clipboardData !== transfer) Object.defineProperty(event, "clipboardData", { value: transfer });
       (document.activeElement || document.body).dispatchEvent(event);
     },
     { list: bytes, fileName: name },
@@ -207,7 +209,7 @@ export const STATES = [
       await freezeDate(context);
       await context.route(/\/api\/tasks(\/[^/?]+)?(\?.*)?$/, async (route) => {
         if (route.request().method() !== "GET") return route.fallback();
-        const response = await route.fetch();
+        const response = await fetchReadable(route);
         let json;
         try {
           json = await response.json();

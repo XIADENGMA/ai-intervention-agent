@@ -19,11 +19,20 @@ import http from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import { loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { FAILED_LOAD, allowNoise, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
+
+// K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
+// a section injects. A line that no pattern names is listed at the end and counts as a finding.
+allowNoise(FAILED_LOAD, "a section cuts the event stream and makes the server answer 401, 500, 502 and 503");
+allowNoise(/^Blocked call to navigator\.vibrate /, "the page vibrates for a new task, and Chromium blocks the call because nobody tapped the page");
+allowNoise(/^Config load failed: /, "a section answers the config route with a body that is not the JSON that the page expects");
+allowNoise(/^Sprout animation data failed to load: /, "a section makes the server fail, and the request for the animation of the empty page fails with it");
+allowNoise(/^\[JavaScript Error: "Firefox can.t establish a connection to the server at /, "Firefox logs this line when a section stops the server and the event stream ends");
+allowNoise(/^\[JavaScript Warning: "Autoplay is only allowed when approved by the user, the site is activated by the user, or media is muted\."\]$/, "the page plays the sound of a new task, and Firefox warns when a page that nobody touched plays audio");
 
 const run = promisify(execFile);
 const args = process.argv.slice(2);
@@ -851,7 +860,8 @@ async function signIn(env) {
       const page = await context.newPage();
       const counter = { loads: 0 };
       page.on("load", () => {
-        counter.loads += 1;
+        // Firefox also announces the empty document that a new page starts with.
+        if (page.url() !== "about:blank") counter.loads += 1;
       });
       outcome[site] = { page, counter };
       await page.goto(`${pair[site].base}/`, { waitUntil: "load" });

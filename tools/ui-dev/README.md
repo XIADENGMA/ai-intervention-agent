@@ -49,6 +49,11 @@ node tools/browser/s1b_server.mjs [--engine chromium|webkit|chromium,webkit] [--
 | `startProxy(backend, { serveWasm })` | The server in front. Returns `{ state, port, base, close, hold }`. See below. |
 | `startSite({ work, lang, prompt, options, env })` | The three above, ready for a page. Returns `{ oracle, site, version, stop() }`. |
 | `openPage(context, url, { waitStarted, timeoutMs })` | Opens a page and waits for the console line `[aiia] started`. Returns `{ page, logs }`. `logs` holds the console messages, the page errors and the failed requests. |
+| `captureConsole(page, logs)`, `onConsole(page, handler)` | Collect the console messages of a page as `{ type, text }`. They cut the Firefox suffix ` {file: "..." line: N}` from a line and count the two Firefox warnings that no page owns (`LEFT_OUT` in `lib.mjs`). A script uses them in place of `page.on("console", ...)`. |
+| `consoleEntry(engine, message)`, `engineOf(page)` | The entry of one message for an engine, or null for a line that is left out. The name of the engine of a page. |
+| `allowNoise(pattern, reason)` | Name a console line that a test provokes. K-02 counts it as allowed. |
+| `fetchReadable(route)` | `route.fetch()` that asks for gzip. Playwright 1.64 cannot decode the zstd that the oracle answers when the request allows it. |
+| `holdColorScheme(page, scheme)` | In Firefox, loads the page again with `emulateMedia` when its first document does not see `scheme`. Gives true when it reloaded. Other engines return false. See `tools/browser/README.md`, "Firefox". |
 | `wasmManifest()` | The build of the page: `{ version, ... }`. |
 | `rustBinary()` | The path of the Rust binary: `AIIA_RUST_BINARY`, else the debug binary of `CARGO_TARGET_DIR` (default `target`). |
 | `startRust({ work, binary, prompt, options, language, env })` | Starts the Rust Web UI. Returns `{ port, base, state, configPath, log(), stop() }`. See "The Rust server". |

@@ -8,9 +8,12 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { REPO, sleep, startOracle, startRust } from "../../ui-dev/lib.mjs";
+import { REPO, captureConsole, holdColorScheme, sleep, startOracle, startRust } from "../../ui-dev/lib.mjs";
 
-export const ENGINES = ["chromium", "webkit"];
+// Firefox runs on request (`--engine firefox`). It is not in the default set: the matrix of the
+// two engines that the CI runs stays what it was.
+export const ENGINES = ["chromium", "webkit", "firefox"];
+export const DEFAULT_ENGINES = ["chromium", "webkit"];
 export const THEMES = ["light", "dark"];
 export const LANGS = ["en", "zh-CN", "zh-TW"];
 export const VIEWPORTS = {
@@ -124,9 +127,12 @@ export async function startPair({ work, lang }) {
 
 // ---- the browser -----------------------------------------------------------------------------
 
-export function contextOptions({ viewport, theme }) {
+export function contextOptions({ viewport, theme, engine }) {
+  const base = { ...VIEWPORTS[viewport] };
+  // Playwright refuses `isMobile` in Firefox. The phone there is the same size and pixel ratio with touch.
+  if (engine === "firefox") delete base.isMobile;
   return {
-    ...VIEWPORTS[viewport],
+    ...base,
     locale: "en-US",
     timezoneId: "UTC",
     colorScheme: theme,
@@ -137,7 +143,9 @@ export function contextOptions({ viewport, theme }) {
 }
 
 export async function newContext(browser, { viewport, theme }) {
-  const context = await browser.newContext(contextOptions({ viewport, theme }));
+  const context = await browser.newContext(contextOptions({ viewport, theme, engine: browser.browserType().name() }));
+  // `openSide` needs the theme to hold it in Firefox (see `holdColorScheme`).
+  context.aiiaTheme = theme;
   await context.addInitScript((value) => {
     try {
       localStorage.setItem("theme-preference", value);
@@ -177,7 +185,7 @@ function trackNetwork(page) {
 export async function openSide({ context, server, kind, path: route = "/", waitStarted = kind === "new" }) {
   const page = await context.newPage();
   const logs = { console: [], errors: [], failed: [], http: [] };
-  page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
+  captureConsole(page, logs);
   page.on("pageerror", (error) => logs.errors.push(String(error && error.message ? error.message : error)));
   page.on("requestfailed", (request) => logs.failed.push(`${request.method()} ${new URL(request.url()).pathname} ${request.failure()?.errorText ?? ""}`.trim()));
   page.on("response", (response) => {
@@ -185,6 +193,14 @@ export async function openSide({ context, server, kind, path: route = "/", waitS
   });
   const net = trackNetwork(page);
   await page.goto(`${server.base}${route}`, { waitUntil: "load", timeout: 30000 });
+  // Firefox gives the first document of a context with a Cross-Origin-Opener-Policy the system
+  // scheme. The page loads again with the scheme of the context, and what the first load logged goes.
+  if (await holdColorScheme(page, context.aiiaTheme)) {
+    logs.console.length = 0;
+    logs.errors.length = 0;
+    logs.failed.length = 0;
+    logs.http.length = 0;
+  }
   if (waitStarted) {
     const start = Date.now();
     while (!logs.console.some((entry) => entry.text.includes("[aiia] started"))) {
@@ -228,7 +244,7 @@ export function logLines(logs, { network = true } = {}) {
   const harness = /Service Worker registration blocked by Playwright/;
   // A state that stops the server ("closed") ends with refused connections in both pages. With
   // `network: false` those lines are left out and only the page's own errors count.
-  const refused = /Failed to load resource|ERR_CONNECTION_REFUSED|ERR_INCOMPLETE_CHUNKED_ENCODING|Failed to fetch/;
+  const refused = /Failed to load resource|ERR_CONNECTION_REFUSED|ERR_INCOMPLETE_CHUNKED_ENCODING|Failed to fetch|NS_ERROR_CONNECTION_REFUSED|NS_ERROR_NET_RESET|NetworkError when attempting to fetch resource/;
   const lines = [];
   for (const entry of logs.console) {
     if ((entry.type === "error" || entry.type === "warning") && !harness.test(entry.text) && (network || !refused.test(entry.text))) {
@@ -239,8 +255,8 @@ export function logLines(logs, { network = true } = {}) {
   if (network) {
     // A request that the page cancels itself is not a fault. Both pages cancel a read when a newer
     // one starts, and a loaded machine makes them overlap. WebKit says "cancelled", Chromium
-    // says "net::ERR_ABORTED".
-    const cancelled = /(?:cancelled|net::ERR_ABORTED)$/;
+    // says "net::ERR_ABORTED" and Firefox says "NS_ERROR_ABORT".
+    const cancelled = /(?:cancelled|net::ERR_ABORTED|NS_ERROR_ABORT)$/;
     for (const failure of logs.failed) if (!cancelled.test(failure)) lines.push(`requestfailed: ${clean(failure)}`);
     for (const answer of logs.http) lines.push(`http: ${clean(answer)}`);
   }

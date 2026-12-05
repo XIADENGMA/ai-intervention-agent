@@ -47,13 +47,21 @@
 // (H-01, H-02), `offline` (H-03, H-04) and `teardown`.
 
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 
-import { loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { FAILED_LOAD, allowNoise, captureConsole, fetchReadable, loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
+
+// K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
+// a section injects. A line that no pattern names is listed at the end and counts as a finding.
+allowNoise(/^Notification service worker registration failed: /, "a section makes the registration fail or answer with nothing");
+allowNoise(/^Play sound failed: /, "a section makes the sound refuse");
+allowNoise(/^Service worker notification was silently dropped /, "a section drops the notification of the service worker on purpose");
+allowNoise(FAILED_LOAD, "the offline section cuts the network");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s8-browser";
 
@@ -365,21 +373,21 @@ const NO_TASKS = JSON.stringify({
   tasks: [],
 });
 
-async function openOld(context, running, { serverConfig } = {}) {
+async function openOld(context, running, { serverConfig, base = running.oracle.base } = {}) {
   const page = await context.newPage();
   const logs = { console: [], errors: [] };
-  page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
+  captureConsole(page, logs);
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   await page.route("**/api/tasks", (route) => route.fulfill({ status: 200, contentType: "application/json", body: NO_TASKS }));
   if (serverConfig) {
     await page.route("**/api/get-notification-config", async (route) => {
-      const response = await route.fetch();
+      const response = await fetchReadable(route);
       const body = await response.json();
       await route.fulfill({ response, json: { ...body, config: { ...body.config, ...serverConfig } } });
     });
   }
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    const response = await page.goto(`${running.oracle.base}/`, { waitUntil: "load" });
+    const response = await page.goto(`${base}/`, { waitUntil: "load" });
     if (response && response.status() !== 429) break;
     await sleep(4000);
   }
@@ -669,8 +677,12 @@ function compareRecords(engine, row, scenario, old, rust, origins) {
   const startOf = (log) => log.filter((entry) => entry.kind !== "title");
   compareLog(engine, "S8-init", `${scenario.name}, start`, startOf(old.startup), startOf(rust.startup), origins, { ordered: false, timed: false });
   compareLog(engine, row, scenario.name, old.log, rust.log, origins, { ordered: scenario.ordered !== false, tolerance: scenario.tolerance });
+  // A scenario with `titleFree` lets its snapshots land near a tick of the title flash. The flash
+  // has rows of its own (F-04, F-11), so the prefix that the flash puts in front of the title is
+  // cut from the title here.
+  const shown = (snap) => (scenario.titleFree && snap && typeof snap.title === "string" ? { ...snap, title: snap.title.replace(/^\[Notification\] /, "") } : snap);
   for (const name of Object.keys(old.snaps)) {
-    check(engine, row, `${scenario.name}, ${name}: the page shows the same`, same(old.snaps[name], rust.snaps[name]), firstDiff(old.snaps[name], rust.snaps[name]));
+    check(engine, row, `${scenario.name}, ${name}: the page shows the same`, same(shown(old.snaps[name]), shown(rust.snaps[name])), firstDiff(shown(old.snaps[name]), shown(rust.snaps[name])));
   }
   check(engine, row, `${scenario.name}: the same ${old.results.length} answers`, same(old.results, rust.results), firstDiff(old.results, rust.results));
 
@@ -1050,6 +1062,9 @@ const SCENARIOS = [
   {
     name: "a new task before any gesture: the request for permission waits for the first one",
     row: "F-02",
+    // The last snapshot is 2.1 s after the first task plus the time of the click and the dispatch,
+    // which puts it near the tick of the flash at 2 s or at 3 s when an engine is slow.
+    titleFree: true,
     world: { permission: "default", answer: "granted", hidden: true, fresh: true },
     steps: [
       ...SETTLE,
@@ -1203,9 +1218,14 @@ async function runScenario(engine, browser, running, scenario) {
       // The old code logs the Error object, so its text starts with "Error: " and holds a stack.
       // The Rust code logs the message. The first line without that prefix is what both share.
       const firstLine = (text) => text.split("\n")[0].replace(": Error: ", ": ");
+      // Firefox words an Error argument as its class name (`Play sound failed: Error`), and the
+      // message is not in the text. In Firefox the old line is compared up to its first ": ", and
+      // the lines of the Rust page, which are plain texts, must hold the message that the test makes.
+      const upToColon = (text) => (engine === "firefox" ? text.replace(/(?<=: ).*$/, "") : text);
       const oldErrors = records.old.errors.map(firstLine);
       const rustErrors = records.rust.errors.map(firstLine);
-      check(engine, row, `${scenario.name}: both pages log the same console errors, first line`, same(oldErrors, rustErrors) && rust.logs.errors.length === 0, JSON.stringify({ old: oldErrors, rust: rustErrors, pageErrors: rust.logs.errors }));
+      const messageThere = engine !== "firefox" || rustErrors.every((text) => text.endsWith("createBufferSource refused by the test"));
+      check(engine, row, `${scenario.name}: both pages log the same console errors, first line`, same(oldErrors.map(upToColon), rustErrors.map(upToColon)) && messageThere && rust.logs.errors.length === 0, JSON.stringify({ old: oldErrors, rust: rustErrors, pageErrors: rust.logs.errors }));
     } else {
       const noise = rust.logs.errors.length + records.rust.errors.length;
       check(engine, row, `${scenario.name}: no console error or page error in the Rust page`, noise === 0, JSON.stringify({ errors: rust.logs.errors, console: records.rust.errors }));
@@ -1261,7 +1281,7 @@ async function iosSide(engine, browser, running, side, variant) {
       // The server keeps a dismissal in its config, so the flag of the template is set by the
       // test in every variant. A page that an earlier run dismissed shows the hint like a new one.
       await context.route(`${running.oracle.base}/`, async (route) => {
-        const response = await route.fetch();
+        const response = await fetchReadable(route);
         await route.fulfill({ response, body: flagged(await response.text()) });
       });
       opened = await openOld(context, running);
@@ -1482,12 +1502,63 @@ const OFFLINE_FILES = ["/static/css/main.css", "/static/js/code-highlight.js"];
 // the mark at once, so the page that follows the recovery keeps a copy for the check.
 const RECOVERY_NOTE = `try { const mark = sessionStorage.getItem("aiia:offline-recovered-at"); if (mark) sessionStorage.setItem("test:recovered-mark", mark); } catch (error) {}`;
 
-async function offlineSide(browser, running, rustPage) {
+// In Playwright's Firefox an offline context stops the fetches of a page (NS_ERROR_OFFLINE), but a
+// reload gets through: the server still sees the request and the fallback of the service worker never
+// runs, so a reload offline never reaches the offline page. In Firefox the page is opened through a
+// relay that this function can shut: a closed door refuses a connection, as a server that is down
+// does, and the worker falls back to its cache as it does offline.
+async function startGate(targetBase) {
+  const target = new URL(targetBase);
+  const open = new Set();
+  const relay = (client) => {
+    const upstream = net.connect(Number(target.port), target.hostname);
+    open.add(client);
+    open.add(upstream);
+    const drop = () => {
+      client.destroy();
+      upstream.destroy();
+      open.delete(client);
+      open.delete(upstream);
+    };
+    client.on("error", drop);
+    upstream.on("error", drop);
+    client.on("close", drop);
+    upstream.on("close", drop);
+    client.pipe(upstream);
+    upstream.pipe(client);
+  };
+  let server = net.createServer(relay);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = server.address().port;
+  const close = () => {
+    const closed = new Promise((resolve) => server.close(resolve));
+    for (const socket of open) socket.destroy();
+    open.clear();
+    return closed;
+  };
+  return {
+    base: `http://127.0.0.1:${port}`,
+    cut: close,
+    async restore() {
+      server = net.createServer(relay);
+      await new Promise((resolve, reject) => {
+        server.once("error", reject);
+        server.listen(port, "127.0.0.1", resolve);
+      });
+    },
+    stop: close,
+  };
+}
+
+async function offlineSide(engine, browser, running, rustPage) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
   await context.addInitScript({ content: worldScript({ permission: "granted" }) });
   await context.addInitScript({ content: RECOVERY_NOTE });
+  const gate = engine === "firefox" ? await startGate(rustPage ? running.site.base : running.oracle.base) : null;
+  const goOffline = () => (gate ? gate.cut() : context.setOffline(true));
+  const goOnline = () => (gate ? gate.restore() : context.setOffline(false));
   try {
-    const opened = rustPage ? await openPage(context, `${running.site.base}/`) : await openOld(context, running);
+    const opened = rustPage ? await openPage(context, `${gate ? gate.base : running.site.base}/`) : await openOld(context, running, gate ? { base: gate.base } : {});
     const { page } = opened;
     if (rustPage) await call(page, "rust", "init");
     const started = () => opened.logs.console.filter((entry) => entry.text.startsWith("[aiia] started")).length;
@@ -1519,7 +1590,7 @@ async function offlineSide(browser, running, rustPage) {
       return { controlled: Boolean(navigator.serviceWorker.controller), urls, sizes };
     }, OFFLINE_FILES);
 
-    await context.setOffline(true);
+    await goOffline();
     const offline = await page.evaluate(async (urls) => {
       const answer = async (url, options) => {
         try {
@@ -1549,7 +1620,7 @@ async function offlineSide(browser, running, rustPage) {
     const times = pings.map((at) => at - loadedAt);
 
     const onlineAt = Date.now();
-    await context.setOffline(false);
+    await goOnline();
     let backAfter = null;
     while (Date.now() - onlineAt < 12000) {
       await sleep(200);
@@ -1565,13 +1636,14 @@ async function offlineSide(browser, running, rustPage) {
     return { warmed, offline, offlinePage, times, onlineAt, backAfter, recovered };
   } finally {
     await context.close();
+    if (gate) await gate.stop();
   }
 }
 
 async function checkOffline(engine, browser, running) {
   const sides = {
-    "old page": await offlineSide(browser, running, false),
-    "Rust page": await offlineSide(browser, running, true),
+    "old page": await offlineSide(engine, browser, running, false),
+    "Rust page": await offlineSide(engine, browser, running, true),
   };
   for (const [label, side] of Object.entries(sides)) {
     const files = Object.entries(side.offline.fromCache);
