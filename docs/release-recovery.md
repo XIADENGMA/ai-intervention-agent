@@ -9,7 +9,7 @@ What to do when pushing `v*.*.*` starts `.github/workflows/release.yml` and a jo
 1. **Tests (test.yml)**: waits for nothing. It calls the whole `Tests` workflow: fmt, clippy (for the host and for the Windows target), test, contract, ui and tools.
 2. **ui**: waits for nothing. It builds the page again with no cache (`cargo xtask build-ui`, `size-gate`, `lottie-scan`) and uploads it as `release-page`. The wheels take this page, not the one of the `Tests` run.
 3. **Wheel (linux-x86_64, linux-aarch64, macos-arm64, macos-x86_64, windows-x86_64)**: five legs, each waits for `ui`. A leg builds one wheel (the Linux legs in a `manylinux_2_28` container, so the binary needs glibc 2.28), installs it into a new virtual environment and runs `packaging/pypi/smoke_wheel.py`: `--version`, `--print-config`, the page and its WebAssembly file, and, except on Windows, a real MCP client. It uploads `wheel-<platform>`.
-4. **Build (wheels + VSIX)**: needs `Tests (test.yml)` and all five legs. In this order, `scripts/bump_version.py --check`, a check that `dist` holds the five wheels and that their version is the tag, `twine check`, `npm ci`, `cargo-audit audit`, `scripts/dependency_audit.py --gate release`, and `npm run vscode:check` (tests and VSIX, under `xvfb-run`). Uploads `dist` and `vsix`.
+4. **Build (wheels + VSIX)**: needs `Tests (test.yml)` and all five legs. In this order, `scripts/bump_version.py --check`, a check that `dist` holds exactly the five wheels of this package and that their version is the tag, `twine check`, `npm ci`, `cargo-audit audit`, `scripts/dependency_audit.py --gate release`, and `npm run vscode:check` (tests and VSIX, under `xvfb-run`). Uploads `dist` and `vsix`.
 5. **Publish to PyPI (Trusted Publisher)**: needs Build. Uploads `dist/*` with attestations.
 6. **Publish VSCode Extension to Open VSX**: needs Build, so it runs next to the PyPI job, not after it. `npx --yes ovsx@0.10.9 publish` (Open VSX only).
 7. **Create GitHub Release**: needs the PyPI job only; it does not wait for Open VSX. Draft, upload the five wheels, the VSIX, and `ai-intervention-agent-<version>.sigstore.json`, verify sha256, publish. The notes are the `CHANGELOG.md` section of the tag (`scripts/release_notes.py`), then the notes that GitHub generates (`--generate-notes`). If the section is missing, the Release has only the generated notes.
@@ -67,13 +67,24 @@ git push origin vX.Y.Z
 
 **Detect:** Build green; PyPI and/or Open VSX red. A published Release may or may not exist.
 
-**Fix:** Do not reuse the version if PyPI already has it.
-
-**Transient failure**: re-run failed jobs only:
+**Fix:** Look at what the registries hold for the version before you re-run anything. PyPI and Open VSX never take the same file or version twice, not even after a delete, and `release.yml` does not skip files that are already there. A re-run helps only when nothing was uploaded.
 
 ```bash
-gh run rerun <run-id> --failed
+curl -fsS https://pypi.org/pypi/ai-intervention-agent/X.Y.Z/json | jq -r '.urls[].filename'
+curl -fsS -o /dev/null -w '%{http_code}\n' https://open-vsx.org/api/xiadengma/ai-intervention-agent/X.Y.Z
 ```
+
+PyPI lists one file name for each wheel it holds, and answers 404 when it holds none. Open VSX answers 200 when the version is there and 404 when it is not.
+
+- **PyPI holds no wheel**: the job stopped before the upload. This is a transient failure. Re-run the failed jobs only:
+
+  ```bash
+  gh run rerun <run-id> --failed
+  ```
+
+- **PyPI holds some of the five wheels**: the version is burned and its set is not whole. A re-run fails with `File already exists`. Yank the version in the PyPI web page (manage the project, open the release, Options, Yank), so that `pip` and `uvx` skip it and keep the last whole release. Then bump the patch and release again.
+- **PyPI holds all five wheels**: the upload is done. Do not re-run `Publish to PyPI`. `Create GitHub Release` waits for that job and did not start, so make the Release by hand (the **Manual Release** block in the next section).
+- **Open VSX answers 404**: re-run the failed job, or publish by hand (below). **It answers 200**: the VSIX is there, and nothing is left to do.
 
 **Manual Open VSX** (when re-run is not available):
 

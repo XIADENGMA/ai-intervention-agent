@@ -19,7 +19,7 @@ version bump, release notes, packaging of the VS Code extension.
 | `make lock` | `env -u UV_FROZEN uv lock --default-index https://pypi.org/simple` (the only recipe that locks) |
 | `make lint` | `cargo fmt --all` + `cargo clippy --workspace --all-targets -- -D warnings` + `uv run --frozen ruff format .` + `uv run --frozen ruff check .` + `uv run --frozen ty check .` |
 | `make test` | `cargo test --workspace --no-fail-fast` + `uv run --frozen pytest -q` (no i18n / minify gates) |
-| `make ci` | the six jobs of test.yml in order: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --no-fail-fast`, `cargo xtask contract verify` + `cargo xtask contract mcp-verify`, `cargo xtask build-ui` + `cargo xtask size-gate` + `cargo xtask lottie-scan`, then the Python and Node tools commands (see CI jobs) |
+| `make ci` | the six jobs of test.yml in the order of the recipe: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D warnings` + `cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings`, `cargo xtask build-ui` + `cargo xtask size-gate` + `cargo xtask lottie-scan`, `cargo test --workspace --no-fail-fast`, `cargo xtask contract verify` + `cargo xtask contract mcp-verify`, then the Python and Node tools commands (see CI jobs) |
 | `make vscode-check` | `npm run vscode:check` |
 | `make dependency-audit` | `uv run --frozen python scripts/dependency_audit.py --gate local` + `cargo audit` (install cargo-audit first, as the Makefile says) |
 | `make pre-commit` | `uv run --frozen pre-commit run --all-files` |
@@ -28,7 +28,8 @@ version bump, release notes, packaging of the VS Code extension.
 
 CI runs the commands of each job itself; the Makefile is for local use and runs the same ones.
 `make ci` writes no file. It needs the `wasm32` target, a `wasm-bindgen` CLI of the version in
-`Cargo.lock` and `wasm-opt` for the `ui` job.
+`Cargo.lock` and `wasm-opt` for the `ui` job. The second clippy command lints for Windows. It
+needs the `x86_64-pc-windows-gnu` target and a mingw-w64 C compiler on the `PATH`.
 No recipe but `make lock` writes `uv.lock`: each other `uv` command has `--frozen`, and the
 Makefile sets `UV_FROZEN=1` for the `uv` calls that the scripts make. After a dependency
 change, run `make lock` first, then `make install`. A plain `uv lock` under a PyPI mirror in

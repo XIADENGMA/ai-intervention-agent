@@ -9,7 +9,7 @@
 1. **Tests (test.yml)**：不等任何 job。它调用整个 `Tests` workflow：fmt、clippy（本机目标和 Windows 目标）、test、contract、ui、tools。
 2. **ui**：不等任何 job。它不用缓存重新构建页面（`cargo xtask build-ui`、`size-gate`、`lottie-scan`），上传为 `release-page`。wheel 用这份页面，不用 `Tests` 那次运行里的。
 3. **Wheel (linux-x86_64, linux-aarch64, macos-arm64, macos-x86_64, windows-x86_64)**：五格，每格等 `ui`。每格构建一个 wheel（Linux 两格在 `manylinux_2_28` 容器里，所以二进制只要求 glibc 2.28），装进新的虚拟环境，再跑 `packaging/pypi/smoke_wheel.py`：`--version`、`--print-config`、页面和它的 WebAssembly 文件，Windows 以外还有一个真实的 MCP 客户端。上传 `wheel-<平台>`。
-4. **Build (wheels + VSIX)**：依赖 `Tests (test.yml)` 和全部五格。依次跑 `scripts/bump_version.py --check`、检查 `dist` 里是这五个 wheel 且版本等于 tag、`twine check`、`npm ci`、`cargo-audit audit`、`scripts/dependency_audit.py --gate release`，以及 `npm run vscode:check`（测试与 VSIX，在 `xvfb-run` 下）。上传 `dist` 与 `vsix`。
+4. **Build (wheels + VSIX)**：依赖 `Tests (test.yml)` 和全部五格。依次跑 `scripts/bump_version.py --check`、检查 `dist` 里恰好是这个包的五个 wheel 且版本等于 tag、`twine check`、`npm ci`、`cargo-audit audit`、`scripts/dependency_audit.py --gate release`，以及 `npm run vscode:check`（测试与 VSIX，在 `xvfb-run` 下）。上传 `dist` 与 `vsix`。
 5. **Publish to PyPI (Trusted Publisher)**：依赖 Build。上传 `dist/*`，附带 attestation。
 6. **Publish VSCode Extension to Open VSX**：依赖 Build，所以和 PyPI job 并行，不在它之后。`npx --yes ovsx@0.10.9 publish`（仅 Open VSX）。
 7. **Create GitHub Release**：只依赖 PyPI job，不等 Open VSX。草稿、上传五个 wheel / VSIX 与 `ai-intervention-agent-<version>.sigstore.json`，核对 sha256 后发布。说明由两部分组成：`CHANGELOG.md` 里这个 tag 的段落（`scripts/release_notes.py`），后面接 GitHub 自动生成的说明（`--generate-notes`）。没有这个段落时，Release 只有自动生成的说明。
@@ -67,13 +67,24 @@ git push origin vX.Y.Z
 
 **现象：** Build 绿；PyPI 和/或 Open VSX 红。GitHub Release 可能有也可能没有。
 
-**处理：** PyPI 已有该版本时不能复用版本号。
-
-**瞬时故障**：只重跑失败 job：
+**处理：** 重跑之前，先看注册表里这个版本有什么。PyPI 和 Open VSX 都不会第二次接收同一个文件或同一个版本，删除之后也不行，而且 `release.yml` 不会跳过已经在那里的文件。只有在什么都没上传时，重跑才有用。
 
 ```bash
-gh run rerun <run-id> --failed
+curl -fsS https://pypi.org/pypi/ai-intervention-agent/X.Y.Z/json | jq -r '.urls[].filename'
+curl -fsS -o /dev/null -w '%{http_code}\n' https://open-vsx.org/api/xiadengma/ai-intervention-agent/X.Y.Z
 ```
+
+PyPI 为它已有的每个 wheel 列出一个文件名，一个都没有时回 404。Open VSX 在版本已在时回 200，不在时回 404。
+
+- **PyPI 一个 wheel 都没有**：job 在上传之前就停了。这是瞬时故障。只重跑失败的 job：
+
+  ```bash
+  gh run rerun <run-id> --failed
+  ```
+
+- **PyPI 有五个 wheel 中的一部分**：这个版本号已作废，而且这一套不完整。重跑会以 `File already exists` 失败。在 PyPI 网页上撤回（yank）这个版本（管理项目，打开该版本，Options，Yank），`pip` 和 `uvx` 就会跳过它，继续用上一个完整的版本。然后 bump 下一个 patch，重新发布。
+- **PyPI 有全部五个 wheel**：上传已经完成。不要重跑 `Publish to PyPI`。`Create GitHub Release` 等这个 job，所以没有启动：手动做 Release（下一节的 **手动建 Release** 命令块）。
+- **Open VSX 回 404**：重跑失败的 job，或者手动发布（见下）。**回 200**：VSIX 已经在那里，不用再做什么。
 
 **手动发 Open VSX**（无法重跑时）：
 
