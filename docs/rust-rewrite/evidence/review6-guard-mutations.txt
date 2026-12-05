@@ -1,0 +1,35 @@
+# Mutation proof of the guards that the answers to round 6 added, run again on 8c87925a
+#
+# Script: final/scripts/review6-mutations.py.txt. The proof was first made when the guards were
+# written (the commits f4684e9d to 66e0cf6c). The output of that run was shown in the shell and
+# was not saved, so this file is the saved run: the tree after the answers to round 7. Three
+# mutations print SKIP because the text they change was replaced by those answers: the
+# unanchored wheel name and the re-run sentence of the recovery page (en and zh). The mutations
+# that replace them are in review7-guard-mutations.txt ("wheel pattern without the digit before
+# the version", "the page says a re-run helps only when nothing was uploaded"). The exit code
+# is 1 because of the three SKIP lines.
+#
+baseline: 239 passed in 1.89s
+OK    unpin cargo-audit: 2 red, restored=True
+         FAILED tests/test_github_actions_setup_uv_pinned.py::test_every_tool_that_install_action_fetches_names_a_version
+         FAILED tests/test_dependency_audit_r454.py::test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin
+SKIP  unanchor the wheel name: the text to mutate occurs 0 times
+OK    skip-existing in publish: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_workflow_does_not_skip_files_that_pypi_already_has
+SKIP  drop the re-run sentence (en): the text to mutate occurs 0 times
+SKIP  drop the re-run sentence (zh): the text to mutate occurs 0 times
+OK    wrong PyPI project in the page: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_names_the_registry_addresses_of_the_real_package[
+OK    wrong Open VSX publisher in the page (zh): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_names_the_registry_addresses_of_the_real_package[
+OK    make ci row loses the Windows clippy: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheMakefileEquivalents::test_the_ci_row_lists_every_cargo_command_in_the_order_of_the_recipe
+OK    make ci row is in the old order: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheMakefileEquivalents::test_the_ci_row_lists_every_cargo_command_in_the_order_of_the_recipe
+OK    make ci paragraph loses mingw-w64: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheMakefileEquivalents::test_the_scripts_readme_says_what_the_windows_clippy_of_make_ci_needs
+OK    security page: old note text: 1 red, restored=True
+         FAILED tests/test_dependency_audit_r454.py::test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin
+OK    security page: wrong pin: 1 red, restored=True
+         FAILED tests/test_dependency_audit_r454.py::test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin
+after restore: 239 passed in 1.90s

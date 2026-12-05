@@ -1,0 +1,32 @@
+--- install stable (what the runner image has)
+  stable-aarch64-unknown-linux-gnu installed - rustc 1.100.1 (20ddd0171 2026-11-25)
+
+info: default toolchain set to stable-aarch64-unknown-linux-gnu
+
+stable-aarch64-unknown-linux-gnu (active, default)
+--- A: no RUSTUP_TOOLCHAIN
+00:53:04
+exit 0
+00:53:48
+errors: 0 warnings: 0
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+real	0m43.506s
+stable-aarch64-unknown-linux-gnu (default)
+1.100.1-aarch64-unknown-linux-gnu (active)
+--- B: RUSTUP_TOOLCHAIN=stable (fresh state: pinned toolchain removed)
+info: uninstalling toolchain 1.100.1-aarch64-unknown-linux-gnu
+info: toolchain 1.100.1-aarch64-unknown-linux-gnu uninstalled
+info: syncing channel updates for 1.100.1-aarch64-unknown-linux-gnu
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 6 components
+stable-aarch64-unknown-linux-gnu (default)
+00:54:14
+exit 0
+00:54:19
+errors: 0 warnings: 0
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+real	0m5.298s
+stable-aarch64-unknown-linux-gnu (default)
+1.100.1-aarch64-unknown-linux-gnu (active)

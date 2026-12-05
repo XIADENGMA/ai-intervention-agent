@@ -55,6 +55,40 @@ source of `reqwest` and the claim of the comment holds; the comment now says why
 names the model: `GLM 5.3 Max` (788 s) and `Muse Wonder Max` (640 s). The commit `6d6d00ee` that answers round 5 has no review of
 its own: it is 52 lines added and 21 removed in three files, and the six mutation proofs and the final runs cover it.
 
+The two reports of round 6 review the six commits of the release flow and the first check of the Windows target
+(`9f7699ab`, `c4678b49`, `4afe31a6`, `f8b35c68`, `4ba08ec1`, `ed772ff9`). The reviewers read the tree at `ed772ff9`. GLM would sign
+off and has four findings (R1, R2 and D1 P3, R3 P2 in the file's own numbering). Muse would not and has six (R1 and D1 P1, R2 and R3 P2,
+C1 and R4 P3). Eight distinct points came out of the ten rows, because two points were found by both reviewers. Six were right and are fixed in four small commits (`f4684e9d`,
+`b049ccce`, `9d3c9017`, `66e0cf6c`): `cargo-audit` was installed with no version (GLM R1, Muse R3); the wheel-set check did not look at
+the package name (Muse R2); the Python SDK client lost the stderr of the server when the SDK raised (Muse C1); the recovery page told the
+reader to re-run a publish job, which fails for good after a partial upload (Muse D1); the `make ci` row of `scripts/README.md` was stale
+(GLM D1); and the decision rows of the round were not in the reviewed commit (GLM R3; the worktrees of the reviewers were cut before the
+rows were committed, so this was a timing slip of mine). Two points were wrong, and the owner rejected them with evidence. Muse R1 (P1)
+said that the Open VSX step can never run, because its `if` reads a variable that the `env:` of the same step defines. The runner source
+and a real run of the Python-era workflow show that GitHub merges the `env:` of a step before it evaluates the `if`
+(`docs/rust-rewrite/evidence/review6-open-vsx-if.txt`). Muse R4 and GLM R2 said that the three `Operating System ::` classifiers do not
+reach the wheel. The wheels they read were built before the classifiers were added to the recipe, and a wheel built from the recipe has
+them (`docs/rust-rewrite/evidence/review6-wheel-classifiers.txt`). DeepSeek V4.1 Flash and Gemini 3.1 Pro did not finish. Both runs ended
+at the limit of 50 minutes (exit code 4, with 41 and 29 model calls) and wrote no report. The findings file of Gemini held one row, which
+said the same as the pin finding. Both reports are as the workers returned them. The first line of the log of each job names the model:
+`GLM 5.3 Max` (846 s) and `Muse Wonder Max` (626 s).
+
+The reports of round 7 check the four commits that answered round 6. The reviewers read the tree at `66e0cf6c`. GLM would sign off and
+has two P3 findings (F1, F2). Muse would not and has four (F1 and F2 P2, F3 and F4 P3). GLM and Muse agree with both rejections of
+round 6; GLM checked the runner source and the wheel metadata itself. All six findings were right and are fixed in one commit
+(`8c87925a`): a name with a word before the version passed the wheel-set check on a run with no tag (GLM F1); the pin guard accepted
+`cargo-audit@latest` and did not see a `tool:` written as a list (GLM F2); the recovery page advised a re-run of a job whose registry
+may hold files, and made a GitHub Release by hand without asking whether one existed (Muse F1, F2); the checklist and the page
+disagreed on when to yank (Muse F3); and a source distribution in `dist` passed the check and would have gone to PyPI (Muse F4). The
+mutation proofs are in `docs/rust-rewrite/evidence/review7-guard-mutations.txt`. DeepSeek and Gemini ended at the limit of 30 minutes
+again (exit code 4, with 41 and 18 model calls) and wrote no report. This was their one retry and no other model took their place.
+The findings file of DeepSeek, written while it ran, has one row: the macOS wheel patterns `macosx_*_arm64` and `macosx_*_x86_64` accept
+any deployment target (P3, 90%). It is kept as `round7-fixes-deepseek-partial.md`; it is not a report. The owner accepted the finding as
+a limitation: no run on a GitHub runner has shown the real tags, and a pinned guess would fail the first real run for no gain. The
+recovery page tells the reader to read the two names after the first green run and pin them, and a guard keeps that paragraph in step with
+the workflow. The findings file of Gemini had no row. The first line of the log of each job names the model: `GLM 5.3 Max` (338 s) and
+`Muse Wonder Max` (436 s).
+
 A report of the first round (Muse Wonder, area D), the partial report of DeepSeek on area C and
 the failed runs of Gemini on area A are not here. They are described in the decision rows.
 

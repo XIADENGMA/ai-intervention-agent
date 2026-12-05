@@ -1,0 +1,10 @@
+info: using existing install for 1.100.1-aarch64-unknown-linux-gnu
+info: the active toolchain `1.100.1-aarch64-unknown-linux-gnu` has been installed
+info: it's active because: overridden by '/work/rust-toolchain.toml'
+info: component rust-std for target x86_64-pc-windows-gnu is up to date
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+aarch64-unknown-linux-gnu
+wasm32-unknown-unknown
+x86_64-pc-windows-gnu
+x86_64-w64-mingw32-gcc (GCC) 14-win32

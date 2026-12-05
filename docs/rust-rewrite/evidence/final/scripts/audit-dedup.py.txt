@@ -1,0 +1,44 @@
+# original first line: #!/usr/bin/env python3
+"""Remove the repeated paragraphs and bullets from docs/rust-rewrite/audit.md.
+
+Safe to run twice: it deletes a block only when the block is an exact copy of the block before
+it, and it does nothing (and says so) when there is no such copy. It never deletes by line
+number alone.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+lines = path.read_text(encoding="utf-8").split("\n")
+
+
+def drop_consecutive_repeats(lines: list[str], unit: int, min_len: int) -> tuple[list[str], int]:
+    """Drop a block of ``unit`` lines that repeats the ``unit`` lines before it, until none is left.
+
+    A block counts only if its first line is longer than ``min_len`` (so blank lines and short
+    separators never match by accident).
+    """
+    removed = 0
+    i = unit
+    while i + unit <= len(lines):
+        block = lines[i : i + unit]
+        before = lines[i - unit : i]
+        if block == before and len(block[0]) >= min_len:
+            del lines[i : i + unit]
+            removed += unit
+            continue
+        i += 1
+    return lines, removed
+
+
+total = 0
+# The two paragraphs of the fifth review round, each followed by a blank line: 4 lines.
+lines, n = drop_consecutive_repeats(lines, 4, 100)
+total += n
+# The four bullets of the exceptions list (no blank lines between them): 4 lines.
+# The unit-4 pass above already handles the bullets, because they repeat as a block of four.
+print(f"removed {total} lines; {len(lines)} lines remain")
+path.write_text("\n".join(lines), encoding="utf-8")

@@ -1,0 +1,58 @@
+# Mutation proof of the guards that the answers to round 7 changed or added
+#
+# Script: final/scripts/review7-mutations.py.txt. Run in a worktree at 8c87925a, with the tracked
+# files clean before and after. Each line that starts with OK means: the mutation turned the named
+# test red, and the file was restored from a copy byte for byte. The last line shows that the
+# tests pass again. The command was `python3 review7-mutations.py <worktree>` with the Python
+# environment of the tools (`UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1`).
+#
+# 17 mutations, 17 OK, 0 WRONG, 0 SKIP.
+#
+baseline: 239 passed in 1.34s
+OK    wheel pattern without the digit before the version: 1 red, restored=True
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_word_before_the_version_is_refused_with_no_tag_to_compar
+OK    wheel pattern without the package name: 2 red, restored=True
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_five_wheels_with_the_name_of_another_package_are_refused
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_word_before_the_version_is_refused_with_no_tag_to_compar
+OK    cargo-audit at latest: 2 red, restored=True
+         FAILED tests/test_github_actions_setup_uv_pinned.py::test_every_tool_that_install_action_fetches_names_a_version
+         FAILED tests/test_dependency_audit_r454.py::test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin
+OK    cargo-audit with no version: 2 red, restored=True
+         FAILED tests/test_github_actions_setup_uv_pinned.py::test_every_tool_that_install_action_fetches_names_a_version
+         FAILED tests/test_dependency_audit_r454.py::test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin
+OK    a second tool with no version, in the list form: 2 red, restored=True
+         FAILED tests/test_github_actions_setup_uv_pinned.py::test_every_tool_that_install_action_fetches_names_a_version
+         FAILED tests/test_dependency_audit_r454.py::test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin
+OK    the check lets a source distribution into dist: 3 red, restored=True
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_file_that_is_no_wheel_is_refused[ai_intervention_agent-1
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_file_that_is_no_wheel_is_refused[.DS_Store]
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_file_that_is_no_wheel_is_refused[notes.txt]
+OK    the page says a re-run helps only when nothing was uploaded (en): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_when_a_re_run_helps[en]
+OK    the page says a re-run helps only when nothing was uploaded (zh): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_when_a_re_run_helps[zh-CN]
+OK    the page has no case for a red Open VSX job next to a green PyPI job (en): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_handles_the_two_registries_apart[en]
+OK    the page has no case for a red Open VSX job next to a green PyPI job (zh): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_handles_the_two_registries_apart[zh-CN]
+OK    the page makes a Release by hand without looking (en): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_checks_for_a_release_before_it_makes_one[en]
+OK    the page makes a Release by hand without looking (zh): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_checks_for_a_release_before_it_makes_one[zh-CN]
+OK    the checklist yanks only a dangerous build: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_checklist_yanks_a_partial_set_like_the_recovery_page
+OK    the workflow pins the macOS arm64 tag while the page still says it is open: 4 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::test_the_build_job_expects_exactly_the_wheels_that_the_legs_make
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_two_wheels_for_one_platform_are_refused
+OK    the page drops the macOS wildcard it describes (en): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+OK    the page drops the macOS wildcard it describes (zh): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+OK    the pin test accepts any text after the name: 4 red, restored=True
+         FAILED tests/test_github_actions_setup_uv_pinned.py::TestWhatCountsAsAPinnedTool::test_the_rest_is_not[cargo-audit@latest-loose1]
+         FAILED tests/test_github_actions_setup_uv_pinned.py::TestWhatCountsAsAPinnedTool::test_the_rest_is_not[cargo-audit@main-loose2]
+         FAILED tests/test_github_actions_setup_uv_pinned.py::TestWhatCountsAsAPinnedTool::test_the_rest_is_not[cargo-audit@-loose3]
+         FAILED tests/test_github_actions_setup_uv_pinned.py::TestWhatCountsAsAPinnedTool::test_the_rest_is_not[cargo-audit@0.23.0\njust@latest\n-loose5]
+after restore: 239 passed in 2.02s

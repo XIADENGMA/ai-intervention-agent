@@ -1,0 +1,37 @@
+    Checking tokio v1.54.1
+    Checking tracing v0.1.44
+    Checking aiia-types v1.9.2 (/work/crates/aiia-types)
+    Checking multer v3.1.0
+    Checking aiia-ui-render v1.9.2 (/work/crates/aiia-ui-render)
+    Checking reactive_graph v0.2.16
+    Checking aiia-ui-lottie v1.9.2 (/work/crates/aiia-ui-lottie)
+    Checking gloo-utils v0.2.0
+    Checking gloo-net v0.6.0
+    Checking axum-core v0.5.6
+    Checking tracing-subscriber v0.3.23
+    Checking server_fn v0.8.13
+    Checking aiia-ui-web v1.9.2 (/work/crates/aiia-ui-web)
+    Checking aiia-lottie-probe v1.9.2 (/work/tools/lottie-parity/probe)
+    Checking aiia-ui-core v1.9.2 (/work/crates/aiia-ui-core)
+    Checking reactive_stores v0.4.4
+    Checking tachys v0.2.19
+    Checking hyper v1.13.0
+    Checking tower v0.5.3
+    Checking tokio-rustls v0.26.6
+    Checking tokio-stream v0.1.19
+    Checking process-wrap v10.0.2
+    Checking tokio-util v0.7.20
+    Checking rmcp v3.12.0
+    Checking tower-http v0.6.11
+    Checking hyper-util v0.1.21
+    Checking hyper-rustls v0.27.10
+    Checking axum v0.8.9
+    Checking reqwest v0.13.5
+    Checking aiia-contract v1.9.2 (/work/crates/aiia-contract)
+    Checking ai-intervention-agent v1.9.2 (/work/crates/ai-intervention-agent)
+    Checking xtask v1.9.2 (/work/xtask)
+    Checking leptos_server v0.8.8
+    Checking leptos_dom v0.8.8
+    Checking leptos v0.8.23
+    Checking aiia-ui v1.9.2 (/work/crates/aiia-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.77s

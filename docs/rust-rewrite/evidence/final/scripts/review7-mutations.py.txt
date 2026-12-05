@@ -1,0 +1,208 @@
+# original first line: #!/usr/bin/env python3
+"""Mutation proof of the guards that the seventh review round changed (GLM F1 and F2, Muse F1 to F4).
+
+Run in the scratch worktree. Every file is restored from a copy in /private/tmp, and the run
+checks the restore byte for byte. Never uses `git checkout --`.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+BACKUP = Path("/private/tmp/mutate-r8b-backup")
+BACKUP.mkdir(exist_ok=True)
+ENV = {
+    **os.environ,
+    "UV_PROJECT_ENVIRONMENT": "/private/tmp/aiia-tools-venv",
+    "UV_FROZEN": "1",
+}
+
+# (label, file, old, new, test ids that must fail (substring match on FAILED lines))
+MUTATIONS = [
+    (
+        "wheel pattern without the digit before the version",
+        ".github/workflows/release.yml",
+        'find dist -maxdepth 1 -name "ai_intervention_agent-[0-9]*-py3-none-${pattern}.whl"',
+        'find dist -maxdepth 1 -name "ai_intervention_agent-*-py3-none-${pattern}.whl"',
+        ["test_a_word_before_the_version_is_refused_with_no_tag_to_compare"],
+    ),
+    (
+        "wheel pattern without the package name",
+        ".github/workflows/release.yml",
+        'find dist -maxdepth 1 -name "ai_intervention_agent-[0-9]*-py3-none-${pattern}.whl"',
+        'find dist -maxdepth 1 -name "*-${pattern}.whl"',
+        [
+            "test_five_wheels_with_the_name_of_another_package_are_refused",
+            "test_a_word_before_the_version_is_refused_with_no_tag_to_compare",
+        ],
+    ),
+    (
+        "cargo-audit at latest",
+        ".github/workflows/release.yml",
+        "tool: cargo-audit@0.23.0",
+        "tool: cargo-audit@latest",
+        ["test_every_tool_that_install_action_fetches_names_a_version"],
+    ),
+    (
+        "cargo-audit with no version",
+        ".github/workflows/release.yml",
+        "tool: cargo-audit@0.23.0",
+        "tool: cargo-audit",
+        ["test_every_tool_that_install_action_fetches_names_a_version"],
+    ),
+    (
+        "a second tool with no version, in the list form",
+        ".github/workflows/release.yml",
+        "          tool: cargo-audit@0.23.0\n",
+        "          tool: |\n            cargo-audit@0.23.0\n            just\n",
+        ["test_every_tool_that_install_action_fetches_names_a_version"],
+    ),
+    (
+        "the check lets a source distribution into dist",
+        ".github/workflows/release.yml",
+        '          if [ "$entries" != "$total" ]; then',
+        '          if false; then',
+        ["test_a_file_that_is_no_wheel_is_refused"],
+    ),
+    (
+        "the page says a re-run helps only when nothing was uploaded (en)",
+        "docs/release-recovery.md",
+        "A re-run of a publish job helps only when its registry holds nothing for the version.",
+        "A re-run helps only when nothing was uploaded.",
+        ["test_the_page_says_when_a_re_run_helps"],
+    ),
+    (
+        "the page says a re-run helps only when nothing was uploaded (zh)",
+        "docs/release-recovery.zh-CN.md",
+        "重跑某个发布 job，只有在对应的注册表里还没有这个版本的任何东西时才有用。",
+        "只有在什么都没上传时，重跑才有用。",
+        ["test_the_page_says_when_a_re_run_helps"],
+    ),
+    (
+        "the page has no case for a red Open VSX job next to a green PyPI job (en)",
+        "docs/release-recovery.md",
+        "If the Open VSX job is red, the same rule holds for its registry.",
+        "Open VSX, the same rule holds for its registry.",
+        ["test_the_page_handles_the_two_registries_apart"],
+    ),
+    (
+        "the page has no case for a red Open VSX job next to a green PyPI job (zh)",
+        "docs/release-recovery.zh-CN.md",
+        "如果 Open VSX 的 job 红了，同一条规则适用于它的注册表。",
+        "Open VSX 同一条规则适用于它的注册表。",
+        ["test_the_page_handles_the_two_registries_apart"],
+    ),
+    (
+        "the page makes a Release by hand without looking (en)",
+        "docs/release-recovery.md",
+        "Check with `gh release view vX.Y.Z`, and when it finds no Release, make one by hand",
+        "Make the Release by hand",
+        ["test_the_page_checks_for_a_release_before_it_makes_one"],
+    ),
+    (
+        "the page makes a Release by hand without looking (zh)",
+        "docs/release-recovery.zh-CN.md",
+        "用 `gh release view vX.Y.Z` 查一下；查不到 Release 时，手动做一个",
+        "手动做 Release",
+        ["test_the_page_checks_for_a_release_before_it_makes_one"],
+    ),
+    (
+        "the checklist yanks only a dangerous build",
+        "docs/release-checklist.md",
+        "Yank on PyPI when the build is dangerous, or when PyPI holds only some of the five wheels (see [Build passed, a publish job failed](release-recovery.md#build-passed-a-publish-job-failed)). A build that is only buggy stays up.",
+        "Yank on PyPI only when the build is dangerous.",
+        ["test_the_checklist_yanks_a_partial_set_like_the_recovery_page"],
+    ),
+    (
+        "the workflow pins the macOS arm64 tag while the page still says it is open",
+        ".github/workflows/release.yml",
+        "            'macosx_*_arm64'\n",
+        "            'macosx_11_0_arm64'\n",
+        ["test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not"],
+    ),
+    (
+        "the page drops the macOS wildcard it describes (en)",
+        "docs/release-recovery.md",
+        "(`macosx_*_arm64`, `macosx_*_x86_64`)",
+        "(any macOS tag)",
+        ["test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not"],
+    ),
+    (
+        "the page drops the macOS wildcard it describes (zh)",
+        "docs/release-recovery.zh-CN.md",
+        "（`macosx_*_arm64`、`macosx_*_x86_64`）",
+        "（任意 macOS 标签）",
+        ["test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not"],
+    ),
+    (
+        "the pin test accepts any text after the name",
+        "tests/test_github_actions_setup_uv_pinned.py",
+        r"(?:\d[0-9A-Za-z.+-]*|\$\{\{[^}]+\}\})",
+        r".*",
+        ["TestWhatCountsAsAPinnedTool::test_the_rest_is_not"],
+    ),
+]
+
+TESTS = [
+    "tests/test_docs_say_what_the_code_does.py",
+    "tests/test_wheel_recipe_and_matrix_agree.py",
+    "tests/test_github_actions_setup_uv_pinned.py",
+    "tests/test_dependency_audit_r454.py",
+]
+
+
+def run_tests() -> str:
+    done = subprocess.run(
+        ["uv", "run", "pytest", "-q", "-W", "error", "--no-header", "-rf", "-p", "no:cacheprovider", *TESTS],
+        cwd=ROOT,
+        env=ENV,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return done.stdout + done.stderr
+
+
+def main() -> int:
+    bad = 0
+    baseline = run_tests()
+    print("baseline:", baseline.strip().splitlines()[-1])
+    if " failed" in baseline.splitlines()[-1]:
+        print(baseline)
+        return 1
+    for label, rel, old, new, expected in MUTATIONS:
+        path = ROOT / rel
+        original = path.read_bytes()
+        text = original.decode("utf-8")
+        if text.count(old) != 1:
+            print(f"SKIP  {label}: the text to mutate occurs {text.count(old)} times")
+            bad += 1
+            continue
+        backup = BACKUP / rel.replace("/", "__")
+        shutil.copyfile(path, backup)
+        path.write_text(text.replace(old, new), encoding="utf-8")
+        try:
+            out = run_tests()
+        finally:
+            shutil.copyfile(backup, path)
+        restored = path.read_bytes() == original
+        failed_lines = [ln for ln in out.splitlines() if ln.startswith("FAILED")]
+        hit = [e for e in expected if any(e in ln for ln in failed_lines)]
+        status = "OK   " if len(hit) == len(expected) and restored else "WRONG"
+        if status == "WRONG":
+            bad += 1
+        print(f"{status} {label}: {len(failed_lines)} red, restored={restored}")
+        for line in failed_lines:
+            print("        ", line[:150])
+    final = run_tests()
+    print("after restore:", final.strip().splitlines()[-1])
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,34 @@
+# original first line: #!/bin/bash
+# Simulates the release `build` job: rustup with the stable toolchain only, the repo's rust-toolchain.toml in the
+# working directory, and the pinned cargo-audit binary. Case A is the step as it is, case B sets RUSTUP_TOOLCHAIN.
+set -u
+export RUSTUP_HOME=/tmp/rh CARGO_HOME=/tmp/ch
+mkdir -p /tmp/ch/bin
+for t in cargo rustc rustup; do ln -sf /usr/local/cargo/bin/rustup /tmp/ch/bin/$t; done
+export PATH=/tmp/ch/bin:$PATH
+echo "--- install stable (what the runner image has)"
+rustup toolchain install stable --profile minimal --no-self-update 2>&1 | tail -n 3
+rustup default stable 2>&1 | tail -n 1
+rustup toolchain list
+mkdir -p /work/.cargo
+cp /src/rust-toolchain.toml /src/Cargo.lock /work/
+cp /src/.cargo/audit.toml /work/.cargo/
+cd /work
+echo "--- A: no RUSTUP_TOOLCHAIN"
+date +%T
+( time /tools/cargo-audit audit --db /tmp/advisory-db ) > /tmp/a.txt 2>&1
+echo "exit $?"
+date +%T
+echo "errors: $(grep -c '^error:' /tmp/a.txt) warnings: $(grep -c '^warning:' /tmp/a.txt)"
+grep -E "^real|^warning|^error|Updating|Scanning" /tmp/a.txt | head -n 8
+rustup toolchain list
+echo "--- B: RUSTUP_TOOLCHAIN=stable (fresh state: pinned toolchain removed)"
+rustup toolchain uninstall 1.100.1 2>&1 | tail -n 2
+rustup toolchain list
+date +%T
+( time RUSTUP_TOOLCHAIN=stable /tools/cargo-audit audit --db /tmp/advisory-db ) > /tmp/b.txt 2>&1
+echo "exit $?"
+date +%T
+echo "errors: $(grep -c '^error:' /tmp/b.txt) warnings: $(grep -c '^warning:' /tmp/b.txt)"
+grep -E "^real|^warning|^error|Updating|Scanning" /tmp/b.txt | head -n 8
+rustup toolchain list

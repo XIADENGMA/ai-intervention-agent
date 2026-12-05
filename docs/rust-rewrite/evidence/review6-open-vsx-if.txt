@@ -1,0 +1,28 @@
+Muse's finding R1 of the sixth review round: the Open VSX step can never run, because its if reads an env that is set in the same step.
+Question: does GitHub evaluate the if of a step after the env of that step is merged into the env context?
+
+1. The step of the last release that ran with this pattern (tag v1.9.2, the Python-era workflow; the step is the same text as in release.yml now).
+$ git show v1.9.2:.github/workflows/release.yml | rg -n -B1 -A3 "OVSX_TOKEN != ''"
+358-      - name: 发布到 Open VSX（从 VSIX 发布）
+359:        if: env.OVSX_TOKEN != ''
+360-        env:
+361-          OVSX_TOKEN: ${{ secrets.OPEN_VSX_TOKEN }}
+362-        # Pin the ovsx version. A floating `npx ovsx` once changed its checks
+
+2. What GitHub did with it in the run of that tag (run 46165645174, event push, conclusion success):
+$ gh run view 46165645174 --json jobs --jq '.jobs[] | select(.name|test("(?i)open|vsx")) | {name, conclusion, steps: [.steps[] | {name, conclusion}]}'
+{"conclusion":"success","name":"Publish VSCode Extension to Open VSX","steps":[{"conclusion":"success","name":"Set up job"},{"conclusion":"success","name":"Pre Harden runner（audit）"},{"conclusion":"success","name":"Harden runner（audit）"},{"conclusion":"success","name":"下载 VS Code 扩展产物（VSIX）"},{"conclusion":"success","name":"设置 Node.js（用于发布 Open VSX）"},{"conclusion":"success","name":"发布到 Open VSX（从 VSIX 发布）"},{"conclusion":"skipped","name":"跳过（OPEN_VSX_TOKEN 未配置）"},{"conclusion":"success","name":"Post 设置 Node.js（用于发布 Open VSX）"},{"conclusion":"success","name":"Post Harden runner（audit）"},{"conclusion":"success","name":"Complete job"}]}
+
+The publish step has conclusion success, and the skip step (if: env.OVSX_TOKEN == '') has conclusion skipped. So the step env was visible to the if of the same step.
+
+3. The same order in the source of the runner (actions/runner, src/Runner.Worker/StepsRunner.cs): the step env is merged into the env context first, then the condition is evaluated with the same expression values.
+   merge step env into envContext:   envContext[env.Key] = new StringContextData(...)   (inside the 'Evaluate and merge step env' try block)
+   evaluate the condition afterwards: templateEvaluator.EvaluateStepIf(condition, step.ExecutionContext.ExpressionValues, ...)
+
+Result: false positive. No change to the step. The release.yml step text is identical to the step above:
+$ rg -n -B1 -A3 "OVSX_TOKEN != ''" .github/workflows/release.yml   (in the fix worktree)
+629-      - name: 发布到 Open VSX（从 VSIX 发布）
+630:        if: env.OVSX_TOKEN != ''
+631-        env:
+632-          OVSX_TOKEN: ${{ secrets.OPEN_VSX_TOKEN }}
+633-        # Pin the ovsx version. A floating `npx ovsx` once changed its checks
