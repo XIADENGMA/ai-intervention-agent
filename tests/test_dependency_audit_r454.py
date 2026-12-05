@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
+import yaml
 
 import scripts.dependency_audit as dependency_audit
 
@@ -125,6 +126,42 @@ def test_the_two_places_that_run_cargo_audit_are_the_ones_the_script_names() -> 
     )
     assert "cargo-audit audit" in workflow
     assert (root / ".cargo" / "audit.toml").is_file()
+
+
+def test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin() -> (
+    None
+):
+    root = Path(dependency_audit.__file__).resolve().parents[1]
+    page = (root / "docs" / "security" / "dependency-audit.md").read_text(
+        encoding="utf-8"
+    )
+    assert dependency_audit.RUST_AUDITED_ELSEWHERE_NOTE in page
+    assert "cargo-audit is not set up" not in page
+    assert "Nothing audits `Cargo.lock`" not in page
+    workflow = (root / ".github" / "workflows" / "release.yml").read_text(
+        encoding="utf-8"
+    )
+    pinned = re.search(r"^\s+tool: (cargo-audit@[\w.]+)\s*$", workflow, re.MULTILINE)
+    assert pinned, "release.yml installs cargo-audit with a fixed version"
+    assert f"`{pinned.group(1)}`" in page
+
+
+def test_the_audit_step_keeps_rustup_from_fetching_the_pinned_toolchain() -> None:
+    # cargo-audit runs `cargo -V` in the working directory, to name the index directory of its yanked
+    # check. Next to rust-toolchain.toml the rustup proxy installs the pinned toolchain for that call.
+    # In a container that took 34 s against 14 s, and the toolchain was on disk afterwards. The variable
+    # points the call at the stable toolchain that the runner image has.
+    root = Path(dependency_audit.__file__).resolve().parents[1]
+    workflow = yaml.safe_load(
+        (root / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    )
+    steps = [
+        step
+        for step in workflow["jobs"]["build"]["steps"]
+        if "cargo-audit audit" in step.get("run", "")
+    ]
+    assert len(steps) == 1
+    assert steps[0].get("env", {}).get("RUSTUP_TOOLCHAIN") == "stable"
 
 
 def test_the_gate_starts_no_python_audit() -> None:
