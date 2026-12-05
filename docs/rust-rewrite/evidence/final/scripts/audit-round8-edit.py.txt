@@ -1,0 +1,409 @@
+# original first line: #!/usr/bin/env python3
+"""Edit docs/rust-rewrite/audit.md for the work after the third review round (part 1: text that does not
+depend on the final runs).
+
+usage: audit-round8-edit.py [--root <worktree>]
+
+What it does:
+- the rows "Windows" and "工具链的一处毛病" of the environment table are replaced;
+- criterion 2 gets three paragraphs (warnings and noise, the Windows target, the RustSec audit) before the
+  paragraph "终版。";
+- the release bullet of criterion 10 is replaced;
+- items 3, 5 and 7 of "需要用户决定的事" are replaced, and an item 12 is added;
+- "过程中的例外" gets the exceptions of this stretch.
+
+It is idempotent in the way the round 7 script was not: each edit looks only at its own text. A line
+replacement is skipped when its new line is in the file; an insertion is skipped when its new text is in the
+file. The script applies itself twice to the text in memory and stops when the second pass changes anything.
+The line numbers of the decision rows are found by their text, so the audit names the rows by the line of
+decisions.tsv (the header is line 1), as the rest of the audit does.
+"""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import sys
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--root", default="/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+args = parser.parse_args()
+ROOT = pathlib.Path(args.root)
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+DECISIONS = ROOT / "docs/rust-rewrite/decisions.tsv"
+
+
+def row(prefix: str) -> int:
+    """The line of decisions.tsv whose decision column starts with `prefix` (the header is line 1)."""
+    hits = []
+    for number, line in enumerate(DECISIONS.read_text(encoding="utf-8").splitlines(), start=1):
+        fields = line.split("\t")
+        if len(fields) == 6 and fields[2].startswith(prefix):
+            hits.append(number)
+    if len(hits) != 1:
+        sys.exit(f"decision row {prefix!r}: {len(hits)} matches, expected 1")
+    return hits[0]
+
+
+R = {
+    "lottie_dep": row("aiia-ui-lottie is a wasm32"),
+    "test_noise": row("Tests keep log lines"),
+    "windows": row("The workspace builds and lints for x86_64-pc-windows-gnu"),
+    "release_wheel": row("The release publishes one platform wheel"),
+    "release_gate": row("test.yml is the release gate"),
+    "release_linux": row("Linux wheels are built in manylinux"),
+    "release_smoke": row("Every wheel is installed"),
+    "deps": row("cargo audit joins"),
+    "scope": row("lottie.min.js and the AIIA_LOTTIE_JS_URL hook stay"),
+    "process": row("While the user is away"),
+    "review6": row("GLM 5.3 and Muse Wonder 1.0 reviewed the six commits of the release flow"),
+    "open_vsx_if": row("Muse R1 (P1"),
+    "classifiers": row("Muse R4 and GLM R2"),
+    "wheel_set": row("The wheel-set check of the build job names the package"),
+    "audit_pin": row("cargo-audit is installed at 0.23.0"),
+    "yanked": row("On this Mac the yanked check"),
+    "sdk": row("The Python SDK client prints"),
+    "recovery": row("The recovery page states the re-run rule"),
+    "dedup": row("docs/rust-rewrite/audit.md lost 24"),
+    "objcopy": row("The warning `stripping debug info"),
+    "correction": row("Row 159 cites"),
+    "review7": row("GLM 5.3 and Muse Wonder 1.0 reviewed the four answers"),
+    "macos": row("The wheel-set check accepts any macOS deployment target"),
+    "review8": row("GLM 5.3 and Muse Wonder 1.0 reviewed the two commits that answered round 7"),
+    "recovery2": row("The recovery page decides PyPI first"),
+    "fix_account": row("Line 169 (review of round 6)"),
+    "rownum": row("Line 179 says 'Row 159'"),
+    "nasm": row("Both READMEs tell a Windows builder about NASM"),
+    "win2": row("Windows target run 2 on 3458e4c9"),
+    "s10": row("s10_theme.mjs starts Chromium with --disable-frame-rate-limit"),
+    "final9": row("Linux run 9 (c8ada8e7) and Mac round 8"),
+}
+
+
+class Editor:
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.log: list[str] = []
+
+    def replace_line(self, name: str, prefix: str, new: str) -> None:
+        """Replace the one line that starts with `prefix`. Skipped when `new` is already in the text."""
+        if new in self.text:
+            self.log.append(f"skip   {name}")
+            return
+        lines = self.text.split("\n")
+        hits = [i for i, line in enumerate(lines) if line.startswith(prefix)]
+        if len(hits) != 1:
+            sys.exit(f"{name}: {len(hits)} lines start with {prefix!r}, expected 1")
+        lines[hits[0]] = new
+        self.text = "\n".join(lines)
+        self.log.append(f"edit   {name}")
+
+    def insert_before(self, name: str, anchor_prefix: str, new: str) -> None:
+        """Insert `new` (whole lines) before the one line that starts with `anchor_prefix`."""
+        if new in self.text:
+            self.log.append(f"skip   {name}")
+            return
+        lines = self.text.split("\n")
+        hits = [i for i, line in enumerate(lines) if line.startswith(anchor_prefix)]
+        if len(hits) != 1:
+            sys.exit(f"{name}: {len(hits)} lines start with {anchor_prefix!r}, expected 1")
+        lines[hits[0]:hits[0]] = new.split("\n")
+        self.text = "\n".join(lines)
+        self.log.append(f"insert {name}")
+
+    def insert_after_line(self, name: str, anchor_prefix: str, new: str) -> None:
+        """Insert the line `new` after the one line that starts with `anchor_prefix`."""
+        if new in self.text:
+            self.log.append(f"skip   {name}")
+            return
+        lines = self.text.split("\n")
+        hits = [i for i, line in enumerate(lines) if line.startswith(anchor_prefix)]
+        if len(hits) != 1:
+            sys.exit(f"{name}: {len(hits)} lines start with {anchor_prefix!r}, expected 1")
+        lines.insert(hits[0] + 1, new)
+        self.text = "\n".join(lines)
+        self.log.append(f"insert {name}")
+
+    def append_bullet(self, name: str, new: str) -> None:
+        """Append a bullet at the end of the file (the exceptions are the last section)."""
+        if new in self.text:
+            self.log.append(f"skip   {name}")
+            return
+        body = self.text.rstrip("\n")
+        self.text = body + "\n" + new + "\n"
+        self.log.append(f"append {name}")
+
+
+def apply(text: str) -> tuple[str, list[str]]:
+    ed = Editor(text)
+
+    # ---- the environment table ------------------------------------------------------------------------
+    ed.replace_line(
+        "environment: Windows",
+        "| Windows |",
+        "| Windows | 运行没有验证过。目标 `x86_64-pc-windows-gnu` 在 Linux 容器里做过 `cargo check`、`cargo clippy -D warnings`"
+        "（整个工作区的所有目标）和一次产品二进制的链接，见判据 2 的「Windows 目标」。CI 的 clippy 任务也检查这个目标，"
+        "但没有 Windows 的 `cargo test` 任务，发布工作流的 Windows 一格在 GitHub 上还没跑过 |",
+    )
+    ed.replace_line(
+        "environment: objcopy",
+        "| 工具链的一处毛病",
+        "| 工具链的一处毛病（已查清，是我的环境，不是产品） | 本机 1.100.1 的 `rust-objcopy` 的 rpath 是 `@loader_path/../lib`，"
+        "指到 `<工具链>/lib/rustlib/aarch64-apple-darwin/lib/`，而 `libLLVM.dylib` 在 `<工具链>/lib/` 里。通过 rustup 的代理程序构建时，"
+        "rustup 把 `DYLD_FALLBACK_LIBRARY_PATH` 设成 `<工具链>/lib:$HOME/lib:/usr/local/lib:/usr/lib`，所以找得到。"
+        "我早先把 `<工具链>/bin` 放到 `PATH` 最前面，绕过了代理，`rust-objcopy` 起不来（SIGABRT，退出码 134），cargo 打印 "
+        "`stripping debug info with rust-objcopy failed`，二进制不去符号（在 `3458e4c9` 上重现过：警告两次，23,479,384 字节、19,778 个符号；早先在 `df49e2ba` 上量到 23,480,248 字节，没有留文件）。后来在构建命令上设 `DYLD_LIBRARY_PATH` "
+        "绕过去，那只是碰巧能用。终版的脚本设的是 rustup 设的同一个变量 `DYLD_FALLBACK_LIBRARY_PATH`，二进制去符号，20,378,816 字节、255 个符号，"
+        "没有这条警告（`evidence/final/round8/Q05-build.txt`，两次构建的 Rust 源码相同）。一个最小的探针 crate 显示同样的差别（471,808 与 342,848 字节）。上游的报告 rust-lang/rust#164063 已关闭为完成，"
+        f"1.100.1 仍受影响。证据：`evidence/rust-objcopy-env.txt`，`evidence/final/objcopy-unstripped-build.txt`，决定行 `decisions.tsv:{R['objcopy']}` 与 `{R['win2']}`。Linux 容器没有这个问题 |",
+    )
+
+    # ---- criterion 2: three paragraphs before the final paragraph ---------------------------------------
+    noise = (
+        "**警告与噪声。** 用户要求代码和测试结果里没有 warning 与 error。第 8 遍 Linux 之后我逐处查了原因，每一处都改在源头，没有靠屏蔽。"
+        f"（1）cargo 的未用依赖警告：`aiia-ui` 把 `aiia-ui-lottie` 当普通依赖，但它只在 `cfg(target_arch = \"wasm32\")` 的模块和单元测试里用到，"
+        "Cargo 1.100 在每次宿主的 `cargo test` 都警告。现在它是 wasm32 依赖加 dev 依赖（`9f7699ab`，"
+        f"`decisions.tsv:{R['lottie_dep']}`）；wasm32 的构建不变，那个提交没有改变页面的哈希。"
+        "（2）测试输出里的日志行：进程级的日志写 stderr，libtest 抓不到它，三个测试程序在每次 `cargo test` 的报告里留下五行 "
+        "`level switched`，Python SDK 客户端脚本把它起的服务器的 WARN 行打印出来。`Logging::set_sink` 在这些测试里换成丢弃的 sink，"
+        "有一个单元测试在 `set_sink` 什么也不做时变红；脚本把服务器的 stderr 存进文件，只在检查失败时打印（`c4678b49`，"
+        f"`decisions.tsv:{R['test_noise']}`），审阅发现 SDK 抛错时文件被删掉、诊断丢了，`b049ccce` 让两条路径都打印"
+        f"（`decisions.tsv:{R['sdk']}`）。（3）`rust-objcopy` 的警告：原因在「环境」一节，是我的环境。"
+        "（4）`cargo audit` 报 `pin-project-lite 0.2.18` 已撤回：`Cargo.lock` 改到 0.2.19（`f8b35c68`）。这一改动让页面变了"
+        "（`app_bg.wasm` 1,289,077 字节变 1,291,658 字节，brotli 合计 418,853 变 419,727，预算 430,000）。我没有料到，所以查了原因："
+        "用旧锁文件重建得到旧页面，逐字节相同；新锁文件的两次构建逐字节相同；原因只有锁文件。浏览器的故事在新页面上重跑过（第 8 轮 Mac）。"
+        "`chrono` 与 `paste` 两条「不再维护」的提示写在 `.cargo/audit.toml` 里，各有理由，没有换掉 `chrono`（要换要碰时间戳代码和几个测试，"
+        f"需要 Python 的测试向量做保护，记为推迟，`decisions.tsv:{R['deps']}`）。"
+    )
+    windows = (
+        "**Windows 目标。** 我在 Linux 容器里为 `x86_64-pc-windows-gnu` 做了交叉检查（只装 `gcc-mingw-w64-x86-64`，用新的 target 目录）。"
+        "它找出 Windows 构建会先撞上的几处：`aiia-contract` 的 `mcp::run` 用了 Unix 调用，编不过；一个测试用了只在 Unix 才有的 crate；"
+        "Unix 专用的测试里有 27 个未用的 import；`config/files.rs` 里非 Unix 分支的 `set_owner_only` 触发 clippy 的 "
+        "`permissions_set_readonly_false`，现在有一条带说明的 `#[allow]`（行为没有变）。修法在 `4afe31a6`："
+        "该模块只在 Unix 编译，Windows 上有一个打印信息就退出的桩；`cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu "
+        f"-- -D warnings` 进了 `test.yml` 的 clippy 任务与 `make ci`（`decisions.tsv:{R['windows']}`）。证据：第 1 次 Windows 目标运行在 `ed772ff9`，"
+        "阶段 00 到 07 全部退出码 0（用时 0、7、5、11、15、20、18、0 秒，`evidence/final/windows-run1/`）；第 2 次在 `3458e4c9`（Rust 源码、锁文件与打包文件自 `35fcc9bb` 起没有变），同样八个阶段全部退出码 0，日志里没有 warning 或 error 行（用时 1、12、9、14、7、21、22、1 秒，`evidence/final/windows-run2/`），结果块在下面。"
+        "Windows 上没有运行过任何东西，没有 Windows 的 `cargo test` 任务是有意的（它会让每次发布被没人见过的失败卡住；"
+        "见「需要用户决定的事」第 7 条）。"
+    )
+    audit = (
+        "**RustSec 审计。** `cargo audit` 进了 `make dependency-audit` 与发布闸门（`f8b35c68`）：0 个漏洞，0 个警告，"
+        "两条「不再维护」的提示已接受。cargo-audit 固定在 0.23.0。它的 yanked 检查对 452 个 crate 同时发请求，每个限时 10 秒；"
+        "在本机的代理后面约 30 个超时，各打印一行 `error:`，退出码仍是 0（`evidence/final/cargo-audit/`）。规矩是输出不带 error，"
+        "所以终版的第 9 轮 Mac 用 `cargo audit --no-yanked` 查通告，yanked 检查放在 Linux 容器的第 12 个阶段做，容器里 452 个 crate 全部应答。"
+        "第 8 轮 Mac 的 `Q11` 还是完整的检查，日志里有那 30 行，原样保存在 `evidence/final/cargo-audit/host-round8-Q11.txt`，"
+        "没有放进 `round8/`。发布闸门里的审计一步设 `RUSTUP_TOOLCHAIN=stable`：否则 cargo-audit 自己跑的 `cargo -V` 在仓库目录里遇到 "
+        "`rust-toolchain.toml`，rustup 会先下载固定的 1.100.1（在模拟 runner 的容器里，不设变量 34.0 秒，设了 14.5 秒）。"
+        f"决定行 `decisions.tsv:{R['audit_pin']}` 与 `{R['yanked']}`。"
+    )
+    ed.insert_before("criterion 2: noise", "**终版。**", noise + "\n")
+    ed.insert_before("criterion 2: windows", "**终版。**", windows + "\n")
+    ed.insert_before("criterion 2: audit", "**终版。**", audit + "\n")
+
+    # ---- criterion 9: the s10 script of round 8 -----------------------------------------------------------
+    s10 = (
+        "**第 8 轮 Mac 里的 `s10_theme`（Chromium）。** 第 8 轮 Mac 的 `Q18` 里，32 个「脚本与引擎」的组合有 31 个全过；`s10_theme` 在 Chromium 里 "
+        "178 项过了 175 项，红的是 `I-03`（旧页面，暗色：循环没有在 7.5 秒内回到第一帧）和 `I-04`（亮、暗各一项：新页面是否逐像素画出 lottie-web 画的帧）。"
+        "`I-03` 检查的是旧页面，旧页面在同样的检查上红，所以问题不在新页面。同一棵树上，在第 8 轮结束、本机没有别的工作时单独重跑三次，Chromium 是 173、175、173 项，"
+        "WebKit 三次都是 178/178。量到的原因在测试台：Chromium 在这台 Mac 上给页面的动画帧在每秒 10 到 35 之间，一分钟一个样，WebKit 在 54 到 60 之间；"
+        "sprout 动画每秒 12 帧，两项检查看的是每一帧，帧太少就会漏帧，新旧两页取到的帧集合就不同。Chromium 的帧率为什么会变，我没有查到"
+        "（内置屏幕的自适应刷新率只是一个没有验证的猜测）。`evidence/final/s10-frame-rate/README.txt` 列出了几个我在屏幕上看到而没有存档的数字"
+        "（空白页的 10 帧每秒、两次 `UserIsActive` 为 0 的读数、一次单独的 sprout 通过），它们不是证据。"
+        "修法（`e749f241`）：`s10_theme.mjs` 用 `--disable-frame-rate-limit` 起 Chromium，WebKit 不变；页面画完一帧就拿到下一帧。页面没有动。"
+        "修好之后，在同样的状态里三次运行都是 178/178，两个页面各 59 帧，59 帧相同。负对照（给新页面的 `sprout.json` 换一个红色通道）仍然让 `I-04` 红，"
+        "0 帧相同，所以检查没有变宽。局限：同时跑 12 个满负荷循环（负载 25 到 30）时，三次里有一次旧页面少一帧（177/178）；脚本不重试，也没有放宽判据。"
+        "守卫测试 `tests/test_browser_scripts_frame_rate.py` 固定这个旗标、唯一的启动函数和 `tools/browser/README.md` 里的一节，9 个变异都被抓住"
+        f"（`evidence/frame-rate-guard-mutations.txt`）。决定行 `decisions.tsv:{R['s10']}`。第 9 轮 Mac 的 `Q18b` 在最终的树上用两个引擎各跑一次修好的脚本。"
+    )
+    ed.insert_before("criterion 9: s10", "### 10. 收尾", s10 + "\n")
+    ed.insert_after_line(
+        "unstable: s10",
+        "| MCP 验证器里等消息后立刻作答的场景",
+        "| 浏览器脚本里 `s10_theme` 的 `I-03` 与 `I-04`（sprout 动画逐帧，Chromium） | 第 8 轮 Mac 整套运行里 178 项过 175 项；同一棵树上单独重跑三次，173、175、173 项，WebKit 三次 178/178 | "
+        "已修（`e749f241`）：Chromium 在这台 Mac 上给页面每秒 10 到 35 帧（WebKit 54 到 60），sprout 每秒 12 帧、检查看每一帧，帧率低就漏帧。"
+        "脚本改用 `--disable-frame-rate-limit` 起 Chromium；三次运行 178/178，两页各 59 帧、59 帧相同；负对照仍红。局限：12 个满负荷循环同时跑时，三次里一次漏一帧（177/178），脚本不重试。"
+        f"帧率为什么会变，没查到。`evidence/final/s10-frame-rate/`，`decisions.tsv:{R['s10']}` |",
+    )
+
+    # ---- criterion 10 -----------------------------------------------------------------------------------
+    ed.replace_line(
+        "criterion 10: release",
+        "- **没有更新的是发布。**",
+        "- **发布流程已改写，发布本身没有做。** `.github/workflows/release.yml` 现在为 Rust 二进制构建 wheel：`ci`（调用整个 `test.yml`）"
+        "与 `ui`（不用缓存重建页面，产物 `release-page`）并行，然后是五个平台的 `wheels`（Linux x86_64 与 aarch64 在 `manylinux_2_28` "
+        "容器里，macOS arm64 与 Intel，Windows x86_64；每个 wheel 装进新的虚拟环境做冒烟测试），再是 `build`（版本一致性、wheel 集合检查、"
+        "`twine check`、`cargo-audit`、依赖审计、VSIX），最后在 tag 推送时 `publish`（PyPI Trusted Publisher）与 `open-vsx` 并行，"
+        "再是 `github-release`。`workflow_dispatch` 只构建不发布。wheel 里只有一个可执行文件（maturin `bindings = \"bin\"`），不发 sdist。"
+        "`docs/release-checklist.md` 与 `docs/release-recovery*.md` 已按这个流程改写，含部分上传之后的处置（每个注册表各一条规则）。"
+        "两份 README 告诉在 Windows 上用 MSVC 从源码构建的人：`aws-lc-sys` 需要 NASM，或者设 `AWS_LC_SYS_PREBUILT_NASM=1`（发布工作流的 wheel 一步已经设了）；"
+        f"测试 `TestTheReadmesTellAWindowsBuilderAboutNasm` 把这段话和工作流绑在一起，5 个变异都被抓住（`62f48208`，`evidence/review8-nasm-readme-mutations.txt`，`decisions.tsv:{R['nasm']}`）。"
+        "MSVC 与 NASM 这条路径在这里没有验证过，依据是 `aws-lc-sys` 0.47.0 的源码。"
+        "**没有验证的**：这个工作流还没有在 GitHub 上跑过；macOS Intel 与 Windows 两格在别处也没跑过（本机验证过 Linux 两种架构的 wheel 与 "
+        "macOS arm64 的 wheel）；PyPI 与 Open VSX 上的 1.9.2 是 Python 时代的发布，这个版本号已被占用，所以第一个 Rust 发布要用新的版本号"
+        f"（我没有升版本号）。见「需要用户决定的事」第 3 条与第 12 条，决定行 `decisions.tsv:{R['release_wheel']}` 到 `{R['release_smoke']}`。",
+    )
+
+    # ---- what the user has to decide ----------------------------------------------------------------------
+    ed.replace_line(
+        "decide: item 3",
+        "3. **发布。**",
+        "3. **发布。** `.github/workflows/release.yml` 已改写为 Rust 二进制的流程（见判据 10）：五个平台各一个 wheel，tag 推送时发 PyPI 与 "
+        "Open VSX，再建 GitHub Release；不发 sdist；`workflow_dispatch` 只构建。它还没有在 GitHub 上跑过，macOS Intel 与 Windows 两格在别处也"
+        "没跑过。PyPI 与 Open VSX 上的 1.9.2 是 Python 时代的发布，这个版本号已被占用，第一个 Rust 发布要用新的版本号；VS Code 扩展的发布路径"
+        "没有动。推荐：并入之前不发布；先手动跑一次 `gh workflow run release.yml --ref <分支>`（不会发布任何东西），全绿并读过两个 macOS "
+        "wheel 的文件名之后，再升版本号、打 tag。",
+    )
+    ed.replace_line(
+        "decide: item 5",
+        "5. **死钩子",
+        "5. **死钩子（已决定保留）。** 页面里还有 `window.AIIA_LOTTIE_JS_URL`，嵌入的静态文件里还有 305 KB 的 `lottie.min.js`，Rust 页面不再用它们，"
+        "只有 `tools/lottie-parity` 拿它画帧做对比。我原本打算在证明没有东西需要它们之后删掉。结果契约 "
+        "`contract/golden/static_js_encodings.json` 列着 `lottie.min.js`，VSIX 也带它，删掉会改变「行为不变」的证据所固定的内容"
+        f"（`decisions.tsv:{R['scope']}`）。推荐（已照办）：保留，等 Lottie 对照不再需要时，连同契约一起删。",
+    )
+    ed.replace_line(
+        "decide: item 7",
+        "7. **Windows。**",
+        "7. **Windows。** 运行没有验证过：目标 `x86_64-pc-windows-gnu` 在 Linux 容器里编译、clippy（`-D warnings`）和链接过，CI 的 clippy 任务检查它，"
+        f"但没有 Windows 的 `cargo test` 任务（`decisions.tsv:{R['windows']}`）。通知、进程分离、文件锁在 Windows 上各不同，基线里的平台分支逐个对应过，"
+        "但从未在 Windows 上运行。两份 README 说明了 MSVC 构建需要 NASM 或 `AWS_LC_SYS_PREBUILT_NASM=1`（`decisions.tsv:" + str(R["nasm"]) + "`）。"
+        "发布工作流的 Windows 一格会第一次在真实的 Windows 上构建并做冒烟测试（不含 MCP 客户端）。推荐：先不加 "
+        "`cargo test` 任务（它会让每次发布被没人见过的失败卡住）；看了第一次 `workflow_dispatch` 的结果再决定。",
+    )
+    ed.insert_after_line(
+        "decide: item 12",
+        "11. **等待开头的窗口。**",
+        "12. **第一次 GitHub 运行。** 这几件事只有真实的运行才能回答：macOS Intel 与 Windows 两格能不能构建并通过冒烟测试；两个 macOS wheel 的真实标签"
+        f"（工作流现在接受任何部署目标，见 `decisions.tsv:{R['macos']}`；读过之后写死它们）；`taiki-e/install-action` 装不装得上 `cargo-audit@0.23.0`；"
+        "发布闸门里的 yanked 检查在 runner 的网络下跑不跑得完；`test.yml` 通过 `workflow_call` 当发布闸门的方式。推荐：用户在合适的时候手动触发 "
+        "`release.yml`，不打 tag。",
+    )
+
+    # ---- exceptions ---------------------------------------------------------------------------------------
+    ed.append_bullet(
+        "exception: rm -rf",
+        "- 这个阶段我又对一个不存在的 `/private/tmp` 路径（`target-a`）跑了 `rm -rf`，什么也没删。之后又对 `/private/tmp/audit-dry`（审计编辑脚本的试运行目录，"
+        "里面只有审计的一份副本）跑了一次 `rm -rf`，对 `sed -i.bak` 留在 `/private/tmp` 的一个备份文件跑了一次 `rm -f`，对 `/private/tmp/aiia-round8-copy`（我为第 8 轮建的一份临时副本）跑了一次 `rm -r`。对 `/private/tmp` 里的东西，"
+        "按规则要移到废纸篓，我不该用 `rm`；这些东西都是我自己刚建的临时副本，没有别的东西受影响；此后一律用废纸篓。",
+    )
+    ed.append_bullet(
+        "exception: review worktrees",
+        "- 第 6 轮审阅的 worktree 在我提交这一轮的决定行之前切出，所以 GLM 的 R3 说这些行不在被审的提交里。这是时间次序的失误，不是缺陷。"
+        f"第 8 轮的 worktree 在记录提交（`abcf2f24`）之后切出，决定行 `decisions.tsv:{R['review6']}` 到 `{R['macos']}` 在被审的提交里。",
+    )
+    ed.append_bullet(
+        "exception: audit edit script",
+        "- 我的审计编辑脚本 `audit-round7-edit.py` 不是幂等的：两处插入点相同的编辑，第二处的新文字落在第一处的新文字与锚点之间，"
+        "「整段新文字已经在文件里」的检查在第一次运行之后就失效，每运行一次多一份。结果是四条例外各出现六次、两段审阅各出现两次。"
+        f"我自己重读审计时发现，`66e0cf6c` 删掉 24 行重复并加了守卫测试（`decisions.tsv:{R['dedup']}`）。此后改审计的脚本只看自己的文字，"
+        "并在写入之前对内存里的文本应用两次，第二次有任何改动就停下。",
+    )
+    ed.append_bullet(
+        "exception: decision row numbers",
+        f"- 决定行 `decisions.tsv:{R['correction']}` 在更正里写的「Row 159」数的是数据行（不含表头）；按这份审计一直用的文件行号（表头是第 1 行）是第 160 行。"
+        f"决定日志只追加，所以用一条新行（`decisions.tsv:{R['rownum']}`）说明，这里再说一遍。",
+    )
+    ed.append_bullet(
+        "exception: round 6 mutation output",
+        "- 第 6 轮的答复（`f4684e9d` 到 `66e0cf6c`）的变异证明，我当时只在终端里看了输出，没有存。存下来的是在 `8c87925a` 上的重跑"
+        "（`evidence/review6-guard-mutations.txt`）：12 个变异里 3 个打印 SKIP，因为被改的文字已被第 7 轮的修法换掉；换上的新变异在 "
+        "`evidence/review7-guard-mutations.txt` 里（17 个，全部变红，文件逐字节还原）。文件头写明了这一点。",
+    )
+    ed.append_bullet(
+        "exception: shell slip",
+        "- 在 zsh 里我用 `echo =====` 打分隔线，zsh 把它当作命令展开而报错；那几次的输出没有受影响，只是脚本里多了一行报错，已改成不带等号的写法。",
+    )
+
+    ed.append_bullet(
+        "exception: shell sleep",
+        "- 我在若干条命令里用了 shell 的 `sleep`（2 到 25 秒），等工作者或服务起来；工具说明要求用 AwaitShell 等待。这些等待都很短，没有影响任何结果。",
+    )
+    ed.append_bullet(
+        "exception: commit message 8c87925a",
+        "- `8c87925a` 的提交信息说「第 7 轮的四位审阅者读了第 6 轮的答复」，实际只有两位交了报告（DeepSeek 与 Gemini 超时）。那个提交已被后面的提交引用，"
+        f"我没有改写历史；`decisions.tsv:{R['fix_account']}` 在更正里记了这一点。",
+    )
+
+    # ---- criterion 11: eight rounds ---------------------------------------------------------------------
+    ed.replace_line(
+        "criterion 11: bullet",
+        "- 审阅分五轮",
+        "- 审阅分八轮，每轮的发现与处置记在 `decisions.tsv` 里以 `review` 开头的行。第 4 轮审的是第 4 轮 Mac 之后的三处测试修法，第 5 轮审的是第 4 轮审阅之后的四个提交"
+        "（`f0fa756b`、`b200aa9a`、`2744e82a`、`1e457d02`），第 6 轮审的是发布流程、Windows 目标与审计的六个提交（`9f7699ab` 到 `ed772ff9`），"
+        "第 7 轮审的是回答第 6 轮的四个提交（`f4684e9d` 到 `66e0cf6c`），第 8 轮审的是回答第 7 轮的两个提交（`8c87925a`、`abcf2f24`）。",
+    )
+    r6, r7, r8 = [], [], []
+    r6.append(
+        "| 6 | 发布流程与 Windows 目标：六个提交（`9f7699ab`、`c4678b49`、`4afe31a6`、`f8b35c68`、`4ba08ec1`、`ed772ff9`） | GLM 5.3 | 可以签收，附备注。"
+        "4 条：R3 P2，R1、R2、D1 P3。R1（`cargo-audit` 装的时候没有版本）与 D1（`scripts/README.md` 里 `make ci` 一行过时）属实，已修；"
+        "R3（这一轮的决定行不在被审的提交里）属实，是我的时间次序失误，随后提交了这些行；R2（wheel 里没有三条 `Operating System ::` 分类）不属实：它读的 wheel "
+        "是在配方加上分类之前构建的（`evidence/review6-wheel-classifiers.txt`） | "
+        f"`decisions.tsv:{R['review6']}`、`{R['classifiers']}`，`evidence/reviews/round6-release-glm.md` |"
+    )
+    r6.append(
+        "| 6 | 同上 | Muse Wonder | 不能签收。6 条：R1、D1 P1，R2、R3 P2，C1、R4 P3。D1（恢复页让人重跑发布 job，而部分上传之后重跑会永远失败）、R2（wheel 集合检查不看包名）、"
+        "R3（`cargo-audit` 无版本，与 GLM R1 同）、C1（Python SDK 客户端在 SDK 抛错时丢掉服务器的 stderr）属实，已修。R1（Open VSX 一步永远不会运行）不属实：GitHub 在算 `if` "
+        "之前先合并该步骤的 `env:`（`evidence/review6-open-vsx-if.txt`，其中有 Python 时代的工作流的一次真实运行）。R4 与 GLM R2 同，不属实 | "
+        f"`decisions.tsv:{R['review6']}`、`{R['open_vsx_if']}`、`{R['classifiers']}`，`evidence/reviews/round6-release-muse.md` |"
+    )
+    r6.append(
+        "| 6 | 同上 | DeepSeek V4.1 Flash、Gemini 3.1 Pro | 都停在 50 分钟的限时（退出码 4，41 与 29 次模型调用），没有报告。Gemini 的发现文件有一行，与固定版本一条相同"
+        "（`evidence/reviews/round6-release-gemini-partial.md`）；DeepSeek 的没有行（`round6-release-deepseek-partial.md`） | "
+        f"`decisions.tsv:{R['review6']}` |"
+    )
+    r7.append(
+        "| 7 | 回答第 6 轮的四个提交（`f4684e9d`、`b049ccce`、`9d3c9017`、`66e0cf6c`） | GLM 5.3 | 可以签收，附备注。2 条 P3：非 tag 的运行里，版本位置有词的文件名能通过 wheel 集合检查（F1）；"
+        "固定版本的守卫接受 `cargo-audit@latest`，也看不到写成列表的 `tool:`（F2）。属实，已在 `8c87925a` 里修，17 个变异证明在 `evidence/review7-guard-mutations.txt` | "
+        f"`decisions.tsv:{R['review7']}`，`evidence/reviews/round7-fixes-glm.md` |"
+    )
+    r7.append(
+        "| 7 | 同上 | Muse Wonder | 不能签收。4 条：F1、F2 P2，F3、F4 P3。恢复页让人重跑一个注册表里可能已有文件的 job（F1），不查有没有 Release 就手工建一个（F2）；"
+        "清单与恢复页对何时撤回（yank）说法不一（F3）；源码分发包放进 `dist` 也能通过检查，会被发到 PyPI（F4）。都属实，已在 `8c87925a` 里修 | "
+        f"`decisions.tsv:{R['review7']}`，`evidence/reviews/round7-fixes-muse.md` |"
+    )
+    r7.append(
+        "| 7 | 同上 | DeepSeek V4.1 Flash、Gemini 3.1 Pro | 都停在 30 分钟的限时（退出码 4，41 与 18 次模型调用），没有报告，这是它们的唯一一次重试。DeepSeek 写下的发现文件有一行："
+        "macOS 的 wheel 样式 `macosx_*_arm64` 与 `macosx_*_x86_64` 接受任何部署目标（P3）。我接受为局限：还没有一次 runner 上的运行显示真实的标签，写死一个猜测，第一次真实运行就会失败；"
+        f"恢复页让人在第一次全绿之后读出并写死，守卫让这一段与工作流保持一致（`decisions.tsv:{R['macos']}`） | `evidence/reviews/round7-fixes-deepseek-partial.md` |"
+    )
+    r8.append(
+        "| 8 | 回答第 7 轮的两个提交（`8c87925a`、`abcf2f24`） | GLM 5.3 | 可以签收，附备注。3 条 P3：证据路径指向终版运行才有的文件（F1）；macOS 一段的守卫在写死标签之后要改测试（F2）；"
+        "中文测试的分隔标记在中文页里不存在（F3）。属实，已修（`693406b6`；F1 的文件随终版运行补上）。它另外猜了三处，都不是缺陷，决定行写了回答 | "
+        f"`decisions.tsv:{R['review8']}`，`evidence/reviews/round8-answers-glm.md` |"
+    )
+    r8.append(
+        "| 8 | 同上 | Muse Wonder | 不能签收（F1 P2）。4 条：两个 publish job 都红时恢复页没有对应的规则（F1）；Open VSX 一条可以删掉而测试仍绿，页面也没说怎么只重跑一个 job（F2）；"
+        "README 与一条决定行说六条发现修在四个提交里，实际第四个是我自己发现的问题（F3）；两处证据路径指向还没有的文件（F4，与 GLM F1 同）。都属实，已在 `693406b6` 与 `c8ada8e7` 里修，"
+        "14 个新的变异证明在 `evidence/review8-guard-mutations.txt` | "
+        f"`decisions.tsv:{R['review8']}`、`{R['recovery2']}`、`{R['fix_account']}`，`evidence/reviews/round8-answers-muse.md` |"
+    )
+    r8.append(
+        "| 8 | 同上 | DeepSeek V4.1 Flash、Gemini 3.1 Pro | 没有请：它们在第 6 轮与第 7 轮都超时且没有报告，第三次超时说明不了什么。这是我在用户不在时的决定 | "
+        f"`decisions.tsv:{R['review8']}` |"
+    )
+    anchor = "| 5 | 同上 | Muse Wonder |"
+    for name, rows in (("round 6", r6), ("round 7", r7), ("round 8", r8)):
+        for i, new_row in enumerate(rows):
+            ed.insert_after_line(f"criterion 11: {name} row {i + 1}", anchor, new_row)
+            anchor = new_row[:40]
+    return ed.text, ed.log
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    once, log = apply(text)
+    twice, log2 = apply(once)
+    if twice != once:
+        sys.exit("the second pass changed the text: the edits are not idempotent")
+    if any(not line.startswith("skip") for line in log2):
+        sys.exit("the second pass did not skip every edit:\n" + "\n".join(log2))
+    for line in log:
+        print(line)
+    if once == text:
+        print("nothing changed")
+        return
+    AUDIT.write_text(once, encoding="utf-8")
+    print("audit written")
+
+
+main()

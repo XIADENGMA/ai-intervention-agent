@@ -1,13 +1,13 @@
 # 终审：完成判据逐条取证
 
-本文件对照 [`PLAN.md`](PLAN.md) 的 11 条判据，逐条列出取证命令与结果。命令都能在分支根目录重跑。数字取自下面「环境」一节的提交。「结果」是原始日志里的整行摘录，一个字没改。摘录之外的部分在 `evidence/final/` 下的完整日志里（`round1` 到 `round7`，`linux-run1`、`linux`、`linux-run3` 到 `linux-run8`，满载整套各一遍的 `loaded-pass-1` 与 `loaded-pass-2`，`e2e-restart-race`，`round5-mutations`），每个块的标题行写明来源文件。合计数（cargo 测试总数）由原始行加出来，文中说明了。
+本文件对照 [`PLAN.md`](PLAN.md) 的 11 条判据，逐条列出取证命令与结果。命令都能在分支根目录重跑。数字取自下面「环境」一节的提交。「结果」是原始日志里的整行摘录，一个字没改。摘录之外的部分在 `evidence/final/` 下的完整日志里（`round1` 到 `round9`，`linux-run1`、`linux`、`linux-run3` 到 `linux-run9`，`windows-run1`、`windows-run2`，满载整套各一遍的 `loaded-pass-1` 与 `loaded-pass-2`，`e2e-restart-race`，`round5-mutations`，`s10-frame-rate`，`cargo-audit`），每个块的标题行写明来源文件。合计数（cargo 测试总数）由原始行加出来，文中说明了。
 
 ## 环境
 
 | 项 | 值 |
 | --- | --- |
 | 分支 | `rust-rewrite`，worktree `/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust` |
-| 取证提交 | 终版验证在十三个提交上跑：第 1 轮 `5458cd2d`，第 2 轮 `6999fd1e`，第 3 轮和第 1 遍 Linux 运行 `2dfdf99a`，第 2 遍 Linux 运行 `0c0d0dc4`，第 3 遍 Linux 运行 `5b180c5e`，第 4 遍 Linux 运行 `122e8464`，第 4 轮 Mac `7aa7447a`，第 5 遍 Linux 运行与第 5 轮 Mac（部分）`ddf6e12b`，第 6 遍 Linux 运行 `47dba593`，第 7 遍 Linux 运行 `1e457d02`，第 6 轮 Mac（部分）`f0d20b3c`，第 8 遍 Linux 运行 `6d6d00ee`，第 7 轮 Mac（部分）`f2de4ab4`。每个结果块的标题行写明它来自哪一轮。产品代码（`src/`、`crates/` 里的产品 crate、`contract/`、`Cargo.toml`、`Cargo.lock`、`rust-toolchain.toml`）从 `5458cd2d` 到 `0c0d0dc4` 没有改动；之后改了两个产品文件：`crates/ai-intervention-agent/src/notify/inflight.rs`（B1，提交 `5b180c5e` 与 `4c0695c3`，第 3 轮对 B 数据层的审阅发现的真缺陷），和 `crates/ai-intervention-agent/src/notify/providers/bark.rs`（提交 `1e457d02`：把撤回请求的 100 毫秒下限抽成一个函数 `retract_limit`，每种输入的结果与以前相同，加 4 个单元测试；提交 `6d6d00ee` 只在函数的文档里加了一句话，并加第 5 个单元测试，函数体没有变）。`git diff --name-only 5458cd2d 6d6d00ee -- crates src contract Cargo.toml Cargo.lock rust-toolchain.toml` 列出这两个产品文件，以及测试与测试台的 23 个文件：`crates/ai-intervention-agent/tests/config_atomic_write.rs`、`crates/ai-intervention-agent/tests/config_bind_interface.rs`、`crates/ai-intervention-agent/tests/config_toml_value_limits.rs`、`crates/ai-intervention-agent/tests/e2e_stories.rs`、`crates/ai-intervention-agent/tests/e2e_support/mod.rs`、`crates/ai-intervention-agent/tests/fake_web_ui/mod.rs`、`crates/ai-intervention-agent/tests/gap_mcp_support/mod.rs`、`crates/ai-intervention-agent/tests/gap_mcp_token.rs`、`crates/ai-intervention-agent/tests/gap_mcp_wait.rs`、`crates/ai-intervention-agent/tests/mcp_exit_path.rs`、`crates/ai-intervention-agent/tests/notify_inflight_writers.rs`、`crates/ai-intervention-agent/tests/open_b_inflight_directory.rs`、`crates/ai-intervention-agent/tests/ports/mod.rs`、`crates/ai-intervention-agent/tests/ports_check.rs`、`crates/ai-intervention-agent/tests/s1b_wasm_start.rs`、`crates/ai-intervention-agent/tests/service_real.rs`、`crates/ai-intervention-agent/tests/service_support/mod.rs`、`crates/ai-intervention-agent/tests/service_support/world.rs`、`crates/ai-intervention-agent/tests/tasks_gap_web_start.rs`、`crates/ai-intervention-agent/tests/vectors_notify_bark_wire.rs`、`crates/ai-intervention-agent/tests/web_process.rs`、`crates/aiia-contract/src/mcp/run.rs`、`crates/aiia-contract/src/mcp/scenario.rs`。`tools/` 里改了 4 个脚本：`tools/browser/s10_theme.mjs`、`tools/browser/s1_foundation.mjs`、`tools/browser/s7_render.mjs`、`tools/vscode-connect/known.json`。`6d6d00ee` 之后的提交只改文档与证据（`git diff --name-only 6d6d00ee HEAD` 里每个路径都以 `docs/` 开头）。 |
+| 取证提交 | 终版验证在十八个提交上跑：第 1 轮 `5458cd2d`，第 2 轮 `6999fd1e`，第 3 轮和第 1 遍 Linux 运行 `2dfdf99a`，第 2 遍 Linux 运行 `0c0d0dc4`，第 3 遍 Linux 运行 `5b180c5e`，第 4 遍 Linux 运行 `122e8464`，第 4 轮 Mac `7aa7447a`，第 5 遍 Linux 运行与第 5 轮 Mac（部分）`ddf6e12b`，第 6 遍 Linux 运行 `47dba593`，第 7 遍 Linux 运行 `1e457d02`，第 6 轮 Mac（部分）`f0d20b3c`，第 8 遍 Linux 运行 `6d6d00ee`，第 7 轮 Mac（部分）`f2de4ab4`，第 1 次 Windows 目标运行 `ed772ff9`，第 8 轮 Mac `35fcc9bb`，第 9 遍 Linux 运行 `c8ada8e7`，第 2 次 Windows 目标运行 `3458e4c9`，第 9 轮 Mac（部分）`3772a2e8`。每个结果块的标题行写明它来自哪一轮。产品代码（`src/`、`crates/` 里的产品 crate、`contract/`、`Cargo.toml`、`Cargo.lock`、`rust-toolchain.toml`）从 `5458cd2d` 到 `0c0d0dc4` 没有改动；之后改了两个产品文件：`crates/ai-intervention-agent/src/notify/inflight.rs`（B1，提交 `5b180c5e` 与 `4c0695c3`，第 3 轮对 B 数据层的审阅发现的真缺陷），和 `crates/ai-intervention-agent/src/notify/providers/bark.rs`（提交 `1e457d02`：把撤回请求的 100 毫秒下限抽成一个函数 `retract_limit`，每种输入的结果与以前相同，加 4 个单元测试；提交 `6d6d00ee` 只在函数的文档里加了一句话，并加第 5 个单元测试，函数体没有变）。`git diff --name-only 5458cd2d 6d6d00ee -- crates src contract Cargo.toml Cargo.lock rust-toolchain.toml` 列出这两个产品文件，以及测试与测试台的 23 个文件：`crates/ai-intervention-agent/tests/config_atomic_write.rs`、`crates/ai-intervention-agent/tests/config_bind_interface.rs`、`crates/ai-intervention-agent/tests/config_toml_value_limits.rs`、`crates/ai-intervention-agent/tests/e2e_stories.rs`、`crates/ai-intervention-agent/tests/e2e_support/mod.rs`、`crates/ai-intervention-agent/tests/fake_web_ui/mod.rs`、`crates/ai-intervention-agent/tests/gap_mcp_support/mod.rs`、`crates/ai-intervention-agent/tests/gap_mcp_token.rs`、`crates/ai-intervention-agent/tests/gap_mcp_wait.rs`、`crates/ai-intervention-agent/tests/mcp_exit_path.rs`、`crates/ai-intervention-agent/tests/notify_inflight_writers.rs`、`crates/ai-intervention-agent/tests/open_b_inflight_directory.rs`、`crates/ai-intervention-agent/tests/ports/mod.rs`、`crates/ai-intervention-agent/tests/ports_check.rs`、`crates/ai-intervention-agent/tests/s1b_wasm_start.rs`、`crates/ai-intervention-agent/tests/service_real.rs`、`crates/ai-intervention-agent/tests/service_support/mod.rs`、`crates/ai-intervention-agent/tests/service_support/world.rs`、`crates/ai-intervention-agent/tests/tasks_gap_web_start.rs`、`crates/ai-intervention-agent/tests/vectors_notify_bark_wire.rs`、`crates/ai-intervention-agent/tests/web_process.rs`、`crates/aiia-contract/src/mcp/run.rs`、`crates/aiia-contract/src/mcp/scenario.rs`。`tools/` 里改了 4 个脚本：`tools/browser/s10_theme.mjs`、`tools/browser/s1_foundation.mjs`、`tools/browser/s7_render.mjs`、`tools/vscode-connect/known.json`。`6d6d00ee` 之后又改了 5 处产品文件，都是第 8 遍 Linux 之后清理警告与检查 Windows 目标的结果：`crates/aiia-ui/Cargo.toml`（`aiia-ui-lottie` 改成 wasm32 依赖加 dev 依赖，`9f7699ab`），`crates/ai-intervention-agent/src/logging/engine.rs` 与 `layer.rs`（`Logging::set_sink` 和一个单元测试，`c4678b49`），`crates/ai-intervention-agent/src/config/files.rs`（非 Unix 分支 `set_owner_only` 上一条带说明的 `#[allow]`，`4afe31a6`），`Cargo.lock`（`pin-project-lite` 0.2.18 到 0.2.19，`f8b35c68`）。`git diff --name-only 6d6d00ee 3772a2e8` 列出 44 个不在 `docs/` 下的路径：这 5 个产品文件，13 个测试与测试台文件（`crates/ai-intervention-agent/tests/` 下 12 个，加 `crates/aiia-contract/src/mcp/mod.rs`），`.github/workflows/` 的 2 个、`.cargo/audit.toml` 与 `Makefile`，`packaging/pypi/` 的 4 个，`scripts/` 的 2 个，`tools/` 的 3 个，两份 README，和 `tests/` 下的 11 个 Python 测试。上面的产品改动都早于第 8 轮 Mac：`git diff --name-only 35fcc9bb 3772a2e8 -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 是空的，第 9 轮 Mac 的 `Q00b` 把它存了下来。`3772a2e8` 之后的提交只改文档与证据：`git diff --name-only 3772a2e8 HEAD` 里每个路径都以 `docs/` 开头，终版提交上的输出在 `evidence/final/round9/docs-only-since-round9.txt`。 |
 | 基线 | `main` 在 `084c664fab74a7072fad81fa33d6660e46426d87`。标签 `python-oracle-final`（`a1ce4af2`）保存 Python 实现 |
 | 工具链 | rustc 1.100.1（`rust-toolchain.toml` 固定，最低支持 1.90），wasm-bindgen 0.2.130，wasm-opt 133，Node 24.22.1，Playwright 1.64.0（Chromium 与 WebKit），对照用 Python 3.13.15 与 Flask 3.1.3 |
 | 本机 | macOS 27.2.1，arm64 |
@@ -87,11 +87,11 @@ test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 …
 ```
 
-页面是 418,853 字节（brotli），预算 430,000，由 `cargo xtask size-gate` 把关。这个数字随工具链变：Rust 1.94.0 编出 426,206 字节（那是加上加载失败屏之前的数字）。
+页面是 419,727 字节（brotli，本机；Linux 容器里是 418,842），预算 430,000，由 `cargo xtask size-gate` 把关。这个数字随工具链和锁文件变：Rust 1.94.0 编出 426,206 字节（那是加上加载失败屏之前的数字），`Cargo.lock` 里 `pin-project-lite` 的一次升级让页面从 418,853 变成 419,727（见「警告与噪声」）。上面 `round1/05-build` 的块是第 1 轮的原始行，里面是当时的数字。
 
 同一套命令也在 Linux 容器里跑过，原因是 CI 只在 ubuntu 上跑，而之前所有运行都在 macOS 上。第一遍有 10 个测试目标、4 个 MCP 场景和 1 个 e2e 故事失败，产品代码没错。每个失败的测试都依赖录制或首跑的那台机器：忽略大小写的文件系统、macOS 的 errno 编号、`/private/tmp` 的长度、工具链的 Unicode 版本、1 毫秒的定时器、80 端口、起点就偏高的内存峰值、没有 init 进程的容器里留下的僵尸进程。另有一个真回归，是我自己改写入逻辑时漏跑整套测试造成的（`review: missed text test`）。全部改在测试一侧，每处有变异证明：`evidence/linux-mutations.log`（L1 到 L4，在 Linux 上），`evidence/mutations-host-fixes.log`（G1 到 G5，在 macOS 上）。决定行是 `decisions.tsv` 的 `review: linux run` 到 `review: ci order`。
 
-终版 Linux 运行前后一共跑了八遍，下面先讲前两遍。第 1 遍在 `2dfdf99a`，12 个阶段里有两个失败：`06-test` 里 `gap_mcp_wait` 的两个定时测试，和 `08-mcp-verify` 里场景 `mcp_call_answer_texts` 的一步 `recv` 等满了 20 秒。两处都是机器忙时才出的偶发失败，产品代码没有错，各有原因、改法和前后对比。定时测试的窗口按固定时刻写，余量太薄，容器给的 CPU 配额让唯一的测试线程停个 100 毫秒就够它们失败；改成跟着事件流打开的时刻走（`6ec16ef9`），三个变异都被抓住，改后 Mac 10/10、容器 6 核 30/30、1 核 20/20，改前容器里 12 次失败 3 次（`evidence/linux-flake-cadence.txt`）。MCP 场景失败的原因是等待开头有一个窗口：服务器先写出「Waiting for human feedback」，之后才开事件流和第一次轮询，脚本立刻作答时，答案可能漏掉事件流，要等 30 秒的安全轮询才被发现（Python 基线同样，两边的行号在证据里）。改法是测试台在等到的消息之后停 250 毫秒（`0c0d0dc4`）；同样的负载（一个核加四个空转循环）下，改前 12 次失败 3 次，改后 24 次 0 失败；Python 基线重录 118 个场景，交换内容除 4 个已决定不同的 `mcp_cli_print_config_*` 外全部相同（`evidence/mcp-wait-gap.txt`）。第 2 遍在 `0c0d0dc4`，所有阶段通过。前两遍的日志留在 `evidence/final/linux-run1/` 与 `evidence/final/linux/`。这之后又改了产品代码（见本段后面），所以又跑了第 3 到 8 遍（`evidence/final/linux-run3/` 到 `evidence/final/linux-run8/`）。下面的块先列第 1 遍，再列第 2 遍；第 3 到 8 遍和第 4 到 7 轮 Mac 的块在后面：
+终版 Linux 运行前后一共跑了九遍，下面先讲前两遍。第 1 遍在 `2dfdf99a`，12 个阶段里有两个失败：`06-test` 里 `gap_mcp_wait` 的两个定时测试，和 `08-mcp-verify` 里场景 `mcp_call_answer_texts` 的一步 `recv` 等满了 20 秒。两处都是机器忙时才出的偶发失败，产品代码没有错，各有原因、改法和前后对比。定时测试的窗口按固定时刻写，余量太薄，容器给的 CPU 配额让唯一的测试线程停个 100 毫秒就够它们失败；改成跟着事件流打开的时刻走（`6ec16ef9`），三个变异都被抓住，改后 Mac 10/10、容器 6 核 30/30、1 核 20/20，改前容器里 12 次失败 3 次（`evidence/linux-flake-cadence.txt`）。MCP 场景失败的原因是等待开头有一个窗口：服务器先写出「Waiting for human feedback」，之后才开事件流和第一次轮询，脚本立刻作答时，答案可能漏掉事件流，要等 30 秒的安全轮询才被发现（Python 基线同样，两边的行号在证据里）。改法是测试台在等到的消息之后停 250 毫秒（`0c0d0dc4`）；同样的负载（一个核加四个空转循环）下，改前 12 次失败 3 次，改后 24 次 0 失败；Python 基线重录 118 个场景，交换内容除 4 个已决定不同的 `mcp_cli_print_config_*` 外全部相同（`evidence/mcp-wait-gap.txt`）。第 2 遍在 `0c0d0dc4`，所有阶段通过。前两遍的日志留在 `evidence/final/linux-run1/` 与 `evidence/final/linux/`。这之后又改了产品代码（见本段后面），所以又跑了第 3 到 9 遍（`evidence/final/linux-run3/` 到 `evidence/final/linux-run9/`）。下面的块先列第 1 遍，再列第 2 遍；第 3 到 9 遍、两次 Windows 目标运行和第 4 到 9 轮 Mac 的块在后面：
 
 ```
 $ [linux-run1] commit 2dfdf99a20b4a2572a910d2fad6b247589a746e5  (the first Linux run of the final verification; the logs are in evidence/final/linux-run1/)
@@ -210,11 +210,11 @@ the tests took 63 s
 
 **警告与噪声。** 用户要求代码和测试结果里没有 warning 与 error。第 8 遍 Linux 之后我逐处查了原因，每一处都改在源头，没有靠屏蔽。（1）cargo 的未用依赖警告：`aiia-ui` 把 `aiia-ui-lottie` 当普通依赖，但它只在 `cfg(target_arch = "wasm32")` 的模块和单元测试里用到，Cargo 1.100 在每次宿主的 `cargo test` 都警告。现在它是 wasm32 依赖加 dev 依赖（`9f7699ab`，`decisions.tsv:158`）；wasm32 的构建不变，那个提交没有改变页面的哈希。（2）测试输出里的日志行：进程级的日志写 stderr，libtest 抓不到它，三个测试程序在每次 `cargo test` 的报告里留下五行 `level switched`，Python SDK 客户端脚本把它起的服务器的 WARN 行打印出来。`Logging::set_sink` 在这些测试里换成丢弃的 sink，有一个单元测试在 `set_sink` 什么也不做时变红；脚本把服务器的 stderr 存进文件，只在检查失败时打印（`c4678b49`，`decisions.tsv:159`），审阅发现 SDK 抛错时文件被删掉、诊断丢了，`b049ccce` 让两条路径都打印（`decisions.tsv:175`）。（3）`rust-objcopy` 的警告：原因在「环境」一节，是我的环境。（4）`cargo audit` 报 `pin-project-lite 0.2.18` 已撤回：`Cargo.lock` 改到 0.2.19（`f8b35c68`）。这一改动让页面变了（`app_bg.wasm` 1,289,077 字节变 1,291,658 字节，brotli 合计 418,853 变 419,727，预算 430,000）。我没有料到，所以查了原因：用旧锁文件重建得到旧页面，逐字节相同；新锁文件的两次构建逐字节相同；原因只有锁文件。浏览器的故事在新页面上重跑过（第 8 轮 Mac）。`chrono` 与 `paste` 两条「不再维护」的提示写在 `.cargo/audit.toml` 里，各有理由，没有换掉 `chrono`（要换要碰时间戳代码和几个测试，需要 Python 的测试向量做保护，记为推迟，`decisions.tsv:165`）。
 
-**Windows 目标。** 我在 Linux 容器里为 `x86_64-pc-windows-gnu` 做了交叉检查（只装 `gcc-mingw-w64-x86-64`，用新的 target 目录）。它找出 Windows 构建会先撞上的几处：`aiia-contract` 的 `mcp::run` 用了 Unix 调用，编不过；一个测试用了只在 Unix 才有的 crate；Unix 专用的测试里有 27 个未用的 import；`config/files.rs` 里非 Unix 分支的 `set_owner_only` 触发 clippy 的 `permissions_set_readonly_false`，现在有一条带说明的 `#[allow]`（行为没有变）。修法在 `4afe31a6`：该模块只在 Unix 编译，Windows 上有一个打印信息就退出的桩；`cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings` 进了 `test.yml` 的 clippy 任务与 `make ci`（`decisions.tsv:160`）。证据：第 1 次 Windows 目标运行在 `ed772ff9`，阶段 00 到 07 全部退出码 0（用时 0、7、5、11、15、20、18、0 秒，`evidence/final/windows-run1/`）；第 2 次在 `3458e4c9`（Rust 源码、锁文件与打包文件自 `35fcc9bb` 起没有变），同样八个阶段全部退出码 0，日志里没有 warning 或 error 行（用时 1、12、9、14、7、21、22、1 秒，`evidence/final/windows-run2/`），结果块在下面。Windows 上没有运行过任何东西，没有 Windows 的 `cargo test` 任务是有意的（它会让每次发布被没人见过的失败卡住；见「需要用户决定的事」第 7 条）。
+**Windows 目标。** 我在 Linux 容器里为 `x86_64-pc-windows-gnu` 做了交叉检查（只装 `gcc-mingw-w64-x86-64`，用新的 target 目录）。它找出 Windows 构建会先撞上的几处：`aiia-contract` 的 `mcp::run` 用了 Unix 调用，编不过；一个测试用了只在 Unix 才有的 crate；Unix 专用的测试里有 27 个未用的 import；`crates/ai-intervention-agent/src/config/files.rs` 里非 Unix 分支的 `set_owner_only` 触发 clippy 的 `permissions_set_readonly_false`，现在有一条带说明的 `#[allow]`（行为没有变）。修法在 `4afe31a6`：该模块只在 Unix 编译，Windows 上有一个打印信息就退出的桩；`cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings` 进了 `test.yml` 的 clippy 任务与 `make ci`（`decisions.tsv:160`）。证据：第 1 次 Windows 目标运行在 `ed772ff9`，阶段 00 到 07 全部退出码 0（用时 0、7、5、11、15、20、18、0 秒，`evidence/final/windows-run1/`）；第 2 次在 `3458e4c9`（Rust 源码、锁文件与打包文件自 `35fcc9bb` 起没有变），同样八个阶段全部退出码 0，日志里没有 warning 或 error 行（用时 1、12、9、14、7、21、22、1 秒，`evidence/final/windows-run2/`），结果块在下面。Windows 上没有运行过任何东西，没有 Windows 的 `cargo test` 任务是有意的（它会让每次发布被没人见过的失败卡住；见「需要用户决定的事」第 7 条）。
 
-**RustSec 审计。** `cargo audit` 进了 `make dependency-audit` 与发布闸门（`f8b35c68`）：0 个漏洞，0 个警告，两条「不再维护」的提示已接受。cargo-audit 固定在 0.23.0。它的 yanked 检查对 452 个 crate 同时发请求，每个限时 10 秒；在本机的代理后面约 30 个超时，各打印一行 `error:`，退出码仍是 0（`evidence/final/cargo-audit/`）。规矩是输出不带 error，所以终版的第 9 轮 Mac 用 `cargo audit --no-yanked` 查通告，yanked 检查放在 Linux 容器的第 12 个阶段做，容器里 452 个 crate 全部应答。第 8 轮 Mac 的 `Q11` 还是完整的检查，日志里有那 30 行，原样保存在 `evidence/final/cargo-audit/host-round8-Q11.txt`，没有放进 `round8/`。发布闸门里的审计一步设 `RUSTUP_TOOLCHAIN=stable`：否则 cargo-audit 自己跑的 `cargo -V` 在仓库目录里遇到 `rust-toolchain.toml`，rustup 会先下载固定的 1.100.1（在模拟 runner 的容器里，不设变量 34.0 秒，设了 14.5 秒）。决定行 `decisions.tsv:173` 与 `174`。
+**RustSec 审计。** `cargo audit` 进了 `make dependency-audit` 与发布闸门（`f8b35c68`）：0 个漏洞，0 个警告，两条「不再维护」的提示已接受。cargo-audit 固定在 0.23.0。它的 yanked 检查对 452 个 crate 同时发请求，每个限时 10 秒；在本机的代理后面约 30 个超时，各打印一行 `error:`，退出码仍是 0（`evidence/final/cargo-audit/`）。规矩是输出不带 error，所以终版的第 9 轮 Mac 用 `cargo audit --no-yanked` 查通告，yanked 检查放在 Linux 容器的第 12 个阶段做，容器里 452 个 crate 全部应答。第 8 轮 Mac 的 `Q11` 还是完整的检查，日志里有那 30 行，原样保存在 `evidence/final/cargo-audit/host-round8-Q11.txt`，没有放进 `evidence/final/round8/`。发布闸门里的审计一步设 `RUSTUP_TOOLCHAIN=stable`：否则 cargo-audit 自己跑的 `cargo -V` 在仓库目录里遇到 `rust-toolchain.toml`，rustup 会先下载固定的 1.100.1（在模拟 runner 的容器里，不设变量 34.0 秒，设了 14.5 秒）。决定行 `decisions.tsv:173` 与 `174`。
 
-**终版。** 第 8 遍 Linux 运行在最后一个代码提交 `6d6d00ee`：12 个阶段全部通过，`06-test` 用了 643 秒，407 个测试目标与文档测试运行里 4,407 个测试通过、0 个失败；契约 284/284，MCP 118/118（慢速 122/122），e2e 13/13。第 7 轮 Mac 在 `f2de4ab4`（比 `6d6d00ee` 多的只有文档）：18 个阶段全部通过，`Q06-test` 的 407 个测试目标与文档测试运行里 4,406 个测试通过、0 个失败；发布版二进制对录制的契约 284/284，MCP（慢速）122/122，e2e 13/13。第 7 轮 Mac 没有重跑浏览器脚本和 vscode-connect：第 4 轮之后没有页面、WASM、契约或路由文件改过，`Q00-state` 把与第 4 轮的差别列了出来，只有 `bark.rs` 和 `tests/` 下的文件。上一版的终版（第 7 遍 Linux 在 `1e457d02`，第 6 轮 Mac 在与它只差文档的 `f0d20b3c`）也全绿：Linux 4,406 个测试通过、0 个失败，Mac 4,405 个通过、0 个失败；它们的日志留在 `evidence/final/linux-run7/` 与 `evidence/final/round6/`，数字在下面的块里。决定行：`decisions.tsv` 157（第 8 遍 Linux 与第 7 轮 Mac）、155（第 7 遍 Linux 与第 6 轮 Mac）。
+**终版。** 终版由四组运行组成，都在最后一次改 Rust 源码、锁文件与打包文件的提交（`f8b35c68`）之后。第 8 轮 Mac 在 `35fcc9bb`，是整套：27 个阶段，26 个退出码 0，`Q18` 退出码 1（那是 `s10_theme` 在 Chromium 里的 3 项，见判据 9 的「第 8 轮 Mac 里的 `s10_theme`（Chromium）」一段）。`Q06-test` 的 407 个测试目标与文档测试运行里 4,407 个测试通过、0 个失败；发布版二进制对录制的契约 284/284，MCP（慢速）122/122，e2e 13/13；vscode-connect 116 项（两边都过 116，相同 112，不同 0，已知 4）；pytest 6,290 通过、3 跳过；32 个「脚本与引擎」的组合里 31 个全过；K 矩阵（`Q19`）退出码 0。第 9 遍 Linux 运行在 `c8ada8e7`：13 个阶段全部通过，`06-test` 用了 760 秒，407 个测试目标与文档测试运行里 4,408 个测试通过、0 个失败；契约 284/284，MCP 118/118（慢速 122/122），e2e 13/13；`12-cargo-audit` 的 yanked 检查 452 个 crate 全部应答，日志里没有 error 行。第 2 次 Windows 目标运行在 `3458e4c9`：八个阶段退出码都是 0。第 9 轮 Mac 在 `3772a2e8`，是部分：`Q00b` 列出的自第 8 轮以来被验证的 Rust 源码、锁文件与打包文件的差别是 0 个文件，页面的清单哈希与三个文件的 sha256 与第 8 轮相同，所以只重跑这些后来的提交能碰到的东西：fmt、clippy、发布构建（20,378,816 字节、255 个符号，没有 `rust-objcopy` 警告）、页面大小闸门（419,727 字节 brotli，预算 430,000）、Python SDK 客户端、`cargo audit --no-yanked`、macOS arm64 的 wheel 与冒烟测试、cutover 证据、CI 工具、pytest（6,362 通过、3 跳过、0 失败）、pre-commit，以及两个引擎的 `s10_theme`（Chromium 178/178，WebKit 178/178：第 8 轮红的那一项现在是绿的）。`Q20`（审计里路径的检查）报了 2 处：我在第 8 遍 Linux 之后写的两个简写，「config/files.rs」与「round8/」，工具认不出；已改成全路径，改后的检查在 `evidence/final/round9/Q20b-audit-links-final.txt`（这一版工具也查 `.txt` 与 `.log` 的文件名，比 `Q20` 用的严）。`Q21` 的扫描没有在任何日志里找到 warning 或 error 行。上一版的终版（第 8 遍 Linux 在 `6d6d00ee`，第 7 轮 Mac 在 `f2de4ab4`）也全绿；它们和更早的运行的日志留在 `evidence/final/` 下，数字在下面的块里。决定行：`decisions.tsv` 188（第 9 遍 Linux 与第 8 轮 Mac）、189（第 2 次 Windows 目标运行）、191（第 9 轮 Mac）。
 
 <!-- round4-blocks:begin -->
 
@@ -846,6 +846,631 @@ Q15-pytest.txt
 
 <!-- round4-blocks:end -->
 
+<!-- round8-blocks:begin -->
+
+第 9 遍 Linux 运行、两次 Windows 目标运行与第 8、9 轮 Mac 的结果如下，原样取自 `evidence/final/` 里的日志。第 8 轮 Mac 的 `Q18` 有一个脚本（`s10_theme`，Chromium）178 项里过了 175 项；原因、修法与重跑见判据 9 的「第 8 轮 Mac 里的 `s10_theme`（Chromium）」一段与 `evidence/final/s10-frame-rate/`，修好之后的运行是第 9 轮的 `Q18b`；`Q11` 的完整日志在 `evidence/final/cargo-audit/host-round8-Q11.txt`，没有放进这里。
+
+```
+# ---- windows-run1 ----
+
+$ [windows-run1] commit ed772ff938a27a99c3ed83383adcd69d9a2aa9be  (the first Windows-target run, x86_64-pc-windows-gnu, in the Linux container; the logs are in evidence/final/windows-run1/)
+00-setup exit 0 (0s): setup
+01-check-product exit 0 (7s): cargo check -p ai-intervention-agent --lib --bins --target x86_64-pc-windows-gnu
+02-clippy-product exit 0 (5s): cargo clippy -p ai-intervention-agent --lib --bins --target x86_64-pc-windows-gnu -- -D warnings
+03-link-binary exit 0 (11s): cargo build -p ai-intervention-agent --bin ai-intervention-agent --target x86_64-pc-windows-gnu
+04-check-leaf-crates exit 0 (15s): cargo check -p aiia-types -p aiia-ui-core -p aiia-ui-render -p aiia-ui-lottie -p aiia-ui-web -p aiia-ui --all-targets --target x86_64-pc-windows-gnu
+05-check-all-targets exit 0 (20s): cargo check --workspace --all-targets --target x86_64-pc-windows-gnu --keep-going
+06-clippy-all-targets exit 0 (18s): cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+07-ci-recipe exit 0 (0s): bash -c rustup target add x86_64-pc-windows-gnu && cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+all stages done
+
+# ---- linux-run9 ----
+
+$ [linux-run9] commit c8ada8e72ba9726846be681fbda12d3709b4b8a1  (the ninth Linux run, docker rust:1.94.0-trixie, user runner, 6 CPUs; the logs are in evidence/final/linux-run9/)
+00-setup exit 0 (0s): setup
+01-fmt exit 0 (2s): cargo fmt --all --check
+02-clippy exit 0 (33s): cargo clippy --workspace --all-targets --keep-going -- -D warnings
+03-build-ui exit 0 (53s): cargo xtask build-ui
+04-size-gate exit 0 (8s): cargo xtask size-gate
+05-lottie-scan exit 0 (0s): cargo xtask lottie-scan
+06-test exit 0 (760s): cargo test --workspace --no-fail-fast
+07-contract-verify exit 0 (146s): cargo xtask contract verify
+08-mcp-verify exit 0 (18s): cargo xtask contract mcp-verify
+09-mcp-slow exit 0 (65s): cargo xtask contract mcp-verify --slow
+10-coverage exit 0 (0s): cargo xtask contract coverage
+11-e2e exit 0 (70s): cargo xtask e2e
+12-cargo-audit exit 0 (21s): /checks/tools/cargo-audit audit
+all stages done
+
+06-test.log (the sum is added up from the `test result:` lines)
+407 test binaries and doc-test runs: 4408 passed, 0 failed, 0 ignored
+
+04-size-gate.log
+app_bg.wasm     1287295      504947      401498
+total           1426806      526060      418842
+budget 430 KB = 430000 bytes brotli: ok
+
+07-contract-verify.log
+284 scenarios: 284 pass, 0 pending, 0 fail
+
+08-mcp-verify.log and 09-mcp-slow.log
+118 scenarios: 118 pass, 0 pending, 0 fail
+122 scenarios: 122 pass, 0 pending, 0 fail
+
+10-coverage.log
+0 of 60 routes have no scenario
+2 of 60 routes show no error status: GET /manifest.webmanifest, GET /notification-service-worker.js
+2 of 60 routes show no success status: GET /api/system/open-config-file/info, GET /fonts/<filename>
+
+11-e2e.log
+total 13: 13 pass, 0 fail, 0 skip
+
+12-cargo-audit.log (the whole file: the yanked check asked crates.io about every crate, and every answer came)
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1617 security advisories (from /opt/cargo/advisory-db)
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+
+# ---- windows-run2 ----
+
+$ [windows-run2] commit 3458e4c99b743a56368b67cbd261e50b5fa7734b  (the second Windows-target run, on the last commit; the logs are in evidence/final/windows-run2/)
+00-setup exit 0 (1s): setup
+01-check-product exit 0 (12s): cargo check -p ai-intervention-agent --lib --bins --target x86_64-pc-windows-gnu
+02-clippy-product exit 0 (9s): cargo clippy -p ai-intervention-agent --lib --bins --target x86_64-pc-windows-gnu -- -D warnings
+03-link-binary exit 0 (14s): cargo build -p ai-intervention-agent --bin ai-intervention-agent --target x86_64-pc-windows-gnu
+04-check-leaf-crates exit 0 (7s): cargo check -p aiia-types -p aiia-ui-core -p aiia-ui-render -p aiia-ui-lottie -p aiia-ui-web -p aiia-ui --all-targets --target x86_64-pc-windows-gnu
+05-check-all-targets exit 0 (21s): cargo check --workspace --all-targets --target x86_64-pc-windows-gnu --keep-going
+06-clippy-all-targets exit 0 (22s): cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+07-ci-recipe exit 0 (1s): bash -c rustup target add x86_64-pc-windows-gnu && cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+all stages done
+
+# ---- round8 ----
+
+$ [round8] the eighth Mac round (final-rerun8.sh), a full one, the summary of its stages (evidence/final/round8/)
+== Q00-state 08:02:49
+   exit 0 after 1 s
+== Q01-main-untouched 08:02:50
+   exit 0 after 0 s
+== Q02-no-python-files 08:02:50
+   exit 0 after 0 s
+== Q03-fmt 08:02:50
+   exit 0 after 5 s
+== Q04-clippy 08:02:55
+   exit 0 after 19 s
+== Q05-build 08:03:14
+   exit 0 after 198 s
+== Q05b-lottie-scan 08:06:32
+   exit 0 after 0 s
+== Q05c-size-gate 08:06:32
+   exit 0 after 7 s
+== Q06-test 08:06:39
+   exit 0 after 595 s
+== Q06b-timing-tests 08:16:34
+   exit 0 after 26 s
+== Q07-contract-verify-release 08:17:00
+   exit 0 after 66 s
+== Q08-contract-coverage 08:18:06
+   exit 0 after 0 s
+== Q09-mcp-verify-release 08:18:06
+   exit 0 after 64 s
+== Q10-e2e 08:19:10
+   exit 0 after 69 s
+== Q10b-python-sdk-client 08:20:19
+   exit 0 after 1 s
+== Q11-cargo-audit 08:20:20
+   exit 0 after 12 s
+== Q12-wheel-macos-arm64 08:20:32
+   exit 0 after 153 s
+== Q13-vscode-connect 08:23:05
+   exit 0 after 99 s
+== Q14-cutover-evidence 08:24:44
+   exit 0 after 15 s
+== Q15-ci-tools 08:24:59
+   exit 0 after 10 s
+== Q16-pytest 08:25:09
+   exit 0 after 56 s
+== Q17-pre-commit 08:26:05
+   exit 0 after 7 s
+== Q18-browser-all-both 08:26:12
+   exit 1 after 6512 s
+== Q19-browser-k-matrix-both 10:14:44
+   exit 0 after 889 s
+== Q20-audit-links 10:29:33
+   exit 0 after 3 s
+== Q21-warning-scan 10:29:36
+   exit 0 after 0 s
+== Q22-state-after 10:29:36
+   exit 0 after 0 s
+== all stages ended 10:29:36
+
+Q00-state.txt
+35fcc9bb75c64a7aa26ea3fa4e88c98dce45c8e9
+2026-12-05T08:02:44+08:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+v24.22.1
+uv 0.13.12 (Homebrew 2026-12-01 aarch64-apple-darwin)
+Darwin Sigma 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+16
+ 8:02  up 7 days, 14:26, 2 users, load averages: 10.73 9.67 7.93
+--- code, page, contract and lock files that differ from the last full round (round 4, 7aa7447a):
+ Cargo.lock                                         |   4 +-
+ crates/ai-intervention-agent/src/config/files.rs   |   4 +
+ crates/ai-intervention-agent/src/logging/engine.rs |   8 +
+ crates/ai-intervention-agent/src/logging/layer.rs  |  36 +++
+ .../src/notify/providers/bark.rs                   |  72 +++++-
+ .../tests/config_atomic_write.rs                   |  18 +-
+ .../tests/config_bind_interface.rs                 |  10 +-
+ crates/ai-intervention-agent/tests/e2e_stories.rs  |  15 ++
+ .../ai-intervention-agent/tests/e2e_support/mod.rs |  12 +-
+ .../ai-intervention-agent/tests/fake_web_ui/mod.rs |  19 +-
+ .../ai-intervention-agent/tests/gap_mcp_service.rs |  17 +-
+ .../ai-intervention-agent/tests/gap_mcp_token.rs   |  12 +-
+ .../tests/gap_system_support/mod.rs                |   4 +
+ .../tests/images_code_spans.rs                     |   2 +
+ .../tests/local_images_support/mod.rs              |   4 +-
+ .../ai-intervention-agent/tests/mcp_exit_path.rs   |  56 ++++-
+ .../tests/open_b_inflight_directory.rs             |   8 +-
+ .../tests/open_b_process_block.rs                  |   5 +
+ crates/ai-intervention-agent/tests/ports/mod.rs    | 118 ++++++++++
+ crates/ai-intervention-agent/tests/ports_check.rs  | 245 +++++++++++++++++++++
+ .../ai-intervention-agent/tests/rest1_log_level.rs |   2 +
+ .../ai-intervention-agent/tests/s1b_wasm_start.rs  |  10 +-
+ .../tests/service_gap_remote.rs                    |   5 +-
+ .../tests/service_gap_stays.rs                     |   5 +-
+ .../tests/service_support/mod.rs                   |   8 +-
+ .../tests/service_support/world.rs                 |   9 +-
+ .../tests/tasks_gap_web_start.rs                   |  11 +-
+ .../tests/vectors_local_images_roots.rs            |   4 +-
+ .../tests/vectors_local_images_scan.rs             |   4 +-
+ .../tests/vectors_notify_bark_wire.rs              |  45 +++-
+ .../tests/vectors_service_spawn.rs                 |   6 +-
+ crates/ai-intervention-agent/tests/web_process.rs  |   9 +-
+ crates/aiia-contract/src/mcp/mod.rs                |  22 ++
+ crates/aiia-ui/Cargo.toml                          |   9 +-
+ 34 files changed, 751 insertions(+), 67 deletions(-)
+--- files that differ from the last commit of code before this stretch (6d6d00ee) and are not under docs/:
+.cargo/audit.toml
+.github/workflows/release.yml
+.github/workflows/test.yml
+Cargo.lock
+Makefile
+README.md
+README.zh-CN.md
+crates/ai-intervention-agent/src/config/files.rs
+crates/ai-intervention-agent/src/logging/engine.rs
+crates/ai-intervention-agent/src/logging/layer.rs
+crates/ai-intervention-agent/tests/config_atomic_write.rs
+crates/ai-intervention-agent/tests/gap_mcp_service.rs
+crates/ai-intervention-agent/tests/gap_system_support/mod.rs
+crates/ai-intervention-agent/tests/images_code_spans.rs
+crates/ai-intervention-agent/tests/local_images_support/mod.rs
+crates/ai-intervention-agent/tests/open_b_process_block.rs
+crates/ai-intervention-agent/tests/rest1_log_level.rs
+crates/ai-intervention-agent/tests/service_gap_remote.rs
+crates/ai-intervention-agent/tests/service_gap_stays.rs
+crates/ai-intervention-agent/tests/vectors_local_images_roots.rs
+crates/ai-intervention-agent/tests/vectors_local_images_scan.rs
+crates/ai-intervention-agent/tests/vectors_service_spawn.rs
+crates/aiia-contract/src/mcp/mod.rs
+crates/aiia-ui/Cargo.toml
+packaging/pypi/LICENSE
+packaging/pypi/build_manylinux.sh
+packaging/pypi/pyproject.toml
+packaging/pypi/smoke_wheel.py
+scripts/README.md
+scripts/dependency_audit.py
+tests/test_dependency_audit_r454.py
+tests/test_docs_say_what_the_code_does.py
+tests/test_documented_commands_and_endpoints_exist_r872.py
+tests/test_extension_on_open_vsx_only_r840.py
+tests/test_release_page_build_matches_ci.py
+tests/test_release_workflow_immutable_attest_r879.py
+tests/test_wheel_recipe_and_matrix_agree.py
+tests/test_workflow_credentials_and_caches.py
+tools/mcp-clients/python_sdk.py
+--- the commits after 6d6d00ee:
+35fcc9bb docs(rust-rewrite): decision rows for the Windows gates, the release flow, the audit and the page change of the lock update
+ed772ff9 docs: describe the platform-wheel release, and drop the page switch that no longer exists
+4ba08ec1 build(release): publish platform wheels of the Rust binary, gated by the whole test workflow
+f8b35c68 build(deps): audit the Rust crates with cargo audit, and take pin-project-lite 0.2.19
+4afe31a6 fix(windows): build and lint the whole workspace for the Windows target, and check it in CI
+c4678b49 test: keep log lines and server stderr out of the test output
+9f7699ab build(aiia-ui): list aiia-ui-lottie as a wasm32 and dev dependency
+3d6f0bfd docs(rust-rewrite): update the count of Rust lines in the audit to the last code commit
+e09b1a46 docs(rust-rewrite): Mac round 7, the audit text for the second review round and the eighth Linux run
+f2de4ab4 docs(rust-rewrite): Linux run 8 on 6d6d00ee, the second review round and its mutation proofs
+
+Q01-main-untouched.txt
+ok    this tree is the worktree of branch rust-rewrite (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust)
+ok    main is on the commit the rewrite started from (084c664f)
+ok    main has the same number of changed paths (83)
+ok    the patch of the text files equals the packed patch (sha256 00b885b4f66d1b8d)
+ok    the untracked source files equal the packed copies (8 of 8)
+
+Q02-no-python-files.txt
+matches: 1  (1 means none)
+
+Q03-fmt.txt
+
+Q04-clippy.txt
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.80s
+
+Q05-build.txt
+/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent  20378816 bytes
+build exit: 0
+symbols:      255
+
+Q05b-lottie-scan.txt
+  result: NOT SUPPORTED, allowed: no page loads it; it has animated properties and strokes, which the player does not draw
+  result: supported
+2 file(s) scanned, 0 failed
+
+Q05c-size-gate.txt
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137195       20183       16606
+app_bg.wasm     1291658      506012      402420
+total           1430551      527101      419727
+budget 430 KB = 430000 bytes brotli: ok
+
+Q06-test.txt
+407 test binaries and doc-test runs: 4407 passed, 0 failed, 0 ignored
+
+Q06b-timing-tests.txt
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.14s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.68s
+
+Q07-contract-verify-release.txt
+284 scenarios: 284 pass, 0 pending, 0 fail
+
+Q08-contract-coverage.txt
+0 of 60 routes have no scenario
+2 of 60 routes show no error status: GET /manifest.webmanifest, GET /notification-service-worker.js
+2 of 60 routes show no success status: GET /api/system/open-config-file/info, GET /fonts/<filename>
+
+Q09-mcp-verify-release.txt
+122 scenarios: 122 pass, 0 pending, 0 fail
+
+Q10-e2e.txt
+total 13: 13 pass, 0 fail, 0 skip
+
+Q10b-python-sdk-client.txt
+binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+ok   initialize: protocol 2025-11-25, server AI Intervention Agent MCP 1.9.2
+ok   tools/list: ['interactive_feedback'], 22 parameters
+ok   resources/read: ['aiia://server/info'], keys ['build', 'error_stats', 'fastmcp', 'interactive_feedback', 'middleware']
+ok   empty message: code -32602: Invalid params: Invalid argument: message is empty (a blank message co
+ok   tools/call: ['answered with status 200'], '用户输入: typed in the page\n请积极调用 interactive_feedback'
+every check holds
+
+Q12-wheel-macos-arm64.txt
+📦 Built wheel to /private/tmp/aiia-wheels-r8-1796428969/ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+-rw-r--r--  1 xiadengma  wheel  10671387 Dec  5 08:22 ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+ok   install: ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl into a new virtual environment
+     every check holds
+every check holds
+
+Q13-vscode-connect.txt
+checks 116: rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4
+
+Q14-cutover-evidence.txt
+partial	1	31
+fate	files	cases
+drop-with-js	39	653
+drop-with-python	18	1301
+keep	242	3185
+port-to-rust	53	2296
+rewrite	139	3300
+
+Q15-ci-tools.txt
+failed commands: 0
+
+Q16-pytest.txt
+6290 passed, 3 skipped, 1340 subtests passed in 56.06s
+
+Q17-pre-commit.txt
+
+Q18-browser-all-both.txt
+s1_foundation chromium 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 16 Rust pages
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 7 Rust pages
+s2_live chromium 45/45
+  K-02 Rust-page console: 54 errors, 8 warnings and 0 page errors that no check allowed; 21 lines allowed; 17 Rust pages
+s3_tabs chromium 32/32
+  K-02 Rust-page console: 3 errors, 14 warnings and 0 page errors that no check allowed; 43 lines allowed; 41 Rust pages
+s4_submit chromium 168/168
+  K-02 Rust-page console: 14 errors, 9 warnings and 0 page errors that no check allowed; 22 lines allowed; 21 Rust pages
+s5_composer chromium 383/383
+  K-02 Rust-page console: 21 errors, 0 warnings and 0 page errors that no check allowed; 16 lines allowed; 33 Rust pages
+s6_images chromium 183/183
+  K-02 Rust-page console: 2 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 4 Rust pages
+s7_render chromium 98/98
+  K-02 Rust-page console: 7 errors, 0 warnings and 0 page errors that no check allowed; 6 lines allowed; 6 Rust pages
+s8_notify chromium 372/372
+  K-02 Rust-page console: 11 errors, 16 warnings and 0 page errors that no check allowed; 10 lines allowed; 46 Rust pages
+s9_settings chromium 345/345
+  K-02 Rust-page console: 20 errors, 21 warnings and 0 page errors that no check allowed; 0 lines allowed; 23 Rust pages
+s10_theme chromium 175/178
+  K-02 Rust-page console: 1 errors, 2 warnings and 0 page errors that no check allowed; 27 lines allowed; 26 Rust pages
+  [chromium] I-04 FAIL  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (50 frames in the Rust page, 55 in the old page, 47 equal)
+  [chromium] I-03 FAIL  old dark: the loop comes back to its first frame within 7.5 s  (50 different frames)
+  [chromium] I-04 FAIL  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (57 frames in the Rust page, 50 in the old page, 49 equal)
+s11_story chromium 77/77
+  K-02 Rust-page console: 0 errors, 3 warnings and 0 page errors that no check allowed; 6 lines allowed; 4 Rust pages
+s12_pages chromium 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y chromium 24/24
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a chromium 231/231
+  K-02 Rust-page console: 32 errors, 0 warnings and 0 page errors that no check allowed; 12 lines allowed; 12 Rust pages
+g_page_b chromium 103/103
+  K-02 Rust-page console: 1 errors, 0 warnings and 0 page errors that no check allowed; 8 lines allowed; 8 Rust pages
+g_page_c chromium 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+s1_foundation webkit 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 7 Rust pages
+s2_live webkit 45/45
+  K-02 Rust-page console: 40 errors, 8 warnings and 0 page errors that no check allowed; 21 lines allowed; 17 Rust pages
+s3_tabs webkit 32/32
+  K-02 Rust-page console: 3 errors, 14 warnings and 0 page errors that no check allowed; 43 lines allowed; 41 Rust pages
+s4_submit webkit 164/164
+  K-02 Rust-page console: 14 errors, 9 warnings and 0 page errors that no check allowed; 21 lines allowed; 20 Rust pages
+s5_composer webkit 378/378
+  K-02 Rust-page console: 21 errors, 0 warnings and 0 page errors that no check allowed; 16 lines allowed; 33 Rust pages
+s6_images webkit 184/184
+  K-02 Rust-page console: 2 errors, 0 warnings and 0 page errors that no check allowed; 1 lines allowed; 4 Rust pages
+s7_render webkit 98/98
+  K-02 Rust-page console: 7 errors, 0 warnings and 0 page errors that no check allowed; 6 lines allowed; 6 Rust pages
+s8_notify webkit 372/372
+  K-02 Rust-page console: 11 errors, 16 warnings and 0 page errors that no check allowed; 10 lines allowed; 46 Rust pages
+s9_settings webkit 344/344
+  K-02 Rust-page console: 19 errors, 20 warnings and 0 page errors that no check allowed; 0 lines allowed; 23 Rust pages
+s10_theme webkit 178/178
+  K-02 Rust-page console: 0 errors, 2 warnings and 0 page errors that no check allowed; 12 lines allowed; 26 Rust pages
+s11_story webkit 77/77
+  K-02 Rust-page console: 0 errors, 3 warnings and 0 page errors that no check allowed; 6 lines allowed; 4 Rust pages
+s12_pages webkit 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y webkit 24/24
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a webkit 231/231
+  K-02 Rust-page console: 39 errors, 0 warnings and 0 page errors that no check allowed; 12 lines allowed; 12 Rust pages
+g_page_b webkit 103/103
+  K-02 Rust-page console: 5 errors, 0 warnings and 0 page errors that no check allowed; 8 lines allowed; 8 Rust pages
+g_page_c webkit 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+
+Q19-browser-k-matrix-both.txt
+k_matrix chromium 109/109
+  K-02 no Rust page was opened through openPage
+k_matrix webkit 108/108
+  K-02 no Rust page was opened through openPage
+
+Q20-audit-links.txt
+checked 568 distinct backtick tokens; 0 problems
+
+Q21-warning-scan.txt
+Q11-cargo-audit.txt:5:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:8:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:11:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:14:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:17:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:20:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:23:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:26:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:29:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:32:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:35:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:38:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:41:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:44:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:47:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:50:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:53:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:56:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:59:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:62:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:65:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:68:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:71:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:74:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:77:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:80:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:83:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:86:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:89:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+Q11-cargo-audit.txt:92:error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe
+matches: 0  (1 means none)
+
+Q22-state-after.txt
+35fcc9bb75c64a7aa26ea3fa4e88c98dce45c8e9
+10:29  up 7 days, 16:53, 2 users, load averages: 6.30 6.79 7.91
+
+
+# ---- round9 ----
+
+$ [round9] the ninth Mac round (final-rerun9.sh), a partial one, the summary of its stages (evidence/final/round9/)
+== Q00-state 12:10:19
+   exit 0 after 0 s
+== Q00b-rust-unchanged 12:10:19
+   exit 0 after 0 s
+== Q01-main-untouched 12:10:19
+   exit 0 after 0 s
+== Q02-no-python-files 12:10:19
+   exit 0 after 0 s
+== Q03-fmt 12:10:19
+   exit 0 after 3 s
+== Q04-clippy 12:10:22
+   exit 0 after 17 s
+== Q05-build 12:10:39
+   exit 0 after 164 s
+== Q05c-size-gate 12:13:23
+   exit 0 after 6 s
+== Q10b-python-sdk-client 12:13:29
+   exit 0 after 1 s
+== Q11-cargo-audit-advisories 12:13:30
+   exit 0 after 2 s
+== Q12-wheel-macos-arm64 12:13:32
+   exit 0 after 145 s
+== Q14-cutover-evidence 12:15:57
+   exit 0 after 14 s
+== Q15-ci-tools 12:16:11
+   exit 0 after 11 s
+== Q16-pytest 12:16:22
+   exit 0 after 64 s
+== Q17-pre-commit 12:17:26
+   exit 0 after 7 s
+== Q18b-browser-s10-both 12:17:33
+   exit 0 after 278 s
+== Q20-audit-links 12:22:11
+   exit 1 after 2 s
+== Q21-warning-scan 12:22:13
+   exit 0 after 0 s
+== Q22-state-after 12:22:13
+   exit 0 after 0 s
+== all stages ended 12:22:13
+
+Q00-state.txt
+3772a2e8f9932ddaaaa4ae507d0f37e6e76c8f8e
+2026-12-05T12:10:04+08:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+v24.22.1
+uv 0.13.12 (Homebrew 2026-12-01 aarch64-apple-darwin)
+Darwin Sigma 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+16
+12:10  up 7 days, 18:34, 2 users, load averages: 11.93 11.55 10.40
+--- the commits after round 8 (35fcc9bb):
+3772a2e8 docs: bring the size figures of the performance pages, the plan and the cutover ledger up to date
+8fbce8c4 docs(rust-rewrite): record review round 9 and the mutation proofs that answer it
+ae818fa0 test(docs): pin what round 9 found unpinned, and say the yank step and the shell forms
+568d8e97 docs(rust-rewrite): audit text for the release flow, the Windows target, the RustSec audit and the s10 finding
+b107dbda docs(rust-rewrite): Windows target run 2 and the reproduction of the unstripped build
+3458e4c9 docs(rust-rewrite): keep Linux run 9, Mac round 8 and the s10 frame-rate investigation
+e749f241 test(browser): start Chromium without the frame rate limit in the theme script
+62f48208 docs(readme): tell a Windows builder about NASM, and guard the note against the workflow
+c8ada8e7 docs(rust-rewrite): record review round 8, correct the round 6 account, keep the partial reports
+693406b6 docs(release): say what to do when both publish jobs are red, and how to run one job
+abcf2f24 docs(rust-rewrite): record review rounds 6 and 7, the objcopy cause, the audit of the yanked check and the Windows-target run
+8c87925a fix(release): anchor the wheel names at the version, refuse extra files in dist, and say what each registry holds
+66e0cf6c docs(rust-rewrite): remove the text that the audit said twice, and guard against it
+9d3c9017 docs(release): tell the reader to look at what the registries hold before a re-run, and list the whole make ci
+b049ccce fix(tools): show the server's stderr when the Python SDK client stops on an error
+f4684e9d fix(release): pin cargo-audit, anchor the wheel-set check, keep rustup from fetching the pinned toolchain
+--- files that differ from round 8 and are not under docs/:
+.github/workflows/release.yml
+README.md
+README.zh-CN.md
+scripts/README.md
+tests/test_browser_scripts_frame_rate.py
+tests/test_dependency_audit_r454.py
+tests/test_docs_say_what_the_code_does.py
+tests/test_github_actions_setup_uv_pinned.py
+tests/test_rewrite_audit_has_no_repeated_prose.py
+tests/test_wheel_recipe_and_matrix_agree.py
+tools/browser/README.md
+tools/browser/s10_theme.mjs
+tools/mcp-clients/python_sdk.py
+
+Q00b-rust-unchanged.txt
+files: 0  (0 means round 8 holds for the Rust side)
+
+Q01-main-untouched.txt
+ok    this tree is the worktree of branch rust-rewrite (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust)
+ok    main is on the commit the rewrite started from (084c664f)
+ok    main has the same number of changed paths (83)
+ok    the patch of the text files equals the packed patch (sha256 00b885b4f66d1b8d)
+ok    the untracked source files equal the packed copies (8 of 8)
+
+Q02-no-python-files.txt
+matches: 1  (1 means none)
+
+Q03-fmt.txt
+
+Q04-clippy.txt
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.97s
+
+Q05-build.txt
+/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent  20378816 bytes
+build exit: 0
+symbols:      255
+
+Q05c-size-gate.txt
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137195       20183       16606
+app_bg.wasm     1291658      506012      402420
+total           1430551      527101      419727
+budget 430 KB = 430000 bytes brotli: ok
+
+Q10b-python-sdk-client.txt
+binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+ok   initialize: protocol 2025-11-25, server AI Intervention Agent MCP 1.9.2
+ok   tools/list: ['interactive_feedback'], 22 parameters
+ok   resources/read: ['aiia://server/info'], keys ['build', 'error_stats', 'fastmcp', 'interactive_feedback', 'middleware']
+ok   empty message: code -32602: Invalid params: Invalid argument: message is empty (a blank message co
+ok   tools/call: ['answered with status 200'], '用户输入: typed in the page\n请积极调用 interactive_feedback'
+every check holds
+
+Q11-cargo-audit-advisories.txt
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1617 security advisories (from /Users/xiadengma/.cargo/advisory-db)
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+
+Q12-wheel-macos-arm64.txt
+📦 Built wheel to /private/tmp/aiia-wheels-r9-1796443819/ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+-rw-r--r--  1 xiadengma  wheel  10671574 Dec  5 12:15 ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+ok   install: ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl into a new virtual environment
+     every check holds
+every check holds
+
+Q14-cutover-evidence.txt
+partial	1	31
+fate	files	cases
+drop-with-js	39	653
+drop-with-python	19	1301
+keep	242	3185
+port-to-rust	53	2296
+rewrite	140	3300
+
+Q15-ci-tools.txt
+failed commands: 0
+
+Q16-pytest.txt
+6362 passed, 3 skipped, 1340 subtests passed in 64.43s (0:01:04)
+
+Q17-pre-commit.txt
+
+Q18b-browser-s10-both.txt
+s10_theme chromium 178/178
+  K-02 Rust-page console: 1 errors, 2 warnings and 0 page errors that no check allowed; 6 lines allowed; 26 Rust pages
+s10_theme webkit 178/178
+  K-02 Rust-page console: 0 errors, 2 warnings and 0 page errors that no check allowed; 24 lines allowed; 26 Rust pages
+
+Q20-audit-links.txt
+checked 715 distinct backtick tokens; 2 problems
+  config/files.rs: path missing
+  round8/: dir missing
+
+Q20b-audit-links-final.txt
+checked 742 distinct backtick tokens; 0 problems
+
+Q21-warning-scan.txt
+matches: 1  (1 means none)
+
+Q22-state-after.txt
+3772a2e8f9932ddaaaa4ae507d0f37e6e76c8f8e
+12:22  up 7 days, 18:46, 2 users, load averages: 7.42 10.00 10.21
+
+```
+
+<!-- round8-blocks:end -->
+
 ### 3. 运行时没有 Python
 
 ```bash
@@ -1265,7 +1890,7 @@ npm notice run eslint .
 ### 11. 记录与审阅
 
 - `decisions.tsv` 与 `decisions/*.tsv` 在分支里，只追加。本文件在分支里。
-- 审阅分八轮，每轮的发现与处置记在 `decisions.tsv` 里以 `review` 开头的行。第 4 轮审的是第 4 轮 Mac 之后的三处测试修法，第 5 轮审的是第 4 轮审阅之后的四个提交（`f0fa756b`、`b200aa9a`、`2744e82a`、`1e457d02`），第 6 轮审的是发布流程、Windows 目标与审计的六个提交（`9f7699ab` 到 `ed772ff9`），第 7 轮审的是回答第 6 轮的四个提交（`f4684e9d` 到 `66e0cf6c`），第 8 轮审的是回答第 7 轮的两个提交（`8c87925a`、`abcf2f24`）。
+- 审阅分九轮，每轮的发现与处置记在 `decisions.tsv` 里以 `review` 开头的行。第 4 轮审的是第 4 轮 Mac 之后的三处测试修法，第 5 轮审的是第 4 轮审阅之后的四个提交（`f0fa756b`、`b200aa9a`、`2744e82a`、`1e457d02`），第 6 轮审的是发布流程、Windows 目标与审计的六个提交（`9f7699ab` 到 `ed772ff9`），第 7 轮审的是回答第 6 轮的四个提交（`f4684e9d` 到 `66e0cf6c`），第 8 轮审的是回答第 7 轮的两个提交（`8c87925a`、`abcf2f24`），第 9 轮审的是第 8 轮之后的五个提交（`693406b6`、`c8ada8e7`、`62f48208`、`e749f241`、`3458e4c9`）。
 
 | 轮 | 区域 | 模型 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
@@ -1291,8 +1916,11 @@ npm notice run eslint .
 | 8 | 回答第 7 轮的两个提交（`8c87925a`、`abcf2f24`） | GLM 5.3 | 可以签收，附备注。3 条 P3：证据路径指向终版运行才有的文件（F1）；macOS 一段的守卫在写死标签之后要改测试（F2）；中文测试的分隔标记在中文页里不存在（F3）。属实，已修（`693406b6`；F1 的文件随终版运行补上）。它另外猜了三处，都不是缺陷，决定行写了回答 | `decisions.tsv:182`，`evidence/reviews/round8-answers-glm.md` |
 | 8 | 同上 | Muse Wonder | 不能签收（F1 P2）。4 条：两个 publish job 都红时恢复页没有对应的规则（F1）；Open VSX 一条可以删掉而测试仍绿，页面也没说怎么只重跑一个 job（F2）；README 与一条决定行说六条发现修在四个提交里，实际第四个是我自己发现的问题（F3）；两处证据路径指向还没有的文件（F4，与 GLM F1 同）。都属实，已在 `693406b6` 与 `c8ada8e7` 里修，14 个新的变异证明在 `evidence/review8-guard-mutations.txt` | `decisions.tsv:182`、`183`、`184`，`evidence/reviews/round8-answers-muse.md` |
 | 8 | 同上 | DeepSeek V4.1 Flash、Gemini 3.1 Pro | 没有请：它们在第 6 轮与第 7 轮都超时且没有报告，第三次超时说明不了什么。这是我在用户不在时的决定 | `decisions.tsv:182` |
+| 9 | 第 8 轮之后的五个提交（`693406b6`、`c8ada8e7`、`62f48208`、`e749f241`、`3458e4c9`） | GLM 5.3 | 可以签收，附备注。3 条 P3：频率守卫没有固定任何数字（R9-1）；证据 README 里「一个 I-04 失败」实为两个（R9-2）；CPU 的「均值 8 %」实为 8.5、9.2 和 11.0（R9-3）。属实，已在 `ae818fa0` 里修；Muse 的同类发现一起，共 36 个变异证明，全部被抓住，在 `evidence/review9-guard-mutations.txt`。它另外猜了一处：「少于约 24 帧会漏帧」没有原始文件。README 与脚本注释现在写「是循环速率的两倍，低于它可能漏帧」 | `decisions.tsv:190`，`evidence/reviews/round9-five-commits-glm.md` |
+| 9 | 同上 | Muse Wonder | 可以签收，附备注。6 条：F1、F4 P2，F2、F3、F5、F6 P3。恢复页的守卫找标记而不看后面的建议（F1）；PyPI 先于其他注册表的句子和 macOS 文件名的位置没有被固定（F2）；NASM 的守卫看子串，「不需要 NASM」也能通过（F3）；浏览器启动的守卫只认 `playwright[...].launch(`，点号写法能绕过（F4）；F5 与 GLM R9-1 同，F6 与 GLM R9-2 同。都属实，已在 `ae818fa0` 里修。它的两个猜测（两条红的段落没写撤回这一步；NASM 的话没给 Windows 命令行的写法）是文字缺口，也已补。第二个变异脚本第一次跑时有一个没被抓住（中文 README 说不需要 NASM：守卫的子串是否定句的一部分），守卫改后重跑 20/20，两次的输出都留着 | `decisions.tsv:190`，`evidence/reviews/round9-five-commits-muse.md`，`evidence/review9-guard-mutations.txt` |
+| 9 | 同上 | DeepSeek V4.1 Flash、Gemini 3.1 Pro | 没有请：理由同第 8 轮，是我在用户不在时的决定 | `decisions.tsv:190` |
 
-第 3 轮的 A 与 C 区由 Muse 与 GLM 补审，替掉掉线的 Gemini 与 DeepSeek，用户在 12 月 4 日同意。写代码的模型是 Claude（Anthropic）。Muse（Meta）、GLM（Z.ai）、DeepSeek、Gemini（Google）与它不同厂商。Claude Sonnet 5.5 审的 B 数据层与写代码的模型同一厂商，只当补充，不算异厂商审阅，所以 B 数据层（任务队列、配置、通知、图片）在第 3 轮又由 Muse 审了一遍（上表第 3 轮的 B 数据层一行）。这一轮是我在用户说「按计划继续」之后，按「需要用户决定的事」第 9 项当时的推荐做的，没有单独再问（见「过程中的例外」）。它找到 B1，是真缺陷，我改了产品代码，所以终版验证在新提交上又跑了一遍（见判据 2 与「取证提交」）。各区域的异厂商审阅者：A 区 Muse，B 网页层 GLM，B 数据层 Muse（加 Claude 的补充），C 区 GLM（加 DeepSeek 的部分结果），D 区 Muse，E 区 GLM，测试修法（第 4 轮与第 5 轮）GLM 与 Muse 各两份。最后的修法提交 `6d6d00ee` 没有另一个厂商再审过：它在三个文件里加 52 行、删 21 行，由六个变异证明和第 8 遍 Linux、第 7 轮 Mac 覆盖。Gemini 审 A 区失败两次，没有产出。
+第 3 轮的 A 与 C 区由 Muse 与 GLM 补审，替掉掉线的 Gemini 与 DeepSeek，用户在 12 月 4 日同意。写代码的模型是 Claude（Anthropic）。Muse（Meta）、GLM（Z.ai）、DeepSeek、Gemini（Google）与它不同厂商。Claude Sonnet 5.5 审的 B 数据层与写代码的模型同一厂商，只当补充，不算异厂商审阅，所以 B 数据层（任务队列、配置、通知、图片）在第 3 轮又由 Muse 审了一遍（上表第 3 轮的 B 数据层一行）。这一轮是我在用户说「按计划继续」之后，按「需要用户决定的事」第 9 项当时的推荐做的，没有单独再问（见「过程中的例外」）。它找到 B1，是真缺陷，我改了产品代码，所以终版验证在新提交上又跑了一遍（见判据 2 与「取证提交」）。各区域的异厂商审阅者：A 区 Muse，B 网页层 GLM，B 数据层 Muse（加 Claude 的补充），C 区 GLM（加 DeepSeek 的部分结果），D 区 Muse，E 区 GLM，测试修法（第 4 轮与第 5 轮）GLM 与 Muse 各两份。第 5 轮审阅之后的修法提交 `6d6d00ee` 自己没有另一个厂商审过：它在三个文件里加 52 行、删 21 行，由六个变异证明覆盖；它在第 6 到 9 轮审阅者读的树里。发布流程、Windows 目标、审计与随后的回答（第 6 到 9 轮）由 GLM 与 Muse 各审一份；DeepSeek 与 Gemini 在第 6、7 轮超时，第 8、9 轮没有请。第 9 轮之后写的文字（本文件的终版、终版证据的整理、`ae818fa0` 之后的提交）没有另一个厂商读过。Gemini 审 A 区失败两次，没有产出。
 
 ## 有意与基线不同的地方
 

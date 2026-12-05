@@ -1,0 +1,229 @@
+# original first line: #!/usr/bin/env python3
+"""Add the ninth Linux run, the Windows-target runs and the eighth and ninth Mac rounds to docs/rust-rewrite/audit.md.
+
+usage: audit-round8-blocks.py [--root <worktree>]
+
+Reads the raw logs under docs/rust-rewrite/evidence/final/{linux-run9,windows-run1,windows-run2,round8,round9}
+and writes whole lines of them into the audit between the markers `round8-blocks:begin` and `round8-blocks:end`,
+which follow the block of the earlier rounds. A folder that is not there yet is left out. Running it again
+replaces the block between the markers, so it is safe to run again; it checks that a second run changes nothing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import re
+import sys
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--root", default="/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+args = parser.parse_args()
+ROOT = pathlib.Path(args.root)
+FINAL = ROOT / "docs/rust-rewrite/evidence/final"
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+PREVIOUS_END = "<!-- round4-blocks:end -->"
+BEGIN = "<!-- round8-blocks:begin -->"
+END = "<!-- round8-blocks:end -->"
+
+
+def lines(path: pathlib.Path) -> list[str]:
+    return path.read_text(errors="replace").splitlines()
+
+
+def test_sum(path: pathlib.Path) -> str:
+    passed = failed = ignored = runs = 0
+    for line in lines(path):
+        m = re.match(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;", line)
+        if m:
+            runs += 1
+            passed += int(m.group(1))
+            failed += int(m.group(2))
+            ignored += int(m.group(3))
+    return f"{runs} test binaries and doc-test runs: {passed} passed, {failed} failed, {ignored} ignored"
+
+
+def grep(path: pathlib.Path, pattern: str, limit: int | None = None) -> list[str]:
+    out = [line for line in lines(path) if re.search(pattern, line)]
+    return out[:limit] if limit else out
+
+
+FAILING = r"^test .* FAILED$|panicked at|Address already in use|^Port \d+ is in use|^test result: FAILED"
+
+
+def linux_block(folder: str, note: str) -> list[str]:
+    d = FINAL / folder
+    out = [f"$ [{folder}] commit {(d / 'commit.txt').read_text().strip()}  ({note}; the logs are in evidence/final/{folder}/)"]
+    out += lines(d / "summary.txt")
+    out.append("")
+    out.append("06-test.log (the sum is added up from the `test result:` lines)")
+    out.append(test_sum(d / "06-test.log"))
+    failing = grep(d / "06-test.log", FAILING)
+    if failing:
+        out.append("the failed tests and the lines of their panics")
+        out += failing
+    out.append("")
+    out.append("04-size-gate.log")
+    out += lines(d / "04-size-gate.log")[-3:]
+    out.append("")
+    out.append("07-contract-verify.log")
+    out += grep(d / "07-contract-verify.log", r"scenarios: ")
+    out.append("")
+    out.append("08-mcp-verify.log and 09-mcp-slow.log")
+    out += grep(d / "08-mcp-verify.log", r"scenarios: ")
+    out += grep(d / "09-mcp-slow.log", r"scenarios: ")
+    out.append("")
+    out.append("10-coverage.log")
+    out += grep(d / "10-coverage.log", r"^\d+ of \d+ routes")
+    out.append("")
+    out.append("11-e2e.log")
+    out += grep(d / "11-e2e.log", r"^total \d+")
+    cargo_audit = d / "12-cargo-audit.log"
+    if cargo_audit.exists():
+        out.append("")
+        out.append("12-cargo-audit.log (the whole file: the yanked check asked crates.io about every crate, and every answer came)")
+        out += lines(cargo_audit)
+    return out
+
+
+def windows_block(folder: str, note: str) -> list[str]:
+    d = FINAL / folder
+    out = [f"$ [{folder}] commit {(d / 'commit.txt').read_text().strip()}  ({note}; the logs are in evidence/final/{folder}/)"]
+    out += lines(d / "summary.txt")
+    return out
+
+
+def mac_block(folder: str, title: str, stages: list[tuple[str, str, int | None]]) -> list[str]:
+    d = FINAL / folder
+    out = [f"$ [{folder}] {title}, the summary of its stages (evidence/final/{folder}/)"]
+    out += lines(d / "summary.txt")
+    out.append("")
+    for name, pattern, limit in stages:
+        path = d / f"{name}.txt"
+        if not path.exists():
+            continue
+        out.append(f"{name}.txt")
+        if pattern == "SUM":
+            out.append(test_sum(path))
+            out += grep(path, FAILING)
+        elif pattern == "ALL":
+            out += lines(path)
+        elif pattern == "TAIL":
+            out += lines(path)[-(limit or 5):]
+        else:
+            out += grep(path, pattern, limit)
+        out.append("")
+    return out
+
+
+BROWSER_LINE = r"^(s\d+_|g_|k_)\w+ (chromium|webkit) \d+/\d+|^\s+\[(chromium|webkit)\] \S+ FAIL|^\s+K-0[23]"
+
+ROUND8 = [
+    ("Q00-state", "ALL", None),
+    ("Q01-main-untouched", "ALL", None),
+    ("Q02-no-python-files", "ALL", None),
+    ("Q03-fmt", "ALL", None),
+    ("Q04-clippy", "TAIL", 2),
+    ("Q05-build", r"^build exit|release/ai-intervention-agent\s+\d+ bytes|^symbols:|^warning|^error", None),
+    ("Q05b-lottie-scan", r"^2 file|result:", None),
+    ("Q05c-size-gate", r"^(boot|app|total|budget)|^file ", None),
+    ("Q06-test", "SUM", None),
+    ("Q06b-timing-tests", r"^test result:", None),
+    ("Q07-contract-verify-release", r"scenarios: ", None),
+    ("Q08-contract-coverage", r"^\d+ of \d+ routes", None),
+    ("Q09-mcp-verify-release", r"scenarios: ", None),
+    ("Q10-e2e", r"^total \d+", None),
+    ("Q10b-python-sdk-client", "ALL", None),
+    ("Q12-wheel-macos-arm64", r"\.whl|every check holds", None),
+    ("Q13-vscode-connect", r"^checks \d+", None),
+    ("Q14-cutover-evidence", r"^(drop|keep|port|rewrite|fate|partial)", None),
+    ("Q15-ci-tools", r"^failed commands", None),
+    ("Q16-pytest", r"\d+ passed", None),
+    ("Q17-pre-commit", r"Failed|failed", None),
+    ("Q18-browser-all-both", BROWSER_LINE, None),
+    ("Q19-browser-k-matrix-both", BROWSER_LINE, None),
+    ("Q20-audit-links", "ALL", None),
+    ("Q21-warning-scan", "ALL", None),
+    ("Q22-state-after", "ALL", None),
+]
+
+ROUND9 = [
+    ("Q00-state", "ALL", None),
+    ("Q00b-rust-unchanged", "ALL", None),
+    ("Q01-main-untouched", "ALL", None),
+    ("Q02-no-python-files", "ALL", None),
+    ("Q03-fmt", "ALL", None),
+    ("Q04-clippy", "TAIL", 2),
+    ("Q05-build", r"^build exit|release/ai-intervention-agent\s+\d+ bytes|^symbols:|^warning|^error", None),
+    ("Q05c-size-gate", r"^(boot|app|total|budget)|^file ", None),
+    ("Q10b-python-sdk-client", "ALL", None),
+    ("Q11-cargo-audit-advisories", "ALL", None),
+    ("Q12-wheel-macos-arm64", r"\.whl|every check holds", None),
+    ("Q14-cutover-evidence", r"^(drop|keep|port|rewrite|fate|partial)", None),
+    ("Q15-ci-tools", r"^failed commands", None),
+    ("Q16-pytest", r"\d+ passed", None),
+    ("Q17-pre-commit", r"Failed|failed", None),
+    ("Q18b-browser-s10-both", BROWSER_LINE, None),
+    ("Q20-audit-links", "ALL", None),
+    ("Q20b-audit-links-final", "ALL", None),
+    ("Q21-warning-scan", "ALL", None),
+    ("Q22-state-after", "ALL", None),
+]
+
+
+def build_block() -> str:
+    block = [BEGIN, ""]
+    block += [
+        "第 9 遍 Linux 运行、两次 Windows 目标运行与第 8、9 轮 Mac 的结果如下，原样取自 `evidence/final/` 里的日志。"
+        "第 8 轮 Mac 的 `Q18` 有一个脚本（`s10_theme`，Chromium）178 项里过了 175 项；原因、修法与重跑见判据 9 的「第 8 轮 Mac 里的 `s10_theme`（Chromium）」一段与 `evidence/final/s10-frame-rate/`，修好之后的运行是第 9 轮的 `Q18b`；"
+        "`Q11` 的完整日志在 `evidence/final/cargo-audit/host-round8-Q11.txt`，没有放进这里。",
+        "",
+        "```",
+    ]
+    wanted = [
+        ("windows-run1", lambda: windows_block("windows-run1", "the first Windows-target run, x86_64-pc-windows-gnu, in the Linux container")),
+        ("linux-run9", lambda: linux_block("linux-run9", "the ninth Linux run, docker rust:1.94.0-trixie, user runner, 6 CPUs")),
+        ("windows-run2", lambda: windows_block("windows-run2", "the second Windows-target run, on the last commit")),
+        ("round8", lambda: mac_block("round8", "the eighth Mac round (final-rerun8.sh), a full one", ROUND8)),
+        ("round9", lambda: mac_block("round9", "the ninth Mac round (final-rerun9.sh), a partial one", ROUND9)),
+    ]
+    first = True
+    for folder, make in wanted:
+        if not (FINAL / folder).is_dir():
+            continue
+        if not first:
+            block.append("")
+        first = False
+        block.append(f"# ---- {folder} ----")
+        block.append("")
+        block += make()
+    block += ["```", "", END]
+    return "\n".join(block)
+
+
+def apply(text: str) -> str:
+    block = build_block()
+    if BEGIN in text and END in text:
+        head = text[: text.index(BEGIN)]
+        tail = text[text.index(END) + len(END):]
+        return head + block + tail
+    if PREVIOUS_END not in text:
+        sys.exit("the marker of the earlier block is not in the audit")
+    index = text.index(PREVIOUS_END) + len(PREVIOUS_END)
+    return text[:index] + "\n\n" + block + text[index:]
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    once = apply(text)
+    twice = apply(once)
+    if twice != once:
+        sys.exit("the second pass changed the text: the block is not stable")
+    if once == text:
+        print("nothing changed")
+        return
+    AUDIT.write_text(once, encoding="utf-8")
+    print("block written")
+
+
+main()
