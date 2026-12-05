@@ -1,0 +1,76 @@
+# original first line: #!/bin/bash
+# usage: final-rerun8.sh <outdir>
+# The eighth round of the final verification, on the Mac, a full one. Round 4 (7aa7447a) was the last full round. Since
+# then these changed: tests and one product file (round 5 to 7), and in this stretch the Windows build gates in the
+# tests and in aiia-contract, Logging::set_sink, the Cargo features of aiia-ui, the audit, the release workflow and its
+# packaging. Cargo.lock changed too: pin-project-lite 0.2.19 replaces the yanked 0.2.18, and that changes the page
+# (app_bg.wasm 1,289,077 to 1,291,658 bytes). So the page that the earlier browser rounds saw is not the page of the
+# final commit. This round therefore runs every stage again, the whole browser suite in both engines and the K matrix
+# included, and it builds the macOS arm64 wheel of the release workflow and runs the smoke script on it.
+# Raw output of each stage goes to <outdir>/<stage>.txt, one line per stage to <outdir>/summary.txt. The tree must be
+# clean, so that the evidence names a commit.
+# What differs from round 7: DYLD_FALLBACK_LIBRARY_PATH is set for the whole run (the rustup proxy of rust-objcopy
+# aborted without it and printed a warning), node is on PATH (fnm loads it lazily, so a script shell did not have it),
+# and the last stage scans every log for warning, error and panic lines.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+cd "$repo" || exit 1
+OUT=${1:?usage: final-rerun8.sh <outdir>}
+mkdir -p "$OUT"
+: > "$OUT/summary.txt"
+if [ -n "$(git status --porcelain)" ]; then echo "the tree is not clean" >&2; git status --porcelain >&2; exit 1; fi
+
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+export PATH="$TOOLCHAIN/bin:$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$TOOLCHAIN/lib:$HOME/lib:/usr/local/lib:/usr/lib"
+hash -r
+export CARGO_TARGET_DIR=${AIIA_TARGET:-/private/tmp/aiia-target-lead-1100}
+export CARGO_BUILD_JOBS=8
+export UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw
+ORACLE_ROOT=/private/tmp/aiia-oracle
+ORACLE_PY=$repo/.venv/bin/python
+RELEASE=$CARGO_TARGET_DIR/release/ai-intervention-agent
+WHEELS=/private/tmp/aiia-wheels-r8-$(date +%s)
+# The Rust checks run with no Python variable: a test that needs the oracle must skip, never pass.
+unset AIIA_ORACLE_PYTHON AIIA_ORACLE_ROOT AIIA_CANDIDATE_BIN AIIA_RUST_BINARY
+oracle='export AIIA_ORACLE_ROOT='"$ORACLE_ROOT"' AIIA_ORACLE_PYTHON='"$ORACLE_PY"' AIIA_RUST_BINARY='"$RELEASE"';'
+
+stage() {
+  local name=$1; shift
+  local start=$SECONDS
+  echo "== $name $(date +%T)" >> "$OUT/summary.txt"
+  bash -c "$*" > "$OUT/$name.txt" 2>&1
+  local rc=$?
+  echo "   exit $rc after $((SECONDS - start)) s" >> "$OUT/summary.txt"
+  return 0
+}
+
+stage Q00-state 'git rev-parse HEAD; git log -1 --format=%cI; rustc -V; cargo -V; node -v; uv --version; uname -a; sysctl -n hw.ncpu; uptime; echo "--- code, page, contract and lock files that differ from the last full round (round 4, 7aa7447a):"; git diff --stat 7aa7447a HEAD -- crates src contract Cargo.toml Cargo.lock rust-toolchain.toml xtask | cat; echo "--- files that differ from the last commit of code before this stretch (6d6d00ee) and are not under docs/:"; git diff --name-only 6d6d00ee HEAD | rg -v "^docs/"; echo "--- the commits after 6d6d00ee:"; git log --oneline 6d6d00ee..HEAD | cat'
+stage Q01-main-untouched 'tools/check-main-untouched.sh'
+stage Q02-no-python-files 'git ls-files src crates | rg "\.py$"; echo "matches: $?  (1 means none)"'
+stage Q03-fmt 'cargo fmt --all -- --check'
+stage Q04-clippy 'cargo clippy --workspace --all-targets -- -D warnings'
+stage Q05-build "cargo xtask build; echo \"build exit: \$?\"; ls -l $RELEASE; echo \"symbols: \$(nm $RELEASE 2>/dev/null | wc -l)\""
+stage Q05b-lottie-scan 'cargo xtask lottie-scan'
+stage Q05c-size-gate 'cargo xtask size-gate; cat crates/ai-intervention-agent/assets/wasm/manifest.json'
+stage Q06-test 'cargo test --workspace --no-fail-fast'
+stage Q06b-timing-tests 'cargo test -p ai-intervention-agent --test mcp_exit_path --test vectors_notify_bark_wire --test ports_check'
+stage Q07-contract-verify-release "cargo xtask contract verify --binary $RELEASE"
+stage Q08-contract-coverage 'cargo xtask contract coverage'
+stage Q09-mcp-verify-release "cargo xtask contract mcp-verify --slow --binary $RELEASE"
+stage Q10-e2e 'cargo xtask e2e'
+stage Q10b-python-sdk-client "$ORACLE_PY tools/mcp-clients/python_sdk.py $RELEASE"
+stage Q11-cargo-audit 'cargo-audit audit'
+stage Q12-wheel-macos-arm64 "mkdir -p $WHEELS && (cd packaging/pypi && uvx --from 'maturin==1.16.0' maturin build --release --locked --out $WHEELS) && ls -l $WHEELS && /private/tmp/aiia-tools-venv/bin/python packaging/pypi/smoke_wheel.py $WHEELS/*.whl --expect-version 1.9.2 --mcp-client tools/mcp-clients/python_sdk.py"
+stage Q13-vscode-connect "$oracle tools/vscode-connect/run.sh"
+stage Q14-cutover-evidence 'uv run python tools/cutover/check_evidence.py --all; uv run python tools/cutover/run.py files-check; uv run python tools/cutover/run.py stats'
+stage Q15-ci-tools 'bash /private/tmp/ci-tools.sh'
+stage Q16-pytest 'uv run pytest -q -o log_cli=false -n 4 --dist=loadfile'
+stage Q17-pre-commit 'uv run pre-commit run --all-files'
+stage Q18-browser-all-both "$oracle tools/browser/run-all.sh"
+stage Q19-browser-k-matrix-both "$oracle tools/browser/run-all.sh --only k_matrix"
+stage Q20-audit-links 'python3 /private/tmp/audit-check/links.py'
+stage Q21-warning-scan "cd $OUT && rg -n -e '^\\s*(warning|error)(\\[[A-Za-z0-9_]+\\])?:' -e 'panicked at' -e 'warnings summary' -e 'Traceback \\(most recent call last\\)' -e 'level switched' -e 'DeprecationWarning' -e 'SIGABRT' Q*.txt; echo \"matches: \$?  (1 means none)\""
+stage Q22-state-after 'git status --porcelain; git rev-parse HEAD; uptime'
+echo "== all stages ended $(date +%T)" >> "$OUT/summary.txt"

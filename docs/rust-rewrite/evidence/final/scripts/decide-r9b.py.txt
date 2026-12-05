@@ -1,0 +1,42 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision row for the second Windows-target run and the reproduction of the unstripped build.
+
+Run once in the scratch worktree. It refuses to run twice (it looks for its first row).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+FIRST = "Windows target run 2 on 3458e4c9 and the unstripped build reproduced on the same sources"
+
+ROWS = [
+    (
+        "final verification",
+        FIRST,
+        "Windows target run 1 was on ed772ff9. The Rust sources, the lock file and the packaging files have not changed since 35fcc9bb, but the audit should name the last commit, so the checks ran again: cargo check, cargo clippy -D warnings (the whole workspace, all targets) and the link of the binary for x86_64-pc-windows-gnu in the Linux container. Eight stages, all exit 0, no warning or error line in any log. The warning of rust-objcopy had an explanation but its figure had no file: the early unstripped binary of 23,480,248 bytes was only in a decision row. So I built the product again the way my early rounds did (the toolchain bin first on PATH, no DYLD variable, a fresh target folder) on 3458e4c9: the warning twice (SIGABRT), a binary of 23,479,384 bytes with 19,778 symbols, against 20,378,816 bytes and 255 symbols in the stripped build of round 8 (35fcc9bb, the same Rust sources).",
+        "docs/rust-rewrite/evidence/final/windows-run2/ (summary.txt, commit.txt); docs/rust-rewrite/evidence/final/objcopy-unstripped-build.txt; docs/rust-rewrite/evidence/rust-objcopy-env.txt (section 6); docs/rust-rewrite/evidence/final/round8/Q05-build.txt",
+        "Windows runtime and the MSVC toolchain stay unverified: the checks only compile, lint and link for the GNU target in a Linux container. The early figure of 23,480,248 bytes has no file; the reproduction replaces it as the evidence.",
+    ),
+]
+
+
+def main() -> int:
+    text = LOG.read_text(encoding="utf-8")
+    if FIRST in text:
+        print("the rows are already there; nothing to do")
+        return 0
+    before = len(text.splitlines())
+    for row in ROWS:
+        subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True)
+    after = len(LOG.read_text(encoding="utf-8").splitlines())
+    print(f"rows added: lines {before + 1} to {after}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

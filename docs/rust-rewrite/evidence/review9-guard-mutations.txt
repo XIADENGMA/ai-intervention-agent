@@ -1,0 +1,143 @@
+Mutation proof for the guards that answer round 9 of the review.
+
+Commit ae818fa0, a clean tree (git status --porcelain printed nothing before and after), worktree fix-r8.
+Each script changes one text, runs the guard tests (pytest -W error), checks that the named test fails, and puts the
+file back from a copy byte for byte (it checks the result; it never uses git checkout). The scripts are in
+final/scripts/review9-frame-rate-mutations.py.txt and final/scripts/review9-guards-mutations.py.txt.
+
+Part 1 runs 16 mutations of the frame-rate guard (tests/test_browser_scripts_frame_rate.py): the nine of the first proof
+(evidence/frame-rate-guard-mutations.txt) and seven new ones for the figures of the README section. 16 caught.
+Part 2 runs 20 mutations of the recovery page, the NASM note and the starts of the browser. 20 caught.
+Part 3 is the first run of part 2, before the commit. It caught 19 and missed one: the Chinese README said that NASM is
+not needed ("不需要"), and the test still passed, because the needle "需要 `PATH` 里有 [NASM]" is a substring of the
+negation. The needle now begins at "`aws-lc-sys`）", and the mutation begins there too. Part 2 is the run after the fix.
+The mutations that Muse used for its findings are in part 2. F1 (an answer of 200 that says to run the job again) is the
+first and second mutation. F2 (the PyPI-first sentence, and where the macOS names are) is the fifth and sixth, and the ninth
+and tenth. F3 (a README that says NASM is not needed) is the twelfth and thirteenth. F4 (a second start of the browser in the
+dot form) is the eighteenth.
+
+== Part 1: the frame-rate guard (mutate-r9a.py)
+baseline: 4 passed in 0.08s
+OK    the flag is misspelled: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before
+OK    WebKit gets the flag too: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before
+OK    Chromium gets no flag: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before
+OK    the function has another name: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before
+OK    the start ignores the options: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_every_browser_start_of_the_script_goes_through_launch_options
+OK    a second start bypasses the options: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_every_browser_start_of_the_script_goes_through_launch_options
+OK    the README names another flag: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_names_the_flag_the_script_and_the_test
+OK    the README drops the name of the test: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_names_the_flag_the_script_and_the_test
+OK    the README section has another heading: 2 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_names_the_flag_the_script_and_the_test
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_keeps_the_figures_and_names_a_folder_that_exists
+OK    the README loses the range of Chromium: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_keeps_the_figures_and_names_a_folder_that_exists
+OK    the README loses the figure of WebKit: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_keeps_the_figures_and_names_a_folder_that_exists
+OK    the README changes the rate of the loop: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_keeps_the_figures_and_names_a_folder_that_exists
+OK    the README changes the number of frames: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_keeps_the_figures_and_names_a_folder_that_exists
+OK    the README changes the rate with the flag: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_keeps_the_figures_and_names_a_folder_that_exists
+OK    the README changes the load of the busy run: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_keeps_the_figures_and_names_a_folder_that_exists
+OK    the README names a folder that does not exist: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_keeps_the_figures_and_names_a_folder_that_exists
+after restore: 4 passed in 0.08s
+
+== Part 2: the recovery page, the NASM note and the starts of the browser (mutate-r9b.py)
+baseline: 184 passed in 1.12s
+OK    en: an answer of 200 says to run the job again: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_gives_the_advice_for_each_answer_of_open_vsx[en]
+OK    zh-CN: an answer of 200 says to run the job again: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_gives_the_advice_for_each_answer_of_open_vsx[zh-C
+OK    en: an answer of 404 loses the one-job re-run: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_gives_the_advice_for_each_answer_of_open_vsx[en]
+OK    zh-CN: an answer of 404 loses the one-job re-run: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_gives_the_advice_for_each_answer_of_open_vsx[zh-C
+OK    en: the two-red paragraph loses PyPI first: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_decides_two_red_jobs_by_pypi_first[en]
+OK    zh-CN: the two-red paragraph loses PyPI first: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_decides_two_red_jobs_by_pypi_first[zh-CN]
+OK    en: the two-red paragraph loses the yank: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_decides_two_red_jobs_by_pypi_first[en]
+OK    zh-CN: the two-red paragraph loses the yank: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_decides_two_red_jobs_by_pypi_first[zh-CN]
+OK    en: the page loses where the macOS names are: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+OK    zh-CN: the page loses where the macOS names are: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+OK    the workflow stops listing dist: 2 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+OK    en README says NASM is not needed: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheReadmesTellAWindowsBuilderAboutNasm::test_both_readmes_say_when_it_is_needed_and_how_to_set_i
+OK    zh-CN README says NASM is not needed: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheReadmesTellAWindowsBuilderAboutNasm::test_both_readmes_say_when_it_is_needed_and_how_to_set_i
+OK    en README turns the condition around: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheReadmesTellAWindowsBuilderAboutNasm::test_both_readmes_say_when_it_is_needed_and_how_to_set_i
+OK    zh-CN README turns the condition around: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheReadmesTellAWindowsBuilderAboutNasm::test_both_readmes_say_when_it_is_needed_and_how_to_set_i
+OK    en README loses the PowerShell form: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheReadmesTellAWindowsBuilderAboutNasm::test_both_readmes_say_when_it_is_needed_and_how_to_set_i
+OK    zh-CN README loses the cmd form: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheReadmesTellAWindowsBuilderAboutNasm::test_both_readmes_say_when_it_is_needed_and_how_to_set_i
+OK    a second start of the browser in the dot form: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_every_browser_start_of_the_script_goes_through_launch_options
+OK    a second start of the browser over two lines: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_every_browser_start_of_the_script_goes_through_launch_options
+OK    the only start is written over two lines: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_every_browser_start_of_the_script_goes_through_launch_options
+after restore: 184 passed in 1.04s
+
+== Part 3: the first run of part 2, before the fix of the Chinese needle
+baseline: 184 passed in 0.50s
+OK    en: an answer of 200 says to run the job again: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_gives_the_advice_for_each_answer_of_open_vsx[en]
+OK    zh-CN: an answer of 200 says to run the job again: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_gives_the_advice_for_each_answer_of_open_vsx[zh-C
+OK    en: an answer of 404 loses the one-job re-run: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_gives_the_advice_for_each_answer_of_open_vsx[en]
+OK    zh-CN: an answer of 404 loses the one-job re-run: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_gives_the_advice_for_each_answer_of_open_vsx[zh-C
+OK    en: the two-red paragraph loses PyPI first: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_decides_two_red_jobs_by_pypi_first[en]
+OK    zh-CN: the two-red paragraph loses PyPI first: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_decides_two_red_jobs_by_pypi_first[zh-CN]
+OK    en: the two-red paragraph loses the yank: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_decides_two_red_jobs_by_pypi_first[en]
+OK    zh-CN: the two-red paragraph loses the yank: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_decides_two_red_jobs_by_pypi_first[zh-CN]
+OK    en: the page loses where the macOS names are: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+OK    zh-CN: the page loses where the macOS names are: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+OK    the workflow stops listing dist: 2 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+OK    en README says NASM is not needed: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheReadmesTellAWindowsBuilderAboutNasm::test_both_readmes_say_when_it_is_needed_and_how_to_set_i
+WRONG zh-CN README says NASM is not needed: 0 red, restored=True
+OK    en README turns the condition around: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheReadmesTellAWindowsBuilderAboutNasm::test_both_readmes_say_when_it_is_needed_and_how_to_set_i
+OK    zh-CN README turns the condition around: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheReadmesTellAWindowsBuilderAboutNasm::test_both_readmes_say_when_it_is_needed_and_how_to_set_i
+OK    en README loses the PowerShell form: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheReadmesTellAWindowsBuilderAboutNasm::test_both_readmes_say_when_it_is_needed_and_how_to_set_i
+OK    zh-CN README loses the cmd form: 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheReadmesTellAWindowsBuilderAboutNasm::test_both_readmes_say_when_it_is_needed_and_how_to_set_i
+OK    a second start of the browser in the dot form: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_every_browser_start_of_the_script_goes_through_launch_options
+OK    a second start of the browser over two lines: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_every_browser_start_of_the_script_goes_through_launch_options
+OK    the only start is written over two lines: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_every_browser_start_of_the_script_goes_through_launch_options
+after restore: 184 passed in 0.82s

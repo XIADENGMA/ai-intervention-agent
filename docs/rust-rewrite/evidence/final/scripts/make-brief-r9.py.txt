@@ -1,0 +1,154 @@
+# original first line: #!/usr/bin/env python3
+"""Write the briefs and run.sh files of review round 9 (GLM and Muse). Prints the job directories.
+
+Round 9 is a narrow round: the five commits after the target of round 8 (abcf2f24). Worktrees are made before
+this script runs (git worktree add --detach <path> <commit>).
+"""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+COMMIT = "3458e4c9"
+
+COMMON = """# Review brief (common part, round 9: the five commits after round 8)
+
+You are an independent reviewer. You come from a different model vendor than the model that wrote this code. Your job is to find real defects before the owner signs off. You do not fix anything. You report.
+
+## What is under review
+
+AI Intervention Agent was a Python program. On the branch `rust-rewrite` it was rewritten as pure Rust: one binary `ai-intervention-agent` and a WebAssembly page written in Rust. The release workflow `.github/workflows/release.yml` builds one wheel per platform with maturin. `tools/browser/` holds a browser suite that runs the old Python page and the new Rust page side by side in Chromium and WebKit (Playwright). `docs/rust-rewrite/` holds the plan, the decision log `decisions.tsv`, the audit and the evidence.
+
+Round 8 of the review (GLM and Muse) read the two commits that answered round 7. The owner answered round 8 and did three more things. Your job: check these five commits, and look for new problems that they brought.
+
+```
+git log --oneline abcf2f24..HEAD
+git diff abcf2f24..HEAD --stat
+git diff abcf2f24..HEAD -- . ':!docs/rust-rewrite'      # the code, test and doc diff (about 240 lines added)
+```
+
+1. `693406b6` (docs and tests): the recovery pages `docs/release-recovery.md` and `docs/release-recovery.zh-CN.md` now say what to do when both publish jobs (PyPI and Open VSX) are red, and how to re-run one job (`gh run view --json jobs`, then `gh run rerun --job`). The macOS paragraph says where the two wheel names are. `tests/test_docs_say_what_the_code_does.py` guards all of it in both languages.
+2. `c8ada8e7` (evidence only, under `docs/rust-rewrite/`): the record of round 8, a correction of the round 6 account, and the partial reports of reviewers that timed out.
+3. `62f48208` (docs and test): `README.md` and `README.zh-CN.md` tell a Windows builder with the MSVC toolchain that `aws-lc-sys` needs NASM, or `AWS_LC_SYS_PREBUILT_NASM=1`. The test class `TestTheReadmesTellAWindowsBuilderAboutNasm` ties the note to the wheel step of `release.yml`.
+4. `e749f241` (browser script, README, test): `tools/browser/s10_theme.mjs` now starts Chromium with `--disable-frame-rate-limit` through one function `launchOptions(engine)`. Why: in round 8 the Chromium half of this script failed three checks (I-03 and I-04, the sprout animation), and then failed in three more runs on an idle Mac, with no change in either page. The old page (lottie-web, unchanged) failed the same checks. On that Mac Chromium gave a page between 10 and 35 frames a second, WebKit 54 to 60. The sprout loop runs at 12 fps and the checks look at every frame, so a slow page skips frames and the two pages draw different sets. `tools/browser/README.md` has a new section "Frames in Chromium". `tests/test_browser_scripts_frame_rate.py` guards the flag, the single launch function and the README section.
+5. `3458e4c9` (evidence only): the logs of Linux run 9 (`docs/rust-rewrite/evidence/final/linux-run9/`), of Mac round 8 (`evidence/final/round8/`), the whole investigation of the Chromium frame rate (`evidence/final/s10-frame-rate/`, start with `README.txt`), the copied scripts (`evidence/final/scripts/`), two mutation records (`evidence/frame-rate-guard-mutations.txt`, `evidence/review8-nasm-readme-mutations.txt`) and the decision rows 186 to 188 of `docs/rust-rewrite/decisions.tsv` (the header is line 1, so these are lines of the file).
+
+Facts the owner states (check them, do not take them as given):
+- Round 8 on the Mac, `35fcc9bb`: 27 stages, 26 exit 0, and one failing script: `s10_theme` in Chromium, 175 of 178 checks.
+- Three reruns of the old script on the same tree: 173, 175, 173 of 178 checks.
+- With the flag, three runs: 178 of 178 each, with 59 frames in both pages and 59 equal frames each time.
+- A control (a copy of the script that changes the colour of the Rust page's `sprout.json`) still fails I-04 with 0 of 59 equal frames.
+- With 12 busy loops on the machine (load 25 to 30) two of three runs passed and one missed a frame in the old page. The owner records this as a limit of the flag.
+- The cause of the changing Chromium frame rate is not found. The README says so.
+- The owner did not add a retry to the script, and considered and declined a 15 s union window.
+
+Out of scope on purpose (the owner decided; do not report these as defects):
+- GitHub Actions cannot run here. The first `workflow_dispatch` run of `release.yml` is the first real run of the macOS Intel and Windows legs.
+- The Windows runtime is not proven (no Windows `cargo test` job, on purpose). The MSVC and NASM path is not verified here: the NASM note rests on the source of `aws-lc-sys` 0.47.0.
+- There is no sdist on purpose. The version stays 1.9.2. Nothing is pushed or published.
+- `docs/rust-rewrite/audit.md` still has numbers of earlier runs. The final audit text comes in a later commit.
+- `chrono` and `paste` are accepted unmaintained notices. The macOS wheel wildcard is an accepted limit.
+
+## Where you work
+
+- Your own git worktree is named in "Your assignment". It is a detached checkout of the last commit. You may edit files inside it to run experiments (for example, to break a rule on purpose and see whether a test fails). Never commit, never push, never switch branches. Never touch any other directory of the repository, and never touch `/Users/xiadengma/Downloads/arch/ai-intervention-agent`.
+- Temporary files go in `/private/tmp`, in your own output folder. Do not delete files outside your worktree and your own folder.
+- Python for the tools and the guard tests: `/private/tmp/aiia-tools-venv/bin/python` (pytest and PyYAML are there). Run a test with `cd <your worktree> && /private/tmp/aiia-tools-venv/bin/python -m pytest -q -p no:cacheprovider tests/<file>.py`. Never run `uv sync`, `uv lock`, `pip install`, or anything that writes a `.venv`. Never install anything.
+- **Do not run `cargo`, `rustc`, a browser, `node` with Playwright, or any Docker command except actionlint.** The machine is busy with a release build and a container run, and more load would break them. You can read every log of the earlier browser runs under `docs/rust-rewrite/evidence/`.
+- `actionlint`: `docker run --rm -v "<your worktree>":/repo -w /repo rhysd/actionlint:latest -color`. This is the only Docker command you may run.
+- Network: you may read (`curl`, `gh api` for reading). Never write to any service. The source of `aws-lc-sys` is in `~/.cargo/registry/src/*/aws-lc-sys-0.47.0/` on this Mac, and you can read it there.
+- Read-only evidence of earlier rounds: the job folders of the review runs hold `log.txt` (the first line names the model; the last lines give the time and the number of model calls), `exit.txt` and `out.md`. Round 8: `/tmp/mr-job.3xR6YW` (GLM), `/tmp/mr-job.N1L63T` (Muse). Do not write there.
+- Every command you run must end within 2 minutes. Kill what runs longer.
+- Known flakes under load, not findings: a timing test that fails once. Run it alone before you report it.
+
+## How to review
+
+Find what is wrong by running code or by reading the exact lines, not by guessing. A claim without a command or a quoted line is a guess, and guesses go in the separate section.
+
+Check, in this order of the numbering (your assignment says which items come first):
+
+1. The Chromium flag. Read `tools/browser/s10_theme.mjs` (the function `launchOptions`, the sprout checks I-03 and I-04, the sampler `window.__sample`), `tools/browser/README.md` (section "Frames in Chromium") and `tests/test_browser_scripts_frame_rate.py`. Questions: (a) Is every number and claim of the README and of the code comment backed by a raw file in `docs/rust-rewrite/evidence/final/s10-frame-rate/`? (b) Can the flag hide a real defect? Read I-03 and I-04 and the folder `control/`: would a Rust page with a wrong or missing sprout still fail? (c) Does the guard test catch these changes: the flag removed; the flag given to WebKit; a second `.launch(` call that does not use `launchOptions`; a README section that loses a named fact? Make each change in your worktree, run the test, restore the file byte for byte (copy it first). (d) Does any other script of `tools/browser/` launch a browser in a way that the same flaw can reach (frame sampling of a canvas)? Check with `rg 'launch\\(' tools/browser`.
+2. The NASM note. Read the two READMEs (the new paragraph), the class `TestTheReadmesTellAWindowsBuilderAboutNasm` in `tests/test_docs_say_what_the_code_does.py`, the wheel step of `.github/workflows/release.yml`, and `aws-lc-sys` 0.47.0 (`builder/main.rs`, function `use_prebuilt_nasm` or a name close to it). Questions: (a) Are the facts right: which target, which toolchain, which variable, which value? (b) Does the guard fail when the workflow loses the variable or sets another value, or when a README loses the variable or the NASM link? Make each change in a copy, run, restore. (c) Is the Chinese paragraph the same in meaning as the English one?
+3. The recovery pages (`docs/release-recovery.md`, `docs/release-recovery.zh-CN.md`). Follow them as a person at the worst moment: a tag was pushed and both publish jobs are red; or only one is red; PyPI has half the wheels, all of them, or none. Check each command against GitHub's real behaviour (`gh run view --json jobs`, `gh run rerun --failed`, `gh run rerun --job <id>`; `gh run rerun --help` is on this Mac). Does the order of the advice (PyPI first) hold in every case? Do the two languages agree? Does `tests/test_docs_say_what_the_code_does.py` fail when a rule is deleted or reversed? Make the change in a copy, run, restore.
+4. The facts of the records. Read `docs/rust-rewrite/evidence/final/s10-frame-rate/README.txt` and the decision rows 186 to 188 (`awk -F'\\t' 'NR>=186 {print NR": "$2" | "$3" | "$4" | "$5}' docs/rust-rewrite/decisions.tsv`). Check each number against the raw files next to them: `linux-run9/` (13 stages, test counts, size), `round8/summary.txt` (27 stages, 26 exit 0) and the stage files, `s10-frame-rate/` (the runs before and after the fix, the probe, the control). Say which claims have no raw file. Read `evidence/final/cargo-audit/README.txt` and `evidence/rust-objcopy-env.txt` for claims that the new folders should back.
+5. Prose. The owner asked for short declarative sentences, no em dashes, sentence-case headings, no claim without evidence, and no promise that the facts do not support. Report prose in the new text that breaks these rules or that claims more than the evidence shows.
+
+Report every issue you find, with a confidence and a severity, even small ones. Do not invent issues to look busy.
+
+## What to write
+
+Write the answer as your final message (it is saved as `out.md`). Use this shape and no other:
+
+```
+## Verdict
+One paragraph. Would you sign off on these five commits? What blocks it?
+
+## Findings
+| ID | Severity | Confidence | Where | What is wrong | How I know | Suggested fix |
+```
+Severity: P0 a broken or unsafe release, data loss or a security hole; P1 wrong behavior a user or a maintainer hits; P2 wrong behavior in a corner; P3 style or doc. Confidence: a percent, honest. "How I know" holds the command and the key line of its output, or the quoted line and its file and line number.
+
+```
+## Verified fine
+What you checked and found correct, with the command.
+
+## Guesses
+Things that look wrong that you could not prove.
+
+## Not reviewed
+What you did not get to.
+```
+
+Keep prose short and plain. Short declarative sentences. No praise, no filler. If you found nothing in an area, say so in "Verified fine" with the evidence.
+
+## Time budget (strict)
+
+You have 25 minutes in total. Earlier reviewers of this project lost their whole report when a timer ended, so keep a findings file.
+
+- Run `date` first and write the time to `<your folder>/start.txt`.
+- Keep the file `<your folder>/findings.md`. As soon as a command or a quoted line has confirmed a finding, append one row to it in the table shape of the report. If your run is cut off, this file is the report.
+- At minute 18, stop investigating. Write your final message by minute 22. A short report that arrives is worth more than a long one that does not.
+- Run only commands that end within 2 minutes. Do not wait for anything.
+"""
+
+ASSIGN = {
+    "glm": (
+        "glm-5p3",
+        "Primary: items 1 and 4 (the Chromium flag with its guard and mutations, and the facts of the records). Secondary: item 2. Then item 3 and item 5 if time is left.",
+    ),
+    "muse": (
+        "muse-wonder-1.0",
+        "Primary: items 3 and 2 (the recovery pages in both languages, and the NASM note). Secondary: item 4. Then item 1 and item 5 if time is left.",
+    ),
+}
+
+
+def main() -> None:
+    for name, (model, assignment) in ASSIGN.items():
+        job = Path(subprocess.check_output(["mktemp", "-d", "/tmp/mr-job.XXXXXX"], text=True).strip())
+        worktree = f"/Users/xiadengma/Downloads/arch/aiia-workers/review9-{name}"
+        folder = f"/private/tmp/review-out/review9-{name}"
+        head = (
+            f"Your job name: review9-{name}\n"
+            f"Your worktree (work only here): {worktree}\n"
+            f"Your commit: {COMMIT} (detached)\n"
+            f"Your temp and output folder (<your folder> below): {folder}\n\n"
+        )
+        tail = (
+            "\n## Your assignment\n\n"
+            f"{assignment}\n"
+            "Another reviewer (from another vendor) covers the same items with a different order. Do not wait for them and do not skip an item because someone else may cover it. Write what you find.\n"
+        )
+        (job / "brief.md").write_text(head + COMMON + tail, encoding="utf-8")
+        run = (
+            "#!/bin/bash\n"
+            f"/Users/xiadengma/.cursor/tools/model-relay/model-relay --model {model} --cwd {worktree} --isolated --no-subagents --timeout-min 30 --prompt-file {job}/brief.md > {job}/out.md 2> {job}/log.txt\n"
+            f"echo $? > {job}/exit.txt\n"
+        )
+        (job / "run.sh").write_text(run, encoding="utf-8")
+        print(name, job)
+
+
+if __name__ == "__main__":
+    main()
