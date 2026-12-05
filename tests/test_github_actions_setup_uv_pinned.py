@@ -17,6 +17,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+import yaml
+
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = (
     ROOT / ".github" / "workflows" / "test.yml",
@@ -52,6 +55,38 @@ def test_setup_uv_steps_pin_uv_version() -> None:
             )
 
 
+INSTALL_ACTION = "taiki-e/install-action@"
+# A pinned tool is `name@<version>`: the version starts with a digit, or it is an expression such as
+# `${{ steps.wasm-bindgen.outputs.version }}`. `name@latest`, `name@main` and a bare `name` take
+# whatever is current at run time.
+PINNED_TOOL = re.compile(r"[A-Za-z0-9_.-]+@(?:\d[0-9A-Za-z.+-]*|\$\{\{[^}]+\}\})")
+
+
+def tools_that_install_action_fetches(workflow: dict) -> tuple[list[str], list[str]]:
+    """All the tools that the install-action steps of a workflow name, and the ones with no pin.
+
+    `with.tool` holds one tool, or several that are separated by commas or by lines. An
+    expression may hold spaces, so a space does not separate two tools.
+    """
+    tools: list[str] = []
+    loose: list[str] = []
+    for job in (workflow.get("jobs") or {}).values():
+        for step in job.get("steps") or []:
+            if not str(step.get("uses", "")).startswith(INSTALL_ACTION):
+                continue
+            listed = str((step.get("with") or {}).get("tool", ""))
+            named = [
+                tool.strip() for tool in re.split(r"[,\n]+", listed) if tool.strip()
+            ]
+            if not named:
+                loose.append("(no `tool:` input)")
+            for tool in named:
+                tools.append(tool)
+                if not PINNED_TOOL.fullmatch(tool):
+                    loose.append(tool)
+    return tools, loose
+
+
 def test_every_tool_that_install_action_fetches_names_a_version() -> None:
     """`tool: cargo-audit` takes the latest at run time; `tool: cargo-audit@0.23.0` does not.
 
@@ -59,15 +94,62 @@ def test_every_tool_that_install_action_fetches_names_a_version() -> None:
     """
     seen = 0
     for workflow in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
-        text = workflow.read_text(encoding="utf-8")
-        for match in re.finditer(r"^\s+tool:\s*(?P<tool>.+?)\s*$", text, re.MULTILINE):
-            seen += 1
-            assert "@" in match.group("tool"), (
-                f"{workflow.name}: `tool: {match.group('tool')}` 没有固定版本"
-            )
+        tools, loose = tools_that_install_action_fetches(
+            yaml.safe_load(workflow.read_text(encoding="utf-8"))
+        )
+        seen += len(tools)
+        assert not loose, f"{workflow.name}: 没有固定版本的工具 {loose}"
     assert seen >= 3, (
         "the workflows lost their install-action steps, or this test lost its way"
     )
+
+
+class TestWhatCountsAsAPinnedTool:
+    @staticmethod
+    def workflow(tool: str | None) -> dict:
+        step: dict = {"uses": "taiki-e/install-action@0123456789abcdef # v1"}
+        if tool is not None:
+            step["with"] = {"tool": tool}
+        return {"jobs": {"build": {"steps": [{"run": "true"}, step]}}}
+
+    @pytest.mark.parametrize(
+        "tool",
+        [
+            "cargo-audit@0.23.0",
+            "wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}",
+            "cargo-audit@0.23.0,just@1.40.0",
+            "cargo-audit@0.23.0\njust@1.40.0\n",
+        ],
+    )
+    def test_a_version_or_an_expression_is_a_pin(self, tool: str) -> None:
+        tools, loose = tools_that_install_action_fetches(self.workflow(tool))
+        assert tools
+        assert loose == []
+
+    @pytest.mark.parametrize(
+        ("tool", "loose"),
+        [
+            ("cargo-audit", ["cargo-audit"]),
+            ("cargo-audit@latest", ["cargo-audit@latest"]),
+            ("cargo-audit@main", ["cargo-audit@main"]),
+            ("cargo-audit@", ["cargo-audit@"]),
+            ("cargo-audit@0.23.0,just", ["just"]),
+            ("cargo-audit@0.23.0\njust@latest\n", ["just@latest"]),
+            (None, ["(no `tool:` input)"]),
+        ],
+    )
+    def test_the_rest_is_not(self, tool: str | None, loose: list[str]) -> None:
+        assert tools_that_install_action_fetches(self.workflow(tool))[1] == loose
+
+    def test_a_step_of_another_action_is_not_looked_at(self) -> None:
+        workflow = {
+            "jobs": {
+                "a": {
+                    "steps": [{"uses": "actions/checkout@abc", "with": {"tool": "x"}}]
+                }
+            }
+        }
+        assert tools_that_install_action_fetches(workflow) == ([], [])
 
 
 def test_harden_runner_workflows_grant_actions_read() -> None:

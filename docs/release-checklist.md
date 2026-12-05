@@ -110,4 +110,4 @@ It prints `X.Y.Z`. If uv finds no such version right after the release, add `--r
 
 ## 8. If a published release is bad
 
-Do not delete the public tag. Ship `X.Y.Z+1` with a `### Fixed` entry. Yank on PyPI only when the build is dangerous.
+Do not delete the public tag. Ship `X.Y.Z+1` with a `### Fixed` entry. Yank on PyPI when the build is dangerous, or when PyPI holds only some of the five wheels (see [Build passed, a publish job failed](release-recovery.md#build-passed-a-publish-job-failed)). A build that is only buggy stays up.

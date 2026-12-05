@@ -683,7 +683,7 @@ class TestTheReleaseBuildJob:
 
 
 class TestTheRecoveryPageOnAPartialUpload:
-    """A re-run of a publish job helps only when nothing was uploaded, and the page says so."""
+    """A re-run of a publish job helps only when its registry holds nothing, and the page says so."""
 
     DOCS_OF_THE_PAGE = ("release-recovery.md", "release-recovery.zh-CN.md")
 
@@ -711,13 +711,91 @@ class TestTheRecoveryPageOnAPartialUpload:
     @pytest.mark.parametrize(
         ("doc", "said"),
         [
-            ("release-recovery.md", "A re-run helps only when nothing was uploaded."),
-            ("release-recovery.zh-CN.md", "只有在什么都没上传时，重跑才有用。"),
+            (
+                "release-recovery.md",
+                "A re-run of a publish job helps only when its registry holds nothing for the version.",
+            ),
+            (
+                "release-recovery.zh-CN.md",
+                "重跑某个发布 job，只有在对应的注册表里还没有这个版本的任何东西时才有用。",
+            ),
         ],
         ids=["en", "zh-CN"],
     )
     def test_the_page_says_when_a_re_run_helps(self, doc: str, said: str) -> None:
         assert said in _read(DOCS / doc)
+
+    @pytest.mark.parametrize(
+        ("doc", "start", "end", "pypi", "open_vsx"),
+        [
+            (
+                "release-recovery.md",
+                "## Build passed",
+                "## All publish",
+                "If the PyPI job is red",
+                "If the Open VSX job is red",
+            ),
+            (
+                "release-recovery.zh-CN.md",
+                "## Build 成功",
+                "## Publish 全绿",
+                "如果 PyPI 的 job 红了",
+                "如果 Open VSX 的 job 红了",
+            ),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_the_page_handles_the_two_registries_apart(
+        self, doc: str, start: str, end: str, pypi: str, open_vsx: str
+    ) -> None:
+        # The two publish jobs run side by side. A red Open VSX job next to a green PyPI job is
+        # a case of its own: the PyPI bullets (a Release by hand, a yank) must not apply to it.
+        section = _section(_read(DOCS / doc), start, end)
+        assert section.index(pypi) < section.index(open_vsx)
+        pypi_part, open_vsx_part = section.split(open_vsx, 1)
+        assert "Yank" in pypi_part or "yank" in pypi_part
+        assert "gh run rerun <run-id> --failed" in pypi_part
+        assert "yank" not in open_vsx_part.split("**Manual Open VSX**", 1)[0].lower()
+
+    @pytest.mark.parametrize(
+        ("doc", "start", "end"),
+        [
+            ("release-recovery.md", "## Build passed", "## All publish"),
+            ("release-recovery.zh-CN.md", "## Build 成功", "## Publish 全绿"),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_the_page_checks_for_a_release_before_it_makes_one(
+        self, doc: str, start: str, end: str
+    ) -> None:
+        section = _section(_read(DOCS / doc), start, end)
+        assert "gh release view vX.Y.Z" in section
+
+    @pytest.mark.parametrize("doc", DOCS_OF_THE_PAGE, ids=["en", "zh-CN"])
+    def test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not(
+        self, doc: str
+    ) -> None:
+        # The wheel-set check takes any macOS deployment target until a run on a runner shows
+        # the real tags. The first-run section tells the reader to pin them then. When someone
+        # does pin them, the wildcards leave the workflow, this test fails, and the paragraph
+        # must go with them.
+        workflow = _read(WORKFLOWS / "release.yml")
+        wildcards = ("macosx_*_arm64", "macosx_*_x86_64")
+        text = _read(DOCS / doc)
+        for pattern in wildcards:
+            assert pattern in workflow, (
+                f"release.yml no longer has {pattern}: drop the macOS paragraph of {doc}"
+            )
+            assert pattern in text
+
+    def test_the_checklist_yanks_a_partial_set_like_the_recovery_page(self) -> None:
+        section = _section(
+            _read(DOCS / "release-checklist.md"),
+            "## 8. If a published release is bad",
+            "## ",
+        )
+        assert "only some of the five wheels" in section
+        assert "release-recovery.md#build-passed-a-publish-job-failed" in section
 
     @pytest.mark.parametrize(
         ("doc", "start", "end"),

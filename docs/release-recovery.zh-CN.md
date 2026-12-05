@@ -34,6 +34,8 @@ gh run download <run-id> --name wheel-linux-x86_64 --dir wheel
 uvx --from wheel/*.whl ai-intervention-agent --version
 ```
 
+再看两个 macOS wheel 的文件名。wheel 集合检查对它们的部署目标（deployment target）不设限（`macosx_*_arm64`、`macosx_*_x86_64`），因为还没有一次 GitHub runner 上的运行显示过 runner 会给出哪一个。标成 `macosx_15_0` 的 wheel 装不进 macOS 14。本机为第一次检查构建的 wheel 是 `macosx_11_0_arm64`。全绿之后，把运行里看到的两个标签写进 `release.yml` 的 `build` job 里检查 wheel 集合那一步（`检查 wheel 的集合与版本`）的 `expected` 列表，并改掉这一段。
+
 ## Tests、某个 Wheel 或 Build 失败（未跑任何 Publish）
 
 **现象：** `Tests (test.yml)`、某个 `Wheel (...)` job 或 `Build (wheels + VSIX)` 红；PyPI、Open VSX、GitHub Release 为 skip；没有 Release。
@@ -67,7 +69,7 @@ git push origin vX.Y.Z
 
 **现象：** Build 绿；PyPI 和/或 Open VSX 红。GitHub Release 可能有也可能没有。
 
-**处理：** 重跑之前，先看注册表里这个版本有什么。PyPI 和 Open VSX 都不会第二次接收同一个文件或同一个版本，删除之后也不行，而且 `release.yml` 不会跳过已经在那里的文件。只有在什么都没上传时，重跑才有用。
+**处理：** 重跑之前，先看注册表里这个版本有什么。PyPI 和 Open VSX 都不会第二次接收同一个文件或同一个版本，删除之后也不行，而且 `release.yml` 不会跳过已经在那里的文件。重跑某个发布 job，只有在对应的注册表里还没有这个版本的任何东西时才有用。
 
 ```bash
 curl -fsS https://pypi.org/pypi/ai-intervention-agent/X.Y.Z/json | jq -r '.urls[].filename'
@@ -76,6 +78,8 @@ curl -fsS -o /dev/null -w '%{http_code}\n' https://open-vsx.org/api/xiadengma/ai
 
 PyPI 为它已有的每个 wheel 列出一个文件名，一个都没有时回 404。Open VSX 在版本已在时回 200，不在时回 404。
 
+如果 PyPI 的 job 红了，先看 PyPI 里有什么：
+
 - **PyPI 一个 wheel 都没有**：job 在上传之前就停了。这是瞬时故障。只重跑失败的 job：
 
   ```bash
@@ -83,7 +87,10 @@ PyPI 为它已有的每个 wheel 列出一个文件名，一个都没有时回 4
   ```
 
 - **PyPI 有五个 wheel 中的一部分**：这个版本号已作废，而且这一套不完整。重跑会以 `File already exists` 失败。在 PyPI 网页上撤回（yank）这个版本（管理项目，打开该版本，Options，Yank），`pip` 和 `uvx` 就会跳过它，继续用上一个完整的版本。然后 bump 下一个 patch，重新发布。
-- **PyPI 有全部五个 wheel**：上传已经完成。不要重跑 `Publish to PyPI`。`Create GitHub Release` 等这个 job，所以没有启动：手动做 Release（下一节的 **手动建 Release** 命令块）。
+- **PyPI 有全部五个 wheel**：上传已经完成。不要重跑 `Publish to PyPI`。`Create GitHub Release` 等这个 job，所以没有启动。用 `gh release view vX.Y.Z` 查一下；查不到 Release 时，手动做一个（下一节的 **手动建 Release** 命令块）。
+
+如果 Open VSX 的 job 红了，同一条规则适用于它的注册表。它不依赖 PyPI，所以 PyPI 的 job 可以是绿的：
+
 - **Open VSX 回 404**：重跑失败的 job，或者手动发布（见下）。**回 200**：VSIX 已经在那里，不用再做什么。
 
 **手动发 Open VSX**（无法重跑时）：

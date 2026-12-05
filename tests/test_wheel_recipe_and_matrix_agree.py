@@ -218,7 +218,33 @@ class TestTheWheelSetCheckOfTheBuildJob:
     ) -> None:
         result = self.check(tmp_path, self.names(stem="not_this_package"))
         assert result.returncode == 1
-        assert "ai_intervention_agent-*-py3-none-" in result.stdout
+        assert "ai_intervention_agent-[0-9]*-py3-none-" in result.stdout
+
+    def test_a_word_before_the_version_is_refused_with_no_tag_to_compare(
+        self, tmp_path: Path
+    ) -> None:
+        # The version is compared with the tag only on a tag push. A name such as
+        # ai_intervention_agent-evil-1.9.2-py3-none-win_amd64.whl matched the old pattern with a star,
+        # because a star also takes the dash. It must not count as the wheel of that platform.
+        names = [
+            *self.names()[:-1],
+            "ai_intervention_agent-evil-1.9.2-py3-none-win_amd64.whl",
+        ]
+        result = self.check(tmp_path, names)
+        assert result.returncode == 1
+        assert "平台 win_amd64" in result.stdout
+        assert "实际有 0 个" in result.stdout
+
+    @pytest.mark.parametrize(
+        "stray", ["ai_intervention_agent-1.9.2.tar.gz", ".DS_Store", "notes.txt"]
+    )
+    def test_a_file_that_is_no_wheel_is_refused(
+        self, tmp_path: Path, stray: str
+    ) -> None:
+        # The whole folder goes to PyPI, and no source distribution is published on purpose.
+        result = self.check(tmp_path, [*self.names(), stray])
+        assert result.returncode == 1
+        assert "还有别的文件" in result.stdout
 
 
 def test_a_leg_smoke_tests_its_wheel_before_it_uploads_it() -> None:

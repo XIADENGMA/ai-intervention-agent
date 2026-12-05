@@ -34,6 +34,8 @@ gh run download <run-id> --name wheel-linux-x86_64 --dir wheel
 uvx --from wheel/*.whl ai-intervention-agent --version
 ```
 
+Then read the names of the two macOS wheels. The wheel-set check accepts any deployment target in them (`macosx_*_arm64`, `macosx_*_x86_64`), because no run on a GitHub runner has shown which one the runners give. A wheel tagged `macosx_15_0` does not install on macOS 14. The wheel that the Mac built for the first check is `macosx_11_0_arm64`. When the run is green, put the two tags that it shows into the `expected` list of the wheel-set check in the `build` job of `release.yml`, and change this paragraph.
+
 ## Tests, a wheel or Build failed (no publish ran)
 
 **Detect:** `Tests (test.yml)`, a `Wheel (...)` job or `Build (wheels + VSIX)` is red. PyPI, Open VSX, and GitHub Release show skipped. No Release exists.
@@ -67,7 +69,7 @@ git push origin vX.Y.Z
 
 **Detect:** Build green; PyPI and/or Open VSX red. A published Release may or may not exist.
 
-**Fix:** Look at what the registries hold for the version before you re-run anything. PyPI and Open VSX never take the same file or version twice, not even after a delete, and `release.yml` does not skip files that are already there. A re-run helps only when nothing was uploaded.
+**Fix:** Look at what the registries hold for the version before you re-run anything. PyPI and Open VSX never take the same file or version twice, not even after a delete, and `release.yml` does not skip files that are already there. A re-run of a publish job helps only when its registry holds nothing for the version.
 
 ```bash
 curl -fsS https://pypi.org/pypi/ai-intervention-agent/X.Y.Z/json | jq -r '.urls[].filename'
@@ -76,6 +78,8 @@ curl -fsS -o /dev/null -w '%{http_code}\n' https://open-vsx.org/api/xiadengma/ai
 
 PyPI lists one file name for each wheel it holds, and answers 404 when it holds none. Open VSX answers 200 when the version is there and 404 when it is not.
 
+If the PyPI job is red, read what PyPI holds:
+
 - **PyPI holds no wheel**: the job stopped before the upload. This is a transient failure. Re-run the failed jobs only:
 
   ```bash
@@ -83,7 +87,10 @@ PyPI lists one file name for each wheel it holds, and answers 404 when it holds 
   ```
 
 - **PyPI holds some of the five wheels**: the version is burned and its set is not whole. A re-run fails with `File already exists`. Yank the version in the PyPI web page (manage the project, open the release, Options, Yank), so that `pip` and `uvx` skip it and keep the last whole release. Then bump the patch and release again.
-- **PyPI holds all five wheels**: the upload is done. Do not re-run `Publish to PyPI`. `Create GitHub Release` waits for that job and did not start, so make the Release by hand (the **Manual Release** block in the next section).
+- **PyPI holds all five wheels**: the upload is done. Do not re-run `Publish to PyPI`. `Create GitHub Release` waits for that job and did not start. Check with `gh release view vX.Y.Z`, and when it finds no Release, make one by hand (the **Manual Release** block in the next section).
+
+If the Open VSX job is red, the same rule holds for its registry. It does not depend on PyPI, so the PyPI job may be green:
+
 - **Open VSX answers 404**: re-run the failed job, or publish by hand (below). **It answers 200**: the VSIX is there, and nothing is left to do.
 
 **Manual Open VSX** (when re-run is not available):

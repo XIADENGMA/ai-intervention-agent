@@ -271,8 +271,9 @@ jobs:
           merge-multiple: true
           path: dist/
 
-      # 五个平台各一个 wheel，不多不少，而且都是这个包的 wheel（名字 ai_intervention_agent-*-py3-none-<平台>）；
-      # tag 推送时版本号必须与 tag 一致，否则会把 1.9.2 的文件发到 v1.9.3 的名下。
+      # 五个平台各一个 wheel，不多不少，而且都是这个包的 wheel（名字 ai_intervention_agent-<版本>-py3-none-<平台>，
+      # 版本以数字开头，所以 ai_intervention_agent-evil-1.9.2-… 这样的名字不算），dist 里除了它们没有别的文件
+      # （没有 sdist）；tag 推送时版本号必须与 tag 一致，否则会把 1.9.2 的文件发到 v1.9.3 的名下。
       - name: 检查 wheel 的集合与版本
         env:
           TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
@@ -287,15 +288,21 @@ jobs:
           )
           ls -l dist
           for pattern in "${expected[@]}"; do
-            count="$(find dist -maxdepth 1 -name "ai_intervention_agent-*-py3-none-${pattern}.whl" | wc -l | tr -d ' ')"
+            count="$(find dist -maxdepth 1 -name "ai_intervention_agent-[0-9]*-py3-none-${pattern}.whl" | wc -l | tr -d ' ')"
             if [ "$count" != "1" ]; then
-              echo "::error::平台 ${pattern} 应该有一个 ai_intervention_agent-*-py3-none-${pattern}.whl，实际有 ${count} 个"
+              echo "::error::平台 ${pattern} 应该有一个 ai_intervention_agent-[0-9]*-py3-none-${pattern}.whl，实际有 ${count} 个"
               exit 1
             fi
           done
           total="$(find dist -maxdepth 1 -name '*.whl' | wc -l | tr -d ' ')"
           if [ "$total" != "${#expected[@]}" ]; then
             echo "::error::dist 里应该有 ${#expected[@]} 个 wheel，实际有 ${total} 个"
+            exit 1
+          fi
+          # 不发 sdist 是有意的。dist 整个会传到 PyPI，所以除了这几个 wheel，里面不该有别的东西。
+          entries="$(find dist -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')"
+          if [ "$entries" != "$total" ]; then
+            echo "::error::dist 里除了 ${total} 个 wheel 还有别的文件（有 ${entries} 项）；不发 sdist 是有意的"
             exit 1
           fi
           if [ -n "$TAG_NAME" ]; then
