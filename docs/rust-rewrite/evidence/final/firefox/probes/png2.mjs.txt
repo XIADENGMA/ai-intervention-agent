@@ -1,0 +1,67 @@
+// Does the engine put a random chunk into the PNG of the sprout canvas of the old page and of the Rust page?
+// For each page the probe reads `toDataURL()` twice in one call (so both reads see the same pixels), and
+// once more from a copy of the canvas, then lists the chunk types and the text of a chunk that no PNG needs.
+// usage: node png2.mjs [engine,...]
+import fs from "node:fs";
+import { startSite, openPage, loadPlaywright, sleep } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+function chunks(url) {
+  const bytes = Buffer.from(url.split(",")[1], "base64");
+  const out = [];
+  let at = 8;
+  while (at + 8 <= bytes.length) {
+    const length = bytes.readUInt32BE(at);
+    const type = bytes.toString("latin1", at + 4, at + 8);
+    out.push({ type, length, text: ["IHDR", "IDAT", "IEND"].includes(type) ? undefined : bytes.toString("latin1", at + 8, at + 8 + Math.min(length, 24)) });
+    at += 12 + length;
+  }
+  return out;
+}
+
+const READ = () => {
+  const canvas = document.querySelector("#hourglass-lottie canvas");
+  if (!canvas || canvas.width === 0 || canvas.height === 0) return null;
+  const copy = document.createElement("canvas");
+  copy.width = canvas.width;
+  copy.height = canvas.height;
+  copy.getContext("2d").drawImage(canvas, 0, 0);
+  return { width: canvas.width, height: canvas.height, a: canvas.toDataURL(), b: canvas.toDataURL(), copyA: copy.toDataURL(), copyB: copy.toDataURL() };
+};
+
+const pw = loadPlaywright();
+const work = fs.mkdtempSync("/private/tmp/ff-probe/work-");
+const s = await startSite({ work, lang: "en" });
+try {
+  for (const engineName of (process.argv[2] || "chromium,webkit,firefox").split(",")) {
+    const browser = await pw[engineName].launch();
+    for (const [label, base] of [["old page", s.oracle.base], ["Rust page", s.site.base]]) {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US" });
+      const { page } = await openPage(context, `${base}/`, { waitStarted: false });
+      let got = null;
+      for (let i = 0; i < 40 && !got; i += 1) {
+        got = await page.evaluate(READ);
+        if (!got) await sleep(250);
+      }
+      if (!got) {
+        console.log(JSON.stringify({ engine: `${engineName} ${browser.version()}`, page: label, error: "no sprout canvas within 10 s" }));
+      } else {
+        const list = chunks(got.a);
+        console.log(
+          JSON.stringify({
+            engine: `${engineName} ${browser.version()}`,
+            page: label,
+            size: `${got.width}x${got.height}`,
+            sameCanvasTwiceSameUrl: got.a === got.b,
+            copyTwiceSameUrl: got.copyA === got.copyB,
+            chunkTypes: list.map((c) => c.type),
+            extraChunks: list.filter((c) => c.text !== undefined && !["sRGB", "gAMA", "pHYs"].includes(c.type)).map((c) => ({ type: c.type, length: c.length, text: c.text })),
+          }),
+        );
+      }
+      await context.close();
+    }
+    await browser.close();
+  }
+} finally {
+  s.stop();
+}

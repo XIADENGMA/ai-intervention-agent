@@ -1,0 +1,153 @@
+# original first line: #!/usr/bin/env python3
+"""Second step of docs/rust-rewrite/evidence/final/firefox/: probes, controls, cross-engine diff, README.
+
+usage: mk-firefox-evidence2.py --root <worktree> --probes DIR --table FILE --freshness FILE --final-logs FILE
+                               --s1-control LOG --s1-control-diff FILE --s10-control LOG --s10-control-diff FILE
+                               --matrix-control FILE
+
+Run it after mk-firefox-evidence.py, which writes the summaries, the logs and `files-since-round9.txt`.
+It never deletes anything. It fails if a final log has a K-02 count above zero.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--root", required=True)
+parser.add_argument("--probes", required=True)
+parser.add_argument("--table", required=True)
+parser.add_argument("--freshness", required=True)
+parser.add_argument("--final-logs", required=True)
+parser.add_argument("--s1-control", required=True)
+parser.add_argument("--s1-control-diff", required=True)
+parser.add_argument("--s10-control", required=True)
+parser.add_argument("--s10-control-diff", required=True)
+parser.add_argument("--matrix-control", required=True)
+parser.add_argument("--template", default="/private/tmp/k02/firefox-readme.tmpl")
+args = parser.parse_args()
+
+ROOT = Path(args.root)
+OUT = ROOT / "docs/rust-rewrite/evidence/final/firefox"
+if not OUT.is_dir():
+    sys.exit(f"{OUT} does not exist: run mk-firefox-evidence.py first")
+
+
+def write(name: str, text: str) -> None:
+    path = OUT / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text if text.endswith("\n") else text + "\n")
+
+
+# ---- probes -------------------------------------------------------------------------------------------------------
+probes = OUT / "probes"
+probes.mkdir(exist_ok=True)
+for src in sorted(Path(args.probes).iterdir()):
+    if src.is_file():
+        shutil.copy2(src, probes / src.name)
+names = sorted({p.name.split(".")[0] for p in probes.iterdir()})
+print("probes:", ", ".join(names))
+
+parts = []
+for title, name in (
+    ("csp.mjs: a page with and without 'wasm-unsafe-eval'", "csp"),
+    ("csp-headers.mjs: the headers of the old page and the Rust server", "csp-headers"),
+    ("csp-real.mjs: eval, new Function and WebAssembly on the real pages", "csp-real"),
+):
+    body = (probes / f"{name}.out.txt").read_text(errors="replace").rstrip("\n")
+    parts.append(f"## {title}\n\n{body}\n")
+write("csp-probe.txt", "Output of the CSP probes in Chromium, WebKit and Firefox (one JSON object per engine). The scripts are in probes/.\n\n" + "\n".join(parts))
+
+# ---- controls -----------------------------------------------------------------------------------------------------
+controls = OUT / "controls"
+controls.mkdir(exist_ok=True)
+shutil.copy2(args.s1_control, controls / "s1-control-chromium.log")
+shutil.copy2(args.s1_control_diff, controls / "s1-control.diff")
+shutil.copy2(args.s10_control, controls / "s10-control-chromium.log")
+shutil.copy2(args.s10_control_diff, controls / "s10-control.diff")
+shutil.copy2(args.matrix_control, OUT / "k-matrix-control-firefox.txt")
+shutil.copy2(args.freshness, OUT / "freshness.txt")
+shutil.copy2(args.final_logs, OUT / "final-logs.txt")
+
+# ---- K-02 in every final log --------------------------------------------------------------------------------------
+K02 = re.compile(r"^K-02 Rust-page console: (\d+) errors, (\d+) warnings and (\d+) page errors that no check allowed")
+checked = 0
+no_page = []
+for engine in ("chromium", "webkit", "firefox"):
+    for log in sorted((OUT / "logs" / engine).glob("*.log")):
+        if log.stem == "k_matrix":
+            continue
+        counts = [K02.match(line) for line in log.read_text(errors="replace").splitlines()]
+        counts = [m for m in counts if m]
+        if not counts:
+            # s12_pages opens the pages that the server sends itself (offline, sign-in, not found) and no Rust app page.
+            if log.stem == "s12_pages":
+                no_page.append(log)
+                continue
+            sys.exit(f"{log} has no K-02 line")
+        for m in counts:
+            if any(int(v) for v in m.groups()):
+                sys.exit(f"K-02 is not zero in {log}: {m.group(0)}")
+        checked += 1
+print(f"K-02 is zero in {checked} final logs; {len(no_page)} logs of s12_pages have none")
+assert len(no_page) == 3 and checked == 48, (len(no_page), checked)
+
+# ---- cross-engine diff --------------------------------------------------------------------------------------------
+chunks = [
+    "The check lines of the final Chromium log and the final Firefox log of each script, compared one by one with tools of this round (xdiff.py:",
+    "a line is keyed by its row and name, and a check that compared far less in one engine is flagged).",
+    "'keys' counts the distinct checks of each log; ONLY-A lines exist in Chromium only, ONLY-B lines in Firefox only; VERDICT lines pass in one engine",
+    "and fail in the other; ZERO, BOOL and EMPTYB lines are details that differ between the engines. Every flagged line is explained in the README",
+    "of tools/browser/ (the Firefox section) or is a check that runs in one engine only. The tool cannot see a check that does nothing in all three engines.",
+    "",
+]
+for log in sorted((OUT / "logs" / "chromium").glob("*.log")):
+    other = OUT / "logs" / "firefox" / log.name
+    if log.stem == "k_matrix" or not other.exists():
+        continue
+    result = subprocess.run(["python3", "/private/tmp/xdiff/xdiff.py", str(log), str(other)], capture_output=True, text=True)
+    chunks.append(f"######## {log.stem}")
+    chunks.append(result.stdout.rstrip("\n")[:12000])
+    chunks.append("")
+write("cross-engine-diff.txt", "\n".join(chunks))
+
+# ---- README -------------------------------------------------------------------------------------------------------
+table = Path(args.table).read_text().rstrip("\n")
+d25 = []
+for engine in ("chromium", "webkit", "firefox"):
+    text = (OUT / "logs" / engine / "s5_composer.log").read_text(errors="replace")
+    for line in text.splitlines():
+        if re.search(r"D-25 pass  (Home|End|Meta\+ArrowLeft|Meta\+ArrowRight) with the list open", line):
+            d25.append(re.sub(r"^\[\w+\] D-25 pass  ", f"{engine}: ", line))
+d25_text = "\n".join(f"  - {line}" for line in d25)
+
+result = f"""A script took its row from the last run of it, and `final-logs.txt` names the work folder and the time of each. `freshness.txt` shows that no script or shared file changed after the log of its run.
+
+{table}
+
+The K matrix has 108 cells in each engine. Chromium passes 109 of 109 checks (the 108 cells and K-03, the load time, which only Chromium measures), WebKit 108 of 108 and Firefox 108 of 108. The matrix opens no page through `openPage`, so it prints no K-02 line.
+
+K-02 reads `0 errors, 0 warnings and 0 page errors that no check allowed` in the {checked} final logs of 16 scripts (3 engines). The script that wrote this folder stops when a log says otherwise. The 17th script, `s12_pages.mjs`, opens no Rust app page through `openPage`: its pages are the offline page, the sign-in page and the not-found page, which the server sends itself, so its logs have no K-02 line (the summaries say `K-02 no Rust page was opened through openPage`). A check of its own compares the console lines of those pages with the lines of the old page.
+
+`cross-engine-diff.txt` compares the check lines of the final Chromium and Firefox logs, script by script. The flagged lines are of two kinds. Some checks run in one engine only: the input method scenarios and the clipboard permission in Chromium. The others are details that the engine decides, and both pages agree inside each engine: the size of a picture that the canvas encoder makes (`s6_images.mjs`), the number of input events for typed spaces (`s5_composer.mjs` D-30), the console line that Chromium writes for a document that answers 404 (`s12_pages.mjs` J-03), the caret after Home on a Mac (`s5_composer.mjs` D-25), and the element lists of a dialog (`g_page_a.mjs` GPA-04: ids that hold a time, and the status icon of the notification permission)."""
+
+controls_text = f"""- `A-10` of `s1_foundation.mjs`. A copy of the script that shows the status 300 ms late (`controls/s1-control.diff`) fails A-10 with the style change at 374 ms against a bound of 150 ms (`controls/s1-control-chromium.log`). The real script reads 6 to 49 ms in the three engines.
+- `I-04` of `s10_theme.mjs`. A run in which the Rust page gets a `sprout.json` with another red channel (`controls/s10-control.diff`) passes 173 of 178 checks. I-04 fails in both themes with none of 59 frames equal, and three checks of I-06 fail because they route the same file (`controls/s10-control-chromium.log`).
+- The K matrix in Firefox with `--control`. All 108 cells fail: `0 of 108 checks pass` (`k-matrix-control-firefox.txt`).
+- The guard test `tests/test_browser_scripts_firefox.py`. Each rule turns the test red when the form that it forbids is put back, and each restore is exact (`mutation-proof.txt`).
+- `D-25` of `s5_composer.mjs`. With the new key the list closes and the caret goes to 0 in all three engines. The plain Home and End leave the caret at 3 in WebKit and Firefox, where the pages do nothing. The final logs say so:
+{d25_text}"""
+
+template = Path(args.template).read_text()
+for key, value in (("{{RESULT}}", result), ("{{CONTROLS}}", controls_text)):
+    assert template.count(key) == 1, key
+    template = template.replace(key, value)
+if "{{" in template:
+    sys.exit("a placeholder is left in the README")
+write("README.md", template)
+print("wrote", OUT / "README.md")

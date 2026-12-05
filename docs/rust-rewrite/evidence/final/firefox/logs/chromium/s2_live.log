@@ -1,0 +1,61 @@
+[chromium] -- start
+[chromium] S2-start pass  both pages show connected
+[chromium] S2-start pass  the Rust page starts without console noise  ({"noise":[],"failed":[],"refused":[]})
+[chromium] S2-start pass  the Rust page asks for the same API paths in the same order as the old page at the start  (rust ["config","get-feedback-prompts","get-feedback-prompts","get-feedback-prompts","tasks","tasks","events","tasks"] at [0,1,1,38,38,46,208,211] ms, old ["config","get-feedback-prompts","get-feedback-prompts","tasks","get-feedback-prompts","tasks","events","tasks"] at [0,4,8,9,32,36,216,219] ms, the config was answered after 35 ms and 7 ms)
+[chromium] H-08 pass  one stream request per page  (rust 1 old 1)
+[chromium] S2-start pass  the prompts answer fills the config path field and drops its translation key  ({"expected":"/private/tmp/reg-runs-final-chromium/chromium/s2_live/oracle-state/config.toml","fresh":{"value":"/private/tmp/reg-runs-final-chromium/chromium/s2_live/oracle-state/config.toml","key":null},"old":{"value":"/private/tmp/reg-runs-final-chromium/chromium/s2_live/oracle-state/config.toml","key":null}})
+[chromium] A-03 pass  the config, prompts and list requests carry the same headers as the old page  ([{"route":"/api/config","fresh":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null},"old":{"accept":"*/*","accept-language":"en","cache-control":null,"pragma":null}},{"route":"/api/get-feedback-prompts","fresh":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"},"old":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"}},{"route":"/api/tasks","fresh":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"},"old":{"accept":"*/*","accept-language":"en","cache-control":"no-cache","pragma":"no-cache"}}])
+[chromium] -- events
+[chromium] H-07 pass  a task event makes one list read after about 80 ms  ({"fresh":{"first":105,"count":1},"old":{"first":108,"count":1}})
+[chromium] G-06 pass  no toast within 5 s of the own save  (rust 0 old 0)
+[chromium] G-06 pass  a change of another client shows the toast  ({"fresh":["The config file changed. Refresh the page to see the latest content."],"old":["The config file changed. Refresh the page to see the latest content."]})
+[chromium] H-07 pass  a config event shows the toast with the hint  ({"fresh":["The config file changed. Refresh the page to see the latest content."],"old":["The config file changed. Refresh the page to see the latest content."]})
+[chromium] -- gap
+[chromium] H-07 pass  a gap warning makes a full list read at once, as in the old page  ({"fresh":{"reads":2,"first":0},"old":{"reads":2,"first":0}})
+[chromium] -- tabs
+[chromium] H-08 pass  two tabs make one stream request, and both show connected  ({"fresh":1,"old":1,"pills":["connected","connected"]})
+[chromium] H-08 pass  closing the leader hands the stream to the other tab  (rust 232 ms, old 220 ms)
+[chromium] H-08 pass  a leader that vanishes without a word is replaced after the 5 s of silence  (rust 5254 ms, old 5285 ms)
+[chromium] H-09 pass  the channel carries the same message kinds  (rust ["hello","leader","leader_gone","open"] (13), old ["hello","leader","leader_gone","open"] (13))
+[chromium] -- heartbeat
+[chromium] F-040 pass  the leader hands the heartbeat to the other tab with the same data fields  ({"fresh":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30004]},"old":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30108]}})
+[chromium] F-040 pass  no list read follows the heartbeat and one stream stays open  ({"fresh":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30004]},"old":{"found":true,"keys":["ts_unix"],"reads":0,"streams":1,"safety":[30108]}})
+[chromium] F-042 pass  with a stream the list is read once more about 30 s after the last read, as in the old page  ({"fresh":[30004],"old":[30108]})
+[chromium] -- replay
+[chromium] F-040 pass  after the cut both pages are connected again
+[chromium] F-040 pass  every stream request after the cut names the id of the last task event  ({"fresh":["?last_event_id=5","?last_event_id=5"],"old":["?last_event_id=5","?last_event_id=5"]})
+[chromium] F-040 pass  the page takes the id of the replayed event, as the old page does  ({"before":{"fresh":5,"old":5},"after":{"fresh":6,"old":6}})
+[chromium] -- evicted
+[chromium] H-07 pass  a stream that asks after an evicted id gets the gap warning from the oracle  ({"events":144,"rounds":48,"warnings":2,"history":128,"asked":[8,8],"before":8})
+[chromium] H-07 pass  after the warning and the replay each page reads the list a few times, as the old page does  ({"fresh":2,"old":2})
+[chromium] F-040 pass  after a gap each page holds the id of the last event that the oracle replayed  ({"held":{"fresh":87,"old":87},"expected":87})
+[chromium] -- blocked
+[chromium] H-10 pass  with the stream refused the attempts come after 1 s, 2 s, 4 s and then every 5 s  ({"fresh":[1007,2053,4089,5010,5054],"old":[1002,2034,4034,5005,5005]})
+[chromium] H-10 pass  with the stream refused the list is read at the same pace as the old page  ({"rust":8,"old":8,"rustAt":[2,1014,1074,3060,3061,5078,7149,7151,9187,11267,12160],"rustTries":[0,1007,3060,7149,12159,17213],"oldAt":[2,1004,3036,3037,5055,7070,7071,9187,11215,12076],"oldTries":[0,1002,3036,7070,12075,17080]})
+[chromium] H-10 pass  with the stream refused the badge goes to reconnecting and then to disconnected  ({"rust":["connected","reconnecting","disconnected"],"old":["connected","reconnecting","disconnected"]})
+[chromium] -- seen
+[chromium] B-14 pass  the ids of new tasks are remembered as seen while the page is visible  ({"fresh":6,"old":6})
+[chromium] B-16 pass  a reload with tasks present keeps the seen ids and sets no recovery mark  ({"fresh":6,"old":6})
+[chromium] B-16 pass  after the recovery the unseen tasks are recorded and the mark is spent  ({"fresh":7,"old":7,"marks":[null,null]})
+[chromium] -- polling
+[chromium] H-10 pass  without a stream the list is read every 2 s  ({"fresh":[2008,2047,2006],"old":[2029,2018,2039,2029]})
+[chromium] H-10 pass  a hidden tab does not poll  ({"fresh":0,"old":0})
+[chromium] H-10 pass  after failed reads the interval grows by 1.7 with a jitter of up to 10 percent  ({"fresh":[29,3770,6469,11070],"old":[23,3711,6326,11623]})
+[chromium] -- sign-in
+[chromium] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":268,"old":415},"reads":{"fresh":[93,131,173,192,398],"old":[188,213,259,279]},"state":{"fresh":null,"old":null}})
+[chromium] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[chromium] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+[chromium] -- restart
+[chromium] H-06 pass  both pages show connected before the restart
+[chromium] H-06 pass  both pages show connected again after the restart  (1836 ms after the start)
+[chromium] H-06 pass  the badge goes to reconnecting and then to connected  ({"rust":["reconnecting","disconnected","connected"],"old":["reconnecting","disconnected","connected"]})
+[chromium] H-06 pass  the delays between the attempts match the old page  ({"rust":[1048,2041,4029,5144],"old":[1045,2026,4047,5032]})
+[chromium] H-12 pass  a full list read follows the first open after the restart  ({"rust":0,"old":1})
+[chromium] -- offline
+[chromium] H-04 pass  the Rust page starts while the server is down and does not claim to be connected  (starts 2, pill reconnecting, errors 0)
+[chromium] H-04 pass  the Rust page connects the stream by itself when the server is back  (1842 ms after the start)
+[chromium] H-04 pass  a good list read follows the return of the server  (1816 ms after the start)
+[chromium] H-04 pass  a reload after the return of the server shows the task and connects
+
+45 of 45 checks pass.
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 81 lines allowed; 17 Rust pages

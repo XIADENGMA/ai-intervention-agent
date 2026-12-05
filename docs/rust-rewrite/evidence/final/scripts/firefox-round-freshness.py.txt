@@ -1,0 +1,101 @@
+# original first line: #!/usr/bin/env python3
+"""Check that no script of the browser suite changed after the final run of it in each engine.
+
+usage: freshness.py <worktree> <out-file> [<final-logs-file>]
+
+With a third argument it also writes a table of the final logs: the work folder, the time the log was created and its last line.
+
+For each (engine, script) it takes the log of the final run (the table FINAL below) and compares the birth time of the
+log with the modification time of the files that the run reads: the script itself, tools/ui-dev/lib.mjs,
+tools/browser/run-all.sh and, for the matrix, tools/browser/k_matrix/*.mjs. A file that is newer than the log means the
+run did not use the final text. Exits 1 if one is.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+out = Path(sys.argv[2])
+final_logs_out = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+T = Path("/private")
+FINAL: dict[tuple[str, str], Path] = {}
+scripts = [
+    "s1_foundation", "s1b_server", "s2_live", "s3_tabs", "s4_submit", "s5_composer", "s6_images", "s7_render",
+    "s8_notify", "s9_settings", "s10_theme", "s11_story", "s12_pages", "s13_a11y", "g_page_a", "g_page_b", "g_page_c",
+]
+RERUN = ("s2_live", "s5_composer", "s8_notify", "s10_theme")
+FOLDERS = {
+    "chromium": {"default": "tmp/reg-runs-chromium", "s9_settings": "tmp/reg-runs-chromium2",
+                 "s11_story": "tmp/reg-runs-chromium2", "s1_foundation": "tmp/reg-runs-s1-chromium"},
+    "webkit": {"default": "tmp/reg-runs-webkit", "s1_foundation": "tmp/reg-runs-s1-webkit"},
+    "firefox": {"default": "tmp/reg-runs-firefox", "s1_foundation": "tmp/reg-runs-s1-firefox"},
+}
+RERUN2 = ("s9_settings", "g_page_a")
+for _engine, _mapping in FOLDERS.items():
+    for _script in RERUN:
+        _mapping[_script] = f"tmp/reg-runs-final-{_engine}"
+    for _script in RERUN2:
+        _mapping[_script] = f"tmp/reg-runs-final2-{_engine}"
+for engine, mapping in FOLDERS.items():
+    for script in scripts:
+        folder = mapping.get(script, mapping["default"])
+        FINAL[(engine, script)] = T / folder / engine / f"{script}.log"
+MATRIX = {
+    "chromium": T / "tmp/reg-runs-matrix/chromium/k_matrix.log",
+    "webkit": T / "tmp/reg-runs-matrix/webkit/k_matrix.log",
+    "firefox": T / "tmp/reg-runs-firefox-matrix/firefox/k_matrix.log",
+}
+
+shared = [root / "tools/ui-dev/lib.mjs", root / "tools/browser/run-all.sh"]
+matrix_files = sorted((root / "tools/browser/k_matrix").glob("*.mjs")) + [root / "tools/browser/k_matrix.mjs"]
+
+lines: list[str] = []
+bad = False
+
+
+def birth(path: Path) -> float:
+    return os.stat(path).st_birthtime
+
+
+def check(label: str, log: Path, files: list[Path]) -> None:
+    global bad
+    if not log.exists():
+        lines.append(f"MISSING LOG {label}: {log}")
+        bad = True
+        return
+    b = birth(log)
+    newer = [str(f.relative_to(root)) for f in files if f.stat().st_mtime > b]
+    if newer:
+        lines.append(f"STALE {label}: the log is older than {', '.join(newer)}")
+        bad = True
+
+
+for (engine, script), log in FINAL.items():
+    check(f"{engine} {script}", log, [root / f"tools/browser/{script}.mjs", *shared])
+for engine, log in MATRIX.items():
+    check(f"{engine} k_matrix", log, [*matrix_files, *shared])
+lines.append("checked %d script runs and 3 matrix runs; %s" % (len(FINAL), "some are stale" if bad else "none of the files they read changed after the log was created"))
+out.write_text("\n".join(lines) + "\n")
+print("\n".join(lines))
+
+if final_logs_out is not None:
+    import datetime
+
+    def describe(label: str, log: Path) -> str:
+        stamp = datetime.datetime.fromtimestamp(birth(log), datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        last = [line for line in log.read_text(errors="replace").splitlines() if line.strip()]
+        tail = next((line for line in reversed(last) if "checks pass" in line or "cells " in line), last[-1] if last else "")
+        return f"{label:<22} {str(log.parent.parent.relative_to(T)):<28} created {stamp}  {tail[:110]}"
+
+    rows = ["The final log of each script in each engine: the work folder (under /private/tmp), the time the log was created, its result line.", ""]
+    for (engine, script), log in FINAL.items():
+        if log.exists():
+            rows.append(describe(f"{engine} {script}", log))
+    for engine, log in MATRIX.items():
+        if log.exists():
+            rows.append(describe(f"{engine} k_matrix", log))
+    final_logs_out.write_text("\n".join(rows) + "\n")
+sys.exit(1 if bad else 0)

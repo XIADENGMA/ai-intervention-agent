@@ -1,0 +1,51 @@
+// Which page sees a light system in a dark context? Four ways to open the two pages, each in a
+// fresh context with colorScheme dark. A page that sees a dark system prints light=false.
+import fs from "node:fs";
+import { startSite, openPage, loadPlaywright, sleep } from "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/ui-dev/lib.mjs";
+
+const engineName = process.argv[2] || "firefox";
+const pw = loadPlaywright();
+const work = fs.mkdtempSync("/private/tmp/ff-probe/work-");
+const s = await startSite({ work, lang: "en" });
+
+const INIT = () => {
+  window.__first = { light: window.matchMedia("(prefers-color-scheme: light)").matches, dark: window.matchMedia("(prefers-color-scheme: dark)").matches };
+};
+const read = (page) =>
+  page.evaluate(() => ({
+    theme: document.documentElement.getAttribute("data-theme"),
+    first: window.__first,
+    now: window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark",
+    title: document.title,
+  }));
+
+try {
+  const browser = await pw[engineName].launch();
+  console.log(`engine ${engineName} ${browser.version()}`);
+  const cases = [
+    ["old bare", `${s.oracle.base}/`, "bare"],
+    ["old openPage", `${s.oracle.base}/`, "open"],
+    ["rust bare", `${s.site.base}/`, "bare"],
+    ["rust openPage", `${s.site.base}/`, "open"],
+    ["old robots.txt bare", `${s.oracle.base}/static/css/main.css`, "bare"],
+    ["rust same page, 127.0.0.1 -> localhost", `${s.site.base.replace("127.0.0.1", "localhost")}/`, "bare"],
+    ["old same page, 127.0.0.1 -> localhost", `${s.oracle.base.replace("127.0.0.1", "localhost")}/`, "bare"],
+    ["about:blank", "about:blank", "bare"],
+    ["data url", "data:text/html,<title>x</title>", "bare"],
+  ];
+  for (const [label, url, how] of cases) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", colorScheme: "dark" });
+    await context.addInitScript(INIT);
+    let page;
+    if (how === "open") page = (await openPage(context, url, { waitStarted: false })).page;
+    else {
+      page = await context.newPage();
+      await page.goto(url, { waitUntil: "load" });
+    }
+    console.log(label.padEnd(42), JSON.stringify(await read(page)));
+    await context.close();
+  }
+  await browser.close();
+} finally {
+  s.stop();
+}

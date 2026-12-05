@@ -1,0 +1,11 @@
+baseline: exit 0, 13 passed in 0.24s
+red: a console listener of its own in s3_tabs.mjs; failed tests: test_no_script_registers_a_console_listener_of_its_own; restore exact: True
+red: a route.fetch() in s7_render.mjs; failed tests: test_no_script_calls_route_fetch_and_the_helper_asks_for_gzip; restore exact: True
+red: the shadow of clipboardData removed in s6_images.mjs; failed tests: test_every_synthetic_paste_gives_the_event_the_data_that_the_test_made; restore exact: True
+red: an allowNoise call without a reason in s4_submit.mjs; failed tests: test_every_allow_call_names_a_pattern_and_a_reason; restore exact: True
+red: an allowNoise call with a short reason in s5_composer.mjs; failed tests: test_every_allow_call_names_a_pattern_and_a_reason; restore exact: True
+red: the gzip header of fetchReadable removed in lib.mjs; failed tests: test_no_script_calls_route_fetch_and_the_helper_asks_for_gzip; restore exact: True
+red: Firefox added to the default set of run-all.sh; failed tests: test_firefox_is_on_request_and_not_in_the_default_set; restore exact: True
+red: the test file named no more in the Firefox section of the README; failed tests: test_the_readme_has_a_firefox_section_with_the_commands_and_the_table; restore exact: True
+red: a helper removed from the README of the dev tools; failed tests: test_the_helpers_that_the_ui_dev_readme_lists_exist_in_lib; restore exact: True
+after all restores: exit 0, 13 passed in 0.22s

@@ -1,0 +1,51 @@
+// Does the engine write a random chunk into the PNG of a canvas? The probe draws the same picture on
+// two canvases of one page and on a canvas of a second page, reads `toDataURL()` of each, and lists the
+// chunk types of the PNG. usage: node png.mjs [engine,...]
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+const DRAW = () => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 16;
+  canvas.height = 16;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#336699";
+  context.fillRect(0, 0, 16, 16);
+  return { url: canvas.toDataURL(), pixels: Array.from(context.getImageData(0, 0, 16, 16).data).join(",") };
+};
+
+// The chunk types of a PNG in a data URL, in file order, and the length of the data of each non-standard one.
+function chunks(url) {
+  const bytes = Buffer.from(url.split(",")[1], "base64");
+  const out = [];
+  let at = 8;
+  while (at + 8 <= bytes.length) {
+    const length = bytes.readUInt32BE(at);
+    out.push(bytes.toString("latin1", at + 4, at + 8));
+    at += 12 + length;
+  }
+  return out;
+}
+
+const playwright = loadPlaywright();
+for (const name of (process.argv[2] || "chromium,webkit,firefox").split(",")) {
+  const browser = await playwright[name].launch();
+  const first = await browser.newPage();
+  await first.setContent("<p>one</p>");
+  const a = await first.evaluate(DRAW);
+  const b = await first.evaluate(DRAW);
+  const second = await browser.newPage();
+  await second.setContent("<p>two</p>");
+  const c = await second.evaluate(DRAW);
+  const standard = new Set(["IHDR", "PLTE", "IDAT", "IEND", "tRNS", "gAMA", "sRGB", "pHYs", "tEXt", "iCCP", "cHRM"]);
+  console.log(
+    JSON.stringify({
+      engine: `${name} ${browser.version()}`,
+      samePixels: a.pixels === b.pixels && b.pixels === c.pixels,
+      twoCanvasesSameUrl: a.url === b.url,
+      twoPagesSameUrl: a.url === c.url,
+      chunkTypes: chunks(a.url),
+      nonStandard: chunks(a.url).filter((type) => !standard.has(type)),
+    }),
+  );
+  await browser.close();
+}

@@ -1,0 +1,35 @@
+[chromium] B-01 B-02 B-06 pass  labels, the iteration badge, the roles and the focus order match the old page
+[chromium] B-02 pass  the tooltips of the tabs follow a change of language and come back
+[chromium] B-03 pass  an answered task fades out, the others stay, and the active tab moves
+[chromium] B-04 pass  1 change at once animate in place
+[chromium] B-04 pass  2 changes at once animate in place
+[chromium] B-04 pass  3 changes at once rebuild the bar
+[chromium] B-05 pass  eight tabs in a narrow window show the overflow hint, and it follows the scroll
+[chromium] B-05 pass  the overflow hint follows the width of the window
+[chromium] B-07 pass  double-click copies the id, Shift plus double-click copies the link
+[chromium] B-10 pass  with the clipboard denied the copy works through the fallback
+[chromium] B-08 pass  task_id, taskId and tid open the task; an id over 200 characters, ?task= and the hash forms do nothing
+[chromium] B-09 pass  /?aiia_test=1 shows the Bark test toast, and so do true and yes
+[chromium] B-11 pass  fast tab clicks make one activate and one details request per switch, and the cached prompt comes first
+[chromium] B-12 pass  a failed activate shows the inline error and reads the list once
+[chromium] B-13 pass  taskSwitchStart and taskSwitchComplete fire on window in order, and document sees nothing
+[chromium] B-14 pass  a new task shows the hint for about 3 s, and two within 150 ms show one hint
+[chromium] B-14 pass  in the light theme the hint card is built with the light colors
+[chromium] B-15 pass  a new task while the page is hidden shows no hint
+[chromium] B-16 pass  a reload with tasks present shows no announcement
+[chromium] B-16 pass  after the connection was down only the task that was not seen announces
+[chromium] G-12 pass  en: the hint shows the plural text for one new task and for two
+[chromium] G-12 pass  zh-CN: the hint shows the plural text for one new task and for two
+[chromium] G-12 pass  zh-TW: the hint shows the plural text for one new task and for two
+[chromium] B-17 pass  text left in a task that closed comes back as a bar, cut at 80 characters, restored after a blank line
+[chromium] B-18 pass  with two closed tasks that hold text, the task on screen wins
+[chromium] B-17 pass  Dismiss hides the bar, leaves the box as it was, puts the focus in the box, and the bar stays away
+[chromium] B-19 pass  text and an option return after switching away and back, and the saved state goes with the task
+[chromium] B-19 pass  three tasks keep their own text and option through a rotation of the tabs and back
+[chromium] D-01 pass  a typed draft is saved in the envelope, returns after a reload, and an empty text removes the entry
+[chromium] D-01 pass  the drafts of two tasks come back after a reload, and each shows in its own task
+[chromium] D-02 pass  51 drafts and one 8 days old: typing keeps the newest 50 within 7 days
+[chromium] D-03 pass  typing and hiding the page at once flushes the draft
+
+32 of 32 checks pass.
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages

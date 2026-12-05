@@ -4,7 +4,8 @@ Every browser script `tools/browser/s*_*.mjs` and `g_page_c.mjs`, run on the joi
 Chromium 1248 and WebKit 2370 (Playwright 1.64.0, headless, viewport 1280 by 900). The old page
 comes from the Python oracle. The Rust page is the WebAssembly build of this branch, served by the
 dev proxy or by the Rust server, as each script says in its header. Firefox is not installed in
-`~/Library/Caches/ms-playwright`, and no browser was installed.
+`~/Library/Caches/ms-playwright`, and no browser was installed in this round. A later round installed Firefox 157.0
+in a folder of its own and ran the scripts there (`../../evidence/final/firefox/README.md`).
 
 ## Result
 
@@ -83,7 +84,7 @@ allows it. The decisions are in `docs/rust-rewrite/decisions/ui-parity-a.tsv`.
 
 | Row | Engine | In the run of 01:20 | Alone | Cause |
 | --- | --- | --- | --- | --- |
-| `s1` A-10, a toast shows within a frame | Chromium | `shown at 161 ms` against a bound of 150 ms | `s1_foundation` 64 of 64 | The bound is tight and three browsers shared the cores. |
+| `s1` A-10, a toast shows within a frame | Chromium | `shown at 161 ms` against a bound of 150 ms | `s1_foundation` 64 of 64 | The bound is tight and three browsers shared the cores. Fixed in round 10: the script now reads the moment of the style change with a `MutationObserver`, so a timer that runs late no longer makes the toast look late (`../../evidence/final/firefox/README.md`). |
 | `s2` H-04, a good list read follows the return of the server | WebKit | fail | `s2_live` 45 of 45 | A timed read that the busy machine moved. |
 | `s8` F-04 and F-11, the title flash | Chromium | `F-04` failed, the Rust page one phase ahead. A rerun alone failed three rows with the old page one phase ahead. | Fixed in the script. Rows F-03, F-04 and F-11 pass 258 of 258 in both engines. | The snapshots sat 100 ms from a tick of the one second timer of the title flash. |
 | `s10` I-03 (a canvas that changes about 12 times a second) and I-04 (the frames of the sprout, pixel for pixel) | Chromium | Both failed, in light and dark. The old page failed its own I-03 row too (51 different frames, no return to the first frame within 7.5 s). | Failed again alone at 02:15 CST: 46 of 49. The Rust page showed 9.0 changes per second and 47 frames against 51. The old page had 8.6 changes per second in the run before. WebKit passes 178 of 178. | The rows sample frames at the rate of a busy machine, and both pages fail them when it is busy. The load average was 20 to 26 for the whole job, because other workers shared the cores. Not confirmed on a quiet machine, so it is open. |
@@ -98,11 +99,11 @@ allows it. The decisions are in `docs/rust-rewrite/decisions/ui-parity-a.tsv`.
 | J-03 | `s12_pages.mjs`: an unknown path in three languages. | 24 checks per engine, pass, with the reason phrase allowed. |
 | A-06 | `s10_theme.mjs`, section `first-paint`. | 11 checks per engine, pass. See below for what could not be captured. |
 | A-09 | `s3_tabs.mjs` B-07 and B-10 hold the pill. They now also require `role="status"` and `aria-live="polite"` on it. | Pass on both pages in both engines. |
-| K-02 | `run-all.sh` prints, under each script, the Rust-page console errors, warnings and page errors that no check allowed. | Counted, not zero. See the table below. |
+| K-02 | `run-all.sh` prints, under each script, the Rust-page console errors, warnings and page errors that no check allowed. | Counted, not zero, in this round. See the table below. It reads zero in the final browser runs of Chromium, WebKit and Firefox: `../../evidence/final/firefox/README.md`. |
 | K-04 | All scripts in WebKit. | The WebKit rows of the table above. |
 | K-05 | `s13_a11y.mjs`: waiting page, one task, three tasks and the open settings dialog. | 24 checks per engine, pass. See below. |
 | A-05 | Manual. The address bar cannot be read from a script. | Open. |
-| K-06 | Manual. Firefox is not installed. | Open. |
+| K-06 | Manual. Firefox is not installed. | Open in this round. Closed by the Firefox round (`../../evidence/final/firefox/README.md`). |
 
 ### A-06: what could not be captured
 
@@ -192,7 +193,8 @@ Every item of the brief was worked. These points are open, or are for the lead t
 2. K-02 is measured, and it is not zero. Most scripts inject failures and do not yet call
    `allowNoise` for the lines they provoke. Files: `tools/browser/s2_live.mjs`,
    `s3_tabs.mjs`, `s4_submit.mjs`, `s5_composer.mjs`, `s7_render.mjs`, `s8_notify.mjs`. Once they do, a count above zero is a line to look at. No page error was seen
-   in any script.
+   in any script. Closed by the Firefox round: every script names the lines that it provokes, with a
+   reason (`allowNoise`), and K-02 reads zero in the three engines (`../../evidence/final/firefox/README.md`).
 3. `makeShell` in `tools/ui-dev/lib.mjs` strips `prism.min.js`, so every script that uses it shows
    the Rust page without code highlighting. `s7` and `s13_a11y` use shells that keep Prism. The
    real server keeps it. `ui-parity-b` should know this before it compares the DOM of a code block.
@@ -207,7 +209,7 @@ Every item of the brief was worked. These points are open, or are for the lead t
    animation instead of sampling would remove the dependence on load. File: `tools/browser/s10_theme.mjs`,
    section `sprout`. WebKit passes all 178 checks.
 7. A-05 (the address bar) and K-06 (Firefox) are manual. Firefox is not installed and no browser was
-   installed.
+   installed. K-06 was closed later (`../../evidence/final/firefox/README.md`). A-05 stays manual.
 
 ## Checks of the tree
 

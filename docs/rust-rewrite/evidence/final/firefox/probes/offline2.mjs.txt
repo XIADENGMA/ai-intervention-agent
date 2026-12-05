@@ -1,0 +1,98 @@
+// A service worker that answers a navigation with an offline page when its own fetch fails, as the worker of the
+// app does. Does a reload of a controlled page, with the context offline, reach that offline page?
+// Two ways to go offline: `context.setOffline(true)` and a closed door of a relay in front of the server.
+// usage: node offline2.mjs [engine,...]
+import http from "node:http";
+import net from "node:net";
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+const WORKER = `
+self.addEventListener("install", (event) => event.waitUntil(self.skipWaiting()));
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode === "navigate") {
+    event.respondWith(fetch(event.request).catch(() => new Response("<!doctype html><title>Offline page</title><p>offline</p>", { headers: { "content-type": "text/html" } })));
+  }
+});
+`;
+const PAGE = `<!doctype html><meta charset="utf-8"><title>online page</title><p>online</p>
+<script>navigator.serviceWorker.register("/sw.js");</script>`;
+
+let hits = 0;
+const server = http.createServer((request, response) => {
+  if (request.url === "/") hits += 1;
+  if (request.url === "/sw.js") {
+    response.writeHead(200, { "content-type": "text/javascript", "cache-control": "no-store" });
+    return response.end(WORKER);
+  }
+  response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+  response.end(PAGE);
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const target = server.address().port;
+
+function relayServer() {
+  const open = new Set();
+  const handle = (client) => {
+    const upstream = net.connect(target, "127.0.0.1");
+    open.add(client);
+    open.add(upstream);
+    const drop = () => {
+      client.destroy();
+      upstream.destroy();
+    };
+    client.on("error", drop);
+    upstream.on("error", drop);
+    client.on("close", drop);
+    upstream.on("close", drop);
+    client.pipe(upstream);
+    upstream.pipe(client);
+  };
+  let door = net.createServer(handle);
+  return {
+    async start() {
+      await new Promise((resolve) => door.listen(0, "127.0.0.1", resolve));
+      this.port = door.address().port;
+    },
+    async cut() {
+      const closed = new Promise((resolve) => door.close(resolve));
+      for (const socket of open) socket.destroy();
+      open.clear();
+      await closed;
+    },
+  };
+}
+
+const playwright = loadPlaywright();
+for (const name of (process.argv[2] || "chromium,webkit,firefox").split(",")) {
+  const browser = await playwright[name].launch();
+  for (const way of ["setOffline", "closed door"]) {
+    const row = { engine: `${name} ${browser.version()}`, way };
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const relay = way === "closed door" ? relayServer() : null;
+    if (relay) await relay.start();
+    const base = `http://127.0.0.1:${relay ? relay.port : target}`;
+    await page.goto(`${base}/`);
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await page.reload({ waitUntil: "load" });
+    row.controlled = await page.evaluate(() => Boolean(navigator.serviceWorker.controller));
+    if (relay) await relay.cut();
+    else await context.setOffline(true);
+    const failures = [];
+    page.on("requestfailed", (request) => failures.push(`${request.method()} ${new URL(request.url()).pathname} ${request.failure() && request.failure().errorText}`));
+    hits = 0;
+    row.reload = await page.reload({ waitUntil: "load", timeout: 6000 }).then(
+      async () => `reloaded, title "${await page.title()}"`,
+      (error) => `failed: ${String(error.message).split("\n")[0]}`,
+    );
+    row.serverHitsForPageWhileOffline = hits;
+    row.failedRequests = failures;
+    row.fetchOfUncachedFile = await page.evaluate(() => fetch("/not-there.txt").then((answer) => `status ${answer.status}`, (error) => `${error.name}: ${error.message}`)).catch((error) => `evaluate failed: ${error.message}`);
+    if (!relay) await context.setOffline(false);
+    console.log(JSON.stringify(row));
+    await context.close();
+  }
+  await browser.close();
+}
+server.close();

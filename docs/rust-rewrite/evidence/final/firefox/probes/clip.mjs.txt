@@ -1,0 +1,113 @@
+// Firefox clipboard probe for D-30 ("a click on the insert button with the browser's own
+// clipboard, no permission"). It opens the old page and the Rust page with the same task, wraps
+// navigator.clipboard.readText to log how the read ends, clicks #insert-code-btn in the given
+// order and prints the hint of the dialog after 1.9 s.
+// usage: node clip.mjs [engine] [order]   order: old | rust | old-rust | rust-old | both
+import fs from "node:fs";
+import { startSite, openPage, loadPlaywright, sleep, wasmManifest } from "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/ui-dev/lib.mjs";
+
+const engineName = process.argv[2] || "firefox";
+const order = process.argv[3] || "old-rust";
+const pw = loadPlaywright();
+const work = fs.mkdtempSync("/private/tmp/ff-probe/work-");
+const APP_URL = `/static/js/wasm/app.js?v=${wasmManifest().version}`;
+const TASK = { task_id: "s5-box", prompt: "# The answer box", predefined_options: ["One", "Two"] };
+
+const call = (page, name, ...rest) =>
+  page.evaluate(
+    async ({ appUrl, name, rest }) => {
+      const glue = await import(appUrl);
+      return glue[name](...rest);
+    },
+    { appUrl: APP_URL, name, rest },
+  );
+
+const WRAP = () => {
+  window.__reads = [];
+  const clip = navigator.clipboard;
+  if (!clip || typeof clip.readText !== "function") return;
+  const original = clip.readText.bind(clip);
+  const start = performance.now();
+  clip.readText = () => {
+    const entry = { calledAt: Math.round(performance.now() - start), active: navigator.userActivation ? navigator.userActivation.isActive : null, end: "pending" };
+    window.__reads.push(entry);
+    const promise = original();
+    promise.then(
+      () => { entry.end = "resolved"; entry.endedAt = Math.round(performance.now() - start); },
+      (error) => { entry.end = `rejected ${error && error.name}: ${error && error.message}`; entry.endedAt = Math.round(performance.now() - start); },
+    );
+    return promise;
+  };
+};
+
+const hint = (page) =>
+  page.evaluate(() => {
+    const panel = document.getElementById("code-paste-panel");
+    const hintElement = document.getElementById("code-paste-hint");
+    return {
+      shown: panel ? panel.classList.contains("show") && !panel.classList.contains("hidden") : null,
+      hintKey: hintElement ? hintElement.getAttribute("data-i18n") : null,
+      reads: window.__reads,
+    };
+  });
+
+const s = await startSite({ work, lang: "en" });
+try {
+  const response = await fetch(`${s.oracle.base}/api/tasks`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(TASK),
+  });
+  if (!response.ok) throw new Error(`POST /api/tasks ${response.status}`);
+  const browser = await pw[engineName].launch();
+  console.log(`engine ${engineName} ${browser.version()} order ${order}`);
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", serviceWorkers: "block" });
+  await context.addInitScript(WRAP);
+  const pages = {};
+  // The old page.
+  pages.old = await context.newPage();
+  await pages.old.goto(`${s.oracle.base}/`, { waitUntil: "load" });
+  await pages.old.waitForFunction(() => document.querySelectorAll("#options-container .option-item").length === 2, null, { timeout: 20000 });
+  await sleep(600);
+  // The Rust page.
+  const rust = await openPage(context, `${s.site.base}/`);
+  pages.rust = rust.page;
+  await pages.rust.evaluate(() => {
+    document.getElementById("content-container").style.display = "block";
+    document.getElementById("no-content-container").style.display = "none";
+  });
+  await call(pages.rust, "set_task_state", JSON.stringify([{ task_id: TASK.task_id, status: "active" }]), TASK.task_id);
+  await call(pages.rust, "show_options", JSON.stringify(TASK.predefined_options), JSON.stringify([]));
+  await call(pages.rust, "set_feedback_placeholder", null);
+  await sleep(600);
+  const click = (name) => pages[name].click("#insert-code-btn", { timeout: 8000 });
+  if (order === "both") await Promise.all([click("old"), click("rust")]);
+  else if (order === "old") await click("old");
+  else if (order === "rust") await click("rust");
+  else if (order === "old-rust") {
+    await click("old");
+    const dismiss = process.env.DISMISS || "";
+    if (dismiss) {
+      await sleep(1900);
+      if (dismiss === "escape") await pages.old.keyboard.press("Escape");
+      else if (dismiss === "close") await pages.old.close();
+      else if (dismiss === "blank") await pages.old.goto("about:blank");
+      else if (dismiss === "front") await pages.rust.bringToFront();
+      else if (dismiss === "wait") await sleep(16000);
+      await sleep(300);
+    }
+    await click("rust");
+  }
+  else if (order === "rust-old") { await click("rust"); await click("old"); }
+  await sleep(1900);
+  for (const name of ["old", "rust"]) {
+    try {
+      console.log(name, JSON.stringify(await hint(pages[name])));
+    } catch (error) {
+      console.log(name, "unreadable", String(error).slice(0, 80));
+    }
+  }
+  await browser.close();
+} finally {
+  s.stop();
+}

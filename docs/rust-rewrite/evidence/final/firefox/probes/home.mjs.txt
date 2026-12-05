@@ -1,0 +1,22 @@
+// Does the Home key move the caret of a textarea? The probe types "/re" into a textarea, presses Home and End,
+// and prints the caret after each key. usage: node home.mjs [engine,...]
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+const pw = loadPlaywright();
+for (const name of (process.argv[2] || "chromium,webkit,firefox").split(",")) {
+  const browser = await pw[name].launch();
+  const page = await browser.newPage();
+  await page.setContent("<textarea id=t rows=3 cols=30></textarea>");
+  await page.locator("#t").click();
+  await page.keyboard.type("/re");
+  const caret = () => page.evaluate(() => `${document.getElementById("t").selectionStart}-${document.getElementById("t").selectionEnd}`);
+  const row = { engine: `${name} ${browser.version()}`, afterTyping: await caret() };
+  await page.keyboard.press("Home");
+  row.afterHome = await caret();
+  await page.keyboard.press("End");
+  row.afterEnd = await caret();
+  await page.keyboard.press("Meta+ArrowLeft");
+  row.afterCmdLeft = await caret();
+  console.log(JSON.stringify(row));
+  await browser.close();
+}

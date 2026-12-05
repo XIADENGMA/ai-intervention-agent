@@ -1,0 +1,40 @@
+// Does a COOP header make Firefox (Playwright 1.64, Firefox 157) lose the colorScheme override?
+import http from "node:http";
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/ui-dev/lib.mjs";
+
+const html = "<!doctype html><title>t</title><p>x</p>";
+const server = http.createServer((request, response) => {
+  const headers = { "content-type": "text/html; charset=utf-8" };
+  if (request.url.startsWith("/coop-same-origin")) headers["cross-origin-opener-policy"] = "same-origin";
+  if (request.url.startsWith("/coop-unsafe-none")) headers["cross-origin-opener-policy"] = "unsafe-none";
+  if (request.url.startsWith("/coop-same-origin-allow-popups")) headers["cross-origin-opener-policy"] = "same-origin-allow-popups";
+  response.writeHead(200, headers);
+  response.end(html);
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const base = `http://127.0.0.1:${server.address().port}`;
+const pw = loadPlaywright();
+const INIT = () => {
+  window.__first = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+};
+for (const engineName of (process.argv[2] || "firefox").split(",")) {
+  const browser = await pw[engineName].launch();
+  console.log(`engine ${engineName} ${browser.version()}`);
+  for (const path of ["/plain", "/coop-unsafe-none", "/coop-same-origin-allow-popups", "/coop-same-origin"]) {
+    for (const scheme of ["dark", "light"]) {
+      const context = await browser.newContext({ colorScheme: scheme });
+      await context.addInitScript(INIT);
+      const page = await context.newPage();
+      await page.goto(`${base}${path}`, { waitUntil: "load" });
+      const first = await page.evaluate(() => window.__first);
+      await page.emulateMedia({ colorScheme: scheme });
+      const afterEmulate = await page.evaluate(() => (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+      await page.reload({ waitUntil: "load" });
+      const afterReload = await page.evaluate(() => window.__first);
+      console.log(`${path.padEnd(34)} context ${scheme.padEnd(5)} -> first script ${first}, after emulateMedia ${afterEmulate}, after reload first script ${afterReload}`);
+      await context.close();
+    }
+  }
+  await browser.close();
+}
+server.close();

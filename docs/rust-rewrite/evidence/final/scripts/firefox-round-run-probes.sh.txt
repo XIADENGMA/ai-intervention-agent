@@ -1,0 +1,45 @@
+# original first line: #!/bin/zsh
+# usage: run-probes.sh <out-dir>   runs the Firefox probes one after the other and writes <name>.out.txt and <name>.mjs.txt into <out-dir>
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export DYLD_FALLBACK_LIBRARY_PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib:$HOME/lib:/usr/local/lib:/usr/lib
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+export PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers
+setopt null_glob
+OUT=$1
+mkdir -p "$OUT"
+for old in "$OUT"/*.out.txt; do [ -e "$old" ] && mv "$old" "$HOME/.Trash/probe-$(date +%s)-$(basename "$old")"; done
+cd /private/tmp/ff-probe || exit 2
+run() {
+  name=$1; shift
+  cp "$name.mjs" "$OUT/$name.mjs.txt"
+  node "$name.mjs" "$@" >> "$OUT/$name.out.txt" 2>&1
+  echo "$name $* exit $?"
+}
+run errtext
+run coop
+run theme2 firefox
+run paste
+run drag
+run revoke2
+run offline
+run offline2
+run png
+run png2
+run png3 firefox,chromium,webkit
+run png4 firefox
+run home
+run tabs
+run autoplay
+run csp
+run csp-headers
+run csp-real
+run clip firefox old-rust
+run zstd
+# realpaste2 writes a picture to the clipboard of the Mac. Keep the text that was there and put it back.
+pbpaste > /private/tmp/k02/clipboard-text-before.txt 2>/dev/null
+run realpaste3 firefox
+run realpaste3 chromium
+if [ -s /private/tmp/k02/clipboard-text-before.txt ]; then pbcopy < /private/tmp/k02/clipboard-text-before.txt; echo "clipboard text put back"; else echo "the clipboard had no text before"; fi
+echo "all probes done"

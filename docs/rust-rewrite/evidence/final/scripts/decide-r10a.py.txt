@@ -1,0 +1,77 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of the Firefox round (round 10).
+
+Run once in the scratch worktree. It refuses to run twice (it looks for its first row).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+FIRST = "The 17 browser scripts and the K matrix run in Firefox 157.0 on request"
+
+ROWS = [
+    (
+        "harness",
+        FIRST + "; the scripts adapt to nine differences of the engine and the page does not change",
+        "Row K-06 of the frontend checklist asked for a smoke pass in Firefox and was open. The first full Firefox run passed 2,599 of 2,600 checks. The one red check was A-10 of s1_foundation (156 ms against a bound of 150 ms), a fault of the test bench (see the row on the five fixes). The other differences are properties of Firefox 157.0 or of Playwright 1.64.0: console text, Cross-Origin-Opener-Policy and the color scheme, zstd in route.fetch, ClipboardEvent, the paste prompt, the PNG of a canvas, a reload while offline, a revoked blob address, and some small things. Each has a probe, and the old page shows every one of them as well as the Rust page.",
+        "commit 2a0fa153 (the scripts); docs/rust-rewrite/evidence/final/firefox/ (README.md first; probes/, logs/, cross-engine-diff.txt, freshness.txt, superseded/); tools/browser/README.md (section Firefox); tests/test_browser_scripts_firefox.py (13 tests; mutation-proof.txt: 9 mutations, all red)",
+        "Decided by me under the owner's delegation. The page, the WASM, the contract and the routes did not change: no Rust source, lock file or packaging file differs from round 8. Firefox stays out of CI and out of the default engine set (see the row on that).",
+    ),
+    (
+        "decision",
+        "K-02 reads zero in the final logs: every script names the console lines that it provokes on purpose with allowNoise(pattern, reason)",
+        "Row 16 of decisions/ui-parity-a.tsv accepted a count above zero, because the scripts provoke failures on purpose (a refused read, a cut event stream, a 429 or a 500) and the page writes an error for each. A count that is never zero cannot show a new console error. When each provoked line is named, a line that no check named is a finding. A guard test holds the rule: an allowNoise call needs a pattern and a reason of at least 20 characters.",
+        "46 allowNoise calls (44 in tools/browser, 2 in tools/ui-dev/lib.mjs); the K-02 line of the 48 final logs of 16 scripts in 3 engines; tests/test_browser_scripts_firefox.py; docs/rust-rewrite/evidence/final/firefox/README.md (sections Result and K-02)",
+        "Supersedes row 16 of decisions/ui-parity-a.tsv. s12_pages opens no Rust app page through openPage (its pages are the offline page, the sign-in page and the not-found page), so its logs carry no K-02 line, and a check of its own compares the console lines of those pages with the old page. Firefox writes two lines that no page owns (an AudioContext before a gesture, a forced layout of the harness). lib.mjs counts them as left out and prints the count.",
+    ),
+    (
+        "harness",
+        "Five faults of the test bench, found by the Firefox round, are fixed in the scripts and not in the page, each with a control or a natural counterpart",
+        "(1) s10_theme read the canvas of the page, Chromium wrote a willReadFrequently warning, and four checks of I-03 went red (174 of 178); it now reads a copy canvas of its own. (2) s11_story opened four pages in under a second, and the default rate limit (10 a second for each route, as in the baseline) answered the fourth with 429; it now waits 1.1 s between loads. (3) A-10 of s1_foundation sampled with a 40 ms timer, and a late timer made the toast look late (156 ms in the first Firefox run, 161 ms in an earlier Chromium run); it now reads the style change with a MutationObserver, and the bound stays 150 ms. (4) D-25 of s5_composer pressed Home and End, which do not move the caret in WebKit and Firefox on a Mac, so both pages did nothing and the check was green; it now also presses Cmd+Left and Cmd+Right. (5) G-01 of s9_settings and GPA-07 of g_page_a asserted that the focus never leaves an open dialog in Chromium only; Firefox Tabs to buttons, so both now assert it in Chromium and Firefox, and WebKit keeps the comparison of the two pages.",
+        "docs/rust-rewrite/evidence/final/firefox/superseded/ (the three logs before the fixes); controls/s1-control-chromium.log (A-10 red at 374 ms, where the real script reads 49 ms in Chromium); controls/s10-control-chromium.log (173 of 178, I-04 red with 0 of 59 frames equal); logs/*/s5_composer.log (the D-25 lines of the three engines); logs/webkit/s9_settings.log and g_page_a.log (WebKit leaves the dialog at steps 10, 21, 32, 43, 54 and 65, so the assertion has something to catch)",
+        "Each script ran again in all three engines after its last edit (freshness.txt). Decided by me under the owner's delegation. The WebKit leg of G-01 and GPA-07 still compares the two pages, because WebKit does not Tab to buttons (probe tabs).",
+    ),
+    (
+        "correction",
+        "Two rows of the Firefox table in tools/browser/README.md said more than the probes support, and are rewritten",
+        "The canvas row said that Firefox puts a random chunk into each PNG. The probes png, png2, png3 and png4 show that only a page from an http address gets the chunk (a page made with setContent on about:blank gets none), and that its 16 characters hold for one page, also two seconds apart, and differ from page to page. The offline row said that an offline request is cancelled before the service worker. The probe offline2 shows that the page fetch fails with NS_ERROR_OFFLINE, but a reload reaches the server and the service worker never answers it.",
+        "docs/rust-rewrite/evidence/final/firefox/probes/ (png*.out.txt, offline2.out.txt); tools/browser/README.md; the comments of s10_theme.mjs and s8_notify.mjs",
+        "Corrected before the review of the round. The code of the two scripts did not change with the comments, and both ran again in the three engines.",
+    ),
+    (
+        "decision",
+        "Firefox stays a run on request: it is not a CI leg and not in the default set of run-all.sh or of the matrix",
+        "Firefox adds 294 MB on disk (firefox-1555) and run time to a leg, for one version (157.0) in headless mode. The scripts needed nine adaptations for it. The owner did not ask for a CI leg. The commands stay in the README (--engines firefox), and a guard test fails when Firefox enters the default set.",
+        "tools/browser/README.md (section Firefox); tests/test_browser_scripts_firefox.py (test_firefox_is_on_request_and_not_in_the_default_set; the mutation that adds Firefox to run-all.sh is red in mutation-proof.txt)",
+        "Decided by me under the owner's delegation, and listed for the owner in the audit (item 13 of the decisions that need the user). Recommendation: do not add a leg now.",
+    ),
+    (
+        "final verification",
+        "Mac round 10 (the scripts of 2a0fa153): the 17 browser scripts and the K matrix pass in Chromium, WebKit and Firefox, and K-02 reads zero",
+        "The scripts changed in this round (the Firefox adaptations, the K-02 names, five fixes of the test bench), so every script ran again in each engine after its last edit. No Rust source, lock file or packaging file changed since round 8, so the other stages of the earlier rounds hold.",
+        "docs/rust-rewrite/evidence/final/firefox/ (chromium-summary.txt, webkit-summary.txt, firefox-summary.txt, k-matrix-*.txt, freshness.txt, final-logs.txt, controls/, mutation-proof.txt)",
+        "Chromium 2,612 of 2,612 checks, WebKit 2,603 of 2,603, Firefox 2,602 of 2,602. K matrix: 109 checks in Chromium, 108 in WebKit, 108 in Firefox. The matrix control fails all 108 cells in Firefox. The A-10 control is red at 374 ms. The I-04 control passes 173 of 178 checks, with I-04 red. The 9 mutations of the guard test are all red, and each restore is exact. Not run: Windows, a real phone, and the stages of Mac round 9 whose inputs did not change.",
+    ),
+]
+
+
+def main() -> int:
+    text = LOG.read_text(encoding="utf-8")
+    if FIRST in text:
+        print("the rows are already there; nothing to do")
+        return 0
+    before = len(text.splitlines())
+    for row in ROWS:
+        subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True)
+    after = len(LOG.read_text(encoding="utf-8").splitlines())
+    print(f"rows added: lines {before + 1} to {after}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

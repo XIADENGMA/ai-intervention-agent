@@ -1,0 +1,11 @@
+# original first line: #!/bin/zsh
+# Runs the two scripts that changed after the first final runs (s9_settings G-01 and g_page_a GPA-07, which now assert the focus trap in Firefox) in each engine.
+ONLY=s9_settings,g_page_a
+for engine in chromium webkit firefox; do
+  if [ "$engine" = firefox ]; then
+    zsh /private/tmp/reg-run-ff.sh firefox /private/tmp/reg-runs-final2-firefox --only $ONLY
+  else
+    zsh /private/tmp/reg-run.sh $engine /private/tmp/reg-runs-final2-$engine --only $ONLY
+  fi
+done
+echo "final reruns 2 done"

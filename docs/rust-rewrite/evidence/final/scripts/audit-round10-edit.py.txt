@@ -1,0 +1,177 @@
+# original first line: #!/usr/bin/env python3
+"""Edit docs/rust-rewrite/audit.md for the Firefox round (round 10).
+
+usage: audit-edit.py <worktree>
+
+Every edit is checked: either its new text is already in the audit (and it does nothing), or its old text
+occurs exactly once. The whole set is applied twice in memory, and the second pass must change nothing.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+
+# ---- row 10 of the first table: the files that changed after round 9 --------------------------------------------
+ROW10_OLD = "`3772a2e8` 之后的提交只改文档与证据：`git diff --name-only 3772a2e8 HEAD` 里每个路径都以 `docs/` 开头，终版提交上的输出在 `evidence/final/round9/docs-only-since-round9.txt`。 |"
+ROW10_NEW = (
+    "第 9 轮的终版提交（`8174e739`）为止，`3772a2e8` 之后的提交只改文档与证据：`git diff --name-only 3772a2e8 HEAD` 里每个路径都以 `docs/` 开头，"
+    "那时的输出在 `evidence/final/round9/docs-only-since-round9.txt`。第 10 轮（Firefox，见判据 9）在那之后改了测试台：`2a0fa153` 改了 `tools/browser/` 的 20 个文件与 `tools/ui-dev/` 的 2 个文件，"
+    "后面的提交加了守卫测试 `tests/test_browser_scripts_firefox.py`、证据与文档。没有 Rust 源码、锁文件或打包文件："
+    "`git diff --name-only 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 仍然是空的。清单在 `evidence/final/firefox/files-since-round9.txt`。 |"
+)
+
+# ---- the final paragraph of the summary --------------------------------------------------------------------------
+FINAL_OLD = "决定行：`decisions.tsv` 188（第 9 遍 Linux 与第 8 轮 Mac）、189（第 2 次 Windows 目标运行）、191（第 9 轮 Mac）。"
+FINAL_NEW = (
+    FINAL_OLD
+    + " 第 10 轮是浏览器一轮（Firefox，脚本在 `2a0fa153`）：它没有改页面、WASM、契约与路由，17 个脚本与 K 矩阵在 Chromium、WebKit、Firefox 里的终版日志全部通过，"
+    "数字与证据见判据 9 的「第 10 轮」一段与 `evidence/final/firefox/`；决定行 `decisions.tsv` 192 到 197。"
+)
+
+# ---- the commands of criterion 9 ---------------------------------------------------------------------------------
+CMD_OLD = "tools/browser/run-all.sh --only k_matrix      # 新旧页面逐格对比\n"
+CMD_NEW = CMD_OLD + "tools/browser/run-all.sh --engines firefox   # Firefox，按需，不在 CI 里（矩阵再加 --only k_matrix）\n"
+
+# ---- the paragraphs of the Firefox round, in criterion 9 ----------------------------------------------------------
+ANCHOR = "### 10. 收尾\n"
+MARK = "**第 10 轮：Firefox 与 K-02 清零。**"
+PARAGRAPHS = [
+    MARK
+    + " 计划（`frontend/parity-checklist.md` 的 `K-06`）只要求在 Firefox 里跑一遍冒烟。这一轮跑得更多：17 个浏览器脚本和 K 矩阵都在 Firefox 157.0（Playwright 1.64.0）里跑完，"
+    "用的是和 Chromium、WebKit 同一批脚本，页面与服务器是第 9 轮 Mac 的发布构建（`3772a2e8`，20,378,816 字节），没有改页面代码。"
+    "结果在上面「第 10 轮」的块里，原样取自 `evidence/final/firefox/`：17 个脚本的终版日志在 Chromium 里共 2,612 项，WebKit 里 2,603 项，Firefox 里 2,602 项，全部通过；"
+    "K 矩阵在三个引擎里是 109、108、108 项，全部通过。脚本在这一轮里改过，所以每个脚本在每个引擎里都有改完之后的运行；"
+    "`freshness.txt` 检查了日志的先后：51 份脚本日志和 3 份矩阵日志，没有一份比它读的文件旧（决定行 `decisions.tsv:192`、`197`）。",
+    "Firefox 和 Playwright 在九处与另外两个引擎不同：控制台文本的后缀与 Error 参数的显示（外加一条页面播放被拦截的声音时 Firefox 才写的警告）、"
+    "`Cross-Origin-Opener-Policy: same-origin` 页面丢掉 `colorScheme`、`route.fetch()` 转发 zstd、`ClipboardEvent` 的构造函数丢掉 `clipboardData`、粘贴提示一个浏览器只有一个、"
+    "来自 http 地址的页面里 canvas 的 PNG 带一个 16 个字符的 `deBG` 块（一个页面内不变，页面之间不同）、`setOffline(true)` 拦住页面自己的 fetch 却放过重新加载（service worker 的回退页因此出不来）、"
+    "已撤销的 blob 地址从图片缓存加载，以及几处小差异。每一处都是引擎或 Playwright 的行为，旧页面表现相同；`tools/browser/README.md` 的 `Firefox` 一节有这张表，"
+    "大部分行在 `evidence/final/firefox/probes/` 里有单独的探针和输出。脚本做了适配，页面没有改。适配时发现了两种会让检查空过的写法："
+    "`ClipboardEvent` 在 Firefox 里带着空的 `DataTransfer`，所有粘贴检查都在比较两次空粘贴；`route.fetch()` 转发 zstd 时读到压缩字节。"
+    "守卫测试 `tests/test_browser_scripts_firefox.py`（13 项）钉住这两种写法、脚本自建的控制台监听、没有理由的 `allowNoise`，以及 Firefox 不进默认引擎集合，每条规则有一个会触发它的样例；"
+    "9 个变异都让它变红，每次还原都与原文件逐字节相同（`evidence/final/firefox/mutation-proof.txt`）。",
+    "README 里有两行起初写得比探针支持的更宽：「canvas PNG 带随机块」和「离线时请求在 service worker 之前被取消」。我对着探针重测了一遍，"
+    "canvas 一行改成测到的条件（http 页面才有，一个页面内不变，页面之间不同；用 `setContent` 在 `about:blank` 上建的页面没有），"
+    "离线一行改成测到的行为（页面的 fetch 以 `NS_ERROR_OFFLINE` 失败，重新加载却到达服务器，回退页不出现）；`s10_theme.mjs` 与 `s8_notify.mjs` 里对应的注释同样改了，"
+    "两个脚本在三个引擎里重跑过（决定行 `decisions.tsv:195`）。",
+    "K-02 清零。以前每个脚本故意制造失败（拒绝读取、断开事件流、答 429 或 500），页面于是在控制台里写错误，`K-02` 的计数因此不是零（`decisions/ui-parity-a.tsv` 第 16 行把它记为有意的）。"
+    "这一轮每个脚本用 `allowNoise(模式, 理由)` 逐条点名自己制造的行，一共 46 处（`tools/browser/` 里 44 处，`lib.mjs` 里 2 处），每处带一句理由。"
+    "开 Rust 应用页的 16 个脚本，在三个引擎里的 48 份终版日志中，`K-02` 都是 0 个错误、0 个警告、0 个页面异常。"
+    "第 17 个脚本 `s12_pages` 不通过 `openPage` 开 Rust 应用页（它的页面是服务器自己发的离线页、登录页和 404 页），所以日志里没有 `K-02` 行；它自己的检查把这些页面的控制台行与旧页面比较。"
+    "一行没有被点名的控制台输出会让 `K-02` 大于零，所以它是一个发现。Firefox 另有两行不属于任何页面（页面在手势之前建 `AudioContext` 的警告，和测试台强制布局的警告）；"
+    "`lib.mjs` 把它们记为「略去」，并在 `K-02` 旁打印个数（决定行 `decisions.tsv:193`）。",
+    "这一轮还修了五处测试台问题，都不是页面的问题（决定行 `decisions.tsv:194`）。（1）`s10_theme` 为了在 Firefox 里比较像素，改成用 `getImageData` 取哈希；"
+    "直接读页面自己的 canvas 会让 Chromium 写出 `willReadFrequently` 警告，`I-03` 的四项因此变红（174/178，`evidence/final/firefox/superseded/s10_theme-chromium-willReadFrequently.log`）。"
+    "改成读测试自己建的、带 `willReadFrequently` 的副本 canvas 之后，三个引擎都是 178/178，两个页面各 59 帧、59 帧相同；"
+    "负对照（给新页面的 `sprout.json` 改一个红色通道）仍然让 `I-04` 红：178 项里过 173 项，红的是 `I-04` 两项（两个主题都是 59 帧里 0 帧相同）和读同一个文件的 `I-06` 三项"
+    "（`evidence/final/firefox/controls/s10-control-chromium.log`，负对照用的是终版脚本加一个钩子，`s10-control.diff`）。"
+    "（2）`s11_story` 在不到 1 秒里连开四次页面，Rust 服务器的默认限流（每个路由每秒 10 次，与 Python 基线相同）把第四次页面的提示请求答成 429，页面于是写了错误行"
+    "（`evidence/final/firefox/superseded/s11_story-chromium-429.log`）；每次加载之间等 1.1 秒。"
+    "（3）`s1_foundation` 的 `A-10`（「toast 在一帧之内出现」，界限 150 毫秒）按每 40 毫秒一次的定时器取样，定时器晚到就让 toast 看起来晚；"
+    "第一次整套 Firefox 运行读到 156 毫秒（2,599/2,600，`evidence/final/firefox/superseded/s1_foundation-firefox-A10-156ms.log`），早先的 Chromium 运行里也有过 161 毫秒（`frontend/evidence/ui-parity-a.md`）。"
+    "改为用 `MutationObserver` 记下样式真正变成不透明度 1 的时刻，界限不变；改后样式变化发生在 Chromium 49 毫秒、Firefox 9 毫秒、WebKit 6 毫秒（定时器第一次采到是 52、82、42 毫秒）；"
+    "负对照（把 `show_status` 推迟 300 毫秒）：`A-10` 红，样式变化发生在 374 毫秒（`evidence/final/firefox/controls/s1-control-chromium.log`）。"
+    "（4）逐项对比 Chromium 与 Firefox 的终版日志时发现，`s5_composer` 的 `D-25`（斜杠列表打开时按 Home、End）在 Mac 上的 WebKit 与 Firefox 里没有碰到页面的逻辑："
+    "这两个引擎里 Home 与 End 不移动文本框的光标（探针 `home`），两个页面都什么也没做，检查却是绿的。现在这一项再按移动光标的键（Mac 上 Cmd+←、Cmd+→，其他系统 Ctrl+←、Ctrl+→）："
+    "三个引擎里 Cmd+← 都让列表关闭、光标回到 0（`closed, 0 rows, selected -1, caret 0-0`），Cmd+→ 都让列表保持打开、光标在 3（`open, 2 rows, selected 0, caret 3-3`）；"
+    "Chromium 里的 Home 也关闭列表、光标回到 0，WebKit 与 Firefox 里的 Home 与 End 什么也没做（`open, 2 rows, caret 3-3`）。每个引擎里两个页面的结果相同。"
+    "（5）同一轮对比里还看到，`s9_settings` 的 `G-01` 与 `g_page_a` 的 `GPA-07`（焦点不离开打开的对话框）以前只在 Chromium 里断言，因为 WebKit 的 Tab 到不了按钮；"
+    "Firefox 的 Tab 到得了按钮（探针 `tabs`），它的轨迹里焦点本来就在里面。现在两项在 Chromium 与 Firefox 里都断言，WebKit 仍然比较两个页面的走法。"
+    "WebKit 的轨迹是天然的对照：同一个量在那里给出非空的列表（`g_page_a` 的 `outside` 是 `[\"10:body\", …]`，`s9_settings` 的离开步数是 `[10, 21, 32, 43, 54, 65]`）。",
+    "K 矩阵的负对照在 Firefox 里是 108 个格子全红（`0 of 108 checks pass`，`evidence/final/firefox/k-matrix-control-firefox.txt`）。",
+    "局限：Firefox 不在 CI 的腿里，也不在 `run-all.sh` 与矩阵的默认集合里，要用时加 `--engines firefox`（决定行 `decisions.tsv:196`）；只有 157.0 一个版本，无头模式；"
+    "真正的 Firefox 没有配色覆盖，它的粘贴提示属于使用者；真实粘贴一张图片时这个 Firefox 给页面一个没有文件的条目（`getAsFile()` 为 null，探针 `realpaste3`），"
+    "所以图片粘贴检查在 Firefox 里用自己构造的事件，用户那边的 Firefox 是否交出截图没有查；`s6_images.mjs` 的图片素材在 Chromium 里画，所以只装 Firefox 不够；"
+    "`s8_notify.mjs` 的 `F-02`（标题闪烁）是时序测试，那一项在 Firefox 里去掉闪烁前缀再比，`F-04` 与 `F-11` 仍然检查闪烁本身；"
+    "`s4_submit.mjs` 的输入法场景用 DevTools 协议，只在 Chromium 里跑（WebKit 也是）；WebKit 的 Tab 到不了按钮与复选框（探针 `tabs`），所以 `G-01` 与 `GPA-07` 在 WebKit 里只比较两个页面的走法。"
+    "这一轮没有在 Windows 或真机上跑任何东西。",
+]
+NEW_SECTION = "\n\n".join(PARAGRAPHS) + "\n\n"
+
+# ---- the table of unstable tests ---------------------------------------------------------------------------------
+FLAKY_ANCHOR = "\n\n重复运行的结果：\n"
+FLAKY_ROW = (
+    "| 浏览器脚本里 `s1_foundation` 的 `A-10`（toast 在一帧之内出现，界限 150 毫秒） | 第 10 轮第一次整套 Firefox 运行读到 156 毫秒（`evidence/final/firefox/superseded/`）；早先一次 Chromium 运行读到 161 毫秒（`frontend/evidence/ui-parity-a.md`） | "
+    "已修（第 10 轮）：它按每 40 毫秒一次的定时器取样，定时器晚到就让 toast 看起来晚。现在用 `MutationObserver` 记下样式变成不透明度 1 的时刻，界限不变；三个引擎读到 49、9、6 毫秒；"
+    "负对照（`show_status` 推迟 300 毫秒）读到 374 毫秒，`A-10` 红（`evidence/final/firefox/controls/`，决定行 `decisions.tsv:194`） |"
+)
+
+# ---- the tolerances of the test bench ----------------------------------------------------------------------------
+TOL_HEAD_OLD = "下面四处让一次验证比字面上更容易通过，或者让输入写得更短。每一处都有决定行。"
+TOL_HEAD_NEW = "下面五处让一次验证比字面上更容易通过，或者让输入写得更短。每一处都有决定行。"
+TOL_ANCHOR = "\n\n## 已知不稳定的测试\n"
+TOL_BULLET = (
+    "- **浏览器脚本的 `allowNoise`。** 一个脚本可以用 `allowNoise(模式, 理由)` 点名自己故意制造的控制台行（拒绝读取、断开事件流、答 429 或 500），`K-02` 不把这些行算作发现。"
+    "共 46 处，`tools/browser/` 里 44 处，`tools/ui-dev/lib.mjs` 里 2 处；守卫测试 `tests/test_browser_scripts_firefox.py` 要求每处有一个模式和不少于 20 个字符的理由，"
+    "没有理由或理由太短的调用会让它变红（`evidence/final/firefox/mutation-proof.txt`）。放过的只是被点名的行，没有被点名的行让 `K-02` 大于零（决定行 `decisions.tsv:193`）。"
+)
+
+# ---- the decisions that need the user ----------------------------------------------------------------------------
+ITEM12_END = "推荐：用户在合适的时候手动触发 `release.yml`，不打 tag。\n"
+ITEM13 = (
+    "13. **Firefox。** 现在是按需的一次运行（`tools/browser/run-all.sh --engines firefox`），不在 CI 的腿里，也不在默认引擎集合里；一个版本（157.0），无头，浏览器目录 294 MB。"
+    "脚本为它做了九处适配，页面没有改。推荐：现在不加 CI 腿；要加时是工作流里的一行，再装一次浏览器（决定行 `decisions.tsv:196`）。\n"
+)
+
+# ---- the exceptions ----------------------------------------------------------------------------------------------
+EXC_ANCHOR = "\n"  # appended at the end of the file
+EXC_BULLET = (
+    "- 第 10 轮（Firefox）：第一批探针命令用 `( … ) &` 放到后台，Shell 调用一返回它就被杀掉，我改用受管的后台任务重跑（退出码都是 0）。`echo =====` 在 zsh 里又报了一次错，另有一次 `sleep 0`，都不影响结果。"
+    "我原打算写「51 份日志的 `K-02` 都是 0」，生成证据的脚本自己的检查发现 `s12_pages` 的日志没有这一行（它不开 Rust 应用页），已改成 16 个脚本的 48 份日志，并在 README、审计与决定行里写明。"
+)
+
+
+def once(text: str, old: str, new: str, name: str) -> str:
+    if new in text:
+        return text
+    if text.count(old) != 1:
+        sys.exit(f"{name}: the old text occurs {text.count(old)} times")
+    return text.replace(old, new, 1)
+
+
+def apply(text: str) -> str:
+    text = once(text, ROW10_OLD, ROW10_NEW, "row 10")
+    text = once(text, FINAL_OLD, FINAL_NEW, "final paragraph")
+    text = once(text, CMD_OLD, CMD_NEW, "commands")
+    if MARK not in text:
+        if text.count(ANCHOR) != 1:
+            sys.exit(f"anchor of the paragraphs: {text.count(ANCHOR)} times")
+        text = text.replace(ANCHOR, NEW_SECTION + ANCHOR, 1)
+    text = once(text, TOL_HEAD_OLD, TOL_HEAD_NEW, "tolerance head")
+    if "浏览器脚本的 `allowNoise`。" not in text:
+        if text.count(TOL_ANCHOR) != 1:
+            sys.exit(f"tolerance anchor: {text.count(TOL_ANCHOR)} times")
+        text = text.replace(TOL_ANCHOR, "\n" + TOL_BULLET + TOL_ANCHOR, 1)
+    if "`s1_foundation` 的 `A-10`（toast 在一帧之内出现，界限 150 毫秒）" not in text:
+        marker = "\n\n重复运行的结果：\n"
+        if text.count(marker) != 1:
+            sys.exit(f"flaky anchor: {text.count(marker)} times")
+        # the row goes after the last row of the table, which ends with the line before the blank line
+        text = text.replace(marker, "\n" + FLAKY_ROW + marker, 1)
+    if "13. **Firefox。**" not in text:
+        if text.count(ITEM12_END) != 1:
+            sys.exit(f"item 12 end: {text.count(ITEM12_END)} times")
+        text = text.replace(ITEM12_END, ITEM12_END + ITEM13, 1)
+    if "- 第 10 轮（Firefox）：" not in text:
+        text = text.rstrip("\n") + "\n" + EXC_BULLET + "\n"
+    return text
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    first = apply(text)
+    second = apply(first)
+    if second != first:
+        sys.exit("the second pass changed the text: the edit is not idempotent")
+    if first == text:
+        print("nothing changed")
+        return
+    AUDIT.write_text(first, encoding="utf-8")
+    print("edited", AUDIT)
+
+
+main()

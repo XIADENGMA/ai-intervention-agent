@@ -1,0 +1,12 @@
+firefox 157.0
+  {"path":"/","browserSent":"gzip, deflate, br, zstd","answerEncoding":"zstd","plainStartsLikeText":false,"plainFirstBytes":"28b52ffd","readableEncoding":"gzip","readableStartsLikeText":true}
+  {"path":"/api/config","browserSent":"gzip, deflate, br, zstd","answerEncoding":null,"plainStartsLikeText":true,"plainFirstBytes":"7b226175","readableEncoding":null,"readableStartsLikeText":true}
+  {"path":"/api/config","browserSent":"gzip, deflate, br, zstd","answerEncoding":null,"plainStartsLikeText":true,"plainFirstBytes":"7b226175","readableEncoding":null,"readableStartsLikeText":true}
+chromium 156.0.8078.4
+  {"path":"/","browserSent":null,"answerEncoding":"br","plainStartsLikeText":true,"plainFirstBytes":"3c21646f","readableEncoding":"gzip","readableStartsLikeText":true}
+  {"path":"/api/config","browserSent":null,"answerEncoding":null,"plainStartsLikeText":true,"plainFirstBytes":"7b226175","readableEncoding":null,"readableStartsLikeText":true}
+  {"path":"/api/config","browserSent":null,"answerEncoding":null,"plainStartsLikeText":true,"plainFirstBytes":"7b226175","readableEncoding":null,"readableStartsLikeText":true}
+webkit 27.2
+  {"path":"/","browserSent":null,"answerEncoding":"br","plainStartsLikeText":true,"plainFirstBytes":"3c21646f","readableEncoding":"gzip","readableStartsLikeText":true}
+  {"path":"/api/config","browserSent":null,"answerEncoding":null,"plainStartsLikeText":true,"plainFirstBytes":"7b226175","readableEncoding":null,"readableStartsLikeText":true}
+  {"path":"/api/config","browserSent":null,"answerEncoding":null,"plainStartsLikeText":true,"plainFirstBytes":"7b226175","readableEncoding":null,"readableStartsLikeText":true}

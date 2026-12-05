@@ -1,0 +1,21 @@
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/ui-dev/lib.mjs";
+const pw = loadPlaywright();
+for (const name of (process.argv[2] || "firefox,chromium,webkit").split(",")) {
+  const browser = await pw[name].launch();
+  const page = await browser.newPage();
+  const seen = [];
+  page.on("console", async (message) => {
+    const args = await Promise.all(message.args().map((arg) => arg.evaluate((value) => (value instanceof Error ? `Error:${value.name}:${value.message}` : String(value))).catch((e) => `ERR ${e}`)));
+    seen.push({ text: message.text(), args });
+  });
+  await page.goto("about:blank");
+  await page.evaluate(() => {
+    console.error("Play sound failed:", new Error("boom message"));
+    console.error("Play sound failed: boom message");
+    console.error("Play sound failed:", { a: 1 });
+  });
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  console.log(name, browser.version());
+  for (const item of seen) console.log("  ", JSON.stringify(item).slice(0, 260));
+  await browser.close();
+}

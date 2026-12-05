@@ -1,0 +1,5 @@
+engine firefox 157.0 order old-rust
+old {"shown":true,"hintKey":"status.clipboardTimeout","reads":[{"calledAt":3367,"active":true,"end":"pending"}]}
+rust {"shown":true,"hintKey":"status.clipboardDenied","reads":[{"calledAt":1763,"active":true,"end":"rejected NotAllowedError: Clipboard read operation is not allowed.","endedAt":1764}]}
+K-02 not allowed x1: error: Clipboard read failed: NotAllowedError: Clipboard read operation is not allowed.
+K-02 Rust-page console: 1 errors, 0 warnings and 0 page errors that no check allowed; 1 lines allowed; 1 Rust pages

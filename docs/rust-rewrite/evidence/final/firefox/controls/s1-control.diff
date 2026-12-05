@@ -1,0 +1,21 @@
+--- tools/browser/s1_foundation.mjs	2026-12-05 17:10:46
++++ /private/tmp/s1-control/s1_control.mjs	2026-12-05 17:11:02
+@@ -43,7 +43,7 @@
+   startOracle as startOracleIn,
+   startProxy,
+   wasmManifest,
+-} from "../ui-dev/lib.mjs";
++} from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+ // The Python oracle is the backend of this script or its reference. Without it the script says so
+ // and exits with status 0.
+@@ -288,7 +288,8 @@
+         if (shownAt === null && toast && toast.style.opacity === "1") shownAt = performance.now() - t0;
+       });
+       observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
+-      const accepted = glue.show_status(message, kind);
++      // Negative control: the status is shown 300 ms after the clock starts.
++      const accepted = await new Promise((resolve) => setTimeout(() => resolve(glue.show_status(message, kind)), 300));
+       const samples = [{ at: 0, ...read() }];
+       await new Promise((resolve) => {
+         const tick = () => {

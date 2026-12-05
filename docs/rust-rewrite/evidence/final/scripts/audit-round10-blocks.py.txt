@@ -1,0 +1,95 @@
+# original first line: #!/usr/bin/env python3
+"""Add the browser runs of the Firefox round to docs/rust-rewrite/audit.md.
+
+usage: audit-round10-blocks.py [--root <worktree>]
+
+Reads the raw files under docs/rust-rewrite/evidence/final/firefox/ and writes whole lines of them into the audit
+between the markers `round10-blocks:begin` and `round10-blocks:end`, which follow the block of rounds 8 and 9.
+Running it again replaces the block between the markers, so it is safe to run again; it checks that a second run
+changes nothing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import sys
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--root", default="/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+args = parser.parse_args()
+ROOT = pathlib.Path(args.root)
+FOLDER = ROOT / "docs/rust-rewrite/evidence/final/firefox"
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+PREVIOUS_END = "<!-- round8-blocks:end -->"
+BEGIN = "<!-- round10-blocks:begin -->"
+END = "<!-- round10-blocks:end -->"
+
+FILES = [
+    ("chromium-summary.txt", "all 17 scripts in Chromium (run-all.sh --engines chromium; each row comes from the last run of that script, after the last change of any file it reads: final-logs.txt names the folder and the time, freshness.txt checks the order)"),
+    ("webkit-summary.txt", "all 17 scripts in WebKit (run-all.sh --engines webkit; each row comes from the last run of that script, see final-logs.txt)"),
+    ("firefox-summary.txt", "all 17 scripts in Firefox 157.0 (run-all.sh --engines firefox; each row comes from the last run of that script, see final-logs.txt)"),
+    ("k-matrix-chromium-webkit-summary.txt", "the K matrix in Chromium and WebKit (run-all.sh --only k_matrix)"),
+    ("k-matrix-firefox-summary.txt", "the K matrix in Firefox (run-all.sh --engines firefox --only k_matrix)"),
+    ("k-matrix-control-firefox.txt", "the negative control of the matrix in Firefox (k_matrix.mjs --control --engine firefox): every cell must fail (the first 6 and the last 4 of 424 lines; the whole file is evidence/final/firefox/k-matrix-control-firefox.txt)"),
+]
+
+
+def lines(path: pathlib.Path) -> list[str]:
+    return path.read_text(errors="replace").splitlines()
+
+
+def shorten(text_lines: list[str]) -> list[str]:
+    """A file of more than 60 lines shows its first 6 lines, a cut mark and its last 4 lines."""
+    if len(text_lines) <= 60:
+        return text_lines
+    return [*text_lines[:6], "…", *text_lines[-4:]]
+
+
+def build_block() -> str:
+    block = [BEGIN, ""]
+    block += [
+        "Firefox 一轮与 K-02 清零后的浏览器运行，原样取自 `evidence/final/firefox/`。每个文件是一次 `run-all.sh` 的摘要：每个脚本一行 `名称 引擎 通过/总数`，下面一行是 `K-02`（新页面控制台里没有被任何检查允许的错误、警告和页面异常）。",
+        "",
+        "```",
+    ]
+    first = True
+    for name, note in FILES:
+        path = FOLDER / name
+        if not path.exists():
+            continue
+        if not first:
+            block.append("")
+        first = False
+        block.append(f"$ [firefox/{name}] {note}")
+        block += shorten(lines(path))
+    block += ["```", "", END]
+    return "\n".join(block)
+
+
+def apply(text: str) -> str:
+    block = build_block()
+    if BEGIN in text and END in text:
+        head = text[: text.index(BEGIN)]
+        tail = text[text.index(END) + len(END):]
+        return head + block + tail
+    if PREVIOUS_END not in text:
+        sys.exit("the marker of the earlier block is not in the audit")
+    index = text.index(PREVIOUS_END) + len(PREVIOUS_END)
+    return text[:index] + "\n\n" + block + text[index:]
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    once = apply(text)
+    twice = apply(once)
+    if twice != once:
+        sys.exit("the second pass changed the text: the block is not stable")
+    if once == text:
+        print("nothing changed")
+        return
+    AUDIT.write_text(once, encoding="utf-8")
+    print("block written")
+
+
+main()

@@ -1,0 +1,28 @@
+Output of the CSP probes in Chromium, WebKit and Firefox (one JSON object per engine). The scripts are in probes/.
+
+## csp.mjs: a page with and without 'wasm-unsafe-eval'
+
+{"engine":"chromium 156.0.8078.4","without":{"new WebAssembly.Module":"blocked: CompileError","WebAssembly.compile":"blocked: CompileError","WebAssembly.instantiate":"blocked: CompileError","eval":"blocked: EvalError","new Function":"blocked: EvalError"},"with":{"new WebAssembly.Module":"allowed","WebAssembly.compile":"allowed","WebAssembly.instantiate":"allowed","eval":"blocked: EvalError","new Function":"blocked: EvalError"}}
+{"engine":"webkit 27.2","without":{"new WebAssembly.Module":"blocked: CompileError","WebAssembly.compile":"blocked: CompileError","WebAssembly.instantiate":"blocked: CompileError","eval":"blocked: EvalError","new Function":"blocked: EvalError"},"with":{"new WebAssembly.Module":"allowed","WebAssembly.compile":"allowed","WebAssembly.instantiate":"allowed","eval":"blocked: EvalError","new Function":"blocked: EvalError"}}
+{"engine":"firefox 157.0","without":{"new WebAssembly.Module":"blocked: CompileError","WebAssembly.compile":"blocked: CompileError","WebAssembly.instantiate":"blocked: CompileError","eval":"blocked: EvalError","new Function":"blocked: EvalError"},"with":{"new WebAssembly.Module":"allowed","WebAssembly.compile":"allowed","WebAssembly.instantiate":"allowed","eval":"blocked: EvalError","new Function":"blocked: EvalError"}}
+
+## csp-headers.mjs: the headers of the old page and the Rust server
+
+oracle 200
+   content-security-policy : default-src 'self'; script-src 'self' 'nonce-7fVXf7rrfAryRbNXXOnMfg'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+   cross-origin-opener-policy : same-origin
+   permissions-policy : geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=()
+   referrer-policy : strict-origin-when-cross-origin
+  meta csp: none
+rust 200
+   content-security-policy : default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-EEab6IQtiIUFzX8F0UHh8A'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+   cross-origin-opener-policy : same-origin
+   permissions-policy : geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=()
+   referrer-policy : strict-origin-when-cross-origin
+  meta csp: none
+
+## csp-real.mjs: eval, new Function and WebAssembly on the real pages
+
+{"engine":"chromium 156.0.8078.4","oracle":{"csp":"script-src 'self' 'nonce-kVoBtoMKgsdIclMJaWb5aQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"blocked: CompileError"}},"rust":{"csp":"script-src 'self' 'wasm-unsafe-eval' 'nonce-upiRvyQd_0-c0BPQ3bauOQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"allowed"}}}
+{"engine":"webkit 27.2","oracle":{"csp":"script-src 'self' 'nonce-2zJutIQa8QJFrA_HCloRqQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"blocked: CompileError"}},"rust":{"csp":"script-src 'self' 'wasm-unsafe-eval' 'nonce-qtqFFHiA47M_HQaM1Qi9BQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"allowed"}}}
+{"engine":"firefox 157.0","oracle":{"csp":"script-src 'self' 'nonce-mNGs312mL6YvwPm2E0yDLQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"blocked: CompileError"}},"rust":{"csp":"script-src 'self' 'wasm-unsafe-eval' 'nonce-mroyY11N1GuLhx4lg_uD2Q'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"allowed"}}}

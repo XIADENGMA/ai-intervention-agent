@@ -1,0 +1,13 @@
+import { startOracle, startRust } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+import fs from "node:fs";
+fs.mkdirSync("/private/tmp/ff-probe/csp-real-work", { recursive: true });
+const oracle = await startOracle({ work: "/private/tmp/ff-probe/csp-real-work/o2" });
+const rust = await startRust({ work: "/private/tmp/ff-probe/csp-real-work/r2" });
+for (const [label, base] of [["oracle", oracle.base], ["rust", rust.base]]) {
+  const response = await fetch(base + "/");
+  console.log(label, response.status);
+  for (const [key, value] of response.headers) if (/security|policy|opener|embedder|resource/i.test(key)) console.log("  ", key, ":", value);
+  const html = await response.text();
+  console.log("  meta csp:", (html.match(/<meta[^>]+http-equiv=["']?Content-Security-Policy[^>]*>/i) || ["none"])[0].slice(0, 200));
+}
+oracle.stop(); rust.stop();

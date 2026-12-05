@@ -1,0 +1,26 @@
+--- tools/browser/s10_theme.mjs	2026-12-05 18:34:14
++++ /private/tmp/s10-control/s10_control.mjs	2026-12-05 20:30:03
+@@ -27,7 +27,7 @@
+ import fs from "node:fs";
+ import path from "node:path";
+
+-import { FAILED_LOAD, allowNoise, captureConsole, holdColorScheme, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
++import { FAILED_LOAD, allowNoise, captureConsole, holdColorScheme, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+ // The Python oracle is the backend of this script or its reference. Without it the script says so
+ // and exits with status 0.
+@@ -487,6 +487,14 @@
+     }, theme);
+   }
+   if (blockSprout) await context.route("**/static/lottie/sprout.json", (route) => route.abort());
++  if (kind === "new" && process.env.AIIA_CONTROL === "1") {
++    // Negative control: the Rust page gets a sprout.json whose dark color has another red channel.
++    await context.route("**/static/lottie/sprout.json", async (route) => {
++      const response = await route.fetch();
++      const body = (await response.text()).replaceAll("0.078431372549,0.078431372549,0.074509803922,1", "0.5,0.078431372549,0.074509803922,1");
++      await route.fulfill({ response, body });
++    });
++  }
+   if (badSprout) {
+     await context.route("**/static/lottie/sprout.json", (route) =>
+       route.fulfill({ status: 200, contentType: "application/json", body: "<!doctype html><p>not json</p>" }),

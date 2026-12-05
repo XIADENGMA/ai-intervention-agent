@@ -1,0 +1,42 @@
+import http from "node:http";
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/ui-dev/lib.mjs";
+const pw = loadPlaywright();
+const KEY = process.platform === "darwin" ? "Meta+V" : "Control+V";
+const server = http.createServer((request, response) => {
+  response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  response.end(`<!doctype html><body style="margin:0"><textarea id="t" style="width:300px;height:80px"></textarea></body>`);
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const browser = await pw[process.argv[2] || "firefox"].launch();
+const context = await browser.newContext({ permissions: ["clipboard-read", "clipboard-write"] }).catch(() => browser.newContext());
+const page = await context.newPage();
+await page.goto(`http://127.0.0.1:${server.address().port}/`);
+const png = await page.evaluate(async () => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 12; canvas.height = 12;
+  const g = canvas.getContext("2d"); g.fillStyle = "#c33"; g.fillRect(0, 0, 12, 12);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  return Array.from(new Uint8Array(await blob.arrayBuffer()));
+});
+await page.evaluate(() => {
+  window.__seen = [];
+  document.addEventListener("paste", async (e) => {
+    const out = { sync: [], later: [] };
+    const cd = e.clipboardData;
+    for (const item of Array.from(cd.items)) {
+      const file = item.getAsFile();
+      out.sync.push({ kind: item.kind, type: item.type, file: file ? { name: file.name, type: file.type, size: file.size } : null });
+    }
+    out.files = cd.files.length;
+    window.__seen.push(out);
+  });
+});
+await page.evaluate(async (png) => {
+  await navigator.clipboard.write([new ClipboardItem({ "image/png": new Blob([Uint8Array.from(png)], { type: "image/png" }) })]);
+  document.getElementById("t").focus();
+}, png);
+await page.keyboard.press(KEY);
+await new Promise((r) => setTimeout(r, 300));
+console.log(JSON.stringify(await page.evaluate(() => window.__seen)));
+await browser.close();
+server.close();

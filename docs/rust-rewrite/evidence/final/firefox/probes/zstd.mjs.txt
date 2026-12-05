@@ -1,0 +1,43 @@
+// What does `route.fetch()` do with the Accept-Encoding of the browser? The probe routes two addresses of the old
+// page, calls `route.fetch()` as it is, and prints the header the browser sent, the encoding of the answer, and
+// whether the body reads as text. Then it calls it the way `fetchReadable` of lib.mjs does (gzip).
+// usage: node zstd.mjs [engine,...]
+import { loadPlaywright, startOracle, fetchReadable } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+const oracle = await startOracle({ work: "/private/tmp/ff-probe/oracle-work" });
+const pw = loadPlaywright();
+const rows = [];
+for (const name of (process.argv[2] || "firefox,chromium,webkit").split(",")) {
+  const browser = await pw[name].launch();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const seen = [];
+  await page.route(/\/(api\/config)?(\?.*)?$/, async (route) => {
+    const url = new URL(route.request().url());
+    if (!(url.pathname === "/" || url.pathname === "/api/config")) return route.continue();
+    const sent = route.request().headers()["accept-encoding"] || null;
+    const plain = await route.fetch();
+    const plainBody = await plain.body().catch((error) => `body failed: ${error.message}`);
+    const readableResponse = await fetchReadable(route);
+    const readableText = await readableResponse.text().catch((error) => `text failed: ${error.message}`);
+    seen.push({
+      path: url.pathname,
+      browserSent: sent,
+      answerEncoding: plain.headers()["content-encoding"] || null,
+      plainStartsLikeText: typeof plainBody !== "string" && /^[\s<{]/.test(Buffer.from(plainBody).subarray(0, 1).toString("latin1")),
+      plainFirstBytes: typeof plainBody === "string" ? plainBody : Buffer.from(plainBody).subarray(0, 4).toString("hex"),
+      readableEncoding: readableResponse.headers()["content-encoding"] || null,
+      readableStartsLikeText: /^[\s<{]/.test(readableText.slice(0, 1)),
+    });
+    await route.fulfill({ response: readableResponse, body: readableText });
+  });
+  await page.goto(`${oracle.base}/`, { waitUntil: "load" }).catch((error) => seen.push({ gotoFailed: error.message.split("\n")[0] }));
+  await page.evaluate(() => fetch("/api/config").then((answer) => answer.status)).catch(() => null);
+  rows.push({ engine: `${name} ${browser.version()}`, seen });
+  await browser.close();
+}
+for (const row of rows) {
+  console.log(row.engine);
+  for (const item of row.seen) console.log("  " + JSON.stringify(item));
+}
+oracle.stop();

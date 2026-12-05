@@ -1,0 +1,4 @@
+engine firefox 157.0
+  page 1: first read 228DA1F6E880CE02, second read 228DA1F6E880CE02, same URL true
+  page 2: first read 1A73C804E4323B88, second read 1A73C804E4323B88, same URL true
+  page 3: first read C9C0526FAB6E6041, second read C9C0526FAB6E6041, same URL true

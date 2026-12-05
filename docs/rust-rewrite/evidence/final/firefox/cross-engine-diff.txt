@@ -1,0 +1,158 @@
+The check lines of the final Chromium log and the final Firefox log of each script, compared one by one with tools of this round (xdiff.py:
+a line is keyed by its row and name, and a check that compared far less in one engine is flagged).
+'keys' counts the distinct checks of each log; ONLY-A lines exist in Chromium only, ONLY-B lines in Firefox only; VERDICT lines pass in one engine
+and fail in the other; ZERO, BOOL and EMPTYB lines are details that differ between the engines. Every flagged line is explained in the README
+of tools/browser/ (the Firefox section) or is a check that runs in one engine only. The tool cannot see a check that does nothing in all three engines.
+
+######## g_page_a
+keys: a=231 b=231 only_a=0 only_b=0
+BOOL    ('GPA-04', 'template page, image: the view marks nothing inert, and closes'): a=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1" | b=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1"
+BOOL    ('GPA-04', 'synthetic page, image: the view marks nothing inert, and closes'): a=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1" | b=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1"
+BOOL    ('GPA-04', 'outside page, image: the view marks nothing inert, and closes'): a=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1" | b=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1"
+flagged 3
+
+######## g_page_b
+keys: a=103 b=103 only_a=0 only_b=0
+flagged 0
+
+######## g_page_c
+keys: a=65 b=65 only_a=0 only_b=0
+flagged 0
+
+######## s10_theme
+keys: a=178 b=178 only_a=2 only_b=2
+flagged 0
+ONLY-A ('A-06', 'the Rust page: every paint that the engine reports (2) was made with the dark theme')
+ONLY-A ('A-06', 'the old page: every paint that the engine reports (2) was made with the dark theme')
+ONLY-B ('A-06', 'the Rust page: every paint that the engine reports (1) was made with the dark theme')
+ONLY-B ('A-06', 'the old page: every paint that the engine reports (1) was made with the dark theme')
+
+######## s11_story
+keys: a=77 b=77 only_a=0 only_b=0
+flagged 0
+
+######## s12_pages
+keys: a=153 b=153 only_a=0 only_b=0
+EMPTYB  ('J-03', 'en not-found page: the Rust page prints no console error, warning or page error that the old page does not'): a=(old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new ["error: Failed to load resource: the server responded with  | b=(old [], new [])
+EMPTYB  ('J-03', 'zh-CN not-found page: the Rust page prints no console error, warning or page error that the old page does not'): a=(old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new ["error: Failed to load resource: the server responded with  | b=(old [], new [])
+EMPTYB  ('J-03', 'zh-TW not-found page: the Rust page prints no console error, warning or page error that the old page does not'): a=(old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new ["error: Failed to load resource: the server responded with  | b=(old [], new [])
+flagged 3
+
+######## s13_a11y
+keys: a=24 b=24 only_a=4 only_b=4
+flagged 0
+ONLY-A ('K-05', 'the waiting page: both walks end the same way (left the page)')
+ONLY-A ('K-05', 'one task: both walks end the same way (left the page)')
+ONLY-A ('K-05', 'three tasks: both walks end the same way (left the page)')
+ONLY-A ('K-05', 'the open settings dialog: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (25 stops)')
+ONLY-B ('K-05', 'the waiting page: both walks end the same way (came back)')
+ONLY-B ('K-05', 'one task: both walks end the same way (came back)')
+ONLY-B ('K-05', 'three tasks: both walks end the same way (came back)')
+ONLY-B ('K-05', 'the open settings dialog: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (26 stops)')
+
+######## s1_foundation
+keys: a=67 b=67 only_a=1 only_b=1
+flagged 0
+ONLY-A ('S1-diff', 'switch to zh-CN: 184 of 186 translated slots are identical in the old page and the Rust page')
+ONLY-B ('S1-diff', 'switch to zh-CN: 183 of 186 translated slots are identical in the old page and the Rust page')
+
+######## s1b_server
+keys: a=85 b=85 only_a=9 only_b=9
+flagged 0
+ONLY-A ('S1b-page', 'en: boot.js comes as br')
+ONLY-A ('S1b-page', 'en: app.js comes as br')
+ONLY-A ('S1b-page', 'en: app_bg.wasm comes as br')
+ONLY-A ('S1b-page', 'zh-CN: boot.js comes as br')
+ONLY-A ('S1b-page', 'zh-CN: app.js comes as br')
+ONLY-A ('S1b-page', 'zh-CN: app_bg.wasm comes as br')
+ONLY-A ('S1b-page', 'zh-TW: boot.js comes as br')
+ONLY-A ('S1b-page', 'zh-TW: app.js comes as br')
+ONLY-A ('S1b-page', 'zh-TW: app_bg.wasm comes as br')
+ONLY-B ('S1b-page', 'en: boot.js comes as br or gzip')
+ONLY-B ('S1b-page', 'en: app.js comes as br or gzip')
+ONLY-B ('S1b-page', 'en: app_bg.wasm comes as br or gzip')
+ONLY-B ('S1b-page', 'zh-CN: boot.js comes as br or gzip')
+ONLY-B ('S1b-page', 'zh-CN: app.js comes as br or gzip')
+ONLY-B ('S1b-page', 'zh-CN: app_bg.wasm comes as br or gzip')
+ONLY-B ('S1b-page', 'zh-TW: boot.js comes as br or gzip')
+ONLY-B ('S1b-page', 'zh-TW: app.js comes as br or gzip')
+ONLY-B ('S1b-page', 'zh-TW: app_bg.wasm comes as br or gzip')
+
+######## s2_live
+keys: a=45 b=45 only_a=0 only_b=0
+ZERO    ('H-12', 'a full list read follows the first open after the restart'): a=({"rust":0,"old":1}) | b=({"rust":1,"old":1})
+flagged 1
+
+######## s3_tabs
+keys: a=31 b=31 only_a=0 only_b=0
+flagged 0
+
+######## s4_submit
+keys: a=168 b=164 only_a=4 only_b=0
+flagged 0
+ONLY-A ('D-19', 'an Enter during a composition sends nothing, and after the commit it sends once')
+ONLY-A ('D-19', 'the Enter of the open composition has isComposing true and sends nothing')
+ONLY-A ('D-19', 'after the commit Enter sends the text once and clears the box')
+ONLY-A ('S4-ime', 'no page error on the Rust page')
+
+######## s5_composer
+keys: a=379 b=374 only_a=5 only_b=0
+BOOL    ('D-30', 'Insert with only spaces keeps the dialog open'): a=({"toast":"Type some code first","show":true,"hidden":false,"hintKey":"status.clipboardDenied","hintText":"The browser blocked clipboard access. Paste your code | b=({"toast":"Type some code first","show":true,"hidden":false,"hintKey":"status.clipboardDenied","hintText":"The browser blocked clipboard access. Paste your code
+ZERO    ('D-25', 'Home with the list open does what it does in the old page'): a=(closed, 0 rows, selected -1, "/re" caret 0-0) | b=(open, 2 rows, selected 0, "/re" caret 3-3)
+flagged 2
+ONLY-A ('D-29', 'Alt+C with permission reads the real clipboard')
+ONLY-A ('D-26', '(Chromium, Input.imeSetComposition) a composition of /de opens and filters the list')
+ONLY-A ('D-26', '(Chromium) Enter during a real composition inserts no item')
+ONLY-A ('D-26', '(Chromium) the list filters again as the composition changes')
+ONLY-A ('D-26', '(Chromium) committing the composition')
+
+######## s6_images
+keys: a=178 b=181 only_a=10 only_b=13
+BOOL    ('D-12', 'alpha-png: both pages agree on whether the file went up as it was picked'): a=(old true, new true) | b=(old false, new false)
+BOOL    ('D-14', 'modal: opened is the same'): a=({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":"small.jpg (7.84 KB)","focus":"button.image-modal-c | b=({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":"small.jpg (10.33 KB)","focus":"button.image-modal-
+BOOL    ('D-14', 'modal: afterEscape is the same'): a=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"small.jpg (7.84 KB)","focus":"body"},"new":{"cls":"ima | b=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"small.jpg (10.33 KB)","focus":"body"},"new":{"cls":"im
+BOOL    ('D-14', 'modal: second is the same'): a=({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"alpha.png","caption":"alpha.png (1,186.38 KB)","focus":"button.image-mod | b=({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"alpha.png","caption":"alpha.png (640.97 KB)","focus":"button.image-modal
+BOOL    ('D-14', 'modal: afterBackground is the same'): a=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"alpha.png","caption":"alpha.png (1,186.38 KB)","focus":"body"},"new":{"cls": | b=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"alpha.png","caption":"alpha.png (640.97 KB)","focus":"body"},"new":{"cls":"i
+BOOL    ('D-14', 'modal: afterClose is the same'): a=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"small.jpg (7.84 KB)","focus":"body"},"new":{"cls":"ima | b=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"small.jpg (10.33 KB)","focus":"body"},"new":{"cls":"im
+BOOL    ('D-14', 'a click on a thumbnail opens the view with a picture and a caption'): a=({"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":"small.jpg (7.84 KB)","focus":"button.image-modal-close"}) | b=({"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":"small.jpg (10.33 KB)","focus":"button.image-modal-close"}
+flagged 7
+ONLY-A ('D-09', 'photo-small: the size is in the same class (8026 against 8026 bytes)')
+ONLY-A ('D-12', 'photo-wide: the size is in the same class (15586 against 15586 bytes)')
+ONLY-A ('D-12', 'noise-3mb: the size is in the same class (836604 against 836604 bytes)')
+ONLY-A ('D-12', 'noise-6mb: the size is in the same class (449346 against 449346 bytes)')
+ONLY-A ('D-12', 'alpha-png: the size is in the same class (1214854 against 1214854 bytes)')
+ONLY-A ('D-12', 'opaque-png: the size is in the same class (7564 against 7564 bytes)')
+ONLY-A ('D-12', 'webp: the size is in the same class (19924 against 19924 bytes)')
+ONLY-A ('D-12', 'tiny-png: the size is in the same class (640 against 640 bytes)')
+ONLY-A ('D-12', 'bmp: the size is in the same class (873 against 873 bytes)')
+ONLY-A ('D-12', 'rotated-jpeg: the size is in the same class (16234 against 16234 bytes)')
+ONLY-B ('D-09', 'photo-small: the size is in the same class (10574 against 10574 bytes)')
+ONLY-B ('D-12', 'photo-wide: the size is in the same class (24167 against 24167 bytes)')
+ONLY-B ('D-12', 'noise-3mb: the size is in the same class (870588 against 870588 bytes)')
+ONLY-B ('D-12', 'noise-6mb: the size is in the same class (449314 against 449314 bytes)')
+ONLY-B ('D-12', 'alpha-png: the size is in the same class (656355 against 656355 bytes)')
+ONLY-B ('D-12', 'alpha-png: the old page sends the bytes of the file it holds (the capture of the route)')
+ONLY-B ('D-12', 'opaque-png: the size is in the same class (7092 against 7092 bytes)')
+ONLY-B ('D-12', 'webp: the size is in the same class (19444 against 19444 bytes)')
+ONLY-B ('D-12', 'gif: the old page sends the bytes of the file it holds (the capture of the route)')
+ONLY-B ('D-12', 'tiny-png: the size is in the same class (638 against 638 bytes)')
+ONLY-B ('D-12', 'tiny-png: the old page sends the bytes of the file it holds (the capture of the route)')
+ONLY-B ('D-12', 'bmp: the size is in the same class (748 against 748 bytes)')
+ONLY-B ('D-12', 'rotated-jpeg: the size is in the same class (24753 against 24753 bytes)')
+
+######## s7_render
+keys: a=98 b=98 only_a=0 only_b=0
+flagged 0
+
+######## s8_notify
+keys: a=372 b=372 only_a=2 only_b=2
+flagged 0
+ONLY-A ('H-04', 'old page: the page comes back by itself when the network returns (811 ms)')
+ONLY-A ('H-04', 'Rust page: the page comes back by itself when the network returns (812 ms)')
+ONLY-B ('H-04', 'old page: the page comes back by itself when the network returns (2845 ms)')
+ONLY-B ('H-04', 'Rust page: the page comes back by itself when the network returns (2836 ms)')
+
+######## s9_settings
+keys: a=342 b=341 only_a=1 only_b=0
+flagged 0
+ONLY-A ('F-12', 'faults-bark: the test gets a JSON null')

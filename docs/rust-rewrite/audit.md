@@ -7,7 +7,7 @@
 | 项 | 值 |
 | --- | --- |
 | 分支 | `rust-rewrite`，worktree `/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust` |
-| 取证提交 | 终版验证在十八个提交上跑：第 1 轮 `5458cd2d`，第 2 轮 `6999fd1e`，第 3 轮和第 1 遍 Linux 运行 `2dfdf99a`，第 2 遍 Linux 运行 `0c0d0dc4`，第 3 遍 Linux 运行 `5b180c5e`，第 4 遍 Linux 运行 `122e8464`，第 4 轮 Mac `7aa7447a`，第 5 遍 Linux 运行与第 5 轮 Mac（部分）`ddf6e12b`，第 6 遍 Linux 运行 `47dba593`，第 7 遍 Linux 运行 `1e457d02`，第 6 轮 Mac（部分）`f0d20b3c`，第 8 遍 Linux 运行 `6d6d00ee`，第 7 轮 Mac（部分）`f2de4ab4`，第 1 次 Windows 目标运行 `ed772ff9`，第 8 轮 Mac `35fcc9bb`，第 9 遍 Linux 运行 `c8ada8e7`，第 2 次 Windows 目标运行 `3458e4c9`，第 9 轮 Mac（部分）`3772a2e8`。每个结果块的标题行写明它来自哪一轮。产品代码（`src/`、`crates/` 里的产品 crate、`contract/`、`Cargo.toml`、`Cargo.lock`、`rust-toolchain.toml`）从 `5458cd2d` 到 `0c0d0dc4` 没有改动；之后改了两个产品文件：`crates/ai-intervention-agent/src/notify/inflight.rs`（B1，提交 `5b180c5e` 与 `4c0695c3`，第 3 轮对 B 数据层的审阅发现的真缺陷），和 `crates/ai-intervention-agent/src/notify/providers/bark.rs`（提交 `1e457d02`：把撤回请求的 100 毫秒下限抽成一个函数 `retract_limit`，每种输入的结果与以前相同，加 4 个单元测试；提交 `6d6d00ee` 只在函数的文档里加了一句话，并加第 5 个单元测试，函数体没有变）。`git diff --name-only 5458cd2d 6d6d00ee -- crates src contract Cargo.toml Cargo.lock rust-toolchain.toml` 列出这两个产品文件，以及测试与测试台的 23 个文件：`crates/ai-intervention-agent/tests/config_atomic_write.rs`、`crates/ai-intervention-agent/tests/config_bind_interface.rs`、`crates/ai-intervention-agent/tests/config_toml_value_limits.rs`、`crates/ai-intervention-agent/tests/e2e_stories.rs`、`crates/ai-intervention-agent/tests/e2e_support/mod.rs`、`crates/ai-intervention-agent/tests/fake_web_ui/mod.rs`、`crates/ai-intervention-agent/tests/gap_mcp_support/mod.rs`、`crates/ai-intervention-agent/tests/gap_mcp_token.rs`、`crates/ai-intervention-agent/tests/gap_mcp_wait.rs`、`crates/ai-intervention-agent/tests/mcp_exit_path.rs`、`crates/ai-intervention-agent/tests/notify_inflight_writers.rs`、`crates/ai-intervention-agent/tests/open_b_inflight_directory.rs`、`crates/ai-intervention-agent/tests/ports/mod.rs`、`crates/ai-intervention-agent/tests/ports_check.rs`、`crates/ai-intervention-agent/tests/s1b_wasm_start.rs`、`crates/ai-intervention-agent/tests/service_real.rs`、`crates/ai-intervention-agent/tests/service_support/mod.rs`、`crates/ai-intervention-agent/tests/service_support/world.rs`、`crates/ai-intervention-agent/tests/tasks_gap_web_start.rs`、`crates/ai-intervention-agent/tests/vectors_notify_bark_wire.rs`、`crates/ai-intervention-agent/tests/web_process.rs`、`crates/aiia-contract/src/mcp/run.rs`、`crates/aiia-contract/src/mcp/scenario.rs`。`tools/` 里改了 4 个脚本：`tools/browser/s10_theme.mjs`、`tools/browser/s1_foundation.mjs`、`tools/browser/s7_render.mjs`、`tools/vscode-connect/known.json`。`6d6d00ee` 之后又改了 5 处产品文件，都是第 8 遍 Linux 之后清理警告与检查 Windows 目标的结果：`crates/aiia-ui/Cargo.toml`（`aiia-ui-lottie` 改成 wasm32 依赖加 dev 依赖，`9f7699ab`），`crates/ai-intervention-agent/src/logging/engine.rs` 与 `layer.rs`（`Logging::set_sink` 和一个单元测试，`c4678b49`），`crates/ai-intervention-agent/src/config/files.rs`（非 Unix 分支 `set_owner_only` 上一条带说明的 `#[allow]`，`4afe31a6`），`Cargo.lock`（`pin-project-lite` 0.2.18 到 0.2.19，`f8b35c68`）。`git diff --name-only 6d6d00ee 3772a2e8` 列出 44 个不在 `docs/` 下的路径：这 5 个产品文件，13 个测试与测试台文件（`crates/ai-intervention-agent/tests/` 下 12 个，加 `crates/aiia-contract/src/mcp/mod.rs`），`.github/workflows/` 的 2 个、`.cargo/audit.toml` 与 `Makefile`，`packaging/pypi/` 的 4 个，`scripts/` 的 2 个，`tools/` 的 3 个，两份 README，和 `tests/` 下的 11 个 Python 测试。上面的产品改动都早于第 8 轮 Mac：`git diff --name-only 35fcc9bb 3772a2e8 -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 是空的，第 9 轮 Mac 的 `Q00b` 把它存了下来。`3772a2e8` 之后的提交只改文档与证据：`git diff --name-only 3772a2e8 HEAD` 里每个路径都以 `docs/` 开头，终版提交上的输出在 `evidence/final/round9/docs-only-since-round9.txt`。 |
+| 取证提交 | 终版验证在十八个提交上跑：第 1 轮 `5458cd2d`，第 2 轮 `6999fd1e`，第 3 轮和第 1 遍 Linux 运行 `2dfdf99a`，第 2 遍 Linux 运行 `0c0d0dc4`，第 3 遍 Linux 运行 `5b180c5e`，第 4 遍 Linux 运行 `122e8464`，第 4 轮 Mac `7aa7447a`，第 5 遍 Linux 运行与第 5 轮 Mac（部分）`ddf6e12b`，第 6 遍 Linux 运行 `47dba593`，第 7 遍 Linux 运行 `1e457d02`，第 6 轮 Mac（部分）`f0d20b3c`，第 8 遍 Linux 运行 `6d6d00ee`，第 7 轮 Mac（部分）`f2de4ab4`，第 1 次 Windows 目标运行 `ed772ff9`，第 8 轮 Mac `35fcc9bb`，第 9 遍 Linux 运行 `c8ada8e7`，第 2 次 Windows 目标运行 `3458e4c9`，第 9 轮 Mac（部分）`3772a2e8`。每个结果块的标题行写明它来自哪一轮。产品代码（`src/`、`crates/` 里的产品 crate、`contract/`、`Cargo.toml`、`Cargo.lock`、`rust-toolchain.toml`）从 `5458cd2d` 到 `0c0d0dc4` 没有改动；之后改了两个产品文件：`crates/ai-intervention-agent/src/notify/inflight.rs`（B1，提交 `5b180c5e` 与 `4c0695c3`，第 3 轮对 B 数据层的审阅发现的真缺陷），和 `crates/ai-intervention-agent/src/notify/providers/bark.rs`（提交 `1e457d02`：把撤回请求的 100 毫秒下限抽成一个函数 `retract_limit`，每种输入的结果与以前相同，加 4 个单元测试；提交 `6d6d00ee` 只在函数的文档里加了一句话，并加第 5 个单元测试，函数体没有变）。`git diff --name-only 5458cd2d 6d6d00ee -- crates src contract Cargo.toml Cargo.lock rust-toolchain.toml` 列出这两个产品文件，以及测试与测试台的 23 个文件：`crates/ai-intervention-agent/tests/config_atomic_write.rs`、`crates/ai-intervention-agent/tests/config_bind_interface.rs`、`crates/ai-intervention-agent/tests/config_toml_value_limits.rs`、`crates/ai-intervention-agent/tests/e2e_stories.rs`、`crates/ai-intervention-agent/tests/e2e_support/mod.rs`、`crates/ai-intervention-agent/tests/fake_web_ui/mod.rs`、`crates/ai-intervention-agent/tests/gap_mcp_support/mod.rs`、`crates/ai-intervention-agent/tests/gap_mcp_token.rs`、`crates/ai-intervention-agent/tests/gap_mcp_wait.rs`、`crates/ai-intervention-agent/tests/mcp_exit_path.rs`、`crates/ai-intervention-agent/tests/notify_inflight_writers.rs`、`crates/ai-intervention-agent/tests/open_b_inflight_directory.rs`、`crates/ai-intervention-agent/tests/ports/mod.rs`、`crates/ai-intervention-agent/tests/ports_check.rs`、`crates/ai-intervention-agent/tests/s1b_wasm_start.rs`、`crates/ai-intervention-agent/tests/service_real.rs`、`crates/ai-intervention-agent/tests/service_support/mod.rs`、`crates/ai-intervention-agent/tests/service_support/world.rs`、`crates/ai-intervention-agent/tests/tasks_gap_web_start.rs`、`crates/ai-intervention-agent/tests/vectors_notify_bark_wire.rs`、`crates/ai-intervention-agent/tests/web_process.rs`、`crates/aiia-contract/src/mcp/run.rs`、`crates/aiia-contract/src/mcp/scenario.rs`。`tools/` 里改了 4 个脚本：`tools/browser/s10_theme.mjs`、`tools/browser/s1_foundation.mjs`、`tools/browser/s7_render.mjs`、`tools/vscode-connect/known.json`。`6d6d00ee` 之后又改了 5 处产品文件，都是第 8 遍 Linux 之后清理警告与检查 Windows 目标的结果：`crates/aiia-ui/Cargo.toml`（`aiia-ui-lottie` 改成 wasm32 依赖加 dev 依赖，`9f7699ab`），`crates/ai-intervention-agent/src/logging/engine.rs` 与 `layer.rs`（`Logging::set_sink` 和一个单元测试，`c4678b49`），`crates/ai-intervention-agent/src/config/files.rs`（非 Unix 分支 `set_owner_only` 上一条带说明的 `#[allow]`，`4afe31a6`），`Cargo.lock`（`pin-project-lite` 0.2.18 到 0.2.19，`f8b35c68`）。`git diff --name-only 6d6d00ee 3772a2e8` 列出 44 个不在 `docs/` 下的路径：这 5 个产品文件，13 个测试与测试台文件（`crates/ai-intervention-agent/tests/` 下 12 个，加 `crates/aiia-contract/src/mcp/mod.rs`），`.github/workflows/` 的 2 个、`.cargo/audit.toml` 与 `Makefile`，`packaging/pypi/` 的 4 个，`scripts/` 的 2 个，`tools/` 的 3 个，两份 README，和 `tests/` 下的 11 个 Python 测试。上面的产品改动都早于第 8 轮 Mac：`git diff --name-only 35fcc9bb 3772a2e8 -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 是空的，第 9 轮 Mac 的 `Q00b` 把它存了下来。第 9 轮的终版提交（`8174e739`）为止，`3772a2e8` 之后的提交只改文档与证据：`git diff --name-only 3772a2e8 HEAD` 里每个路径都以 `docs/` 开头，那时的输出在 `evidence/final/round9/docs-only-since-round9.txt`。第 10 轮（Firefox，见判据 9）在那之后改了测试台：`2a0fa153` 改了 `tools/browser/` 的 20 个文件与 `tools/ui-dev/` 的 2 个文件，后面的提交加了守卫测试 `tests/test_browser_scripts_firefox.py`、证据与文档。没有 Rust 源码、锁文件或打包文件：`git diff --name-only 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 仍然是空的。清单在 `evidence/final/firefox/files-since-round9.txt`。 |
 | 基线 | `main` 在 `084c664fab74a7072fad81fa33d6660e46426d87`。标签 `python-oracle-final`（`a1ce4af2`）保存 Python 实现 |
 | 工具链 | rustc 1.100.1（`rust-toolchain.toml` 固定，最低支持 1.90），wasm-bindgen 0.2.130，wasm-opt 133，Node 24.22.1，Playwright 1.64.0（Chromium 与 WebKit），对照用 Python 3.13.15 与 Flask 3.1.3 |
 | 本机 | macOS 27.2.1，arm64 |
@@ -214,7 +214,7 @@ the tests took 63 s
 
 **RustSec 审计。** `cargo audit` 进了 `make dependency-audit` 与发布闸门（`f8b35c68`）：0 个漏洞，0 个警告，两条「不再维护」的提示已接受。cargo-audit 固定在 0.23.0。它的 yanked 检查对 452 个 crate 同时发请求，每个限时 10 秒；在本机的代理后面约 30 个超时，各打印一行 `error:`，退出码仍是 0（`evidence/final/cargo-audit/`）。规矩是输出不带 error，所以终版的第 9 轮 Mac 用 `cargo audit --no-yanked` 查通告，yanked 检查放在 Linux 容器的第 12 个阶段做，容器里 452 个 crate 全部应答。第 8 轮 Mac 的 `Q11` 还是完整的检查，日志里有那 30 行，原样保存在 `evidence/final/cargo-audit/host-round8-Q11.txt`，没有放进 `evidence/final/round8/`。发布闸门里的审计一步设 `RUSTUP_TOOLCHAIN=stable`：否则 cargo-audit 自己跑的 `cargo -V` 在仓库目录里遇到 `rust-toolchain.toml`，rustup 会先下载固定的 1.100.1（在模拟 runner 的容器里，不设变量 34.0 秒，设了 14.5 秒）。决定行 `decisions.tsv:173` 与 `174`。
 
-**终版。** 终版由四组运行组成，都在最后一次改 Rust 源码、锁文件与打包文件的提交（`f8b35c68`）之后。第 8 轮 Mac 在 `35fcc9bb`，是整套：27 个阶段，26 个退出码 0，`Q18` 退出码 1（那是 `s10_theme` 在 Chromium 里的 3 项，见判据 9 的「第 8 轮 Mac 里的 `s10_theme`（Chromium）」一段）。`Q06-test` 的 407 个测试目标与文档测试运行里 4,407 个测试通过、0 个失败；发布版二进制对录制的契约 284/284，MCP（慢速）122/122，e2e 13/13；vscode-connect 116 项（两边都过 116，相同 112，不同 0，已知 4）；pytest 6,290 通过、3 跳过；32 个「脚本与引擎」的组合里 31 个全过；K 矩阵（`Q19`）退出码 0。第 9 遍 Linux 运行在 `c8ada8e7`：13 个阶段全部通过，`06-test` 用了 760 秒，407 个测试目标与文档测试运行里 4,408 个测试通过、0 个失败；契约 284/284，MCP 118/118（慢速 122/122），e2e 13/13；`12-cargo-audit` 的 yanked 检查 452 个 crate 全部应答，日志里没有 error 行。第 2 次 Windows 目标运行在 `3458e4c9`：八个阶段退出码都是 0。第 9 轮 Mac 在 `3772a2e8`，是部分：`Q00b` 列出的自第 8 轮以来被验证的 Rust 源码、锁文件与打包文件的差别是 0 个文件，页面的清单哈希与三个文件的 sha256 与第 8 轮相同，所以只重跑这些后来的提交能碰到的东西：fmt、clippy、发布构建（20,378,816 字节、255 个符号，没有 `rust-objcopy` 警告）、页面大小闸门（419,727 字节 brotli，预算 430,000）、Python SDK 客户端、`cargo audit --no-yanked`、macOS arm64 的 wheel 与冒烟测试、cutover 证据、CI 工具、pytest（6,362 通过、3 跳过、0 失败）、pre-commit，以及两个引擎的 `s10_theme`（Chromium 178/178，WebKit 178/178：第 8 轮红的那一项现在是绿的）。`Q20`（审计里路径的检查）报了 2 处：我在第 8 遍 Linux 之后写的两个简写，「config/files.rs」与「round8/」，工具认不出；已改成全路径，改后的检查在 `evidence/final/round9/Q20b-audit-links-final.txt`（这一版工具也查 `.txt` 与 `.log` 的文件名，比 `Q20` 用的严）。`Q21` 的扫描没有在任何日志里找到 warning 或 error 行。上一版的终版（第 8 遍 Linux 在 `6d6d00ee`，第 7 轮 Mac 在 `f2de4ab4`）也全绿；它们和更早的运行的日志留在 `evidence/final/` 下，数字在下面的块里。决定行：`decisions.tsv` 188（第 9 遍 Linux 与第 8 轮 Mac）、189（第 2 次 Windows 目标运行）、191（第 9 轮 Mac）。
+**终版。** 终版由四组运行组成，都在最后一次改 Rust 源码、锁文件与打包文件的提交（`f8b35c68`）之后。第 8 轮 Mac 在 `35fcc9bb`，是整套：27 个阶段，26 个退出码 0，`Q18` 退出码 1（那是 `s10_theme` 在 Chromium 里的 3 项，见判据 9 的「第 8 轮 Mac 里的 `s10_theme`（Chromium）」一段）。`Q06-test` 的 407 个测试目标与文档测试运行里 4,407 个测试通过、0 个失败；发布版二进制对录制的契约 284/284，MCP（慢速）122/122，e2e 13/13；vscode-connect 116 项（两边都过 116，相同 112，不同 0，已知 4）；pytest 6,290 通过、3 跳过；32 个「脚本与引擎」的组合里 31 个全过；K 矩阵（`Q19`）退出码 0。第 9 遍 Linux 运行在 `c8ada8e7`：13 个阶段全部通过，`06-test` 用了 760 秒，407 个测试目标与文档测试运行里 4,408 个测试通过、0 个失败；契约 284/284，MCP 118/118（慢速 122/122），e2e 13/13；`12-cargo-audit` 的 yanked 检查 452 个 crate 全部应答，日志里没有 error 行。第 2 次 Windows 目标运行在 `3458e4c9`：八个阶段退出码都是 0。第 9 轮 Mac 在 `3772a2e8`，是部分：`Q00b` 列出的自第 8 轮以来被验证的 Rust 源码、锁文件与打包文件的差别是 0 个文件，页面的清单哈希与三个文件的 sha256 与第 8 轮相同，所以只重跑这些后来的提交能碰到的东西：fmt、clippy、发布构建（20,378,816 字节、255 个符号，没有 `rust-objcopy` 警告）、页面大小闸门（419,727 字节 brotli，预算 430,000）、Python SDK 客户端、`cargo audit --no-yanked`、macOS arm64 的 wheel 与冒烟测试、cutover 证据、CI 工具、pytest（6,362 通过、3 跳过、0 失败）、pre-commit，以及两个引擎的 `s10_theme`（Chromium 178/178，WebKit 178/178：第 8 轮红的那一项现在是绿的）。`Q20`（审计里路径的检查）报了 2 处：我在第 8 遍 Linux 之后写的两个简写，「config/files.rs」与「round8/」，工具认不出；已改成全路径，改后的检查在 `evidence/final/round9/Q20b-audit-links-final.txt`（这一版工具也查 `.txt` 与 `.log` 的文件名，比 `Q20` 用的严）。`Q21` 的扫描没有在任何日志里找到 warning 或 error 行。上一版的终版（第 8 遍 Linux 在 `6d6d00ee`，第 7 轮 Mac 在 `f2de4ab4`）也全绿；它们和更早的运行的日志留在 `evidence/final/` 下，数字在下面的块里。决定行：`decisions.tsv` 188（第 9 遍 Linux 与第 8 轮 Mac）、189（第 2 次 Windows 目标运行）、191（第 9 轮 Mac）。 第 10 轮是浏览器一轮（Firefox，脚本在 `2a0fa153`）：它没有改页面、WASM、契约与路由，17 个脚本与 K 矩阵在 Chromium、WebKit、Firefox 里的终版日志全部通过，数字与证据见判据 9 的「第 10 轮」一段与 `evidence/final/firefox/`；决定行 `decisions.tsv` 192 到 197。
 
 <!-- round4-blocks:begin -->
 
@@ -1471,6 +1471,145 @@ Q22-state-after.txt
 
 <!-- round8-blocks:end -->
 
+<!-- round10-blocks:begin -->
+
+Firefox 一轮与 K-02 清零后的浏览器运行，原样取自 `evidence/final/firefox/`。每个文件是一次 `run-all.sh` 的摘要：每个脚本一行 `名称 引擎 通过/总数`，下面一行是 `K-02`（新页面控制台里没有被任何检查允许的错误、警告和页面异常）。
+
+```
+$ [firefox/chromium-summary.txt] all 17 scripts in Chromium (run-all.sh --engines chromium; each row comes from the last run of that script, after the last change of any file it reads: final-logs.txt names the folder and the time, freshness.txt checks the order)
+s1_foundation chromium 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 16 Rust pages
+s1b_server chromium 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 7 Rust pages
+s2_live chromium 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 81 lines allowed; 17 Rust pages
+s3_tabs chromium 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit chromium 168/168
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 45 lines allowed; 21 Rust pages
+s5_composer chromium 385/385
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages
+s6_images chromium 183/183
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 4 Rust pages
+s7_render chromium 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify chromium 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+s9_settings chromium 345/345
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 41 lines allowed; 23 Rust pages
+s10_theme chromium 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 21 lines allowed; 26 Rust pages
+s11_story chromium 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 4 Rust pages
+s12_pages chromium 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y chromium 24/24
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a chromium 231/231
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 12 Rust pages
+g_page_b chromium 103/103
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 8 Rust pages
+g_page_c chromium 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+
+$ [firefox/webkit-summary.txt] all 17 scripts in WebKit (run-all.sh --engines webkit; each row comes from the last run of that script, see final-logs.txt)
+s1_foundation webkit 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages
+s1b_server webkit 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 7 Rust pages
+s2_live webkit 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 68 lines allowed; 17 Rust pages
+s3_tabs webkit 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 60 lines allowed; 41 Rust pages
+s4_submit webkit 164/164
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 20 Rust pages
+s5_composer webkit 380/380
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages
+s6_images webkit 184/184
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 4 Rust pages
+s7_render webkit 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages
+s8_notify webkit 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 46 Rust pages
+s9_settings webkit 344/344
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 39 lines allowed; 23 Rust pages
+s10_theme webkit 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 29 lines allowed; 26 Rust pages
+s11_story webkit 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 10 lines allowed; 4 Rust pages
+s12_pages webkit 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y webkit 24/24
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a webkit 231/231
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 51 lines allowed; 12 Rust pages
+g_page_b webkit 103/103
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 11 lines allowed; 8 Rust pages
+g_page_c webkit 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+
+$ [firefox/firefox-summary.txt] all 17 scripts in Firefox 157.0 (run-all.sh --engines firefox; each row comes from the last run of that script, see final-logs.txt)
+s1_foundation firefox 67/67
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages
+s1b_server firefox 85/85
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 7 Rust pages
+s2_live firefox 45/45
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 53 lines allowed; 17 Rust pages
+s3_tabs firefox 32/32
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 57 lines allowed; 41 Rust pages
+s4_submit firefox 164/164
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 30 lines allowed; 20 Rust pages
+s5_composer firefox 380/380
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 34 lines allowed; 33 Rust pages
+s6_images firefox 183/183
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 4 Rust pages
+s7_render firefox 98/98
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 6 Rust pages
+s8_notify firefox 372/372
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 32 lines allowed; 46 Rust pages
+s9_settings firefox 344/344
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 23 Rust pages
+s10_theme firefox 178/178
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 26 Rust pages
+s11_story firefox 77/77
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 4 Rust pages
+s12_pages firefox 153/153
+  K-02 no Rust page was opened through openPage
+s13_a11y firefox 24/24
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
+g_page_a firefox 231/231
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 12 Rust pages
+g_page_b firefox 103/103
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 8 lines allowed; 8 Rust pages
+g_page_c firefox 66/66
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages
+
+$ [firefox/k-matrix-chromium-webkit-summary.txt] the K matrix in Chromium and WebKit (run-all.sh --only k_matrix)
+k_matrix chromium 109/109
+  K-02 no Rust page was opened through openPage
+k_matrix webkit 108/108
+  K-02 no Rust page was opened through openPage
+
+$ [firefox/k-matrix-firefox-summary.txt] the K matrix in Firefox (run-all.sh --engines firefox --only k_matrix)
+k_matrix firefox 108/108
+  K-02 no Rust page was opened through openPage
+
+$ [firefox/k-matrix-control-firefox.txt] the negative control of the matrix in Firefox (k_matrix.mjs --control --engine firefox): every cell must fail (the first 6 and the last 4 of 424 lines; the whole file is evidence/final/firefox/k-matrix-control-firefox.txt)
+firefox desktop light en waiting dom=diff shot=FAIL(2.21%) log=ok tab=same
+    shot: waiting 2.21%
+    dom: 2 differences
+firefox desktop dark en waiting dom=diff shot=FAIL(1.95%) log=ok tab=same
+    shot: waiting 1.95%
+    dom: 2 differences
+…
+[firefox] K-matrix FAIL  phone light zh-TW closed  (shot: closed 4.15%)
+[firefox] K-matrix FAIL  phone dark zh-TW closed  (shot: closed 4.26%)
+
+0 of 108 checks pass. Report: /private/tmp/ff-runs2/work-r10-k_matrix/report-2026-12-05T10-16-18-783Z.json
+```
+
+<!-- round10-blocks:end -->
+
 ### 3. 运行时没有 Python
 
 ```bash
@@ -1683,6 +1822,7 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 cargo xtask build-ui && cargo build -p ai-intervention-agent
 tools/browser/run-all.sh                      # Chromium 与 WebKit
 tools/browser/run-all.sh --only k_matrix      # 新旧页面逐格对比
+tools/browser/run-all.sh --engines firefox   # Firefox，按需，不在 CI 里（矩阵再加 --only k_matrix）
 node tools/browser/k_matrix.mjs --control     # 负对照：每一格都必须失败
 ```
 
@@ -1769,6 +1909,20 @@ s10_theme webkit 178/178
 每个脚本在新页面上做检查，大多数同时起 Python 基线，对两边的 DOM、样式或行为做对比。`K-02` 行统计新页面的控制台里没有被任何检查允许的错误、警告和页面异常。`k_matrix` 是新旧页面逐格对比：2 个引擎、2 个视口（桌面、手机）、2 个主题、3 种语言、9 个状态（等待、任务、标签页、输入区、设置、帮助、查看器、提示、已关闭），共 216 格。每格比三样：DOM 树（标签、id、class、role、aria、hidden、data、文字，加 Tab 顺序）；视口截图（任一通道差超过 48 的像素不超过 0.1%）；新页面控制台里的错误、警告和页面异常。`--control` 给新页面的 `body` 加一个 class 和 8 像素的边框，每一格都必须因此失败，证明矩阵能判红。页面的功能清单和每块的证据在 `docs/rust-rewrite/api/ui-*.md` 与 `gap-page-*.md`。
 
 **第 8 轮 Mac 里的 `s10_theme`（Chromium）。** 第 8 轮 Mac 的 `Q18` 里，32 个「脚本与引擎」的组合有 31 个全过；`s10_theme` 在 Chromium 里 178 项过了 175 项，红的是 `I-03`（旧页面，暗色：循环没有在 7.5 秒内回到第一帧）和 `I-04`（亮、暗各一项：新页面是否逐像素画出 lottie-web 画的帧）。`I-03` 检查的是旧页面，旧页面在同样的检查上红，所以问题不在新页面。同一棵树上，在第 8 轮结束、本机没有别的工作时单独重跑三次，Chromium 是 173、175、173 项，WebKit 三次都是 178/178。量到的原因在测试台：Chromium 在这台 Mac 上给页面的动画帧在每秒 10 到 35 之间，一分钟一个样，WebKit 在 54 到 60 之间；sprout 动画每秒 12 帧，两项检查看的是每一帧，帧太少就会漏帧，新旧两页取到的帧集合就不同。Chromium 的帧率为什么会变，我没有查到（内置屏幕的自适应刷新率只是一个没有验证的猜测）。`evidence/final/s10-frame-rate/README.txt` 列出了几个我在屏幕上看到而没有存档的数字（空白页的 10 帧每秒、两次 `UserIsActive` 为 0 的读数、一次单独的 sprout 通过），它们不是证据。修法（`e749f241`）：`s10_theme.mjs` 用 `--disable-frame-rate-limit` 起 Chromium，WebKit 不变；页面画完一帧就拿到下一帧。页面没有动。修好之后，在同样的状态里三次运行都是 178/178，两个页面各 59 帧，59 帧相同。负对照（给新页面的 `sprout.json` 换一个红色通道）仍然让 `I-04` 红，0 帧相同，所以检查没有变宽。局限：同时跑 12 个满负荷循环（负载 25 到 30）时，三次里有一次旧页面少一帧（177/178）；脚本不重试，也没有放宽判据。守卫测试 `tests/test_browser_scripts_frame_rate.py` 固定这个旗标、唯一的启动函数和 `tools/browser/README.md` 里的一节，9 个变异都被抓住（`evidence/frame-rate-guard-mutations.txt`）。决定行 `decisions.tsv:187`。第 9 轮 Mac 的 `Q18b` 在最终的树上用两个引擎各跑一次修好的脚本。
+
+**第 10 轮：Firefox 与 K-02 清零。** 计划（`frontend/parity-checklist.md` 的 `K-06`）只要求在 Firefox 里跑一遍冒烟。这一轮跑得更多：17 个浏览器脚本和 K 矩阵都在 Firefox 157.0（Playwright 1.64.0）里跑完，用的是和 Chromium、WebKit 同一批脚本，页面与服务器是第 9 轮 Mac 的发布构建（`3772a2e8`，20,378,816 字节），没有改页面代码。结果在上面「第 10 轮」的块里，原样取自 `evidence/final/firefox/`：17 个脚本的终版日志在 Chromium 里共 2,612 项，WebKit 里 2,603 项，Firefox 里 2,602 项，全部通过；K 矩阵在三个引擎里是 109、108、108 项，全部通过。脚本在这一轮里改过，所以每个脚本在每个引擎里都有改完之后的运行；`freshness.txt` 检查了日志的先后：51 份脚本日志和 3 份矩阵日志，没有一份比它读的文件旧（决定行 `decisions.tsv:192`、`197`）。
+
+Firefox 和 Playwright 在九处与另外两个引擎不同：控制台文本的后缀与 Error 参数的显示（外加一条页面播放被拦截的声音时 Firefox 才写的警告）、`Cross-Origin-Opener-Policy: same-origin` 页面丢掉 `colorScheme`、`route.fetch()` 转发 zstd、`ClipboardEvent` 的构造函数丢掉 `clipboardData`、粘贴提示一个浏览器只有一个、来自 http 地址的页面里 canvas 的 PNG 带一个 16 个字符的 `deBG` 块（一个页面内不变，页面之间不同）、`setOffline(true)` 拦住页面自己的 fetch 却放过重新加载（service worker 的回退页因此出不来）、已撤销的 blob 地址从图片缓存加载，以及几处小差异。每一处都是引擎或 Playwright 的行为，旧页面表现相同；`tools/browser/README.md` 的 `Firefox` 一节有这张表，大部分行在 `evidence/final/firefox/probes/` 里有单独的探针和输出。脚本做了适配，页面没有改。适配时发现了两种会让检查空过的写法：`ClipboardEvent` 在 Firefox 里带着空的 `DataTransfer`，所有粘贴检查都在比较两次空粘贴；`route.fetch()` 转发 zstd 时读到压缩字节。守卫测试 `tests/test_browser_scripts_firefox.py`（13 项）钉住这两种写法、脚本自建的控制台监听、没有理由的 `allowNoise`，以及 Firefox 不进默认引擎集合，每条规则有一个会触发它的样例；9 个变异都让它变红，每次还原都与原文件逐字节相同（`evidence/final/firefox/mutation-proof.txt`）。
+
+README 里有两行起初写得比探针支持的更宽：「canvas PNG 带随机块」和「离线时请求在 service worker 之前被取消」。我对着探针重测了一遍，canvas 一行改成测到的条件（http 页面才有，一个页面内不变，页面之间不同；用 `setContent` 在 `about:blank` 上建的页面没有），离线一行改成测到的行为（页面的 fetch 以 `NS_ERROR_OFFLINE` 失败，重新加载却到达服务器，回退页不出现）；`s10_theme.mjs` 与 `s8_notify.mjs` 里对应的注释同样改了，两个脚本在三个引擎里重跑过（决定行 `decisions.tsv:195`）。
+
+K-02 清零。以前每个脚本故意制造失败（拒绝读取、断开事件流、答 429 或 500），页面于是在控制台里写错误，`K-02` 的计数因此不是零（`decisions/ui-parity-a.tsv` 第 16 行把它记为有意的）。这一轮每个脚本用 `allowNoise(模式, 理由)` 逐条点名自己制造的行，一共 46 处（`tools/browser/` 里 44 处，`lib.mjs` 里 2 处），每处带一句理由。开 Rust 应用页的 16 个脚本，在三个引擎里的 48 份终版日志中，`K-02` 都是 0 个错误、0 个警告、0 个页面异常。第 17 个脚本 `s12_pages` 不通过 `openPage` 开 Rust 应用页（它的页面是服务器自己发的离线页、登录页和 404 页），所以日志里没有 `K-02` 行；它自己的检查把这些页面的控制台行与旧页面比较。一行没有被点名的控制台输出会让 `K-02` 大于零，所以它是一个发现。Firefox 另有两行不属于任何页面（页面在手势之前建 `AudioContext` 的警告，和测试台强制布局的警告）；`lib.mjs` 把它们记为「略去」，并在 `K-02` 旁打印个数（决定行 `decisions.tsv:193`）。
+
+这一轮还修了五处测试台问题，都不是页面的问题（决定行 `decisions.tsv:194`）。（1）`s10_theme` 为了在 Firefox 里比较像素，改成用 `getImageData` 取哈希；直接读页面自己的 canvas 会让 Chromium 写出 `willReadFrequently` 警告，`I-03` 的四项因此变红（174/178，`evidence/final/firefox/superseded/s10_theme-chromium-willReadFrequently.log`）。改成读测试自己建的、带 `willReadFrequently` 的副本 canvas 之后，三个引擎都是 178/178，两个页面各 59 帧、59 帧相同；负对照（给新页面的 `sprout.json` 改一个红色通道）仍然让 `I-04` 红：178 项里过 173 项，红的是 `I-04` 两项（两个主题都是 59 帧里 0 帧相同）和读同一个文件的 `I-06` 三项（`evidence/final/firefox/controls/s10-control-chromium.log`，负对照用的是终版脚本加一个钩子，`s10-control.diff`）。（2）`s11_story` 在不到 1 秒里连开四次页面，Rust 服务器的默认限流（每个路由每秒 10 次，与 Python 基线相同）把第四次页面的提示请求答成 429，页面于是写了错误行（`evidence/final/firefox/superseded/s11_story-chromium-429.log`）；每次加载之间等 1.1 秒。（3）`s1_foundation` 的 `A-10`（「toast 在一帧之内出现」，界限 150 毫秒）按每 40 毫秒一次的定时器取样，定时器晚到就让 toast 看起来晚；第一次整套 Firefox 运行读到 156 毫秒（2,599/2,600，`evidence/final/firefox/superseded/s1_foundation-firefox-A10-156ms.log`），早先的 Chromium 运行里也有过 161 毫秒（`frontend/evidence/ui-parity-a.md`）。改为用 `MutationObserver` 记下样式真正变成不透明度 1 的时刻，界限不变；改后样式变化发生在 Chromium 49 毫秒、Firefox 9 毫秒、WebKit 6 毫秒（定时器第一次采到是 52、82、42 毫秒）；负对照（把 `show_status` 推迟 300 毫秒）：`A-10` 红，样式变化发生在 374 毫秒（`evidence/final/firefox/controls/s1-control-chromium.log`）。（4）逐项对比 Chromium 与 Firefox 的终版日志时发现，`s5_composer` 的 `D-25`（斜杠列表打开时按 Home、End）在 Mac 上的 WebKit 与 Firefox 里没有碰到页面的逻辑：这两个引擎里 Home 与 End 不移动文本框的光标（探针 `home`），两个页面都什么也没做，检查却是绿的。现在这一项再按移动光标的键（Mac 上 Cmd+←、Cmd+→，其他系统 Ctrl+←、Ctrl+→）：三个引擎里 Cmd+← 都让列表关闭、光标回到 0（`closed, 0 rows, selected -1, caret 0-0`），Cmd+→ 都让列表保持打开、光标在 3（`open, 2 rows, selected 0, caret 3-3`）；Chromium 里的 Home 也关闭列表、光标回到 0，WebKit 与 Firefox 里的 Home 与 End 什么也没做（`open, 2 rows, caret 3-3`）。每个引擎里两个页面的结果相同。（5）同一轮对比里还看到，`s9_settings` 的 `G-01` 与 `g_page_a` 的 `GPA-07`（焦点不离开打开的对话框）以前只在 Chromium 里断言，因为 WebKit 的 Tab 到不了按钮；Firefox 的 Tab 到得了按钮（探针 `tabs`），它的轨迹里焦点本来就在里面。现在两项在 Chromium 与 Firefox 里都断言，WebKit 仍然比较两个页面的走法。WebKit 的轨迹是天然的对照：同一个量在那里给出非空的列表（`g_page_a` 的 `outside` 是 `["10:body", …]`，`s9_settings` 的离开步数是 `[10, 21, 32, 43, 54, 65]`）。
+
+K 矩阵的负对照在 Firefox 里是 108 个格子全红（`0 of 108 checks pass`，`evidence/final/firefox/k-matrix-control-firefox.txt`）。
+
+局限：Firefox 不在 CI 的腿里，也不在 `run-all.sh` 与矩阵的默认集合里，要用时加 `--engines firefox`（决定行 `decisions.tsv:196`）；只有 157.0 一个版本，无头模式；真正的 Firefox 没有配色覆盖，它的粘贴提示属于使用者；真实粘贴一张图片时这个 Firefox 给页面一个没有文件的条目（`getAsFile()` 为 null，探针 `realpaste3`），所以图片粘贴检查在 Firefox 里用自己构造的事件，用户那边的 Firefox 是否交出截图没有查；`s6_images.mjs` 的图片素材在 Chromium 里画，所以只装 Firefox 不够；`s8_notify.mjs` 的 `F-02`（标题闪烁）是时序测试，那一项在 Firefox 里去掉闪烁前缀再比，`F-04` 与 `F-11` 仍然检查闪烁本身；`s4_submit.mjs` 的输入法场景用 DevTools 协议，只在 Chromium 里跑（WebKit 也是）；WebKit 的 Tab 到不了按钮与复选框（探针 `tabs`），所以 `G-01` 与 `GPA-07` 在 WebKit 里只比较两个页面的走法。这一轮没有在 Windows 或真机上跑任何东西。
 
 ### 10. 收尾
 
@@ -1999,12 +2153,13 @@ npm notice run eslint .
 
 ## 测试台的宽容之处
 
-下面四处让一次验证比字面上更容易通过，或者让输入写得更短。每一处都有决定行。
+下面五处让一次验证比字面上更容易通过，或者让输入写得更短。每一处都有决定行。
 
 - **契约验证器对慢场景重试。** 一个场景失败，且这次运行超过 10 秒时，验证器再跑一次，最多两次（`crates/aiia-contract/src/suite.rs` 的 `SLOW_RETRIES`）。原因是限流窗口从第一个请求起算 60 秒，慢场景会跨过窗口，而这不是行为差异（`decisions.tsv:56`）。快的运行失败一次就算失败。每次重试会向 stderr 打一行 `failed after a slow run`。终版验证的全部日志里没有这一行（`rg -c "failed after a slow run" docs/rust-rewrite/evidence/final` 没有输出），所以「284 个全过」没有靠重试。
 - **MCP 场景的 `$repeat`。** 场景文件里可以写 `{"$repeat": [文本, 次数]}`，运行时展开成文本重复相应次数（上限 64 MiB）。原因是一个 1 MB 的字面量超过预提交钩子的 500 KB 上限（`decisions.tsv:33`）。展开后与字面量一样。
 - **MCP 验证器在等到的消息之后停 250 毫秒。** 见「已知不稳定的测试」里讲 MCP 验证器的那一行，以及「需要用户决定的事」第 11 项。
 - **Bark 线路测试对一个用例重跑。** `vectors_notify_bark_wire` 里 `delete-time-limit-below-the-floor` 的结果与录制不符时，同一个用例再跑，一共最多 5 次，最后一次的结果才算数（`TIGHT_CASES`、`TRIES`）。原因是这个用例只有 80 毫秒的余量，见「已知不稳定的测试」。它放过的是只在部分运行里出现的缺陷（GLM 与 Muse 都指出了这一点），所以重跑只用在这一个用例上：用例名不在录制里则测试失败，重跑的次数写进测试的输入，下限 100 毫秒这个数值另由 `bark.rs` 里的 5 个单元测试固定，50 毫秒的下限能通过线路测试，但过不了单元测试。
+- **浏览器脚本的 `allowNoise`。** 一个脚本可以用 `allowNoise(模式, 理由)` 点名自己故意制造的控制台行（拒绝读取、断开事件流、答 429 或 500），`K-02` 不把这些行算作发现。共 46 处，`tools/browser/` 里 44 处，`tools/ui-dev/lib.mjs` 里 2 处；守卫测试 `tests/test_browser_scripts_firefox.py` 要求每处有一个模式和不少于 20 个字符的理由，没有理由或理由太短的调用会让它变红（`evidence/final/firefox/mutation-proof.txt`）。放过的只是被点名的行，没有被点名的行让 `K-02` 大于零（决定行 `decisions.tsv:193`）。
 
 ## 已知不稳定的测试
 
@@ -2028,6 +2183,7 @@ npm notice run eslint .
 | `vectors_notify_bark_wire` 在 Mac 上连续密集地循环 | 每跑一次，本机回环上约有 2,000 个套接字进入 30 秒的 TIME_WAIT；30 秒内跑到 8 次左右，`bind` 就报 `Can't assign requested address` | 不是测试的问题，是我自己的循环把临时端口用光了。整套 `cargo test --workspace` 只跑一次这个测试，第 1 到 7 轮都没有碰到。不要在 Mac 上把它密集循环。`evidence/test-review-followups.txt` |
 | MCP 验证器里等消息后立刻作答的场景（`mcp-verify`，Linux，机器忙时） | 一步 `recv` 等满 20 秒。第 1 遍 Linux 运行里是 `mcp_call_answer_texts`；一个核加四个空转循环下，12 次运行失败 3 次（`mcp_call_auto_resubmit` 两次，`mcp_call_predefined_options` 一次） | 已修（`0c0d0dc4`）：测试台在等到的消息之后停 250 毫秒。同样负载下 24 次 0 失败。等待开头的窗口在产品里没动，见「需要用户决定的事」第 11 项。`evidence/mcp-wait-gap.txt` |
 | 浏览器脚本里 `s10_theme` 的 `I-03` 与 `I-04`（sprout 动画逐帧，Chromium） | 第 8 轮 Mac 整套运行里 178 项过 175 项；同一棵树上单独重跑三次，173、175、173 项，WebKit 三次 178/178 | 已修（`e749f241`）：Chromium 在这台 Mac 上给页面每秒 10 到 35 帧（WebKit 54 到 60），sprout 每秒 12 帧、检查看每一帧，帧率低就漏帧。脚本改用 `--disable-frame-rate-limit` 起 Chromium；三次运行 178/178，两页各 59 帧、59 帧相同；负对照仍红。局限：12 个满负荷循环同时跑时，三次里一次漏一帧（177/178），脚本不重试。帧率为什么会变，没查到。`evidence/final/s10-frame-rate/`，`decisions.tsv:187` |
+| 浏览器脚本里 `s1_foundation` 的 `A-10`（toast 在一帧之内出现，界限 150 毫秒） | 第 10 轮第一次整套 Firefox 运行读到 156 毫秒（`evidence/final/firefox/superseded/`）；早先一次 Chromium 运行读到 161 毫秒（`frontend/evidence/ui-parity-a.md`） | 已修（第 10 轮）：它按每 40 毫秒一次的定时器取样，定时器晚到就让 toast 看起来晚。现在用 `MutationObserver` 记下样式变成不透明度 1 的时刻，界限不变；三个引擎读到 49、9、6 毫秒；负对照（`show_status` 推迟 300 毫秒）读到 374 毫秒，`A-10` 红（`evidence/final/firefox/controls/`，决定行 `decisions.tsv:194`） |
 
 重复运行的结果：
 
@@ -2085,6 +2241,7 @@ test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 10. **控制台诊断行。** Rust 页面比旧页面少一部分 `console.warn` 与 `console.error`（见「有意与基线不同的地方」）。推荐：不动。要补的话，先补失败路径上的几条（读反馈提示、提交失败、切换任务失败）。补完要重跑浏览器矩阵与 Linux，估计三个小时。
 11. **等待开头的窗口。** MCP 的等待先写出「Waiting for human feedback」，之后才开事件流和第一次轮询。答案若落在「第一次轮询得到 pending」与「事件流加入」之间，要到 30 秒的安全轮询才被发现。Python 基线同样如此（`evidence/mcp-wait-gap.txt` 有两边的行号）。人答题要几秒，几乎碰不到；脚本在毫秒内作答会碰到，所以测试台加了 250 毫秒的停顿。要在产品里关掉这个窗口：轮询在发请求之前先读「已连接」标记，请求期间事件流打开了就再问一次。这会让产品与基线有一处不同。推荐：不改。
 12. **第一次 GitHub 运行。** 这几件事只有真实的运行才能回答：macOS Intel 与 Windows 两格能不能构建并通过冒烟测试；两个 macOS wheel 的真实标签（工作流现在接受任何部署目标，见 `decisions.tsv:181`；读过之后写死它们）；`taiki-e/install-action` 装不装得上 `cargo-audit@0.23.0`；发布闸门里的 yanked 检查在 runner 的网络下跑不跑得完；`test.yml` 通过 `workflow_call` 当发布闸门的方式。推荐：用户在合适的时候手动触发 `release.yml`，不打 tag。
+13. **Firefox。** 现在是按需的一次运行（`tools/browser/run-all.sh --engines firefox`），不在 CI 的腿里，也不在默认引擎集合里；一个版本（157.0），无头，浏览器目录 294 MB。脚本为它做了九处适配，页面没有改。推荐：现在不加 CI 腿；要加时是工作流里的一行，再装一次浏览器（决定行 `decisions.tsv:196`）。
 
 ## 过程中的例外
 
@@ -2123,3 +2280,4 @@ test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 - 在 zsh 里我用 `echo =====` 打分隔线，zsh 把它当作命令展开而报错；那几次的输出没有受影响，只是脚本里多了一行报错，已改成不带等号的写法。
 - 我在若干条命令里用了 shell 的 `sleep`（2 到 25 秒），等工作者或服务起来；工具说明要求用 AwaitShell 等待。这些等待都很短，没有影响任何结果。
 - `8c87925a` 的提交信息说「第 7 轮的四位审阅者读了第 6 轮的答复」，实际只有两位交了报告（DeepSeek 与 Gemini 超时）。那个提交已被后面的提交引用，我没有改写历史；`decisions.tsv:184` 在更正里记了这一点。
+- 第 10 轮（Firefox）：第一批探针命令用 `( … ) &` 放到后台，Shell 调用一返回它就被杀掉，我改用受管的后台任务重跑（退出码都是 0）。`echo =====` 在 zsh 里又报了一次错，另有一次 `sleep 0`，都不影响结果。我原打算写「51 份日志的 `K-02` 都是 0」，生成证据的脚本自己的检查发现 `s12_pages` 的日志没有这一行（它不开 Rust 应用页），已改成 16 个脚本的 48 份日志，并在 README、审计与决定行里写明。

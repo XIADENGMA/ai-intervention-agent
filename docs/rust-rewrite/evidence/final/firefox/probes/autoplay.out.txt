@@ -1,0 +1,3 @@
+{"engine":"chromium","result":"rejected: NotAllowedError","lines":[]}
+{"engine":"webkit","result":"rejected: NotAllowedError","lines":[]}
+{"engine":"firefox","result":"rejected: NotAllowedError","lines":["warning: [JavaScript Warning: \"Autoplay is only allowed when approved by the user, the site is activated by the user, or media is muted.\"]"]}
