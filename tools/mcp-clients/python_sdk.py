@@ -21,8 +21,8 @@ Then it
      (`POST /api/tasks/<id>/submit`), and checks the text of the result.
 
 The server writes its log lines (the boot line, the refusal of the empty message) to stderr. The
-script keeps them in a file of the scratch room and prints them only when a check fails, so that
-the output of a good run holds no warning.
+script keeps them in a file of the scratch room and prints them only when a check fails or the
+client raises, so that the output of a good run holds no warning.
 
 The exit code is 0 when every check holds.
 """
@@ -203,6 +203,17 @@ async def run(binary: Path, room: Path, port: int, server_log: TextIO) -> list[s
     return failures
 
 
+def read_back(log: TextIO) -> str:
+    log.seek(0)
+    return log.read().rstrip()
+
+
+def show_server_output(text: str) -> None:
+    if text:
+        print("--- what the server wrote to stderr:")
+        print(text)
+
+
 def main() -> int:
     binary = find_binary(sys.argv[1] if len(sys.argv) > 1 else None)
     print(f"binary {binary}")
@@ -210,13 +221,17 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="aiia-pysdk-", dir=base) as scratch:
         room = Path(scratch)
         with (room / "server-stderr.txt").open("w+", encoding="utf-8") as server_log:
-            failures = asyncio.run(run(binary, room, free_port(), server_log))
-            server_log.seek(0)
-            server_output = server_log.read()
+            try:
+                failures = asyncio.run(run(binary, room, free_port(), server_log))
+            except BaseException:
+                # A server that dies at the start, or breaks the handshake, makes the client
+                # raise. What the server wrote is the clue, so print it before the error goes on.
+                show_server_output(read_back(server_log))
+                raise
+            server_output = read_back(server_log)
     print("every check holds" if not failures else f"failed: {', '.join(failures)}")
-    if failures and server_output:
-        print("--- what the server wrote to stderr:")
-        print(server_output.rstrip())
+    if failures:
+        show_server_output(server_output)
     return 1 if failures else 0
 
 
