@@ -17,6 +17,7 @@ import importlib.util
 import json
 import re
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -681,6 +682,62 @@ class TestTheReleaseBuildJob:
         )
 
 
+class TestTheRecoveryPageOnAPartialUpload:
+    """A re-run of a publish job helps only when nothing was uploaded, and the page says so."""
+
+    DOCS_OF_THE_PAGE = ("release-recovery.md", "release-recovery.zh-CN.md")
+
+    def test_the_workflow_does_not_skip_files_that_pypi_already_has(self) -> None:
+        # The page says that a re-run fails after a partial upload. With `skip-existing` it
+        # would finish the set instead, and the page would be wrong.
+        assert "skip-existing" not in _read(WORKFLOWS / "release.yml")
+
+    @pytest.mark.parametrize("doc", DOCS_OF_THE_PAGE, ids=["en", "zh-CN"])
+    def test_the_page_names_the_registry_addresses_of_the_real_package(
+        self, doc: str
+    ) -> None:
+        recipe = tomllib.loads(
+            _read(REPO_ROOT / "packaging" / "pypi" / "pyproject.toml")
+        )
+        manifest = json.loads(_read(REPO_ROOT / "packages" / "vscode" / "package.json"))
+        pypi = f"https://pypi.org/pypi/{recipe['project']['name']}/X.Y.Z/json"
+        open_vsx = (
+            f"https://open-vsx.org/api/{manifest['publisher']}/{manifest['name']}/X.Y.Z"
+        )
+        text = _read(DOCS / doc)
+        assert pypi in text
+        assert open_vsx in text
+
+    @pytest.mark.parametrize(
+        ("doc", "said"),
+        [
+            ("release-recovery.md", "A re-run helps only when nothing was uploaded."),
+            ("release-recovery.zh-CN.md", "只有在什么都没上传时，重跑才有用。"),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_the_page_says_when_a_re_run_helps(self, doc: str, said: str) -> None:
+        assert said in _read(DOCS / doc)
+
+    @pytest.mark.parametrize(
+        ("doc", "start", "end"),
+        [
+            ("release-recovery.md", "## Build passed", "## All publish"),
+            ("release-recovery.zh-CN.md", "## Build 成功", "## Publish 全绿"),
+        ],
+        ids=["en", "zh-CN"],
+    )
+    def test_the_page_tells_the_reader_to_look_before_a_re_run(
+        self, doc: str, start: str, end: str
+    ) -> None:
+        section = _section(_read(DOCS / doc), start, end)
+        look = section.index("curl -fsS https://pypi.org/pypi/")
+        rerun = section.index("gh run rerun <run-id> --failed")
+        assert look < rerun, (
+            "the page must say how to look before it says how to re-run"
+        )
+
+
 class TestTheLogLineOfAFailedNotification:
     @pytest.mark.parametrize(
         ("doc", "said", "stale"),
@@ -809,6 +866,26 @@ class TestTheMakefileEquivalents:
             assert f"`{commands[0]}`" in row, row
             for command in commands[1:]:
                 assert f"`{command}`" in row, row
+
+    def test_the_ci_row_lists_every_cargo_command_in_the_order_of_the_recipe(
+        self,
+    ) -> None:
+        cargo = [line for line in self._recipe("ci") if line.startswith("cargo ")]
+        assert any("--target x86_64-pc-windows-gnu" in line for line in cargo)
+        readme = _read(REPO_ROOT / "scripts" / "README.md")
+        row = next(
+            line for line in readme.splitlines() if line.startswith("| `make ci` |")
+        )
+        for command in cargo:
+            assert f"`{command}`" in row, f"the make ci row lacks {command!r}"
+        positions = [row.index(f"`{command}`") for command in cargo]
+        assert positions == sorted(positions), row
+
+    def test_the_scripts_readme_says_what_the_windows_clippy_of_make_ci_needs(
+        self,
+    ) -> None:
+        readme = _read(REPO_ROOT / "scripts" / "README.md")
+        assert "`x86_64-pc-windows-gnu` target and a mingw-w64 C compiler" in readme
 
 
 class TestWhenTheChangelogFreshnessCheckFails:
