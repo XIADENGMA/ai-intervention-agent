@@ -7,7 +7,8 @@ host-round8-Q11.txt
     "error: couldn't check if the package is yanked: registry: request could not be completed in the
     allotted timeframe". rustsec 0.34 asks the crates.io index for all 452 crates at once and gives each
     request 10 seconds. Behind the proxy of this Mac about 30 of them run out of time. The advisory check
-    itself is complete: it reads the local copy of the database.
+    itself is complete: it reads the local copy of the database. The file holds the output only. The
+    exit code and the time of the stage are in ../round8/summary.txt (Q11: exit 0 after 12 s).
 
 host-reruns.txt
     Three more runs on the Mac: 26, 30 and 30 such lines. The count does not fall from run to run.
