@@ -63,6 +63,8 @@ cargo xtask build-ui
 cargo install --locked --path crates/ai-intervention-agent
 ```
 
+On Windows with the MSVC toolchain, the cryptography library behind TLS (`aws-lc-sys`) needs [NASM](https://www.nasm.us/) on `PATH`. When NASM is not installed, set `AWS_LC_SYS_PREBUILT_NASM=1` before `cargo install`. The crate then uses the assembly objects that it ships. The release workflow sets this variable for the Windows wheel.
+
 `cargo install` puts the `ai-intervention-agent` binary in `~/.cargo/bin`. Point your AI tool at it:
 
 ```json
