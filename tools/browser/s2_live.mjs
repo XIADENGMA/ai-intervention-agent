@@ -19,19 +19,29 @@ import http from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import { FAILED_LOAD, allowNoise, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, trackPage, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
 
 // K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
-// a section injects. A line that no pattern names is listed at the end and counts as a finding.
-allowNoise(FAILED_LOAD, "a section cuts the event stream and makes the server answer 401, 500, 502 and 503");
-allowNoise(/^Blocked call to navigator\.vibrate /, "the page vibrates for a new task, and Chromium blocks the call because nobody tapped the page");
-allowNoise(/^Config load failed: /, "a section answers the config route with a body that is not the JSON that the page expects");
-allowNoise(/^Sprout animation data failed to load: /, "a section makes the server fail, and the request for the animation of the empty page fails with it");
-allowNoise(/^\[JavaScript Error: "Firefox can.t establish a connection to the server at /, "Firefox logs this line when a section stops the server and the event stream ends");
+// a section injects, and the line of a failed request is named with its route (`@ <path>`), so the
+// failure of any other request stays a finding. A line that no pattern names is listed at the end
+// and counts as a finding.
+// A task of `createTask` has `auto_resubmit_timeout: 120`, so the page submits it by itself when the
+// countdown ends, long after the section that made it. The answer is 409 when the task is closed
+// already, and 502 while a section has stopped the server.
+allowNoise(/^Failed to load resource: the server responded with a status of 502 \(Bad Gateway\) @ \/(?:api\/[^ ]+|static\/lottie\/sprout\.json)$/, "a section stops the server, and the proxy in front of it answers 502 to each request of the page");
+allowNoise(/^Failed to load resource: the server responded with a status of (?:401|500) \((?:Unauthorized|Internal Server Error)\) @ \/api\/tasks$/, "the polling and sign-in sections make the list route answer 500 and 401");
+allowNoise(/^Failed to load resource: the server responded with a status of 503 \(Service Unavailable\) @ \/api\/events(?:\?last_event_id=\d+)?$/, "the sections that refuse the event stream make the server answer 503");
+allowNoise(/^Failed to load resource: the server responded with a status of 409 \(Conflict\) @ \/api\/tasks\/[^/ ]+\/submit$/, "the countdown of a task ends, and the page submits it after the task was closed already");
+allowNoise(/^Failed to load resource: (?:net::ERR_[A-Z_]+|The network connection was lost\.) @ \/api\/events(?:\?last_event_id=\d+)?$/, "a section cuts the event stream or aborts the request for it");
+allowNoise(/^(?:open-config-file info|network-base-url-status) fetch failed: (?:Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.)$/, "the page asks for its settings while a section stops the server, and the request fails at the network");
+allowNoise(/^Blocked call to navigator\.vibrate because user hasn't tapped on the frame or any embedded frame yet: https:\/\/www\.chromestatus\.com\/feature\/\d+\.$/, "the page vibrates for a new task, and Chromium blocks the call because nobody tapped the page");
+allowNoise(/^Config load failed: the answer is not the JSON that was expected: EOF while parsing a value at line \d+ column \d+$/, "a section answers the config route with an empty body, which is not the JSON that the page expects");
+allowNoise(/^Sprout animation data failed to load: (?:HTTP (?:401|500|502|503)|the request to \/static\/lottie\/sprout\.json failed: (?:Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.))$/, "a section makes the server fail, and the request for the animation of the empty page fails with it");
+allowNoise(/^\[JavaScript Error: "Firefox can.t establish a connection to the server at http:\/\/127\.0\.0\.1:\d+\/api\/events/, "Firefox logs this line when a section stops the server and the event stream ends");
 allowNoise(/^\[JavaScript Warning: "Autoplay is only allowed when approved by the user, the site is activated by the user, or media is muted\."\]$/, "the page plays the sound of a new task, and Firefox warns when a page that nobody touched plays audio");
 
 const run = promisify(execFile);
@@ -858,6 +868,8 @@ async function signIn(env) {
     const watching = [];
     for (const site of ["fresh", "old"]) {
       const page = await context.newPage();
+      // The page of the Rust server is a Rust page for K-02, and the page behind it is not.
+      if (site === "fresh") trackPage(page, { rust: true });
       const counter = { loads: 0 };
       page.on("load", () => {
         // Firefox also announces the empty document that a new page starts with.

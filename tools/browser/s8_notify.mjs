@@ -50,7 +50,7 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 
-import { FAILED_LOAD, allowNoise, captureConsole, fetchReadable, loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, captureConsole, fetchReadable, loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -58,10 +58,11 @@ skipWithoutOracle();
 
 // K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
 // a section injects. A line that no pattern names is listed at the end and counts as a finding.
-allowNoise(/^Notification service worker registration failed: /, "a section makes the registration fail or answer with nothing");
-allowNoise(/^Play sound failed: /, "a section makes the sound refuse");
-allowNoise(/^Service worker notification was silently dropped /, "a section drops the notification of the service worker on purpose");
-allowNoise(FAILED_LOAD, "the offline section cuts the network");
+allowNoise(/^Notification service worker registration failed: (?:blocked by the test|Cannot read properties of undefined \(reading 'scope'\)|undefined is not an object \(evaluating 'registration\.scope'\)|can't access property "scope", registration is undefined)$/, "a section makes the registration fail or answer with nothing");
+allowNoise(/^Play sound failed: createBufferSource refused by the test$/, "a section makes the sound refuse");
+allowNoise(/^Service worker notification was silently dropped \(likely an embedded webview host\); falling back to page Notification$/, "a section drops the notification of the service worker on purpose");
+allowNoise(/^Failed to load resource: (?:net::ERR_INTERNET_DISCONNECTED|WebKit encountered an internal error) @ \/(?:\?_offline_ping=\d+|api\/config)$/, "the offline section cuts the network, so the pings and the config read of the page fail");
+allowNoise(/^Failed to load resource: the server responded with a status of 503 \(Service Unavailable \(offline\)\) @ \/static\/js\/never-loaded\.js$/, "the offline section asks for a file that the worker never cached, and the worker answers 503");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s8-browser";
 
@@ -1366,7 +1367,10 @@ async function checkIos(engine, browser, running) {
     const oldDelay = old.first.addedAt - old.first.dcl;
     const rustFromInit = rust.first.addedAt - rust.first.startedAt;
     const rustFromDcl = rust.first.addedAt - rust.first.dcl;
-    check(engine, row, `${name}: the old page shows the hint about 1.5 s after DOMContentLoaded and the Rust page about 1.5 s after it starts`, oldDelay >= 1400 && oldDelay <= 2000 && rustFromInit >= 1400 && rustFromInit <= 2000, `old ${Math.round(oldDelay)} ms after DCL, Rust ${Math.round(rustFromInit)} ms after the start and ${Math.round(rustFromDcl)} ms after DCL`);
+    // Both pages wait 1500 ms with a timer, and a timer is late on a busy machine: a run at a load average of 10 saw
+    // 2057 ms on the Rust page, and the runs of a calm machine saw 1547 to 1669 ms. A timer does not fire early, so the
+    // lower bound stays, and the upper bound is 2500 ms: a wrong constant (3 s) fails, a busy machine does not.
+    check(engine, row, `${name}: the old page shows the hint about 1.5 s after DOMContentLoaded and the Rust page about 1.5 s after it starts`, oldDelay >= 1400 && oldDelay <= 2500 && rustFromInit >= 1400 && rustFromInit <= 2500, `old ${Math.round(oldDelay)} ms after DCL, Rust ${Math.round(rustFromInit)} ms after the start and ${Math.round(rustFromDcl)} ms after DCL`);
     const frameOld = old.first.visibleAt - old.first.addedAt;
     const frameRust = rust.first.visibleAt - rust.first.addedAt;
     // Two frames are 33 ms. A busy machine stretches a frame, and it stretches the frames of the old

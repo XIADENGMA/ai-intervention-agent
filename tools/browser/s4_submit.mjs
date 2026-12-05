@@ -34,7 +34,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { FAILED_LOAD, allowNoise, captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startOracle, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startOracle, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -42,7 +42,10 @@ skipWithoutOracle();
 
 // K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
 // a section injects. A line that no pattern names is listed at the end and counts as a finding.
-allowNoise(FAILED_LOAD, "the failures section makes the server answer 400, 404, 409, 422 and 500");
+allowNoise(/^Failed to load resource: the server responded with a status of (?:400|404|409|500) \((?:Bad Request|Not Found|Conflict|Internal Server Error)\) @ \/api\/(?:submit|tasks\/[^/ ]+\/submit)$/, "the failures section makes the submit route answer 400, 404, 409 and 500");
+allowNoise(/^Failed to load resource: the server responded with a status of (?:422|500) \((?:Unprocessable Entity|Internal Server Error)\) @ \/api\/tasks\/[^/ ]+\/extend$/, "the failures section makes the extend route answer 422 and 500");
+allowNoise(/^Failed to load resource: the server responded with a status of 500 \(Internal Server Error\) @ \/api\/close$/, "the failures section makes the close route answer 500");
+allowNoise(/^Failed to load resource: net::ERR_FAILED @ \/api\/(?:submit|tasks\/[^/ ]+\/submit|close)$/, "the failures section aborts the submit and the close request as a dead network does");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s4-browser";
 

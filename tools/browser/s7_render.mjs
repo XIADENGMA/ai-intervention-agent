@@ -33,7 +33,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { FIXED_NONCE, FAILED_LOAD, REPO, allowNoise, captureConsole, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { FIXED_NONCE, REPO, allowNoise, captureConsole, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -41,9 +41,9 @@ skipWithoutOracle();
 
 // K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
 // a section injects. A line that no pattern names is listed at the end and counts as a finding.
-allowNoise(FAILED_LOAD, "a section asks for a task that does not exist");
+allowNoise(/^Failed to load resource: the server responded with a status of 404 \(Not Found\) @ \/(?:api\/tasks\/[^/ ]+(?:\/images\/\d+)?|icons\/no-such-image\.png)$/, "a section asks for a task, a picture of a task and an icon that do not exist");
 allowNoise(/^Load task details failed: Task not found$/, "a section opens the details of a task that is gone");
-allowNoise(/http:\/\/x\/y\.png/, "the security section tries an image from another origin and the policy blocks it, and each engine words the line its own way");
+allowNoise(/^(?:Loading the image 'http:\/\/x\/y\.png' violates the following Content Security Policy directive: "img-src 'self' data: blob:"\. The action has been blocked\.|Refused to load http:\/\/x\/y\.png because it does not appear in the img-src directive of the Content Security Policy\.|\[JavaScript Error: "Content-Security-Policy: The page’s settings blocked the loading of a resource \(img-src\) at http:\/\/x\/y\.png because it violates the following directive: “img-src 'self' data: blob:”"\])$/, "the security section tries an image from another origin and the policy blocks it, and each engine words the line its own way");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s7-browser";
 

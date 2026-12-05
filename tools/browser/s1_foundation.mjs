@@ -33,7 +33,7 @@ import path from "node:path";
 
 import {
   REPO,
-  allowNoise,
+  allowNoiseIn,
   loadPlaywright,
   makeShell,
   onConsole,
@@ -848,10 +848,10 @@ async function runEngine(engineName, oracle, site, waitingSite, taskSite) {
 
     // -- the error screen --------------------------------------------------------------------
     // The page that the broken variant serves cannot start, and it says so once in the console.
-    allowNoise(/The page could not start, because its HTML does not match the code/, "the broken section serves a page that cannot start, on purpose");
     await section("broken", async () => {
       site.state.variant = "broken";
-      const { page, logs } = await openPage(context, `${site.base}/`, { waitStarted: false });
+      const { page, logs } = await openPage(context, `${site.base}/`, { waitStarted: false, rust: true });
+      allowNoiseIn(logs, /The page could not start, because its HTML does not match the code/, "the broken section serves a page that cannot start, on purpose");
       let screen = null;
       try {
         await page.waitForSelector("#aiia-boot-error", { timeout: 15000 });
@@ -873,16 +873,16 @@ async function runEngine(engineName, oracle, site, waitingSite, taskSite) {
     // the main one, and Playwright does not route a request that a worker handles, so the route
     // cannot cut the file there: the page code came through and the app started. Alone, the
     // section passed, because no worker existed yet.
-    allowNoise(
-      /\[aiia\] the page code did not load|Failed to load resource|Failed to fetch|Load failed|NetworkError|net::ERR_/,
-      "the section no-wasm cuts the file of the page code on purpose",
-    );
     await section("no-wasm", async () => {
       site.state.variant = "auto";
       const fresh = await freshContext();
       await fresh.route("**/app_bg.wasm*", (route) => route.abort());
       try {
-        const { page, logs } = await openPage(fresh, `${site.base}/`, { waitStarted: false });
+        const { page, logs } = await openPage(fresh, `${site.base}/`, { waitStarted: false, rust: true });
+        // The page says so itself, and Chromium and WebKit add the line of the aborted request. The
+        // allowances cover this page only, and the second one names the file.
+        allowNoiseIn(logs, /^\[aiia\] the page code did not load /, "the section no-wasm cuts the file of the page code on purpose");
+        allowNoiseIn(logs, /^Failed to load resource: (?:net::ERR_FAILED|WebKit encountered an internal error) @ \/[^ ]*app_bg\.wasm(?:\?[^ ]*)?$/, "the section no-wasm cuts the file of the page code on purpose");
         let screen = null;
         try {
           await page.waitForSelector("#aiia-boot-error", { timeout: 15000 });

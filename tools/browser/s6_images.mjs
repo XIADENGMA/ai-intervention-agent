@@ -33,7 +33,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { FAILED_LOAD, allowNoise, captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -41,7 +41,7 @@ skipWithoutOracle();
 
 // K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
 // a section injects. A line that no pattern names is listed at the end and counts as a finding.
-allowNoise(FAILED_LOAD, "a section revokes object addresses, and another makes the server answer 500");
+allowNoise(/^Failed to load resource: (?:net::ERR_FILE_NOT_FOUND|The operation couldn.t be completed\. \(WebKitBlobResource error \d+\.\)) @ blob:$/, "a section revokes object addresses, and the page that loads one afterwards fails");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s6-browser";
 

@@ -25,7 +25,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { FAILED_LOAD, allowNoise, captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -33,8 +33,12 @@ skipWithoutOracle();
 
 // K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
 // a section injects. A line that no pattern names is listed at the end and counts as a finding.
-allowNoise(/^Clipboard read failed: /, "the code section makes the clipboard fail in each way that the page names");
-allowNoise(FAILED_LOAD, "a section makes the server answer 500");
+// The code section puts a stand-in for `navigator.clipboard` in the page, and the stand-in fails with
+// a name and a message of the test (`failures` of D-30). The sections that use the real clipboard of
+// the engine, without permission, print the text of the engine.
+allowNoise(/^Clipboard read failed: (?:(?:NotAllowedError|NotFoundError|DataError|Error): (?:denied|ClipboardEmpty|ClipboardReadTimeout)|SecurityError: threw)$/, "the code section makes the stand-in of the clipboard fail in each way that the page names");
+allowNoise(/^Clipboard read failed: NotAllowedError: (?:Failed to execute 'readText' on 'Clipboard': Read permission denied\.|The request is not allowed by the user agent or the platform in the current context, possibly because the user denied permission\.)$/, "a section reads the real clipboard of the engine, and the engine refuses without permission");
+allowNoise(/^Failed to load resource: the server responded with a status of 500 \(Internal Server Error\) @ \/api\/(?:skills|tasks\/[^/ ]+\/submit)$/, "a section makes the skills route and the submit route answer 500");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s5-browser";
 

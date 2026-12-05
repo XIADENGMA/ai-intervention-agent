@@ -23,7 +23,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 
-import { FAILED_LOAD, allowNoise, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -31,7 +31,8 @@ skipWithoutOracle();
 
 // K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
 // a section injects. A line that no pattern names is listed at the end and counts as a finding.
-allowNoise(FAILED_LOAD, "a section makes the server answer 500 and cuts the network");
+allowNoise(/^Failed to load resource: the server responded with a status of 500 \(Internal Server Error\) @ \/api\/tasks\/[^/ ]+\/activate$/, "a section makes the activation of a task answer 500");
+allowNoise(/^Failed to load resource: (?:net::ERR_INTERNET_DISCONNECTED|WebKit encountered an internal error) @ \/api\/tasks$/, "a section cuts the network, so the read of the task list fails");
 allowNoise(/^Activate task failed: boom$/, "a section makes the activation fail with the message boom");
 
 const args = process.argv.slice(2);
