@@ -1,0 +1,39 @@
+// Counts requestAnimationFrame ticks of an idle page and of a page that draws a canvas and reads it back, per engine.
+import { createRequire } from "node:module";
+const require = createRequire("/private/tmp/aiia-pw/");
+const playwright = require("playwright");
+const engines = (process.argv[2] || "chromium").split(",");
+const ms = Number(process.argv[3] || 3000);
+const html = `<canvas id=c width=120 height=120></canvas>`;
+for (const name of engines) {
+  const extra = process.env.ARGS ? process.env.ARGS.split(" ") : [];
+  const browser = await playwright[name].launch(name === "chromium" ? { args: extra } : {});
+  for (const mode of ["idle", "canvas-readback"]) {
+    const page = await browser.newPage();
+    await page.setContent(html);
+    const stats = await page.evaluate(([ms, mode]) => new Promise((resolve) => {
+      const c = document.getElementById("c");
+      const g = c.getContext("2d");
+      const out = [];
+      const t0 = performance.now();
+      let n = 0;
+      const tick = () => {
+        const at = performance.now() - t0;
+        if (mode === "canvas-readback") {
+          n += 1;
+          g.fillStyle = `hsl(${n * 7 % 360} 80% 50%)`;
+          g.fillRect(0, 0, 120, 120);
+          c.toDataURL();
+        }
+        out.push(at);
+        if (at < ms) requestAnimationFrame(tick); else resolve(out);
+      };
+      requestAnimationFrame(tick);
+    }), [ms, mode]);
+    const dts = stats.slice(1).map((v, i) => v - stats[i]).sort((a, b) => a - b);
+    const last = stats[stats.length - 1];
+    console.log(`${name} ${mode}: ${stats.length} ticks in ${Math.round(last)} ms = ${(stats.length / (last / 1000)).toFixed(1)} Hz, dt p50 ${dts[Math.floor(dts.length / 2)].toFixed(1)}, p95 ${dts[Math.floor(dts.length * 0.95)].toFixed(1)}, max ${dts[dts.length - 1].toFixed(1)} ms`);
+    await page.close();
+  }
+  await browser.close();
+}

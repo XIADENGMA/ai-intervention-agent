@@ -1,0 +1,38 @@
+== first-paint,sprout
+[probe] new light: 194 ticks in 7543 ms, dt p50 38 ms, p95 70 ms, max 82 ms, ticks over 50 ms: 63
+[probe] old light: 176 ticks in 7517 ms, dt p50 38 ms, p95 84 ms, max 84 ms, ticks over 50 ms: 62
+[probe] new dark: 249 ticks in 7561 ms, dt p50 19 ms, p95 69 ms, max 85 ms, ticks over 50 ms: 61
+[probe] old dark: 136 ticks in 7507 ms, dt p50 66 ms, p95 83 ms, max 85 ms, ticks over 50 ms: 92
+60 of 60 checks pass. Report: /private/tmp/s10-reruns/combos-now/work-first-paint+sprout/report.json
+== theme,sprout
+[probe] new light: 169 ticks in 7552 ms, dt p50 40 ms, p95 83 ms, max 84 ms, ticks over 50 ms: 70
+[probe] old light: 163 ticks in 7532 ms, dt p50 52 ms, p95 80 ms, max 84 ms, ticks over 50 ms: 81
+[probe] new dark: 154 ticks in 7532 ms, dt p50 55 ms, p95 80 ms, max 82 ms, ticks over 50 ms: 84
+[probe] old dark: 152 ticks in 7532 ms, dt p50 59 ms, p95 82 ms, max 85 ms, ticks over 50 ms: 88
+71 of 71 checks pass. Report: /private/tmp/s10-reruns/combos-now/work-theme+sprout/report.json
+== sprout
+[probe] new light: 204 ticks in 7534 ms, dt p50 36 ms, p95 73 ms, max 81 ms, ticks over 50 ms: 59
+[probe] old light: 182 ticks in 7526 ms, dt p50 38 ms, p95 83 ms, max 85 ms, ticks over 50 ms: 70
+[probe] new dark: 179 ticks in 7521 ms, dt p50 35 ms, p95 75 ms, max 86 ms, ticks over 50 ms: 57
+[probe] old dark: 211 ticks in 7501 ms, dt p50 32 ms, p95 76 ms, max 80 ms, ticks over 50 ms: 55
+49 of 49 checks pass. Report: /private/tmp/s10-reruns/combos-now/work-sprout/report.json
+all done 11:40:06
+== first-paint,sprout
+[probe] new light: 157 ticks in 7561 ms, dt p50 45 ms, p95 84 ms, max 86 ms, ticks over 50 ms: 75
+[probe] old light: 175 ticks in 7518 ms, dt p50 35 ms, p95 72 ms, max 76 ms, ticks over 50 ms: 51
+[probe] new dark: 149 ticks in 7519 ms, dt p50 60 ms, p95 83 ms, max 86 ms, ticks over 50 ms: 88
+[probe] old dark: 170 ticks in 7532 ms, dt p50 41 ms, p95 78 ms, max 85 ms, ticks over 50 ms: 58
+60 of 60 checks pass. Report: /private/tmp/s10-reruns/combos-now/work-first-paint+sprout/report.json
+== theme,sprout
+[probe] new light: 197 ticks in 7506 ms, dt p50 34 ms, p95 80 ms, max 84 ms, ticks over 50 ms: 61
+[probe] old light: 161 ticks in 7538 ms, dt p50 49 ms, p95 76 ms, max 81 ms, ticks over 50 ms: 78
+[probe] new dark: 215 ticks in 7527 ms, dt p50 33 ms, p95 69 ms, max 80 ms, ticks over 50 ms: 54
+[probe] old dark: 121 ticks in 7539 ms, dt p50 67 ms, p95 67 ms, max 83 ms, ticks over 50 ms: 109
+71 of 71 checks pass. Report: /private/tmp/s10-reruns/combos-now/work-theme+sprout/report.json
+== sprout
+[probe] new light: 216 ticks in 7512 ms, dt p50 33 ms, p95 58 ms, max 77 ms, ticks over 50 ms: 43
+[probe] old light: 165 ticks in 7522 ms, dt p50 50 ms, p95 70 ms, max 83 ms, ticks over 50 ms: 60
+[probe] new dark: 186 ticks in 7505 ms, dt p50 34 ms, p95 70 ms, max 79 ms, ticks over 50 ms: 44
+[probe] old dark: 184 ticks in 7519 ms, dt p50 47 ms, p95 76 ms, max 84 ms, ticks over 50 ms: 74
+49 of 49 checks pass. Report: /private/tmp/s10-reruns/combos-now/work-sprout/report.json
+all done 11:44:19

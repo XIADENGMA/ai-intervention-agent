@@ -1,0 +1,19 @@
+diff --git a/tools/browser/s10_theme.mjs b/tools/browser/s10_control.mjs
+old mode 100755
+new mode 100644
+index 81384d54..2cb368c0
+--- a/tools/browser/s10_theme.mjs
++++ b/tools/browser/s10_control.mjs
+@@ -461,4 +461,12 @@ async function openWaiting(context, running, kind, { theme = null, blockSprout =
+   }
+   if (blockSprout) await context.route("**/static/lottie/sprout.json", (route) => route.abort());
++  if (kind === "new" && process.env.AIIA_CONTROL === "1") {
++    // Negative control: the Rust page gets a sprout.json whose dark color has another red channel.
++    await context.route("**/static/lottie/sprout.json", async (route) => {
++      const response = await route.fetch();
++      const body = (await response.text()).replaceAll("0.078431372549,0.078431372549,0.074509803922,1", "0.5,0.078431372549,0.074509803922,1");
++      await route.fulfill({ response, body });
++    });
++  }
+   if (badSprout) {
+     await context.route("**/static/lottie/sprout.json", (route) =>

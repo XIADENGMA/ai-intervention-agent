@@ -1,0 +1,73 @@
+== chromium run 1: exit 1 after 133 s, 6.88 6.54 7.40
+s10_theme chromium 173/178
+I-03 pass  new light: the canvas changes about 12 times a second  (11.3 changes per second, 58 different frames)
+I-03 FAIL  new light: the loop comes back to its first frame within 7.5 s  (58 different frames)
+I-03 pass  old light: the canvas changes about 12 times a second  (10.8 changes per second, 56 different frames)
+I-03 pass  old light: the loop comes back to its first frame within 7.5 s  (56 different frames)
+I-04 FAIL  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (58 frames in the Rust page, 56 in the old page, 55 equal)
+I-03 FAIL  new dark: the canvas changes about 12 times a second  (8.5 changes per second, 45 different frames)
+I-03 pass  new dark: the loop comes back to its first frame within 7.5 s  (45 different frames)
+I-03 pass  old dark: the canvas changes about 12 times a second  (9.7 changes per second, 54 different frames)
+I-03 FAIL  old dark: the loop comes back to its first frame within 7.5 s  (54 different frames)
+I-04 FAIL  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (45 frames in the Rust page, 54 in the old page, 41 equal)
+== chromium run 2: exit 1 after 133 s, 6.16 6.43 7.23
+s10_theme chromium 175/178
+I-03 pass  new light: the canvas changes about 12 times a second  (9.0 changes per second, 50 different frames)
+I-03 pass  new light: the loop comes back to its first frame within 7.5 s  (50 different frames)
+I-03 pass  old light: the canvas changes about 12 times a second  (10.9 changes per second, 56 different frames)
+I-03 pass  old light: the loop comes back to its first frame within 7.5 s  (56 different frames)
+I-04 FAIL  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (50 frames in the Rust page, 56 in the old page, 47 equal)
+I-03 pass  new dark: the canvas changes about 12 times a second  (11.2 changes per second, 54 different frames)
+I-03 pass  new dark: the loop comes back to its first frame within 7.5 s  (54 different frames)
+I-03 FAIL  old dark: the canvas changes about 12 times a second  (8.5 changes per second, 51 different frames)
+I-03 pass  old dark: the loop comes back to its first frame within 7.5 s  (51 different frames)
+I-04 FAIL  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (54 frames in the Rust page, 51 in the old page, 46 equal)
+== chromium run 3: exit 1 after 133 s, 8.67 7.48 7.54
+s10_theme chromium 173/178
+I-03 FAIL  new light: the canvas changes about 12 times a second  (8.8 changes per second, 47 different frames)
+I-03 pass  new light: the loop comes back to its first frame within 7.5 s  (47 different frames)
+I-03 FAIL  old light: the canvas changes about 12 times a second  (8.6 changes per second, 51 different frames)
+I-03 FAIL  old light: the loop comes back to its first frame within 7.5 s  (51 different frames)
+I-04 FAIL  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (47 frames in the Rust page, 51 in the old page, 43 equal)
+I-03 pass  new dark: the canvas changes about 12 times a second  (10.5 changes per second, 55 different frames)
+I-03 pass  new dark: the loop comes back to its first frame within 7.5 s  (55 different frames)
+I-03 pass  old dark: the canvas changes about 12 times a second  (10.8 changes per second, 56 different frames)
+I-03 pass  old dark: the loop comes back to its first frame within 7.5 s  (56 different frames)
+I-04 FAIL  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (55 frames in the Rust page, 56 in the old page, 52 equal)
+== webkit run 1: exit 0 after 142 s, 6.07 7.00 7.34
+s10_theme webkit 178/178
+I-03 pass  new light: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  new light: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-03 pass  old light: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  old light: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-04 pass  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (59 frames in the Rust page, 59 in the old page, 59 equal)
+I-03 pass  new dark: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  new dark: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-03 pass  old dark: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  old dark: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-04 pass  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (59 frames in the Rust page, 59 in the old page, 59 equal)
+== webkit run 2: exit 0 after 141 s, 7.25 7.41 7.47
+s10_theme webkit 178/178
+I-03 pass  new light: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  new light: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-03 pass  old light: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  old light: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-04 pass  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (59 frames in the Rust page, 59 in the old page, 59 equal)
+I-03 pass  new dark: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  new dark: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-03 pass  old dark: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  old dark: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-04 pass  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (59 frames in the Rust page, 59 in the old page, 59 equal)
+== webkit run 3: exit 0 after 142 s, 5.59 6.77 7.20
+s10_theme webkit 178/178
+I-03 pass  new light: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  new light: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-03 pass  old light: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  old light: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-04 pass  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (59 frames in the Rust page, 59 in the old page, 59 equal)
+I-03 pass  new dark: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  new dark: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-03 pass  old dark: the canvas changes about 12 times a second  (12.0 changes per second, 59 different frames)
+I-03 pass  old dark: the loop comes back to its first frame within 7.5 s  (59 different frames)
+I-04 pass  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (59 frames in the Rust page, 59 in the old page, 59 equal)
+all runs ended 10:46:16

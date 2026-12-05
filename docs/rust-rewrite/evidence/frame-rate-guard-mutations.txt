@@ -1,0 +1,33 @@
+# Mutation proof of the test that pins the Chromium launch flag of the theme script
+#
+# Script: final/scripts/frame-rate-mutations.py.txt. Run in a worktree at e749f241, the commit that holds
+# the flag, the README section and the test, with the tracked files clean before and after. Each line
+# that starts with OK means: the mutation turned the named test red, and the file was restored from a copy
+# byte for byte. The first line is the baseline, the last line shows that the tests pass again. An earlier
+# run on the same tree before the commit gave the same nine OK (the hook ruff-format changed the layout of
+# the test file in the commit; the run here is on the committed file). The command was
+# `python3 frame-rate-mutations.py <worktree>` with the Python environment of the tools
+# (`UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1`).
+#
+# 9 mutations, 9 OK, 0 WRONG, 0 SKIP.
+#
+baseline: 3 passed in 0.03s
+OK    the flag is misspelled: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before
+OK    WebKit gets the flag too: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before
+OK    Chromium gets no flag: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before
+OK    the function has another name: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before
+OK    the start ignores the options: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_every_browser_start_of_the_script_goes_through_launch_options
+OK    a second start bypasses the options: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_every_browser_start_of_the_script_goes_through_launch_options
+OK    the README names another flag: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_names_the_flag_the_script_and_the_test
+OK    the README drops the name of the test: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_names_the_flag_the_script_and_the_test
+OK    the README section has another heading: 1 red, restored=True
+         FAILED tests/test_browser_scripts_frame_rate.py::test_the_readme_names_the_flag_the_script_and_the_test
+after restore: 3 passed in 0.03s

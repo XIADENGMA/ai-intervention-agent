@@ -1,0 +1,7 @@
+s10_theme chromium 173/178
+  K-02 Rust-page console: 1 errors, 2 warnings and 0 page errors that no check allowed; 27 lines allowed; 26 Rust pages
+  [chromium] I-03 FAIL  new light: the canvas changes about 12 times a second  (8.8 changes per second, 47 different frames)
+  [chromium] I-03 FAIL  old light: the canvas changes about 12 times a second  (8.6 changes per second, 51 different frames)
+  [chromium] I-03 FAIL  old light: the loop comes back to its first frame within 7.5 s  (51 different frames)
+  [chromium] I-04 FAIL  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (47 frames in the Rust page, 51 in the old page, 43 equal)
+  [chromium] I-04 FAIL  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (55 frames in the Rust page, 56 in the old page, 52 equal)

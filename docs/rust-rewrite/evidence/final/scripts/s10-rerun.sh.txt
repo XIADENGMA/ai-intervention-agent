@@ -1,0 +1,48 @@
+# original first line: #!/bin/bash
+# usage: rerun-s10.sh <outdir> <runs> <busy-loops> [active]
+# With the fourth argument `active` the script holds the macOS assertion "the user is active" (`caffeinate -u -t 1800`) while it runs.
+# Runs the browser script s10_theme alone, <runs> times in each engine, with <busy-loops> busy loops running beside it
+# (0 means none), and records for each run the summary line, the failing checks, and the frame numbers of the checks
+# I-03 and I-04. The work folder of each run is kept under <outdir>/work-<engine>-<n>/.
+# Round 8 had one failure of this script (Chromium, 3 checks) while a Linux container run and other jobs kept the
+# Mac busy. This script shows what the script does on a quiet machine and under load.
+set -u
+OUT=${1:?usage: rerun-s10.sh <outdir> <runs> <busy-loops>}
+RUNS=${2:-3}
+LOADS=${3:-0}
+ACTIVE=${4:-}
+main=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+repo=${REPO:-$main}
+cd "$repo" || exit 1
+mkdir -p "$OUT"
+export PATH="$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:$PATH"
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw
+export AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=$main/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+trap 'kill $(jobs -p) 2>/dev/null' EXIT
+{
+  echo "commit $(git rev-parse HEAD)"
+  echo "runs per engine: $RUNS, busy loops: $LOADS"
+  echo "cpus: $(sysctl -n hw.ncpu)"
+  echo "load before: $(uptime)"
+  echo "user-active assertion: ${ACTIVE:-no}"
+} > "$OUT/header.txt"
+if [ "$ACTIVE" = active ]; then caffeinate -u -t 1800 & fi
+for ((i = 0; i < LOADS; i++)); do
+  ( while :; do :; done ) &
+done
+: > "$OUT/summary.txt"
+for engine in ${ENGINES:-chromium webkit}; do
+  for ((n = 1; n <= RUNS; n++)); do
+    start=$SECONDS
+    tools/browser/run-all.sh --engines "$engine" --only s10_theme --work "$OUT/work-$engine-$n" > "$OUT/run-$engine-$n.txt" 2>&1
+    rc=$?
+    {
+      echo "== $engine run $n: exit $rc after $((SECONDS - start)) s, $(uptime | sed 's/.*load averages*: //')"
+      rg "^s10_theme " "$OUT/run-$engine-$n.txt"
+      rg "I-0[34] .*(changes per second|pixel for pixel|first frame)" "$OUT/work-$engine-$n/$engine/s10_theme.log" | sed 's/^\[[a-z]*\] //' | cut -c1-200
+    } >> "$OUT/summary.txt"
+  done
+done
+echo "all runs ended $(date +%T)" >> "$OUT/summary.txt"

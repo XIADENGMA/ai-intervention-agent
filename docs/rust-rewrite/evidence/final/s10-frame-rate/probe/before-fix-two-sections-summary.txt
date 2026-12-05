@@ -1,0 +1,33 @@
+== first-paint,sprout
+[probe] new light: 96 ticks in 7509 ms, dt p50 91 ms, p95 147 ms, max 152 ms, ticks over 50 ms: 61
+[chromium] I-03 FAIL  new light: the loop comes back to its first frame within 7.5 s  (50 different frames)
+[probe] old light: 87 ticks in 7500 ms, dt p50 112 ms, p95 150 ms, max 154 ms, ticks over 50 ms: 49
+[chromium] I-03 FAIL  old light: the canvas changes about 12 times a second  (8.8 changes per second, 50 different frames)
+[chromium] I-04 FAIL  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (50 frames in the Rust page, 50 in the old page, 43 equal)
+[probe] new dark: 80 ticks in 7552 ms, dt p50 110 ms, p95 151 ms, max 204 ms, ticks over 50 ms: 51
+[chromium] I-03 FAIL  new dark: the canvas changes about 12 times a second  (7.7 changes per second, 45 different frames)
+[chromium] I-03 FAIL  new dark: the loop comes back to its first frame within 7.5 s  (45 different frames)
+[probe] old dark: 111 ticks in 7637 ms, dt p50 66 ms, p95 141 ms, max 149 ms, ticks over 50 ms: 74
+[chromium] I-04 FAIL  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (45 frames in the Rust page, 57 in the old page, 44 equal)
+54 of 60 checks pass. Report: /private/tmp/s10-reruns/combos/work-first-paint+sprout/report.json
+== theme,sprout
+[probe] new light: 125 ticks in 7581 ms, dt p50 58 ms, p95 143 ms, max 150 ms, ticks over 50 ms: 64
+[probe] old light: 85 ticks in 7529 ms, dt p50 100 ms, p95 142 ms, max 147 ms, ticks over 50 ms: 76
+[chromium] I-04 FAIL  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (55 frames in the Rust page, 51 in the old page, 48 equal)
+[probe] new dark: 115 ticks in 7528 ms, dt p50 37 ms, p95 150 ms, max 151 ms, ticks over 50 ms: 48
+[probe] old dark: 101 ticks in 7595 ms, dt p50 75 ms, p95 148 ms, max 153 ms, ticks over 50 ms: 59
+[chromium] I-03 FAIL  old dark: the canvas changes about 12 times a second  (8.7 changes per second, 51 different frames)
+[chromium] I-03 FAIL  old dark: the loop comes back to its first frame within 7.5 s  (51 different frames)
+[chromium] I-04 FAIL  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (53 frames in the Rust page, 51 in the old page, 45 equal)
+67 of 71 checks pass. Report: /private/tmp/s10-reruns/combos/work-theme+sprout/report.json
+== tri-state,sprout
+[probe] new light: 89 ticks in 7543 ms, dt p50 105 ms, p95 150 ms, max 152 ms, ticks over 50 ms: 60
+[chromium] I-03 FAIL  new light: the canvas changes about 12 times a second  (8.7 changes per second, 51 different frames)
+[probe] old light: 96 ticks in 7515 ms, dt p50 68 ms, p95 142 ms, max 150 ms, ticks over 50 ms: 80
+[chromium] I-04 FAIL  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (51 frames in the Rust page, 56 in the old page, 49 equal)
+[probe] new dark: 113 ticks in 7509 ms, dt p50 51 ms, p95 145 ms, max 151 ms, ticks over 50 ms: 60
+[chromium] I-03 FAIL  new dark: the loop comes back to its first frame within 7.5 s  (54 different frames)
+[probe] old dark: 82 ticks in 7595 ms, dt p50 98 ms, p95 145 ms, max 149 ms, ticks over 50 ms: 69
+[chromium] I-04 FAIL  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (54 frames in the Rust page, 50 in the old page, 46 equal)
+115 of 119 checks pass. Report: /private/tmp/s10-reruns/combos/work-tri-state+sprout/report.json
+all done 10:56:34

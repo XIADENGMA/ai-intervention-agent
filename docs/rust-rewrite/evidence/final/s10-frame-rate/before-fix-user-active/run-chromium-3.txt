@@ -1,0 +1,4 @@
+s10_theme chromium 176/178
+  K-02 Rust-page console: 1 errors, 2 warnings and 0 page errors that no check allowed; 27 lines allowed; 26 Rust pages
+  [chromium] I-04 FAIL  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (56 frames in the Rust page, 52 in the old page, 49 equal)
+  [chromium] I-04 FAIL  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (54 frames in the Rust page, 57 in the old page, 53 equal)

@@ -1,0 +1,33 @@
+# original first line: #!/bin/bash
+# usage: raf-measure.sh <outfile>
+# Measures how many animation frames per second a page gets in Playwright's Chromium and WebKit on this Mac:
+# an idle page, and a page that draws a canvas and reads it back at every frame (what the sprout sampler does).
+# Part 1: no flags, no user-active assertion. Part 2: Chromium flag variants, same state. Part 3: the assertion
+# "the user is active" held (caffeinate -u), no flags. Each line has the state of the assertion before it.
+set -u
+OUT=${1:?usage: raf-measure.sh <outfile>}
+export PATH="$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:$PATH"
+probe=/private/tmp/raf-probe.mjs
+state() { echo "[$(date +%T)] UserIsActive=$(pmset -g assertions | awk '/^ +UserIsActive/ {print $2}') load: $(uptime | sed 's/.*load averages*: //')"; }
+{
+  echo "host: $(sysctl -n hw.model), $(sysctl -n hw.ncpu) cpus; display: $(system_profiler SPDisplaysDataType 2>/dev/null | awk -F': ' '/Display Type/ {print $2; exit}')"
+  echo "playwright: $(node -e 'console.log(require("/private/tmp/aiia-pw/node_modules/playwright/package.json").version)')"
+  echo
+  echo "== part 1: default flags, no user-active assertion (three runs)"
+  for i in 1 2 3; do state; ARGS="" node "$probe" chromium,webkit 3000; done
+  echo
+  echo "== part 2: chromium flag variants, no user-active assertion"
+  for args in "--disable-frame-rate-limit" "--disable-gpu-vsync" "--disable-frame-rate-limit --disable-gpu-vsync"; do
+    echo "-- flags: $args"; state; ARGS="$args" node "$probe" chromium 3000
+  done
+  echo
+  echo "== part 3: default flags, the user-active assertion held with caffeinate -u (three runs)"
+  caffeinate -u -t 120 &
+  held=$!
+  sleep_for=$(date +%s); while [ $(( $(date +%s) - sleep_for )) -lt 3 ]; do :; done
+  for i in 1 2 3; do state; ARGS="" node "$probe" chromium 3000; done
+  kill $held 2>/dev/null
+  echo
+  echo "== part 4: after the assertion is released"
+  state; ARGS="" node "$probe" chromium 3000
+} > "$OUT" 2>&1
