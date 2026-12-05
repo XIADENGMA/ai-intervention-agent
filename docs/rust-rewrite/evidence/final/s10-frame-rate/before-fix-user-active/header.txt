@@ -1,0 +1,5 @@
+commit 35fcc9bb75c64a7aa26ea3fa4e88c98dce45c8e9
+runs per engine: 3, busy loops: 0
+cpus: 16
+load before: 11:04  up 7 days, 17:28, 2 users, load averages: 4.97 4.38 5.13
+user-active assertion: active

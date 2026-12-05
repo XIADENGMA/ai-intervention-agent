@@ -1,0 +1,96 @@
+35fcc9bb75c64a7aa26ea3fa4e88c98dce45c8e9
+2026-12-05T08:02:44+08:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+v24.22.1
+uv 0.13.12 (Homebrew 2026-12-01 aarch64-apple-darwin)
+Darwin Sigma 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:47:32 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6031 arm64
+16
+ 8:02  up 7 days, 14:26, 2 users, load averages: 10.73 9.67 7.93
+--- code, page, contract and lock files that differ from the last full round (round 4, 7aa7447a):
+ Cargo.lock                                         |   4 +-
+ crates/ai-intervention-agent/src/config/files.rs   |   4 +
+ crates/ai-intervention-agent/src/logging/engine.rs |   8 +
+ crates/ai-intervention-agent/src/logging/layer.rs  |  36 +++
+ .../src/notify/providers/bark.rs                   |  72 +++++-
+ .../tests/config_atomic_write.rs                   |  18 +-
+ .../tests/config_bind_interface.rs                 |  10 +-
+ crates/ai-intervention-agent/tests/e2e_stories.rs  |  15 ++
+ .../ai-intervention-agent/tests/e2e_support/mod.rs |  12 +-
+ .../ai-intervention-agent/tests/fake_web_ui/mod.rs |  19 +-
+ .../ai-intervention-agent/tests/gap_mcp_service.rs |  17 +-
+ .../ai-intervention-agent/tests/gap_mcp_token.rs   |  12 +-
+ .../tests/gap_system_support/mod.rs                |   4 +
+ .../tests/images_code_spans.rs                     |   2 +
+ .../tests/local_images_support/mod.rs              |   4 +-
+ .../ai-intervention-agent/tests/mcp_exit_path.rs   |  56 ++++-
+ .../tests/open_b_inflight_directory.rs             |   8 +-
+ .../tests/open_b_process_block.rs                  |   5 +
+ crates/ai-intervention-agent/tests/ports/mod.rs    | 118 ++++++++++
+ crates/ai-intervention-agent/tests/ports_check.rs  | 245 +++++++++++++++++++++
+ .../ai-intervention-agent/tests/rest1_log_level.rs |   2 +
+ .../ai-intervention-agent/tests/s1b_wasm_start.rs  |  10 +-
+ .../tests/service_gap_remote.rs                    |   5 +-
+ .../tests/service_gap_stays.rs                     |   5 +-
+ .../tests/service_support/mod.rs                   |   8 +-
+ .../tests/service_support/world.rs                 |   9 +-
+ .../tests/tasks_gap_web_start.rs                   |  11 +-
+ .../tests/vectors_local_images_roots.rs            |   4 +-
+ .../tests/vectors_local_images_scan.rs             |   4 +-
+ .../tests/vectors_notify_bark_wire.rs              |  45 +++-
+ .../tests/vectors_service_spawn.rs                 |   6 +-
+ crates/ai-intervention-agent/tests/web_process.rs  |   9 +-
+ crates/aiia-contract/src/mcp/mod.rs                |  22 ++
+ crates/aiia-ui/Cargo.toml                          |   9 +-
+ 34 files changed, 751 insertions(+), 67 deletions(-)
+--- files that differ from the last commit of code before this stretch (6d6d00ee) and are not under docs/:
+.cargo/audit.toml
+.github/workflows/release.yml
+.github/workflows/test.yml
+Cargo.lock
+Makefile
+README.md
+README.zh-CN.md
+crates/ai-intervention-agent/src/config/files.rs
+crates/ai-intervention-agent/src/logging/engine.rs
+crates/ai-intervention-agent/src/logging/layer.rs
+crates/ai-intervention-agent/tests/config_atomic_write.rs
+crates/ai-intervention-agent/tests/gap_mcp_service.rs
+crates/ai-intervention-agent/tests/gap_system_support/mod.rs
+crates/ai-intervention-agent/tests/images_code_spans.rs
+crates/ai-intervention-agent/tests/local_images_support/mod.rs
+crates/ai-intervention-agent/tests/open_b_process_block.rs
+crates/ai-intervention-agent/tests/rest1_log_level.rs
+crates/ai-intervention-agent/tests/service_gap_remote.rs
+crates/ai-intervention-agent/tests/service_gap_stays.rs
+crates/ai-intervention-agent/tests/vectors_local_images_roots.rs
+crates/ai-intervention-agent/tests/vectors_local_images_scan.rs
+crates/ai-intervention-agent/tests/vectors_service_spawn.rs
+crates/aiia-contract/src/mcp/mod.rs
+crates/aiia-ui/Cargo.toml
+packaging/pypi/LICENSE
+packaging/pypi/build_manylinux.sh
+packaging/pypi/pyproject.toml
+packaging/pypi/smoke_wheel.py
+scripts/README.md
+scripts/dependency_audit.py
+tests/test_dependency_audit_r454.py
+tests/test_docs_say_what_the_code_does.py
+tests/test_documented_commands_and_endpoints_exist_r872.py
+tests/test_extension_on_open_vsx_only_r840.py
+tests/test_release_page_build_matches_ci.py
+tests/test_release_workflow_immutable_attest_r879.py
+tests/test_wheel_recipe_and_matrix_agree.py
+tests/test_workflow_credentials_and_caches.py
+tools/mcp-clients/python_sdk.py
+--- the commits after 6d6d00ee:
+35fcc9bb docs(rust-rewrite): decision rows for the Windows gates, the release flow, the audit and the page change of the lock update
+ed772ff9 docs: describe the platform-wheel release, and drop the page switch that no longer exists
+4ba08ec1 build(release): publish platform wheels of the Rust binary, gated by the whole test workflow
+f8b35c68 build(deps): audit the Rust crates with cargo audit, and take pin-project-lite 0.2.19
+4afe31a6 fix(windows): build and lint the whole workspace for the Windows target, and check it in CI
+c4678b49 test: keep log lines and server stderr out of the test output
+9f7699ab build(aiia-ui): list aiia-ui-lottie as a wasm32 and dev dependency
+3d6f0bfd docs(rust-rewrite): update the count of Rust lines in the audit to the last code commit
+e09b1a46 docs(rust-rewrite): Mac round 7, the audit text for the second review round and the eighth Linux run
+f2de4ab4 docs(rust-rewrite): Linux run 8 on 6d6d00ee, the second review round and its mutation proofs

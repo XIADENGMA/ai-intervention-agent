@@ -1,0 +1,4 @@
+k_matrix chromium 109/109
+  K-02 no Rust page was opened through openPage
+k_matrix webkit 108/108
+  K-02 no Rust page was opened through openPage

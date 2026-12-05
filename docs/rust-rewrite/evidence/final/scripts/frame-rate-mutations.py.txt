@@ -1,0 +1,192 @@
+# original first line: #!/usr/bin/env python3
+"""Mutation proof of the guard that pins the Chromium launch flag of the theme script and the README text about it.
+
+Run in the scratch worktree. Every file is restored from a copy in /private/tmp, and the run
+checks the restore byte for byte. Never uses `git checkout --`.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+BACKUP = Path("/private/tmp/mutate-r8e-backup")
+BACKUP.mkdir(exist_ok=True)
+ENV = {
+    **os.environ,
+    "UV_PROJECT_ENVIRONMENT": "/private/tmp/aiia-tools-venv",
+    "UV_FROZEN": "1",
+}
+
+# (label, file, old, new, test ids that must fail (substring match on FAILED lines))
+MUTATIONS = [
+    (
+        "the flag is misspelled",
+        "tools/browser/s10_theme.mjs",
+        'args: ["--disable-frame-rate-limit"]',
+        'args: ["--disable-frame-rate-limits"]',
+        ["test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before"],
+    ),
+    (
+        "WebKit gets the flag too",
+        "tools/browser/s10_theme.mjs",
+        'engine === "chromium" ? { args: ["--disable-frame-rate-limit"] } : {};',
+        'engine === "chromium" ? { args: ["--disable-frame-rate-limit"] } : { args: ["--disable-frame-rate-limit"] };',
+        ["test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before"],
+    ),
+    (
+        "Chromium gets no flag",
+        "tools/browser/s10_theme.mjs",
+        'engine === "chromium" ? { args: ["--disable-frame-rate-limit"] } : {};',
+        "engine === \"chromium\" ? {} : {};",
+        ["test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before"],
+    ),
+    (
+        "the function has another name",
+        "tools/browser/s10_theme.mjs",
+        "function launchOptions(engine) {",
+        "function launchOption(engine) {",
+        ["test_chromium_starts_without_the_frame_rate_limit_and_webkit_as_before"],
+    ),
+    (
+        "the start ignores the options",
+        "tools/browser/s10_theme.mjs",
+        "playwright[engine].launch(launchOptions(engine))",
+        "playwright[engine].launch()",
+        ["test_every_browser_start_of_the_script_goes_through_launch_options"],
+    ),
+    (
+        "a second start bypasses the options",
+        "tools/browser/s10_theme.mjs",
+        "      const browser = await playwright[engine].launch(launchOptions(engine));\n",
+        "      const browser = await playwright[engine].launch(launchOptions(engine));\n      await playwright[engine].launch({});\n",
+        ["test_every_browser_start_of_the_script_goes_through_launch_options"],
+    ),
+    (
+        "the README names another flag",
+        "tools/browser/README.md",
+        "starts Chromium with `--disable-frame-rate-limit`",
+        "starts Chromium with `--disable-gpu-vsync`",
+        ["test_the_readme_names_the_flag_the_script_and_the_test"],
+    ),
+    (
+        "the README drops the name of the test",
+        "tools/browser/README.md",
+        "`tests/test_browser_scripts_frame_rate.py` pins the flag.",
+        "A test pins the flag.",
+        ["test_the_readme_names_the_flag_the_script_and_the_test"],
+    ),
+    (
+        "the README section has another heading",
+        "tools/browser/README.md",
+        "## Frames in Chromium",
+        "## Frames",
+        ["test_the_readme_names_the_flag_the_script_and_the_test"],
+    ),
+]
+
+SCENARIOS = []
+
+TESTS = [
+    "tests/test_browser_scripts_frame_rate.py",
+]
+
+
+def run_tests(tests: list[str] | None = None) -> str:
+    done = subprocess.run(
+        ["uv", "run", "--no-sync", "pytest", "-q", "-W", "error", "--no-header", "-rf", "-p", "no:cacheprovider", *(tests or TESTS)],
+        cwd=ROOT,
+        env=ENV,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return done.stdout + done.stderr
+
+
+def run_scenarios() -> int:
+    bad = 0
+    for label, edits, expected, *rest in SCENARIOS:
+        only = rest[0] if rest else None
+        originals = {}
+        for rel, old, new in edits:
+            path = ROOT / rel
+            originals.setdefault(rel, path.read_bytes())
+        # Check every edit applies exactly once before touching any file.
+        texts = {rel: data.decode("utf-8") for rel, data in originals.items()}
+        ok = True
+        for rel, old, new in edits:
+            if texts[rel].count(old) != 1:
+                print(f"SKIP  {label}: the text to change occurs {texts[rel].count(old)} times in {rel}")
+                ok = False
+                break
+            texts[rel] = texts[rel].replace(old, new)
+        if not ok:
+            bad += 1
+            continue
+        for rel in originals:
+            shutil.copyfile(ROOT / rel, BACKUP / rel.replace("/", "__"))
+            (ROOT / rel).write_text(texts[rel], encoding="utf-8")
+        try:
+            out = run_tests(only)
+        finally:
+            for rel in originals:
+                shutil.copyfile(BACKUP / rel.replace("/", "__"), ROOT / rel)
+        restored = all((ROOT / rel).read_bytes() == data for rel, data in originals.items())
+        failed_lines = [ln for ln in out.splitlines() if ln.startswith("FAILED")]
+        if expected:
+            hit = [e for e in expected if any(e in ln for ln in failed_lines)]
+            good = len(hit) == len(expected) and restored
+        else:
+            good = not failed_lines and restored and " passed" in out.splitlines()[-1]
+        if not good:
+            bad += 1
+        print(f"{'OK   ' if good else 'WRONG'} {label}: {len(failed_lines)} red, restored={restored}")
+        for line in failed_lines:
+            print("        ", line[:150])
+    return bad
+
+
+def main() -> int:
+    bad = 0
+    baseline = run_tests()
+    print("baseline:", baseline.strip().splitlines()[-1])
+    if " failed" in baseline.splitlines()[-1]:
+        print(baseline)
+        return 1
+    for label, rel, old, new, expected in MUTATIONS:
+        path = ROOT / rel
+        original = path.read_bytes()
+        text = original.decode("utf-8")
+        if text.count(old) != 1:
+            print(f"SKIP  {label}: the text to mutate occurs {text.count(old)} times")
+            bad += 1
+            continue
+        backup = BACKUP / rel.replace("/", "__")
+        shutil.copyfile(path, backup)
+        path.write_text(text.replace(old, new), encoding="utf-8")
+        try:
+            out = run_tests()
+        finally:
+            shutil.copyfile(backup, path)
+        restored = path.read_bytes() == original
+        failed_lines = [ln for ln in out.splitlines() if ln.startswith("FAILED")]
+        hit = [e for e in expected if any(e in ln for ln in failed_lines)]
+        status = "OK   " if len(hit) == len(expected) and restored else "WRONG"
+        if status == "WRONG":
+            bad += 1
+        print(f"{status} {label}: {len(failed_lines)} red, restored={restored}")
+        for line in failed_lines:
+            print("        ", line[:150])
+    bad += run_scenarios()
+    final = run_tests()
+    print("after restore:", final.strip().splitlines()[-1])
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

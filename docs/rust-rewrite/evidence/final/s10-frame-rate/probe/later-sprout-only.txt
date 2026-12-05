@@ -1,0 +1,9 @@
+[11:34:32] UserIsActive=1 load: 7.09 13.16 12.62
+[probe] new light: 262 ticks in 7507 ms, dt p50 17 ms, p95 81 ms, max 84 ms, ticks over 50 ms: 49
+[probe] old light: 183 ticks in 7531 ms, dt p50 37 ms, p95 78 ms, max 85 ms, ticks over 50 ms: 62
+[chromium] I-04 pass  light: the Rust page draws the frames that lottie-web draws, pixel for pixel  (59 frames in the Rust page, 59 in the old page, 59 equal)
+[probe] new dark: 160 ticks in 7542 ms, dt p50 45 ms, p95 83 ms, max 85 ms, ticks over 50 ms: 68
+[probe] old dark: 185 ticks in 7508 ms, dt p50 38 ms, p95 70 ms, max 80 ms, ticks over 50 ms: 67
+[chromium] I-04 pass  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (59 frames in the Rust page, 59 in the old page, 59 equal)
+[chromium] I-04 pass  the light frames differ from the dark frames
+49 of 49 checks pass. Report: /private/tmp/aiia-probe-work3/report.json

@@ -1,0 +1,14 @@
+diff --git a/private/tmp/s10-theme-before.mjs b/tools/browser/s10_probe.mjs
+index a491f043..69ad44be 100644
+--- a/private/tmp/s10-theme-before.mjs
++++ b/tools/browser/s10_probe.mjs
+@@ -514,4 +514,9 @@ async function sproutSection(E, browser, running) {
+         const later = samples.filter((item) => item[0] > 5200).some((item) => first && item[1] === first[1]);
+         const fps = changes(samples) / (samples[samples.length - 1][0] / 1000);
++        {
++          const dts = samples.slice(1).map((item, index) => item[0] - samples[index][0]).sort((a, b) => a - b);
++          const last = samples[samples.length - 1][0];
++          console.log(`[probe] ${kind} ${theme}: ${samples.length} ticks in ${last} ms, dt p50 ${dts[Math.floor(dts.length / 2)]} ms, p95 ${dts[Math.floor(dts.length * 0.95)]} ms, max ${dts[dts.length - 1]} ms, ticks over 50 ms: ${dts.filter((d) => d > 50).length}`);
++        }
+         check(E, "I-03", `${kind} ${theme}: the canvas changes about 12 times a second`, fps > 9 && fps < 14, `${fps.toFixed(1)} changes per second, ${seen.size} different frames`);
+         check(E, "I-03", `${kind} ${theme}: the loop comes back to its first frame within 7.5 s`, later, `${seen.size} different frames`);

@@ -1,0 +1,56 @@
+# original first line: #!/usr/bin/env python3
+"""Copy the logs of the investigation of the s10_theme Chromium failures into the evidence folder.
+
+usage: make-s10-evidence.py <fix worktree>
+
+Copies text files only (the run folders hold report.json files and work directories that are left out),
+strips trailing spaces and ends each file with one newline, which is what the repository's hooks do anyway.
+Nothing else is changed. The three work logs `s10_theme.log` that are kept are the ones of run 1 of a series.
+"""
+from __future__ import annotations
+
+import pathlib
+import sys
+
+root = pathlib.Path(sys.argv[1])
+dest = root / "docs/rust-rewrite/evidence/final/s10-frame-rate"
+runs = pathlib.Path("/private/tmp/s10-reruns")
+
+
+def put(src: pathlib.Path, name: str) -> None:
+    text = src.read_text(errors="replace")
+    lines = [line.rstrip() for line in text.splitlines()]
+    body = "\n".join(lines).rstrip("\n")
+    target = dest / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(body + "\n" if body else "")
+    print(f"{name}: {len(lines)} lines")
+
+
+def series(folder: str, name: str, engines: tuple[str, ...], log_of_run_1: str | None = None) -> None:
+    base = runs / folder
+    put(base / "header.txt", f"{name}/header.txt")
+    put(base / "summary.txt", f"{name}/summary.txt")
+    for path in sorted(base.glob("run-*.txt")):
+        put(path, f"{name}/{path.name}")
+    if log_of_run_1:
+        put(base / f"work-{log_of_run_1}-1" / log_of_run_1 / "s10_theme.log", f"{name}/{log_of_run_1}-run-1-s10_theme.log")
+
+
+series("quiet", "before-fix", ("chromium", "webkit"), "chromium")
+series("active2", "before-fix-user-active", ("chromium",))
+series("fixed-quiet", "after-fix", ("chromium",), "chromium")
+series("fixed-loaded", "after-fix-loaded", ("chromium",))
+
+put(runs / "frames/raf-measure.txt", "raf-measure.txt")
+put(pathlib.Path("/private/tmp/aiia-probe-work2/full.txt"), "probe/before-fix-whole-script.txt")
+put(runs / "combos/summary.txt", "probe/before-fix-two-sections-summary.txt")
+for path in sorted((runs / "combos").glob("ps-*.txt")):
+    put(path, f"probe/before-fix-{path.name}")
+put(runs / "probe/probe-sprout-only.txt", "probe/later-sprout-only.txt")
+put(runs / "combos-now/summary.txt", "probe/later-sections-summary.txt")
+for path in sorted((runs / "combos-now").glob("ps-*.txt")):
+    put(path, f"probe/later-{path.name}")
+put(runs / "probe/s10-probe.diff", "probe/s10-probe.diff.txt")
+put(runs / "control-run.txt", "control/control-run.txt")
+put(runs / "control/s10-control.diff", "control/s10-control.diff.txt")

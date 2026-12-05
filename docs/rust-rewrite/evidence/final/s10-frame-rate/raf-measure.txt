@@ -1,0 +1,50 @@
+host: Mac15,8, 16 cpus; display: Built-in Liquid Retina XDR Display
+playwright: 1.64.0
+
+== part 1: default flags, no user-active assertion (three runs)
+[11:31:26] UserIsActive=1 load: 10.06 18.60 14.06
+chromium idle: 64 ticks in 3023 ms = 21.2 Hz, dt p50 45.4, p95 84.2, max 84.5 ms
+chromium canvas-readback: 104 ticks in 3012 ms = 34.5 Hz, dt p50 32.3, p95 53.1, max 80.1 ms
+webkit idle: 163 ticks in 3013 ms = 54.1 Hz, dt p50 17.0, p95 18.0, max 20.0 ms
+webkit canvas-readback: 181 ticks in 3002 ms = 60.3 Hz, dt p50 17.0, p95 17.0, max 18.0 ms
+[11:31:39] UserIsActive=1 load: 9.01 17.95 13.90
+chromium idle: 85 ticks in 3016 ms = 28.2 Hz, dt p50 33.3, p95 69.6, max 75.9 ms
+chromium canvas-readback: 71 ticks in 3005 ms = 23.6 Hz, dt p50 48.4, p95 75.4, max 76.3 ms
+webkit idle: 163 ticks in 3009 ms = 54.2 Hz, dt p50 17.0, p95 17.0, max 18.0 ms
+webkit canvas-readback: 182 ticks in 3014 ms = 60.4 Hz, dt p50 17.0, p95 17.0, max 18.0 ms
+[11:31:53] UserIsActive=1 load: 8.01 17.44 13.77
+chromium idle: 70 ticks in 3029 ms = 23.1 Hz, dt p50 42.9, p95 76.3, max 84.7 ms
+chromium canvas-readback: 60 ticks in 3015 ms = 19.9 Hz, dt p50 63.5, p95 83.3, max 84.5 ms
+webkit idle: 163 ticks in 3008 ms = 54.2 Hz, dt p50 17.0, p95 17.0, max 18.0 ms
+webkit canvas-readback: 181 ticks in 3008 ms = 60.2 Hz, dt p50 17.0, p95 18.0, max 18.0 ms
+
+== part 2: chromium flag variants, no user-active assertion
+-- flags: --disable-frame-rate-limit
+[11:32:06] UserIsActive=1 load: 7.13 16.79 13.60
+chromium idle: 37 ticks in 3051 ms = 12.1 Hz, dt p50 82.8, p95 83.1, max 83.1 ms
+chromium canvas-readback: 21352 ticks in 3000 ms = 7117.3 Hz, dt p50 0.1, p95 0.2, max 1.2 ms
+-- flags: --disable-gpu-vsync
+[11:32:12] UserIsActive=1 load: 6.80 16.56 13.54
+chromium idle: 80 ticks in 3026 ms = 26.4 Hz, dt p50 32.1, p95 80.4, max 81.9 ms
+chromium canvas-readback: 77 ticks in 3022 ms = 25.5 Hz, dt p50 36.8, p95 78.8, max 82.8 ms
+-- flags: --disable-frame-rate-limit --disable-gpu-vsync
+[11:32:19] UserIsActive=1 load: 6.37 16.14 13.42
+chromium idle: 37 ticks in 3043 ms = 12.2 Hz, dt p50 82.7, p95 83.1, max 83.2 ms
+chromium canvas-readback: 21545 ticks in 3000 ms = 7181.7 Hz, dt p50 0.1, p95 0.2, max 0.9 ms
+
+== part 3: default flags, the user-active assertion held with caffeinate -u (three runs)
+[11:32:28] UserIsActive=1 load: 6.42 15.99 13.39
+chromium idle: 61 ticks in 3019 ms = 20.2 Hz, dt p50 63.6, p95 80.3, max 81.7 ms
+chromium canvas-readback: 64 ticks in 3036 ms = 21.1 Hz, dt p50 44.5, p95 75.1, max 85.7 ms
+[11:32:34] UserIsActive=1 load: 6.71 15.74 13.33
+chromium idle: 71 ticks in 3037 ms = 23.4 Hz, dt p50 37.0, p95 83.9, max 84.6 ms
+chromium canvas-readback: 89 ticks in 3029 ms = 29.4 Hz, dt p50 33.3, p95 59.2, max 75.1 ms
+[11:32:40] UserIsActive=1 load: 6.66 15.58 13.29
+chromium idle: 39 ticks in 3045 ms = 12.8 Hz, dt p50 83.3, p95 83.4, max 83.6 ms
+chromium canvas-readback: 91 ticks in 3023 ms = 30.1 Hz, dt p50 33.3, p95 33.6, max 34.0 ms
+
+== part 4: after the assertion is released
+[11:32:47] UserIsActive=1 load: 6.52 15.40 13.24
+chromium idle: 83 ticks in 3074 ms = 27.0 Hz, dt p50 31.0, p95 80.1, max 81.4 ms
+chromium canvas-readback: 64 ticks in 3034 ms = 21.1 Hz, dt p50 63.5, p95 79.0, max 85.1 ms
+/private/tmp/raf-measure.sh: line 33: 13026 Terminated: 15          caffeinate -u -t 120

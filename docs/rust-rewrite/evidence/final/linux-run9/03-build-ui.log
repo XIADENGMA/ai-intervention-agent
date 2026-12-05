@@ -1,0 +1,68 @@
+   Compiling pin-project-lite v0.2.19
+   Compiling aiia-ui-lottie v1.9.2 (/work/crates/aiia-ui-lottie)
+   Compiling tokio v1.54.1
+   Compiling futures-util v0.3.34
+   Compiling tracing v0.1.44
+   Compiling http-body-util v0.1.5
+   Compiling hyper v1.13.0
+   Compiling tower v0.5.3
+   Compiling tokio-rustls v0.26.6
+   Compiling tower-http v0.6.11
+   Compiling hyper-util v0.1.21
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling aiia-contract v1.9.2 (/work/crates/aiia-contract)
+   Compiling xtask v1.9.2 (/work/xtask)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.90s
+     Running `/target/debug/xtask build-ui`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 133 (version_133)
+==> cargo build (release-wasm)
+   Compiling pin-project-lite v0.2.19
+   Compiling aiia-types v1.9.2 (/work/crates/aiia-types)
+   Compiling aiia-ui-render v1.9.2 (/work/crates/aiia-ui-render)
+   Compiling futures-util v0.3.34
+   Compiling event-listener v5.4.2
+   Compiling throw_error v0.3.1
+   Compiling either_of v0.1.9
+   Compiling event-listener-strategy v0.5.4
+   Compiling async-lock v3.5.0
+   Compiling aiia-ui-core v1.9.2 (/work/crates/aiia-ui-core)
+   Compiling js-sys v0.3.107
+   Compiling futures-executor v0.3.34
+   Compiling futures v0.3.34
+   Compiling hydration_context v0.3.2
+   Compiling web-sys v0.3.107
+   Compiling wasm-bindgen-futures v0.4.80
+   Compiling any_spawner v0.3.0
+   Compiling reactive_graph v0.2.16
+   Compiling gloo-utils v0.2.0
+   Compiling aiia-ui-lottie v1.9.2 (/work/crates/aiia-ui-lottie)
+   Compiling aiia-ui-web v1.9.2 (/work/crates/aiia-ui-web)
+   Compiling gloo-net v0.6.0
+   Compiling reactive_stores v0.4.4
+   Compiling tachys v0.2.19
+   Compiling wasm-streams v0.5.0
+   Compiling server_fn v0.8.13
+   Compiling leptos_dom v0.8.8
+   Compiling leptos_server v0.8.8
+   Compiling leptos v0.8.23
+   Compiling aiia-ui v1.9.2 (/work/crates/aiia-ui)
+    Finished `release-wasm` profile [optimized] target(s) in 28.33s
+  4611530 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1430291 bytes, app.js 137813 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1287295 bytes
+==> write the files
+  /work/crates/ai-intervention-agent/assets/wasm
+  version bc85ac7f4f24
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137813       20207       16643
+app_bg.wasm     1287295      504947      401498
+total           1426806      526060      418842
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget

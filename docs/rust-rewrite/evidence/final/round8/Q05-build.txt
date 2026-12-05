@@ -1,0 +1,64 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.76s
+     Running `/private/tmp/aiia-target-lead-1100/debug/xtask build`
+==> check the tools
+  wasm-bindgen 0.2.130 (matches Cargo.lock)
+  wasm-opt version 133
+==> cargo build (release-wasm)
+    Finished `release-wasm` profile [optimized] target(s) in 0.59s
+  4620646 bytes
+==> wasm-bindgen --target web
+  app_bg.wasm 1433946 bytes, app.js 137195 bytes
+==> wasm-opt -Oz
+  app_bg.wasm 1291658 bytes
+==> write the files
+  /Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent/assets/wasm
+  version d6a14c74a666
+
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137195       20183       16606
+app_bg.wasm     1291658      506012      402420
+total           1430551      527101      419727
+budget 430 KB = 430000 bytes brotli: ok
+run `cargo xtask size-gate` to enforce the budget
+==> size gate
+file                raw        gzip      brotli
+boot.js            1698         906         701
+app.js           137195       20183       16606
+app_bg.wasm     1291658      506012      402420
+total           1430551      527101      419727
+budget 430 KB = 430000 bytes brotli: ok
+==> cargo build --release
+   Compiling pin-project-lite v0.2.19
+   Compiling aws-lc-sys v0.47.0
+   Compiling objc2 v0.6.5
+   Compiling tracing v0.1.44
+   Compiling tokio v1.54.1
+   Compiling futures-util v0.3.34
+   Compiling http-body-util v0.1.5
+   Compiling mac-notification-sys v0.6.15
+   Compiling ai-intervention-agent v1.9.2 (/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/crates/ai-intervention-agent)
+   Compiling tracing-subscriber v0.3.23
+   Compiling axum-core v0.5.6
+   Compiling objc2-core-foundation v0.3.2
+   Compiling block2 v0.6.2
+   Compiling multer v3.1.0
+   Compiling objc2-foundation v0.3.2
+   Compiling hyper v1.13.0
+   Compiling hyper-util v0.1.21
+   Compiling tower v0.5.3
+   Compiling tower-http v0.6.11
+   Compiling axum v0.8.9
+   Compiling notify-rust v4.19.0
+   Compiling aws-lc-rs v1.19.0
+   Compiling rustls v0.23.46
+   Compiling rustls-webpki v0.103.17
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+    Finished `release` profile [optimized] target(s) in 2m 44s
+/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent  20378816 bytes
+build exit: 0
+-rwxr-xr-x  1 xiadengma  wheel  20378816 Dec  5 08:06 /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+symbols:      255

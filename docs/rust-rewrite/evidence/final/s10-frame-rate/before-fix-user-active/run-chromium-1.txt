@@ -1,0 +1,2 @@
+s10_theme chromium 178/178
+  K-02 Rust-page console: 1 errors, 2 warnings and 0 page errors that no check allowed; 30 lines allowed; 26 Rust pages
