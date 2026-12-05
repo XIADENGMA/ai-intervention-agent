@@ -73,7 +73,7 @@ Worker `cutover-docs-2` rewrote the contributor and process documents for the Ru
 
 ## Numbers measured
 
-Every number is in `docs/performance.md`. The commands are in the page.
+Every number was in `docs/performance.md` when this page was written. That page keeps its figures current and the list below does not. The commands are in the page.
 
 - The release binary is 20,378,848 bytes. `ls -l` of the binary gives it. A toolchain whose
   `rust-objcopy` cannot start leaves the symbols in: 23,480,248 bytes.

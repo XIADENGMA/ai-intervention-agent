@@ -24,10 +24,11 @@ cargo build --release -p ai-intervention-agent
 ls -l target/release/ai-intervention-agent
 ```
 
-The binary is 20,378,848 bytes (Rust 1.100.1, macOS arm64). It needs no Python and no Node.js at
+The binary is 20,378,816 bytes (Rust 1.100.1, macOS arm64). It needs no Python and no Node.js at
 run time. Cargo strips the symbols with `rust-objcopy`. When that tool cannot start, cargo prints
-`stripping debug info with rust-objcopy failed` and leaves them in. The same build gave 23,480,248
-bytes on a toolchain whose `rust-objcopy` could not find `libLLVM.dylib`.
+`stripping debug info with rust-objcopy failed` and leaves them in. The same sources gave 23,479,384
+bytes, with 19,778 symbols left in, when `rust-objcopy` could not find `libLLVM.dylib`
+(`docs/rust-rewrite/evidence/rust-objcopy-env.txt` has the cause).
 
 ### Startup time
 
@@ -109,14 +110,14 @@ cargo xtask size-gate
 ```text
 file                raw        gzip      brotli
 boot.js            1698         906         701
-app.js           137168       20184       16601
-app_bg.wasm     1289077      505248      401551
-total           1427943      526338      418853
+app.js           137195       20183       16606
+app_bg.wasm     1291658      506012      402420
+total           1430551      527101      419727
 budget 430 KB = 430000 bytes brotli: ok
 ```
 
-The total is 11,147 bytes under the budget. The numbers depend on the compiler and the platform:
-the same commit gives 419,489 on Linux. `--budget-kb N` tries another budget, and `--dir DIR`
+The total is 10,273 bytes under the budget. The numbers depend on the compiler and the platform:
+the same commit gives 418,842 on Linux. `--budget-kb N` tries another budget, and `--dir DIR`
 reads another folder.
 
 `cargo xtask size-report` builds the page once more with its function names kept and prints where

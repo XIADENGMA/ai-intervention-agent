@@ -22,10 +22,10 @@ cargo build --release -p ai-intervention-agent
 ls -l target/release/ai-intervention-agent
 ```
 
-二进制为 20,378,848 字节（Rust 1.100.1，macOS arm64）。运行时不需要 Python，也不需要 Node.js。cargo 用
+二进制为 20,378,816 字节（Rust 1.100.1，macOS arm64）。运行时不需要 Python，也不需要 Node.js。cargo 用
 `rust-objcopy` 去掉符号。这个工具起不来时，cargo 会打印 `stripping debug info with rust-objcopy
-failed`，符号留在文件里：同一份代码在 `rust-objcopy` 找不到 `libLLVM.dylib` 的工具链上编出 23,480,248
-字节。
+failed`，符号留在文件里：同一份源码在 `rust-objcopy` 找不到 `libLLVM.dylib` 时编出 23,479,384
+字节，还留着 19,778 个符号（原因见 `docs/rust-rewrite/evidence/rust-objcopy-env.txt`）。
 
 ### 启动时间
 
@@ -101,13 +101,13 @@ cargo xtask size-gate
 ```text
 file                raw        gzip      brotli
 boot.js            1698         906         701
-app.js           137168       20184       16601
-app_bg.wasm     1289077      505248      401551
-total           1427943      526338      418853
+app.js           137195       20183       16606
+app_bg.wasm     1291658      506012      402420
+total           1430551      527101      419727
 budget 430 KB = 430000 bytes brotli: ok
 ```
 
-总量比预算少 11,147 字节。数字随编译器与平台变化：同一提交在 Linux 上是 419,489。`--budget-kb N` 可换一个预算试试，`--dir DIR` 可读取另一个目录。
+总量比预算少 10,273 字节。数字随编译器与平台变化：同一提交在 Linux 上是 418,842。`--budget-kb N` 可换一个预算试试，`--dir DIR` 可读取另一个目录。
 
 `cargo xtask size-report` 会再构建一次页面并保留函数名，然后打印字节的去向：按段看代码和数据，
 按 crate 和模块看代码，以及最大的函数和最大的数据段。`-n N` 设定每个列表显示的行数。它不写
