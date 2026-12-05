@@ -1,0 +1,150 @@
+# original first line: #!/usr/bin/env python3
+"""Write the briefs and run.sh files of review round 8 (GLM and Muse). Prints the job directories."""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+COMMIT = "abcf2f24"
+
+COMMON = """# Review brief (common part, round 8: the answers to round 7)
+
+You are an independent reviewer. You come from a different model vendor than the model that wrote this code. Your job is to find real defects before the owner signs off. You do not fix anything. You report.
+
+## What is under review
+
+AI Intervention Agent was a Python program. On the branch `rust-rewrite` it was rewritten as pure Rust: one binary `ai-intervention-agent` and a WebAssembly page written in Rust. The release workflow `.github/workflows/release.yml` builds one wheel per platform with maturin (the wheel holds only the Rust executable). The rule of the rewrite is "same behavior, other language".
+
+Reviewers of round 7 (GLM and Muse; DeepSeek and Gemini timed out) read commit `66e0cf6c` and reported six findings. The owner answered all six in one commit and recorded the round in a second one. Your job: check each answer, and look for new problems that the answers introduced. The two commits, oldest first (your worktree is at the last one):
+
+```
+git log --oneline 66e0cf6c..HEAD
+git diff 66e0cf6c..HEAD --stat
+git diff 66e0cf6c..HEAD -- . ':!docs/rust-rewrite'      # the code, test and doc diff (about 220 lines added)
+```
+
+1. `8c87925a` (CI, tests and docs): `.github/workflows/release.yml`, `docs/release-checklist.md`, `docs/release-recovery.md`, `docs/release-recovery.zh-CN.md`, `tests/test_docs_say_what_the_code_does.py`, `tests/test_github_actions_setup_uv_pinned.py`, `tests/test_wheel_recipe_and_matrix_agree.py`.
+2. `abcf2f24` (evidence only, under `docs/rust-rewrite/`): the reports of rounds 6 and 7, the mutation outputs, `evidence/rust-objcopy-env.txt`, `evidence/final/cargo-audit/`, `evidence/final/windows-run1/`, and the decision rows 168 to 180 of `docs/rust-rewrite/decisions.tsv`.
+
+The six findings of round 7 and what the owner did:
+
+- GLM F1 (P3): on a run with no tag, a name with a word before the version (`ai_intervention_agent-evil-1.9.2-py3-none-win_amd64.whl`) matched `ai_intervention_agent-*-py3-none-<platform>.whl` and the wheel-set check passed. Fix: the pattern is `ai_intervention_agent-[0-9]*-py3-none-<platform>.whl`.
+- GLM F2 (P3): the guard for pinned `taiki-e/install-action` tools looked for an at sign anywhere in the `tool:` value, so `cargo-audit@latest` passed and a list form of `tool:` was not seen. Fix: the guard reads each workflow as YAML, splits the value on commas and newlines, and accepts only a version number or a `${{ }}` expression after the at sign.
+- Muse F1 (P2): the recovery page said that a re-run helps only when nothing was uploaded, and then told the reader to re-run an Open VSX job that had failed next to a PyPI job that passed. Fix: the rule is stated for each registry.
+- Muse F2 (P2): the page told the reader to make the GitHub Release by hand without asking whether the PyPI job was the red one or whether a Release already existed. Fix: the bullet is conditioned, and `gh release view vX.Y.Z` comes first.
+- Muse F3 (P3): the checklist said to yank only a dangerous build; the page said to yank a partial set. Fix: the checklist names the partial set and links the page.
+- Muse F4 (P3): a valid source distribution in `dist` passed the wheel-set check and would ride to PyPI. Fix: the step compares the number of entries of `dist` with the number of wheels.
+
+New in `8c87925a`, not asked for by a reviewer: DeepSeek F1 of round 7 (P3: the macOS patterns `macosx_*_arm64` and `macosx_*_x86_64` accept any deployment target) is **accepted by the owner as a limitation**. No run on a GitHub runner has shown the real tags, and a pinned guess would fail the first real run for no gain. The recovery page (section "Before the first tag") now tells the reader to read the two macOS wheel names after the first green run and pin them, and a guard test fails when the wildcards leave the workflow while the paragraph stays. Do not report the wildcard itself as a defect. Do report if the paragraph or its guard is wrong.
+
+Out of scope on purpose (the owner decided; do not report these as defects):
+- GitHub Actions cannot run here. The first `workflow_dispatch` run of `release.yml` is the first real run of the macOS Intel and Windows legs.
+- The Windows runtime is not proven. There is no Windows `cargo test` job on purpose.
+- There is no sdist on purpose. The version stays 1.9.2. Nothing is pushed or published.
+- `docs/rust-rewrite/audit.md` still has numbers of an earlier run. The final numbers come in a later commit.
+- `chrono` and `paste` are accepted unmaintained notices.
+- The accepted macOS wildcard (see above).
+
+## Where you work
+
+- Your own git worktree is named in "Your assignment". It is a detached checkout of the last commit. You may edit files inside it to run experiments (for example, to break a rule on purpose and see whether a test fails). Never commit, never push, never switch branches. Never touch any other directory of the repository, and never touch `/Users/xiadengma/Downloads/arch/ai-intervention-agent`.
+- Temporary files go in `/private/tmp`, in your own output folder. Do not delete files outside your worktree and your own folder.
+- Python for the tools and the guard tests: `/private/tmp/aiia-tools-venv/bin/python` (pytest and PyYAML are there). Run a test with `cd <your worktree> && /private/tmp/aiia-tools-venv/bin/python -m pytest -q -p no:cacheprovider tests/<file>.py`. Never run `uv sync`, `uv lock`, `pip install`, or anything that writes a `.venv`. Never install anything.
+- **Do not run `cargo`, `rustc`, a browser, or any Docker command except actionlint.** The machine is busy with a timing-sensitive test round, and a long build would break it.
+- `actionlint`: `docker run --rm -v "<your worktree>":/repo -w /repo rhysd/actionlint:latest -color`. This is the only Docker command you may run.
+- Network: you may read (`curl`, `gh api` for reading). Never write to any service.
+- Read-only evidence of earlier rounds: the job folders of the review runs hold `log.txt` (the first line names the model; the last lines give the time and the number of model calls), `exit.txt` and `out.md`. Round 6: `/tmp/mr-job.FdUder` (GLM), `/tmp/mr-job.jA9w16` (Muse), `/tmp/mr-job.Ret3gb` (DeepSeek), `/tmp/mr-job.mJGwsC` (Gemini). Round 7: `/tmp/mr-job.7LcEAF` (GLM), `/tmp/mr-job.l78Wk6` (Muse), `/tmp/mr-job.GXegQk` (DeepSeek), `/tmp/mr-job.kk0CLF` (Gemini). Do not write there.
+- Every command you run must end within 2 minutes. Kill what runs longer.
+- Known flakes under load, not findings: a timing test that fails once. Run it alone before you report it.
+
+## How to review
+
+Find what is wrong by running code or by reading the exact lines, not by guessing. A claim without a command or a quoted line is a guess, and guesses go in the separate section.
+
+Check, in this order of the numbering (your assignment says which items come first):
+
+1. `release.yml`, the wheel-set step of the `build` job ("检查 wheel 的集合与版本"). Extract the shell of the step and run it in a temp directory on made-up file lists: the right five wheels; the same with the version `1.9.2rc1` and `1.9.2.post1` (a valid wheel must not be refused); a word before the version; a name of another package; a source distribution `ai_intervention_agent-1.9.2.tar.gz` next to five good wheels; a `.DS_Store`; a sub-directory in `dist`; two wheels for one platform; a stale version against `TAG_NAME`. Which sets pass although they should not? Which good sets are refused? Does the step still read well (the error messages, the comment above it)? Run actionlint.
+2. The guards. `tests/test_github_actions_setup_uv_pinned.py` (the YAML reader and the class `TestWhatCountsAsAPinnedTool`), `tests/test_wheel_recipe_and_matrix_agree.py` (class `TestTheWheelSetCheckOfTheBuildJob` runs the real step), and the new tests of `tests/test_docs_say_what_the_code_does.py` (class `TestTheRecoveryPageOnAPartialUpload`). Prove each one red by mutation (break what it says it locks, run the test, put the file back with `cp` from your own backup copy; never use `git checkout --` on a file that has other edits). A test that stays green is a finding. Look for vacuous passes: an empty loop, a regex that matches nothing, a branch that never runs, a count that is never asserted. For the pin guard: can a `tool:` slip through in a form the reader does not see (YAML anchors, a matrix expression, `with:` written as a flow mapping, a step in a composite action file under `.github/actions/`)? Say which forms exist in this repository and which do not.
+3. `docs/release-recovery.md`, `docs/release-recovery.zh-CN.md` and `docs/release-checklist.md`. Follow the pages as a person at the worst moment (a tag was pushed, one publish job failed; PyPI has half the wheels, all of them, or none; Open VSX has the VSIX or not; the GitHub Release exists or not). Read every case of both registries: is the advice right, and does it avoid the advice of the other registry? Run the read-only commands the pages give (`curl -fsS https://pypi.org/pypi/ai-intervention-agent/1.9.2/json | jq -r '.urls[].filename'` and `curl -fsS -o /dev/null -w '%{http_code}\\n' https://open-vsx.org/api/xiadengma/ai-intervention-agent/1.9.2`; the version 1.9.2 exists on both as the Python-era release, 9.9.9 does not). Does the Chinese page say the same as the English page, case by case? Is the new macOS paragraph of "Before the first tag" true? Check `macosx_11_0_arm64` against the wheel in `/private/tmp/aiia-wheels-r8-*/`, and check the claim that a `macosx_15_0` wheel does not install on macOS 14 (you may use `packaging.tags` of the tools environment). Is anything in `docs/workflow.md`, `docs/troubleshooting.md` or `README.md` now in conflict with these pages?
+4. The facts in the evidence of the second commit. Read the two paragraphs that the commit added to `docs/rust-rewrite/evidence/reviews/README.md` and the rows 168 to 180 of `docs/rust-rewrite/decisions.tsv` (`awk -F'\\t' 'NR>=169 {print NR-1\": \"$2\" | \"$3}' docs/rust-rewrite/decisions.tsv`). Check each number, name, file path and commit hash that they state against the files and the job folders above: the counts of findings per reviewer and per round; the times and the number of model calls of each job; the exit codes; the commit hashes (`git cat-file -t <hash>`); every file path named in the evidence column (does it exist in the tree?); the claims about the mutation files (`docs/rust-rewrite/evidence/review7-guard-mutations.txt`, `review6-guard-mutations.txt`) and their scripts under `docs/rust-rewrite/evidence/final/scripts/`. A wrong number in a record is a finding.
+5. `docs/rust-rewrite/evidence/rust-objcopy-env.txt`, `docs/rust-rewrite/evidence/final/cargo-audit/README.txt` and `docs/rust-rewrite/evidence/final/windows-run1/`: is each claim in the prose of these files backed by the raw files next to it?
+
+Report every issue you find, with a confidence and a severity, even small ones. Do not invent issues to look busy.
+
+## What to write
+
+Write the answer as your final message (it is saved as `out.md`). Use this shape and no other:
+
+```
+## Verdict
+One paragraph. Would you sign off on these two commits? What blocks it?
+
+## Findings
+| ID | Severity | Confidence | Where | What is wrong | How I know | Suggested fix |
+```
+Severity: P0 a broken or unsafe release, data loss or a security hole; P1 wrong behavior a user or a maintainer hits; P2 wrong behavior in a corner; P3 style or doc. Confidence: a percent, honest. "How I know" holds the command and the key line of its output, or the quoted line. One row per finding. Do not pad.
+
+```
+## Verified fine
+What you checked and found correct, with the command.
+
+## Guesses
+Things that look wrong that you could not prove.
+
+## Not reviewed
+What you did not get to.
+```
+
+Keep prose short and plain. Short declarative sentences. No praise, no filler. If you found nothing in an area, say so in "Verified fine" with the evidence.
+
+## Time budget (strict)
+
+You have 25 minutes in total. Earlier reviewers of this project lost their whole report when a timer ended, so keep a findings file.
+
+- Run `date` first and write the time to `<your folder>/start.txt`.
+- Keep the file `<your folder>/findings.md`. As soon as a command or a quoted line has confirmed a finding, append one row to it in the table shape of the report. If your run is cut off, this file is the report.
+- At minute 18, stop investigating. Write your final message by minute 22. A short report that arrives is worth more than a long one that does not.
+- Run only commands that end within 2 minutes. Do not wait for anything.
+"""
+
+ASSIGN = {
+    "glm": (
+        "glm-5p3",
+        "Primary: items 1 and 2 (the wheel-set step and the guards, with mutations). Secondary: item 4. Then item 3 and item 5 if time is left.",
+    ),
+    "muse": (
+        "muse-wonder-1.0",
+        "Primary: items 3 and 4 (the pages in both languages, and the facts of the records). Secondary: items 1 and 2. Then item 5 if time is left.",
+    ),
+}
+
+
+def main() -> None:
+    for name, (model, assignment) in ASSIGN.items():
+        job = Path(subprocess.check_output(["mktemp", "-d", "/tmp/mr-job.XXXXXX"], text=True).strip())
+        worktree = f"/Users/xiadengma/Downloads/arch/aiia-workers/review5-{name}"
+        folder = f"/private/tmp/review-out/review5-{name}"
+        head = (
+            f"Your job name: review5-{name}\n"
+            f"Your worktree (work only here): {worktree}\n"
+            f"Your commit: {COMMIT} (detached)\n"
+            f"Your temp and output folder (<your folder> below): {folder}\n\n"
+        )
+        tail = (
+            "\n## Your assignment\n\n"
+            f"{assignment}\n"
+            "Another reviewer (from another vendor) covers the same items with a different order. Do not wait for them and do not skip an item because someone else may cover it. Write what you find.\n"
+        )
+        (job / "brief.md").write_text(head + COMMON + tail, encoding="utf-8")
+        run = (
+            "#!/bin/bash\n"
+            f"/Users/xiadengma/.cursor/tools/model-relay/model-relay --model {model} --cwd {worktree} --isolated --no-subagents --timeout-min 30 --prompt-file {job}/brief.md > {job}/out.md 2> {job}/log.txt\n"
+            f"echo $? > {job}/exit.txt\n"
+        )
+        (job / "run.sh").write_text(run, encoding="utf-8")
+        print(name, job)
+
+
+if __name__ == "__main__":
+    main()

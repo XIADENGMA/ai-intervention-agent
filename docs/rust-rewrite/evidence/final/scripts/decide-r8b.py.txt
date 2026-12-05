@@ -1,0 +1,86 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of review round 8 and two corrections to decisions.tsv.
+
+Run once in the scratch worktree. It refuses to run twice (it looks for its first row).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+FIRST = "GLM 5.3 and Muse Wonder 1.0 reviewed the two commits that answered round 7"
+
+
+def line_of(prefix: str) -> int:
+    """File line (header = line 1) of the one row whose decision column starts with `prefix`."""
+    hits = []
+    for number, line in enumerate(LOG.read_text(encoding="utf-8").splitlines(), start=1):
+        fields = line.split("\t")
+        if len(fields) == 6 and fields[2].startswith(prefix):
+            hits.append(number)
+    if len(hits) != 1:
+        sys.exit(f"{prefix!r}: {len(hits)} rows, expected 1")
+    return hits[0]
+
+
+def main() -> int:
+    text = LOG.read_text(encoding="utf-8")
+    if FIRST in text:
+        print("the rows are already there; nothing to do")
+        return 0
+    round6 = line_of("GLM 5.3 and Muse Wonder 1.0 reviewed the six commits of the release flow")
+    windows = line_of("The workspace builds and lints for x86_64-pc-windows-gnu")
+    correction = line_of("Row 159 cites")
+    rows = [
+        (
+            "review",
+            "GLM 5.3 and Muse Wonder 1.0 reviewed the two commits that answered round 7 (8c87925a, abcf2f24); DeepSeek and Gemini were not asked",
+            "The reviewers read abcf2f24. GLM would sign off with notes and has three P3 findings (F1 to F3). Muse would not and has four (F1 P2, F2 to F4 P3). Six distinct points, because GLM F1 and Muse F4 are the same. "
+            "(1) Both publish jobs can be red, and the page did not say what to do then (Muse F1, P2). "
+            "(2) The Open VSX bullet could be deleted with a green test, and the page did not show how to run one job (Muse F2). "
+            "(3) The review README and one decision row said that six findings were fixed in four commits, while the fourth commit answers a defect that I found myself (Muse F3). "
+            "(4) Two evidence paths named files of the final runs that did not exist yet (GLM F1, Muse F4). "
+            "(5) The guard of the macOS paragraph stayed red after the tags were pinned until the test itself was edited (GLM F2). "
+            "(6) The zh test split on a marker that only the en page has (GLM F3). "
+            "All six are right. Three guesses of GLM are not defects. A name such as `ai_intervention_agent-1evil-py3-none-win_amd64.whl` passes the wheel-set check on a run with no tag; the recipe cannot make it, because maturin names the wheel from its PEP 440 version, so the impact is nil and I accept it. The Mac log of the audit with `--no-yanked` comes with the last Mac round. The exit code of the audit run on the Mac is in the summary of round 8, which joins the evidence with that round. "
+            "DeepSeek and Gemini ended at the limit in rounds 6 and 7 with no report. A third timeout would show nothing, so I did not ask them in round 8. This is my decision while the user is away; the audit says that round 8 had two reviewers.",
+            "docs/rust-rewrite/evidence/reviews/round8-answers-glm.md; round8-answers-muse.md; round6-release-gemini-partial.md; round6-release-deepseek-partial.md",
+            "Fixed in 693406b6 (page and tests) and in the evidence commit after it. Log lines name GLM 5.3 Max (614 s, 86 model calls) and Muse Wonder Max (431 s, 39 calls).",
+        ),
+        (
+            "release",
+            "The recovery page decides PyPI first when both publish jobs are red, and shows how to run one job",
+            "Muse F1 (P2): `gh run rerun <run-id> --failed` runs every red job, and the bullets of the two registries disagree when both jobs are red. A partial upload on PyPI ends the version number, while Open VSX says to re-run its job or to publish by hand. The page now says: decide PyPI first, bump the patch on a partial upload, and do not publish the old VSIX (the new tag publishes it again). It gives `gh run view <run-id> --json jobs` and `gh run rerun <run-id> --job <job-id>` for one job, and the PyPI bullet says that `--failed` takes the Open VSX job too. "
+            "Guards (en and zh): the Open VSX bullet with its 404 and 200 advice, the paragraph for two red jobs, the commands for one job. The zh test no longer splits on a marker that exists only in the en page. The macOS guard goes both ways, so pinning the tags needs the edit of the workflow and of the pages and no edit of the test.",
+            "docs/release-recovery.md; docs/release-recovery.zh-CN.md; tests/test_docs_say_what_the_code_does.py; docs/rust-rewrite/evidence/review8-guard-mutations.txt",
+            "10 new mutations and 4 scenarios, 14 of 14 as expected (one scenario proves that pinning the tags and dropping the paragraph leaves the docs guards green); the 17 mutations of round 7 are still red; every file is restored byte for byte.",
+        ),
+        (
+            "correction",
+            f"Line {round6} (review of round 6) says six fixes in four commits (f4684e9d, b049ccce, 9d3c9017, 66e0cf6c); that is not what happened",
+            "Five of the six findings are fixed in f4684e9d, b049ccce and 9d3c9017. The sixth (GLM R3, the decision rows of the round were not in the reviewed commit) was answered by committing the rows in 35fcc9bb. The fourth commit, 66e0cf6c, removes 24 repeated lines from audit.md that I found when I read it again; no reviewer reported them. The decision log is append-only, so the correction is a new row, and the README of the reviews folder now says it as it was. The commit message of 8c87925a says that four reviewers of round 7 read the answers to round 6; only two of them reported.",
+            "docs/rust-rewrite/evidence/reviews/README.md; git show --stat 35fcc9bb 66e0cf6c",
+            "Nothing else in the row changes.",
+        ),
+        (
+            "correction",
+            f"Line {correction} says 'Row 159'; that is the number of the data row, and the audit counts the lines of this file",
+            f"The audit names a decision row by its line in decisions.tsv (the header is line 1). The row that line {correction} corrects is line {windows}, and 159 is its data-row number. The decision log is append-only, so the clarification is a new row.",
+            "docs/rust-rewrite/decisions.tsv",
+            "From here on, every row number in the audit is a file line.",
+        ),
+    ]
+    before = len(text.splitlines())
+    for row in rows:
+        subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True)
+    after = len(LOG.read_text(encoding="utf-8").splitlines())
+    print(f"appended {after - before} rows; the log has {after - 1} data rows; round6 line {round6}, windows line {windows}, correction line {correction}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

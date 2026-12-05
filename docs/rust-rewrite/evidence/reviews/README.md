@@ -105,6 +105,23 @@ after it. The mutation proofs are in `docs/rust-rewrite/evidence/review8-guard-m
 same tree (`review8-guard-mutations-round7-set.txt`). Three guesses of GLM are not defects and the decision row answers them. The first
 line of the log of each job names the model: `GLM 5.3 Max` (614 s, 86 model calls) and `Muse Wonder Max` (431 s, 39 model calls).
 
+The reports of round 9 check the five commits after the target of round 8 (`693406b6`, `c8ada8e7`, `62f48208`, `e749f241`, `3458e4c9`).
+The reviewers read the tree at `3458e4c9`. Only GLM and Muse were asked, for the reason given for round 8. Both would sign off. GLM has three
+P3 findings (R9-1 to R9-3). Muse has two P2 findings (F1, F4) and four P3 (F2, F3, F5, F6). Seven distinct points came out of the nine rows,
+because GLM R9-1 and Muse F5 are the same (the README guard pinned no figure) and so are GLM R9-2 and Muse F6 (the last run with the user
+declared active has two I-04 failures, and the README said one). All seven were right. Muse F1 and F2: the recovery page guard looked for a
+marker and not for the advice after it, so an answer of 200 that said to run the job again passed, and so did a page without the PyPI-first
+sentence or without the place of the macOS names. Muse F3: the NASM guard looked for substrings, so a README that said NASM is not needed
+passed. Muse F4: the guard of the browser start matched `playwright[...].launch(` only, so `playwright.chromium.launch()` on a line of its
+own passed. GLM R9-3: the CPU figure of the probe was "a mean of 8 %", and the three files give 8.5, 9.2 and 11.0. The fixes are in `ae818fa0`:
+the guards pin the sentences and figures, every `launch(` is counted, and the pages say the yank step (Muse's first guess) and the set command
+of PowerShell and cmd (its second). While checking GLM R9-2 I found a figure in the same README that had no raw file ("23 to 31 frames a
+second"), and replaced it with the range of `raf-measure.txt`. GLM's guess about "fewer than about 24 frames a second" is answered in the
+README and the script comment: it is twice the rate of the loop, and a page below it can skip frames. The mutation proofs are in
+`docs/rust-rewrite/evidence/review9-guard-mutations.txt`: 36 mutations in two scripts, all caught. The first run of the second script missed
+one, a Chinese README that said NASM is not needed, because the needle was a substring of the negation, and the file keeps that run. The
+first line of the log of each job names the model: `GLM 5.3 Max` (256 s, 54 model calls) and `Muse Wonder Max` (408 s, 43 model calls).
+
 A report of the first round (Muse Wonder, area D), the partial report of DeepSeek on area C and
 the failed runs of Gemini on area A are not here. They are described in the decision rows.
 

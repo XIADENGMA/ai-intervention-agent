@@ -1,0 +1,42 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision row of review round 9 (GLM and Muse read the five commits after round 8).
+
+Run once in the scratch worktree. It refuses to run twice (it looks for its first row).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+FIRST = "GLM 5.3 and Muse Wonder 1.0 reviewed the five commits after round 8"
+
+ROWS = [
+    (
+        "review",
+        FIRST,
+        "The five commits are 693406b6, c8ada8e7, 62f48208, e749f241 and 3458e4c9 (the answers to round 8, the NASM note of the READMEs, the Chromium flag of s10_theme.mjs and the evidence of Linux run 9 and Mac round 8). The reviewers read the tree at 3458e4c9 and ran no cargo, browser or Docker command. GLM 5.3 (256 s, 54 model calls) would sign off and has three P3 findings; Muse Wonder (408 s, 43 model calls) would sign off and has two P2 and four P3. Seven distinct points. (1) GLM R9-1 and Muse F5, P3: the README guard of the frame rate pinned no figure, and deleting 'WebKit gave 54 to 60' kept it green. (2) GLM R9-2 and Muse F6, P3: the last user-active run has two I-04 failures, and the evidence README said one. (3) GLM R9-3, P3: the CPU figure of the probe was 'a mean of 8 %', and the three ps files give 8.5, 9.2 and 11.0. (4) Muse F1, P2: the guard of the recovery page looked for the marker 'It answers 200' and not for the advice after it, so 'run that job again alone' passed. (5) Muse F2, P3: nothing pinned the PyPI-first sentence or where the two macOS wheel names are. (6) Muse F3, P3: the NASM guard looked for substrings, so a README that says NASM is not needed passed. (7) Muse F4, P2: the guard of the browser start matched playwright[...].launch( only, so playwright.chromium.launch() on its own line passed. All seven were right. Two guesses of Muse (the two-red paragraph does not say the yank step; the NASM note shows no set command for a Windows shell) were real gaps in the text and are fixed. Checking R9-2 I found one more figure with no file in that README ('23 to 31 frames a second') and replaced it with the range of raf-measure.txt (21 to 30).",
+        "docs/rust-rewrite/evidence/reviews/round9-five-commits-glm.md; docs/rust-rewrite/evidence/reviews/round9-five-commits-muse.md; docs/rust-rewrite/evidence/review9-guard-mutations.txt (36 mutations in two scripts, all caught; the first run of the second script missed one and the file keeps it); commit ae818fa0",
+        "Fixed in ae818fa0: the guards pin the figures, the sentences and every launch( call; the recovery page says the yank step; the READMEs show the set command of PowerShell and cmd; the evidence README is corrected. DeepSeek and Gemini were not asked: they timed out in rounds 6 and 7 with no report, and I did not ask them in round 8 either. Decided by me under the owner's delegation. The audit text and the files of the final runs are after this commit and have no review by another vendor.",
+    ),
+]
+
+
+def main() -> int:
+    text = LOG.read_text(encoding="utf-8")
+    if FIRST in text:
+        print("the rows are already there; nothing to do")
+        return 0
+    before = len(text.splitlines())
+    for row in ROWS:
+        subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True)
+    after = len(LOG.read_text(encoding="utf-8").splitlines())
+    print(f"rows added: lines {before + 1} to {after}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

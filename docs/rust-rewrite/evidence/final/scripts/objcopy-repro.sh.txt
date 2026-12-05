@@ -1,0 +1,30 @@
+# original first line: #!/bin/bash
+# usage: objcopy-repro.sh <outdir>
+# Builds the product binary once more on the same tree, in a fresh target folder, the way my early rounds did: the
+# folder bin of the toolchain first on PATH (so that the rustup proxy is skipped) and none of the DYLD variables.
+# rust-objcopy then cannot find libLLVM.dylib, cargo prints the warning, and the binary keeps its symbols. The round 8
+# build (the same sources, the proxy's variable set) is the stripped counterpart: evidence/final/round8/Q05-build.txt.
+# Everything goes to <outdir>/objcopy-unstripped-build.txt.
+set -u
+repo=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+cd "$repo" || exit 1
+OUT=${1:?usage: objcopy-repro.sh <outdir>}
+mkdir -p "$OUT"
+TOOLCHAIN="$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin"
+TARGET=/private/tmp/aiia-target-objcopy-bad
+FILE="$OUT/objcopy-unstripped-build.txt"
+{
+  echo "commit: $(git rev-parse HEAD)"
+  echo "tree clean: $([ -z "$(git status --porcelain)" ] && echo yes || echo no)"
+  echo "target folder: $TARGET (new for this run: $([ -e "$TARGET" ] && echo no || echo yes))"
+  echo "PATH starts with the toolchain bin; DYLD_FALLBACK_LIBRARY_PATH and DYLD_LIBRARY_PATH are unset"
+  echo '$ env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH PATH="<toolchain>/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" cargo build --release -p ai-intervention-agent'
+  start=$SECONDS
+  env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH \
+    PATH="$TOOLCHAIN/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin" \
+    CARGO_TARGET_DIR="$TARGET" CARGO_BUILD_JOBS=8 cargo build --release -p ai-intervention-agent 2>&1
+  echo "build exit: $?  after $((SECONDS - start)) s"
+  ls -l "$TARGET/release/ai-intervention-agent"
+  echo "symbols: $(nm "$TARGET/release/ai-intervention-agent" 2>/dev/null | wc -l | tr -d ' ')"
+} > "$FILE" 2>&1
+echo "done: $FILE"

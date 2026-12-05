@@ -1,0 +1,270 @@
+# original first line: #!/usr/bin/env python3
+"""Mutation proof of the guards that answer round 9: the recovery page, the NASM note and the start of the browser in the theme script.
+
+Run in the scratch worktree. Every file is restored from a copy in /private/tmp, and the run
+checks the restore byte for byte. Never uses `git checkout --`.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+BACKUP = Path("/private/tmp/mutate-r9b-backup")
+BACKUP.mkdir(exist_ok=True)
+ENV = {
+    **os.environ,
+    "UV_PROJECT_ENVIRONMENT": "/private/tmp/aiia-tools-venv",
+    "UV_FROZEN": "1",
+}
+
+# (label, file, old, new, test ids that must fail (substring match on FAILED lines))
+MUTATIONS = [
+    (
+        'en: an answer of 200 says to run the job again',
+        'docs/release-recovery.md',
+        'the VSIX is there, and nothing is left to do.',
+        'run that job again alone.',
+        ['test_the_page_gives_the_advice_for_each_answer_of_open_vsx[en]'],
+    ),
+    (
+        'zh-CN: an answer of 200 says to run the job again',
+        'docs/release-recovery.zh-CN.md',
+        'VSIX 已经在那里，不用再做什么。',
+        '再重跑那个 job。',
+        ['test_the_page_gives_the_advice_for_each_answer_of_open_vsx[zh-CN]'],
+    ),
+    (
+        'en: an answer of 404 loses the one-job re-run',
+        'docs/release-recovery.md',
+        'run that job again alone (see **To run one job** below), or publish by hand (below)',
+        'publish by hand (below)',
+        ['test_the_page_gives_the_advice_for_each_answer_of_open_vsx[en]'],
+    ),
+    (
+        'zh-CN: an answer of 404 loses the one-job re-run',
+        'docs/release-recovery.zh-CN.md',
+        '单独重跑那个 job（见下面的 **单独重跑一个 job**），或者手动发布（见下）',
+        '手动发布（见下）',
+        ['test_the_page_gives_the_advice_for_each_answer_of_open_vsx[zh-CN]'],
+    ),
+    (
+        'en: the two-red paragraph loses PyPI first',
+        'docs/release-recovery.md',
+        'Decide for PyPI first, because a partial upload there ends the release number. ',
+        '',
+        ['test_the_page_decides_two_red_jobs_by_pypi_first[en]'],
+    ),
+    (
+        'zh-CN: the two-red paragraph loses PyPI first',
+        'docs/release-recovery.zh-CN.md',
+        '先定 PyPI 的事，因为那里的部分上传会让这个版本号作废。',
+        '',
+        ['test_the_page_decides_two_red_jobs_by_pypi_first[zh-CN]'],
+    ),
+    (
+        'en: the two-red paragraph loses the yank',
+        'docs/release-recovery.md',
+        'yank the version as its bullet says, bump the patch and tag again',
+        'bump the patch and tag again',
+        ['test_the_page_decides_two_red_jobs_by_pypi_first[en]'],
+    ),
+    (
+        'zh-CN: the two-red paragraph loses the yank',
+        'docs/release-recovery.zh-CN.md',
+        '按它的条目撤回（yank）这个版本，bump 下一个 patch，重新打 tag',
+        'bump 下一个 patch，重新打 tag',
+        ['test_the_page_decides_two_red_jobs_by_pypi_first[zh-CN]'],
+    ),
+    (
+        'en: the page loses where the macOS names are',
+        'docs/release-recovery.md',
+        'They are in the log of the Build job (the line `ls -l dist`), and `gh run download <run-id> --name wheel-macos-arm64` fetches one.',
+        'They are in the log of the Build job.',
+        ['test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not[en]'],
+    ),
+    (
+        'zh-CN: the page loses where the macOS names are',
+        'docs/release-recovery.zh-CN.md',
+        '它们在 Build job 的日志里（`ls -l dist` 那一行），也可以用 `gh run download <run-id> --name wheel-macos-arm64` 下载一个。',
+        '它们在 Build job 的日志里。',
+        ['test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not[zh-CN]'],
+    ),
+    (
+        'the workflow stops listing dist',
+        '.github/workflows/release.yml',
+        '          ls -l dist\n',
+        '',
+        ['test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not[en]', 'test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not[zh-CN]'],
+    ),
+    (
+        'en README says NASM is not needed',
+        'README.md',
+        'needs [NASM](https://www.nasm.us/) on `PATH`',
+        'does not need [NASM](https://www.nasm.us/) on `PATH`',
+        ['test_both_readmes_say_when_it_is_needed_and_how_to_set_it[en]'],
+    ),
+    (
+        'zh-CN README says NASM is not needed',
+        'README.zh-CN.md',
+        '`aws-lc-sys`）需要 `PATH` 里有 [NASM](https://www.nasm.us/)',
+        '`aws-lc-sys`）不需要 `PATH` 里有 [NASM](https://www.nasm.us/)',
+        ['test_both_readmes_say_when_it_is_needed_and_how_to_set_it[zh-CN]'],
+    ),
+    (
+        'en README turns the condition around',
+        'README.md',
+        'When NASM is not installed, set',
+        'When NASM is installed, set',
+        ['test_both_readmes_say_when_it_is_needed_and_how_to_set_it[en]'],
+    ),
+    (
+        'zh-CN README turns the condition around',
+        'README.zh-CN.md',
+        '没装 NASM 时，在',
+        '装了 NASM 时，在',
+        ['test_both_readmes_say_when_it_is_needed_and_how_to_set_it[zh-CN]'],
+    ),
+    (
+        'en README loses the PowerShell form',
+        'README.md',
+        'PowerShell: `$env:AWS_LC_SYS_PREBUILT_NASM = "1"`; ',
+        '',
+        ['test_both_readmes_say_when_it_is_needed_and_how_to_set_it[en]'],
+    ),
+    (
+        'zh-CN README loses the cmd form',
+        'README.zh-CN.md',
+        '；cmd：`set AWS_LC_SYS_PREBUILT_NASM=1`',
+        '',
+        ['test_both_readmes_say_when_it_is_needed_and_how_to_set_it[zh-CN]'],
+    ),
+    (
+        'a second start of the browser in the dot form',
+        'tools/browser/s10_theme.mjs',
+        '      const browser = await playwright[engine].launch(launchOptions(engine));\n',
+        '      const browser = await playwright[engine].launch(launchOptions(engine));\n      const extra = await playwright.chromium.launch();\n',
+        ['test_every_browser_start_of_the_script_goes_through_launch_options'],
+    ),
+    (
+        'a second start of the browser over two lines',
+        'tools/browser/s10_theme.mjs',
+        '      const browser = await playwright[engine].launch(launchOptions(engine));\n',
+        '      const browser = await playwright[engine].launch(launchOptions(engine));\n      const extra = await playwright[engine].launch(\n        {},\n      );\n',
+        ['test_every_browser_start_of_the_script_goes_through_launch_options'],
+    ),
+    (
+        'the only start is written over two lines',
+        'tools/browser/s10_theme.mjs',
+        'playwright[engine].launch(launchOptions(engine))',
+        'playwright[engine].launch(\n        launchOptions(engine),\n      )',
+        ['test_every_browser_start_of_the_script_goes_through_launch_options'],
+    ),
+]
+
+SCENARIOS = []
+
+TESTS = [
+    "tests/test_browser_scripts_frame_rate.py",
+    "tests/test_docs_say_what_the_code_does.py",
+]
+
+
+def run_tests(tests: list[str] | None = None) -> str:
+    done = subprocess.run(
+        ["uv", "run", "--no-sync", "pytest", "-q", "-W", "error", "--no-header", "-rf", "-p", "no:cacheprovider", *(tests or TESTS)],
+        cwd=ROOT,
+        env=ENV,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return done.stdout + done.stderr
+
+
+def run_scenarios() -> int:
+    bad = 0
+    for label, edits, expected, *rest in SCENARIOS:
+        only = rest[0] if rest else None
+        originals = {}
+        for rel, old, new in edits:
+            path = ROOT / rel
+            originals.setdefault(rel, path.read_bytes())
+        # Check every edit applies exactly once before touching any file.
+        texts = {rel: data.decode("utf-8") for rel, data in originals.items()}
+        ok = True
+        for rel, old, new in edits:
+            if texts[rel].count(old) != 1:
+                print(f"SKIP  {label}: the text to change occurs {texts[rel].count(old)} times in {rel}")
+                ok = False
+                break
+            texts[rel] = texts[rel].replace(old, new)
+        if not ok:
+            bad += 1
+            continue
+        for rel in originals:
+            shutil.copyfile(ROOT / rel, BACKUP / rel.replace("/", "__"))
+            (ROOT / rel).write_text(texts[rel], encoding="utf-8")
+        try:
+            out = run_tests(only)
+        finally:
+            for rel in originals:
+                shutil.copyfile(BACKUP / rel.replace("/", "__"), ROOT / rel)
+        restored = all((ROOT / rel).read_bytes() == data for rel, data in originals.items())
+        failed_lines = [ln for ln in out.splitlines() if ln.startswith("FAILED")]
+        if expected:
+            hit = [e for e in expected if any(e in ln for ln in failed_lines)]
+            good = len(hit) == len(expected) and restored
+        else:
+            good = not failed_lines and restored and " passed" in out.splitlines()[-1]
+        if not good:
+            bad += 1
+        print(f"{'OK   ' if good else 'WRONG'} {label}: {len(failed_lines)} red, restored={restored}")
+        for line in failed_lines:
+            print("        ", line[:150])
+    return bad
+
+
+def main() -> int:
+    bad = 0
+    baseline = run_tests()
+    print("baseline:", baseline.strip().splitlines()[-1])
+    if " failed" in baseline.splitlines()[-1]:
+        print(baseline)
+        return 1
+    for label, rel, old, new, expected in MUTATIONS:
+        path = ROOT / rel
+        original = path.read_bytes()
+        text = original.decode("utf-8")
+        if text.count(old) != 1:
+            print(f"SKIP  {label}: the text to mutate occurs {text.count(old)} times")
+            bad += 1
+            continue
+        backup = BACKUP / rel.replace("/", "__")
+        shutil.copyfile(path, backup)
+        path.write_text(text.replace(old, new), encoding="utf-8")
+        try:
+            out = run_tests()
+        finally:
+            shutil.copyfile(backup, path)
+        restored = path.read_bytes() == original
+        failed_lines = [ln for ln in out.splitlines() if ln.startswith("FAILED")]
+        hit = [e for e in expected if any(e in ln for ln in failed_lines)]
+        status = "OK   " if len(hit) == len(expected) and restored else "WRONG"
+        if status == "WRONG":
+            bad += 1
+        print(f"{status} {label}: {len(failed_lines)} red, restored={restored}")
+        for line in failed_lines:
+            print("        ", line[:150])
+    bad += run_scenarios()
+    final = run_tests()
+    print("after restore:", final.strip().splitlines()[-1])
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
