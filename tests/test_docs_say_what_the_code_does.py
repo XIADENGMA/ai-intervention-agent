@@ -725,37 +725,100 @@ class TestTheRecoveryPageOnAPartialUpload:
     def test_the_page_says_when_a_re_run_helps(self, doc: str, said: str) -> None:
         assert said in _read(DOCS / doc)
 
-    @pytest.mark.parametrize(
-        ("doc", "start", "end", "pypi", "open_vsx"),
-        [
-            (
-                "release-recovery.md",
-                "## Build passed",
-                "## All publish",
-                "If the PyPI job is red",
-                "If the Open VSX job is red",
-            ),
-            (
-                "release-recovery.zh-CN.md",
-                "## Build 成功",
-                "## Publish 全绿",
-                "如果 PyPI 的 job 红了",
-                "如果 Open VSX 的 job 红了",
-            ),
-        ],
-        ids=["en", "zh-CN"],
-    )
-    def test_the_page_handles_the_two_registries_apart(
-        self, doc: str, start: str, end: str, pypi: str, open_vsx: str
-    ) -> None:
+    # The words of the two pages that the guards below look for, section by section. The section
+    # of each page runs from `start` to `end`.
+    REGISTRY_PAGES = [
+        pytest.param(
+            {
+                "doc": "release-recovery.md",
+                "start": "## Build passed",
+                "end": "## All publish",
+                "pypi": "If the PyPI job is red",
+                "open_vsx": "If the Open VSX job is red",
+                "answers_404": "**Open VSX answers 404**",
+                "answers_200": "**It answers 200**",
+                "both": "**Both jobs red.**",
+                "one_job": "**To run one job.**",
+                "one_job_ref": "**To run one job**",
+                "manual": "**Manual Open VSX**",
+                "bump": "bump the patch",
+                "no_rerun": "Do not re-run the Open VSX job",
+                "pypi_none_rerun_hits_open_vsx": "the Open VSX job too",
+            },
+            id="en",
+        ),
+        pytest.param(
+            {
+                "doc": "release-recovery.zh-CN.md",
+                "start": "## Build 成功",
+                "end": "## Publish 全绿",
+                "pypi": "如果 PyPI 的 job 红了",
+                "open_vsx": "如果 Open VSX 的 job 红了",
+                "answers_404": "**Open VSX 回 404**",
+                "answers_200": "**回 200**",
+                "both": "**两个 job 都红了。**",
+                "one_job": "**单独重跑一个 job。**",
+                "one_job_ref": "**单独重跑一个 job**",
+                "manual": "**手动发 Open VSX**",
+                "bump": "bump 下一个 patch",
+                "no_rerun": "不要重跑 Open VSX 的 job",
+                "pypi_none_rerun_hits_open_vsx": "Open VSX 的也在内",
+            },
+            id="zh-CN",
+        ),
+    ]
+
+    @pytest.mark.parametrize("page", REGISTRY_PAGES)
+    def test_the_page_handles_the_two_registries_apart(self, page: dict) -> None:
         # The two publish jobs run side by side. A red Open VSX job next to a green PyPI job is
         # a case of its own: the PyPI bullets (a Release by hand, a yank) must not apply to it.
-        section = _section(_read(DOCS / doc), start, end)
-        assert section.index(pypi) < section.index(open_vsx)
-        pypi_part, open_vsx_part = section.split(open_vsx, 1)
+        section = _section(_read(DOCS / page["doc"]), page["start"], page["end"])
+        assert section.index(page["pypi"]) < section.index(page["open_vsx"])
+        pypi_part, open_vsx_part = section.split(page["open_vsx"], 1)
         assert "Yank" in pypi_part or "yank" in pypi_part
         assert "gh run rerun <run-id> --failed" in pypi_part
-        assert "yank" not in open_vsx_part.split("**Manual Open VSX**", 1)[0].lower()
+        bullets = open_vsx_part.split(page["both"], 1)[0]
+        assert "yank" not in bullets.lower()
+
+    @pytest.mark.parametrize("page", REGISTRY_PAGES)
+    def test_the_page_gives_the_advice_for_each_answer_of_open_vsx(
+        self, page: dict
+    ) -> None:
+        # Deleting the whole Open VSX bullet left the guard above green once. The 404 advice
+        # (run the one job again, or publish by hand) and the 200 advice must stay.
+        section = _section(_read(DOCS / page["doc"]), page["start"], page["end"])
+        open_vsx_part = section.split(page["open_vsx"], 1)[1]
+        bullets = open_vsx_part.split(page["both"], 1)[0]
+        assert page["answers_404"] in bullets
+        assert page["answers_200"] in bullets
+        assert page["one_job_ref"] in bullets
+
+    @pytest.mark.parametrize("page", REGISTRY_PAGES)
+    def test_the_page_decides_two_red_jobs_by_pypi_first(self, page: dict) -> None:
+        # Both publish jobs can be red at once. The advice of each registry alone then
+        # disagrees: a yank and a bump for PyPI against a re-run or a hand publish for Open VSX.
+        section = _section(_read(DOCS / page["doc"]), page["start"], page["end"])
+        both = section.index(page["both"])
+        assert section.index(page["open_vsx"]) < both < section.index(page["one_job"])
+        assert section.index(page["one_job"]) < section.index(page["manual"])
+        paragraph = section[both : section.index(page["one_job"])]
+        assert page["bump"] in paragraph
+        assert page["no_rerun"] in paragraph
+        assert "VSIX" in paragraph
+
+    @pytest.mark.parametrize("page", REGISTRY_PAGES)
+    def test_the_page_shows_how_to_run_one_job(self, page: dict) -> None:
+        # `--failed` runs every red job, so the PyPI bullet must say that it takes the Open VSX
+        # job too, and the page must show how to run one job.
+        section = _section(_read(DOCS / page["doc"]), page["start"], page["end"])
+        pypi_part = section.split(page["open_vsx"], 1)[0]
+        assert page["pypi_none_rerun_hits_open_vsx"] in pypi_part
+        one_job = section.split(page["one_job"], 1)[1].split(page["manual"], 1)[0]
+        assert (
+            "gh run view <run-id> --json jobs --jq '.jobs[] | {name, databaseId}'"
+            in one_job
+        )
+        assert "gh run rerun <run-id> --job <job-id>" in one_job
 
     @pytest.mark.parametrize(
         ("doc", "start", "end"),
@@ -776,17 +839,26 @@ class TestTheRecoveryPageOnAPartialUpload:
         self, doc: str
     ) -> None:
         # The wheel-set check takes any macOS deployment target until a run on a runner shows
-        # the real tags. The first-run section tells the reader to pin them then. When someone
-        # does pin them, the wildcards leave the workflow, this test fails, and the paragraph
-        # must go with them.
+        # the real tags. The first-run section says so, and tells the reader to pin the tags
+        # then. The guard goes both ways, so that pinning the tags needs only the edit of the
+        # workflow and of the page, and not an edit of this test: while the wildcards are in
+        # the workflow the page must name them, and once they are gone the page must not.
         workflow = _read(WORKFLOWS / "release.yml")
-        wildcards = ("macosx_*_arm64", "macosx_*_x86_64")
         text = _read(DOCS / doc)
-        for pattern in wildcards:
-            assert pattern in workflow, (
-                f"release.yml no longer has {pattern}: drop the macOS paragraph of {doc}"
+        wildcards = ("macosx_*_arm64", "macosx_*_x86_64")
+        in_workflow = [pattern in workflow for pattern in wildcards]
+        in_text = [pattern in text for pattern in wildcards]
+        assert all(in_workflow) or not any(in_workflow), (
+            "release.yml pins one macOS tag and leaves the other open: pin both or none"
+        )
+        if all(in_workflow):
+            assert all(in_text), (
+                f"release.yml takes any macOS tag, but {doc} does not say so"
             )
-            assert pattern in text
+        else:
+            assert not any(in_text), (
+                f"release.yml pins the macOS tags: drop the paragraph about them in {doc}"
+            )
 
     def test_the_checklist_yanks_a_partial_set_like_the_recovery_page(self) -> None:
         section = _section(
