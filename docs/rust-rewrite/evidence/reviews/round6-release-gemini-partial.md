@@ -1,0 +1,1 @@
+| R1 | P2 | 100% | `.github/workflows/release.yml` | `cargo-audit` is not pinned to a version in `taiki-e/install-action` | `grep -A 2 'tool: cargo-audit' .github/workflows/release.yml` shows no version tag | Pin `cargo-audit` version like `tool: cargo-audit@0.20.0` |

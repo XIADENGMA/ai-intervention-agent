@@ -1,0 +1,259 @@
+# original first line: #!/usr/bin/env python3
+"""Mutation proof of the guards that the eighth review round changed (Muse F1 and F2: two red jobs, the Open VSX advice).
+
+Run in the scratch worktree. Every file is restored from a copy in /private/tmp, and the run
+checks the restore byte for byte. Never uses `git checkout --`.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+BACKUP = Path("/private/tmp/mutate-r8c-backup")
+BACKUP.mkdir(exist_ok=True)
+ENV = {
+    **os.environ,
+    "UV_PROJECT_ENVIRONMENT": "/private/tmp/aiia-tools-venv",
+    "UV_FROZEN": "1",
+}
+
+# (label, file, old, new, test ids that must fail (substring match on FAILED lines))
+MUTATIONS = [
+    (
+        "the whole Open VSX bullet is gone (en)",
+        "docs/release-recovery.md",
+        "- **Open VSX answers 404**: run that job again alone (see **To run one job** below), or publish by hand (below). **It answers 200**: the VSIX is there, and nothing is left to do.\n",
+        "",
+        ["test_the_page_gives_the_advice_for_each_answer_of_open_vsx[en]"],
+    ),
+    (
+        "the whole Open VSX bullet is gone (zh)",
+        "docs/release-recovery.zh-CN.md",
+        "- **Open VSX 回 404**：单独重跑那个 job（见下面的 **单独重跑一个 job**），或者手动发布（见下）。**回 200**：VSIX 已经在那里，不用再做什么。\n",
+        "",
+        ["test_the_page_gives_the_advice_for_each_answer_of_open_vsx[zh-CN]"],
+    ),
+    (
+        "the paragraph for two red jobs is gone (en)",
+        "docs/release-recovery.md",
+        "**Both jobs red.** Decide for PyPI first, because a partial upload there ends the release number. When PyPI holds some of the five wheels, bump the patch and tag again. Do not re-run the Open VSX job and do not publish the old VSIX by hand: the new tag publishes the VSIX again with the new number. In the other two cases, follow the PyPI bullet for PyPI and the Open VSX bullet for Open VSX.\n\n",
+        "",
+        ["test_the_page_decides_two_red_jobs_by_pypi_first[en]"],
+    ),
+    (
+        "the paragraph for two red jobs is gone (zh)",
+        "docs/release-recovery.zh-CN.md",
+        "**两个 job 都红了。** 先定 PyPI 的事，因为那里的部分上传会让这个版本号作废。PyPI 有五个 wheel 中的一部分时，bump 下一个 patch，重新打 tag。不要重跑 Open VSX 的 job，也不要手动发旧 tag 的 VSIX：新 tag 会用新版本号再发一次 VSIX。其余两种情况，PyPI 按 PyPI 的条目处理，Open VSX 按 Open VSX 的条目处理。\n\n",
+        "",
+        ["test_the_page_decides_two_red_jobs_by_pypi_first[zh-CN]"],
+    ),
+    (
+        "the paragraph for two red jobs allows a re-run of Open VSX (en)",
+        "docs/release-recovery.md",
+        "Do not re-run the Open VSX job and do not publish the old VSIX by hand:",
+        "Re-run the Open VSX job and publish the old VSIX by hand:",
+        ["test_the_page_decides_two_red_jobs_by_pypi_first[en]"],
+    ),
+    (
+        "the command for one job is gone (en)",
+        "docs/release-recovery.md",
+        "gh run rerun <run-id> --job <job-id>\n",
+        "",
+        ["test_the_page_shows_how_to_run_one_job[en]"],
+    ),
+    (
+        "the command for one job is gone (zh)",
+        "docs/release-recovery.zh-CN.md",
+        "gh run rerun <run-id> --job <job-id>\n",
+        "",
+        ["test_the_page_shows_how_to_run_one_job[zh-CN]"],
+    ),
+    (
+        "the PyPI bullet does not say that --failed takes the Open VSX job (en)",
+        "docs/release-recovery.md",
+        "This runs every red job again, the Open VSX job too. ",
+        "",
+        ["test_the_page_shows_how_to_run_one_job[en]"],
+    ),
+    (
+        "the PyPI bullet does not say that --failed takes the Open VSX job (zh)",
+        "docs/release-recovery.zh-CN.md",
+        "这会把每个红的 job 都重跑一遍，Open VSX 的也在内。",
+        "",
+        ["test_the_page_shows_how_to_run_one_job[zh-CN]"],
+    ),
+    (
+        "the Open VSX bullets talk of a yank (en)",
+        "docs/release-recovery.md",
+        "or publish by hand (below). **It answers 200**",
+        "or yank by hand (below). **It answers 200**",
+        ["test_the_page_handles_the_two_registries_apart[en]"],
+    ),
+]
+
+# Scenarios that change several files at once: (label, [(file, old, new), ...], expected).
+# `expected` lists the test ids that must fail; an empty list means that every test must pass.
+PIN_EN_ZH = [
+    (
+        ".github/workflows/release.yml",
+        "            'macosx_*_arm64'\n            'macosx_*_x86_64'\n",
+        "            'macosx_14_0_arm64'\n            'macosx_13_0_x86_64'\n",
+    ),
+]
+DROP_EN = (
+    "docs/release-recovery.md",
+    "Then read the names of the two macOS wheels. They are in the log of the Build job (the line `ls -l dist`), and `gh run download <run-id> --name wheel-macos-arm64` fetches one. The wheel-set check accepts any deployment target in them (`macosx_*_arm64`, `macosx_*_x86_64`), because no run on a GitHub runner has shown which one the runners give. A wheel tagged `macosx_15_0` does not install on macOS 14. The wheel that the Mac built for the first check is `macosx_11_0_arm64`. When the run is green, put the two tags that it shows into the `expected` list of the wheel-set check in the `build` job of `release.yml` and into `tests/test_wheel_recipe_and_matrix_agree.py` (its table of tags and its example file names), and drop this paragraph.",
+    "The wheel-set check names the macOS tags.",
+)
+DROP_ZH = (
+    "docs/release-recovery.zh-CN.md",
+    "再看两个 macOS wheel 的文件名。它们在 Build job 的日志里（`ls -l dist` 那一行），也可以用 `gh run download <run-id> --name wheel-macos-arm64` 下载一个。wheel 集合检查对它们的部署目标（deployment target）不设限（`macosx_*_arm64`、`macosx_*_x86_64`），因为还没有一次 GitHub runner 上的运行显示过 runner 会给出哪一个。标成 `macosx_15_0` 的 wheel 装不进 macOS 14。本机为第一次检查构建的 wheel 是 `macosx_11_0_arm64`。全绿之后，把运行里看到的两个标签写进 `release.yml` 的 `build` job 里检查 wheel 集合那一步（`检查 wheel 的集合与版本`）的 `expected` 列表，也写进 `tests/test_wheel_recipe_and_matrix_agree.py`（它的标签表和示例文件名），然后删掉这一段。",
+    "wheel 集合检查写明了 macOS 的标签。",
+)
+SCENARIOS = [
+    (
+        "the macOS tags are pinned in the workflow and the pages still name the wildcards",
+        PIN_EN_ZH,
+        [
+            "test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not[en]",
+            "test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not[zh-CN]",
+        ],
+    ),
+    (
+        "the macOS tags are pinned in the workflow and the pages drop the paragraph (the docs guards need no edit): all green",
+        [*PIN_EN_ZH, DROP_EN, DROP_ZH],
+        [],
+        ["tests/test_docs_say_what_the_code_does.py"],
+    ),
+    (
+        "the pages drop the macOS paragraph while the workflow keeps the wildcards",
+        [DROP_EN, DROP_ZH],
+        [
+            "test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not[en]",
+            "test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not[zh-CN]",
+        ],
+    ),
+    (
+        "one macOS tag is pinned and the other stays open",
+        [
+            (
+                ".github/workflows/release.yml",
+                "            'macosx_*_arm64'\n",
+                "            'macosx_14_0_arm64'\n",
+            )
+        ],
+        [
+            "test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not[en]",
+            "test_the_page_says_the_macos_tags_are_not_pinned_while_they_are_not[zh-CN]",
+        ],
+    ),
+]
+
+
+TESTS = [
+    "tests/test_docs_say_what_the_code_does.py",
+    "tests/test_wheel_recipe_and_matrix_agree.py",
+    "tests/test_github_actions_setup_uv_pinned.py",
+    "tests/test_dependency_audit_r454.py",
+]
+
+
+def run_tests(tests: list[str] | None = None) -> str:
+    done = subprocess.run(
+        ["uv", "run", "pytest", "-q", "-W", "error", "--no-header", "-rf", "-p", "no:cacheprovider", *(tests or TESTS)],
+        cwd=ROOT,
+        env=ENV,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return done.stdout + done.stderr
+
+
+def run_scenarios() -> int:
+    bad = 0
+    for label, edits, expected, *rest in SCENARIOS:
+        only = rest[0] if rest else None
+        originals = {}
+        for rel, old, new in edits:
+            path = ROOT / rel
+            originals.setdefault(rel, path.read_bytes())
+        # Check every edit applies exactly once before touching any file.
+        texts = {rel: data.decode("utf-8") for rel, data in originals.items()}
+        ok = True
+        for rel, old, new in edits:
+            if texts[rel].count(old) != 1:
+                print(f"SKIP  {label}: the text to change occurs {texts[rel].count(old)} times in {rel}")
+                ok = False
+                break
+            texts[rel] = texts[rel].replace(old, new)
+        if not ok:
+            bad += 1
+            continue
+        for rel in originals:
+            shutil.copyfile(ROOT / rel, BACKUP / rel.replace("/", "__"))
+            (ROOT / rel).write_text(texts[rel], encoding="utf-8")
+        try:
+            out = run_tests(only)
+        finally:
+            for rel in originals:
+                shutil.copyfile(BACKUP / rel.replace("/", "__"), ROOT / rel)
+        restored = all((ROOT / rel).read_bytes() == data for rel, data in originals.items())
+        failed_lines = [ln for ln in out.splitlines() if ln.startswith("FAILED")]
+        if expected:
+            hit = [e for e in expected if any(e in ln for ln in failed_lines)]
+            good = len(hit) == len(expected) and restored
+        else:
+            good = not failed_lines and restored and " passed" in out.splitlines()[-1]
+        if not good:
+            bad += 1
+        print(f"{'OK   ' if good else 'WRONG'} {label}: {len(failed_lines)} red, restored={restored}")
+        for line in failed_lines:
+            print("        ", line[:150])
+    return bad
+
+
+def main() -> int:
+    bad = 0
+    baseline = run_tests()
+    print("baseline:", baseline.strip().splitlines()[-1])
+    if " failed" in baseline.splitlines()[-1]:
+        print(baseline)
+        return 1
+    for label, rel, old, new, expected in MUTATIONS:
+        path = ROOT / rel
+        original = path.read_bytes()
+        text = original.decode("utf-8")
+        if text.count(old) != 1:
+            print(f"SKIP  {label}: the text to mutate occurs {text.count(old)} times")
+            bad += 1
+            continue
+        backup = BACKUP / rel.replace("/", "__")
+        shutil.copyfile(path, backup)
+        path.write_text(text.replace(old, new), encoding="utf-8")
+        try:
+            out = run_tests()
+        finally:
+            shutil.copyfile(backup, path)
+        restored = path.read_bytes() == original
+        failed_lines = [ln for ln in out.splitlines() if ln.startswith("FAILED")]
+        hit = [e for e in expected if any(e in ln for ln in failed_lines)]
+        status = "OK   " if len(hit) == len(expected) and restored else "WRONG"
+        if status == "WRONG":
+            bad += 1
+        print(f"{status} {label}: {len(failed_lines)} red, restored={restored}")
+        for line in failed_lines:
+            print("        ", line[:150])
+    bad += run_scenarios()
+    final = run_tests()
+    print("after restore:", final.strip().splitlines()[-1])
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

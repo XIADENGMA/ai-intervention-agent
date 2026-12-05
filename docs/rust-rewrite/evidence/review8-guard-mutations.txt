@@ -1,0 +1,68 @@
+# Mutation proof of the guards that the answers to round 8 changed or added
+#
+# Script: final/scripts/review8-mutations.py.txt. Run in a worktree at 693406b6, with the tracked
+# files clean before and after (the decision log of the evidence commit was the only change in
+# the tree). Each line that starts with OK means: the mutation turned the named test red, and the
+# file was restored from a copy byte for byte. The scenarios change several files at once. One of
+# them has an empty list of tests that must fail: it pins the two macOS tags in the workflow and
+# drops the paragraph about them in both pages, and only the docs guards run in it. They must
+# stay green, which shows that pinning the tags needs no edit of those tests. The last line shows
+# that the tests pass again. The command was `python3 review8-mutations.py <worktree>` with the
+# Python environment of the tools (`UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1`).
+#
+# 10 mutations and 4 scenarios, 14 OK, 0 WRONG, 0 SKIP. The 17 mutations of round 7 were run again
+# on the same tree: 17 OK (evidence/review8-guard-mutations-round7-set.txt; evidence/review7-guard-mutations.txt
+# has the run at 8c87925a).
+#
+baseline: 245 passed in 1.17s
+OK    the whole Open VSX bullet is gone (en): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_gives_the_advice_for_each_answer_of_open_vsx[en]
+OK    the whole Open VSX bullet is gone (zh): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_gives_the_advice_for_each_answer_of_open_vsx[zh-C
+OK    the paragraph for two red jobs is gone (en): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_decides_two_red_jobs_by_pypi_first[en]
+OK    the paragraph for two red jobs is gone (zh): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_decides_two_red_jobs_by_pypi_first[zh-CN]
+OK    the paragraph for two red jobs allows a re-run of Open VSX (en): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_decides_two_red_jobs_by_pypi_first[en]
+OK    the command for one job is gone (en): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_shows_how_to_run_one_job[en]
+OK    the command for one job is gone (zh): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_shows_how_to_run_one_job[zh-CN]
+OK    the PyPI bullet does not say that --failed takes the Open VSX job (en): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_shows_how_to_run_one_job[en]
+OK    the PyPI bullet does not say that --failed takes the Open VSX job (zh): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_shows_how_to_run_one_job[zh-CN]
+OK    the Open VSX bullets talk of a yank (en): 1 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_handles_the_two_registries_apart[en]
+OK    the macOS tags are pinned in the workflow and the pages still name the wildcards: 12 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::test_the_build_job_expects_exactly_the_wheels_that_the_legs_make
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_the_five_wheels_of_this_package_pass_with_and_without_a_ta
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_version_that_is_not_the_tag_is_refused
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_missing_platform_is_refused
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_two_wheels_for_one_platform_are_refused
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_wheel_of_another_package_is_refused
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_word_before_the_version_is_refused_with_no_tag_to_compar
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_file_that_is_no_wheel_is_refused[ai_intervention_agent-1
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_file_that_is_no_wheel_is_refused[.DS_Store]
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_file_that_is_no_wheel_is_refused[notes.txt]
+OK    the macOS tags are pinned in the workflow and the pages drop the paragraph (the docs guards need no edit): all green: 0 red, restored=True
+OK    the pages drop the macOS paragraph while the workflow keeps the wildcards: 2 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+OK    one macOS tag is pinned and the other stays open: 12 red, restored=True
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+         FAILED tests/test_docs_say_what_the_code_does.py::TestTheRecoveryPageOnAPartialUpload::test_the_page_says_the_macos_tags_are_not_pinned_while_they_are
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::test_the_build_job_expects_exactly_the_wheels_that_the_legs_make
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_the_five_wheels_of_this_package_pass_with_and_without_a_ta
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_version_that_is_not_the_tag_is_refused
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_missing_platform_is_refused
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_two_wheels_for_one_platform_are_refused
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_wheel_of_another_package_is_refused
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_word_before_the_version_is_refused_with_no_tag_to_compar
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_file_that_is_no_wheel_is_refused[ai_intervention_agent-1
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_file_that_is_no_wheel_is_refused[.DS_Store]
+         FAILED tests/test_wheel_recipe_and_matrix_agree.py::TestTheWheelSetCheckOfTheBuildJob::test_a_file_that_is_no_wheel_is_refused[notes.txt]
+after restore: 245 passed in 1.16s

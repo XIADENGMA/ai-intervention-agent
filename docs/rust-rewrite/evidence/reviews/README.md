@@ -58,19 +58,21 @@ its own: it is 52 lines added and 21 removed in three files, and the six mutatio
 The two reports of round 6 review the six commits of the release flow and the first check of the Windows target
 (`9f7699ab`, `c4678b49`, `4afe31a6`, `f8b35c68`, `4ba08ec1`, `ed772ff9`). The reviewers read the tree at `ed772ff9`. GLM would sign
 off and has four findings (R1, R2 and D1 P3, R3 P2 in the file's own numbering). Muse would not and has six (R1 and D1 P1, R2 and R3 P2,
-C1 and R4 P3). Eight distinct points came out of the ten rows, because two points were found by both reviewers. Six were right and are fixed in four small commits (`f4684e9d`,
-`b049ccce`, `9d3c9017`, `66e0cf6c`): `cargo-audit` was installed with no version (GLM R1, Muse R3); the wheel-set check did not look at
-the package name (Muse R2); the Python SDK client lost the stderr of the server when the SDK raised (Muse C1); the recovery page told the
-reader to re-run a publish job, which fails for good after a partial upload (Muse D1); the `make ci` row of `scripts/README.md` was stale
-(GLM D1); and the decision rows of the round were not in the reviewed commit (GLM R3; the worktrees of the reviewers were cut before the
-rows were committed, so this was a timing slip of mine). Two points were wrong, and the owner rejected them with evidence. Muse R1 (P1)
+C1 and R4 P3). Eight distinct points came out of the ten rows, because two points were found by both reviewers. Six were right. Five are fixed in three small commits (`f4684e9d`, `b049ccce`, `9d3c9017`): `cargo-audit` was installed with no
+version (GLM R1, Muse R3); the wheel-set check did not look at the package name (Muse R2); the Python SDK client lost the stderr of the
+server when the SDK raised (Muse C1); the recovery page told the reader to re-run a publish job, which fails for good after a partial
+upload (Muse D1); and the `make ci` row of `scripts/README.md` was stale (GLM D1). The sixth was that the decision rows of the round were
+not in the reviewed commit (GLM R3; the worktrees of the reviewers were cut before the rows were committed, so this was a timing slip of
+mine, answered by committing the rows in `35fcc9bb`). A fourth commit, `66e0cf6c`, answers no reviewer: it removes 24 repeated lines
+from the audit that I found when I read it again. Two points were wrong, and the owner rejected them with evidence. Muse R1 (P1)
 said that the Open VSX step can never run, because its `if` reads a variable that the `env:` of the same step defines. The runner source
 and a real run of the Python-era workflow show that GitHub merges the `env:` of a step before it evaluates the `if`
 (`docs/rust-rewrite/evidence/review6-open-vsx-if.txt`). Muse R4 and GLM R2 said that the three `Operating System ::` classifiers do not
 reach the wheel. The wheels they read were built before the classifiers were added to the recipe, and a wheel built from the recipe has
 them (`docs/rust-rewrite/evidence/review6-wheel-classifiers.txt`). DeepSeek V4.1 Flash and Gemini 3.1 Pro did not finish. Both runs ended
 at the limit of 50 minutes (exit code 4, with 41 and 29 model calls) and wrote no report. The findings file of Gemini held one row, which
-said the same as the pin finding. Both reports are as the workers returned them. The first line of the log of each job names the model:
+said the same as the pin finding; it is kept as `round6-release-gemini-partial.md`. The findings file of DeepSeek has a header and no
+row (`round6-release-deepseek-partial.md`). Neither is a report. Both reports are as the workers returned them. The first line of the log of each job names the model:
 `GLM 5.3 Max` (846 s) and `Muse Wonder Max` (626 s).
 
 The reports of round 7 check the four commits that answered round 6. The reviewers read the tree at `66e0cf6c`. GLM would sign off and
@@ -88,6 +90,20 @@ a limitation: no run on a GitHub runner has shown the real tags, and a pinned gu
 recovery page tells the reader to read the two names after the first green run and pin them, and a guard keeps that paragraph in step with
 the workflow. The findings file of Gemini had no row. The first line of the log of each job names the model: `GLM 5.3 Max` (338 s) and
 `Muse Wonder Max` (436 s).
+
+The reports of round 8 check the two commits that answered round 7 (`8c87925a`, `abcf2f24`). The reviewers read the tree at `abcf2f24`.
+Only GLM and Muse were asked. DeepSeek and Gemini ended at the limit in rounds 6 and 7 with no report, and a third timeout would show
+nothing; the decision row says so. GLM would sign off with notes and has three P3 findings (F1 to F3). Muse would not and has four (F1 P2,
+F2 to F4 P3). Six distinct points came out of the seven rows, because GLM F1 and Muse F4 are the same. All six were right. The page for
+a partial upload had no case for two red publish jobs, where the advice of the two registries disagrees (Muse F1). The Open VSX bullet
+could be deleted with a green test, and the page did not show how to run one job, because `gh run rerun --failed` runs every red job
+(Muse F2). This README and a decision row said that six findings were fixed in four commits (Muse F3; the round 6 paragraph above says it
+as it was). Two evidence paths named files of the final runs that did not exist yet (GLM F1, Muse F4; both files come with the final
+runs). The guard of the macOS paragraph stayed red after the tags were pinned until the test was edited (GLM F2). The zh test split on a
+marker that only the en page has (GLM F3). The page and test fixes are in `693406b6`; this text and the decision rows are in the commit
+after it. The mutation proofs are in `docs/rust-rewrite/evidence/review8-guard-mutations.txt`, and the 17 of round 7 were run again on the
+same tree (`review8-guard-mutations-round7-set.txt`). Three guesses of GLM are not defects and the decision row answers them. The first
+line of the log of each job names the model: `GLM 5.3 Max` (614 s, 86 model calls) and `Muse Wonder Max` (431 s, 39 model calls).
 
 A report of the first round (Muse Wonder, area D), the partial report of DeepSeek on area C and
 the failed runs of Gemini on area A are not here. They are described in the decision rows.
