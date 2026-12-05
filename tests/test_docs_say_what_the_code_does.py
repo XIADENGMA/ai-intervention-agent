@@ -21,6 +21,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DOCS = REPO_ROOT / "docs"
@@ -1888,3 +1889,26 @@ class TestTheCountdownRangeIsStatedWithItsFloor:
         assert (
             "range [10, 3600] (a positive value below 10 becomes 10), 0=off" in template
         )
+
+
+class TestTheReadmesTellAWindowsBuilderAboutNasm:
+    """On Windows x86-64 with MSVC, aws-lc needs NASM or its prebuilt objects.
+
+    The release workflow sets `AWS_LC_SYS_PREBUILT_NASM=1` for the wheel legs, because the
+    runner image has no NASM. A reader who builds from source on Windows meets the same
+    failure, so both READMEs name the variable that the workflow sets.
+    """
+
+    def test_the_workflow_sets_the_variable_for_the_wheel_step(self) -> None:
+        workflow = yaml.safe_load(_read(WORKFLOWS / "release.yml"))
+        steps = workflow["jobs"]["wheels"]["steps"]
+        built = [s for s in steps if s.get("name") == "构建 wheel（maturin）"]
+        assert len(built) == 1
+        assert built[0]["env"]["AWS_LC_SYS_PREBUILT_NASM"] == "1"
+
+    @pytest.mark.parametrize("name", ["README.md", "README.zh-CN.md"])
+    def test_both_readmes_name_the_variable_and_the_tool(self, name: str) -> None:
+        text = _read(REPO_ROOT / name)
+        assert "AWS_LC_SYS_PREBUILT_NASM=1" in text
+        assert "NASM" in text
+        assert "https://www.nasm.us/" in text

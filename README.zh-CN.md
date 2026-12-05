@@ -63,6 +63,8 @@ cargo xtask build-ui
 cargo install --locked --path crates/ai-intervention-agent
 ```
 
+在 Windows 上用 MSVC 工具链构建时，TLS 背后的密码库（`aws-lc-sys`）需要 `PATH` 里有 [NASM](https://www.nasm.us/)。没装 NASM 时，在 `cargo install` 之前设置 `AWS_LC_SYS_PREBUILT_NASM=1`，这个 crate 就改用它自带的汇编对象。发布工作流给 Windows 的 wheel 设了这个变量。
+
 `cargo install` 会把 `ai-intervention-agent` 二进制文件放进 `~/.cargo/bin`。让你的 AI 工具指向它：
 
 ```json
