@@ -1,0 +1,8 @@
+    Checking aiia-types v1.9.2 (/work/crates/aiia-types)
+    Checking aiia-contract v1.9.2 (/work/crates/aiia-contract)
+    Checking aiia-ui-render v1.9.2 (/work/crates/aiia-ui-render)
+    Checking aiia-ui-lottie v1.9.2 (/work/crates/aiia-ui-lottie)
+    Checking aiia-ui-web v1.9.2 (/work/crates/aiia-ui-web)
+    Checking aiia-ui-core v1.9.2 (/work/crates/aiia-ui-core)
+    Checking aiia-ui v1.9.2 (/work/crates/aiia-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.62s

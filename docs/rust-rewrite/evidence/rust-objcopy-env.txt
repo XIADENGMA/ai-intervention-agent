@@ -35,7 +35,8 @@ DYLD_FALLBACK_LIBRARY_PATH=~/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib
 Result: the tool of this toolchain cannot find its library by itself. cargo, started through the rustup proxy, runs rustc with
 DYLD_FALLBACK_LIBRARY_PATH set, and rustc starts rust-objcopy with that environment, so the strip step works. A shell that puts
 <toolchain>/bin first on PATH skips the proxy, the variable is missing, and the strip step fails with the warning and a binary
-that keeps its symbols (23,480,248 bytes against 20,378,816). The harness of the final rounds sets the variable the way rustup does:
+that keeps its symbols (the product binary: 23,479,384 bytes and 19,778 symbols against 20,378,816 bytes and 255 symbols, section 6). The harness
+of the final rounds sets the variable the way rustup does:
   export DYLD_FALLBACK_LIBRARY_PATH=<toolchain>/lib:$HOME/lib:/usr/local/lib:/usr/lib
 Round 8 built with it and the log of the build has no 'stripping' line (evidence/final/round8/Q05-build.txt).
 Upstream: https://github.com/rust-lang/rust/issues/164063 (closed as completed on 2026-10-13; this toolchain still has the problem).
@@ -64,3 +65,14 @@ $ env -u DYLD_LIBRARY_PATH -u RUSTUP_TOOLCHAIN DYLD_FALLBACK_LIBRARY_PATH=<toolc
 binary: 342864 bytes
 
 Result: the rustup proxy and the harness give the stripped binary and no warning; the bare toolchain path gives the warning (the dyld message above, as a note under it) and a binary that keeps its symbols.
+
+6. The product binary, built both ways from the same sources.
+   No file under crates, src, contract, xtask, Cargo.toml, Cargo.lock, rust-toolchain.toml, packaging or .cargo differs between 35fcc9bb
+   (round 8) and 3458e4c9 (this reproduction), so the two builds below have the same Rust sources.
+   Without the loader variable: evidence/final/objcopy-unstripped-build.txt. Commit 3458e4c9, a fresh target folder, the toolchain bin
+   first on PATH, DYLD_FALLBACK_LIBRARY_PATH and DYLD_LIBRARY_PATH unset. cargo prints 'stripping debug info with `rust-objcopy` failed:
+   signal: 6 (SIGABRT)' twice, once for the build script of the product and once for the binary. The build exits 0 after 183 s. The
+   binary is 23,479,384 bytes and has 19,778 symbols (nm).
+   With the variable set as rustup sets it: evidence/final/round8/Q05-build.txt. Commit 35fcc9bb. No warning. The binary is
+   20,378,816 bytes and has 255 symbols.
+   An early build on df49e2ba kept its symbols at 23,480,248 bytes. No file holds that figure. The reproduction above is the evidence.

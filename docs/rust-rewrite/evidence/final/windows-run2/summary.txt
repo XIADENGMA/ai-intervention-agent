@@ -1,0 +1,9 @@
+00-setup exit 0 (1s): setup
+01-check-product exit 0 (12s): cargo check -p ai-intervention-agent --lib --bins --target x86_64-pc-windows-gnu
+02-clippy-product exit 0 (9s): cargo clippy -p ai-intervention-agent --lib --bins --target x86_64-pc-windows-gnu -- -D warnings
+03-link-binary exit 0 (14s): cargo build -p ai-intervention-agent --bin ai-intervention-agent --target x86_64-pc-windows-gnu
+04-check-leaf-crates exit 0 (7s): cargo check -p aiia-types -p aiia-ui-core -p aiia-ui-render -p aiia-ui-lottie -p aiia-ui-web -p aiia-ui --all-targets --target x86_64-pc-windows-gnu
+05-check-all-targets exit 0 (21s): cargo check --workspace --all-targets --target x86_64-pc-windows-gnu --keep-going
+06-clippy-all-targets exit 0 (22s): cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+07-ci-recipe exit 0 (1s): bash -c rustup target add x86_64-pc-windows-gnu && cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings
+all stages done
