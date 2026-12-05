@@ -95,7 +95,7 @@ PyPI 为它已有的每个 wheel 列出一个文件名，一个都没有时回 4
 
 - **Open VSX 回 404**：单独重跑那个 job（见下面的 **单独重跑一个 job**），或者手动发布（见下）。**回 200**：VSIX 已经在那里，不用再做什么。
 
-**两个 job 都红了。** 先定 PyPI 的事，因为那里的部分上传会让这个版本号作废。PyPI 有五个 wheel 中的一部分时，bump 下一个 patch，重新打 tag。不要重跑 Open VSX 的 job，也不要手动发旧 tag 的 VSIX：新 tag 会用新版本号再发一次 VSIX。其余两种情况，PyPI 按 PyPI 的条目处理，Open VSX 按 Open VSX 的条目处理。
+**两个 job 都红了。** 先定 PyPI 的事，因为那里的部分上传会让这个版本号作废。PyPI 有五个 wheel 中的一部分时，按它的条目撤回（yank）这个版本，bump 下一个 patch，重新打 tag。不要重跑 Open VSX 的 job，也不要手动发旧 tag 的 VSIX：新 tag 会用新版本号再发一次 VSIX。其余两种情况，PyPI 按 PyPI 的条目处理，Open VSX 按 Open VSX 的条目处理。
 
 **单独重跑一个 job。** `gh run rerun <run-id> --failed` 会重跑每个红的 job。要只跑一个，给它的 id（是 `databaseId`，不是 job 页面地址里的那个数字）：
 
