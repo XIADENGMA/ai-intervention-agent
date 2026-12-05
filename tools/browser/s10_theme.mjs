@@ -27,11 +27,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { allowNoise, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { FAILED_LOAD, allowNoise, captureConsole, holdColorScheme, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
+
+// K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
+// a section injects. A line that no pattern names is listed at the end and counts as a finding.
+allowNoise(/^Sprout animation data failed to load: /, "a section aborts the request for the animation, and another serves a file that is not JSON");
+allowNoise(FAILED_LOAD, "the section that aborts the request for the animation");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s10-browser";
 
@@ -68,19 +73,38 @@ function check(engine, row, name, pass, detail = "") {
 
 // Runs before every script of every page of a context.
 function installHelpers() {
-  window.__hash = (text) => {
-    let h = 2166136261;
-    for (let i = 0; i < text.length; i += 1) {
-      h ^= text.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return (h >>> 0).toString(16);
-  };
+  // The hash covers the pixels of the canvas, and not the PNG that `toDataURL` makes: Firefox puts
+  // a `deBG` chunk with 16 characters into each PNG of a page from an http address. The characters
+  // hold for one page and change from page to page, so the same frame in the old page and in the
+  // Rust page gives two different data URLs. The pixels are read from a copy that the probe owns
+  // and made for readbacks. A readback from the canvas of the page makes Chromium write a warning about
+  // `willReadFrequently` into the console of the page, and that is a line that the test would cause.
   window.__canvas = () => {
     const canvas = document.querySelector("#hourglass-lottie canvas");
     if (!canvas) return null;
     try {
-      return window.__hash(canvas.toDataURL());
+      if (!window.__copy) {
+        window.__copy = document.createElement("canvas");
+        window.__copyContext = window.__copy.getContext("2d", { willReadFrequently: true });
+      }
+      const copy = window.__copy;
+      const context = window.__copyContext;
+      let pixels = [];
+      if (canvas.width > 0 && canvas.height > 0) {
+        if (copy.width !== canvas.width || copy.height !== canvas.height) {
+          copy.width = canvas.width;
+          copy.height = canvas.height;
+        }
+        context.clearRect(0, 0, copy.width, copy.height);
+        context.drawImage(canvas, 0, 0);
+        pixels = context.getImageData(0, 0, copy.width, copy.height).data;
+      }
+      let h = 2166136261;
+      for (let i = 0; i < pixels.length; i += 1) {
+        h ^= pixels[i];
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
     } catch (_error) {
       return "unreadable";
     }
@@ -137,7 +161,7 @@ const NO_TASKS = JSON.stringify({ server_time: 1796184577.97, stats: { active: 0
 async function openOld(context, url, { noTasks = false } = {}) {
   const page = await context.newPage();
   const logs = { console: [], errors: [], page };
-  page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
+  captureConsole(page, logs);
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   if (noTasks) {
     await page.route("**/api/tasks", (route) => route.fulfill({ status: 200, contentType: "application/json", body: NO_TASKS }));
@@ -182,10 +206,11 @@ const call = (page, name, ...rest) =>
 // 429 line counts as allowed while this page has a 429 answer of the route that is not used up yet.
 // The old page also says it in its own words, one warning for each failed answer (`multi_task.js`,
 // `fetchFeedbackPromptsFresh`: "Failed to fetch feedback prompts; using in-memory defaults: Error:
-// HTTP 429"). WebKit prints that warning and may print no line for the status. The two kinds of
-// line have each their own count, and both counts are the number of 429 answers of the route.
+// HTTP 429"). WebKit prints that warning and may print no line for the status. Firefox prints an
+// Error argument as its class name, so its warning ends in "Error". The two kinds of line have each
+// their own count, and both counts are the number of 429 answers of the route.
 const LIMITED_ROUTE = "/api/get-feedback-prompts";
-const OLD_PROMPTS_WARNING = /^Failed to fetch feedback prompts; using in-memory defaults:[\s\S]*HTTP 429/;
+const OLD_PROMPTS_WARNING = /^Failed to fetch feedback prompts; using in-memory defaults:(?:[\s\S]*HTTP 429| Error$)/;
 allowNoise(/status of 429/i, `the oracle limits ${LIMITED_ROUTE} and both pages ask for it three times at the start`);
 const noise = (logs) => {
   const limited = ((logs.page && logs.page.limitedPaths) || []).filter((path) => path === LIMITED_ROUTE).length;
@@ -292,6 +317,8 @@ async function themeSection(E, browser, running) {
       const url = kind === "new" ? running.site.base : running.oracle.base;
       const opened = kind === "new" ? await openNew(context, `${url}/`) : await openOld(context, `${url}/`);
       const page = opened.page;
+      // Firefox drops the dark scheme of the context for the old page (see `holdColorScheme`).
+      if (await holdColorScheme(page, "dark")) await settle();
       const dark = await themeState(page);
       check(E, "G-08", `${kind}: with no stored mode and a dark system the page is dark`, dark.dataTheme === "dark" && dark.meta === "#1a1a1f" && dark.stored === null, JSON.stringify({ theme: dark.dataTheme, meta: dark.meta, stored: dark.stored }));
       await page.emulateMedia({ colorScheme: "light" });

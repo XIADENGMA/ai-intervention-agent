@@ -33,11 +33,15 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { allowNoise, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { FAILED_LOAD, allowNoise, captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
+
+// K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
+// a section injects. A line that no pattern names is listed at the end and counts as a finding.
+allowNoise(FAILED_LOAD, "a section revokes object addresses, and another makes the server answer 500");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s6-browser";
 
@@ -142,6 +146,9 @@ function installHelpers() {
     if (spec.text !== undefined) transfer.setData("text/plain", spec.text);
     if (spec.html !== undefined) transfer.setData("text/html", spec.html);
     const event = new ClipboardEvent("paste", { clipboardData: transfer, bubbles: true, cancelable: true });
+    // Firefox ignores `clipboardData` in the constructor and gives the event an empty DataTransfer,
+    // so the data would never reach the page. The property of the instance shadows the empty one.
+    if (event.clipboardData !== transfer) Object.defineProperty(event, "clipboardData", { value: transfer });
     (document.activeElement || document.body).dispatchEvent(event);
     return event.defaultPrevented;
   };
@@ -340,7 +347,7 @@ const call = (page, name, ...rest) =>
 async function openOld(context, url) {
   const page = await context.newPage();
   const logs = { console: [], errors: [] };
-  page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
+  captureConsole(page, logs);
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   // The oracle limits the requests of a page, and a busy minute can leave the old page without its
   // task. A page that did not come up is loaded again after a pause.
@@ -943,7 +950,9 @@ async function urlsSection(E, browser, running, getPair) {
     d.kind === "new"
       ? call(d.page, "image_urls").then((text) => JSON.parse(text))
       : d.page.evaluate(() => ({ tracked: [...objectURLs], interval: objectURLCleanupIntervalId !== null }));
-  // The page may not fetch a blob (`connect-src 'self'`), but it may show one.
+  // The page may not fetch a blob (`connect-src 'self'`), but it may show one. Firefox answers a
+  // revoked address from its image cache when the address is the one that it loaded, so each probe
+  // adds a fragment of its own: the lookup of a blob ignores the fragment, the cache does not.
   const alive = (d, url) =>
     d.page.evaluate(
       (url) =>
@@ -951,7 +960,7 @@ async function urlsSection(E, browser, running, getPair) {
           const image = new Image();
           image.onload = () => resolve(true);
           image.onerror = () => resolve(false);
-          image.src = url;
+          image.src = `${url}#alive-${Math.random().toString(36).slice(2)}`;
         }),
       url,
     );

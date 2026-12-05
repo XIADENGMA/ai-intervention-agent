@@ -34,11 +34,15 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { loadPlaywright, openPage, skipWithoutOracle, sleep, startOracle, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { FAILED_LOAD, allowNoise, captureConsole, loadPlaywright, openPage, skipWithoutOracle, sleep, startOracle, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
+
+// K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
+// a section injects. A line that no pattern names is listed at the end and counts as a finding.
+allowNoise(FAILED_LOAD, "the failures section makes the server answer 400, 404, 409, 422 and 500");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s4-browser";
 
@@ -130,7 +134,7 @@ const NO_TASKS = JSON.stringify({ server_time: 1796184577.97, stats: { active: 0
 async function openOld(context, url, { noTasks = false } = {}) {
   const page = await context.newPage();
   const logs = { console: [], errors: [] };
-  page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
+  captureConsole(page, logs);
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   if (noTasks) {
     await page.route("**/api/tasks", (route) => route.fulfill({ status: 200, contentType: "application/json", body: NO_TASKS }));

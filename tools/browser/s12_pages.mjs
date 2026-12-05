@@ -32,7 +32,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { loadPlaywright, rustBinary, skipWithoutOracle, sleep, startOracle, startRust } from "../ui-dev/lib.mjs";
+import { loadPlaywright, onConsole, rustBinary, skipWithoutOracle, sleep, startOracle, startRust } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -88,8 +88,8 @@ async function visit(browser, base, { locale, stored, headers = {} }, target) {
     if (stored) await context.addInitScript((value) => localStorage.setItem("aiia-page-language", value), stored);
     const page = await context.newPage();
     const logs = [];
-    page.on("console", (message) => {
-      if (["error", "warning"].includes(message.type())) logs.push(`${message.type()}: ${message.text()}`);
+    onConsole(page, (entry) => {
+      if (["error", "warning"].includes(entry.type)) logs.push(`${entry.type}: ${entry.text}`);
     });
     page.on("pageerror", (error) => logs.push(`pageerror: ${error}`));
     const response = await page.goto(new URL(target, base).toString(), { waitUntil: "load" });

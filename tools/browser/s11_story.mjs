@@ -70,8 +70,9 @@ const HARNESS_NOISE = [
   /^Audio context not initialized; trying fallback$/,
   /Blocked call to navigator\.vibrate/,
 ];
-// A reload cuts off the requests that are on their way.
-const ABORTED = /ERR_ABORTED|cancelled|aborted/i;
+// A reload cuts off the requests that are on their way. Chromium calls that `net::ERR_ABORTED`,
+// WebKit `cancelled` and Firefox `NS_ERROR_ABORT`.
+const ABORTED = /ERR_ABORTED|cancelled|aborted|NS_ERROR_ABORT/i;
 
 // The errors and warnings of a page that are the page's own.
 const noiseOf = (logs) => logs.console.filter((entry) => ["error", "warning"].includes(entry.type) && !HARNESS_NOISE.some((pattern) => pattern.test(entry.text)));
@@ -371,6 +372,11 @@ async function story(engine, browser) {
       const apart = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", serviceWorkers: "block" });
       try {
         for (const lang of ["zh-CN", "zh-TW", "en"]) {
+          // A route that has the default limit answers 429 after 10 requests in a second, and a
+          // load asks for the feedback prompts up to three times. Four loads in under a second on a
+          // fast machine reach the limit, and the page then logs the refusal. So the loads keep
+          // more than a second apart.
+          await sleep(1100);
           const other = await openPage(apart, `${server.base}/?lang=${lang}`);
           const seen = await until(other.page, (now) => now.waiting && !now.content && now.lang === lang);
           check(engine, row, `?lang=${lang}: the waiting card shows the title of that locale`, seen.ok && seen.state.waitingText.includes(phrase(lang, "page.noContent.title")), json({ lang: seen.state.lang, text: seen.state.waitingText }));

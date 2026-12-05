@@ -120,10 +120,12 @@ function readerScript() {
     return out;
   };
   // The name of a task tab ends with the seconds that are left, and the two pages load at two
-  // moments, so the number is taken out. Its place in the name stays.
+  // moments, so the number is taken out. Its place in the name stays. Firefox gives a scroller a
+  // Tab stop, and the name of a scroller is its text, which holds the address of the page (the
+  // settings dialog prints it). The two servers have two ports, so the address is written as HOST.
   const describe = (el) => {
     const role = el.getAttribute("role") || implicitRole(el);
-    const name = nameOf(el);
+    const name = nameOf(el).replace(/127\.0\.0\.1:\d+/g, "HOST");
     return {
       tag: el.tagName.toLowerCase(),
       id: el.id || null,

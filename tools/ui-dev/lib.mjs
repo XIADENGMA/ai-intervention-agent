@@ -60,6 +60,88 @@ export function freePort() {
   });
 }
 
+// ---- what an engine adds to a page ---------------------------------------------------------
+//
+// Firefox words the console lines that come from the engine with the place of the script:
+//   [JavaScript Warning: "text" {file: "http://host/static/js/app.js?v=1" line: 12}]
+// The two pages run different files, so one line never reads the same on both. The place is cut
+// off, which leaves `[JavaScript Warning: "text"]`. Chromium and WebKit print no place.
+//
+// Two lines of Firefox are left out, and the number of lines left out is printed with K-02.
+//   - The notification manager makes its AudioContext when the page starts, before any gesture.
+//     The old page does it (`notification-manager.js`), the Rust page does it at the same moment
+//     (S8 checks that), and Firefox says so for each page. Chromium and WebKit print nothing.
+//   - The Juggler of the harness says once that it forced a layout.
+const PLACE = / \{file: "[^"]*" line: \d+\}\]$/;
+const LEFT_OUT = [
+  {
+    engine: "firefox",
+    pattern: /^\[JavaScript Warning: "An AudioContext was prevented from starting automatically\. It must be created or resumed after a user gesture on the page\."/,
+    reason: "the AudioContext that both pages make at the start",
+    count: 0,
+  },
+  {
+    engine: "firefox",
+    pattern: /^\[JavaScript Warning: "Layout was forced before the page was fully loaded\./,
+    reason: "the layout that the Juggler of the harness forces",
+    count: 0,
+  },
+];
+
+export const engineOf = (page) => page.context().browser().browserType().name();
+
+// `{ type, text }` of a console message as the checks read it, or null for a line that is left
+// out. The text of a Firefox line has no place.
+export function consoleEntry(engine, message) {
+  let text = message.text();
+  if (engine === "firefox") text = text.replace(PLACE, "]");
+  const left = LEFT_OUT.find((item) => item.engine === engine && item.pattern.test(text));
+  if (left) {
+    left.count += 1;
+    return null;
+  }
+  return { type: message.type(), text };
+}
+
+// Hand each console entry of `page` to `handler`, as `consoleEntry` makes it.
+export function onConsole(page, handler) {
+  const engine = engineOf(page);
+  page.on("console", (message) => {
+    const entry = consoleEntry(engine, message);
+    if (entry !== null) handler(entry);
+  });
+}
+
+// Keep the console entries of `page` in `logs.console`.
+export function captureConsole(page, logs) {
+  onConsole(page, (entry) => logs.console.push(entry));
+}
+
+// `route.fetch()` sends the headers of the request of the browser, and Firefox offers zstd. The
+// oracle then answers in zstd, which Playwright does not unpack, and `response.json()` reads the
+// compressed bytes. A script that reads the body of an answer asks for an encoding that Playwright
+// unpacks.
+export const fetchReadable = (route) => route.fetch({ headers: { ...route.request().headers(), "accept-encoding": "gzip" } });
+
+// Playwright's Firefox gives a page the color scheme of its context. A page that comes with
+// `Cross-Origin-Opener-Policy: same-origin`, as the old page does, loses it when Firefox moves the
+// page into a new browsing context group: the first script of the page reads a light system. The
+// override is back after `emulateMedia` and a reload, since a page of that kind does not move a
+// second time. A real Firefox has no override. The setting of the system reaches every page. So
+// the scheme that the context asks for is set again here, for the engine that loses it.
+// `tools/browser/README.md` names the probes that show this. Returns true when it reloaded the
+// page, and the caller then waits for the page to start again.
+export async function holdColorScheme(page, scheme) {
+  if (engineOf(page) !== "firefox" || !scheme || scheme === "no-preference") return false;
+  const read = () => page.evaluate(() => (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  if ((await read()) === scheme) return false;
+  await page.emulateMedia({ colorScheme: scheme });
+  await page.reload({ waitUntil: "load" });
+  const now = await read();
+  if (now !== scheme) throw new Error(`Firefox reads a ${now} system after the reload, and the context asks for ${scheme}`);
+  return true;
+}
+
 export async function fetchText(url, headers = {}) {
   const response = await fetch(url, { headers });
   return { status: response.status, headers: response.headers, text: await response.text() };
@@ -425,6 +507,15 @@ export function allowNoise(pattern, reason) {
 // load. The line comes from the harness, so no check has to name it.
 allowNoise(/Service Worker registration blocked by Playwright/, "the contexts of the harness block service workers");
 
+// A headless page has had no gesture that unlocks audio, so the sound code says that it tries the
+// fallback. The old page prints the same line.
+allowNoise(/^Audio context not initialized; trying fallback$/, "no gesture has unlocked audio in a headless page, and the old page prints the same line");
+
+// Chromium and WebKit write this line for each request that fails, with the status or the network
+// error after it. A script that makes the server fail or cuts the network on purpose allows it with
+// its own reason. Firefox does not write it.
+export const FAILED_LOAD = /^Failed to load resource: /;
+
 process.on("exit", () => {
   const rustPages = OPENED.filter((logs) => logs.console.some((entry) => entry.text.startsWith("[aiia]")));
   if (rustPages.length === 0) return;
@@ -453,6 +544,8 @@ process.on("exit", () => {
   // The lines come first, most frequent first with digits folded, so that the summary stays the
   // last `K-02` line of the log.
   for (const [line, count] of [...groups].sort((a, b) => b[1] - a[1]).slice(0, 15)) console.log(`K-02 not allowed x${count}: ${line}`);
+  // The lines that an engine writes and no page controls (see `LEFT_OUT`) never reached a log.
+  for (const item of LEFT_OUT) if (item.count > 0) console.log(`K-02 left out in ${item.engine} x${item.count}: ${item.reason}`);
   console.log(`K-02 Rust-page console: ${errors} errors, ${warnings} warnings and ${pageErrors} page errors that no check allowed; ${allowed} lines allowed; ${rustPages.length} Rust pages`);
 });
 
@@ -467,8 +560,7 @@ export async function openPage(context, url, { waitStarted = true, timeoutMs = 2
   const started = new Promise((resolve) => {
     markStarted = resolve;
   });
-  page.on("console", (message) => {
-    const entry = { type: message.type(), text: message.text() };
+  onConsole(page, (entry) => {
     logs.console.push(entry);
     if (entry.text.startsWith("[aiia] started")) markStarted(entry.text);
   });

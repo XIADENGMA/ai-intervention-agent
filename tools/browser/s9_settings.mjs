@@ -40,11 +40,28 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { FAILED_LOAD, allowNoise, captureConsole, holdColorScheme, loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
+
+// K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
+// a section injects. A line that no pattern names is listed at the end and counts as a finding.
+allowNoise(/^Load settings failed; using defaults: /, "a fault section answers the settings route with a broken body");
+allowNoise(/^Load settings from server failed; falling back to localStorage: /, "a fault section makes the settings load fail in each way that the page names");
+allowNoise(/^Load feedback config failed: /, "a fault section makes the load of the feedback config fail in each way that the page names");
+allowNoise(/^Sync notification config to server failed: /, "a fault section makes the sync fail in each way that the page names");
+allowNoise(/^Bark notification send failed: /, "a fault section makes the Bark push fail");
+allowNoise(/^Bark test notification failed: /, "a fault section makes the Bark test fail");
+allowNoise(/^Save feedback config failed: /, "a fault section makes the save of the feedback config fail in each way that the page names");
+allowNoise(/^Reset feedback config failed: /, "a fault section makes the reset of the feedback config fail in each way that the page names");
+allowNoise(/^Persist language preference failed: /, "a fault section makes the save of the language fail");
+allowNoise(/^open-config-file info fetch failed: /, "a fault section makes the question about the config file fail in each way that the page names");
+allowNoise(/^Open config file failed: /, "a fault section makes the opening of the config file fail in each way that the page names");
+allowNoise(/^network-base-url-status fetch failed: /, "a fault section makes the question about the network address fail in each way that the page names");
+allowNoise(/^The specified value "soon" cannot be parsed, or is out of range\./, "the test types text into the number box of the countdown, and Chromium warns about it");
+allowNoise(FAILED_LOAD, "a fault section makes the server answer 500");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s9-browser";
 
@@ -223,7 +240,7 @@ function installCanned() {
 async function openOld(context, url) {
   const page = await context.newPage();
   const logs = { console: [], errors: [] };
-  page.on("console", (message) => logs.console.push({ type: message.type(), text: message.text() }));
+  captureConsole(page, logs);
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const response = await page.goto(url, { waitUntil: "load" });
@@ -362,6 +379,8 @@ async function runFlow(browser, kind, tag, flow, setup = {}) {
   try {
     const url = kind === "new" ? running.site.base : running.oracle.base;
     const opened = kind === "new" ? await openNew(context, `${url}/`) : await openOld(context, `${url}/`);
+    // Firefox drops the color scheme of the context for the old page (see `holdColorScheme`).
+    if (await holdColorScheme(opened.page, extra && extra.colorScheme)) await settle(1200);
     const probe = new Probe(opened.page, browser.browserType().name());
     probe.take();
     const traced = await flow({ page: opened.page, probe, running, kind, context, url, logs: opened.logs });
@@ -750,8 +769,9 @@ async function dialogSection(E, browser) {
   check(E, "G-01", "the open dialog marks some blocks inert", opened.inert.length > 0, JSON.stringify(opened.inert));
   check(E, "G-01", "the panel is a modal dialog", opened.role === "dialog" && opened.modal === "true", JSON.stringify({ role: opened.role, modal: opened.modal }));
   // In WebKit the native Tab from a closed fold goes to the body, in both pages and at the same steps.
+  // Chromium and Firefox move the focus to buttons and boxes with Tab, so in them it never leaves.
   const left = (trace) => trace.steps[3].ring.map((item, at) => (item.inPanel ? -1 : at)).filter((at) => at >= 0);
-  check(E, "G-01", "Tab leaves the dialog at the same steps as in the old page, and never in Chromium", JSON.stringify(left(traces.old)) === JSON.stringify(left(traces.fresh)) && (E !== "chromium" || left(traces.fresh).length === 0), JSON.stringify({ old: left(traces.old), new: left(traces.fresh) }));
+  check(E, "G-01", "Tab leaves the dialog at the same steps as in the old page, and never in Chromium or Firefox", JSON.stringify(left(traces.old)) === JSON.stringify(left(traces.fresh)) && (E === "webkit" || left(traces.fresh).length === 0), JSON.stringify({ old: left(traces.old), new: left(traces.fresh) }));
   check(E, "G-01", "the focus is on the close button", String(traces.fresh.steps[2].focus).startsWith("button#settings-close-btn"), String(traces.fresh.steps[2].focus));
   const { old, fresh } = traces;
   const near = (a, b, low, high) => a !== null && b !== null && a >= low && a <= high && b >= low && b <= high && Math.abs(a - b) < 250;
@@ -1522,7 +1542,7 @@ async function faultsBarkFlow(ctx) {
   await probe.idle();
   // A null answer is read as `null.status`, and each engine words that error in its own way. The
   // Rust page words it as Chrome does, so the case runs in Chromium only.
-  const wanted = probe.engine === "webkit" ? BARK_ANSWERS.filter(([name]) => name !== "a JSON null") : BARK_ANSWERS;
+  const wanted = probe.engine !== "chromium" ? BARK_ANSWERS.filter(([name]) => name !== "a JSON null") : BARK_ANSWERS;
   for (const [name, rule] of wanted) {
     await setRule(page, BARK_POST, rule);
     steps.push(await observe(ctx, `the test gets ${name}`, () => page.click("#test-bark-notification-btn"), { expect: 1 }));
@@ -1882,6 +1902,10 @@ const layoutFlow = (expanded) => async (ctx) => {
   await page.evaluate(() => {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   });
+  // The pointer rests where the last click was, and a scroll moves a control under it. Firefox
+  // applies the hover of that control a little later in one page than in the other, so the pointer
+  // goes to the corner, where no control has a hover.
+  await page.mouse.move(0, 0);
   await sleep(300);
   const plan = await page.evaluate(() => {
     const content = document.querySelector("#settings-panel .settings-content");
@@ -1902,7 +1926,13 @@ const layoutFlow = (expanded) => async (ctx) => {
     }, at * plan.view);
     await sleep(150);
     const shot = await page.screenshot({ clip: plan.rect, animations: "disabled" });
-    steps.push({ name: `view ${at + 1}`, shot: shot.toString("base64") });
+    // The element under the pointer, innermost first. It tells a hover apart from a difference of the pages.
+    const hover = await page.evaluate(() => {
+      const list = document.querySelectorAll(":hover");
+      const last = list[list.length - 1];
+      return last ? (last.id ? `#${last.id}` : last.tagName.toLowerCase()) : null;
+    });
+    steps.push({ name: `view ${at + 1}`, shot: shot.toString("base64"), hover });
   }
   return { steps, extra: { views, rect: plan.rect } };
 };
@@ -1937,7 +1967,7 @@ async function layoutSection(E, browser) {
               fs.writeFileSync(path.join(WORK, `${tag}-${E}-view${at + 1}-${kind}.png`), Buffer.from(step.shot, "base64"));
             }
           }
-          check(E, "K-01", `${label}, view ${at + 1} of ${left.length}: the screenshots match, at most 0.1% of the pixels differ by more than 48`, pass, JSON.stringify(diff));
+          check(E, "K-01", `${label}, view ${at + 1} of ${left.length}: the screenshots match, at most 0.1% of the pixels differ by more than 48`, pass, JSON.stringify(pass ? diff : { ...diff, hover: [left[at].hover, right[at].hover] }));
         }
         quiet(E, "K-01", traces, { label: `${label}: `, expectNone: false });
       }

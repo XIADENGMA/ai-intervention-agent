@@ -36,6 +36,7 @@ import {
   allowNoise,
   loadPlaywright,
   makeShell,
+  onConsole,
   openPage,
   skipWithoutOracle,
   sleep,
@@ -279,6 +280,14 @@ async function watchStatus(page, { message, kind, ms, step = 40 }) {
         };
       };
       const t0 = performance.now();
+      // The samples below are read on a timer, and a timer that runs late makes a toast look late.
+      // The observer notes the moment of the first style change that leaves the pill at opacity 1.
+      let shownAt = null;
+      const observer = new MutationObserver(() => {
+        const toast = document.getElementById("_aiia-toast");
+        if (shownAt === null && toast && toast.style.opacity === "1") shownAt = performance.now() - t0;
+      });
+      observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
       const accepted = glue.show_status(message, kind);
       const samples = [{ at: 0, ...read() }];
       await new Promise((resolve) => {
@@ -290,7 +299,8 @@ async function watchStatus(page, { message, kind, ms, step = 40 }) {
         };
         setTimeout(tick, step);
       });
-      return { accepted, samples };
+      observer.disconnect();
+      return { accepted, samples, shownAt };
     },
     { appUrl, message, kind, ms, step },
   );
@@ -573,9 +583,13 @@ async function runEngine(engineName, oracle, site, waitingSite, taskSite) {
       // A-10, task page: success is a toast of 1.8 s.
       let run = await watchStatus(page, { message: "Saved", kind: "success", ms: 2600 });
       let samples = run.samples;
-      const shownAt = firstAt(samples, (s) => s.toast && s.toast.opacity === "1");
+      // Two readings of the moment the pill shows: the first sample that sees it (late by as much as the
+      // timer ran late), and the style change itself. The earlier one is the better estimate.
+      const sampledAt = firstAt(samples, (s) => s.toast && s.toast.opacity === "1");
+      const seenAt = [sampledAt, run.shownAt === null ? null : Math.round(run.shownAt)].filter((value) => value !== null);
+      const shownAt = seenAt.length > 0 ? Math.min(...seenAt) : null;
       const hiddenAt = firstAt(samples, (s) => s.toast && s.toast.opacity === "0", (shownAt ?? 0) + 1);
-      check(E, "A-10", "task page, success: a toast shows within a frame", within(shownAt, 0, 150), `shown at ${shownAt} ms`);
+      check(E, "A-10", "task page, success: a toast shows within a frame", within(shownAt, 0, 150), `shown at ${shownAt} ms (the style change at ${run.shownAt === null ? "none" : Math.round(run.shownAt)} ms, the first sample at ${sampledAt} ms)`);
       check(E, "A-10", "task page, success: the toast hides after 1.8 s", within(hiddenAt, 1750, 2300), `hidden at ${hiddenAt} ms`);
       const pill = await page.evaluate(() => {
         const toast = document.getElementById("_aiia-toast");
@@ -918,8 +932,8 @@ async function collectOldPage(engineName, oracle) {
       await page.route("**/api/config", (route) =>
         route.request().method() === "POST" ? route.fulfill({ status: 200, contentType: "application/json", body: '{"status":"success"}' }) : route.continue(),
       );
-      page.on("console", (message) => {
-        if (["error", "warning"].includes(message.type())) out.notes.push(`${message.type()}: ${message.text()}`);
+      onConsole(page, (entry) => {
+        if (["error", "warning"].includes(entry.type)) out.notes.push(`${entry.type}: ${entry.text}`);
       });
       page.on("pageerror", (error) => out.notes.push(`pageerror: ${error}`));
       await page.goto(`${oracle.base}/${query}`, { waitUntil: "load" });
