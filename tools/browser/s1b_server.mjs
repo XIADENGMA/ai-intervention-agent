@@ -49,6 +49,7 @@ import {
   startOracle,
   startProxy,
   startRust,
+  trackPage,
   wasmManifest,
 } from "../ui-dev/lib.mjs";
 
@@ -283,6 +284,8 @@ async function checkWorker(engine, playwright, rust, manifest) {
   const row = "S1b-worker";
   try {
     const page = await context.newPage();
+    // The offline page prints no `[aiia]` line, and K-02 reads its console all the same.
+    trackPage(page, { rust: true });
     await page.goto(`${rust.base}/offline.html`, { waitUntil: "load" });
     const supported = await page.evaluate(() => "serviceWorker" in navigator && "caches" in window);
     if (!supported) {
@@ -354,7 +357,7 @@ async function main() {
       const report = { engine, pages: [] };
       if (engine === ENGINES[0]) await checkFiles(engine, servers.en.base, manifest);
       for (const lang of LANGS) {
-        report.pages.push(await checkPage(engine, playwright, servers[lang], site, lang, manifest, engine === "chromium"));
+        report.pages.push(await checkPage(engine, playwright, servers[lang], site, lang, manifest, engine !== "webkit"));
       }
       await checkWorker(engine, playwright, servers.en, manifest);
       reports.push(report);

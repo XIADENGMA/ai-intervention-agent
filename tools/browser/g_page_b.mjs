@@ -40,17 +40,20 @@ import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import { FIXED_NONCE, FAILED_LOAD, REPO, allowNoise, captureConsole, fetchReadable, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
+import { FIXED_NONCE, REPO, allowNoise, captureConsole, fetchReadable, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
 
 // K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
-// a section injects. A line that no pattern names is listed at the end and counts as a finding.
-allowNoise(FAILED_LOAD, "the test makes the server answer 500, and the oracle answers 429 to a client that is too fast");
-allowNoise(/^Activate task failed: /, "the oracle limits its routes, and the page logs the refusal of a tab switch");
-allowNoise(/^Notification prompting can only be done from a user gesture\./, "both pages ask for the permission at the start, and WebKit refuses a request that no gesture made");
+// a section injects, and the line of a failed request is named with its route (`@ <path>`), so the
+// failure of any other request stays a finding. A line that no pattern names is listed at the end
+// and counts as a finding.
+// The `submit` section makes the server answer 500 to the send of a task. Both pages talk to one
+// oracle and so share its one active task, and the Rust page may send either of the two tasks.
+allowNoise(/^Failed to load resource: the server responded with a status of 500 \(Internal Server Error\) @ \/api\/tasks\/gb-sub-(?:old|rust)\/submit$/, "the submit section makes the server answer 500 to the send of a task");
+allowNoise(/^Notification prompting can only be done from a user gesture\.$/, "both pages ask for the permission at the start, and WebKit refuses a request that no gesture made");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-gpageb-browser";
 

@@ -50,8 +50,8 @@ skipWithoutOracle();
 
 // K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
 // a section injects. A line that no pattern names is listed at the end and counts as a finding.
-allowNoise(/^Clipboard read failed: /, "the test makes the clipboard refuse, so that the code dialog opens at once and empty");
-allowNoise(/^Notification prompting can only be done from a user gesture\./, "both pages ask for the permission at the start, and WebKit refuses a request that no gesture made");
+allowNoise(/^Clipboard read failed: NotAllowedError: denied$/, "the test makes the clipboard refuse, so that the code dialog opens at once and empty");
+allowNoise(/^Notification prompting can only be done from a user gesture\.$/, "both pages ask for the permission at the start, and WebKit refuses a request that no gesture made");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-gpa-browser";
 

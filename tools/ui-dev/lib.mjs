@@ -40,13 +40,39 @@ export const FIXED_NONCE = "aiiaBrowserTestNonce";
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// The Playwright package of `PLAYWRIGHT_DIR`.
+// The preferences that every Firefox of the tests gets, through `loadPlaywright()`.
+//
+// `network.http.network-changed.timeout`: when the operating system reports a network change, Firefox
+// marks each active HTTP/1 connection. After this many seconds (5 by default, 600 at most) it closes each
+// one that saw no traffic in that time, with the status NS_ERROR_ABORT. Loopback is not exempt. The event
+// stream of a page that waits for an event is quiet for up to 25 s at a time (the heartbeat of the
+// server), so a network change during a run cuts the stream. EventSource does not reconnect after that
+// status. It writes "The connection to <url> was interrupted while the page was loading." to the
+// console, and K-02 counts that line as an error. macOS reports such a change on its own, for example when
+// the link of the Wi-Fi interface comes up again and the system publishes the IP configuration of the
+// service again. One run of `s1_foundation` showed the line once, 26 s after it began, and the log of
+// the host has such an event in that window (`network changed: v4(en0:...)`).
+// With 600 s a stream that has a heartbeat is never quiet for the whole time, so the page keeps it.
+// `docs/rust-rewrite/evidence/final/firefox/probes/netchange*.mjs.txt` reproduce the cut and show the fix.
+export const FIREFOX_PREFS = Object.freeze({
+  "network.http.network-changed.timeout": 600,
+});
+
+// The Playwright package of `PLAYWRIGHT_DIR`. Its `firefox.launch()` adds `FIREFOX_PREFS` to the
+// preferences of the call (a value in the call wins).
 export function loadPlaywright() {
   const dir = process.env.PLAYWRIGHT_DIR || "/private/tmp/aiia-pw";
   if (!fs.existsSync(path.join(dir, "package.json"))) {
     throw new Error(`no Playwright in ${dir}: mkdir -p ${dir} && cd ${dir} && npm i playwright@1.64.0`);
   }
-  return createRequire(path.join(dir, "package.json"))("playwright");
+  const playwright = createRequire(path.join(dir, "package.json"))("playwright");
+  const { firefox } = playwright;
+  if (!firefox.launch.addsFirefoxPrefs) {
+    const launch = firefox.launch.bind(firefox);
+    firefox.launch = (options = {}) => launch({ ...options, firefoxUserPrefs: { ...FIREFOX_PREFS, ...options.firefoxUserPrefs } });
+    firefox.launch.addsFirefoxPrefs = true;
+  }
+  return playwright;
 }
 
 export function freePort() {
@@ -67,47 +93,108 @@ export function freePort() {
 // The two pages run different files, so one line never reads the same on both. The place is cut
 // off, which leaves `[JavaScript Warning: "text"]`. Chromium and WebKit print no place.
 //
-// Two lines of Firefox are left out, and the number of lines left out is printed with K-02.
-//   - The notification manager makes its AudioContext when the page starts, before any gesture.
-//     The old page does it (`notification-manager.js`), the Rust page does it at the same moment
-//     (S8 checks that), and Firefox says so for each page. Chromium and WebKit print nothing.
-//   - The Juggler of the harness says once that it forced a layout.
+// Two lines of Firefox are left out. K-02 prints how many were left out, on the Rust pages and on
+// the other pages (`K-02 left out`). A line that is left out never reaches a check, so each one has
+// a cause that is not the page and a bound that a page which caused it would break.
+//   - The notification manager makes its AudioContext when the page starts, and Firefox says that
+//     the context was prevented from starting: one line for each load of a page, from
+//     `notification-manager.js` on the old page and from `app.js` (the glue of the Rust page) on
+//     the Rust page. A script that reloads a page, or goes to other addresses in it, gets one line
+//     for each load. Chromium and WebKit print nothing. S8 compares the `audio-context` notes of the
+//     two pages at the start of each scenario (S8-init), in every engine, so a Rust page that made
+//     more or fewer contexts than the old page fails there. The bound is `parity`: no Rust page
+//     prints more of this line on one page than the most that one other page printed in the run
+//     (one, when the run has no other page). K-02 counts a Rust page that prints more as a warning
+//     that no check allowed.
+//   - The Juggler of the harness says that it forced a layout, now and then. The count has the
+//     bound `max` in a run. A page that forced a layout at each load would print it dozens of
+//     times, so a line beyond `max` is not left out and K-02 counts it.
 const PLACE = / \{file: "[^"]*" line: \d+\}\]$/;
 const LEFT_OUT = [
   {
     engine: "firefox",
     pattern: /^\[JavaScript Warning: "An AudioContext was prevented from starting automatically\. It must be created or resumed after a user gesture on the page\."/,
-    reason: "the AudioContext that both pages make at the start",
+    reason: "the AudioContext that both pages make when they load",
     count: 0,
+    max: Infinity,
+    parity: true,
   },
   {
     engine: "firefox",
     pattern: /^\[JavaScript Warning: "Layout was forced before the page was fully loaded\./,
-    reason: "the layout that the Juggler of the harness forces",
+    reason: "the layout that the Juggler of the harness forces, at most 3 in a run",
     count: 0,
+    max: 3,
   },
 ];
 
 export const engineOf = (page) => page.context().browser().browserType().name();
 
-// `{ type, text }` of a console message as the checks read it, or null for a line that is left
-// out. The text of a Firefox line has no place.
-export function consoleEntry(engine, message) {
+// Chromium and WebKit write this line for each request that fails, with the status or the network
+// error after it. Firefox does not write it.
+export const FAILED_LOAD = /^Failed to load resource: /;
+
+// The path and query of the request behind a "Failed to load resource" entry. The entry keeps the
+// text of the engine as it is, so that a check which compares two pages reads the same text, and
+// the route lives here.
+const ROUTES = new WeakMap();
+
+function routeOf(address) {
+  // A blob address has the id of one object, which changes from run to run.
+  if (address.startsWith("blob:")) return "blob:";
+  try {
+    const url = new URL(address);
+    return url.pathname + url.search;
+  } catch {
+    return address;
+  }
+}
+
+// What K-02 matches an allowance against. It is the text of the entry, and for a failed request it
+// goes on with ` @ ` and the route of the request, for example
+// `Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ /api/tasks`.
+// An allowance for a failed request names the route that the test makes fail, so a failure of any
+// other request stays a finding.
+export function noiseText(entry) {
+  const route = ROUTES.get(entry);
+  return route === undefined ? entry.text : `${entry.text} @ ${route}`;
+}
+
+// `{ entry }` for a console message as the checks read it, or `{ left }` for a line that is left
+// out. The text of a Firefox line has no place. `seen` is the count of each left-out line of one
+// page, and it is null when the caller has no page.
+function classify(engine, message, seen) {
   let text = message.text();
   if (engine === "firefox") text = text.replace(PLACE, "]");
   const left = LEFT_OUT.find((item) => item.engine === engine && item.pattern.test(text));
-  if (left) {
+  if (left && left.count < left.max) {
     left.count += 1;
-    return null;
+    if (seen) seen.set(left, (seen.get(left) || 0) + 1);
+    return { entry: null, left };
   }
-  return { type: message.type(), text };
+  const entry = { type: message.type(), text };
+  // Chromium and WebKit give the line for a failed request the address of the request as its location.
+  const address = message.location().url;
+  if (address && FAILED_LOAD.test(text)) ROUTES.set(entry, routeOf(address));
+  return { entry, left: null };
 }
+
+// `{ type, text }` of a console message as the checks read it, or null for a line that is left
+// out.
+export function consoleEntry(engine, message) {
+  return classify(engine, message, null).entry;
+}
+
+// The lines that were left out of each page: page -> Map(item of `LEFT_OUT` -> count).
+const LEFT_PAGES = new Map();
 
 // Hand each console entry of `page` to `handler`, as `consoleEntry` makes it.
 export function onConsole(page, handler) {
   const engine = engineOf(page);
+  const seen = new Map();
+  LEFT_PAGES.set(page, seen);
   page.on("console", (message) => {
-    const entry = consoleEntry(engine, message);
+    const { entry } = classify(engine, message, seen);
     if (entry !== null) handler(entry);
   });
 }
@@ -398,6 +485,11 @@ const WASM_FILES = {
 //   state.shells: name -> { html, csp }. `GET /` answers the shell named by `state.variant`. When
 //     there is none, `/` goes to the backend.
 //   state.log: every request, as { method, path, search }.
+//   state.streams: every event stream (`/api/events`) that the proxy passed through, as
+//     { path, openedAt, endedAt, by }. `by` is null while the stream is open, then `browser` (the
+//     browser closed the line first), `backend end` (the backend finished the answer), `backend
+//     close` or `backend cut` (the backend closed the line, with the answer complete or not).
+//     A console line about an interrupted stream is read against it.
 //   state.patches: path -> (json) => json. The answer of the backend for that path is read as
 //     JSON and replaced by the result.
 //   hold(path): the answers for `path` wait until the returned function is called. The request
@@ -405,7 +497,7 @@ const WASM_FILES = {
 //   serveWasm: serve the WebAssembly files of `wasmDir` here. Pass false when the backend serves
 //     them itself, as the Rust server does.
 export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true } = {}) {
-  const state = { shells: new Map(), variant: "auto", log: [], gates: new Map(), patches: new Map() };
+  const state = { shells: new Map(), variant: "auto", log: [], streams: [], gates: new Map(), patches: new Map() };
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
     state.log.push({ method: req.method, path: url.pathname, search: url.search });
@@ -446,6 +538,16 @@ export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true } = {
             answer.on("close", () => {
               if (!answer.complete) res.destroy();
             });
+            if (url.pathname === "/api/events") {
+              const stream = { path: req.url, openedAt: Date.now(), endedAt: null, by: null };
+              state.streams.push(stream);
+              const ended = (by) => {
+                if (stream.by === null) Object.assign(stream, { by, endedAt: Date.now() });
+              };
+              res.on("close", () => ended("browser"));
+              answer.on("end", () => ended("backend end"));
+              answer.on("close", () => ended(answer.complete ? "backend close" : "backend cut"));
+            }
             return;
           }
           const chunks = [];
@@ -490,17 +592,39 @@ export function startProxy(backend, { wasmDir = WASM_DIR, serveWasm = true } = {
 
 // ---- the page ------------------------------------------------------------------------------
 
-// K-02: what the Rust pages of this process printed. `openPage` keeps the logs of each page it
-// opens. A page that printed a line that starts with `[aiia]` is a Rust page, since the old page
-// prints none. When the process ends, one line says how many console errors, console warnings and
-// page errors of the Rust pages no check allowed, and `tools/browser/run-all.sh` shows it under
-// the result of the script. A check that allows a line (a failure that the test injects, a line
-// that the old page prints too) calls `allowNoise`, which takes the line out of that count.
+// K-02: what the Rust pages of this process printed. `trackPage` keeps the logs of a page, and
+// `openPage` calls it for each page it opens. A page that printed a line that starts with `[aiia]`
+// is a Rust page, since the old page prints none. A Rust page that prints no such line (the offline
+// page, a page that cannot start) says so with `{ rust: true }`. When the process ends, one line
+// says how many console errors, console warnings and page errors of the Rust pages no check
+// allowed, and `tools/browser/run-all.sh` shows it under the result of the script.
+//
+// A script allows a line that it provokes on purpose (a failure that the test injects, a line that
+// the old page prints too). The three ways go from wide to narrow, and a script takes the narrowest
+// that fits:
+//   allowNoise(pattern, reason)          every Rust page of the process
+//   allowNoiseIn(logs, pattern, reason)  the one page that `logs` belongs to
+//   explainNoise(reason, explain)        the lines of a page that `explain(logs)` returns
+// The lines that an allowance covered are printed at the end with its reason, so the log shows
+// what each allowance hid.
 const OPENED = [];
+const PAGE_LOGS = new Map(); // page -> logs, for the pages that `trackPage` keeps
 const ALLOWED_NOISE = [];
+const EXPLAINERS = [];
 
 export function allowNoise(pattern, reason) {
   ALLOWED_NOISE.push({ pattern, reason });
+}
+
+export function allowNoiseIn(logs, pattern, reason) {
+  if (!logs.allowed) logs.allowed = [];
+  logs.allowed.push({ pattern, reason });
+}
+
+// `explain(logs)` returns the entries of `logs.console` that the test explains, for example the
+// lines that the answers of a limited route cause, as many as there were answers.
+export function explainNoise(reason, explain) {
+  EXPLAINERS.push({ reason, explain });
 }
 
 // The harness opens its contexts with `serviceWorkers: "block"`, and the page says so once for each
@@ -511,63 +635,115 @@ allowNoise(/Service Worker registration blocked by Playwright/, "the contexts of
 // fallback. The old page prints the same line.
 allowNoise(/^Audio context not initialized; trying fallback$/, "no gesture has unlocked audio in a headless page, and the old page prints the same line");
 
-// Chromium and WebKit write this line for each request that fails, with the status or the network
-// error after it. A script that makes the server fail or cuts the network on purpose allows it with
-// its own reason. Firefox does not write it.
-export const FAILED_LOAD = /^Failed to load resource: /;
+// The reason why K-02 allows `entry` of a page, or null. `explained` is what each explainer named
+// for that page.
+function allowanceOf(logs, entry, explained) {
+  const text = noiseText(entry);
+  const wide = ALLOWED_NOISE.find((item) => item.pattern.test(text));
+  if (wide) return wide.reason;
+  const own = (logs.allowed || []).find((item) => item.pattern.test(text));
+  if (own) return own.reason;
+  const named = explained.find((item) => item.lines.has(entry));
+  return named ? named.reason : null;
+}
 
 process.on("exit", () => {
-  const rustPages = OPENED.filter((logs) => logs.console.some((entry) => entry.text.startsWith("[aiia]")));
+  const rustPages = OPENED.filter((logs) => logs.rust || logs.console.some((entry) => entry.text.startsWith("[aiia]")));
   if (rustPages.length === 0) return;
   let errors = 0;
   let warnings = 0;
   let allowed = 0;
   let pageErrors = 0;
   const groups = new Map();
-  const note = (line) => {
-    const key = line.replace(/\d+/g, "#").slice(0, 240);
-    groups.set(key, (groups.get(key) || 0) + 1);
-  };
+  const covered = new Map();
+  const fold = (line) => line.replace(/\s+/g, " ").replace(/\d+/g, "#").slice(0, 260);
+  const bump = (map, key) => map.set(key, (map.get(key) || 0) + 1);
   for (const logs of rustPages) {
+    const explained = EXPLAINERS.map((item) => ({ reason: item.reason, lines: new Set(item.explain(logs)) }));
     for (const entry of logs.console) {
       if (entry.type !== "error" && entry.type !== "warning") continue;
-      if (ALLOWED_NOISE.some((item) => item.pattern.test(entry.text))) allowed += 1;
-      else {
+      const reason = allowanceOf(logs, entry, explained);
+      if (reason !== null) {
+        allowed += 1;
+        bump(covered, `${reason}\u0000${fold(`${entry.type}: ${noiseText(entry)}`)}`);
+      } else {
         if (entry.type === "error") errors += 1;
         else warnings += 1;
-        note(`${entry.type}: ${entry.text}`);
+        bump(groups, fold(`${entry.type}: ${noiseText(entry)}`));
       }
     }
     pageErrors += logs.errors.length;
-    for (const error of logs.errors) note(`page error: ${String(error).split("\n")[0]}`);
+    for (const error of logs.errors) bump(groups, `page error: ${fold(String(error).split("\n")[0])}`);
+  }
+  // The lines that an engine writes and no page controls (see `LEFT_OUT`) never reached a log. The
+  // line says how many pages of each kind had them. A line with `parity` is bound by the other pages:
+  // a Rust page that prints more of it on one page than the other pages do counts as a warning.
+  const rustSet = new Set(rustPages);
+  const leftOut = [];
+  for (const item of LEFT_OUT) {
+    if (item.count === 0) continue;
+    const kinds = { Rust: [], other: [] };
+    for (const [page, seen] of LEFT_PAGES) {
+      const n = seen.get(item) || 0;
+      if (n > 0) kinds[rustSet.has(PAGE_LOGS.get(page)) ? "Rust" : "other"].push(n);
+    }
+    const bound = item.parity ? Math.max(1, ...kinds.other) : null;
+    const most = Math.max(0, ...kinds.Rust);
+    if (bound !== null && most > bound) {
+      warnings += 1;
+      bump(groups, `warning: left out in ${item.engine} (${item.reason}): a Rust page printed ${most} lines, and a Rust page may print ${bound}`);
+    }
+    leftOut.push({ item, kinds, bound });
   }
   // The lines come first, most frequent first with digits folded, so that the summary stays the
   // last `K-02` line of the log.
   for (const [line, count] of [...groups].sort((a, b) => b[1] - a[1]).slice(0, 15)) console.log(`K-02 not allowed x${count}: ${line}`);
-  // The lines that an engine writes and no page controls (see `LEFT_OUT`) never reached a log.
-  for (const item of LEFT_OUT) if (item.count > 0) console.log(`K-02 left out in ${item.engine} x${item.count}: ${item.reason}`);
+  for (const { item, kinds, bound } of leftOut) {
+    const show = (list) => `${list.length} pages, ${list.reduce((sum, n) => sum + n, 0)} lines, at most ${Math.max(0, ...list)} on one page`;
+    const limit = bound === null ? "" : `; a Rust page may print ${bound} on one page`;
+    console.log(`K-02 left out in ${item.engine} x${item.count} (${item.reason}): Rust pages: ${show(kinds.Rust)}; other pages: ${show(kinds.other)}${limit}`);
+  }
+  // What each allowance hid, so that a reader can see whether it hid more than its reason says.
+  for (const [key, count] of [...covered].sort((a, b) => b[1] - a[1]).slice(0, 40)) {
+    const [reason, line] = key.split("\u0000");
+    console.log(`K-02 allowed x${count} (${reason}): ${line}`);
+  }
   console.log(`K-02 Rust-page console: ${errors} errors, ${warnings} warnings and ${pageErrors} page errors that no check allowed; ${allowed} lines allowed; ${rustPages.length} Rust pages`);
 });
 
-// Open `url` in a new page of `context`. Returns { page, logs } where `logs` collects the console
-// messages, the page errors and the failed requests. Unless `waitStarted` is false, the call
-// waits up to `timeoutMs` for the console line `[aiia] started` and fails without it.
-export async function openPage(context, url, { waitStarted = true, timeoutMs = 20000 } = {}) {
-  const page = await context.newPage();
-  const logs = { console: [], errors: [], failed: [] };
+// Keep the console entries, the page errors and the failed requests of `page` in a new `logs`,
+// which K-02 reads. `rust: true` says that the page is a Rust page even when it prints no line
+// that starts with `[aiia]`. `onEntry` sees each console entry as it comes.
+export function trackPage(page, { rust = false, onEntry = null } = {}) {
+  const logs = { console: [], errors: [], failed: [], rust };
   OPENED.push(logs);
-  let markStarted;
-  const started = new Promise((resolve) => {
-    markStarted = resolve;
-  });
+  PAGE_LOGS.set(page, logs);
   onConsole(page, (entry) => {
     logs.console.push(entry);
-    if (entry.text.startsWith("[aiia] started")) markStarted(entry.text);
+    if (onEntry) onEntry(entry);
   });
   page.on("pageerror", (error) => logs.errors.push(String(error)));
   page.on("requestfailed", (request) =>
     logs.failed.push({ url: request.url(), error: request.failure() && request.failure().errorText }),
   );
+  return logs;
+}
+
+// Open `url` in a new page of `context`. Returns { page, logs } where `logs` collects the console
+// messages, the page errors and the failed requests. Unless `waitStarted` is false, the call
+// waits up to `timeoutMs` for the console line `[aiia] started` and fails without it.
+export async function openPage(context, url, { waitStarted = true, timeoutMs = 20000, rust = false } = {}) {
+  const page = await context.newPage();
+  let markStarted;
+  const started = new Promise((resolve) => {
+    markStarted = resolve;
+  });
+  const logs = trackPage(page, {
+    rust,
+    onEntry: (entry) => {
+      if (entry.text.startsWith("[aiia] started")) markStarted(entry.text);
+    },
+  });
   await page.goto(url, { waitUntil: "load" });
   if (waitStarted) {
     const winner = await Promise.race([started, sleep(timeoutMs).then(() => null)]);

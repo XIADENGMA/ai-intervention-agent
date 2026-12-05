@@ -27,7 +27,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { FAILED_LOAD, allowNoise, captureConsole, holdColorScheme, loadPlaywright, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoiseIn, captureConsole, explainNoise, holdColorScheme, loadPlaywright, noiseText, openPage, skipWithoutOracle, sleep, startSite, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -35,8 +35,6 @@ skipWithoutOracle();
 
 // K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
 // a section injects. A line that no pattern names is listed at the end and counts as a finding.
-allowNoise(/^Sprout animation data failed to load: /, "a section aborts the request for the animation, and another serves a file that is not JSON");
-allowNoise(FAILED_LOAD, "the section that aborts the request for the animation");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s10-browser";
 
@@ -202,32 +200,39 @@ const call = (page, name, ...rest) =>
 // the feedback prompts three times when it starts (the first-load sequence of `api-usage.md`), the
 // old page as often as the Rust page, and this script loads a page of each kind for every row, so
 // the rows late in a minute get a 429 on that route. Both pages see it (the baseline run printed
-// the same console line for the old page in WebKit). The status is allowed for that route only: a
-// 429 line counts as allowed while this page has a 429 answer of the route that is not used up yet.
-// The old page also says it in its own words, one warning for each failed answer (`multi_task.js`,
-// `fetchFeedbackPromptsFresh`: "Failed to fetch feedback prompts; using in-memory defaults: Error:
-// HTTP 429"). WebKit prints that warning and may print no line for the status. Firefox prints an
-// Error argument as its class name, so its warning ends in "Error". The two kinds of line have each
-// their own count, and both counts are the number of 429 answers of the route.
+// the same console line for the old page in WebKit). `explained` names the lines of one page that
+// those answers cause: a line counts as explained while that page has a 429 answer of the route
+// that is not used up yet. `noise` leaves them out of the check, and `explainNoise` leaves the same
+// lines out of K-02, so a 429 of another route, or one more than the page was given, is a finding in
+// both. The old page also says it in its own words, one warning for each failed answer
+// (`multi_task.js`, `fetchFeedbackPromptsFresh`: "Failed to fetch feedback prompts; using in-memory
+// defaults: Error: HTTP 429"). WebKit prints that warning and may print no line for the status.
+// Firefox prints an Error argument as its class name, so its warning ends in "Error". The two kinds
+// of line have each their own count, and both counts are the number of 429 answers of the route.
 const LIMITED_ROUTE = "/api/get-feedback-prompts";
 const OLD_PROMPTS_WARNING = /^Failed to fetch feedback prompts; using in-memory defaults:(?:[\s\S]*HTTP 429| Error$)/;
-allowNoise(/status of 429/i, `the oracle limits ${LIMITED_ROUTE} and both pages ask for it three times at the start`);
-const noise = (logs) => {
+const onLimitedRoute = (entry) => (noiseText(entry).split(" @ ")[1] || "").split("?")[0] === LIMITED_ROUTE;
+const explained = (logs) => {
   const limited = ((logs.page && logs.page.limitedPaths) || []).filter((path) => path === LIMITED_ROUTE).length;
   let spareStatus = limited;
   let spareWarning = limited;
-  return logs.console.filter((entry) => {
-    if (!["error", "warning"].includes(entry.type)) return false;
-    if (spareStatus > 0 && /status of 429/i.test(entry.text)) {
+  const lines = new Set();
+  for (const entry of logs.console) {
+    if (!["error", "warning"].includes(entry.type)) continue;
+    if (spareStatus > 0 && /status of 429/i.test(entry.text) && onLimitedRoute(entry)) {
       spareStatus -= 1;
-      return false;
-    }
-    if (spareWarning > 0 && OLD_PROMPTS_WARNING.test(entry.text)) {
+      lines.add(entry);
+    } else if (spareWarning > 0 && OLD_PROMPTS_WARNING.test(entry.text)) {
       spareWarning -= 1;
-      return false;
+      lines.add(entry);
     }
-    return true;
-  });
+  }
+  return lines;
+};
+explainNoise(`the oracle limits ${LIMITED_ROUTE} and both pages ask for it three times at the start`, explained);
+const noise = (logs) => {
+  const lines = explained(logs);
+  return logs.console.filter((entry) => ["error", "warning"].includes(entry.type) && !lines.has(entry));
 };
 
 const themeState = (page) =>
@@ -498,6 +503,13 @@ async function openWaiting(context, running, kind, { theme = null, blockSprout =
     return opened;
   }
   const opened = await openNew(context, `${running.site.base}/`);
+  // The page says that the animation failed, and an aborted request adds the line of the engine.
+  // The allowances cover this page only.
+  if (badSprout) allowNoiseIn(opened.logs, /^Sprout animation data failed to load: the animation file is not JSON: expected value at line \d+ column \d+$/, "the section serves a file that is not JSON for the animation");
+  if (blockSprout) {
+    allowNoiseIn(opened.logs, /^Sprout animation data failed to load: the request to \/static\/lottie\/sprout\.json failed: (?:Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.)$/, "the section aborts the request for the animation");
+    allowNoiseIn(opened.logs, /^Failed to load resource: (?:net::ERR_FAILED|WebKit encountered an internal error) @ \/static\/lottie\/sprout\.json$/, "the section aborts the request for the animation");
+  }
   await opened.page.evaluate(() => {
     document.getElementById("no-content-container").style.display = "flex";
   });

@@ -40,28 +40,34 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { FAILED_LOAD, allowNoise, captureConsole, holdColorScheme, loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, allowNoiseIn, captureConsole, holdColorScheme, loadPlaywright, openPage, skipWithoutOracle, sleep, startRust, startSite, trackPage, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
 skipWithoutOracle();
 
-// K-02: the console lines that this script provokes on purpose. Each pattern names a failure that
-// a section injects. A line that no pattern names is listed at the end and counts as a finding.
-allowNoise(/^Load settings failed; using defaults: /, "a fault section answers the settings route with a broken body");
-allowNoise(/^Load settings from server failed; falling back to localStorage: /, "a fault section makes the settings load fail in each way that the page names");
-allowNoise(/^Load feedback config failed: /, "a fault section makes the load of the feedback config fail in each way that the page names");
-allowNoise(/^Sync notification config to server failed: /, "a fault section makes the sync fail in each way that the page names");
-allowNoise(/^Bark notification send failed: /, "a fault section makes the Bark push fail");
-allowNoise(/^Bark test notification failed: /, "a fault section makes the Bark test fail");
-allowNoise(/^Save feedback config failed: /, "a fault section makes the save of the feedback config fail in each way that the page names");
-allowNoise(/^Reset feedback config failed: /, "a fault section makes the reset of the feedback config fail in each way that the page names");
-allowNoise(/^Persist language preference failed: /, "a fault section makes the save of the language fail");
-allowNoise(/^open-config-file info fetch failed: /, "a fault section makes the question about the config file fail in each way that the page names");
-allowNoise(/^Open config file failed: /, "a fault section makes the opening of the config file fail in each way that the page names");
-allowNoise(/^network-base-url-status fetch failed: /, "a fault section makes the question about the network address fail in each way that the page names");
-allowNoise(/^The specified value "soon" cannot be parsed, or is out of range\./, "the test types text into the number box of the countdown, and Chromium warns about it");
-allowNoise(FAILED_LOAD, "a fault section makes the server answer 500");
+// K-02: the console lines that this script provokes on purpose. The flows of the `faults-*` sections
+// put `fetch` behind a table of canned answers, and the page names each failure that it meets with the
+// label of the request. `runFlow` allows these lines on the Rust page of such a flow only, so every
+// other section stays at zero. The lines after the list come from other sections. A line that no
+// pattern names is listed at the end and counts as a finding.
+const FAULT_LINES = [
+  /^Load settings failed; using defaults: /,
+  /^Load settings from server failed; falling back to localStorage: /,
+  /^Load feedback config failed: /,
+  /^Sync notification config to server failed: /,
+  /^Bark notification send failed: /,
+  /^Bark test notification failed: /,
+  /^Save feedback config failed: /,
+  /^Reset feedback config failed: /,
+  /^Persist language preference failed: /,
+  /^open-config-file info fetch failed: /,
+  /^Open config file failed: /,
+  /^network-base-url-status fetch failed: /,
+];
+allowNoise(/^Bark notification send failed: \{"message":"Could not send the Bark push\. Check your Bark settings\.","status":"error"\}$/, "the bark section pushes to an address that nobody serves, and the server answers that it could not send");
+allowNoise(/^Failed to load resource: the server responded with a status of 500 \(Internal Server Error\) @ \/api\/test-bark$/, "the bark section tests a push to an address that nobody serves, and the server answers 500");
+allowNoise(/^The specified value "soon" cannot be parsed, or is out of range\.$/, "the test types text into the number box of the countdown, and Chromium warns about it");
 
 const WORK = process.env.AIIA_BROWSER_WORK || "/private/tmp/aiia-ui-s9-browser";
 
@@ -379,6 +385,8 @@ async function runFlow(browser, kind, tag, flow, setup = {}) {
   try {
     const url = kind === "new" ? running.site.base : running.oracle.base;
     const opened = kind === "new" ? await openNew(context, `${url}/`) : await openOld(context, `${url}/`);
+    // The fault flows make requests fail on purpose, and the Rust page names each one in the console.
+    if (kind === "new" && setup.canned) for (const pattern of FAULT_LINES) allowNoiseIn(opened.logs, pattern, "a fault flow makes a request fail in each way that the page names");
     // Firefox drops the color scheme of the context for the old page (see `holdColorScheme`).
     if (await holdColorScheme(opened.page, extra && extra.colorScheme)) await settle(1200);
     const probe = new Probe(opened.page, browser.browserType().name());
@@ -1291,6 +1299,7 @@ async function detectFlow({ page, context, url }) {
   step("the default page", await read(page));
   for (const lang of ["zh-CN", "zh-TW", "en", "de", "auto"]) {
     const other = await context.newPage();
+    trackPage(other);
     await other.goto(`${url}/?lang=${lang}`, { waitUntil: "load" });
     await sleep(1800);
     step(`the address ?lang=${lang}`, await read(other));
