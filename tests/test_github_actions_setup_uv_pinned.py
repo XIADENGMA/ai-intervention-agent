@@ -52,6 +52,24 @@ def test_setup_uv_steps_pin_uv_version() -> None:
             )
 
 
+def test_every_tool_that_install_action_fetches_names_a_version() -> None:
+    """`tool: cargo-audit` takes the latest at run time; `tool: cargo-audit@0.23.0` does not.
+
+    A tool of the release path must not change between two runs of the same commit.
+    """
+    seen = 0
+    for workflow in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        text = workflow.read_text(encoding="utf-8")
+        for match in re.finditer(r"^\s+tool:\s*(?P<tool>.+?)\s*$", text, re.MULTILINE):
+            seen += 1
+            assert "@" in match.group("tool"), (
+                f"{workflow.name}: `tool: {match.group('tool')}` 没有固定版本"
+            )
+    assert seen >= 3, (
+        "the workflows lost their install-action steps, or this test lost its way"
+    )
+
+
 def test_harden_runner_workflows_grant_actions_read() -> None:
     for workflow in HARDEN_RUNNER_WORKFLOWS:
         text = workflow.read_text(encoding="utf-8")

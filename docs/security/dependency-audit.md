@@ -1,6 +1,6 @@
 # Dependency security audit
 
-`scripts/dependency_audit.py` is the one entry point for the npm dependency security check on a developer machine, in a pull request, and at release time. It audits the npm lockfile only. It does not audit the Rust crates or the Python tools. See [What the gate does not audit](#what-the-gate-does-not-audit).
+`scripts/dependency_audit.py` is the one entry point for the npm dependency security check on a developer machine, in a pull request, and at release time. It audits the npm lockfile only. The Rust crates are audited by `cargo audit`, a separate command (see [Rust crates](#rust-crates)). Nothing audits the Python tools. See [What the gate does not audit](#what-the-gate-does-not-audit).
 
 ```bash
 uv run python scripts/dependency_audit.py --gate local
@@ -8,12 +8,12 @@ uv run python scripts/dependency_audit.py --gate pr
 uv run python scripts/dependency_audit.py --gate release
 ```
 
-`make dependency-audit` runs the local form. The `tools` job of `.github/workflows/test.yml` runs the `pr` form. Every run ends with this note, so that nobody reads a pass as a result for the Rust crates:
+`make dependency-audit` runs the local form, then `cargo audit`. The `tools` job of `.github/workflows/test.yml` runs the `pr` form. The `build` job of `.github/workflows/release.yml` runs the `release` form and `cargo-audit audit`. Every run of the script ends with this note, so that nobody reads a pass as a result for the Rust crates:
 
 ```text
 [dependency-audit] gate=local
 [dependency-audit] PASS: npm audit has no unaccepted findings
-[dependency-audit] NOTE: Rust crates (Cargo.lock) are not audited: cargo-audit is not set up. A pass here says nothing about them. See the docstring of scripts/dependency_audit.py.
+[dependency-audit] NOTE: Rust crates (Cargo.lock) are not audited by this script. Run `cargo audit` for them (make dependency-audit does, and so does release.yml). A pass here says nothing about them.
 ```
 
 ## Gate levels
@@ -64,13 +64,22 @@ The valve exists because a tree-wide `brace-expansion` 5.x override broke the 1.
 
 None. Every affected copy lives in the `packages/vscode` dev toolchain (ESLint, Mocha, c8, the VS Code test runner). The Rust binary embeds no `node_modules`. The VSIX is built from an explicit file list with `vsce package --no-dependencies` (`scripts/package_vscode_vsix.mjs`), so no `node_modules` path can reach it.
 
+## Rust crates
+
+`cargo audit` checks `Cargo.lock` against the RustSec advisory database. It reads `.cargo/audit.toml`. Only a vulnerability fails it. A notice that is not a vulnerability (unmaintained, yanked) is printed and does not fail it.
+
+Two places run it:
+
+- `make dependency-audit`, after the npm audit. Install it first with `cargo install cargo-audit --locked`.
+- The `build` job of `release.yml`, before anything is published. The job installs a fixed version of the tool (`cargo-audit@0.23.0`), and it calls `cargo-audit audit` directly, because `cargo audit` would first look for the toolchain of `rust-toolchain.toml`, which that job does not install. The tool also runs `cargo -V` in the repository, to name the index directory of its yanked check. The step sets `RUSTUP_TOOLCHAIN=stable`, so that this call does not make rustup download the pinned toolchain (in a container: 34 s with the download, 14 s without).
+
+`test.yml` does not run it, so a pull request is not audited against RustSec. Dependabot opens monthly update pull requests for the `cargo` ecosystem, and GitHub Dependency Review checks the dependencies that a pull request adds.
+
+`.cargo/audit.toml` accepts two notices that were read: `chrono` (RUSTSEC-2026-0543, unmaintained) and `paste` (RUSTSEC-2024-0436, unmaintained). The file gives each one its reason and the event that brings it back. A new notice does not fail the job, but it prints. This repository keeps its logs free of warnings, so read the notice, then fix it or add it to the file with a reason.
+
+The tool also asks the crates.io index whether each locked version is yanked. It asks for every crate at once and gives each request 10 seconds. On a slow or proxied network some requests run out of time, and the tool prints `error: couldn't check if the package is yanked: registry: request could not be completed in the allotted timeframe`, once for each one. The exit code stays 0, and the advisory check is complete, because it reads a local copy of the database. Only the yanked flag of those crates was not checked. On the machine of the maintainer, behind a proxy, about 30 requests of 452 ran out of time on every run, with the USTC mirror of crates.io and with `index.crates.io` alike. In a Linux container on the same machine all 452 were answered, and the output had no `error:` line. If you see these lines, run the audit again from another network. `cargo audit --no-yanked` skips the yanked check.
+
 ## What the gate does not audit
-
-### Rust crates
-
-Nothing audits `Cargo.lock` against the RustSec advisory database. No workflow or hook runs `cargo audit` or `cargo deny`. The script prints the note above instead of a result. Dependabot opens monthly update pull requests for the `cargo` ecosystem, and GitHub Dependency Review checks the dependencies that a pull request adds. Neither one replaces an audit of the lockfile.
-
-The docstring of `scripts/dependency_audit.py` lists the steps that close the gap.
 
 ### Python tools
 

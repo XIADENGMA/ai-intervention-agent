@@ -271,8 +271,8 @@ jobs:
           merge-multiple: true
           path: dist/
 
-      # 五个平台各一个 wheel，不多不少；tag 推送时版本号必须与 tag 一致，
-      # 否则会把 1.9.2 的文件发到 v1.9.3 的名下。
+      # 五个平台各一个 wheel，不多不少，而且都是这个包的 wheel（名字 ai_intervention_agent-*-py3-none-<平台>）；
+      # tag 推送时版本号必须与 tag 一致，否则会把 1.9.2 的文件发到 v1.9.3 的名下。
       - name: 检查 wheel 的集合与版本
         env:
           TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
@@ -287,9 +287,9 @@ jobs:
           )
           ls -l dist
           for pattern in "${expected[@]}"; do
-            count="$(find dist -maxdepth 1 -name "*-${pattern}.whl" | wc -l | tr -d ' ')"
+            count="$(find dist -maxdepth 1 -name "ai_intervention_agent-*-py3-none-${pattern}.whl" | wc -l | tr -d ' ')"
             if [ "$count" != "1" ]; then
-              echo "::error::平台 ${pattern} 应该有一个 wheel，实际有 ${count} 个"
+              echo "::error::平台 ${pattern} 应该有一个 ai_intervention_agent-*-py3-none-${pattern}.whl，实际有 ${count} 个"
               exit 1
             fi
           done
@@ -322,13 +322,20 @@ jobs:
 
       # Rust 依赖的 RustSec 审计。只有漏洞会让这一步失败；已知并记录过的
       # 「不再维护」提示写在 .cargo/audit.toml 里，每条带理由。
+      # 固定版本，和这个文件里的其它工具一样（该版本在这个 install-action 的清单里，下载带校验和）。
+      # 升级时改这里，并在本机跑一次 `cargo-audit audit`。
       - name: 安装 cargo-audit
         uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
         with:
-          tool: cargo-audit
+          tool: cargo-audit@0.23.0
 
       # 直接调 cargo-audit：这个任务没装 rust-toolchain.toml 里的工具链，`cargo audit` 会先去找它。
+      # 工具自己也会在仓库根目录跑一次 `cargo -V`（查「已撤回」时要用它给 crates.io 的索引目录起名）。
+      # 在 rust-toolchain.toml 旁边，rustup 会为这一次调用下载并装上固定的工具链（连同 clippy、rustfmt
+      # 与 wasm 目标）。`RUSTUP_TOOLCHAIN` 让这一次调用用 runner 自带的 stable，不下载任何东西。
       - name: 依赖安全审计（cargo-audit，Cargo.lock）
+        env:
+          RUSTUP_TOOLCHAIN: stable
         run: cargo-audit audit
 
       - name: 依赖安全审计（npm，release gate）

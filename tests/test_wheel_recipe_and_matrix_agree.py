@@ -136,6 +136,91 @@ def test_the_build_job_expects_exactly_the_wheels_that_the_legs_make() -> None:
     assert expected == set(WHEEL_TAGS.values())
 
 
+class TestTheWheelSetCheckOfTheBuildJob:
+    """The shell of the step "检查 wheel 的集合与版本", run on file names that I make up.
+
+    The step decides what reaches PyPI, so it is run for real on good and bad sets. Each bad
+    set is one thing wrong with an otherwise good set.
+    """
+
+    GOOD = (
+        "manylinux_2_28_x86_64",
+        "manylinux_2_28_aarch64",
+        "macosx_11_0_arm64",
+        "macosx_10_12_x86_64",
+        "win_amd64",
+    )
+
+    @staticmethod
+    def names(version: str = "1.9.2", stem: str = "ai_intervention_agent") -> list[str]:
+        return [
+            f"{stem}-{version}-py3-none-{platform}.whl"
+            for platform in TestTheWheelSetCheckOfTheBuildJob.GOOD
+        ]
+
+    @staticmethod
+    def check(
+        tmp_path: Path, names: list[str], tag: str = ""
+    ) -> subprocess.CompletedProcess[str]:
+        steps = release()["jobs"]["build"]["steps"]
+        script = next(
+            s["run"] for s in steps if s.get("name") == "检查 wheel 的集合与版本"
+        )
+        dist = tmp_path / "dist"
+        dist.mkdir()
+        for name in names:
+            (dist / name).write_bytes(b"")
+        env = {**os.environ, "TAG_NAME": tag}
+        return subprocess.run(
+            ["bash", "-c", script],
+            cwd=tmp_path,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_the_five_wheels_of_this_package_pass_with_and_without_a_tag(
+        self, tmp_path: Path
+    ) -> None:
+        assert self.check(tmp_path, self.names()).returncode == 0
+        again = tmp_path / "again"
+        again.mkdir()
+        assert self.check(again, self.names(), tag="v1.9.2").returncode == 0
+
+    def test_a_version_that_is_not_the_tag_is_refused(self, tmp_path: Path) -> None:
+        result = self.check(tmp_path, self.names("1.9.2"), tag="v1.9.3")
+        assert result.returncode == 1
+        assert "tag 是 v1.9.3" in result.stdout
+
+    def test_a_missing_platform_is_refused(self, tmp_path: Path) -> None:
+        result = self.check(tmp_path, self.names()[:-1])
+        assert result.returncode == 1
+        assert "win_amd64" in result.stdout
+
+    def test_two_wheels_for_one_platform_are_refused(self, tmp_path: Path) -> None:
+        names = [
+            *self.names(),
+            "ai_intervention_agent-1.9.2-py3-none-macosx_14_0_arm64.whl",
+        ]
+        result = self.check(tmp_path, names)
+        assert result.returncode == 1
+        assert "实际有 2 个" in result.stdout
+
+    def test_a_wheel_of_another_package_is_refused(self, tmp_path: Path) -> None:
+        names = [*self.names(), "other-1.9.2-py3-none-any.whl"]
+        result = self.check(tmp_path, names)
+        assert result.returncode == 1
+        assert "实际有 6 个" in result.stdout
+
+    def test_five_wheels_with_the_name_of_another_package_are_refused(
+        self, tmp_path: Path
+    ) -> None:
+        result = self.check(tmp_path, self.names(stem="not_this_package"))
+        assert result.returncode == 1
+        assert "ai_intervention_agent-*-py3-none-" in result.stdout
+
+
 def test_a_leg_smoke_tests_its_wheel_before_it_uploads_it() -> None:
     steps = release()["jobs"]["wheels"]["steps"]
     names = [s.get("name", "") for s in steps]
