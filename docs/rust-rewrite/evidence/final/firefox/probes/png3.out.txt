@@ -1,0 +1,51 @@
+engine firefox 157.0
+  about:blank page (setContent)
+    16x16 opaque                             IHDR,IDAT,IEND
+    120x120 opaque                           IHDR,IDAT,IEND
+    120x120 half transparent                 IHDR,IDAT,IEND
+    120x120 empty                            IHDR,IDAT,IEND
+    120x120 opaque, willReadFrequently       IHDR,IDAT,IEND
+    120x120 opaque, alpha false              IHDR,IDAT,IEND
+    120x120 after getImageData               IHDR,IDAT,IEND
+  http page on 127.0.0.1
+    16x16 opaque                             IHDR,IDAT,deBG,IEND
+    120x120 opaque                           IHDR,IDAT,deBG,IEND
+    120x120 half transparent                 IHDR,IDAT,deBG,IEND
+    120x120 empty                            IHDR,IDAT,deBG,IEND
+    120x120 opaque, willReadFrequently       IHDR,IDAT,deBG,IEND
+    120x120 opaque, alpha false              IHDR,IDAT,deBG,IEND
+    120x120 after getImageData               IHDR,IDAT,deBG,IEND
+engine chromium 156.0.8078.4
+  about:blank page (setContent)
+    16x16 opaque                             IHDR,IDAT,IDAT,IEND
+    120x120 opaque                           IHDR,IDAT,IDAT,IEND
+    120x120 half transparent                 IHDR,IDAT,IDAT,IEND
+    120x120 empty                            IHDR,IDAT,IDAT,IEND
+    120x120 opaque, willReadFrequently       IHDR,IDAT,IDAT,IEND
+    120x120 opaque, alpha false              IHDR,IDAT,IDAT,IEND
+    120x120 after getImageData               IHDR,IDAT,IDAT,IEND
+  http page on 127.0.0.1
+    16x16 opaque                             IHDR,IDAT,IDAT,IEND
+    120x120 opaque                           IHDR,IDAT,IDAT,IEND
+    120x120 half transparent                 IHDR,IDAT,IDAT,IEND
+    120x120 empty                            IHDR,IDAT,IDAT,IEND
+    120x120 opaque, willReadFrequently       IHDR,IDAT,IDAT,IEND
+    120x120 opaque, alpha false              IHDR,IDAT,IDAT,IEND
+    120x120 after getImageData               IHDR,IDAT,IDAT,IEND
+engine webkit 27.2
+  about:blank page (setContent)
+    16x16 opaque                             IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 opaque                           IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 half transparent                 IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 empty                            IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 opaque, willReadFrequently       IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 opaque, alpha false              IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 after getImageData               IHDR,sRGB,eXIf,IDAT,IEND
+  http page on 127.0.0.1
+    16x16 opaque                             IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 opaque                           IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 half transparent                 IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 empty                            IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 opaque, willReadFrequently       IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 opaque, alpha false              IHDR,sRGB,eXIf,IDAT,IEND
+    120x120 after getImageData               IHDR,sRGB,eXIf,IDAT,IEND

@@ -1,0 +1,24 @@
+oracle on http://127.0.0.1:57508, static copy on http://127.0.0.1:57512, wasm version d6a14c74a666
+[chromium] A-10 FAIL  task page, success: a toast shows within a frame  (shown at 374 ms (the style change at 374 ms, the first sample at 429 ms))
+[chromium] A-10 pass  task page, success: the toast hides after 1.8 s  (hidden at 2288 ms)
+[chromium] A-09 pass  the pill has role=status, aria-live=polite, one element, in <body>  ({"role":"status","live":"polite","parent":"BODY","count":1,"text":"Saved"})
+[chromium] A-10 pass  task page, success: no inline text
+[chromium] A-10 pass  task page, warning: the same pill shows the new text for 1.8 s
+[chromium] A-10 pass  task page, info: shows nowhere
+[chromium] A-10 pass  task page, error: inline in #status-message, hides after 10 s  (shown 0 hidden 10452 class status-message status-error)
+[chromium] A-11 pass  settings open, success: toast, hides after 1.8 s  (hidden at 2222)
+[chromium] A-11 FAIL  settings open, error: toast, hides after 6 s  (hidden at 6503)
+[chromium] A-04 pass  no console error or warning while the statuses ran on the task page  ([])
+[chromium] A-10 pass  waiting page, success: inline in #no-content-status-message with the class of the kind  (class status-message status-success)
+[chromium] A-10 pass  waiting page, success: hides after 3000 ms or so  (hidden at 3435)
+[chromium] A-10 pass  waiting page, warning: inline in #no-content-status-message with the class of the kind  (class status-message status-warning)
+[chromium] A-10 pass  waiting page, warning: hides after 5000 ms or so  (hidden at 5409)
+[chromium] A-10 pass  waiting page, error: hides after 10 s  (hidden at 10417)
+[chromium] A-10 pass  waiting page, info: stays
+[chromium] A-11 pass  paste dialog open on the waiting page, warning: toast, not inline
+[chromium] A-04 pass  no console error or warning while the statuses ran on the waiting page  ([])
+
+16 of 18 checks pass. Report: /private/tmp/s1-control/work-chromium/report.json
+FAIL [chromium] A-10 task page, success: a toast shows within a frame  shown at 374 ms (the style change at 374 ms, the first sample at 429 ms)
+FAIL [chromium] A-11 settings open, error: toast, hides after 6 s  hidden at 6503
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 2 Rust pages

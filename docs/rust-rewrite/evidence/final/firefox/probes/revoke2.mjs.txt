@@ -1,0 +1,26 @@
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/ui-dev/lib.mjs";
+const pw = loadPlaywright();
+for (const name of (process.argv[2] || "firefox,chromium,webkit").split(",")) {
+  const browser = await pw[name].launch();
+  const page = await browser.newPage();
+  await page.goto("about:blank");
+  const out = await page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 8; canvas.height = 8;
+    canvas.getContext("2d").fillRect(0, 0, 8, 8);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    const load = (url) => new Promise((resolve) => { const image = new Image(); image.onload = () => resolve(true); image.onerror = () => resolve(false); image.src = url; });
+    const bust = (url) => `${url}#alive-${Math.random().toString(36).slice(2)}`;
+    const url = URL.createObjectURL(blob);
+    const live = { plain: await load(url), bust: await load(bust(url)), bust2: await load(bust(url)) };
+    // also: the url that the page showed in an <img> in the document
+    const img = document.createElement("img"); img.src = url; document.body.append(img); await new Promise((r) => (img.onload = r));
+    live.afterImg = await load(bust(url));
+    URL.revokeObjectURL(url);
+    await new Promise((r) => setTimeout(r, 200));
+    const dead = { plain: await load(url), bust: await load(bust(url)) };
+    return { live, dead };
+  });
+  console.log(name, browser.version(), JSON.stringify(out));
+  await browser.close();
+}

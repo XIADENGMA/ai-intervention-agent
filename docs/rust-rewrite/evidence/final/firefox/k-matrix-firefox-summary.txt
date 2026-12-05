@@ -1,0 +1,2 @@
+k_matrix firefox 108/108
+  K-02 no Rust page was opened through openPage

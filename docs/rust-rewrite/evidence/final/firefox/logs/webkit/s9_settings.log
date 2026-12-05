@@ -1,0 +1,347 @@
+[webkit] G-01 pass  the dialog is closed at the start
+[webkit] G-01 pass  a click on the gear shows the panel and marks the other blocks inert at once
+[webkit] G-01 pass  the focus is on the close button after 50 ms
+[webkit] G-01 pass  70 Tab presses stay in the dialog, in the same order
+[webkit] G-01 pass  Shift+Tab goes back through the same ring
+[webkit] G-01 pass  Shift+Tab on the first control goes to the last
+[webkit] G-01 pass  Tab on the last control goes to the first
+[webkit] G-01 pass  Escape while an input method composes does not close
+[webkit] G-01 pass  key code 229 does not close
+[webkit] G-01 pass  Escape closes, lifts the marks and gives the focus back to the gear
+[webkit] G-01 pass  Escape with the dialog closed does nothing
+[webkit] G-01 pass  a second click on the gear while open leaves it open
+[webkit] G-01 pass  a click on the backdrop closes
+[webkit] G-01 pass  the close button closes and the focus returns to the gear
+[webkit] G-01 pass  the focus goes back to the element that held it before the click
+[webkit] G-01 pass  a Bark test with no key shows a warning toast and sends nothing
+[webkit] G-01 pass  a reply reset shows a success toast
+[webkit] G-01 pass  the console holds the same warnings and errors in both pages
+[webkit] G-01 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[webkit] G-01 pass  the open dialog marks some blocks inert  (["div.header","div#task-tabs-container.task-tabs-container.hidden","div#aiia-tri-state-panel.aiia-tri-state-panel","div#no-content-container.no-content-container","div#content-container.content"])
+[webkit] G-01 pass  the panel is a modal dialog  ({"role":"dialog","modal":"true"})
+[webkit] G-01 pass  Tab leaves the dialog at the same steps as in the old page, and never in Chromium or Firefox  ({"old":[10,21,32,43,54,65],"new":[10,21,32,43,54,65]})
+[webkit] G-01 pass  the focus is on the close button  (button#settings-close-btn.settings-close-btn)
+[webkit] A-11 pass  a success toast stays about 1.8 s in both pages  ({"old":[1788,"Reply settings reset"],"new":[1786,"Reply settings reset"]})
+[webkit] A-11 pass  a warning toast stays about 1.8 s in both pages  ({"old":[1780,"Enter the Device Key first"],"new":[1791,"Enter the Device Key first"]})
+[webkit] G-02 pass  opening reads both settings
+[webkit] G-02 pass  notification-enabled = false
+[webkit] G-02 pass  notification-enabled = true
+[webkit] G-02 pass  web-notification-enabled = false
+[webkit] G-02 pass  web-notification-enabled = true
+[webkit] G-02 pass  auto-request-permission = false
+[webkit] G-02 pass  auto-request-permission = true
+[webkit] G-02 pass  sound-notification-enabled = false
+[webkit] G-02 pass  sound-notification-enabled = true
+[webkit] G-02 pass  sound-mute = true
+[webkit] G-02 pass  sound-mute = false
+[webkit] G-02 pass  sound-volume = "35"
+[webkit] G-02 pass  sound-volume = "100"
+[webkit] G-02 pass  mobile-vibrate = false
+[webkit] G-02 pass  mobile-vibrate = true
+[webkit] G-02 pass  bark-notification-enabled = true
+[webkit] G-02 pass  bark-device-key = "  abc123  "
+[webkit] G-02 pass  bark-url = "https://example.com/push"
+[webkit] G-02 pass  bark-icon = "https://example.com/i.png"
+[webkit] G-02 pass  bark-action = "url"
+[webkit] G-02 pass  bark-action = "copy"
+[webkit] G-02 pass  bark-url-template = "{base_url}/x?task_id={task_id}"
+[webkit] G-02 pass  bark-level = "timeSensitive"
+[webkit] G-02 pass  bark-level = "critical"
+[webkit] G-02 pass  bark-volume = "7"
+[webkit] G-02 pass  bark-volume = "99"
+[webkit] G-02 pass  bark-volume = "-3"
+[webkit] G-02 pass  bark-level = "passive"
+[webkit] G-02 pass  bark-sound = "alarm"
+[webkit] G-02 pass  bark-sound = "not a sound!"
+[webkit] G-02 pass  bark-call = true
+[webkit] G-02 pass  bark-subtitle = "  A subtitle  "
+[webkit] G-02 pass  bark-subtitle = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+[webkit] G-02 pass  bark-group = "group one"
+[webkit] G-02 pass  bark-image = "https://example.com/p.png"
+[webkit] G-02 pass  bark-image = "ftp://example.com/p.png"
+[webkit] G-02 pass  bark-markdown = true
+[webkit] G-02 pass  bark-is-archive = "always"
+[webkit] G-02 pass  bark-ttl = "3600"
+[webkit] G-02 pass  bark-ttl = "99999999999"
+[webkit] G-02 pass  bark-retract = true
+[webkit] G-02 pass  bark-notification-enabled = false
+[webkit] G-02 pass  bark-notification-enabled = true
+[webkit] G-02 pass  after a reload the dialog shows the same settings
+[webkit] G-02 pass  the console holds the same warnings and errors in both pages
+[webkit] G-02 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[webkit] G-02 pass  the controls are the same after a reload in the new page when they are in the old page  ({"old":false,"new":false})
+[webkit] G-02 pass  the saved copy in the browser is the same after a reload  ({"old":true,"new":true})
+[webkit] G-02 pass  the config file of the server holds the same notification keys
+[webkit] G-02 pass  a body has 25 camelCase keys from enabled to barkRetract  (["enabled","webEnabled","autoRequestPermission","soundEnabled","soundMute","soundVolume","mobileOptimized","mobileVibrate","barkEnabled","barkUrl","barkDeviceKey","barkIcon","barkAction","barkUrlTemplate","barkLevel","barkVolume","barkSound","barkCall","barkGroup","barkIsArchive","barkTtl","barkSubtitle","barkImage","barkMarkdown","barkRetract"])
+[webkit] G-02 pass  every change sent one request to the server, except the values that the page refuses, and the old page did the same  ({"old":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,1,1],"new":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,1,1]})
+[webkit] F-12 pass  with Bark off its fields are hidden
+[webkit] F-12 pass  ticking Bark shows its fields
+[webkit] F-12 pass  the critical level shows the volume
+[webkit] F-12 pass  another level hides the volume
+[webkit] F-12 pass  the action url shows the link fields
+[webkit] F-12 pass  the action none hides them
+[webkit] F-12 pass  the eye button shows the key box as text
+[webkit] F-12 pass  the eye button hides it again
+[webkit] F-12 pass  the test with no key says so and sends nothing
+[webkit] F-12 pass  the test sends the settings and shows the answer of the server
+[webkit] G-03 pass  a reset sends the defaults with the Bark address and key kept
+[webkit] G-03 pass  after a reload the defaults are still there
+[webkit] F-12 pass  the console holds the same warnings and errors in both pages
+[webkit] A-11 pass  an error toast stays about 6 s in both pages  ({"old":[5999,"Could not send the Bark push. Check your Bark settings."],"new":[5984,"Could not send the Bark push. Check your Bark settings."]})
+[webkit] A-11 pass  a warning toast stays about 1.8 s in both pages  ({"old":[1791,"Enter the Device Key first"],"new":[1788,"Enter the Device Key first"]})
+[webkit] F-12 pass  the test sent one request to /api/test-bark  (["{\"bark_url\":\"http://127.0.0.1:9/push\",\"bark_device_key\":\"fakekey123\",\"bark_icon\":\"\",\"bark_action\":\"none\",\"bark_url_template\":\"{base_url}/?task_id={task_id}\",\"bark_level\":\"passive\",\"bark_volume\":5,\"bark_sound\":\"\",\"bark_call\":false,\"bark_group\":\"\",\"bark_is_archive\":\"default\",\"bark_ttl\":0,\"bark_subtitle\":\"\",\"bark_image\":\"\",\"bark_markdown\":false}"])
+[webkit] G-03 pass  the reset sent the notification settings once  (["/api/update-notification-config"])
+[webkit] G-03 pass  the reset kept the Bark address and key and gave back the other defaults  ({"enabled":true,"webEnabled":true,"autoRequestPermission":true,"soundEnabled":true,"soundMute":false,"soundVolume":80,"mobileOptimized":true,"mobileVibrate":true,"barkEnabled":false,"barkUrl":"http://127.0.0.1:9/push","barkDeviceKey":"fakekey123","barkIcon":"","barkAction":"none","barkUrlTemplate":"{base_url}/?task_id={task_id}","barkLevel":"default","barkVolume":5,"barkSound":"","barkCall":false,"barkGroup":"","barkIsArchive":"default","barkTtl":0,"barkSubtitle":"","barkImage":"","barkMarkdown":false,"barkRetract":false})
+[webkit] F-01 pass  the four status rows hold the same markup where the dialog owns the inputs
+[webkit] F-01 pass  opening a second time keeps the rows
+[webkit] F-01 pass  the console holds the same warnings and errors in both pages
+[webkit] F-01 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[webkit] G-04 pass  countdown 90 is saved alone
+[webkit] G-04 pass  countdown 5000 is clamped to 3600 in the box and the body
+[webkit] G-04 pass  countdown 0 turns the countdown off
+[webkit] G-04 pass  a countdown that is no number goes back and saves nothing
+[webkit] G-04 pass  the mode rotate is saved
+[webkit] G-04 pass  typing the resubmit prompt is saved once
+[webkit] G-04 pass  two boxes within 800 ms are merged into one request
+[webkit] G-04 pass  a new followup row saves nothing
+[webkit] G-04 pass  a followup is typed into the first row
+[webkit] G-04 pass  a second row is added and typed
+[webkit] G-04 pass  the second row moves up
+[webkit] G-04 pass  the first row moves down
+[webkit] G-04 pass  a row is removed
+[webkit] G-04 pass  a preset row is added and its three boxes are typed
+[webkit] G-04 pass  the preset row is removed
+[webkit] G-04 pass  the add button stops at 20 rows
+[webkit] G-04 pass  before the reload a followup is typed
+[webkit] G-04 pass  after a reload the reply settings come back from the server
+[webkit] G-05 pass  the reply reset asks the server and reads again
+[webkit] G-04 pass  the console holds the same warnings and errors in both pages
+[webkit] G-04 pass  the first save is the countdown alone  ([{"method":"POST","path":"/api/update-feedback-config","body":"{\"frontend_countdown\":90}"}])
+[webkit] G-04 pass  5000 is clamped to 3600 in the field and in the body  ({"countdown":"3600","requests":[{"method":"POST","path":"/api/update-feedback-config","body":"{\"frontend_countdown\":3600}"}]})
+[webkit] G-04 pass  old: a save goes out about 800 ms after the last edit  ([802,800,801,800,801,800,801,800,800,801,801,802,802,801])
+[webkit] G-04 pass  new: a save goes out about 800 ms after the last edit  ([801,801,801,801,800,802,800,802,801,801,800,802,801,800])
+[webkit] G-04 pass  the reply settings are the same after a reload in the new page when they are in the old page  ({"old":false,"new":false})
+[webkit] G-04 pass  the config file of the server holds the same reply keys
+[webkit] G-05 pass  the reset is one POST to reset-feedback-config, and a new read if the answer has no defaults  (["POST /api/reset-feedback-config"])
+[webkit] G-09 pass  the dialog starts in English
+[webkit] G-09 pass  the language select goes to zh-CN
+[webkit] G-09 pass  the language select goes to zh-TW
+[webkit] G-09 pass  the language select goes to auto
+[webkit] G-09 pass  the language select goes to en
+[webkit] G-09 pass  the language select goes to zh-CN
+[webkit] G-09 pass  a row of the followup list is written again in the new language
+[webkit] G-09 pass  the console holds the same warnings and errors in both pages
+[webkit] G-09 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[webkit] G-09 pass  the page is not reloaded by a switch
+[webkit] G-09 pass  html lang follows each switch  (["zh-CN","zh-TW","en","en","zh-CN"])
+[webkit] G-10 pass  each switch sends one POST /api/update-language with the chosen word  ([["{\"language\":\"zh-CN\"}"],["{\"language\":\"zh-TW\"}"],["{\"language\":\"auto\"}"],["{\"language\":\"en\"}"],["{\"language\":\"zh-CN\"}"]])
+[webkit] G-11 pass  aiia:langchange fires once per switch  ([["zh-CN"],["zh-TW"],["en"],["en"],["zh-CN"]])
+[webkit] G-10 pass  the server keeps the last language  ({"old":"\"en\"","new":"\"en\""})
+[webkit] G-10 pass  stale: en is chosen while zh-TW still loads
+[webkit] G-10 pass  stale: the late locale does not win
+[webkit] G-10 pass  stale: the console holds the same warnings and errors in both pages
+[webkit] G-10 pass  stale: the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[webkit] G-10 pass  the file of zh-TW was held in both pages while en was chosen  ({"old":1,"new":1})
+[webkit] G-10 pass  a stale switch is ignored: no request for zh-TW, the page stays in en  ({"name":"the late locale does not win","requests":[],"lang":"en","configLang":"en","select":"en","events":["en"]})
+[webkit] G-13 pass  the default page
+[webkit] G-13 pass  the address ?lang=zh-CN
+[webkit] G-13 pass  the address ?lang=zh-TW
+[webkit] G-13 pass  the address ?lang=en
+[webkit] G-13 pass  the address ?lang=de
+[webkit] G-13 pass  the address ?lang=auto
+[webkit] G-02 pass  faults-load: the settings read gets a full config with odd values
+[webkit] G-02 pass  faults-load: the settings read gets an empty config
+[webkit] G-02 pass  faults-load: the settings read gets a config of nulls
+[webkit] G-02 pass  faults-load: the settings read gets a status that is not success
+[webkit] G-02 pass  faults-load: the settings read gets no config
+[webkit] G-02 pass  faults-load: the settings read gets a 500
+[webkit] G-02 pass  faults-load: the settings read gets a body that is not JSON
+[webkit] G-02 pass  faults-load: the settings read gets a JSON null
+[webkit] G-02 pass  faults-load: the settings read gets a network failure
+[webkit] G-02 pass  faults-load: the settings read gets a 500 and the saved copy is broken
+[webkit] G-02 pass  faults-load: the settings read gets a refusal with a status 200 and the saved copy is broken
+[webkit] G-02 pass  faults-load: the reply read gets a config with odd values
+[webkit] G-02 pass  faults-load: the reply read gets lists given as a text and an object
+[webkit] G-02 pass  faults-load: the reply read gets more rows than the limit
+[webkit] G-02 pass  faults-load: the reply read gets an empty config
+[webkit] G-02 pass  faults-load: the reply read gets no config
+[webkit] G-02 pass  faults-load: the reply read gets a status that is not success
+[webkit] G-02 pass  faults-load: the reply read gets a 500
+[webkit] G-02 pass  faults-load: the reply read gets a body that is not JSON
+[webkit] G-02 pass  faults-load: the reply read gets a JSON null
+[webkit] G-02 pass  faults-load: the reply read gets a network failure
+[webkit] G-02 pass  faults-load: the console holds the same warnings and errors in both pages
+[webkit] G-02 pass  faults-load: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[webkit] G-02 pass  faults-notify: the save gets a success
+[webkit] G-02 pass  faults-notify: the save gets a success that the file did not take
+[webkit] G-02 pass  faults-notify: the save gets a success that says persisted
+[webkit] G-02 pass  faults-notify: the save gets an error answer with a message
+[webkit] G-02 pass  faults-notify: the save gets an error status with a message
+[webkit] G-02 pass  faults-notify: the save gets an error status that is not JSON
+[webkit] G-02 pass  faults-notify: the save gets a success status that is not JSON
+[webkit] G-02 pass  faults-notify: the save gets an empty body
+[webkit] G-02 pass  faults-notify: the save gets a JSON null
+[webkit] G-02 pass  faults-notify: the save gets a status that is not success
+[webkit] G-02 pass  faults-notify: the save gets a network failure
+[webkit] G-02 pass  faults-notify: a failed save and a good one behind it
+[webkit] G-02 pass  faults-notify: a good save and a failed one behind it
+[webkit] G-02 pass  faults-notify: the console holds the same warnings and errors in both pages
+[webkit] G-02 pass  faults-notify: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[webkit] G-04 pass  faults-reply: the reply save gets a success
+[webkit] G-04 pass  faults-reply: the reply save gets a success that the file did not take
+[webkit] G-04 pass  faults-reply: the reply save gets an error answer with a message
+[webkit] G-04 pass  faults-reply: the reply save gets an error answer without a message
+[webkit] G-04 pass  faults-reply: the reply save gets an error status with a message
+[webkit] G-04 pass  faults-reply: the reply save gets an error status that is not JSON
+[webkit] G-04 pass  faults-reply: the reply save gets a success status that is not JSON
+[webkit] G-04 pass  faults-reply: the reply save gets a JSON null
+[webkit] G-04 pass  faults-reply: the reply save gets a network failure
+[webkit] G-04 pass  faults-reply: a failed reply save and a good one behind it
+[webkit] G-04 pass  faults-reply: a good reply save and a failed one behind it
+[webkit] G-04 pass  faults-reply: the reply reset gets defaults in the answer
+[webkit] G-04 pass  faults-reply: the reply reset gets a part of the defaults
+[webkit] G-04 pass  faults-reply: the reply reset gets defaults that are no object
+[webkit] G-04 pass  faults-reply: the reply reset gets no defaults, so the page reads again
+[webkit] G-04 pass  faults-reply: the reply reset gets defaults that the file did not take
+[webkit] G-04 pass  faults-reply: the reply reset gets an error answer with a message
+[webkit] G-04 pass  faults-reply: the reply reset gets an error status
+[webkit] G-04 pass  faults-reply: the reply reset gets an error status that is not JSON
+[webkit] G-04 pass  faults-reply: the reply reset gets a success status that is not JSON
+[webkit] G-04 pass  faults-reply: the reply reset gets a JSON null
+[webkit] G-04 pass  faults-reply: the reply reset gets a network failure
+[webkit] G-04 pass  faults-reply: the console holds the same warnings and errors in both pages
+[webkit] G-04 pass  faults-reply: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[webkit] G-10 pass  faults-language: the switch to zh-CN gets an error status
+[webkit] G-10 pass  faults-language: the switch to zh-TW gets a network failure
+[webkit] G-10 pass  faults-language: the switch to en gets a success that the file did not take
+[webkit] G-10 pass  faults-language: the switch to zh-CN gets a success status that is not JSON
+[webkit] G-10 pass  faults-language: the switch to en gets a success
+[webkit] G-10 pass  faults-language: the switch to zh-TW gets a JSON null
+[webkit] G-10 pass  faults-language: the switch to en gets a success that says persisted
+[webkit] G-10 pass  faults-language: the console holds the same warnings and errors in both pages
+[webkit] G-10 pass  faults-language: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[webkit] F-12 pass  faults-bark: the test gets a success
+[webkit] F-12 pass  faults-bark: the test gets a success without a message
+[webkit] F-12 pass  faults-bark: the test gets an error answer with a message
+[webkit] F-12 pass  faults-bark: the test gets an error answer without a message
+[webkit] F-12 pass  faults-bark: the test gets an error status with a message
+[webkit] F-12 pass  faults-bark: the test gets an error status that is not JSON
+[webkit] F-12 pass  faults-bark: the test gets a success status that is not JSON
+[webkit] F-12 pass  faults-bark: the test gets a network failure
+[webkit] F-12 pass  faults-bark: the console holds the same warnings and errors in both pages
+[webkit] F-12 pass  faults-bark: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[webkit] S9-open pass  faults-open: the editor check gets a 403
+[webkit] S9-open pass  faults-open: the editor check gets a 500
+[webkit] S9-open pass  faults-open: the editor check gets success false
+[webkit] S9-open pass  faults-open: the editor check gets a JSON null
+[webkit] S9-open pass  faults-open: the editor check gets a body that is not JSON
+[webkit] S9-open pass  faults-open: the editor check gets a network failure
+[webkit] S9-open pass  faults-open: the editor check gets no editor and no fallback
+[webkit] S9-open pass  faults-open: the editor check gets no editor and a fallback
+[webkit] S9-open pass  faults-open: the editor check gets an editor
+[webkit] S9-open pass  faults-open: the editor check gets an editor with no name
+[webkit] S9-open pass  faults-open: the editor check gets a name with no editor
+[webkit] S9-open pass  faults-open: the open button gets a success with an editor and a path
+[webkit] S9-open pass  faults-open: the open button gets a success with nothing else
+[webkit] S9-open pass  faults-open: the open button gets a success with another editor and path
+[webkit] S9-open pass  faults-open: the open button gets an error with a message
+[webkit] S9-open pass  faults-open: the open button gets an error with no message
+[webkit] S9-open pass  faults-open: the open button gets success false with a status 200
+[webkit] S9-open pass  faults-open: the open button gets a 403 that is not JSON
+[webkit] S9-open pass  faults-open: the open button gets a 200 that is not JSON
+[webkit] S9-open pass  faults-open: the open button gets a JSON null
+[webkit] S9-open pass  faults-open: the open button gets a network failure
+[webkit] S9-open pass  faults-open: a language switch asks the editor check again
+[webkit] S9-open pass  faults-open: the console holds the same warnings and errors in both pages
+[webkit] S9-open pass  faults-open: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[webkit] S9-base pass  faults-base: the address check gets ok
+[webkit] S9-base pass  faults-base: the address check gets no recommendation
+[webkit] S9-base pass  faults-base: the address check gets a loopback address and a LAN address
+[webkit] S9-base pass  faults-base: the address check gets a loopback address and no LAN address
+[webkit] S9-base pass  faults-base: the address check gets no address to reach
+[webkit] S9-base pass  faults-base: the address check gets another address and a LAN address
+[webkit] S9-base pass  faults-base: the address check gets success false
+[webkit] S9-base pass  faults-base: the address check gets a 500
+[webkit] S9-base pass  faults-base: the address check gets a JSON null
+[webkit] S9-base pass  faults-base: the address check gets a body that is not JSON
+[webkit] S9-base pass  faults-base: the address check gets a network failure
+[webkit] S9-base pass  faults-base: the copy button says what happened and goes back
+[webkit] S9-base pass  faults-base: the console holds the same warnings and errors in both pages
+[webkit] S9-base pass  faults-base: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[webkit] K-01 pass  desktop light, as it opens: both pages scroll through the dialog in as many views, of the same size
+[webkit] K-01 pass  desktop light, as it opens, view 1 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, as it opens, view 2 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, as it opens, view 3 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, as it opens, view 4 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, as it opens, view 5 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, as it opens: the console holds the same warnings and errors in both pages
+[webkit] K-01 pass  desktop light, folds open and Bark on: both pages scroll through the dialog in as many views, of the same size
+[webkit] K-01 pass  desktop light, folds open and Bark on, view 1 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, folds open and Bark on, view 2 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, folds open and Bark on, view 3 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, folds open and Bark on, view 4 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, folds open and Bark on, view 5 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, folds open and Bark on, view 6 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, folds open and Bark on, view 7 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, folds open and Bark on, view 8 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, folds open and Bark on, view 9 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, folds open and Bark on, view 10 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, folds open and Bark on, view 11 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop light, folds open and Bark on: the console holds the same warnings and errors in both pages
+[webkit] K-01 pass  desktop dark, as it opens: both pages scroll through the dialog in as many views, of the same size
+[webkit] K-01 pass  desktop dark, as it opens, view 1 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, as it opens, view 2 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, as it opens, view 3 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, as it opens, view 4 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, as it opens, view 5 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, as it opens: the console holds the same warnings and errors in both pages
+[webkit] K-01 pass  desktop dark, folds open and Bark on: both pages scroll through the dialog in as many views, of the same size
+[webkit] K-01 pass  desktop dark, folds open and Bark on, view 1 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, folds open and Bark on, view 2 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, folds open and Bark on, view 3 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, folds open and Bark on, view 4 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, folds open and Bark on, view 5 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, folds open and Bark on, view 6 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, folds open and Bark on, view 7 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, folds open and Bark on, view 8 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, folds open and Bark on, view 9 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, folds open and Bark on, view 10 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, folds open and Bark on, view 11 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[webkit] K-01 pass  desktop dark, folds open and Bark on: the console holds the same warnings and errors in both pages
+[webkit] K-01 pass  mobile light, as it opens: both pages scroll through the dialog in as many views, of the same size
+[webkit] K-01 pass  mobile light, as it opens, view 1 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, as it opens, view 2 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, as it opens, view 3 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, as it opens, view 4 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, as it opens: the console holds the same warnings and errors in both pages
+[webkit] K-01 pass  mobile light, folds open and Bark on: both pages scroll through the dialog in as many views, of the same size
+[webkit] K-01 pass  mobile light, folds open and Bark on, view 1 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, folds open and Bark on, view 2 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, folds open and Bark on, view 3 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, folds open and Bark on, view 4 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, folds open and Bark on, view 5 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, folds open and Bark on, view 6 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, folds open and Bark on, view 7 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, folds open and Bark on, view 8 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, folds open and Bark on, view 9 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile light, folds open and Bark on: the console holds the same warnings and errors in both pages
+[webkit] K-01 pass  mobile dark, as it opens: both pages scroll through the dialog in as many views, of the same size
+[webkit] K-01 pass  mobile dark, as it opens, view 1 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, as it opens, view 2 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, as it opens, view 3 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, as it opens, view 4 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, as it opens: the console holds the same warnings and errors in both pages
+[webkit] K-01 pass  mobile dark, folds open and Bark on: both pages scroll through the dialog in as many views, of the same size
+[webkit] K-01 pass  mobile dark, folds open and Bark on, view 1 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, folds open and Bark on, view 2 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, folds open and Bark on, view 3 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, folds open and Bark on, view 4 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, folds open and Bark on, view 5 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, folds open and Bark on, view 6 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, folds open and Bark on, view 7 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, folds open and Bark on, view 8 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, folds open and Bark on, view 9 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[webkit] K-01 pass  mobile dark, folds open and Bark on: the console holds the same warnings and errors in both pages
+
+344 of 344 checks pass. Report: /private/tmp/reg-runs-final2-webkit/webkit/s9_settings/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 39 lines allowed; 23 Rust pages

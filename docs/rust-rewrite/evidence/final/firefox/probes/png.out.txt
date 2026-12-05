@@ -1,0 +1,3 @@
+{"engine":"chromium 156.0.8078.4","samePixels":true,"twoCanvasesSameUrl":true,"twoPagesSameUrl":true,"chunkTypes":["IHDR","IDAT","IDAT","IEND"],"nonStandard":[]}
+{"engine":"webkit 27.2","samePixels":true,"twoCanvasesSameUrl":true,"twoPagesSameUrl":true,"chunkTypes":["IHDR","sRGB","eXIf","IDAT","IEND"],"nonStandard":["eXIf"]}
+{"engine":"firefox 157.0","samePixels":true,"twoCanvasesSameUrl":true,"twoPagesSameUrl":true,"chunkTypes":["IHDR","IDAT","IEND"],"nonStandard":[]}

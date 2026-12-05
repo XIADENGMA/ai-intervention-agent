@@ -1,0 +1,10 @@
+engine firefox 157.0
+old bare                                   {"theme":"light","first":{"light":true,"dark":false},"now":"light","title":"AI Intervention Agent"}
+old openPage                               {"theme":"light","first":{"light":true,"dark":false},"now":"light","title":"AI Intervention Agent"}
+rust bare                                  {"theme":"dark","first":{"light":false,"dark":true},"now":"dark","title":"AI Intervention Agent"}
+rust openPage                              {"theme":"dark","first":{"light":false,"dark":true},"now":"dark","title":"AI Intervention Agent"}
+old robots.txt bare                        {"theme":null,"first":{"light":true,"dark":false},"now":"light","title":""}
+rust same page, 127.0.0.1 -> localhost     {"theme":"dark","first":{"light":false,"dark":true},"now":"dark","title":"AI Intervention Agent"}
+old same page, 127.0.0.1 -> localhost      {"theme":"light","first":{"light":true,"dark":false},"now":"light","title":"AI Intervention Agent"}
+about:blank                                {"theme":null,"first":{"light":false,"dark":true},"now":"dark","title":""}
+data url                                   {"theme":null,"first":{"light":false,"dark":true},"now":"dark","title":"x"}

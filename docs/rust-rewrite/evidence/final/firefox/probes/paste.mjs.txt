@@ -1,0 +1,31 @@
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/ui-dev/lib.mjs";
+const pw = loadPlaywright();
+for (const name of (process.argv[2] || "firefox,chromium,webkit").split(",")) {
+  const browser = await pw[name].launch();
+  const page = await browser.newPage();
+  await page.setContent(`<textarea id="t"></textarea>`);
+  const out = await page.evaluate(() => {
+    const t = document.getElementById("t");
+    t.focus();
+    const seen = [];
+    t.addEventListener("paste", (e) => {
+      const cd = e.clipboardData;
+      seen.push({
+        has: !!cd,
+        types: cd ? Array.from(cd.types) : null,
+        text: cd ? cd.getData("text/plain").slice(0, 20) : null,
+        files: cd ? cd.files.length : null,
+        items: cd ? Array.from(cd.items).map((i) => `${i.kind}:${i.type}`) : null,
+      });
+    });
+    const dt = new DataTransfer();
+    dt.items.add(new File([new Uint8Array([1, 2, 3])], "a.png", { type: "image/png" }));
+    dt.setData("text/plain", "hello");
+    const ev = new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true });
+    const direct = ev.clipboardData ? { types: Array.from(ev.clipboardData.types), files: ev.clipboardData.files.length, same: ev.clipboardData === dt } : null;
+    document.activeElement.dispatchEvent(ev);
+    return { direct, seen };
+  });
+  console.log(name, browser.version(), JSON.stringify(out));
+  await browser.close();
+}

@@ -1,0 +1,9 @@
+engine firefox 157.0
+/plain                             context dark  -> first script dark, after emulateMedia dark, after reload first script dark
+/plain                             context light -> first script light, after emulateMedia light, after reload first script light
+/coop-unsafe-none                  context dark  -> first script dark, after emulateMedia dark, after reload first script dark
+/coop-unsafe-none                  context light -> first script light, after emulateMedia light, after reload first script light
+/coop-same-origin-allow-popups     context dark  -> first script light, after emulateMedia dark, after reload first script dark
+/coop-same-origin-allow-popups     context light -> first script light, after emulateMedia light, after reload first script light
+/coop-same-origin                  context dark  -> first script light, after emulateMedia dark, after reload first script dark
+/coop-same-origin                  context light -> first script light, after emulateMedia light, after reload first script light

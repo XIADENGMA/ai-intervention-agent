@@ -1,0 +1,39 @@
+import { loadPlaywright, startOracle, startRust } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+import fs from "node:fs";
+const pw = loadPlaywright();
+fs.mkdirSync("/private/tmp/ff-probe/csp-real-work", { recursive: true });
+const oracle = await startOracle({ work: "/private/tmp/ff-probe/csp-real-work/o" });
+const rust = await startRust({ work: "/private/tmp/ff-probe/csp-real-work/r" });
+const probe = () => {
+  const out = {};
+  for (const [name, fn] of [["eval", () => eval("1+1")], ["new Function", () => new Function("return 2")()], ["setTimeout string", () => { setTimeout("window.__t = 1", 0); return "scheduled"; }], ["wasm", () => new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]))]]) {
+    try { const v = fn(); out[name] = typeof v === "object" ? "allowed" : `allowed(${v})`; } catch (e) { out[name] = `blocked: ${e.name}`; }
+  }
+  return out;
+};
+for (const name of ["chromium", "webkit", "firefox"]) {
+  const browser = await pw[name].launch();
+  const row = { engine: `${name} ${browser.version()}` };
+  for (const [label, base] of [["oracle", oracle.base], ["rust", rust.base]]) {
+    const context = await browser.newContext({ serviceWorkers: "block" });
+    const page = await context.newPage();
+    const response = await page.goto(base + "/", { waitUntil: "load" });
+    const inPage = await page.evaluate(() => {
+      // A script that the page's own nonce lets run, so that the policy applies to what it does.
+      const nonce = (document.querySelector("script[nonce]") || {}).nonce;
+      const script = document.createElement("script");
+      script.nonce = nonce;
+      // The script runs in a later task, outside the call of `evaluate`, which some engines exempt.
+      script.textContent = `setTimeout(() => { window.__csp = (() => { const out = {}; for (const [name, fn] of [["eval", () => eval("1+1")], ["new Function", () => new Function("return 2")()], ["wasm", () => new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]))]]) { try { fn(); out[name] = "allowed"; } catch (e) { out[name] = "blocked: " + e.name; } } return out; })(); }, 0);`;
+      document.head.append(script);
+      return { hadNonce: Boolean(nonce) };
+    });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    inPage.result = await page.evaluate(() => window.__csp || null);
+    row[label] = { csp: (response.headers()["content-security-policy"] || "").match(/script-src[^;]*/)?.[0], ...inPage };
+    await context.close();
+  }
+  console.log(JSON.stringify(row));
+  await browser.close();
+}
+oracle.stop(); rust.stop();

@@ -1,0 +1,424 @@
+firefox desktop light en waiting dom=diff shot=FAIL(2.21%) log=ok tab=same
+    shot: waiting 2.21%
+    dom: 2 differences
+firefox desktop dark en waiting dom=diff shot=FAIL(1.95%) log=ok tab=same
+    shot: waiting 1.95%
+    dom: 2 differences
+firefox phone light en waiting dom=diff shot=FAIL(3.68%) log=ok tab=same
+    shot: waiting 3.68%
+    dom: 2 differences
+firefox phone dark en waiting dom=diff shot=FAIL(3.90%) log=ok tab=same
+    shot: waiting 3.90%
+    dom: 2 differences
+firefox desktop light en task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 2.95%; task (full page) size 1280,1639 vs 1280,1647
+    dom: 2 differences
+firefox desktop dark en task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 2.96%; task (full page) size 1280,1639 vs 1280,1647
+    dom: 2 differences
+firefox phone light en task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 7.39%; task (full page) size 390,1452 vs 390,1460
+    dom: 2 differences
+firefox phone dark en task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 7.73%; task (full page) size 390,1452 vs 390,1460
+    dom: 2 differences
+firefox desktop light en tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 2.03%; tabs (full page) size 1280,1044 vs 1280,1052
+    dom: 2 differences
+firefox desktop dark en tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 2.03%; tabs (full page) size 1280,1044 vs 1280,1052
+    dom: 2 differences
+firefox phone light en tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 5.11%; tabs (full page) size 390,913 vs 390,921
+    dom: 2 differences
+firefox phone dark en tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 5.38%; tabs (full page) size 390,913 vs 390,921
+    dom: 2 differences
+firefox desktop light en composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 2.57%; composer (full page) size 1280,1142 vs 1280,1150
+    dom: 4 differences
+firefox desktop dark en composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 2.81%; composer (full page) size 1280,1142 vs 1280,1150
+    dom: 4 differences
+firefox phone light en composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 6.48%; composer (full page) size 390,1027 vs 390,1035; composer with the slash menu 10.00%
+    dom: 4 differences
+firefox phone dark en composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 7.07%; composer (full page) size 390,1027 vs 390,1035; composer with the slash menu 9.84%
+    dom: 4 differences
+firefox desktop light en settings dom=diff shot=0.00% log=ok tab=same
+    dom: 12 differences
+firefox desktop dark en settings dom=diff shot=0.00% log=ok tab=same
+    dom: 12 differences
+firefox phone light en settings dom=diff shot=0.00% log=ok tab=same
+    dom: 10 differences
+firefox phone dark en settings dom=diff shot=0.00% log=ok tab=same
+    dom: 10 differences
+firefox desktop light en help dom=diff shot=FAIL(1.93%) log=ok tab=same
+    shot: help 1.93%
+    dom: 2 differences
+firefox desktop dark en help dom=diff shot=FAIL(1.83%) log=ok tab=same
+    shot: help 1.83%
+    dom: 2 differences
+firefox phone light en help dom=diff shot=FAIL(4.16%) log=ok tab=same
+    shot: help 4.16%
+    dom: 2 differences
+firefox phone dark en help dom=diff shot=FAIL(3.37%) log=ok tab=same
+    shot: help 3.37%
+    dom: 2 differences
+firefox desktop light en viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox desktop dark en viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox phone light en viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox phone dark en viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox desktop light en toast dom=diff shot=FAIL(2.78%) log=ok tab=same
+    shot: toast and inline 2.78%
+    dom: 2 differences
+firefox desktop dark en toast dom=diff shot=FAIL(3.16%) log=ok tab=same
+    shot: toast and inline 3.16%
+    dom: 2 differences
+firefox phone light en toast dom=diff shot=FAIL(7.78%) log=ok tab=same
+    shot: toast and inline 7.78%
+    dom: 2 differences
+firefox phone dark en toast dom=diff shot=FAIL(8.67%) log=ok tab=same
+    shot: toast and inline 8.67%
+    dom: 2 differences
+firefox desktop light en closed dom=diff shot=FAIL(2.36%) log=ok tab=same
+    shot: closed 2.36%
+    dom: 2 differences
+firefox desktop dark en closed dom=diff shot=FAIL(2.08%) log=ok tab=same
+    shot: closed 2.08%
+    dom: 2 differences
+firefox phone light en closed dom=diff shot=FAIL(4.23%) log=ok tab=same
+    shot: closed 4.23%
+    dom: 2 differences
+firefox phone dark en closed dom=diff shot=FAIL(4.40%) log=ok tab=same
+    shot: closed 4.40%
+    dom: 2 differences
+firefox desktop light zh-CN waiting dom=diff shot=FAIL(2.09%) log=ok tab=same
+    shot: waiting 2.09%
+    dom: 2 differences
+firefox desktop dark zh-CN waiting dom=diff shot=FAIL(1.81%) log=ok tab=same
+    shot: waiting 1.81%
+    dom: 2 differences
+firefox phone light zh-CN waiting dom=diff shot=FAIL(3.34%) log=ok tab=same
+    shot: waiting 3.34%
+    dom: 2 differences
+firefox phone dark zh-CN waiting dom=diff shot=FAIL(3.53%) log=ok tab=same
+    shot: waiting 3.53%
+    dom: 2 differences
+firefox desktop light zh-CN task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 2.95%; task (full page) size 1280,1642 vs 1280,1650
+    dom: 2 differences
+firefox desktop dark zh-CN task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 2.97%; task (full page) size 1280,1642 vs 1280,1650
+    dom: 2 differences
+firefox phone light zh-CN task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 7.42%; task (full page) size 390,1461 vs 390,1469
+    dom: 2 differences
+firefox phone dark zh-CN task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 7.76%; task (full page) size 390,1461 vs 390,1469
+    dom: 2 differences
+firefox desktop light zh-CN tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 2.03%; tabs (full page) size 1280,1047 vs 1280,1055
+    dom: 2 differences
+firefox desktop dark zh-CN tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 2.03%; tabs (full page) size 1280,1047 vs 1280,1055
+    dom: 2 differences
+firefox phone light zh-CN tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 4.98%; tabs (full page) size 390,922 vs 390,930
+    dom: 2 differences
+firefox phone dark zh-CN tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 5.25%; tabs (full page) size 390,922 vs 390,930
+    dom: 2 differences
+firefox desktop light zh-CN composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 2.58%; composer (full page) size 1280,1147 vs 1280,1155
+    dom: 4 differences
+firefox desktop dark zh-CN composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 2.76%; composer (full page) size 1280,1147 vs 1280,1155
+    dom: 4 differences
+firefox phone light zh-CN composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 6.47%; composer (full page) size 390,1038 vs 390,1046; composer with the slash menu 10.01%
+    dom: 4 differences
+firefox phone dark zh-CN composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 7.20%; composer (full page) size 390,1038 vs 390,1046; composer with the slash menu 9.88%
+    dom: 4 differences
+firefox desktop light zh-CN settings dom=diff shot=0.00% log=ok tab=same
+    dom: 12 differences
+firefox desktop dark zh-CN settings dom=diff shot=0.00% log=ok tab=same
+    dom: 12 differences
+firefox phone light zh-CN settings dom=diff shot=0.00% log=ok tab=same
+    dom: 10 differences
+firefox phone dark zh-CN settings dom=diff shot=0.00% log=ok tab=same
+    dom: 10 differences
+firefox desktop light zh-CN help dom=diff shot=FAIL(1.87%) log=ok tab=same
+    shot: help 1.87%
+    dom: 2 differences
+firefox desktop dark zh-CN help dom=diff shot=FAIL(1.78%) log=ok tab=same
+    shot: help 1.78%
+    dom: 2 differences
+firefox phone light zh-CN help dom=diff shot=FAIL(4.16%) log=ok tab=same
+    shot: help 4.16%
+    dom: 2 differences
+firefox phone dark zh-CN help dom=diff shot=FAIL(3.83%) log=ok tab=same
+    shot: help 3.83%
+    dom: 2 differences
+firefox desktop light zh-CN viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox desktop dark zh-CN viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox phone light zh-CN viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox phone dark zh-CN viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox desktop light zh-CN toast dom=diff shot=FAIL(2.74%) log=ok tab=same
+    shot: toast and inline 2.74%
+    dom: 2 differences
+firefox desktop dark zh-CN toast dom=diff shot=FAIL(3.11%) log=ok tab=same
+    shot: toast and inline 3.11%
+    dom: 2 differences
+firefox phone light zh-CN toast dom=diff shot=FAIL(7.55%) log=ok tab=same
+    shot: toast and inline 7.55%
+    dom: 2 differences
+firefox phone dark zh-CN toast dom=diff shot=FAIL(8.53%) log=ok tab=same
+    shot: toast and inline 8.53%
+    dom: 2 differences
+firefox desktop light zh-CN closed dom=diff shot=FAIL(2.28%) log=ok tab=same
+    shot: closed 2.28%
+    dom: 2 differences
+firefox desktop dark zh-CN closed dom=diff shot=FAIL(1.99%) log=ok tab=same
+    shot: closed 1.99%
+    dom: 2 differences
+firefox phone light zh-CN closed dom=diff shot=FAIL(4.01%) log=ok tab=same
+    shot: closed 4.01%
+    dom: 2 differences
+firefox phone dark zh-CN closed dom=diff shot=FAIL(4.13%) log=ok tab=same
+    shot: closed 4.13%
+    dom: 2 differences
+firefox desktop light zh-TW waiting dom=diff shot=FAIL(2.13%) log=ok tab=same
+    shot: waiting 2.13%
+    dom: 3 differences
+firefox desktop dark zh-TW waiting dom=diff shot=FAIL(1.84%) log=ok tab=same
+    shot: waiting 1.84%
+    dom: 2 differences
+firefox phone light zh-TW waiting dom=diff shot=FAIL(3.45%) log=ok tab=same
+    shot: waiting 3.45%
+    dom: 2 differences
+firefox phone dark zh-TW waiting dom=diff shot=FAIL(3.63%) log=ok tab=same
+    shot: waiting 3.63%
+    dom: 2 differences
+firefox desktop light zh-TW task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 2.97%; task (full page) size 1280,1642 vs 1280,1650
+    dom: 2 differences
+firefox desktop dark zh-TW task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 2.99%; task (full page) size 1280,1642 vs 1280,1650
+    dom: 2 differences
+firefox phone light zh-TW task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 7.49%; task (full page) size 390,1461 vs 390,1469
+    dom: 2 differences
+firefox phone dark zh-TW task dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: task 7.82%; task (full page) size 390,1461 vs 390,1469
+    dom: 2 differences
+firefox desktop light zh-TW tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 2.03%; tabs (full page) size 1280,1047 vs 1280,1055
+    dom: 2 differences
+firefox desktop dark zh-TW tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 2.03%; tabs (full page) size 1280,1047 vs 1280,1055
+    dom: 2 differences
+firefox phone light zh-TW tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 5.07%; tabs (full page) size 390,922 vs 390,930
+    dom: 2 differences
+firefox phone dark zh-TW tabs dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: tabs 5.34%; tabs (full page) size 390,922 vs 390,930
+    dom: 2 differences
+firefox desktop light zh-TW composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 2.59%; composer (full page) size 1280,1147 vs 1280,1155
+    dom: 4 differences
+firefox desktop dark zh-TW composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 2.76%; composer (full page) size 1280,1147 vs 1280,1155
+    dom: 4 differences
+firefox phone light zh-TW composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 6.58%; composer (full page) size 390,1038 vs 390,1046; composer with the slash menu 10.10%
+    dom: 4 differences
+firefox phone dark zh-TW composer dom=diff shot=FAIL(100.00%) log=ok tab=same
+    shot: composer 7.24%; composer (full page) size 390,1038 vs 390,1046; composer with the slash menu 9.92%
+    dom: 4 differences
+firefox desktop light zh-TW settings dom=diff shot=0.00% log=ok tab=same
+    dom: 12 differences
+firefox desktop dark zh-TW settings dom=diff shot=0.00% log=ok tab=same
+    dom: 12 differences
+firefox phone light zh-TW settings dom=diff shot=0.00% log=ok tab=same
+    dom: 10 differences
+firefox phone dark zh-TW settings dom=diff shot=0.00% log=ok tab=same
+    dom: 10 differences
+firefox desktop light zh-TW help dom=diff shot=FAIL(1.89%) log=ok tab=same
+    shot: help 1.89%
+    dom: 2 differences
+firefox desktop dark zh-TW help dom=diff shot=FAIL(1.80%) log=ok tab=same
+    shot: help 1.80%
+    dom: 2 differences
+firefox phone light zh-TW help dom=diff shot=FAIL(4.18%) log=ok tab=same
+    shot: help 4.18%
+    dom: 2 differences
+firefox phone dark zh-TW help dom=diff shot=FAIL(3.86%) log=ok tab=same
+    shot: help 3.86%
+    dom: 2 differences
+firefox desktop light zh-TW viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox desktop dark zh-TW viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox phone light zh-TW viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox phone dark zh-TW viewer dom=diff shot=0.00% log=ok tab=same
+    dom: 2 differences
+firefox desktop light zh-TW toast dom=diff shot=FAIL(2.78%) log=ok tab=same
+    shot: toast and inline 2.78%
+    dom: 2 differences
+firefox desktop dark zh-TW toast dom=diff shot=FAIL(3.14%) log=ok tab=same
+    shot: toast and inline 3.14%
+    dom: 2 differences
+firefox phone light zh-TW toast dom=diff shot=FAIL(7.71%) log=ok tab=same
+    shot: toast and inline 7.71%
+    dom: 2 differences
+firefox phone dark zh-TW toast dom=diff shot=FAIL(8.66%) log=ok tab=same
+    shot: toast and inline 8.66%
+    dom: 2 differences
+firefox desktop light zh-TW closed dom=diff shot=FAIL(2.33%) log=ok tab=same
+    shot: closed 2.33%
+    dom: 2 differences
+firefox desktop dark zh-TW closed dom=diff shot=FAIL(2.02%) log=ok tab=same
+    shot: closed 2.02%
+    dom: 2 differences
+firefox phone light zh-TW closed dom=diff shot=FAIL(4.15%) log=ok tab=same
+    shot: closed 4.15%
+    dom: 2 differences
+firefox phone dark zh-TW closed dom=diff shot=FAIL(4.26%) log=ok tab=same
+    shot: closed 4.26%
+    dom: 2 differences
+
+state     firefox pass/total
+waiting   0/12
+task      0/12
+tabs      0/12
+composer  0/12
+settings  0/12
+help      0/12
+viewer    0/12
+toast     0/12
+closed    0/12
+all       0/108
+cells 108, pass 0, fail 108, passed only on a second run 0
+pictures and notes of the failed cells: /private/tmp/ff-runs2/work-r10-k_matrix/cells
+[firefox] K-matrix FAIL  desktop light en waiting  (shot: waiting 2.21%)
+[firefox] K-matrix FAIL  desktop dark en waiting  (shot: waiting 1.95%)
+[firefox] K-matrix FAIL  phone light en waiting  (shot: waiting 3.68%)
+[firefox] K-matrix FAIL  phone dark en waiting  (shot: waiting 3.90%)
+[firefox] K-matrix FAIL  desktop light en task  (shot: task 2.95%; task (full page) size 1280,1639 vs 1280,1647)
+[firefox] K-matrix FAIL  desktop dark en task  (shot: task 2.96%; task (full page) size 1280,1639 vs 1280,1647)
+[firefox] K-matrix FAIL  phone light en task  (shot: task 7.39%; task (full page) size 390,1452 vs 390,1460)
+[firefox] K-matrix FAIL  phone dark en task  (shot: task 7.73%; task (full page) size 390,1452 vs 390,1460)
+[firefox] K-matrix FAIL  desktop light en tabs  (shot: tabs 2.03%; tabs (full page) size 1280,1044 vs 1280,1052)
+[firefox] K-matrix FAIL  desktop dark en tabs  (shot: tabs 2.03%; tabs (full page) size 1280,1044 vs 1280,1052)
+[firefox] K-matrix FAIL  phone light en tabs  (shot: tabs 5.11%; tabs (full page) size 390,913 vs 390,921)
+[firefox] K-matrix FAIL  phone dark en tabs  (shot: tabs 5.38%; tabs (full page) size 390,913 vs 390,921)
+[firefox] K-matrix FAIL  desktop light en composer  (shot: composer 2.57%; composer (full page) size 1280,1142 vs 1280,1150)
+[firefox] K-matrix FAIL  desktop dark en composer  (shot: composer 2.81%; composer (full page) size 1280,1142 vs 1280,1150)
+[firefox] K-matrix FAIL  phone light en composer  (shot: composer 6.48%; composer (full page) size 390,1027 vs 390,1035; composer with the slash menu 10.00%)
+[firefox] K-matrix FAIL  phone dark en composer  (shot: composer 7.07%; composer (full page) size 390,1027 vs 390,1035; composer with the slash menu 9.84%)
+[firefox] K-matrix FAIL  desktop light en settings  (dom: 12 differences)
+[firefox] K-matrix FAIL  desktop dark en settings  (dom: 12 differences)
+[firefox] K-matrix FAIL  phone light en settings  (dom: 10 differences)
+[firefox] K-matrix FAIL  phone dark en settings  (dom: 10 differences)
+[firefox] K-matrix FAIL  desktop light en help  (shot: help 1.93%)
+[firefox] K-matrix FAIL  desktop dark en help  (shot: help 1.83%)
+[firefox] K-matrix FAIL  phone light en help  (shot: help 4.16%)
+[firefox] K-matrix FAIL  phone dark en help  (shot: help 3.37%)
+[firefox] K-matrix FAIL  desktop light en viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  desktop dark en viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  phone light en viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  phone dark en viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  desktop light en toast  (shot: toast and inline 2.78%)
+[firefox] K-matrix FAIL  desktop dark en toast  (shot: toast and inline 3.16%)
+[firefox] K-matrix FAIL  phone light en toast  (shot: toast and inline 7.78%)
+[firefox] K-matrix FAIL  phone dark en toast  (shot: toast and inline 8.67%)
+[firefox] K-matrix FAIL  desktop light en closed  (shot: closed 2.36%)
+[firefox] K-matrix FAIL  desktop dark en closed  (shot: closed 2.08%)
+[firefox] K-matrix FAIL  phone light en closed  (shot: closed 4.23%)
+[firefox] K-matrix FAIL  phone dark en closed  (shot: closed 4.40%)
+[firefox] K-matrix FAIL  desktop light zh-CN waiting  (shot: waiting 2.09%)
+[firefox] K-matrix FAIL  desktop dark zh-CN waiting  (shot: waiting 1.81%)
+[firefox] K-matrix FAIL  phone light zh-CN waiting  (shot: waiting 3.34%)
+[firefox] K-matrix FAIL  phone dark zh-CN waiting  (shot: waiting 3.53%)
+[firefox] K-matrix FAIL  desktop light zh-CN task  (shot: task 2.95%; task (full page) size 1280,1642 vs 1280,1650)
+[firefox] K-matrix FAIL  desktop dark zh-CN task  (shot: task 2.97%; task (full page) size 1280,1642 vs 1280,1650)
+[firefox] K-matrix FAIL  phone light zh-CN task  (shot: task 7.42%; task (full page) size 390,1461 vs 390,1469)
+[firefox] K-matrix FAIL  phone dark zh-CN task  (shot: task 7.76%; task (full page) size 390,1461 vs 390,1469)
+[firefox] K-matrix FAIL  desktop light zh-CN tabs  (shot: tabs 2.03%; tabs (full page) size 1280,1047 vs 1280,1055)
+[firefox] K-matrix FAIL  desktop dark zh-CN tabs  (shot: tabs 2.03%; tabs (full page) size 1280,1047 vs 1280,1055)
+[firefox] K-matrix FAIL  phone light zh-CN tabs  (shot: tabs 4.98%; tabs (full page) size 390,922 vs 390,930)
+[firefox] K-matrix FAIL  phone dark zh-CN tabs  (shot: tabs 5.25%; tabs (full page) size 390,922 vs 390,930)
+[firefox] K-matrix FAIL  desktop light zh-CN composer  (shot: composer 2.58%; composer (full page) size 1280,1147 vs 1280,1155)
+[firefox] K-matrix FAIL  desktop dark zh-CN composer  (shot: composer 2.76%; composer (full page) size 1280,1147 vs 1280,1155)
+[firefox] K-matrix FAIL  phone light zh-CN composer  (shot: composer 6.47%; composer (full page) size 390,1038 vs 390,1046; composer with the slash menu 10.01%)
+[firefox] K-matrix FAIL  phone dark zh-CN composer  (shot: composer 7.20%; composer (full page) size 390,1038 vs 390,1046; composer with the slash menu 9.88%)
+[firefox] K-matrix FAIL  desktop light zh-CN settings  (dom: 12 differences)
+[firefox] K-matrix FAIL  desktop dark zh-CN settings  (dom: 12 differences)
+[firefox] K-matrix FAIL  phone light zh-CN settings  (dom: 10 differences)
+[firefox] K-matrix FAIL  phone dark zh-CN settings  (dom: 10 differences)
+[firefox] K-matrix FAIL  desktop light zh-CN help  (shot: help 1.87%)
+[firefox] K-matrix FAIL  desktop dark zh-CN help  (shot: help 1.78%)
+[firefox] K-matrix FAIL  phone light zh-CN help  (shot: help 4.16%)
+[firefox] K-matrix FAIL  phone dark zh-CN help  (shot: help 3.83%)
+[firefox] K-matrix FAIL  desktop light zh-CN viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  desktop dark zh-CN viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  phone light zh-CN viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  phone dark zh-CN viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  desktop light zh-CN toast  (shot: toast and inline 2.74%)
+[firefox] K-matrix FAIL  desktop dark zh-CN toast  (shot: toast and inline 3.11%)
+[firefox] K-matrix FAIL  phone light zh-CN toast  (shot: toast and inline 7.55%)
+[firefox] K-matrix FAIL  phone dark zh-CN toast  (shot: toast and inline 8.53%)
+[firefox] K-matrix FAIL  desktop light zh-CN closed  (shot: closed 2.28%)
+[firefox] K-matrix FAIL  desktop dark zh-CN closed  (shot: closed 1.99%)
+[firefox] K-matrix FAIL  phone light zh-CN closed  (shot: closed 4.01%)
+[firefox] K-matrix FAIL  phone dark zh-CN closed  (shot: closed 4.13%)
+[firefox] K-matrix FAIL  desktop light zh-TW waiting  (shot: waiting 2.13%)
+[firefox] K-matrix FAIL  desktop dark zh-TW waiting  (shot: waiting 1.84%)
+[firefox] K-matrix FAIL  phone light zh-TW waiting  (shot: waiting 3.45%)
+[firefox] K-matrix FAIL  phone dark zh-TW waiting  (shot: waiting 3.63%)
+[firefox] K-matrix FAIL  desktop light zh-TW task  (shot: task 2.97%; task (full page) size 1280,1642 vs 1280,1650)
+[firefox] K-matrix FAIL  desktop dark zh-TW task  (shot: task 2.99%; task (full page) size 1280,1642 vs 1280,1650)
+[firefox] K-matrix FAIL  phone light zh-TW task  (shot: task 7.49%; task (full page) size 390,1461 vs 390,1469)
+[firefox] K-matrix FAIL  phone dark zh-TW task  (shot: task 7.82%; task (full page) size 390,1461 vs 390,1469)
+[firefox] K-matrix FAIL  desktop light zh-TW tabs  (shot: tabs 2.03%; tabs (full page) size 1280,1047 vs 1280,1055)
+[firefox] K-matrix FAIL  desktop dark zh-TW tabs  (shot: tabs 2.03%; tabs (full page) size 1280,1047 vs 1280,1055)
+[firefox] K-matrix FAIL  phone light zh-TW tabs  (shot: tabs 5.07%; tabs (full page) size 390,922 vs 390,930)
+[firefox] K-matrix FAIL  phone dark zh-TW tabs  (shot: tabs 5.34%; tabs (full page) size 390,922 vs 390,930)
+[firefox] K-matrix FAIL  desktop light zh-TW composer  (shot: composer 2.59%; composer (full page) size 1280,1147 vs 1280,1155)
+[firefox] K-matrix FAIL  desktop dark zh-TW composer  (shot: composer 2.76%; composer (full page) size 1280,1147 vs 1280,1155)
+[firefox] K-matrix FAIL  phone light zh-TW composer  (shot: composer 6.58%; composer (full page) size 390,1038 vs 390,1046; composer with the slash menu 10.10%)
+[firefox] K-matrix FAIL  phone dark zh-TW composer  (shot: composer 7.24%; composer (full page) size 390,1038 vs 390,1046; composer with the slash menu 9.92%)
+[firefox] K-matrix FAIL  desktop light zh-TW settings  (dom: 12 differences)
+[firefox] K-matrix FAIL  desktop dark zh-TW settings  (dom: 12 differences)
+[firefox] K-matrix FAIL  phone light zh-TW settings  (dom: 10 differences)
+[firefox] K-matrix FAIL  phone dark zh-TW settings  (dom: 10 differences)
+[firefox] K-matrix FAIL  desktop light zh-TW help  (shot: help 1.89%)
+[firefox] K-matrix FAIL  desktop dark zh-TW help  (shot: help 1.80%)
+[firefox] K-matrix FAIL  phone light zh-TW help  (shot: help 4.18%)
+[firefox] K-matrix FAIL  phone dark zh-TW help  (shot: help 3.86%)
+[firefox] K-matrix FAIL  desktop light zh-TW viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  desktop dark zh-TW viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  phone light zh-TW viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  phone dark zh-TW viewer  (dom: 2 differences)
+[firefox] K-matrix FAIL  desktop light zh-TW toast  (shot: toast and inline 2.78%)
+[firefox] K-matrix FAIL  desktop dark zh-TW toast  (shot: toast and inline 3.14%)
+[firefox] K-matrix FAIL  phone light zh-TW toast  (shot: toast and inline 7.71%)
+[firefox] K-matrix FAIL  phone dark zh-TW toast  (shot: toast and inline 8.66%)
+[firefox] K-matrix FAIL  desktop light zh-TW closed  (shot: closed 2.33%)
+[firefox] K-matrix FAIL  desktop dark zh-TW closed  (shot: closed 2.02%)
+[firefox] K-matrix FAIL  phone light zh-TW closed  (shot: closed 4.15%)
+[firefox] K-matrix FAIL  phone dark zh-TW closed  (shot: closed 4.26%)
+
+0 of 108 checks pass. Report: /private/tmp/ff-runs2/work-r10-k_matrix/report-2026-12-05T10-16-18-783Z.json

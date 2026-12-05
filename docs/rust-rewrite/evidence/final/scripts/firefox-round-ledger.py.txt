@@ -1,0 +1,61 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1]) / "docs/rust-rewrite"
+
+
+def edit(relative: str, pairs: list[tuple[str, str]]) -> None:
+    path = root / relative
+    text = path.read_text()
+    for old, new in pairs:
+        assert text.count(old) == 1, (relative, old[:60], text.count(old))
+        text = text.replace(old, new, 1)
+    path.write_text(text)
+    print("edited", relative)
+
+
+edit(
+    "frontend/evidence/ui-parity-a.md",
+    [
+        (
+            "| K-02 | `run-all.sh` prints, under each script, the Rust-page console errors, warnings and page errors that no check allowed. | Counted, not zero. See the table below. |",
+            "| K-02 | `run-all.sh` prints, under each script, the Rust-page console errors, warnings and page errors that no check allowed. | Counted, not zero, in this round. See the table below. It reads zero in the final browser runs of Chromium, WebKit and Firefox: `../../evidence/final/firefox/README.md`. |",
+        ),
+        (
+            "Once they do, a count above zero is a line to look at. No page error was seen\n   in any script.",
+            "Once they do, a count above zero is a line to look at. No page error was seen\n   in any script. Closed by the Firefox round: every script names the lines that it provokes, with a\n   reason (`allowNoise`), and K-02 reads zero in the three engines (`../../evidence/final/firefox/README.md`).",
+        ),
+    ],
+)
+
+edit(
+    "frontend/evidence/ui-join-2.md",
+    [
+        (
+            "| K-02 | partly | The console of the story is clean for the session. The other scripts check their own console. They did not run again after the join |",
+            "| K-02 | partly | The console of the story is clean for the session. The other scripts check their own console. They did not run again after the join. Closed later: in the final runs of the three engines, no Rust page printed a console line that a check did not name (`../../evidence/final/firefox/README.md`) |",
+        ),
+    ],
+)
+
+edit(
+    "frontend/parity-checklist.md",
+    [
+        (
+            "Browsers. Chromium desktop 1280 by 900 and mobile 390 by 844. WebKit desktop. Firefox where a row says so.",
+            "Browsers. Chromium desktop 1280 by 900 and mobile 390 by 844. WebKit desktop. Firefox on request: the scripts and the matrix run in it (K-06).",
+        ),
+    ],
+)
+
+edit(
+    "frontend/evidence/ui-parity-a.md",
+    [
+        (
+            "| `s1_foundation` 64 of 64 | The bound is tight and three browsers shared the cores. |",
+            "| `s1_foundation` 64 of 64 | The bound is tight and three browsers shared the cores. Fixed in round 10: the script now reads the moment of the style change with a `MutationObserver`, so a timer that runs late no longer makes the toast look late (`../../evidence/final/firefox/README.md`). |",
+        ),
+    ],
+)

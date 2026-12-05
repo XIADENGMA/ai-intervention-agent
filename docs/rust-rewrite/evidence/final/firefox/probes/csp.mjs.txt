@@ -1,0 +1,53 @@
+// Measures what a Content-Security-Policy of `script-src 'self' 'nonce-…'` does to WebAssembly and
+// eval in one engine, with and without `'wasm-unsafe-eval'`. Usage: node csp.mjs [engine,...]
+import http from "node:http";
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+// The smallest module: (module), 8 bytes.
+const WASM = [0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00];
+const NONCE = "abc123";
+const page = `<!doctype html><meta charset="utf-8"><script nonce="${NONCE}">
+window.__result = (async () => {
+  const bytes = new Uint8Array(${JSON.stringify(WASM)});
+  const out = {};
+  const attempt = async (name, fn) => { try { await fn(); out[name] = "allowed"; } catch (error) { out[name] = "blocked: " + error.name; } };
+  await attempt("new WebAssembly.Module", () => new WebAssembly.Module(bytes));
+  await attempt("WebAssembly.compile", () => WebAssembly.compile(bytes));
+  await attempt("WebAssembly.instantiate", () => WebAssembly.instantiate(bytes));
+  await attempt("eval", () => { eval("1 + 1"); });
+  await attempt("new Function", () => { new Function("return 1")(); });
+  return out;
+})().then((result) => { window.__out = result; });
+</script>`;
+
+const servers = [];
+async function serve(policy) {
+  const server = http.createServer((request, response) => {
+    response.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-security-policy": policy });
+    response.end(page);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  servers.push(server);
+  return `http://127.0.0.1:${server.address().port}/`;
+}
+
+const playwright = loadPlaywright();
+const withoutKeyword = await serve(`script-src 'self' 'nonce-${NONCE}'`);
+const withKeyword = await serve(`script-src 'self' 'wasm-unsafe-eval' 'nonce-${NONCE}'`);
+for (const name of (process.argv[2] || "chromium,webkit,firefox").split(",")) {
+  const browser = await playwright[name].launch();
+  const row = { engine: `${name} ${browser.version()}` };
+  for (const [label, url] of [["without", withoutKeyword], ["with", withKeyword]]) {
+    const context = await browser.newContext();
+    const tab = await context.newPage();
+    await tab.goto(url);
+    // Read the answer in a later call. A call that waits for the promise runs the rest of the
+    // script inside the call, and an engine may exempt that from the policy.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    row[label] = await tab.evaluate(() => window.__out);
+    await context.close();
+  }
+  console.log(JSON.stringify(row));
+  await browser.close();
+}
+for (const server of servers) server.close();

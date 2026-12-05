@@ -1,0 +1,55 @@
+# original first line: #!/usr/bin/env python3
+"""Third step of docs/rust-rewrite/evidence/final/firefox/: the superseded logs and the list of files.
+
+usage: mk-firefox-evidence3.py --root <worktree> --base COMMIT [--staged]
+
+Without --staged it copies the superseded logs. With --staged it also writes files-since-round9.txt from
+the staging area (run `git add -A` first); the files of this folder are left out of the list.
+It never deletes anything.
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--root", required=True)
+parser.add_argument("--base", required=True)
+parser.add_argument("--staged", action="store_true")
+args = parser.parse_args()
+
+ROOT = Path(args.root)
+OUT = ROOT / "docs/rust-rewrite/evidence/final/firefox"
+if not OUT.is_dir():
+    sys.exit(f"{OUT} does not exist")
+
+SUPERSEDED = (
+    ("/private/tmp/reg-runs-firefox/firefox/s1_foundation.log", "s1_foundation-firefox-A10-156ms.log"),
+    ("/private/tmp/reg-runs-chromium/chromium/s10_theme.log", "s10_theme-chromium-willReadFrequently.log"),
+    ("/private/tmp/reg-runs-chromium/chromium/s11_story.log", "s11_story-chromium-429.log"),
+    ("/private/tmp/reg-runs-firefox/summary.txt", "first-firefox-run-summary.txt"),
+)
+target = OUT / "superseded"
+target.mkdir(exist_ok=True)
+for source, name in SUPERSEDED:
+    shutil.copy2(source, target / name)
+    print("kept", name)
+
+if args.staged:
+    out = subprocess.run(
+        ["git", "-C", str(ROOT), "diff", "--cached", "--name-status", args.base],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    keep = [line for line in out.splitlines() if "evidence/final/firefox/" not in line]
+    header = (
+        f"git diff --cached --name-status {args.base}   (the commit that holds this folder, with the files of this folder left out)\n"
+        f"{len(keep)} files\n"
+    )
+    (OUT / "files-since-round9.txt").write_text(header + "\n".join(keep) + "\n")
+    print("wrote files-since-round9.txt with", len(keep), "files")

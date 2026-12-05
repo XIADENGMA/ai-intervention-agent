@@ -1,0 +1,12 @@
+firefox 157.0
+   {"text":"Play sound failed: Error","args":["Play sound failed:","Error:Error:boom message"]}
+   {"text":"Play sound failed: boom message","args":["Play sound failed: boom message"]}
+   {"text":"Play sound failed: JSHandle@object","args":["Play sound failed:","[object Object]"]}
+chromium 156.0.8078.4
+   {"text":"Play sound failed: Error: boom message\n    at eval (eval at evaluate (:370:30), <anonymous>:2:41)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)","args":["Play sound failed:","Error:Error:boom
+   {"text":"Play sound failed: boom message","args":["Play sound failed: boom message"]}
+   {"text":"Play sound failed: {a: 1}","args":["Play sound failed:","[object Object]"]}
+webkit 27.2
+   {"text":"Play sound failed: Error: boom message","args":["Play sound failed:","Error:Error:boom message"]}
+   {"text":"Play sound failed: boom message","args":["Play sound failed: boom message"]}
+   {"text":"Play sound failed: {a: 1}","args":["Play sound failed:","[object Object]"]}

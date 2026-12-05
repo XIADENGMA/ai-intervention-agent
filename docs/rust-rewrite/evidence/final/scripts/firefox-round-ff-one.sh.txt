@@ -1,0 +1,14 @@
+# original first line: #!/bin/zsh
+# usage: ff-one.sh <tag> <script> [args...]  (engine from $ENGINE, default firefox) runs one script in the foreground
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export DYLD_FALLBACK_LIBRARY_PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib:$HOME/lib:/usr/local/lib:/usr/lib
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+export PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers
+ENGINE=${ENGINE:-firefox}
+TAG=$1; S=$2; shift 2
+cd /Users/xiadengma/Downloads/arch/aiia-workers/fix-r8 || exit 2
+mkdir -p /private/tmp/ff-runs2
+AIIA_BROWSER_WORK=/private/tmp/ff-runs2/work-$TAG-$S node tools/browser/$S.mjs --engine $ENGINE "$@" > /private/tmp/ff-runs2/$TAG-$S.log 2>&1
+echo "exit $? $TAG $S"

@@ -1,0 +1,63 @@
+// When does Firefox put a `deBG` chunk into the PNG of a canvas? Each case makes a canvas, draws on it, reads
+// `toDataURL()` and lists the chunk types. usage: node png3.mjs [engine]
+import http from "node:http";
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+const CASES = `
+const make = (w, h, options, draw) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const context = canvas.getContext("2d", options);
+  draw(context, w, h);
+  return canvas;
+};
+const opaque = (c, w, h) => { c.fillStyle = "#336699"; c.fillRect(0, 0, w, h); };
+const transparent = (c, w, h) => { c.fillStyle = "rgba(51,102,153,0.5)"; c.fillRect(0, 0, w / 2, h / 2); };
+const empty = () => {};
+const cases = {
+  "16x16 opaque": make(16, 16, undefined, opaque),
+  "120x120 opaque": make(120, 120, undefined, opaque),
+  "120x120 half transparent": make(120, 120, undefined, transparent),
+  "120x120 empty": make(120, 120, undefined, empty),
+  "120x120 opaque, willReadFrequently": make(120, 120, { willReadFrequently: true }, opaque),
+  "120x120 opaque, alpha false": make(120, 120, { alpha: false }, opaque),
+  "120x120 after getImageData": (() => { const c = make(120, 120, undefined, opaque); c.getContext("2d").getImageData(0, 0, 1, 1); return c; })(),
+};
+return Object.fromEntries(Object.entries(cases).map(([name, canvas]) => [name, canvas.toDataURL()]));
+`;
+
+function types(url) {
+  const bytes = Buffer.from(url.split(",")[1], "base64");
+  const out = [];
+  let at = 8;
+  while (at + 8 <= bytes.length) {
+    const length = bytes.readUInt32BE(at);
+    out.push(bytes.toString("latin1", at + 4, at + 8));
+    at += 12 + length;
+  }
+  return out;
+}
+
+const server = http.createServer((request, response) => {
+  response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  response.end("<!doctype html><meta charset=utf-8><p>probe</p>");
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+const pw = loadPlaywright();
+for (const engineName of (process.argv[2] || "firefox,chromium,webkit").split(",")) {
+  const browser = await pw[engineName].launch();
+  console.log(`engine ${engineName} ${browser.version()}`);
+  for (const [label, open] of [["about:blank page (setContent)", (page) => page.setContent("<p>probe</p>")], ["http page on 127.0.0.1", (page) => page.goto(base)]]) {
+    const page = await browser.newPage();
+    await open(page);
+    const urls = await page.evaluate(`(() => {${CASES}})()`);
+    console.log(`  ${label}`);
+    for (const [name, url] of Object.entries(urls)) console.log(`    ${name.padEnd(40)} ${types(url).join(",")}`);
+    await page.close();
+  }
+  await browser.close();
+}
+server.close();

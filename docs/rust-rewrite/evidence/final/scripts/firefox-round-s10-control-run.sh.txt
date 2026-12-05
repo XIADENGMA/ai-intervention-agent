@@ -1,0 +1,14 @@
+# original first line: #!/bin/zsh
+# usage: run.sh <engine> <work>   runs the negative control copy of s10_theme.mjs (the Rust page gets a changed sprout.json)
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export DYLD_FALLBACK_LIBRARY_PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib:$HOME/lib:/usr/local/lib:/usr/lib
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+export AIIA_CONTROL=1
+ENGINE=$1; WORK=$2
+mkdir -p "$WORK"
+export AIIA_BROWSER_WORK=$WORK
+cd /Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/browser || exit 2
+node /private/tmp/s10-control/s10_control.mjs --engine "$ENGINE" > "$WORK/control.log" 2>&1
+echo "exit $? $ENGINE"

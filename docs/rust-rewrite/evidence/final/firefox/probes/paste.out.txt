@@ -1,0 +1,3 @@
+firefox 157.0 {"direct":{"types":[],"files":0,"same":false},"seen":[{"has":true,"types":[],"text":"","files":0,"items":[]}]}
+chromium 156.0.8078.4 {"direct":{"types":["text/plain","Files"],"files":1,"same":true},"seen":[{"has":true,"types":["text/plain","Files"],"text":"hello","files":1,"items":["file:image/png","string:text/plain"]}]}
+webkit 27.2 {"direct":{"types":["Files","text/plain"],"files":1,"same":true},"seen":[{"has":true,"types":["Files","text/plain"],"text":"hello","files":1,"items":["file:image/png","string:text/plain"]}]}

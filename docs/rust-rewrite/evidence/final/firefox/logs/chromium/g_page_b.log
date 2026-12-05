@@ -1,0 +1,106 @@
+[chromium] r808 pass  code button: a working API is used alone: both pages do the same
+[chromium] r808 pass  code button: a working API is used alone: the cell states the Python expectation
+[chromium] r808 pass  code button: a refused write falls back to the selection: both pages do the same
+[chromium] r808 pass  code button: a refused write falls back to the selection: the cell states the Python expectation
+[chromium] r808 pass  code button: a refused write falls back to the selection: the helper is a read-only fixed text area, off screen, with its text selected, and nothing stays
+[chromium] r808 pass  code button: a refused write falls back to the selection: the focus of the page comes back
+[chromium] r808 pass  code button: a refused write falls back to the selection: the selection of the page comes back
+[chromium] r808 pass  code button: a refused write and a refused command show the failure: both pages do the same
+[chromium] r808 pass  code button: a refused write and a refused command show the failure: the cell states the Python expectation
+[chromium] r808 pass  code button: a refused write and a refused command show the failure: the helper is a read-only fixed text area, off screen, with its text selected, and nothing stays
+[chromium] r808 pass  code button: a refused write and a refused command show the failure: the focus of the page comes back
+[chromium] r808 pass  code button: a refused write and a refused command show the failure: the selection of the page comes back
+[chromium] r808 pass  code button: a write that throws at once falls back to the selection: both pages do the same
+[chromium] r808 pass  code button: a write that throws at once falls back to the selection: the cell states the Python expectation
+[chromium] r808 pass  code button: a write that throws at once falls back to the selection: the helper is a read-only fixed text area, off screen, with its text selected, and nothing stays
+[chromium] r808 pass  code button: a write that throws at once falls back to the selection: the focus of the page comes back
+[chromium] r808 pass  code button: a write that throws at once falls back to the selection: the selection of the page comes back
+[chromium] r808 pass  code button: a clipboard object without writeText counts as missing: both pages do the same
+[chromium] r808 pass  code button: a clipboard object without writeText counts as missing: the cell states the Python expectation
+[chromium] r808 pass  code button: a clipboard object without writeText counts as missing: the helper is a read-only fixed text area, off screen, with its text selected, and nothing stays
+[chromium] r808 pass  code button: a clipboard object without writeText counts as missing: the focus of the page comes back
+[chromium] r808 pass  code button: a clipboard object without writeText counts as missing: the selection of the page comes back
+[chromium] r808 pass  code button: with no clipboard the selection copy runs inside the click: both pages do the same
+[chromium] r808 pass  code button: with no clipboard the selection copy runs inside the click: the cell states the Python expectation
+[chromium] r808 pass  code button: with no clipboard the selection copy runs inside the click: the helper is a read-only fixed text area, off screen, with its text selected, and nothing stays
+[chromium] r808 pass  code button: with no clipboard the selection copy runs inside the click: the focus of the page comes back
+[chromium] r808 pass  code button: with no clipboard the selection copy runs inside the click: the selection of the page comes back
+[chromium] r808 pass  code button: with no clipboard a refused command shows the failure: both pages do the same
+[chromium] r808 pass  code button: with no clipboard a refused command shows the failure: the cell states the Python expectation
+[chromium] r808 pass  code button: with no clipboard a refused command shows the failure: the helper is a read-only fixed text area, off screen, with its text selected, and nothing stays
+[chromium] r808 pass  code button: with no clipboard a refused command shows the failure: the focus of the page comes back
+[chromium] r808 pass  code button: with no clipboard a refused command shows the failure: the selection of the page comes back
+[chromium] r808 pass  code button: with no clipboard a command that throws shows the failure and no error: both pages do the same
+[chromium] r808 pass  code button: with no clipboard a command that throws shows the failure and no error: the cell states the Python expectation
+[chromium] r808 pass  code button: with no clipboard a command that throws shows the failure and no error: the helper is a read-only fixed text area, off screen, with its text selected, and nothing stays
+[chromium] r808 pass  code button: with no clipboard a command that throws shows the failure and no error: the focus of the page comes back
+[chromium] r808 pass  code button: with no clipboard a command that throws shows the failure and no error: the selection of the page comes back
+[chromium] r808 pass  code button: a refused write and a command that throws show the failure: both pages do the same
+[chromium] r808 pass  code button: a refused write and a command that throws show the failure: the cell states the Python expectation
+[chromium] r808 pass  code button: a refused write and a command that throws show the failure: the helper is a read-only fixed text area, off screen, with its text selected, and nothing stays
+[chromium] r808 pass  code button: a refused write and a command that throws show the failure: the focus of the page comes back
+[chromium] r808 pass  code button: a refused write and a command that throws show the failure: the selection of the page comes back
+[chromium] r744 pass  a second click inside the window starts the 2 s count again, and the first timer never restores the label
+[chromium] r744 pass  a failed copy shows the error, a success right after it replaces the error, and the button goes back to idle
+[chromium] taskid pass  the label of each tab is marked copyable with its task id
+[chromium] hint pass  the tooltip of a label is the task id and the hint on a second line, and the hint is kept in an attribute
+[chromium] r810 pass  a label of a tab, id: a working clipboard is used alone: both pages do the same
+[chromium] taskid pass  a double click copies the task id: a working clipboard is used alone
+[chromium] taskid pass  a double click on a label does not reach the document, and the page cancels the default action: a working clipboard is used alone
+[chromium] r810 pass  a label of a tab, link: a working clipboard is used alone: both pages do the same
+[chromium] link pass  a Shift double click copies the link to the task: a working clipboard is used alone
+[chromium] link pass  a Shift double click on a label does not reach the document, and the page cancels the default action: a working clipboard is used alone
+[chromium] taskid pass  a single click on a label copies nothing and only switches the tab: a working clipboard is used alone
+[chromium] r810 pass  a label of a tab, id: a refused write falls back to the selection: both pages do the same
+[chromium] taskid pass  a double click copies the task id: a refused write falls back to the selection
+[chromium] taskid pass  a double click on a label does not reach the document, and the page cancels the default action: a refused write falls back to the selection
+[chromium] r810 pass  a label of a tab, link: a refused write falls back to the selection: both pages do the same
+[chromium] link pass  a Shift double click copies the link to the task: a refused write falls back to the selection
+[chromium] link pass  a Shift double click on a label does not reach the document, and the page cancels the default action: a refused write falls back to the selection
+[chromium] taskid pass  a single click on a label copies nothing and only switches the tab: a refused write falls back to the selection
+[chromium] r810 pass  a label of a tab, id: a refused write and a refused command show the failure: both pages do the same
+[chromium] taskid pass  a double click copies the task id: a refused write and a refused command show the failure
+[chromium] taskid pass  a double click on a label does not reach the document, and the page cancels the default action: a refused write and a refused command show the failure
+[chromium] r810 pass  a label of a tab, link: a refused write and a refused command show the failure: both pages do the same
+[chromium] link pass  a Shift double click copies the link to the task: a refused write and a refused command show the failure
+[chromium] link pass  a Shift double click on a label does not reach the document, and the page cancels the default action: a refused write and a refused command show the failure
+[chromium] taskid pass  a single click on a label copies nothing and only switches the tab: a refused write and a refused command show the failure
+[chromium] r810 pass  a label of a tab, id: without a clipboard the selection copy runs inside the double click: both pages do the same
+[chromium] taskid pass  a double click copies the task id: without a clipboard the selection copy runs inside the double click
+[chromium] taskid pass  a double click on a label does not reach the document, and the page cancels the default action: without a clipboard the selection copy runs inside the double click
+[chromium] r810 pass  a label of a tab, link: without a clipboard the selection copy runs inside the double click: both pages do the same
+[chromium] link pass  a Shift double click copies the link to the task: without a clipboard the selection copy runs inside the double click
+[chromium] link pass  a Shift double click on a label does not reach the document, and the page cancels the default action: without a clipboard the selection copy runs inside the double click
+[chromium] taskid pass  a single click on a label copies nothing and only switches the tab: without a clipboard the selection copy runs inside the double click
+[chromium] r810 pass  a label of a tab, id: without a clipboard a refused command shows the failure: both pages do the same
+[chromium] taskid pass  a double click copies the task id: without a clipboard a refused command shows the failure
+[chromium] taskid pass  a double click on a label does not reach the document, and the page cancels the default action: without a clipboard a refused command shows the failure
+[chromium] r810 pass  a label of a tab, link: without a clipboard a refused command shows the failure: both pages do the same
+[chromium] link pass  a Shift double click copies the link to the task: without a clipboard a refused command shows the failure
+[chromium] link pass  a Shift double click on a label does not reach the document, and the page cancels the default action: without a clipboard a refused command shows the failure
+[chromium] taskid pass  a single click on a label copies nothing and only switches the tab: without a clipboard a refused command shows the failure
+[chromium] r734 pass  a failed send keeps the text and the byte counter, and sends no input event
+[chromium] r734 pass  a send that works clears the box with no input event, and the byte counter follows the clear
+[chromium] r773 pass  a button built in English names its label and its name in English and is marked for the translation pass
+[chromium] r773 pass  a language switch translates the label and the name of a button that already exists
+[chromium] r773 pass  the feedback of a click is read in the language of the moment, and a copy says Copied in words
+[chromium] r773 pass  the label comes back in the language of the moment and never as a key
+[chromium] r773 pass  a language switch during the feedback leaves the feedback alone
+[chromium] r773 pass  the label that comes back after a switch is in the new language
+[chromium] r773 pass  a failed copy names the failure in words and never as a key
+[chromium] r773 pass  a label with markup is text in the idle state, and no element comes of it
+[chromium] r773 pass  a label with markup is text in the copied state, and no element comes of it
+[chromium] r773 pass  a label with markup is text in the failed state, and no element comes of it
+[chromium] r773 pass  en: the code block of a task is drawn while the request for the locale file is held back
+[chromium] r773 pass  en: a button built before the table arrives has an empty label, not the key, and is marked for the translation pass
+[chromium] r773 pass  en: the translation pass that follows the table fills the label and the name in, in the words of the language
+[chromium] r773 pass  en: a click on a button that was built too early says Copied in words and never as a key
+[chromium] r773 pass  en: the label of a button that was built too early comes back in words and never as a key
+[chromium] r773 pass  zh-CN: the code block of a task is drawn while the request for the locale file is held back
+[chromium] r773 pass  zh-CN: a button built before the table arrives has an empty label, not the key, and is marked for the translation pass
+[chromium] r773 pass  zh-CN: the translation pass that follows the table fills the label and the name in, in the words of the language
+[chromium] r773 pass  zh-CN: a click on a button that was built too early says Copied in words and never as a key
+[chromium] r773 pass  zh-CN: the label of a button that was built too early comes back in words and never as a key
+
+103 of 103 checks pass. Report: /private/tmp/reg-runs-chromium/chromium/g_page_b/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 8 Rust pages

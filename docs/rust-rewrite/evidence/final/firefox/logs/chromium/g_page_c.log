@@ -1,0 +1,69 @@
+[chromium] PC-r1039 pass  the old page and the Rust page agree: the dialog shows the saved volume
+[chromium] PC-r1039 pass  the old page and the Rust page agree: the slider is dragged to 10
+[chromium] PC-r1039 pass  the old page and the Rust page agree: the slider is dragged to 35
+[chromium] PC-r1039 pass  the old page and the Rust page agree: the slider is dragged to 90
+[chromium] PC-r1039 pass  the old page and the Rust page agree: the slider is dragged to 0
+[chromium] PC-r1039 pass  the old page and the Rust page agree: the slider is dragged to 100
+[chromium] PC-r1039 pass  the old page and the Rust page agree: the slider is dragged to 35
+[chromium] PC-r1039 pass  the old page and the Rust page agree: the slider is let go
+[chromium] PC-r1039 pass  the old page and the Rust page agree: ArrowRight on the slider moves it by one
+[chromium] PC-r1039 pass  the old page and the Rust page agree: after a reload the slider and the label show the saved volume
+[chromium] PC-r1039 pass  the console holds the same warnings and errors in both pages
+[chromium] PC-r1039 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[chromium] PC-r1039 pass  the label follows every input event of a drag  (["10%","35%","90%","0%","100%","35%"])
+[chromium] PC-r1039 pass  a drag stores nothing and sends nothing  ([[null,0],[null,0],[null,0],[null,0],[null,0],[null,0]])
+[chromium] PC-r1039 pass  letting the slider go stores the volume and sends it once  ({"stored":35,"posts":["{\"enabled\":true,\"webEnabled\":true,\"autoRequestPermission\":true,\"soundEnabled\":true,\"soundMute\":false,\"soundVolume\":35,\"mobileOptimized\":true,\"mobileVibrate\":true,\"barkEnabled\":false,\"barkUrl\":\"https://api.day.app/push\",\"barkDeviceKey\":\"\",\"barkIcon\":\"\",\"barkAction\":\"none\",\"barkUrlTemplate\":\"{base_url}/?task_id={task_id}\",\"barkLevel\":\"default\",\"barkVolume\":5,\"barkSound\":\"\",\"barkCall\":false,\"barkGroup\":\"\",\"barkIsArchive\":\"default\",\"barkTtl\":0,\"barkSubtitle\":\"\",\"barkImage\":\"\",\"barkMarkdown\":false,\"barkRetract\":false}"]})
+[chromium] PC-r1039 pass  a key on the slider moves label, storage and server together  ({"label":"36%","slider":"36","stored":36})
+[chromium] PC-r1039 pass  after a reload the label shows the saved volume  ({"label":"36%","slider":"36","stored":36})
+[chromium] PC-r1018 pass  the old page and the Rust page agree: the dialog opens
+[chromium] PC-r1018 pass  the old page and the Rust page agree: the box goes to zh-CN
+[chromium] PC-r1018 pass  the old page and the Rust page agree: the box goes to zh-TW
+[chromium] PC-r1018 pass  the old page and the Rust page agree: the box goes to auto
+[chromium] PC-r1018 pass  the old page and the Rust page agree: the box goes to en
+[chromium] PC-r1018 pass  the old page and the Rust page agree: after a reload with zh-TW saved
+[chromium] PC-r1018 pass  the old page and the Rust page agree: after a reload with auto saved
+[chromium] PC-r1018 pass  the old page and the Rust page agree: after a reload with zh-CN saved
+[chromium] PC-r1018 pass  the old page and the Rust page agree: after a reload with en saved
+[chromium] PC-r1018 pass  the console holds the same warnings and errors in both pages
+[chromium] PC-r1018 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[chromium] PC-r1018 pass  the box shows the word that was chosen, also auto  (["zh-CN","zh-TW","auto","en"])
+[chromium] PC-r1018 pass  the page is not reloaded by a switch
+[chromium] PC-r1018 pass  after a reload the box shows the saved preference, auto included  (["zh-TW","auto","zh-CN","en"])
+[chromium] PC-r987 pass  every watched request carries a language of the page, not the locale of the browser  (["en","zh-CN","zh-TW"])
+[chromium] PC-r987 pass  the reads of the opened dialog after a reload carry the language that was saved  ([{"saved":"zh-TW","htmlLang":"zh-TW","boot":["en","zh-TW","zh-TW","zh-TW","zh-TW"],"opened":["zh-TW","zh-TW"]},{"saved":"auto","htmlLang":"en","boot":["en","en","en","en","en"],"opened":["en","en"]},{"saved":"zh-CN","htmlLang":"zh-CN","boot":["en","zh-CN","zh-CN","zh-CN","zh-CN"],"opened":["zh-CN","zh-CN"]},{"saved":"en","htmlLang":"en","boot":["en","en","en","en","en"],"opened":["en","en"]}])
+[chromium] PC-r987 pass  the languages of the reads after a reload, as the old page sent them (recorded)  ([{"saved":"zh-TW","htmlLang":"zh-TW","boot":["en","zh-TW","zh-TW","zh-TW","zh-TW"],"opened":["zh-TW","zh-TW"]},{"saved":"auto","htmlLang":"en","boot":["en","en","en","en","en"],"opened":["en","en"]},{"saved":"zh-CN","htmlLang":"zh-CN","boot":["en","zh-CN","zh-CN","zh-CN","zh-CN"],"opened":["zh-CN","zh-CN"]},{"saved":"en","htmlLang":"en","boot":["en","en","en","en","en"],"opened":["en","en"]}])
+[chromium] PC-r987 pass  the reads after a switch carry the language that the switch chose  ([["zh-CN",["zh-CN","zh-CN"]],["zh-TW",["zh-TW","zh-TW"]],["en",["en","en"]]])
+[chromium] PC-bug6 pass  the old page and the Rust page agree: before the dialog opens
+[chromium] PC-bug6 pass  the old page and the Rust page agree: the dialog is open and the path is filled
+[chromium] PC-bug6 pass  the old page and the Rust page agree: the language goes to zh-CN
+[chromium] PC-bug6 pass  the old page and the Rust page agree: the language goes to zh-TW
+[chromium] PC-bug6 pass  the old page and the Rust page agree: the language goes to en
+[chromium] PC-bug6 pass  the old page and the Rust page agree: after a reload, before the dialog opens
+[chromium] PC-bug6 pass  the old page and the Rust page agree: the dialog opens again
+[chromium] PC-bug6 pass  the console holds the same warnings and errors in both pages
+[chromium] PC-bug6 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[chromium] PC-bug6 pass  the box holds the real path after the dialog opens and after each language switch  (["/WORK/config.toml","/WORK/config.toml","/WORK/config.toml","/WORK/config.toml","/WORK/config.toml"])
+[chromium] PC-bug6 pass  the box no longer names the text for loading once the path is in  ({"value":"/WORK/config.toml","attr":null,"readonly":true})
+[chromium] PC-r885 pass  the old page and the Rust page agree: the rows are typed and marked
+[chromium] PC-r885 pass  the old page and the Rust page agree: the language goes to zh-TW
+[chromium] PC-r885 pass  the old page and the Rust page agree: the language goes to zh-CN
+[chromium] PC-r885 pass  the old page and the Rust page agree: the language goes to en
+[chromium] PC-r885 pass  the console holds the same warnings and errors in both pages
+[chromium] PC-r885 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[chromium] PC-r885 pass  a language switch keeps the row nodes  ([[["followup-0"],["preset-0"]],[["followup-0"],["preset-0"]],[["followup-0"],["preset-0"]]])
+[chromium] PC-r885 pass  a language switch keeps what was typed  ({"resubmit-followups-list":[["keep me"]],"suffix-presets-list":[["phase one","Label","keep this suffix"]]})
+[chromium] PC-r885 pass  a language switch rewrites the texts of a row
+[chromium] PC-r709 pass  the old page and the Rust page agree: the page after the first load
+[chromium] PC-r709 pass  the old page and the Rust page agree: the dialog is open
+[chromium] PC-r709 pass  the old page and the Rust page agree: the language goes to zh-CN
+[chromium] PC-r709 pass  the old page and the Rust page agree: the language goes to zh-TW
+[chromium] PC-r709 pass  the old page and the Rust page agree: the language goes to en
+[chromium] PC-r709 pass  the console holds the same warnings and errors in both pages
+[chromium] PC-r709 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[chromium] PC-r709 pass  the task text is on the page  ({"text":"Hello","attrs":{}})
+[chromium] PC-r709 pass  a language switch leaves the task text as it was  (["Hello","Hello","Hello","Hello"])
+[chromium] PC-r709 pass  the task text no longer carries a key for the translation pass  ({"text":"Hello","attrs":{}})
+[chromium] PC-r709 pass  the connection light names its state in a title and a label key  ({"text":"Live","attrs":{"data-i18n-title":"page.sseStatus.connected","data-i18n-aria-label":"page.sseStatus.connected","title":"Connected. Live updates are on.","aria-label":"Connected. Live updates are on."}})
+
+66 of 66 checks pass. Report: /private/tmp/reg-runs-chromium/chromium/g_page_c/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages

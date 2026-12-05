@@ -1,0 +1,2 @@
+[{"sync":[{"kind":"file","type":"image/png","file":null}],"later":[],"files":0}]
+[{"sync":[{"kind":"file","type":"image/png","file":{"name":"image.png","type":"image/png","size":112}}],"later":[],"files":1}]

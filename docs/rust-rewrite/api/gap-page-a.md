@@ -21,7 +21,7 @@ The count of 225 comes from `pytest --collect-only`, so a parameter list counts 
 | `GPA-07` | Tab and Shift+Tab stay in the dialog and never reach a hidden control (settings, code, image). |
 | `GPA-08` | The sheet opens by `?` although a handler stops the key at the target. It takes the focus when `focus({ preventScroll })` throws. A second opener while it is open leaves one sheet. Two openers in a row each get the focus back. A Tab after the sheet moves on. The shortcut prints nothing. |
 
-WebKit does not move the focus to buttons and boxes with Tab unless the person turns that on. The trap never sees Tab at the true last control, and the focus walks out of the settings panel on the old page too. `GPA-07` asserts "stays inside" in Chromium only. In WebKit the two pages must still walk alike.
+WebKit does not move the focus to buttons and boxes with Tab unless the person turns that on. The trap never sees Tab at the true last control, and the focus walks out of the settings panel on the old page too. `GPA-07` asserts "stays inside" in Chromium and in Firefox, which both Tab to buttons and boxes (`docs/rust-rewrite/evidence/final/firefox/probes/tabs.out.txt`). In WebKit the two pages must still walk alike.
 
 ## Findings
 

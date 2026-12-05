@@ -22,7 +22,7 @@ curl -s -X POST http://127.0.0.1:PORT/api/tasks -H 'Content-Type: application/js
 curl -s -X POST http://127.0.0.1:PORT/api/tasks/t1/submit -F feedback_text=done -F 'selected_options=[]'
 ```
 
-Browsers. Chromium desktop 1280 by 900 and mobile 390 by 844. WebKit desktop. Firefox where a row says so.
+Browsers. Chromium desktop 1280 by 900 and mobile 390 by 844. WebKit desktop. Firefox on request: the scripts and the matrix run in it (K-06).
 
 Automation notes.
 
@@ -247,7 +247,7 @@ Platform key. Cmd on macOS and Ctrl elsewhere (`features.md`, "How to read"). Dr
 | K-03 | Measure first-load bytes and DOMContentLoaded | At most 430 KB brotli for WASM plus glue. DOMContentLoaded at most 2 times the oracle's 217 ms. The 2 times limit is my proposal (`architecture.md` section 12) | Net | A |
 | K-04 | Run sections A to I in WebKit | Same results as Chromium. Known gaps go to the report | all | A |
 | K-05 | Walk Tab order and read `aria-*` | Equal order and attributes | DOM | A |
-| K-06 | Run in Firefox | Boot, A-01, B-11, D-17 pass. Report the rest | all | M |
+| K-06 | Run in Firefox | Boot, A-01, B-11, D-17 pass. Report the rest. Every script and the matrix ran in Firefox 157.0: `../evidence/final/firefox/README.md` | all | A |
 
 ## Evidence
 

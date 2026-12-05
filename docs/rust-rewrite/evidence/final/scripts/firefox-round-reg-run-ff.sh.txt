@@ -1,0 +1,13 @@
+# original first line: #!/bin/zsh
+# usage: reg-run.sh <engines> <work> [more run-all args...]   runs tools/browser/run-all.sh of the fix worktree
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export DYLD_FALLBACK_LIBRARY_PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib:$HOME/lib:/usr/local/lib:/usr/lib
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+export PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers
+ENGINES=$1; WORK=$2; shift 2
+cd /Users/xiadengma/Downloads/arch/aiia-workers/fix-r8 || exit 2
+mkdir -p "$WORK"
+tools/browser/run-all.sh --engines "$ENGINES" --work "$WORK" "$@" > "$WORK/summary.txt" 2>&1
+echo "exit $? $ENGINES"

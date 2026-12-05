@@ -1,0 +1,131 @@
+# original first line: #!/usr/bin/env python3
+"""Build docs/rust-rewrite/evidence/final/firefox/ from the final runs.
+
+usage: mk-firefox-evidence.py --root <worktree> --chromium DIR[,DIR] --webkit DIR --firefox DIR
+                              --matrix-cw DIR --matrix-ff DIR --control FILE --base COMMIT
+
+Each DIR is a work folder of tools/browser/run-all.sh (it holds summary.txt and <engine>/<script>.log).
+A script that appears in more than one Chromium folder takes the last folder (a rerun after a fix).
+The script writes the folder; it never deletes anything.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--root", required=True)
+parser.add_argument("--chromium", required=True)
+parser.add_argument("--webkit", required=True)
+parser.add_argument("--firefox", required=True)
+parser.add_argument("--freshness", default="")
+parser.add_argument("--matrix-cw", required=True)
+parser.add_argument("--matrix-ff", required=True)
+parser.add_argument("--control", required=True)
+parser.add_argument("--base", required=True)
+args = parser.parse_args()
+
+ROOT = Path(args.root)
+OUT = ROOT / "docs/rust-rewrite/evidence/final/firefox"
+OUT.mkdir(parents=True, exist_ok=True)
+
+HEAD = re.compile(r"^(\w+) (chromium|webkit|firefox) (\d+)/(\d+)$")
+
+
+def parse_summary(path: Path) -> dict[str, tuple[int, int, str, list[str]]]:
+    """script -> (passed, total, k02 line, failing lines)"""
+    out: dict[str, tuple[int, int, str, list[str]]] = {}
+    current = None
+    fails: list[str] = []
+    for line in path.read_text(errors="replace").splitlines():
+        m = HEAD.match(line)
+        if m:
+            current = m.group(1)
+            out[current] = (int(m.group(3)), int(m.group(4)), "", [])
+            continue
+        if current and line.strip().startswith("K-02"):
+            p, t, _, f = out[current]
+            out[current] = (p, t, line.strip(), f)
+        elif current and " FAIL " in line:
+            p, t, k, f = out[current]
+            out[current] = (p, t, k, [*f, line.strip()])
+    return out
+
+
+def merge(dirs: list[str], engine: str) -> tuple[list[str], dict[str, tuple[int, int, str, list[str]]]]:
+    merged: dict[str, tuple[int, int, str, list[str]]] = {}
+    lines: list[str] = []
+    for d in dirs:
+        summary = Path(d) / "summary.txt"
+        merged.update(parse_summary(summary))
+    # a plain text summary for the folder, in the order of the first folder, with reruns replacing
+    for script, (p, t, k, f) in merged.items():
+        lines.append(f"{script} {engine} {p}/{t}")
+        if k:
+            lines.append(f"  {k}")
+        for fail in f:
+            lines.append(f"  {fail}")
+    return lines, merged
+
+
+def write(name: str, text: str) -> None:
+    (OUT / name).write_text(text if text.endswith("\n") else text + "\n")
+
+
+results = {}
+for engine, dirs in (("chromium", args.chromium.split(",")), ("webkit", args.webkit.split(",")), ("firefox", args.firefox.split(","))):
+    lines, merged = merge(dirs, engine)
+    results[engine] = merged
+    write(f"{engine}-summary.txt", "\n".join(lines))
+    log_dir = OUT / "logs" / engine
+    log_dir.mkdir(parents=True, exist_ok=True)
+    for d in dirs:
+        src = Path(d) / engine
+        if not src.is_dir():
+            continue
+        for log in sorted(src.glob("*.log")):
+            shutil.copy2(log, log_dir / log.name)
+
+for label, d in (("k-matrix-chromium-webkit", args.matrix_cw), ("k-matrix-firefox", args.matrix_ff)):
+    summary = Path(d) / "summary.txt"
+    shutil.copy2(summary, OUT / f"{label}-summary.txt")
+    for log in sorted(Path(d).glob("*/*.log")):
+        target = OUT / "logs" / log.parent.name
+        target.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(log, target / log.name)
+
+shutil.copy2(args.control, OUT / "k-matrix-control-firefox.txt")
+
+changed = subprocess.run(
+    ["git", "-C", str(ROOT), "diff", "--name-status", args.base, "HEAD"],
+    capture_output=True,
+    text=True,
+    check=True,
+).stdout
+write("files-since-round9.txt", f"git diff --name-status {args.base} HEAD\n{changed}")
+
+rows = ["| Script | Chromium | WebKit | Firefox |", "| --- | --- | --- | --- |"]
+scripts = list(results["chromium"].keys())
+for engine in ("webkit", "firefox"):
+    for s in results[engine]:
+        if s not in scripts:
+            scripts.append(s)
+total = {"chromium": [0, 0], "webkit": [0, 0], "firefox": [0, 0]}
+for s in scripts:
+    cells = []
+    for engine in ("chromium", "webkit", "firefox"):
+        r = results[engine].get(s)
+        if r is None:
+            cells.append("-")
+        else:
+            cells.append(f"{r[0]}/{r[1]}")
+            total[engine][0] += r[0]
+            total[engine][1] += r[1]
+    rows.append(f"| `{s}` | " + " | ".join(cells) + " |")
+rows.append("| total | " + " | ".join(f"{total[e][0]}/{total[e][1]}" for e in ("chromium", "webkit", "firefox")) + " |")
+print("\n".join(rows))
+(OUT / "_table.tmp").write_text("\n".join(rows) + "\n")

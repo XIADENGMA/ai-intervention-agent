@@ -1,0 +1,118 @@
+# original first line: #!/usr/bin/env python3
+"""Mutation proof of tests/test_browser_scripts_firefox.py.
+
+usage: mutate.py <worktree> <out-file>
+
+For each mutation: copy the file to a backup, change it, run the test file, record which tests fail, restore the
+file from the backup, and check with cmp that the restore is exact. A mutation must turn at least one test red.
+Never uses git checkout. Writes the report to <out-file> and exits 1 if a mutation stays green or a restore differs.
+"""
+
+from __future__ import annotations
+
+import filecmp
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+out = Path(sys.argv[2])
+backup_dir = Path("/private/tmp/mut-backups")
+backup_dir.mkdir(exist_ok=True)
+PY = "/private/tmp/aiia-tools-venv/bin/python"
+TEST = "tests/test_browser_scripts_firefox.py"
+
+
+def run_tests() -> tuple[int, list[str], str]:
+    proc = subprocess.run(
+        [PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", TEST, "-o", "log_cli=false"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        env={"PATH": "/usr/bin:/bin", "HOME": str(Path.home())},
+    )
+    failed = [line.split("::")[1].split(" ")[0] for line in proc.stdout.splitlines() if line.startswith("FAILED ")]
+    tail = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""
+    return proc.returncode, failed, tail
+
+
+MUTATIONS = [
+    (
+        "a console listener of its own in s3_tabs.mjs",
+        "tools/browser/s3_tabs.mjs",
+        lambda t: t + '\nconst __mutation = (page) => page.on("console", (m) => m.text());\n',
+    ),
+    (
+        "a route.fetch() in s7_render.mjs",
+        "tools/browser/s7_render.mjs",
+        lambda t: t + "\nconst __mutation = async (route) => route.fetch();\n",
+    ),
+    (
+        "the shadow of clipboardData removed in s6_images.mjs",
+        "tools/browser/s6_images.mjs",
+        lambda t: t.replace('Object.defineProperty(event, "clipboardData"', 'Object.defineProperty(event, "clipboardDataX"'),
+    ),
+    (
+        "an allowNoise call without a reason in s4_submit.mjs",
+        "tools/browser/s4_submit.mjs",
+        lambda t: t + "\nallowNoise(/^anything/);\n",
+    ),
+    (
+        "an allowNoise call with a short reason in s5_composer.mjs",
+        "tools/browser/s5_composer.mjs",
+        lambda t: t + '\nallowNoise(/^anything/, "short");\n',
+    ),
+    (
+        "the gzip header of fetchReadable removed in lib.mjs",
+        "tools/ui-dev/lib.mjs",
+        lambda t: t.replace('"accept-encoding": "gzip"', '"accept-encoding": "identity"'),
+    ),
+    (
+        "Firefox added to the default set of run-all.sh",
+        "tools/browser/run-all.sh",
+        lambda t: t.replace('engines="chromium,webkit"', 'engines="chromium,webkit,firefox"'),
+    ),
+    (
+        "the test file named no more in the Firefox section of the README",
+        "tools/browser/README.md",
+        lambda t: t.replace("`tests/test_browser_scripts_firefox.py`", "`tests/test_browser_scripts_gone.py`"),
+    ),
+    (
+        "a helper removed from the README of the dev tools",
+        "tools/ui-dev/README.md",
+        lambda t: t.replace("`holdColorScheme(", "`holdColourScheme("),
+    ),
+]
+
+lines: list[str] = []
+code, failed, tail = run_tests()
+lines.append(f"baseline: exit {code}, {tail}")
+bad = code != 0
+for name, rel, change in MUTATIONS:
+    path = root / rel
+    backup = backup_dir / rel.replace("/", "__")
+    shutil.copy2(path, backup)
+    original = path.read_text(encoding="utf-8")
+    mutated = change(original)
+    if mutated == original:
+        lines.append(f"MUTATION DID NOT CHANGE THE FILE: {name}")
+        bad = True
+        continue
+    path.write_text(mutated, encoding="utf-8")
+    try:
+        code, failed, tail = run_tests()
+    finally:
+        shutil.copy2(backup, path)
+    same = filecmp.cmp(backup, path, shallow=False)
+    status = "red" if code != 0 else "STAYS GREEN"
+    lines.append(f"{status}: {name}; failed tests: {', '.join(failed) or 'none'}; restore exact: {same}")
+    if code == 0 or not same:
+        bad = True
+
+code, failed, tail = run_tests()
+lines.append(f"after all restores: exit {code}, {tail}")
+bad = bad or code != 0
+out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print("\n".join(lines))
+sys.exit(1 if bad else 0)

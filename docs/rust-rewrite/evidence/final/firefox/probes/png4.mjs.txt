@@ -1,0 +1,51 @@
+// What decides the text of the `deBG` chunk that Firefox writes into the PNG of a canvas of an http page?
+// Three pages from one address, in one browser: each reads the PNG of the same drawing twice, 2 s apart.
+// The probe prints the text of the chunk of each read. usage: node png4.mjs [engine]
+import http from "node:http";
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+const READ = () => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 16;
+  canvas.height = 16;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#336699";
+  context.fillRect(0, 0, 16, 16);
+  return canvas.toDataURL();
+};
+
+function chunkText(url) {
+  const bytes = Buffer.from(url.split(",")[1], "base64");
+  let at = 8;
+  while (at + 8 <= bytes.length) {
+    const length = bytes.readUInt32BE(at);
+    const type = bytes.toString("latin1", at + 4, at + 8);
+    if (type === "deBG") return bytes.toString("latin1", at + 8, at + 8 + length);
+    at += 12 + length;
+  }
+  return null;
+}
+
+const server = http.createServer((request, response) => {
+  response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  response.end("<!doctype html><meta charset=utf-8><p>probe</p>");
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+const pw = loadPlaywright();
+for (const engineName of (process.argv[2] || "firefox").split(",")) {
+  const browser = await pw[engineName].launch();
+  console.log(`engine ${engineName} ${browser.version()}`);
+  for (const label of ["page 1", "page 2", "page 3"]) {
+    const page = await browser.newPage();
+    await page.goto(base);
+    const first = await page.evaluate(READ);
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const second = await page.evaluate(READ);
+    console.log(`  ${label}: first read ${chunkText(first)}, second read ${chunkText(second)}, same URL ${first === second}`);
+    await page.close();
+  }
+  await browser.close();
+}
+server.close();

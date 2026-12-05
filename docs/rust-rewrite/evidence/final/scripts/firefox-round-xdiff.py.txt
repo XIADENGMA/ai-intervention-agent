@@ -1,0 +1,80 @@
+# original first line: #!/usr/bin/env python3
+"""Compare the check lines of one script in two engines, to find passes that are empty in one engine.
+
+usage: xdiff.py <log-a> <log-b>
+
+A check line looks like `[engine] ID pass  name  (detail)` (or `FAIL`). Lines are keyed by
+(ID, name) with the engine tag removed. For the checks that say `(equal, N characters)` it flags
+the keys where one engine compared far less than the other (a pass over empty values is vacuous).
+It also lists the keys that exist in only one log.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+LINE = re.compile(r"^\[(chromium|webkit|firefox)\] (\S+) (pass|FAIL)\s+(.*)$")
+EQUAL = re.compile(r"^(?P<name>.*?)\s+\(equal, (?P<n>[\d,]+) characters\)\s*$")
+
+
+def load(path: str) -> dict[tuple[str, str], list[tuple[str, str]]]:
+    out: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
+    for raw in Path(path).read_text(errors="replace").splitlines():
+        match = LINE.match(raw)
+        if not match:
+            continue
+        _engine, cid, verdict, rest = match.groups()
+        eq = EQUAL.match(rest)
+        if eq:
+            name, detail = eq.group("name"), f"equal:{int(eq.group('n').replace(',', ''))}"
+        else:
+            split = re.match(r"^(.*?)\s{2,}(\(.*\))\s*$", rest)
+            name, detail = (split.group(1), split.group(2)) if split else (rest, "")
+        out[(cid, name)].append((verdict, detail))
+    return out
+
+
+a = load(sys.argv[1])
+b = load(sys.argv[2])
+only_a = [k for k in a if k not in b]
+only_b = [k for k in b if k not in a]
+print(f"keys: a={len(a)} b={len(b)} only_a={len(only_a)} only_b={len(only_b)}")
+flag = 0
+for key in a:
+    if key not in b:
+        continue
+    for (va, da), (vb, db) in zip(a[key], b[key]):
+        if va != vb:
+            print(f"VERDICT {key}: a={va} b={vb}")
+            flag += 1
+        if not da.startswith("equal:") and not db.startswith("equal:") and da != db:
+            def scrub(text: str) -> str:
+                text = re.sub(r"\[[\d.,\s-]+\]", "[]", text)
+                text = re.sub(r"\d+(?:\.\d+)? ?ms", "", text)
+                return re.sub(r'"(?:first|at|t|readAfterOpen|delay|after|elapsed|took|start|end|time|ms)":\s*-?\d+(?:\.\d+)?', "", text)
+
+            nums_a = re.findall(r"(?<![\w.])\d+(?![\w.])", scrub(da))
+            nums_b = re.findall(r"(?<![\w.])\d+(?![\w.])", scrub(db))
+            if len(nums_a) == len(nums_b) and any((x == "0") != (y == "0") for x, y in zip(nums_a, nums_b)):
+                print(f"ZERO    {key}: a={da[:160]} | b={db[:160]}")
+                flag += 1
+            elif ("true" in da and "false" in db) or ("false" in da and "true" in db):
+                print(f"BOOL    {key}: a={da[:160]} | b={db[:160]}")
+                flag += 1
+            elif ("[]" in db and "[]" not in da) or ("null" in db and "null" not in da):
+                print(f"EMPTYB  {key}: a={da[:160]} | b={db[:160]}")
+                flag += 1
+        if da.startswith("equal:") and db.startswith("equal:"):
+            na, nb = int(da[6:]), int(db[6:])
+            small, big = sorted([na, nb])
+            if big >= 20 and small * 2 < big:
+                print(f"THIN    {key}: a={na} b={nb}")
+                flag += 1
+print("flagged", flag)
+for key in only_a[:15]:
+    print("ONLY-A", key)
+for key in only_b[:15]:
+    print("ONLY-B", key)

@@ -1,0 +1,24 @@
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/ui-dev/lib.mjs";
+const pw = loadPlaywright();
+for (const name of (process.argv[2] || "firefox,chromium,webkit").split(",")) {
+  const browser = await pw[name].launch();
+  const page = await browser.newPage();
+  await page.setContent(`<textarea id="t"></textarea>`);
+  const out = await page.evaluate(() => {
+    const t = document.getElementById("t");
+    const seen = [];
+    for (const type of ["dragenter", "dragover", "drop"]) t.addEventListener(type, (e) => {
+      const dt = e.dataTransfer;
+      seen.push({ type, has: !!dt, files: dt ? dt.files.length : null, types: dt ? Array.from(dt.types) : null, text: dt ? dt.getData("text/plain").slice(0, 10) : null });
+    });
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([new Uint8Array([1, 2, 3])], "a.png", { type: "image/png" }));
+    transfer.setData("text/plain", "hello");
+    const event = new DragEvent("drop", { dataTransfer: transfer, bubbles: true, cancelable: true });
+    const direct = { same: event.dataTransfer === transfer, files: event.dataTransfer ? event.dataTransfer.files.length : null };
+    t.dispatchEvent(event);
+    return { direct, seen };
+  });
+  console.log(name, browser.version(), JSON.stringify(out));
+  await browser.close();
+}

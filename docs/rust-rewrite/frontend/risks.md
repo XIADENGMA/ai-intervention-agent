@@ -1,6 +1,6 @@
 # Risks of the Web UI port
 
-Status. Research for brief W7. No production code was written. Each risk has evidence, the harm if it goes wrong, an answer to adopt and a compromise to fall back on. "Read" means I read the code. "Measured" means a throwaway experiment under `/private/tmp/aiia-frontend-research/` (`architecture.md` section 13). Nothing was tested on a real phone, in Firefox or at a device pixel ratio of 2.
+Status. Research for brief W7. No production code was written. Each risk has evidence, the harm if it goes wrong, an answer to adopt and a compromise to fall back on. "Read" means I read the code. "Measured" means a throwaway experiment under `/private/tmp/aiia-frontend-research/` (`architecture.md` section 13). Nothing was tested on a real phone, in Firefox or at a device pixel ratio of 2. Update after the build: Firefox 157.0 has since run every browser script and the matrix (`../evidence/final/firefox/README.md`). The text below is the research state and stays as it was.
 
 ## How to read
 
@@ -18,7 +18,7 @@ Status. Research for brief W7. No production code was written. Each risk has evi
 | R-04 | Safari and iOS differences | High | S5, S8, S10 | Read the audio state as a string. Test the gesture rules in WebKit. |
 | R-05 | Bundle size | High | S1, S7 | Gate at 430 KB brotli. Pull the levers in order. |
 | R-06 | Leptos cannot adopt the server HTML | High | S1 | Three tiers. Typed id handles for the shell. |
-| R-07 | CSP needs `'wasm-unsafe-eval'` | Medium | server, S1 | Add it for the page only. Test it in Firefox. |
+| R-07 | CSP needs `'wasm-unsafe-eval'` | Medium | server, S1 | Add it for the page only. Test it in Firefox (done, see the update at the top). |
 | R-08 | Markdown parity and safety | Medium | S7 | `comrak` with the page rules. Fall back to `marked.js`. |
 | R-09 | Service worker cache and module pairing | Medium | S1, build | One hash for glue and module. Pass the module URL to `init`. |
 | R-10 | Toolchain pins and build time | Medium | build | Pin the versions. Check them in `xtask`. |
@@ -27,7 +27,7 @@ Status. Research for brief W7. No production code was written. Each risk has evi
 | R-13 | The old tests read JS text | High | all | Port the six jsdom tests first. Write new checks on behavior. |
 | R-14 | The VS Code extension keeps copies of shared files | Medium | S5, S10 | Keep the copies. Port the logic for the page only. |
 | R-15 | i18n checks read JS, and `Intl` differs by browser | Medium | S1 | Re-point the checks. Keep `Intl`. |
-| R-16 | Browser coverage is thin | Medium | all | Run A to I in WebKit. Run a smoke pass in Firefox. |
+| R-16 | Browser coverage is thin | Medium | all | Run A to I in WebKit. Run a smoke pass in Firefox (done, and every script ran there). |
 | R-17 | Slice size and shared files | Medium | S1, S9 | Land S1 alone. Split S9 at `settings-manager.js:1737`. |
 | R-18 | Duplicate paths in the old page | Low | S2, S3, S4, S7 | Port one path. Keep the observable result. |
 | R-19 | Focus traps, `inert` and keyboard use | Medium | S1, S9 | Set `inert` as an attribute. Walk the tab order in checks. |

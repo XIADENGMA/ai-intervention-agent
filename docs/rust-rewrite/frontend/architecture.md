@@ -9,7 +9,7 @@ Toolchain used for every number below.
 - `rustc` 1.94.0, `wasm-bindgen` CLI 0.2.130, `wasm-opt` 133, `brotli` 1.2.1, `trunk` 0.22.2 (installed, not used for numbers).
 - Profile `release-wasm`. It inherits `release` with `opt-level = "z"`, `lto = "fat"`, `codegen-units = 1`, `panic = "abort"`, `strip = "debuginfo"`.
 - Pipeline for each crate. `cargo build --target wasm32-unknown-unknown --profile release-wasm`, then `wasm-bindgen --target web`, then `wasm-opt -Oz`, then `brotli -q 11`. Sizes named "opt" are after `wasm-opt`. Sizes named "br" are the brotli file.
-- Browsers. Chromium 156.0.8078.4 (headless shell) and WebKit 26.5 through Playwright. Firefox was not tested.
+- Browsers. Chromium 156.0.8078.4 (headless shell) and WebKit 26.5 through Playwright for the first measurements. Later rounds used WebKit 27.2 and Firefox 157.0 (Playwright 1.64.0). See section 11 and `../evidence/final/firefox/README.md`.
 
 ## 1. Decisions at a glance
 
@@ -318,8 +318,10 @@ CSP. Today `script-src` is `'self' 'nonce-…'` (`web_ui_security.py:473-483`). 
 |---|---|---|
 | Chromium 156 | `new WebAssembly.Module` and `WebAssembly.compile` blocked | compile and instantiate allowed |
 | WebKit 26.5 | both blocked | both allowed |
+| WebKit 27.2 | `new WebAssembly.Module`, `compile` and `instantiate` blocked | all three allowed |
+| Firefox 157.0 | `new WebAssembly.Module`, `compile` and `instantiate` blocked | all three allowed |
 
-`eval` stayed blocked in both engines in both cases. The server slice must add `'wasm-unsafe-eval'` to `script-src` for the page. The VS Code webview keeps its own JS and its own CSP.
+`eval` and `new Function` stayed blocked in every engine in both cases. The last two rows come from the Firefox round (`../evidence/final/firefox/csp-probe.txt`). A result that one `page.evaluate` awaits inside itself is exempt from the policy in WebKit and Firefox, so the probe reads each result in a later call. The server slice must add `'wasm-unsafe-eval'` to `script-src` for the page. The VS Code webview keeps its own JS and its own CSP.
 
 ## 12. Bundle-size budget
 
@@ -384,7 +386,7 @@ Crate versions. `leptos` 0.8.23, `reactive_graph` 0.2.16, `tachys` 0.2.19, `comr
 
 1. Is the split of `aiia-ui` into five crates accepted? PLAN.md lists one.
 2. `comrak` or `marked.js`. The render slice owner decides after the first real size report.
-3. Firefox was not tested for the CSP result or for the page.
+3. Answered. Firefox 157.0 was tested for the CSP result (section 11) and for the page: every browser script and the matrix pass (`../evidence/final/firefox/README.md`).
 4. A device pixel ratio of 2 and Safari were not tested for the Lottie renderer.
 5. `wasm-bindgen-test` in headless Chromium was not tried. The host tests for `aiia-ui-core` need no browser.
 6. The server slice owns the template engine. The page needs the same nonce, `?v=` hashes and inline config globals that `web_ui.html` has today.

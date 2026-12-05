@@ -1,0 +1,56 @@
+// Does the engine itself write a console line when a page that nobody touched plays a sound? A plain page
+// (no code of this project) makes `new Audio(url).play()` and catches the rejection. usage: node autoplay.mjs [engine,...]
+import http from "node:http";
+import { captureConsole, loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+// A 0.05 s mono 8 kHz WAV of silence, as a data URL.
+function wav() {
+  const samples = 400;
+  const data = Buffer.alloc(samples, 128);
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + samples, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(8000, 24);
+  header.writeUInt32LE(8000, 28);
+  header.writeUInt16LE(1, 32);
+  header.writeUInt16LE(8, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(samples, 40);
+  return `data:audio/wav;base64,${Buffer.concat([header, data]).toString("base64")}`;
+}
+
+const PAGE = `<!doctype html><meta charset="utf-8"><title>autoplay probe</title><p>page</p>
+<script>
+window.__result = new Promise((resolve) => {
+  const audio = new Audio(${JSON.stringify(wav())});
+  audio.volume = 0.5;
+  audio.play().then(() => resolve("played"), (error) => resolve("rejected: " + error.name));
+});
+</script>`;
+
+const server = http.createServer((request, response) => {
+  response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  response.end(PAGE);
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+const playwright = loadPlaywright();
+for (const name of (process.argv[2] || "chromium,webkit,firefox").split(",")) {
+  const browser = await playwright[name].launch();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const logs = { console: [] };
+  captureConsole(page, logs);
+  await page.goto(base);
+  const result = await page.evaluate(() => window.__result);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const lines = logs.console.filter((entry) => entry.type === "warning" || entry.type === "error").map((entry) => `${entry.type}: ${entry.text}`);
+  console.log(JSON.stringify({ engine: name, result, lines }));
+  await browser.close();
+}
+server.close();

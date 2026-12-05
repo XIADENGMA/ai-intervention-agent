@@ -1,0 +1,18 @@
+// Does the Tab key move the focus to buttons, links and boxes? A page with a link, a button, a text box and a checkbox;
+// the probe presses Tab five times and prints the id of the element that has the focus after each press.
+// usage: node tabs.mjs [engine,...]
+import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+
+const pw = loadPlaywright();
+for (const name of (process.argv[2] || "chromium,webkit,firefox").split(",")) {
+  const browser = await pw[name].launch();
+  const page = await browser.newPage();
+  await page.setContent(`<a id="link" href="#x">link</a> <button id="button">button</button> <input id="box" type="text"> <input id="check" type="checkbox"> <textarea id="area"></textarea>`);
+  const order = [];
+  for (let step = 0; step < 6; step += 1) {
+    await page.keyboard.press("Tab");
+    order.push(await page.evaluate(() => (document.activeElement && document.activeElement.id) || document.activeElement.tagName));
+  }
+  console.log(JSON.stringify({ engine: `${name} ${browser.version()}`, order }));
+  await browser.close();
+}

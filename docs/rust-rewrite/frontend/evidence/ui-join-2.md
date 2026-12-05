@@ -60,11 +60,11 @@ One person, eight steps, and the console. Each step reads the DOM and the reques
 | F-12, G-04, G-09 | closed | The stand-in note of `ui-s9-settings.md` named `say_args`, which ui-join-1 deleted. The note is corrected. The rows pass in the baseline |
 | G-12 | open | No script shows `page.noContent.newTasks` with 1 and 2 |
 | J-01, J-02, J-03 | open | Server pages. No browser script. The markup of `/offline.html` is in the vector `pages_templates` and in `static_routes.rs`. The token wall and the not-found page have no browser proof |
-| K-02 | partly | The console of the story is clean for the session. The other scripts check their own console. They did not run again after the join |
+| K-02 | partly | The console of the story is clean for the session. The other scripts check their own console. They did not run again after the join. Closed later: in the final runs of the three engines, no Rust page printed a console line that a check did not name (`../../evidence/final/firefox/README.md`) |
 | K-03 | open | The page is 562,773 bytes brotli against 430,000. `DOMContentLoaded` is not measured |
 | K-04 | partly | The story ran in WebKit, 77 of 77. The other scripts did not run in WebKit |
 | K-05 | partly | `s3_tabs` B-01 compares the Tab order and `aria-*` of the tabs, and it passes after the join. No other walk |
-| K-06 | open, manual | Firefox |
+| K-06 | open, manual | Firefox. Closed later: `../../evidence/final/firefox/README.md` |
 
 ## Size
 

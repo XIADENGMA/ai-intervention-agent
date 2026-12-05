@@ -1,0 +1,11 @@
+# original first line: #!/bin/zsh
+# Runs the four scripts that changed after their last run (s2_live, s5_composer, s8_notify, s10_theme) in each engine, one engine after the other.
+ONLY=s2_live,s5_composer,s8_notify,s10_theme
+for engine in chromium webkit firefox; do
+  if [ "$engine" = firefox ]; then
+    zsh /private/tmp/reg-run-ff.sh firefox /private/tmp/reg-runs-final-firefox --only $ONLY
+  else
+    zsh /private/tmp/reg-run.sh $engine /private/tmp/reg-runs-final-$engine --only $ONLY
+  fi
+done
+echo "final reruns done"
