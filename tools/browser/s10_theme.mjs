@@ -857,12 +857,23 @@ const SECTIONS = {
   teardown: teardownSection,
 };
 
+// How a browser starts. On the Mac that ran these checks, Chromium gave a page between 10 and 35
+// frames a second, and the rate changed from minute to minute. WebKit gave 54 to 60 on the same
+// Mac. I-03 and I-04 look at every frame of the sprout loop, which runs at 12 fps. A page that gets
+// fewer than about 24 frames a second skips frames. The old page and the Rust page then draw
+// different sets of frames, and the checks fail with no change in either page. With the frame rate
+// limit off, a page that draws gets its next frame at once. The flag is Chromium's. WebKit gets
+// none. `tools/browser/README.md` has the numbers.
+function launchOptions(engine) {
+  return engine === "chromium" ? { args: ["--disable-frame-rate-limit"] } : {};
+}
+
 async function main() {
   fs.mkdirSync(WORK, { recursive: true });
   const running = await startSite({ work: WORK, lang: "en" });
   try {
     for (const engine of ENGINES) {
-      const browser = await playwright[engine].launch();
+      const browser = await playwright[engine].launch(launchOptions(engine));
       try {
         for (const [name, run] of Object.entries(SECTIONS)) {
           if (ONLY && !ONLY.split(",").includes(name)) continue;

@@ -39,6 +39,14 @@ tools/browser/run-all.sh [--engines chromium,webkit] [--only s1_foundation,s2_li
 
 Every script takes `--engine`. A script gets its own work folder from `AIIA_BROWSER_WORK`, so two runs never share a state directory. The scripts must not run at the same time: the oracle answers 429 to a client that asks too fast.
 
+## Frames in Chromium
+
+Chromium gave a page between 10 and 35 frames a second on the Mac that ran these scripts, and the rate changed from minute to minute. WebKit on the same Mac gave 54 to 60. I did not find what sets the rate of Chromium. `docs/rust-rewrite/evidence/final/s10-frame-rate/` has the measurements.
+
+`s10_theme.mjs` samples the sprout loop at every frame in its checks I-03 and I-04. The loop runs at 12 fps, so a page that gets fewer than about 24 frames a second can skip frames. The old page and the Rust page then draw different sets of frames, and the checks fail with no change in either page. Without a flag, the Chromium half of the script failed in each of three runs in a row, and in the full run before them. So `s10_theme.mjs` starts Chromium with `--disable-frame-rate-limit`, in `launchOptions`. A page that draws then gets its frames back to back (7,000 a second in a test page that draws a canvas at every frame).
+
+With the flag, the script passed every Chromium run in the state of the Mac that made it fail: three runs, each with 59 frames in both pages and all 59 equal. Under 12 busy loops and a load of 25 to 30 it passed two of three runs. In the third, the old page lacked one frame in one theme, so a Mac that busy can still make a page or the sampler miss a frame. WebKit starts as before. No other script counts frames, and they start Chromium as before. `tests/test_browser_scripts_frame_rate.py` pins the flag.
+
 ## Where the shared code is
 
 `tools/ui-dev/lib.mjs` starts the servers, the proxy in front of the oracle and the browser. `tools/ui-dev/README.md` lists what it gives you.
