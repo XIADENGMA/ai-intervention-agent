@@ -343,7 +343,7 @@ DIRECT_NEW_PAGES = {
     "g_page_c.mjs": 1,  # openOld
     "s1_foundation.mjs": 1,  # collectOldPage: the old page
     "s1b_server.mjs": 1,  # the offline page of the Rust server, handed to trackPage
-    "s2_live.mjs": 3,  # two observers on /api/health, and the pair of the reload test (the Rust page is tracked)
+    "s2_live.mjs": 2,  # two observers on /api/health (the pages of the sections come from openPage)
     "s4_submit.mjs": 1,  # openOld
     "s5_composer.mjs": 1,  # openOld
     "s6_images.mjs": 2,  # a blank page for fixtures, and openOld
@@ -607,7 +607,6 @@ def test_every_page_that_a_script_opens_directly_is_listed() -> None:
 def test_a_page_of_the_rust_server_that_a_script_opens_directly_is_tracked() -> None:
     needles = {
         "s1b_server.mjs": "trackPage(page, { rust: true });",
-        "s2_live.mjs": 'if (site === "fresh") trackPage(page, { rust: true });',
         "s9_settings.mjs": "trackPage(other);",
     }
     for name, needle in needles.items():
