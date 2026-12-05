@@ -1,0 +1,237 @@
+# original first line: #!/usr/bin/env python3
+"""Part 4 of the edits of docs/rust-rewrite/audit.md: the ninth review round, the commits of the final runs, the final paragraph.
+
+usage: audit-round9-edit.py [--root <worktree>] [--dry]
+
+Every edit is a replacement of one passage that must be there exactly once (or already be replaced).
+The script applies the edits twice in memory and stops when the second pass changes the text, so a
+second run on the real file changes nothing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import pathlib
+import re
+import sys
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--root", default="/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+parser.add_argument("--dry", action="store_true")
+args = parser.parse_args()
+ROOT = pathlib.Path(args.root)
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+FINAL = ROOT / "docs/rust-rewrite/evidence/final"
+
+EDITS: list[tuple[str, str, str]] = []  # (name, old, new)
+
+
+def edit(name: str, old: str, new: str) -> None:
+    EDITS.append((name, old, new))
+
+
+def lines(path: pathlib.Path) -> list[str]:
+    return path.read_text(errors="replace").splitlines()
+
+
+# ---------------------------------------------------------------- the header
+
+edit(
+    "header: the folders of evidence",
+    "（`round1` 到 `round7`，`linux-run1`、`linux`、`linux-run3` 到 `linux-run8`，满载整套各一遍的 `loaded-pass-1` 与 `loaded-pass-2`，`e2e-restart-race`，`round5-mutations`）",
+    "（`round1` 到 `round9`，`linux-run1`、`linux`、`linux-run3` 到 `linux-run9`，`windows-run1`、`windows-run2`，满载整套各一遍的 `loaded-pass-1` 与 `loaded-pass-2`，`e2e-restart-race`，`round5-mutations`，`s10-frame-rate`，`cargo-audit`）",
+)
+
+# ---------------------------------------------------------------- the row of the commits
+
+edit(
+    "row: the commits of the final runs",
+    "终版验证在十三个提交上跑：",
+    "终版验证在十八个提交上跑：",
+)
+edit(
+    "row: the later commits, in order",
+    "第 8 遍 Linux 运行 `6d6d00ee`，第 7 轮 Mac（部分）`f2de4ab4`。每个结果块的标题行写明它来自哪一轮。",
+    "第 8 遍 Linux 运行 `6d6d00ee`，第 7 轮 Mac（部分）`f2de4ab4`，第 1 次 Windows 目标运行 `ed772ff9`，第 8 轮 Mac `35fcc9bb`，第 9 遍 Linux 运行 `c8ada8e7`，第 2 次 Windows 目标运行 `3458e4c9`，第 9 轮 Mac（部分）`3772a2e8`。每个结果块的标题行写明它来自哪一轮。",
+)
+edit(
+    "row: what changed after 6d6d00ee",
+    "`6d6d00ee` 之后的提交只改文档与证据（`git diff --name-only 6d6d00ee HEAD` 里每个路径都以 `docs/` 开头）。",
+    "`6d6d00ee` 之后又改了 5 处产品文件，都是第 8 遍 Linux 之后清理警告与检查 Windows 目标的结果：`crates/aiia-ui/Cargo.toml`（`aiia-ui-lottie` 改成 wasm32 依赖加 dev 依赖，`9f7699ab`），`crates/ai-intervention-agent/src/logging/engine.rs` 与 `layer.rs`（`Logging::set_sink` 和一个单元测试，`c4678b49`），`crates/ai-intervention-agent/src/config/files.rs`（非 Unix 分支 `set_owner_only` 上一条带说明的 `#[allow]`，`4afe31a6`），`Cargo.lock`（`pin-project-lite` 0.2.18 到 0.2.19，`f8b35c68`）。`git diff --name-only 6d6d00ee 3772a2e8` 列出 44 个不在 `docs/` 下的路径：这 5 个产品文件，13 个测试与测试台文件（`crates/ai-intervention-agent/tests/` 下 12 个，加 `crates/aiia-contract/src/mcp/mod.rs`），`.github/workflows/` 的 2 个、`.cargo/audit.toml` 与 `Makefile`，`packaging/pypi/` 的 4 个，`scripts/` 的 2 个，`tools/` 的 3 个，两份 README，和 `tests/` 下的 11 个 Python 测试。上面的产品改动都早于第 8 轮 Mac：`git diff --name-only 35fcc9bb 3772a2e8 -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` 是空的，第 9 轮 Mac 的 `Q00b` 把它存了下来。`3772a2e8` 之后的提交只改文档与证据：`git diff --name-only 3772a2e8 HEAD` 里每个路径都以 `docs/` 开头，终版提交上的输出在 `evidence/final/round9/docs-only-since-round9.txt`。",
+)
+
+# ---------------------------------------------------------------- the page size and the Linux runs
+
+edit(
+    "criterion 2: the size of the page",
+    "页面是 418,853 字节（brotli），预算 430,000，由 `cargo xtask size-gate` 把关。这个数字随工具链变：Rust 1.94.0 编出 426,206 字节（那是加上加载失败屏之前的数字）。",
+    "页面是 419,727 字节（brotli，本机；Linux 容器里是 418,842），预算 430,000，由 `cargo xtask size-gate` 把关。这个数字随工具链和锁文件变：Rust 1.94.0 编出 426,206 字节（那是加上加载失败屏之前的数字），`Cargo.lock` 里 `pin-project-lite` 的一次升级让页面从 418,853 变成 419,727（见「警告与噪声」）。上面 `round1/05-build` 的块是第 1 轮的原始行，里面是当时的数字。",
+)
+edit(
+    "criterion 2: nine Linux runs",
+    "终版 Linux 运行前后一共跑了八遍，下面先讲前两遍。",
+    "终版 Linux 运行前后一共跑了九遍，下面先讲前两遍。",
+)
+edit(
+    "criterion 2: where the blocks are",
+    "所以又跑了第 3 到 8 遍（`evidence/final/linux-run3/` 到 `evidence/final/linux-run8/`）。下面的块先列第 1 遍，再列第 2 遍；第 3 到 8 遍和第 4 到 7 轮 Mac 的块在后面：",
+    "所以又跑了第 3 到 9 遍（`evidence/final/linux-run3/` 到 `evidence/final/linux-run9/`）。下面的块先列第 1 遍，再列第 2 遍；第 3 到 9 遍、两次 Windows 目标运行和第 4 到 9 轮 Mac 的块在后面：",
+)
+
+# ---------------------------------------------------------------- criterion 11
+
+edit(
+    "criterion 11: nine rounds",
+    "- 审阅分八轮，每轮的发现与处置记在 `decisions.tsv` 里以 `review` 开头的行。",
+    "- 审阅分九轮，每轮的发现与处置记在 `decisions.tsv` 里以 `review` 开头的行。",
+)
+edit(
+    "criterion 11: the commits of round 9",
+    "第 8 轮审的是回答第 7 轮的两个提交（`8c87925a`、`abcf2f24`）。",
+    "第 8 轮审的是回答第 7 轮的两个提交（`8c87925a`、`abcf2f24`），第 9 轮审的是第 8 轮之后的五个提交（`693406b6`、`c8ada8e7`、`62f48208`、`e749f241`、`3458e4c9`）。",
+)
+ROUND9_ROWS = (
+    "| 8 | 同上 | DeepSeek V4.1 Flash、Gemini 3.1 Pro | 没有请：它们在第 6 轮与第 7 轮都超时且没有报告，第三次超时说明不了什么。这是我在用户不在时的决定 | `decisions.tsv:182` |\n"
+    "| 9 | 第 8 轮之后的五个提交（`693406b6`、`c8ada8e7`、`62f48208`、`e749f241`、`3458e4c9`） | GLM 5.3 | 可以签收，附备注。3 条 P3：频率守卫没有固定任何数字（R9-1）；证据 README 里「一个 I-04 失败」实为两个（R9-2）；CPU 的「均值 8 %」实为 8.5、9.2 和 11.0（R9-3）。属实，已在 `ae818fa0` 里修；Muse 的同类发现一起，共 36 个变异证明，全部被抓住，在 `evidence/review9-guard-mutations.txt`。它另外猜了一处：「少于约 24 帧会漏帧」没有原始文件。README 与脚本注释现在写「是循环速率的两倍，低于它可能漏帧」 | `decisions.tsv:190`，`evidence/reviews/round9-five-commits-glm.md` |\n"
+    "| 9 | 同上 | Muse Wonder | 可以签收，附备注。6 条：F1、F4 P2，F2、F3、F5、F6 P3。恢复页的守卫找标记而不看后面的建议（F1）；PyPI 先于其他注册表的句子和 macOS 文件名的位置没有被固定（F2）；NASM 的守卫看子串，「不需要 NASM」也能通过（F3）；浏览器启动的守卫只认 `playwright[...].launch(`，点号写法能绕过（F4）；F5 与 GLM R9-1 同，F6 与 GLM R9-2 同。都属实，已在 `ae818fa0` 里修。它的两个猜测（两条红的段落没写撤回这一步；NASM 的话没给 Windows 命令行的写法）是文字缺口，也已补。第二个变异脚本第一次跑时有一个没被抓住（中文 README 说不需要 NASM：守卫的子串是否定句的一部分），守卫改后重跑 20/20，两次的输出都留着 | `decisions.tsv:190`，`evidence/reviews/round9-five-commits-muse.md`，`evidence/review9-guard-mutations.txt` |\n"
+    "| 9 | 同上 | DeepSeek V4.1 Flash、Gemini 3.1 Pro | 没有请：理由同第 8 轮，是我在用户不在时的决定 | `decisions.tsv:190` |\n"
+)
+edit(
+    "criterion 11: the rows of round 9",
+    "| 8 | 同上 | DeepSeek V4.1 Flash、Gemini 3.1 Pro | 没有请：它们在第 6 轮与第 7 轮都超时且没有报告，第三次超时说明不了什么。这是我在用户不在时的决定 | `decisions.tsv:182` |\n",
+    ROUND9_ROWS,
+)
+edit(
+    "criterion 11: who reviewed what",
+    "最后的修法提交 `6d6d00ee` 没有另一个厂商再审过：它在三个文件里加 52 行、删 21 行，由六个变异证明和第 8 遍 Linux、第 7 轮 Mac 覆盖。",
+    "第 5 轮审阅之后的修法提交 `6d6d00ee` 自己没有另一个厂商审过：它在三个文件里加 52 行、删 21 行，由六个变异证明覆盖；它在第 6 到 9 轮审阅者读的树里。发布流程、Windows 目标、审计与随后的回答（第 6 到 9 轮）由 GLM 与 Muse 各审一份；DeepSeek 与 Gemini 在第 6、7 轮超时，第 8、9 轮没有请。第 9 轮之后写的文字（本文件的终版、终版证据的整理、`ae818fa0` 之后的提交）没有另一个厂商读过。",
+)
+
+
+edit(
+    "shorthand name: config/files.rs",
+    "；`config/files.rs` 里非 Unix 分支的 `set_owner_only`",
+    "；`crates/ai-intervention-agent/src/config/files.rs` 里非 Unix 分支的 `set_owner_only`",
+)
+edit(
+    "shorthand name: round8/",
+    "没有放进 `round8/`。",
+    "没有放进 `evidence/final/round8/`。",
+)
+
+
+def decision_line(prefix: str) -> int:
+    """The line number in decisions.tsv of the row whose DECISION field starts with `prefix`."""
+    log = (ROOT / "docs/rust-rewrite/decisions.tsv").read_text(encoding="utf-8").splitlines()
+    found = [n for n, line in enumerate(log, 1) if line.split("\t")[2].startswith(prefix)]
+    if len(found) != 1:
+        sys.exit(f"decisions.tsv: {len(found)} rows start with {prefix!r}")
+    return found[0]
+
+
+def test_sum(path: pathlib.Path) -> tuple[int, int, int]:
+    runs = passed = failed = 0
+    for line in lines(path):
+        m = re.match(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; \d+ ignored;", line)
+        if m:
+            runs += 1
+            passed += int(m.group(1))
+            failed += int(m.group(2))
+    return runs, passed, failed
+
+
+def one(path: pathlib.Path, pattern: str) -> re.Match[str]:
+    for line in lines(path):
+        m = re.search(pattern, line)
+        if m:
+            return m
+    sys.exit(f"{path}: no line matches {pattern!r}")
+
+
+def final_paragraph() -> str:
+    l9 = FINAL / "linux-run9"
+    r8 = FINAL / "round8"
+    r9 = FINAL / "round9"
+    runs9, passed9, failed9 = test_sum(l9 / "06-test.log")
+    seconds9 = int(one(l9 / "summary.txt", r"^06-test exit 0 \((\d+)s\)")[1])
+    runs8, passed8, failed8 = test_sum(r8 / "Q06-test.txt")
+    assert (runs9, passed9, failed9, seconds9) == (407, 4408, 0, 760), (runs9, passed9, failed9, seconds9)
+    assert (runs8, passed8, failed8) == (407, 4407, 0), (runs8, passed8, failed8)
+    assert one(l9 / "07-contract-verify.log", r"(\d+) scenarios: (\d+) pass, 0 pending, 0 fail")[2] == "284"
+    assert one(l9 / "08-mcp-verify.log", r"(\d+) scenarios: (\d+) pass, 0 pending, 0 fail")[2] == "118"
+    assert one(l9 / "09-mcp-slow.log", r"(\d+) scenarios: (\d+) pass, 0 pending, 0 fail")[2] == "122"
+    assert one(l9 / "11-e2e.log", r"^total 13: 13 pass, 0 fail, 0 skip")
+    assert one(r8 / "Q16-pytest.txt", r"^6290 passed, 3 skipped, 1340 subtests passed")
+    assert one(r9 / "Q16-pytest.txt", r"^6362 passed, 3 skipped, 1340 subtests passed")
+    assert one(r9 / "Q05-build.txt", r"release/ai-intervention-agent\s+20378816 bytes")
+    assert one(r9 / "Q05-build.txt", r"^symbols:\s+255$")
+    assert one(r9 / "Q05c-size-gate.txt", r"^total\s+1430551\s+527101\s+419727$")
+    assert one(r9 / "Q18b-browser-s10-both.txt", r"^s10_theme chromium 178/178$")
+    assert one(r9 / "Q18b-browser-s10-both.txt", r"^s10_theme webkit 178/178$")
+    assert one(r9 / "Q00b-rust-unchanged.txt", r"^files: 0 ")
+    assert one(r8 / "Q13-vscode-connect.txt", r"rust pass 116 fail 0 skip 0; oracle pass 116 fail 0 skip 0; same 112 DIFF 0 known 4")
+    row_l9_m8 = decision_line("Linux run 9 (c8ada8e7) and Mac round 8")
+    row_w2 = decision_line("Windows target run 2 on 3458e4c9")
+    row_m9 = decision_line("Mac round 9 (3772a2e8)")
+    return (
+        "**终版。** 终版由四组运行组成，都在最后一次改 Rust 源码、锁文件与打包文件的提交（`f8b35c68`）之后。"
+        "第 8 轮 Mac 在 `35fcc9bb`，是整套：27 个阶段，26 个退出码 0，`Q18` 退出码 1（那是 `s10_theme` 在 Chromium 里的 3 项，见判据 9 的「第 8 轮 Mac 里的 `s10_theme`（Chromium）」一段）。"
+        f"`Q06-test` 的 {runs8} 个测试目标与文档测试运行里 {passed8:,} 个测试通过、{failed8} 个失败；发布版二进制对录制的契约 284/284，MCP（慢速）122/122，e2e 13/13；"
+        "vscode-connect 116 项（两边都过 116，相同 112，不同 0，已知 4）；pytest 6,290 通过、3 跳过；32 个「脚本与引擎」的组合里 31 个全过；K 矩阵（`Q19`）退出码 0。"
+        f"第 9 遍 Linux 运行在 `c8ada8e7`：13 个阶段全部通过，`06-test` 用了 {seconds9} 秒，{runs9} 个测试目标与文档测试运行里 {passed9:,} 个测试通过、{failed9} 个失败；"
+        "契约 284/284，MCP 118/118（慢速 122/122），e2e 13/13；`12-cargo-audit` 的 yanked 检查 452 个 crate 全部应答，日志里没有 error 行。"
+        "第 2 次 Windows 目标运行在 `3458e4c9`：八个阶段退出码都是 0。"
+        "第 9 轮 Mac 在 `3772a2e8`，是部分：`Q00b` 列出的自第 8 轮以来被验证的 Rust 源码、锁文件与打包文件的差别是 0 个文件，页面的清单哈希与三个文件的 sha256 与第 8 轮相同，"
+        "所以只重跑这些后来的提交能碰到的东西：fmt、clippy、发布构建（20,378,816 字节、255 个符号，没有 `rust-objcopy` 警告）、页面大小闸门（419,727 字节 brotli，预算 430,000）、"
+        "Python SDK 客户端、`cargo audit --no-yanked`、macOS arm64 的 wheel 与冒烟测试、cutover 证据、CI 工具、pytest（6,362 通过、3 跳过、0 失败）、pre-commit，"
+        "以及两个引擎的 `s10_theme`（Chromium 178/178，WebKit 178/178：第 8 轮红的那一项现在是绿的）。"
+        "`Q20`（审计里路径的检查）报了 2 处：我在第 8 遍 Linux 之后写的两个简写，「config/files.rs」与「round8/」，工具认不出；已改成全路径，改后的检查在 `evidence/final/round9/Q20b-audit-links-final.txt`。"
+        "`Q21` 的扫描没有在任何日志里找到 warning 或 error 行。"
+        "上一版的终版（第 8 遍 Linux 在 `6d6d00ee`，第 7 轮 Mac 在 `f2de4ab4`）也全绿；它们和更早的运行的日志留在 `evidence/final/` 下，数字在下面的块里。"
+        f"决定行：`decisions.tsv` {row_l9_m8}（第 9 遍 Linux 与第 8 轮 Mac）、{row_w2}（第 2 次 Windows 目标运行）、{row_m9}（第 9 轮 Mac）。"
+    )
+
+
+def replace_final(text: str) -> str:
+    new = final_paragraph()
+    if new in text:
+        return text
+    start = text.find("**终版。** ")
+    if start < 0:
+        sys.exit("the paragraph '终版' is not in the audit")
+    end = text.find("\n\n", start)
+    return text[:start] + new + text[end:]
+
+
+# ---------------------------------------------------------------- apply
+
+
+def apply(text: str) -> str:
+    for name, old, new in EDITS:
+        if new in text:
+            continue  # applied already (the new passage may begin with the old one)
+        if old not in text:
+            sys.exit(f"edit {name!r}: neither the old nor the new passage is in the audit")
+        if text.count(old) != 1:
+            sys.exit(f"edit {name!r}: the passage is there {text.count(old)} times")
+        text = text.replace(old, new, 1)
+    return replace_final(text)
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    once = apply(text)
+    twice = apply(once)
+    if once != twice:
+        sys.exit("the second pass changed the text: the edits are not stable")
+    if once == text:
+        print("nothing changed")
+        return
+    if args.dry:
+        print("dry run: the edits apply and are stable")
+        return
+    AUDIT.write_text(once, encoding="utf-8")
+    print("audit written")
+
+
+main()

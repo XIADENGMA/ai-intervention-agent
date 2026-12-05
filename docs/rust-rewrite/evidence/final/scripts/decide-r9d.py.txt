@@ -1,0 +1,42 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision row of Mac round 9 (the partial round on 3772a2e8).
+
+Run once in the scratch worktree. It refuses to run twice (it looks for its first row).
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+FIRST = "Mac round 9 (3772a2e8): every stage passes except the check of the audit links"
+
+ROWS = [
+    (
+        "final verification",
+        FIRST,
+        "Round 9 is a partial round. Stage Q00b lists the files of crates, src, contract, xtask, Cargo.toml, Cargo.lock, rust-toolchain.toml and packaging that differ between 35fcc9bb (round 8) and 3772a2e8: none. So what the round reruns is what the later commits can touch. 19 stages: 18 exit 0 and Q20 exit 1. Q05 build exit 0 with no warning: 20,378,816 bytes and 255 symbols, the same as round 8. Q05c size gate: 419,727 bytes brotli, 10,273 under the budget, and the manifest of the page has the version d6a14c74a666 and the three sha256 values of round 8, so the page is the same page. Q10b Python SDK client: every check holds. Q11 cargo audit --no-yanked on 452 crates: no finding and no error line (the yanked check is in Linux run 9). Q12 the macosx_11_0_arm64 wheel built, installed into a new virtual environment and ran. Q16 pytest 6,362 passed, 3 skipped, 1,340 subtests. Q17 pre-commit: every hook passes. Q18b s10_theme: chromium 178/178 and webkit 178/178, so the flag of e749f241 holds in the stage that failed in round 8. Its K-02 line says 1 error and 2 warnings that no check allowed in Chromium: the two 'Sprout animation data failed to load' warnings and the console error of the failed request, which the script provokes on purpose (it blocks and corrupts sprout.json). Round 8 had the same counts (decisions/ui-parity-a.tsv:16 says K-02 is not zero by design). Q20 checked 715 names in the audit and found 2 problems: config/files.rs and round8/, two shorthand names in text that I wrote after Linux run 8. The checker resolves paths from the root only. I wrote the full paths. Q21: no warning or error line in any log. Q22: the tree is clean at 3772a2e8.",
+        "docs/rust-rewrite/evidence/final/round9/ (summary.txt and the files Q00 to Q22); docs/rust-rewrite/evidence/final/scripts/final-rerun9.sh.txt; the check after the fix: docs/rust-rewrite/evidence/final/round9/Q20b-audit-links-final.txt",
+        "Round 9 holds. The one red stage was my text, not the product, and is fixed. The round did not run the full browser suite or the K matrix, because no page, WASM, contract or route file changed since round 8 (Q00b), and round 8 ran them on 35fcc9bb. Decided by me under the owner's delegation: a partial round is enough when Q00b is empty.",
+    ),
+]
+
+
+def main() -> int:
+    text = LOG.read_text(encoding="utf-8")
+    if FIRST in text:
+        print("the rows are already there; nothing to do")
+        return 0
+    before = len(text.splitlines())
+    for row in ROWS:
+        subprocess.run([str(ROOT / "tools" / "decide.sh"), *row], check=True)
+    after = len(LOG.read_text(encoding="utf-8").splitlines())
+    print(f"rows added: lines {before + 1} to {after}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

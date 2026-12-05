@@ -1,0 +1,29 @@
+// Opens the old page and the Rust page in one engine and prints the console of each.
+// usage: node probe.mjs [engine]   (env as for tools/browser/run-all.sh)
+import fs from "node:fs";
+import { startSite, openPage, loadPlaywright, sleep } from "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/ui-dev/lib.mjs";
+
+const engineName = process.argv[2] || "firefox";
+const pw = loadPlaywright();
+const work = fs.mkdtempSync("/private/tmp/ff-probe/work-");
+const s = await startSite({ work, lang: "en" });
+try {
+  const browser = await pw[engineName].launch();
+  console.log(`engine ${engineName} ${browser.version()}`);
+  const context = await browser.newContext();
+  for (const [label, url, wait] of [
+    ["old page", `${s.oracle.base}/`, false],
+    ["Rust page", `${s.site.base}/`, true],
+  ]) {
+    const { page, logs } = await openPage(context, url, { waitStarted: wait });
+    await sleep(4000);
+    console.log(`== ${label} ${url}`);
+    for (const c of logs.console) console.log(`  ${c.type}: ${c.text.slice(0, 300)}`);
+    for (const e of logs.errors) console.log(`  pageerror: ${e}`);
+    for (const f of logs.failed) console.log(`  failed: ${JSON.stringify(f)}`);
+    await page.close();
+  }
+  await browser.close();
+} finally {
+  s.stop();
+}

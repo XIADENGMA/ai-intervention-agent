@@ -1,0 +1,25 @@
+# original first line: #!/usr/bin/env python3
+"""Copy scratch scripts into docs/rust-rewrite/evidence/final/scripts as .txt files.
+
+usage: keep-scripts.py <worktree> <source>=<name> ...
+
+The first line of a script that starts with `#!` becomes `# original first line: #!...`, so that the
+hook check-shebang does not take the copy for an executable. Running it again with the same sources
+writes the same files.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+dest = root / "docs/rust-rewrite/evidence/final/scripts"
+for pair in sys.argv[2:]:
+    source, name = pair.split("=", 1)
+    text = Path(source).read_text(encoding="utf-8")
+    lines = text.split("\n")
+    if lines[0].startswith("#!"):
+        lines[0] = "# original first line: " + lines[0]
+    (dest / name).write_text("\n".join(lines), encoding="utf-8")
+    print("kept", name)

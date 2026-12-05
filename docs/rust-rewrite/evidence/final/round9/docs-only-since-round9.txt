@@ -1,0 +1,37 @@
+git diff --cached --name-only 3772a2e8 | sort   (the staged tree of the last commit of this branch, compared with 3772a2e8, the commit of Mac round 9)
+
+docs/rust-rewrite/audit.md
+docs/rust-rewrite/decisions.tsv
+docs/rust-rewrite/evidence/final/README.md
+docs/rust-rewrite/evidence/final/round9/Q00-state.txt
+docs/rust-rewrite/evidence/final/round9/Q00b-rust-unchanged.txt
+docs/rust-rewrite/evidence/final/round9/Q01-main-untouched.txt
+docs/rust-rewrite/evidence/final/round9/Q02-no-python-files.txt
+docs/rust-rewrite/evidence/final/round9/Q03-fmt.txt
+docs/rust-rewrite/evidence/final/round9/Q04-clippy.txt
+docs/rust-rewrite/evidence/final/round9/Q05-build.txt
+docs/rust-rewrite/evidence/final/round9/Q05c-size-gate.txt
+docs/rust-rewrite/evidence/final/round9/Q10b-python-sdk-client.txt
+docs/rust-rewrite/evidence/final/round9/Q11-cargo-audit-advisories.txt
+docs/rust-rewrite/evidence/final/round9/Q12-wheel-macos-arm64.txt
+docs/rust-rewrite/evidence/final/round9/Q14-cutover-evidence.txt
+docs/rust-rewrite/evidence/final/round9/Q15-ci-tools.txt
+docs/rust-rewrite/evidence/final/round9/Q16-pytest.txt
+docs/rust-rewrite/evidence/final/round9/Q17-pre-commit.txt
+docs/rust-rewrite/evidence/final/round9/Q18b-browser-s10-both.txt
+docs/rust-rewrite/evidence/final/round9/Q20-audit-links.txt
+docs/rust-rewrite/evidence/final/round9/Q21-warning-scan.txt
+docs/rust-rewrite/evidence/final/round9/Q22-state-after.txt
+docs/rust-rewrite/evidence/final/round9/summary.txt
+docs/rust-rewrite/evidence/final/scripts/audit-links.py.txt
+docs/rust-rewrite/evidence/final/scripts/audit-round8-blocks.py.txt
+docs/rust-rewrite/evidence/final/scripts/audit-round8-edit.py.txt
+docs/rust-rewrite/evidence/final/scripts/audit-round9-edit.py.txt
+docs/rust-rewrite/evidence/final/scripts/decide-r9d.py.txt
+docs/rust-rewrite/evidence/final/scripts/final-readme-edit2.py.txt
+docs/rust-rewrite/evidence/final/scripts/final-rerun9.sh.txt
+docs/rust-rewrite/evidence/final/scripts/firefox-console-probe.mjs.txt
+docs/rust-rewrite/evidence/final/scripts/keep-scripts.py.txt
+
+files in the list: 32 (this file is left out of the list)
+files that are not under docs/: 0
