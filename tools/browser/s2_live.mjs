@@ -19,7 +19,7 @@ import http from "node:http";
 import path from "node:path";
 import { promisify } from "node:util";
 
-import { allowNoise, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, trackPage, wasmManifest } from "../ui-dev/lib.mjs";
+import { allowNoise, loadPlaywright, makeShell, openPage, skipWithoutOracle, sleep, startOracle, startProxy, wasmManifest } from "../ui-dev/lib.mjs";
 
 // The Python oracle is the backend of this script or its reference. Without it the script says so
 // and exits with status 0.
@@ -671,8 +671,13 @@ async function evicted(env) {
       return open ? rec.of(site, "/api/tasks", { from: open.t - 20, method: "GET" }).filter((item) => item.t <= open.t + 2000).length : null;
     };
     const reads = { fresh: readsOf("fresh"), old: readsOf("old") };
+    // Both pages read the list when the stream opens and when the warning comes, and once more after the
+    // replay, through one timer of 80 ms that each event starts again. How the 63 replayed events reach a
+    // page differs from run to run. So a page counts one to three reads, and the two pages can differ by
+    // two, in either direction. The check does not compare the pages. It asks that each page reads a few
+    // times, and not once for each pause between the events.
     const few = (count) => count !== null && count >= 1 && count <= 4;
-    check(engine, "H-07", "after the warning and the replay each page reads the list a few times, as the old page does", few(reads.fresh) && few(reads.old) && Math.abs(reads.fresh - reads.old) <= 1, JSON.stringify(reads));
+    check(engine, "H-07", "after the warning and the replay each page reads the list a few times, as the old page does", few(reads.fresh) && few(reads.old), JSON.stringify(reads));
 
     // The next cut shows the id that each page holds. It is the id of the last replayed event,
     // not the newest one, because the oracle replays from the oldest event that it kept.
@@ -837,16 +842,34 @@ async function polling(env) {
 async function signIn(env) {
   const { pair, engine } = env;
   const context = await newContext(env);
-  await context.route("**/api/tasks", (route) => (route.request().method() === "GET" ? route.fulfill({ status: 401, contentType: "application/json", body: '{"error":"sign in"}' }) : route.continue()));
+  // The session ends while the pages are open. The list answers as the server does until both pages
+  // have started and nothing is in flight, and 401 after that. A 401 at the start of a page would
+  // reload it while the requests of its start are in flight, and the engine reports each of them as
+  // aborted: Firefox as a warning, WebKit as a page error, which K-02 never allows. How many requests
+  // are in flight depends on how fast the oracle answers, so such a run would pass or fail by luck.
+  const session = { ended: false };
+  await context.route("**/api/tasks", (route) => (route.request().method() === "GET" && session.ended ? route.fulfill({ status: 401, contentType: "application/json", body: '{"error":"sign in"}' }) : route.continue()));
+  const pending = new Set();
+  context.on("request", (request) => pending.add(request));
+  context.on("requestfinished", (request) => pending.delete(request));
+  context.on("requestfailed", (request) => pending.delete(request));
+  // The event streams stay open. Any other request in flight means that a page is still starting.
+  const quiet = () => [...pending].every((request) => new URL(request.url()).pathname === "/api/events");
   const outcome = {};
   const rec = record(context, pair);
-  const origin = Date.now();
   try {
+    const both = await openBoth(context, pair);
+    const settled = await waitFor(
+      async () => {
+        if (!(await bothConnected(both.fresh, both.old)()) || !quiet()) return false;
+        await sleep(400);
+        return quiet();
+      },
+      { timeoutMs: 20000, stepMs: 100 },
+    );
     // The notice goes away by itself after 10 s, and a page reloads again 30 s after its first
-    // reload. A busy engine can open the second page late, so each page is watched for its own
-    // notice from the end of its own first load, and not from the moment that both are open. A
-    // notice counts only in the document that the reload made, which the navigation entry tells,
-    // because the old page can show a notice for a moment before its reload ends.
+    // reload. A notice counts only in the document that the reload made, which the navigation entry
+    // tells, because the old page can show a notice for a moment before its reload ends.
     const shown = { fresh: null, old: null };
     const observe = async (site) => {
       const until = Date.now() + 40000;
@@ -861,31 +884,37 @@ async function signIn(env) {
             };
           })
           .catch(() => null);
-        if (seen && seen.reloaded && seen.notice) shown[site] = { at: seen.at, loads: outcome[site].counter.loads, when: Date.now() };
-        else await sleep(200);
+        if (seen && seen.reloaded && seen.notice) {
+          const when = Date.now();
+          // A document commits before any script of it runs, so the count is up to date here. The
+          // wait is for the event of the commit, in case it is still on its way.
+          await waitFor(() => outcome[site].counter.documents >= 2, { timeoutMs: 1000, stepMs: 25 });
+          shown[site] = { at: seen.at, documents: outcome[site].counter.documents, when };
+        } else await sleep(200);
       }
     };
-    const watching = [];
+    // The documents that a page loaded, and not its load events. A reload commits the new document
+    // before any script of it runs. Its load event comes later, and a page that is slow to load shows
+    // the notice before it. Each page has its first document now.
     for (const site of ["fresh", "old"]) {
-      const page = await context.newPage();
-      // The page of the Rust server is a Rust page for K-02, and the page behind it is not.
-      if (site === "fresh") trackPage(page, { rust: true });
-      const counter = { loads: 0 };
-      page.on("load", () => {
-        // Firefox also announces the empty document that a new page starts with.
-        if (page.url() !== "about:blank") counter.loads += 1;
+      const { page } = both[site];
+      const counter = { documents: 1 };
+      page.on("framenavigated", (frame) => {
+        if (frame === page.mainFrame()) counter.documents += 1;
       });
       outcome[site] = { page, counter };
-      await page.goto(`${pair[site].base}/`, { waitUntil: "load" });
-      watching.push(observe(site));
     }
-    await Promise.all(watching);
+    const origin = Date.now();
+    session.ended = true;
+    // A new task makes both pages read the list, and the answer is 401.
+    const created = await pair.createTask(`signin-${origin}`);
+    await Promise.all(["fresh", "old"].map(observe));
     // A page that never showed the notice is described, so that a fail says what the page did.
     const state = { fresh: null, old: null };
     for (const site of ["fresh", "old"]) {
       const seen = shown[site];
       const reloadedAt = seen ? Number(seen.at) : Number.NaN;
-      Object.assign(outcome[site], { loads: seen ? seen.loads : outcome[site].counter.loads, mark: Boolean(seen) && Number.isFinite(reloadedAt) && reloadedAt > 0 && seen.when - reloadedAt < 30000, notice: Boolean(seen) });
+      Object.assign(outcome[site], { documents: seen ? seen.documents : outcome[site].counter.documents, mark: Boolean(seen) && Number.isFinite(reloadedAt) && reloadedAt > 0 && seen.when - reloadedAt < 30000, notice: Boolean(seen) });
       if (!seen) {
         state[site] = await outcome[site].page.evaluate(() => ({
           nav: (performance.getEntriesByType("navigation")[0] || {}).type,
@@ -902,13 +931,13 @@ async function signIn(env) {
     const fresh = outcome.fresh;
     const old = outcome.old;
     const shownAt = { fresh: shown.fresh ? shown.fresh.when - origin : null, old: shown.old ? shown.old.when - origin : null };
-    check(engine, "H-11", "a 401 reloads once, keeps the time in sessionStorage and then shows the notice", fresh.loads === 2 && old.loads === 2 && fresh.mark && old.mark && fresh.notice && old.notice, JSON.stringify({ fresh: [fresh.loads, fresh.mark, fresh.notice], old: [old.loads, old.mark, old.notice], shownAt, reads: { fresh: rec.of("fresh", "/api/tasks").map((item) => item.t - origin), old: rec.of("old", "/api/tasks").map((item) => item.t - origin) }, state }));
+    check(engine, "H-11", "a 401 reloads once, keeps the time in sessionStorage and then shows the notice", Boolean(settled) && created.status === 200 && fresh.documents === 2 && old.documents === 2 && fresh.mark && old.mark && fresh.notice && old.notice, JSON.stringify({ settled: Boolean(settled), created: created.status, fresh: [fresh.documents, fresh.mark, fresh.notice], old: [old.documents, old.mark, old.notice], shownAt, reads: { fresh: rec.of("fresh", "/api/tasks", { from: origin }).map((item) => item.t - origin), old: rec.of("old", "/api/tasks", { from: origin }).map((item) => item.t - origin) }, state }));
 
     // The next 401 after the 30 s gap reloads again. The first poll after a reload comes at about
     // 3 s and is inside the gap. The next one comes 30 s later, plus a jitter of up to 10 percent,
     // so the wait is long.
-    const again = await waitFor(() => outcome.fresh.counter.loads >= 3 && outcome.old.counter.loads >= 3, { timeoutMs: 70000, stepMs: 250 });
-    check(engine, "H-11", "after the 30 s gap the next 401 reloads the page again", again, JSON.stringify({ rust: outcome.fresh.counter.loads, old: outcome.old.counter.loads }));
+    const again = await waitFor(() => outcome.fresh.counter.documents >= 3 && outcome.old.counter.documents >= 3, { timeoutMs: 70000, stepMs: 250 });
+    check(engine, "H-11", "after the 30 s gap the next 401 reloads the page again", again, JSON.stringify({ rust: outcome.fresh.counter.documents, old: outcome.old.counter.documents }));
   } finally {
     await context.close();
   }
@@ -1004,7 +1033,11 @@ async function offline(env) {
     await pair.start();
     const back = await waitFor(async () => (await pillOf(both.fresh.page)) === "connected", { timeoutMs: 30000 });
     check(engine, "H-04", "the Rust page connects the stream by itself when the server is back", back, `${Date.now() - restarted} ms after the start`);
-    const listed = rec.responses.find((item) => item.site === "fresh" && item.path === "/api/tasks" && item.status === 200 && item.t >= restarted);
+    // The page asks for the list when the stream opens, so the answer and the badge come within a few
+    // tens of milliseconds of each other, and the poll above steps by 50 ms. Mostly the answer is in
+    // when the poll looks. On a busy machine it can come after. So the check waits for the answer and
+    // does not look once.
+    const listed = await waitFor(async () => rec.responses.find((item) => item.site === "fresh" && item.path === "/api/tasks" && item.status === 200 && item.t >= restarted), { timeoutMs: 5000 });
     check(engine, "H-04", "a good list read follows the return of the server", Boolean(listed), listed ? `${listed.t - restarted} ms after the start` : "none");
 
     const taskId = `back-${Date.now()}`;

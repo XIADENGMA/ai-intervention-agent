@@ -14,7 +14,7 @@
 //      serves the Rust page at `site.base`. The oracle serves the old page at `oracle.base`. Both
 //      pages talk to the same oracle, so a task that the script makes shows on both. The engines
 //      do not share a site, because the tasks keep their ids and the old page keeps the language
-//      that a section gave it.
+//      that a section gave it. Section `submit` has a site of its own too (see "The limit of the oracle").
 //   2. Sections `code` and `tabs` put a clipboard double into the page (a Clipboard API that
 //      works, refuses, throws, has no `writeText` or is not there at all, and an `execCommand`
 //      that works, refuses or throws), do the gesture, and read what the page wrote, which
@@ -25,6 +25,15 @@
 //   4. Section `held` runs on a server whose language is `auto`, so that the page has no table of
 //      its own. It holds the request for the locale file back while the code block of a task is
 //      drawn, reads the button, and lets the file through. It starts a server of its own.
+//
+// The limit of the oracle: the route that activates a task answers 60 calls in a window that starts on
+// the wall-clock minute. A click on a label of a tab makes each page post `/api/tasks/<id>/activate`,
+// also when the tab is already the active one. Section `tabs` clicks 6 times for each page and cell
+// (a click, a double click, a Shift double click and a click), so its 5 cells and 2 pages make exactly
+// 60 calls. Section `submit` used to follow on the same oracle. When `tabs` had lain inside one window,
+// the click of `submit` was the 61st call, the oracle answered 429 (`rate_limit_exceeded`), the Rust
+// page stayed on `gb-one`, and its send went to the wrong task. So `submit` starts a server of its own,
+// and `tabs` waits for a new window when the calls that are left in this one would not cover a cell.
 //
 // Prerequisites:
 //   - `cargo xtask build-ui` has written `crates/ai-intervention-agent/assets/wasm/`.
@@ -582,6 +591,34 @@ function tabRead() {
 
 const tabLabel = (id) => `#task-tabs .task-tab[data-task-id="${id}"] .task-tab-text`;
 
+// Calls to `/api/tasks/<id>/activate` that the oracle still allows in its window, read from the answers
+// of both pages (they count against one oracle). `spend(n)` returns when n more calls fit.
+const ACTIVATE = /\/api\/tasks\/[^/]+\/activate$/;
+function watchActivations(...pages) {
+  const last = { remaining: null, resetAt: 0 };
+  for (const page of pages) {
+    page.context().on("response", (response) => {
+      if (!ACTIVATE.test(new URL(response.url()).pathname)) return;
+      const headers = response.headers();
+      const remaining = Number(headers["x-ratelimit-remaining"]);
+      const reset = Number(headers["x-ratelimit-reset"]);
+      if (Number.isFinite(remaining) && Number.isFinite(reset)) {
+        last.remaining = remaining;
+        last.resetAt = reset * 1000;
+      }
+    });
+  }
+  return {
+    last,
+    async spend(needed) {
+      const waitMs = last.resetAt - Date.now();
+      if (last.remaining === null || waitMs <= 0 || last.remaining >= needed) return 0;
+      await sleep(waitMs + 300);
+      return waitMs + 300;
+    },
+  };
+}
+
 // One gesture on a label, and what the page did with it. The toast is read while it shows.
 async function tabGesture(page, selector, action) {
   await page.evaluate(tabClear);
@@ -592,6 +629,11 @@ async function tabGesture(page, selector, action) {
   const late = await page.evaluate(tabRead);
   return { ...late, toast: early.toast, status: early.status };
 }
+
+// A page and cell: a click on gb-two, a double click and a Shift double click on gb-two, a click on gb-one.
+const TAB_ACTIVATIONS = 1 + 2 + 2 + 1;
+// Calls that stay in hand, so that a call that a page makes on its own does not meet the limit.
+const TAB_ACTIVATION_MARGIN = 4;
 
 const TAB_CELLS = [
   { name: "a working clipboard is used alone", api: "ok", exec: "true", ok: true },
@@ -633,6 +675,7 @@ async function tabsSection(E, browser, running) {
     const sides = { rust: pair.fresh.page, old: pair.old.page };
     for (const page of Object.values(sides)) await page.waitForSelector(tabLabel("gb-two"), { timeout: 15000 });
     await sleep(600);
+    const activations = watchActivations(sides.rust, sides.old);
 
     const marks = {};
     for (const [name, page] of Object.entries(sides)) {
@@ -652,6 +695,8 @@ async function tabsSection(E, browser, running) {
     for (const cell of TAB_CELLS) {
       const seen = {};
       for (const [name, page] of Object.entries(sides)) {
+        // One page and cell post 6 activations (see "The limit of the oracle" at the top), and the guard keeps 4 more in hand.
+        await activations.spend(TAB_ACTIVATIONS + TAB_ACTIVATION_MARGIN);
         await page.click(tabLabel("gb-two"));
         await sleep(900);
         await page.evaluate(tabInstall, { api: cell.api, exec: cell.exec });
@@ -716,6 +761,14 @@ async function submitSection(E, browser, running) {
       await side.page.click(tabLabel(id));
     }
     await sleep(1200);
+    // Both pages share the one active task of the oracle, so either page may end on either task of this
+    // section. A page that shows any other task would send to a task that this section did not make.
+    const own = new Set(Object.values(sides).map(([, id]) => id));
+    const shown = {};
+    for (const [name, [side]] of Object.entries(sides)) {
+      shown[name] = await side.page.evaluate(() => document.querySelector("#task-tabs .task-tab.active:not(.task-tab-exit)")?.getAttribute("data-task-id") ?? null);
+    }
+    check(E, "r734", "each page shows a task of this section before the send", Object.values(shown).every((id) => own.has(id)), show(shown));
 
     // A send that the server refuses.
     for (const [side] of Object.values(sides)) {
@@ -882,7 +935,14 @@ async function main() {
         await run("code", () => codeSection(E, browser, running));
         await run("timers", () => timersSection(E, browser, running));
         await run("tabs", () => tabsSection(E, browser, running));
-        await run("submit", () => submitSection(E, browser, running));
+        await run("submit", async () => {
+          const own = await startSite(path.join(WORK, `submit-${E}`));
+          try {
+            await submitSection(E, browser, own);
+          } finally {
+            own.stop();
+          }
+        });
         await run("words", () => wordsSection(E, browser, running));
         await run("markup", () => markupSection(E, browser, running));
         await run("held", () => heldSection(E, browser, path.join(WORK, `held-${E}`)));
