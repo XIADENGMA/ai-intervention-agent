@@ -1,0 +1,36 @@
+Muse's finding R4 and GLM's finding R2 of the sixth review round: the three 'Operating System ::' classifiers of packaging/pypi/pyproject.toml do not reach the built wheel.
+Question: does maturin 1.16.0 keep them? Both reviewers looked at wheels that were built before the recipe had them.
+
+1. When the recipe got the classifiers, and when the wheels they inspected were built.
+$ git log -S'Operating System :: Microsoft' --format='%h %cI %s' -- packaging/pypi/pyproject.toml
+4ba08ec1 2026-12-05T07:55:18+08:00 build(release): publish platform wheels of the Rust binary, gated by the whole test workflow
+$ ls -l --time-style=... (modification time of the wheels, local time +08:00)
+2026-12-05T07:24:48+08:00  ai_intervention_agent-1.9.2-py3-none-manylinux_2_28_aarch64.whl
+2026-12-05T08:22:48+08:00  ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+
+2. The classifiers of each wheel (METADATA).
+--- ai_intervention_agent-1.9.2-py3-none-manylinux_2_28_aarch64.whl
+8 Classifier lines
+  Classifier: Development Status :: 5 - Production/Stable
+  Classifier: Environment :: Web Environment
+  Classifier: Intended Audience :: Developers
+  Classifier: Natural Language :: Chinese (Simplified)
+  Classifier: Natural Language :: Chinese (Traditional)
+  Classifier: Natural Language :: English
+  Classifier: Programming Language :: Rust
+  Classifier: Topic :: Scientific/Engineering :: Artificial Intelligence
+--- ai_intervention_agent-1.9.2-py3-none-macosx_11_0_arm64.whl
+11 Classifier lines
+  Classifier: Development Status :: 5 - Production/Stable
+  Classifier: Environment :: Web Environment
+  Classifier: Intended Audience :: Developers
+  Classifier: Natural Language :: Chinese (Simplified)
+  Classifier: Natural Language :: Chinese (Traditional)
+  Classifier: Natural Language :: English
+  Classifier: Operating System :: MacOS
+  Classifier: Operating System :: Microsoft :: Windows
+  Classifier: Operating System :: POSIX :: Linux
+  Classifier: Programming Language :: Rust
+  Classifier: Topic :: Scientific/Engineering :: Artificial Intelligence
+
+Result: the wheel of round 8 (built from the recipe of commit 4ba08ec1 and later) has all 11 classifiers, the three Operating System ones included. The older Linux wheel was built at 07:24, before the commit that lists them (07:55), from a recipe that did not list them yet, and it has 8. maturin keeps what pyproject.toml lists. False positive: no change.

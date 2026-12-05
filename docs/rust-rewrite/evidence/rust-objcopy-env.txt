@@ -1,0 +1,66 @@
+Why does cargo print 'stripping debug info with rust-objcopy failed' on this Mac, and when does it not?
+Host: macOS 27.2.1, arm64. Toolchain: 1.100.1-aarch64-apple-darwin (rust-toolchain.toml).
+
+1. Where rust-objcopy looks for libLLVM.dylib, and where the file is.
+$ otool -L <toolchain>/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy | head -n 3
+~/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy:
+	@rpath/libLLVM.dylib (compatibility version 1.0.0, current version 23.1.5)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 2000.67.0)
+$ otool -l <toolchain>/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy | rg -A2 LC_RPATH
+          cmd LC_RPATH
+      cmdsize 32
+         path @loader_path/../lib (offset 12)
+$ ls <toolchain>/lib | rg libLLVM            (the library is here)
+libLLVM.dylib
+$ ls <toolchain>/lib/rustlib/aarch64-apple-darwin/lib | rg libLLVM || echo none      (the folder that @loader_path/../lib resolves to)
+none
+
+2. The tool, started directly, with no loader variable.
+$ env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH <toolchain>/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy --version
+dyld[12193]: Library not loaded: @rpath/libLLVM.dylib
+  Referenced from: <0CD2A5EB-71C0-36E9-A5D6-21645D10A1A1> ~/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib/rustlib/aarch64-apple-d
+exit code: 134   (134 is SIGABRT: dyld aborts the process)
+
+3. The same, with the variable that rustup sets.
+$ DYLD_FALLBACK_LIBRARY_PATH=<toolchain>/lib <toolchain>/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy --version
+llvm-objcopy, compatible with GNU objcopy
+LLVM (http://llvm.org/):
+  LLVM version 23.1.5-rust-1.100.1-stable
+exit code: 0
+
+4. What rustup puts into the environment of a tool that it starts (the rustup proxies of cargo and rustc do the same).
+$ rustup run 1.100.1-aarch64-apple-darwin env | rg '^DYLD_'
+DYLD_FALLBACK_LIBRARY_PATH=~/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib:~/lib:/usr/local/lib:/usr/lib
+
+Result: the tool of this toolchain cannot find its library by itself. cargo, started through the rustup proxy, runs rustc with
+DYLD_FALLBACK_LIBRARY_PATH set, and rustc starts rust-objcopy with that environment, so the strip step works. A shell that puts
+<toolchain>/bin first on PATH skips the proxy, the variable is missing, and the strip step fails with the warning and a binary
+that keeps its symbols (23,480,248 bytes against 20,378,816). The harness of the final rounds sets the variable the way rustup does:
+  export DYLD_FALLBACK_LIBRARY_PATH=<toolchain>/lib:$HOME/lib:/usr/local/lib:/usr/lib
+Round 8 built with it and the log of the build has no 'stripping' line (evidence/final/round8/Q05-build.txt).
+Upstream: https://github.com/rust-lang/rust/issues/164063 (closed as completed on 2026-10-13; this toolchain still has the problem).
+
+5. A small crate with strip = true, built both ways with fresh target folders (a hello-world; cargo build --release --offline).
+   Cargo.toml: [profile.release] strip = true  (the same switch as the release profile of this workspace)
+$ env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH PATH=/opt/homebrew/bin:/usr/bin:/bin RUSTUP_TOOLCHAIN=1.100.1-aarch64-apple-darwin /opt/homebrew/bin/cargo build --release --offline    (the rustup proxy)
+   Compiling objcopy-probe v0.0.0 (/private/tmp/objcopy-probe)
+    Finished `release` profile [optimized] target(s) in 0.19s
+binary: 342848 bytes
+$ env -u DYLD_FALLBACK_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u RUSTUP_TOOLCHAIN PATH=<toolchain>/bin:/usr/bin:/bin cargo build --release --offline    (no proxy, no loader variable)
+   Compiling objcopy-probe v0.0.0 (/private/tmp/objcopy-probe)
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[46648]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <0CD2A5EB-71C0-36E9-A5D6-21645D10A1A1> ~/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '~/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '~/.rustup/toolch
+
+
+warning: `objcopy-probe` (bin "objcopy-probe") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.17s
+binary: 471808 bytes
+$ env -u DYLD_LIBRARY_PATH -u RUSTUP_TOOLCHAIN DYLD_FALLBACK_LIBRARY_PATH=<toolchain>/lib:$HOME/lib:/usr/local/lib:/usr/lib PATH=<toolchain>/bin:/usr/bin:/bin cargo build --release --offline    (what the harness does)
+   Compiling objcopy-probe v0.0.0 (/private/tmp/objcopy-probe)
+    Finished `release` profile [optimized] target(s) in 0.19s
+binary: 342864 bytes
+
+Result: the rustup proxy and the harness give the stripped binary and no warning; the bare toolchain path gives the warning (the dyld message above, as a note under it) and a binary that keeps its symbols.

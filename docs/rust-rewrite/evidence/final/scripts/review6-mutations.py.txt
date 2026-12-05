@@ -1,0 +1,170 @@
+# original first line: #!/usr/bin/env python3
+"""Mutation proof of the review-fix guards: each mutation must turn a named test red.
+
+Run in the scratch worktree. Every file is restored from a copy in /private/tmp, and the run
+checks the restore byte for byte. Never uses `git checkout --`.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+BACKUP = Path("/private/tmp/mutate-r8-backup")
+BACKUP.mkdir(exist_ok=True)
+ENV = {
+    **os.environ,
+    "UV_PROJECT_ENVIRONMENT": "/private/tmp/aiia-tools-venv",
+    "UV_FROZEN": "1",
+}
+
+# (label, file, old, new, test ids that must fail (substring match on FAILED lines))
+MUTATIONS = [
+    (
+        "unpin cargo-audit",
+        ".github/workflows/release.yml",
+        "tool: cargo-audit@0.23.0",
+        "tool: cargo-audit",
+        ["test_every_tool_that_install_action_fetches_names_a_version"],
+    ),
+    (
+        "unanchor the wheel name",
+        ".github/workflows/release.yml",
+        '-name "ai_intervention_agent-*-py3-none-${pattern}.whl"',
+        '-name "*-${pattern}.whl"',
+        ["test_five_wheels_with_the_name_of_another_package_are_refused"],
+    ),
+    (
+        "skip-existing in publish",
+        ".github/workflows/release.yml",
+        "          if-no-files-found: error\n          retention-days: 7\n\n  build:",
+        "          if-no-files-found: error\n          retention-days: 7\n          skip-existing: true\n\n  build:",
+        ["test_the_workflow_does_not_skip_files_that_pypi_already_has"],
+    ),
+    (
+        "drop the re-run sentence (en)",
+        "docs/release-recovery.md",
+        "A re-run helps only when nothing was uploaded.",
+        "A re-run always helps.",
+        ["test_the_page_says_when_a_re_run_helps"],
+    ),
+    (
+        "drop the re-run sentence (zh)",
+        "docs/release-recovery.zh-CN.md",
+        "只有在什么都没上传时，重跑才有用。",
+        "重跑总是有用。",
+        ["test_the_page_says_when_a_re_run_helps"],
+    ),
+    (
+        "wrong PyPI project in the page",
+        "docs/release-recovery.md",
+        "https://pypi.org/pypi/ai-intervention-agent/X.Y.Z/json",
+        "https://pypi.org/pypi/ai-intervention/X.Y.Z/json",
+        ["test_the_page_names_the_registry_addresses_of_the_real_package"],
+    ),
+    (
+        "wrong Open VSX publisher in the page (zh)",
+        "docs/release-recovery.zh-CN.md",
+        "https://open-vsx.org/api/xiadengma/ai-intervention-agent/X.Y.Z",
+        "https://open-vsx.org/api/someone/ai-intervention-agent/X.Y.Z",
+        ["test_the_page_names_the_registry_addresses_of_the_real_package"],
+    ),
+    (
+        "make ci row loses the Windows clippy",
+        "scripts/README.md",
+        " + `cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings`",
+        "",
+        ["test_the_ci_row_lists_every_cargo_command_in_the_order_of_the_recipe"],
+    ),
+    (
+        "make ci row is in the old order",
+        "scripts/README.md",
+        "`cargo xtask build-ui` + `cargo xtask size-gate` + `cargo xtask lottie-scan`, `cargo test --workspace --no-fail-fast`, `cargo xtask contract verify` + `cargo xtask contract mcp-verify`",
+        "`cargo test --workspace --no-fail-fast`, `cargo xtask contract verify` + `cargo xtask contract mcp-verify`, `cargo xtask build-ui` + `cargo xtask size-gate` + `cargo xtask lottie-scan`",
+        ["test_the_ci_row_lists_every_cargo_command_in_the_order_of_the_recipe"],
+    ),
+    (
+        "make ci paragraph loses mingw-w64",
+        "scripts/README.md",
+        "needs the `x86_64-pc-windows-gnu` target and a mingw-w64 C compiler",
+        "needs a C compiler",
+        ["test_the_scripts_readme_says_what_the_windows_clippy_of_make_ci_needs"],
+    ),
+    (
+        "security page: old note text",
+        "docs/security/dependency-audit.md",
+        "Rust crates (Cargo.lock) are not audited by this script. Run `cargo audit` for them (make dependency-audit does, and so does release.yml). A pass here says nothing about them.",
+        "Rust crates (Cargo.lock) are not audited: cargo-audit is not set up. A pass here says nothing about them.",
+        ["test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin"],
+    ),
+    (
+        "security page: wrong pin",
+        "docs/security/dependency-audit.md",
+        "`cargo-audit@0.23.0`",
+        "`cargo-audit@0.22.0`",
+        ["test_the_security_page_shows_the_note_that_the_script_prints_and_names_the_pin"],
+    ),
+]
+
+TESTS = [
+    "tests/test_wheel_recipe_and_matrix_agree.py",
+    "tests/test_github_actions_setup_uv_pinned.py",
+    "tests/test_docs_say_what_the_code_does.py",
+    "tests/test_dependency_audit_r454.py",
+]
+
+
+def run_tests() -> str:
+    done = subprocess.run(
+        ["uv", "run", "pytest", "-q", "-W", "error", "--no-header", "-rf", *TESTS],
+        cwd=ROOT,
+        env=ENV,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return done.stdout + done.stderr
+
+
+def main() -> int:
+    bad = 0
+    baseline = run_tests()
+    print("baseline:", baseline.strip().splitlines()[-1])
+    if " failed" in baseline.splitlines()[-1]:
+        print(baseline)
+        return 1
+    for label, rel, old, new, expected in MUTATIONS:
+        path = ROOT / rel
+        original = path.read_bytes()
+        text = original.decode("utf-8")
+        if text.count(old) != 1:
+            print(f"SKIP  {label}: the text to mutate occurs {text.count(old)} times")
+            bad += 1
+            continue
+        backup = BACKUP / rel.replace("/", "__")
+        shutil.copyfile(path, backup)
+        path.write_text(text.replace(old, new), encoding="utf-8")
+        try:
+            out = run_tests()
+        finally:
+            shutil.copyfile(backup, path)
+        restored = path.read_bytes() == original
+        failed_lines = [ln for ln in out.splitlines() if ln.startswith("FAILED")]
+        hit = [e for e in expected if any(e in ln for ln in failed_lines)]
+        status = "OK   " if len(hit) == len(expected) and restored else "WRONG"
+        if status == "WRONG":
+            bad += 1
+        print(f"{status} {label}: {len(failed_lines)} red, restored={restored}")
+        for line in failed_lines:
+            print("        ", line[:150])
+    final = run_tests()
+    print("after restore:", final.strip().splitlines()[-1])
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

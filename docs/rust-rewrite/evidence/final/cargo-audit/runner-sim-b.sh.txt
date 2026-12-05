@@ -1,0 +1,35 @@
+# original first line: #!/bin/bash
+# Case B only, with the state checked before and after: the pinned toolchain must be absent before the run and
+# still absent after it.
+set -u
+export RUSTUP_HOME=/tmp/rh CARGO_HOME=/tmp/ch
+mkdir -p /tmp/ch/bin
+for t in cargo rustc rustup; do ln -sf /usr/local/cargo/bin/rustup /tmp/ch/bin/$t; done
+export PATH=/tmp/ch/bin:$PATH
+cd /tmp
+rustup toolchain install stable --profile minimal --no-self-update 2>&1 | tail -n 1
+rustup default stable 2>&1 | tail -n 1
+mkdir -p /work/.cargo
+cp /src/rust-toolchain.toml /src/Cargo.lock /work/
+cp /src/.cargo/audit.toml /work/.cargo/
+echo "--- before (listed from /tmp, where no rust-toolchain.toml applies)"
+(cd /tmp && rustup toolchain list)
+cd /work
+echo "--- B: RUSTUP_TOOLCHAIN=stable, in /work next to the rust-toolchain.toml"
+date +%T
+( time RUSTUP_TOOLCHAIN=stable /tools/cargo-audit audit --db /tmp/advisory-db ) > /tmp/b.txt 2>&1
+echo "exit $?"
+date +%T
+echo "errors: $(grep -c '^error:' /tmp/b.txt) warnings: $(grep -c '^warning:' /tmp/b.txt)"
+grep -E "^real|^warning|^error|Updating|Scanning|Loaded" /tmp/b.txt | head -n 8
+echo "--- after (listed from /tmp)"
+(cd /tmp && rustup toolchain list)
+echo "--- C: no RUSTUP_TOOLCHAIN, the step as it is now"
+date +%T
+( time /tools/cargo-audit audit --db /tmp/advisory-db ) > /tmp/c.txt 2>&1
+echo "exit $?"
+date +%T
+echo "errors: $(grep -c '^error:' /tmp/c.txt) warnings: $(grep -c '^warning:' /tmp/c.txt)"
+grep -E "^real|^warning|^error|Updating|Scanning|Loaded" /tmp/c.txt | head -n 8
+echo "--- after C (listed from /tmp)"
+(cd /tmp && rustup toolchain list)

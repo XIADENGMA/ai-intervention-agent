@@ -1,0 +1,27 @@
+info: default toolchain set to stable-aarch64-unknown-linux-gnu
+
+--- before (listed from /tmp, where no rust-toolchain.toml applies)
+stable-aarch64-unknown-linux-gnu (active, default)
+--- B: RUSTUP_TOOLCHAIN=stable, in /work next to the rust-toolchain.toml
+00:55:13
+exit 0
+00:55:27
+errors: 0 warnings: 0
+      Loaded 1617 security advisories (from /tmp/advisory-db)
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+real	0m14.470s
+--- after (listed from /tmp)
+stable-aarch64-unknown-linux-gnu (active, default)
+--- C: no RUSTUP_TOOLCHAIN, the step as it is now
+00:55:27
+exit 0
+00:56:01
+errors: 0 warnings: 0
+      Loaded 1617 security advisories (from /tmp/advisory-db)
+    Updating crates.io index
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+real	0m33.969s
+--- after C (listed from /tmp)
+stable-aarch64-unknown-linux-gnu (active, default)
+1.100.1-aarch64-unknown-linux-gnu

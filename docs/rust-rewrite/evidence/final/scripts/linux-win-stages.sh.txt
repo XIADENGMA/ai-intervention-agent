@@ -1,0 +1,37 @@
+# original first line: #!/bin/bash
+# Runs as the unprivileged user. One log per stage in /logs, one line per stage in /logs/summary.txt.
+cd /work
+: > /logs/summary.txt
+only="${*:-}"
+stage() {
+  local name="$1"; shift
+  if [ -n "$only" ] && ! [[ " $only " == *" $name "* ]]; then return 0; fi
+  local start code
+  start=$(date +%s)
+  "$@" >"/logs/$name.log" 2>&1
+  code=$?
+  echo "$name exit $code ($(( $(date +%s) - start ))s): $*" | tee -a /logs/summary.txt
+}
+setup() {
+  rustup toolchain install --no-self-update || return 1
+  rustup target add "$WIN_TARGET" || return 1
+  rustc -V; cargo -V
+  rustup target list --installed
+  x86_64-w64-mingw32-gcc --version | head -1
+}
+export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc
+stage 00-setup setup
+# The product: the library and the binary. These are what runs on a Windows machine.
+stage 01-check-product cargo check -p ai-intervention-agent --lib --bins --target "$WIN_TARGET"
+stage 02-clippy-product cargo clippy -p ai-intervention-agent --lib --bins --target "$WIN_TARGET" -- -D warnings
+stage 03-link-binary cargo build -p ai-intervention-agent --bin ai-intervention-agent --target "$WIN_TARGET"
+# The other crates of the workspace that have no dependency on aiia-contract, with their tests.
+stage 04-check-leaf-crates cargo check -p aiia-types -p aiia-ui-core -p aiia-ui-render -p aiia-ui-lottie -p aiia-ui-web -p aiia-ui --all-targets --target "$WIN_TARGET"
+# The tests of the product and the tools need aiia-contract, which uses Unix calls: informational.
+stage 05-check-all-targets cargo check --workspace --all-targets --target "$WIN_TARGET" --keep-going
+# The whole workspace, tests and tools included, the way CI would run it.
+stage 06-clippy-all-targets cargo clippy --workspace --all-targets --target "$WIN_TARGET" -- -D warnings
+# The two commands of the CI job, in its order, on a fresh target folder (WIN_FRESH=1) and with
+# only the C compiler installed (WIN_MINIMAL=1): what a GitHub runner has.
+stage 07-ci-recipe bash -c 'rustup target add x86_64-pc-windows-gnu && cargo clippy --workspace --all-targets --target x86_64-pc-windows-gnu -- -D warnings'
+echo "all stages done" | tee -a /logs/summary.txt

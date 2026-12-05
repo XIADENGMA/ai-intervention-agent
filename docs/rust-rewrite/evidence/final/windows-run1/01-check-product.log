@@ -1,0 +1,21 @@
+ Downloading crates ...
+  Downloaded pin-project-lite v0.2.19
+    Checking pin-project-lite v0.2.19
+   Compiling ai-intervention-agent v1.9.2 (/work/crates/ai-intervention-agent)
+    Checking aiia-types v1.9.2 (/work/crates/aiia-types)
+    Checking tokio v1.54.1
+    Checking tracing v0.1.44
+    Checking futures-util v0.3.34
+    Checking http-body-util v0.1.5
+    Checking tracing-subscriber v0.3.23
+    Checking axum-core v0.5.6
+    Checking multer v3.1.0
+    Checking hyper v1.13.0
+    Checking tower v0.5.3
+    Checking tokio-rustls v0.26.6
+    Checking tower-http v0.6.11
+    Checking hyper-util v0.1.21
+    Checking hyper-rustls v0.27.10
+    Checking axum v0.8.9
+    Checking reqwest v0.13.5
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.07s

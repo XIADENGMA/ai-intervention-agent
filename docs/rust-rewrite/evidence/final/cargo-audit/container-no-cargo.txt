@@ -1,0 +1,26 @@
+cargo: not installed
+    Fetching advisory database from `https://github.com/RustSec/advisory-db.git`
+      Loaded 1617 security advisories (from /tmp/h/.cargo/advisory-db)
+    Updating crates.io index
+warning: couldn't update crates.io index: registry: No such file or directory (os error 2)
+    Scanning Cargo.lock for vulnerabilities (452 crate dependencies)
+Crate:     chrono
+Version:   0.4.45
+Warning:   unmaintained
+Title:     chrono is unmaintained
+Date:      2026-09-14
+ID:        RUSTSEC-2026-0543
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0543
+Solution:  No fixed upgrade is available!
+
+Crate:     pastewarning: 2 allowed warnings found
+
+Version:   1.0.15
+Warning:   unmaintained
+Title:     paste - no longer maintained
+Date:      2024-10-07
+ID:        RUSTSEC-2024-0436
+URL:       https://rustsec.org/advisories/RUSTSEC-2024-0436
+Solution:  No fixed upgrade is available!
+
+exit 0

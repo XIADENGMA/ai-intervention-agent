@@ -1,0 +1,24 @@
+# original first line: #!/bin/bash
+# Runs as root inside the container: the mingw cross compiler, a normal user, a writable copy of the tree.
+set -euo pipefail
+id runner >/dev/null 2>&1 || useradd -m -u 1000 runner
+mkdir -p /opt/rustup /opt/cargo /target /work /logs
+[ -e /opt/rustup/settings.toml ] || cp -a /usr/local/rustup/. /opt/rustup/
+[ -e /opt/cargo/bin/cargo ] || cp -a /usr/local/cargo/. /opt/cargo/
+if ! command -v x86_64-w64-mingw32-gcc >/dev/null; then
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -qq
+  # WIN_MINIMAL=1 installs only what the CI job installs: the C compiler for the target.
+  if [ -n "${WIN_MINIMAL:-}" ]; then pkgs="gcc-mingw-w64-x86-64"; else pkgs="gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 cmake ninja-build nasm"; fi
+  apt-get install -y -qq --no-install-recommends $pkgs >/logs/apt.log 2>&1 || { cat /logs/apt.log; exit 1; }
+fi
+find /work -mindepth 1 -delete
+cp -a /snap/. /work/
+find /work -type f -exec touch {} +
+target_dir=/target; [ -z "${WIN_FRESH:-}" ] || { target_dir=/tmp/target-fresh; mkdir -p "$target_dir"; chown runner:runner "$target_dir"; }
+chown -R runner:runner /opt/rustup /opt/cargo /target /work
+chmod a+rwx /logs
+exec runuser -u runner -- env HOME=/home/runner RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo \
+  WIN_TARGET="${WIN_TARGET}" CARGO_TARGET_DIR="$target_dir" CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-8}" \
+  PATH=/opt/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+  bash /checks/win-stages.sh "$@"
