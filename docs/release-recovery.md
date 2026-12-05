@@ -34,7 +34,7 @@ gh run download <run-id> --name wheel-linux-x86_64 --dir wheel
 uvx --from wheel/*.whl ai-intervention-agent --version
 ```
 
-Then read the names of the two macOS wheels. The wheel-set check accepts any deployment target in them (`macosx_*_arm64`, `macosx_*_x86_64`), because no run on a GitHub runner has shown which one the runners give. A wheel tagged `macosx_15_0` does not install on macOS 14. The wheel that the Mac built for the first check is `macosx_11_0_arm64`. When the run is green, put the two tags that it shows into the `expected` list of the wheel-set check in the `build` job of `release.yml`, and change this paragraph.
+Then read the names of the two macOS wheels. They are in the log of the Build job (the line `ls -l dist`), and `gh run download <run-id> --name wheel-macos-arm64` fetches one. The wheel-set check accepts any deployment target in them (`macosx_*_arm64`, `macosx_*_x86_64`), because no run on a GitHub runner has shown which one the runners give. A wheel tagged `macosx_15_0` does not install on macOS 14. The wheel that the Mac built for the first check is `macosx_11_0_arm64`. When the run is green, put the two tags that it shows into the `expected` list of the wheel-set check in the `build` job of `release.yml` and into `tests/test_wheel_recipe_and_matrix_agree.py` (its table of tags and its example file names), and drop this paragraph.
 
 ## Tests, a wheel or Build failed (no publish ran)
 
@@ -80,18 +80,29 @@ PyPI lists one file name for each wheel it holds, and answers 404 when it holds 
 
 If the PyPI job is red, read what PyPI holds:
 
-- **PyPI holds no wheel**: the job stopped before the upload. This is a transient failure. Re-run the failed jobs only:
+- **PyPI holds no wheel**: the job stopped before the upload. This is a transient failure. Re-run the failed jobs:
 
   ```bash
   gh run rerun <run-id> --failed
   ```
+
+  This runs every red job again, the Open VSX job too. Use it only when Open VSX holds nothing as well. When Open VSX answers 200, run the PyPI job alone (see **To run one job** below).
 
 - **PyPI holds some of the five wheels**: the version is burned and its set is not whole. A re-run fails with `File already exists`. Yank the version in the PyPI web page (manage the project, open the release, Options, Yank), so that `pip` and `uvx` skip it and keep the last whole release. Then bump the patch and release again.
 - **PyPI holds all five wheels**: the upload is done. Do not re-run `Publish to PyPI`. `Create GitHub Release` waits for that job and did not start. Check with `gh release view vX.Y.Z`, and when it finds no Release, make one by hand (the **Manual Release** block in the next section).
 
 If the Open VSX job is red, the same rule holds for its registry. It does not depend on PyPI, so the PyPI job may be green:
 
-- **Open VSX answers 404**: re-run the failed job, or publish by hand (below). **It answers 200**: the VSIX is there, and nothing is left to do.
+- **Open VSX answers 404**: run that job again alone (see **To run one job** below), or publish by hand (below). **It answers 200**: the VSIX is there, and nothing is left to do.
+
+**Both jobs red.** Decide for PyPI first, because a partial upload there ends the release number. When PyPI holds some of the five wheels, bump the patch and tag again. Do not re-run the Open VSX job and do not publish the old VSIX by hand: the new tag publishes the VSIX again with the new number. In the other two cases, follow the PyPI bullet for PyPI and the Open VSX bullet for Open VSX.
+
+**To run one job.** `gh run rerun <run-id> --failed` runs every red job again. To run one job, give its id (the `databaseId`, not the number in the address of the job page):
+
+```bash
+gh run view <run-id> --json jobs --jq '.jobs[] | {name, databaseId}'
+gh run rerun <run-id> --job <job-id>
+```
 
 **Manual Open VSX** (when re-run is not available):
 

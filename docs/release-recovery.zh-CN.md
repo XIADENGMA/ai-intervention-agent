@@ -34,7 +34,7 @@ gh run download <run-id> --name wheel-linux-x86_64 --dir wheel
 uvx --from wheel/*.whl ai-intervention-agent --version
 ```
 
-再看两个 macOS wheel 的文件名。wheel 集合检查对它们的部署目标（deployment target）不设限（`macosx_*_arm64`、`macosx_*_x86_64`），因为还没有一次 GitHub runner 上的运行显示过 runner 会给出哪一个。标成 `macosx_15_0` 的 wheel 装不进 macOS 14。本机为第一次检查构建的 wheel 是 `macosx_11_0_arm64`。全绿之后，把运行里看到的两个标签写进 `release.yml` 的 `build` job 里检查 wheel 集合那一步（`检查 wheel 的集合与版本`）的 `expected` 列表，并改掉这一段。
+再看两个 macOS wheel 的文件名。它们在 Build job 的日志里（`ls -l dist` 那一行），也可以用 `gh run download <run-id> --name wheel-macos-arm64` 下载一个。wheel 集合检查对它们的部署目标（deployment target）不设限（`macosx_*_arm64`、`macosx_*_x86_64`），因为还没有一次 GitHub runner 上的运行显示过 runner 会给出哪一个。标成 `macosx_15_0` 的 wheel 装不进 macOS 14。本机为第一次检查构建的 wheel 是 `macosx_11_0_arm64`。全绿之后，把运行里看到的两个标签写进 `release.yml` 的 `build` job 里检查 wheel 集合那一步（`检查 wheel 的集合与版本`）的 `expected` 列表，也写进 `tests/test_wheel_recipe_and_matrix_agree.py`（它的标签表和示例文件名），然后删掉这一段。
 
 ## Tests、某个 Wheel 或 Build 失败（未跑任何 Publish）
 
@@ -80,18 +80,29 @@ PyPI 为它已有的每个 wheel 列出一个文件名，一个都没有时回 4
 
 如果 PyPI 的 job 红了，先看 PyPI 里有什么：
 
-- **PyPI 一个 wheel 都没有**：job 在上传之前就停了。这是瞬时故障。只重跑失败的 job：
+- **PyPI 一个 wheel 都没有**：job 在上传之前就停了。这是瞬时故障。重跑失败的 job：
 
   ```bash
   gh run rerun <run-id> --failed
   ```
+
+  这会把每个红的 job 都重跑一遍，Open VSX 的也在内。只有 Open VSX 里同样什么都没有时才用它。Open VSX 回 200 时，单独重跑 PyPI 的 job（见下面的 **单独重跑一个 job**）。
 
 - **PyPI 有五个 wheel 中的一部分**：这个版本号已作废，而且这一套不完整。重跑会以 `File already exists` 失败。在 PyPI 网页上撤回（yank）这个版本（管理项目，打开该版本，Options，Yank），`pip` 和 `uvx` 就会跳过它，继续用上一个完整的版本。然后 bump 下一个 patch，重新发布。
 - **PyPI 有全部五个 wheel**：上传已经完成。不要重跑 `Publish to PyPI`。`Create GitHub Release` 等这个 job，所以没有启动。用 `gh release view vX.Y.Z` 查一下；查不到 Release 时，手动做一个（下一节的 **手动建 Release** 命令块）。
 
 如果 Open VSX 的 job 红了，同一条规则适用于它的注册表。它不依赖 PyPI，所以 PyPI 的 job 可以是绿的：
 
-- **Open VSX 回 404**：重跑失败的 job，或者手动发布（见下）。**回 200**：VSIX 已经在那里，不用再做什么。
+- **Open VSX 回 404**：单独重跑那个 job（见下面的 **单独重跑一个 job**），或者手动发布（见下）。**回 200**：VSIX 已经在那里，不用再做什么。
+
+**两个 job 都红了。** 先定 PyPI 的事，因为那里的部分上传会让这个版本号作废。PyPI 有五个 wheel 中的一部分时，bump 下一个 patch，重新打 tag。不要重跑 Open VSX 的 job，也不要手动发旧 tag 的 VSIX：新 tag 会用新版本号再发一次 VSIX。其余两种情况，PyPI 按 PyPI 的条目处理，Open VSX 按 Open VSX 的条目处理。
+
+**单独重跑一个 job。** `gh run rerun <run-id> --failed` 会重跑每个红的 job。要只跑一个，给它的 id（是 `databaseId`，不是 job 页面地址里的那个数字）：
+
+```bash
+gh run view <run-id> --json jobs --jq '.jobs[] | {name, databaseId}'
+gh run rerun <run-id> --job <job-id>
+```
 
 **手动发 Open VSX**（无法重跑时）：
 
