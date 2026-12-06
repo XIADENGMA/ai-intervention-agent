@@ -1,0 +1,23 @@
+The times that the file system of the Mac holds for the inputs of this folder, in /private/tmp/soak (CST, 2026-12-06 for every row).
+A checkout of git gives every file the time of the checkout, so the times are written here once, by `stat -f %SB` (birth) and `stat -f %Sm` (modification).
+The order of a prediction and its run rests on these times. Run 1 had no prediction. Run 2 has no clock inside its own files; run 3 and the probe have the
+launch time that `vmmap` printed for the server (below).
+
+birth                modified             file or folder           what it is
+2026-12-06 18:15:47  2026-12-06 18:15:47  run2-prediction.txt      the prediction of run 2
+2026-12-06 20:00:11  2026-12-06 20:00:25  run3-prediction.txt      the prediction of run 3 (item 4 was reworded after it was first written)
+2026-12-06 17:48:28  2026-12-06 18:11:43  run1                     the folder of run 1: its birth is the start of run 1
+2026-12-06 18:15:53  2026-12-06 19:19:05  run2                     the folder of run 2: its birth is the start of run 2
+2026-12-06 20:00:28  2026-12-06 20:32:40  run3                     the folder of run 3: its birth is the start of run 3
+2026-12-06 19:51:20  2026-12-06 19:58:29  probe3                   the folder of the 6 minute probe
+2026-12-06 18:15:23  2026-12-06 18:15:23  soak-run1.py             the driver of run 1: a copy of soak.py saved before the plateau rule was added to soak.py (its birth is after run 1 ended)
+2026-12-06 17:43:53  2026-12-06 18:15:38  soak.py                  the driver of runs 2 and 3 and of the probe: last changed after soak-run1.py was saved and before run 2 started
+2026-12-06 19:59:20  2026-12-06 19:59:20  dip-probe-v1.py          the sampler of the probe
+2026-12-06 19:51:09  2026-12-06 19:59:42  dip-probe.py             the sampler of run 3
+2026-12-06 19:53:13  2026-12-06 19:55:29  br-probe.py              the request probe
+2026-12-06 19:19:05  2026-12-06 19:19:05  run2/soak-report.json    the report of run 2 (written when run 2 ended)
+2026-12-06 20:32:40  2026-12-06 20:32:40  run3/soak-report.json    the report of run 3 (written when run 3 ended)
+
+The launch time of the server that `vmmap` printed in the first event file of the sampler (an independent clock):
+run3/sampler/event-001-00024.9s-down-vmmap.txt: Launch Time: 2026-12-06 20:00:28.208 +0800
+probe3/sampler/event-001-00002.1s-up-vmmap.txt: Launch Time: 2026-12-06 19:51:20.746 +0800

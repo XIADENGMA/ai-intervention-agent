@@ -1,0 +1,148 @@
+# original first line: #!/usr/bin/env python3
+"""Collect the numbers of round 13 from the evidence files into /private/tmp/k02/r13-facts.json (scratch, read by the
+scripts that write the decision rows, the README section and the audit).
+
+usage: r13-facts.py <worktree> <proof run file> [<proof run file> ...]
+
+The proof run files are the reports of the mutation runs in the order they were made. The last one is the proof and must
+be clean. Every number is read from a file. The script stops when two sources disagree.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+work = Path(sys.argv[1])
+run_files = [Path(p) for p in sys.argv[2:]]
+assert run_files, "no proof run files"
+k02 = Path("/private/tmp/k02")
+folder = work / "docs/rust-rewrite/evidence/final/firefox"
+
+
+def lines_of(kind: str, rows: list[str]) -> list[str]:
+    return [row for row in rows if row.startswith(kind)]
+
+
+def clean_name(row: str) -> str:
+    """The name of the mutant in a report row: `<status>: <name> (<file>); failed tests: ...`."""
+    match = re.match(r"^(?:red|STAYS GREEN|WRONG TEST|MUTATION DID NOT CHANGE THE FILE): (.*?)(?: \((?:tests|tools|docs)/[^()]*\)(?:; failed tests:.*)?)?$", row)
+    assert match, row
+    return match.group(1)
+
+
+facts: dict = {}
+
+runs = []
+for path in run_files:
+    rows = path.read_text().splitlines()
+    baseline = re.search(r"(\d+) passed", rows[0])
+    final = re.search(r"(\d+) passed", rows[-1])
+    assert rows[0].startswith("baseline: exit 0, ") and rows[-1].startswith("after all restores: exit 0, "), (path, rows[0], rows[-1])
+    assert baseline and final and baseline.group(1) == final.group(1), (path, rows[0], rows[-1])
+    red = lines_of("red:", rows)
+    green = lines_of("STAYS GREEN", rows)
+    wrong = lines_of("WRONG TEST", rows)
+    unchanged = lines_of("MUTATION DID NOT CHANGE", rows)
+    inexact = [r for r in red if not r.endswith("restore exact: True")]
+    runs.append(
+        {
+            "file": path.name,
+            "total": len(red) + len(green) + len(wrong) + len(unchanged),
+            "red": len(red),
+            "green": [clean_name(r) for r in green],
+            "wrong": [clean_name(r) for r in wrong],
+            "unchanged": len(unchanged),
+            "inexact": len(inexact),
+            "tests": int(baseline.group(1)),
+        }
+    )
+last = runs[-1]
+assert last["red"] == last["total"] and not last["green"] and not last["wrong"] and not last["unchanged"] and not last["inexact"], last
+facts["runs"] = runs
+facts["mutants"] = last["red"]
+facts["guard_tests"] = last["tests"]
+
+# The mutants of round 12 against those of round 13, by name. The proof of round 12 is the file that was moved to
+# superseded/, or mutation-proof.txt while it still is that file (356 red lines).
+r12_proof = folder / "superseded" / "mutation-proof-round12.txt"
+if not r12_proof.exists():
+    r12_proof = folder / "mutation-proof.txt"
+r12_rows = r12_proof.read_text().splitlines()
+assert len(lines_of("red:", r12_rows)) == 356, (r12_proof, len(lines_of("red:", r12_rows)))
+def mutant_key(row: str) -> tuple[str, str]:
+    """(name, file) of a mutant: four names occur twice in the proof (two swaps with one name), so these are counted as a multiset."""
+    match = re.match(r"^red: (.*) \(((?:tests|tools|docs)/[^()]*)\); failed tests: ", row)
+    assert match, row
+    return match.group(1), match.group(2)
+
+
+keys12 = Counter(mutant_key(r) for r in lines_of("red:", r12_rows))
+keys13 = Counter(mutant_key(r) for r in lines_of("red:", run_files[-1].read_text().splitlines()))
+facts["mutants_r12"] = sum(keys12.values())
+facts["mutants_kept"] = sum((keys12 & keys13).values())
+facts["mutants_new"] = sum((keys13 - keys12).values())
+facts["mutants_gone"] = sum((keys12 - keys13).values())
+
+spec = importlib.util.spec_from_file_location("guard_now", work / "tests/test_browser_scripts_firefox.py")
+guard = importlib.util.module_from_spec(spec)
+sys.modules["guard_now"] = guard
+spec.loader.exec_module(guard)
+facts["samples"] = len(guard.STRIPPER_SAMPLES)
+facts["acorn_cannot_parse"] = len(guard.ACORN_CANNOT_PARSE)
+facts["not_javascript"] = len(guard.NOT_JAVASCRIPT)
+facts["stripper_limits"] = len(guard.STRIPPER_LIMITS)
+facts["escape_lines"] = sum(len(v) for v in guard.ESCAPES.values())
+facts["escape_files"] = len(guard.ESCAPES)
+
+fuzz = (folder / "fuzz.txt").read_text()
+total = re.search(
+    r"total: programs ([\d,]+), taken by acorn and V8 ([\d,]+), only acorn (\d+), only V8 ([\d,]+), different (\d+)", fuzz
+)
+assert total, "fuzz.txt has no total line"
+facts["fuzz"] = {k: int(v.replace(",", "")) for k, v in zip(("programs", "both", "only_acorn", "only_v8", "different"), total.groups(), strict=True)}
+assert facts["fuzz"]["different"] == 0
+facts["fuzz_seeds"] = len(re.findall(r"^   seed \d+: ", fuzz, re.M))
+old = re.search(r"programs: (\d+), valid for acorn and V8: (\d+), only acorn takes: (\d+), only V8 takes: (\d+), different: (\d+) \(seed 11\)", fuzz)
+assert old
+facts["fuzz_r12_version"] = {k: int(v) for k, v in zip(("programs", "both", "only_acorn", "only_v8", "different"), old.groups(), strict=True)}
+new = re.search(r"programs: (\d+), valid for acorn and V8: (\d+), only acorn takes: (\d+), only V8 takes: (\d+), different: (\d+) \(seed 51\)", fuzz)
+assert new
+facts["fuzz_r13_version"] = {k: int(v) for k, v in zip(("programs", "both", "only_acorn", "only_v8", "different"), new.groups(), strict=True)}
+read_wrong = re.search(r"The version of 22c5dd7c reads (\d+) of the (\d+) samples of the final test wrongly", fuzz)
+assert read_wrong and int(read_wrong.group(2)) == facts["samples"], (read_wrong, facts["samples"])
+facts["r13_version_wrong_samples"] = int(read_wrong.group(1))
+wrong12 = re.search(r"4\. The (\d+) samples of the final test that the version of 41c8b05c reads wrongly: (\d+)", fuzz)
+assert wrong12 and int(wrong12.group(1)) == facts["samples"], (wrong12, facts["samples"])
+facts["r12_version_wrong_samples"] = int(wrong12.group(2))
+
+corpus = (folder / "lexer-corpus.txt").read_text()
+found = re.findall(r"files compared: (\d+), not parsed by acorn: (\d+), different: (\d+)", corpus)
+assert len(found) == 2 and all(m[2] == "0" for m in found), found
+facts["corpus_repo"] = int(found[0][0])
+facts["corpus_nm"] = int(found[1][0])
+facts["corpus_nm_unparsed"] = int(found[1][1])
+facts["corpus_files"] = facts["corpus_repo"] + facts["corpus_nm"]
+
+tracked_path = folder / "tracked-check.txt"
+if tracked_path.exists():
+    tracked = re.search(
+        r"checked (\d+) named paths that exist on the disk; (\d+) are not tracked; (\d+) names match no tracked path and are not listed; (\d+) names are listed as no files; (\d+) listed names are stale",
+        tracked_path.read_text(),
+    )
+    if tracked:
+        facts["tracked_check"] = dict(zip(("paths", "untracked", "unmatched", "not_files", "stale"), map(int, tracked.groups()), strict=True))
+
+pytest_log = Path("/private/tmp/pytest-r13.log")
+if pytest_log.exists():
+    text = pytest_log.read_text()
+    done = re.search(r"(\d+) passed(?:, (\d+) skipped)?(?:, (\d+) subtests passed)? in ([\d.]+s \([^)]*\))", text)
+    if done and re.search(r"pytest exit 0\s*$", text):
+        facts["pytest"] = {"passed": int(done.group(1)), "skipped": int(done.group(2) or 0), "subtests": int(done.group(3) or 0), "time": done.group(4)}
+
+(k02 / "r13-facts.json").write_text(json.dumps(facts, indent=1, ensure_ascii=False) + "\n")
+print(json.dumps(facts, indent=1, ensure_ascii=False))

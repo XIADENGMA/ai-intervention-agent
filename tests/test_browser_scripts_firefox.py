@@ -31,9 +31,11 @@ template literals, regular expressions and comments. Two tests compare it with t
 scripts keeps the table of what Firefox does.
 
 The rules are static. A form that a script builds at run time (a name put together from parts, `eval`) is
-outside them. So are a variable that is called `net` and holds a browser type, and a regular expression right after
-a prefix `++` or `--`, which the stripper reads as a division (`STRIPPER_LIMITS`). An escape (`\\u`, `\\x`, a backslash
-before a line break) writes a name in a form that no rule reads, so every one in a script is listed in `ESCAPES`.
+outside them. So are a variable that is called `net` and holds a browser type, and three forms that the stripper
+reads as a division where a parser reads a regular expression: right after a prefix `++` or `--`, on the line after
+`break label` or `continue label`, and on the line after the string that ends an `import` or an `export ... from`
+(`STRIPPER_LIMITS`). An escape (`\\u`, `\\x`, a backslash before a line break) writes a name in a form that no rule
+reads, so every one in a script is listed in `ESCAPES`, with the line that holds it.
 """
 
 from __future__ import annotations
@@ -104,6 +106,11 @@ _REGEX_AFTER_WORDS = frozenset(
         "await",
         "instanceof",
         "default",
+        # A line break after one of these ends the statement (a label may follow `break` and `continue` on their line:
+        # `STRIPPER_LIMITS`), so a `/` on the next line starts a regular expression. `break /x/` is no JavaScript.
+        "break",
+        "continue",
+        "debugger",
     ]
 )
 # After one of these words an expression starts, so a `function` or a `class` there is an expression, and a `{` is an
@@ -417,21 +424,41 @@ def raw_console_listeners(text: str) -> list[str]:
 
 # ---- fetch ------------------------------------------------------------------------------------
 
+
+def _destructured(name: str) -> re.Pattern[str]:
+    """A destructuring pattern that holds `name` at its own level or in one pattern nested in it, and is followed by
+    `=` (not `==`): `const { name } = o`, `const { a: { name } } = o`, `({ name } = o)`, `({ name } = {}) => 1`. The
+    braces of a default value (`{ name = () => { return 1; } }`) are one nested group. A pattern that nests deeper
+    is outside the rule."""
+    flat = r"(?:[^{}]|\{[^{}]*\})*"  # text with nested groups of one level
+    here = rf"\b{name}\b{flat}"
+    nested = r"\{[^{}]*" + rf"\b{name}\b" + r"[^{}]*\}" + flat
+    return re.compile(r"\{" + flat + "(?:" + here + "|" + nested + r")\}\s*=(?!=)")
+
+
 MEMBER_FETCH = re.compile(r"""\.\s*fetch\b|\[\s*["'`]fetch["'`]\s*\]""")
+FETCH_DESTRUCTURED = _destructured("fetch")
 PAGE_SIDE = re.compile(r"(?:window|globalThis|self)\s*$")
+PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)\b")
 
 
 def member_fetches(text: str) -> list[str]:
     """Each place that reaches a `fetch` as a member of something: `route.fetch(`, `r.fetch(`, a call over two
-    lines, `const f = route.fetch;`, `route["fetch"](`. The plain `fetch(` of Node is no member and passes, and
-    so does the `fetch` of the page itself (`window.fetch`, `globalThis.fetch`), which code that runs in the
-    page patches or binds."""
+    lines, `const f = route.fetch;`, `route["fetch"](`, and a destructured `fetch` (`const { fetch } = route;`). The
+    plain `fetch(` of Node is no member and passes, and so does the `fetch` of the page itself (`window.fetch`,
+    `globalThis.fetch`, `const { fetch } = window;`), which code that runs in the page patches or binds."""
     code = strip_comments(text)
-    return [
-        _line_at(text, found.start())
-        for found in MEMBER_FETCH.finditer(code)
-        if not PAGE_SIDE.search(code[: found.start()])
+    found = [
+        _line_at(text, match.start())
+        for match in MEMBER_FETCH.finditer(code)
+        if not PAGE_SIDE.search(code[: match.start()])
     ]
+    found += [
+        _line_at(text, match.start())
+        for match in FETCH_DESTRUCTURED.finditer(code)
+        if not PAGE_SIDE_SOURCE.match(code, match.end())
+    ]
+    return found
 
 
 # ---- ClipboardEvent ---------------------------------------------------------------------------
@@ -446,13 +473,12 @@ DISPATCH = re.compile(r"\bdispatchEvent\b")
 def unshadowed_clipboard_events(text: str) -> list[int]:
     """The line numbers of each use of `ClipboardEvent` that the rule cannot clear. A `new ClipboardEvent(` is
     cleared when `Object.defineProperty(<the variable that holds the event>, "clipboardData", ...)` follows it
-    within four lines of code and before the first `dispatchEvent` (a comment does not count, and the variable
-    must be the one that holds the event).
+    on its line or within the four lines below it, and before the first `dispatchEvent` (a comment does not count,
+    and the variable must be the one that holds the event).
     Any other mention of the name is a finding, because it is a way to make the event that the rule cannot
     follow: an alias (`const CE = ClipboardEvent; new CE(`), `Reflect.construct(ClipboardEvent, ...)`,
     `new (window.ClipboardEvent)(`, a destructured name, `window["ClipboardEvent"]`."""
     code = strip_comments(text)
-    lines = code.split("\n")
     constructors = list(CLIPBOARD_EVENT.finditer(code))
     missing = [
         code.count("\n", 0, name.start()) + 1
@@ -474,8 +500,10 @@ def unshadowed_clipboard_events(text: str) -> list[int]:
             if holder
             else None
         )
-        # The shadow has to come before the event is dispatched: what follows the first `dispatchEvent` is too late.
-        window = "\n".join(lines[number : number + 4])
+        # The window is the rest of the line that holds the constructor and the four lines below it. The shadow has to
+        # come before the event is dispatched: what follows the first `dispatchEvent` is too late, also when the
+        # dispatch stands on the line of the constructor.
+        window = "\n".join(code[found.end() :].split("\n", 5)[:5])
         dispatched = DISPATCH.search(window)
         if dispatched:
             window = window[: dispatched.start()]
@@ -708,21 +736,38 @@ def direct_new_pages(text: str) -> int:
 # A `\u` or `\x` escape, and a backslash before a line break, write a character another way. A name that a rule looks for
 # (`console`, `fetch`, `connect`, `ClipboardEvent`, a package) can be written with one, so that no rule matches it
 # and the engine still reads the name. An odd number of backslashes opens an escape. The scripts have the escapes
-# below and none of them is in a name that a rule reads. A new one needs a line here, which is the moment to ask what
-# it spells.
+# below and none of them is in a name that a rule reads. The table holds the line of each escape and not a count, so
+# that moving a listed escape into a name changes the line and fails the test. A new escape needs a line here, which is
+# the moment to ask what it spells.
 ESCAPE = re.compile(
     r"(?<!\\)(?:\\\\)*\\(?:u[0-9A-Fa-f{]|x[0-9A-Fa-f]{2}|[\n\r\u2028\u2029])"
 )
+# The line of `s4_submit.mjs` that holds the range of the CJK ideographs, in a regular expression (two escapes).
+_CJK_LINE = r'check(E, "A-12", "the card is in Chinese and is still the card", /[\u4e00-\u9fff]/.test(chinese.fresh.title) && chinese.fresh.buttons === "none", JSON.stringify(chinese.fresh));'
 ESCAPES = {
-    "tools/ui-dev/lib.mjs": 2,  # `\u0000`: the NUL byte that separates a reason from a line, written and read
-    "tools/browser/s4_submit.mjs": 2,  # `[\u4e00-\u9fff]`: the range of the CJK ideographs, in a regular expression
-    "tools/browser/s5_composer.mjs": 1,  # `\u{1F600}`: an emoji in a string
+    # `\u0000`: the NUL byte that separates a reason from a line, written and read
+    "tools/ui-dev/lib.mjs": (
+        r"bump(covered, `${reason}\u0000${fold(`${entry.type}: ${noiseText(entry)}`)}`);",
+        r'const [reason, line] = key.split("\u0000");',
+    ),
+    "tools/browser/s4_submit.mjs": (_CJK_LINE, _CJK_LINE),
+    # `\u{1F600}`: an emoji in a string
+    "tools/browser/s5_composer.mjs": (
+        r'{ name: "a caret after an emoji counts in UTF-16 units", box: "ab\u{1F600}cd", caret: 4, clip: "x" },',
+    ),
 }
+
+
+def escape_lines(text: str) -> list[str]:
+    "The line that holds each escape (see `ESCAPE`) in the code of `text`, in order, once for each escape."
+    return [
+        _line_at(text, found.start()) for found in ESCAPE.finditer(strip_comments(text))
+    ]
 
 
 def escapes_in(text: str) -> int:
     "How many escapes (see `ESCAPE`) the code of `text` has."
-    return len(ESCAPE.findall(strip_comments(text)))
+    return len(escape_lines(text))
 
 
 # ---- how a script gets Playwright and its Firefox preferences ---------------------------------------
@@ -739,8 +784,9 @@ OTHER_LAUNCH = re.compile(
     r"\b(?:launchPersistentContext|launchServer|connectOverCDP)\b"
 )
 CONNECT_MEMBER = re.compile(r"""\.\s*connect\b|\[\s*["'`]connect["'`]\s*\]""")
-CONNECT_DESTRUCTURED = re.compile(r"""\{[^{}]*\bconnect\b[^{}]*\}\s*=(?!=)""")
-SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*$")
+CONNECT_DESTRUCTURED = _destructured("connect")
+# The text before a `.connect` or `["connect"]`: `net`, `net?` (before `.connect`) or `net?.` (before `["connect"]`).
+SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")
 
 
 def _code_matches(text: str, pattern: re.Pattern[str]) -> list[str]:
@@ -973,10 +1019,25 @@ def test_no_script_starts_a_browser_in_a_way_that_the_loader_does_not_wrap() -> 
 def test_every_escape_of_a_script_is_listed() -> None:
     found = {}
     for path in [*_scripts(), *sorted(UI_DEV.glob("*.mjs"))]:
-        count = escapes_in(path.read_text(encoding="utf-8"))
-        if count:
-            found[str(path.relative_to(ROOT)).replace("\\", "/")] = count
+        lines = escape_lines(path.read_text(encoding="utf-8"))
+        if lines:
+            found[str(path.relative_to(ROOT)).replace("\\", "/")] = tuple(lines)
     assert found == ESCAPES
+
+
+def test_an_escape_that_moves_into_a_name_changes_the_table_though_the_count_stays() -> (
+    None
+):
+    """The table holds the line of each escape. The emoji of `s5_composer.mjs` written as a character, and a name that
+    holds `\\u006c` added elsewhere, leave the count at one and change the lines."""
+    text = (BROWSER / "s5_composer.mjs").read_text(encoding="utf-8")
+    listed = "ab\\u{1F600}cd"
+    assert text.count(listed) == 1
+    moved = text.replace(listed, "ab\N{GRINNING FACE}cd")
+    moved += '\npage.on("conso\\u006ce", () => {});\n'
+    assert escapes_in(moved) == escapes_in(text) == 1
+    assert escape_lines(moved) != escape_lines(text)
+    assert tuple(escape_lines(moved)) != ESCAPES["tools/browser/s5_composer.mjs"]
 
 
 def test_s10_explains_a_429_line_only_for_the_route_that_the_oracle_limits() -> None:
@@ -1182,9 +1243,19 @@ def test_the_launch_rule_finds_each_form_and_lets_launch_and_a_socket_pass() -> 
         "const { other, connect } = engine;",
         "const { connect } = await import(`node:net`);",
         "({ connect } = engine);",
+        # a destructured `connect` in a nested pattern, with a default value that has braces, over lines, or as a parameter
+        "const { firefox: { connect } } = playwright;",
+        "const { a, b: { connect: dial } } = engine;",
+        "const { connect = () => { return 1; } } = engine;",
+        "const { other: { connect = 1 } } = engine;",
+        "const {\n  connect,\n} = engine;",
+        "async function start({ connect } = engine) {}",
         # a receiver that is called `net` as a property, or that only ends in `net`, is no socket
         "const browser = await engine.net.connect(endpoint);",
         "const socket = await mynet.connect(port);",
+        "const browser = await engine.net?.connect(endpoint);",
+        "const socket = await mynet?.connect(port);",
+        'const socket = await mynet?.["connect"](port);',
     ):
         assert other_browser_starts(text), text
         for variant in _after_a_comment(text):
@@ -1197,11 +1268,19 @@ def test_the_launch_rule_finds_each_form_and_lets_launch_and_a_socket_pass() -> 
         "const upstream = net.connect(Number(port), host);",
         "const upstream = net .connect(port);",
         'const upstream = net["connect"](port);',
+        # the socket of `net` through optional chaining
+        "const upstream = net?.connect(port);",
+        "const upstream = net ?. connect(port);",
+        'const upstream = net?.["connect"](port);',
         'const candidate = net.connect(port, "127.0.0.1");',
         "const marionette = await connectMarionette({ port });",
         "const reconnected = await reconnect(page);",
         'socket.on("connect", handler);',
         "const { connected } = socket;",
+        # a name that holds `connect` inside a longer name, at the first level and in a nested pattern
+        "const { reconnect } = engine;",
+        "const { a: { connected } } = engine;",
+        "const { a: { reconnect } } = engine;",
         "const connect = () => 1;\nconnect();",
         "if (state === connect) run();",
         "const same = { connect } === other;",
@@ -1211,6 +1290,15 @@ def test_the_launch_rule_finds_each_form_and_lets_launch_and_a_socket_pass() -> 
         "const n = server.connections;",
     ):
         assert other_browser_starts(text) == [], text
+
+
+def test_the_destructuring_rules_read_one_nested_level_and_no_deeper() -> None:
+    """The limit is pinned: a pattern nested two levels deep is outside the rules, and a change that reads it has to
+    take the limit out of this test and out of the README."""
+    assert other_browser_starts("const { a: { connect } } = x;")
+    assert member_fetches("const { a: { fetch } } = x;")
+    assert other_browser_starts("const { a: { b: { connect } } } = x;") == []
+    assert member_fetches("const { a: { b: { fetch } } } = x;") == []
 
 
 def test_the_listener_rule_finds_each_form() -> None:
@@ -1262,6 +1350,19 @@ def test_the_fetch_rule_finds_each_form_and_lets_the_helper_and_a_comment_pass()
         "const w = window; await w.fetch(url);",
         "const response = await window.route.fetch();",
         "const response = await route?.fetch();",
+        # a destructured `fetch`: a plain pattern, a renamed one, a nested one, an assignment, a default value, a
+        # parameter, and a pattern over lines
+        "const { fetch } = route;\nawait fetch();",
+        "const { fetch: get } = route;",
+        "const { request: { fetch } } = page;",
+        "({ fetch } = route);",
+        "const { fetch = nothing } = route;",
+        "async function f({ fetch } = route) {}",
+        "const {\n  fetch,\n} = route;",
+        "const { a, fetch = () => { return 1; } } = route;",
+        # a source that only starts like the page's own names is no page
+        "const { fetch } = selfish;",
+        "const { fetch } = windows.first;",
     ):
         assert member_fetches(text), text
         for variant in _after_a_comment(text):
@@ -1275,6 +1376,17 @@ def test_the_fetch_rule_finds_each_form_and_lets_the_helper_and_a_comment_pass()
         'const nativeFetch = self["fetch"];',
         "const response = await fetchReadable(route);",
         "const answer = await fetch(`${base}/api/tasks`);",
+        # the page's own fetch, destructured, and patterns and objects that are no destructuring of `fetch`
+        "const { fetch } = window;",
+        "const { fetch: nativeFetch } = globalThis;",
+        "({ fetch } = self);",
+        "const { fetched } = route;",
+        "const { prefetch } = route;",
+        "const { a: { fetched } } = route;",
+        "const { a: { prefetch } } = route;",
+        "const same = { fetch } === other;",
+        "const o = { fetch };",
+        "if (ready) { fetch(url); }\nlast = 1;",
         "// `route.fetch()` forwards zstd",
         "/**\n * route.fetch() is not called here\n */",
         "go(); // route.fetch() would forward zstd",
@@ -1314,6 +1426,19 @@ def test_the_paste_rule_finds_a_constructor_without_the_right_shadow() -> None:
         + " target.dispatchEvent(event);\n"
     )
     assert unshadowed_clipboard_events(early_same_line) == []
+    # a dispatch on the line of the constructor comes before a shadow on the next line, so that shadow is too late; a
+    # shadow on the line of the constructor, before the dispatch, counts
+    dispatched_on_its_line = (
+        bare.splitlines()[0] + " target.dispatchEvent(event);\n" + shadow
+    )
+    assert unshadowed_clipboard_events(dispatched_on_its_line) == [1]
+    shadowed_on_its_line = (
+        bare.splitlines()[0]
+        + " "
+        + shadow.rstrip("\n")
+        + " target.dispatchEvent(event);\n"
+    )
+    assert unshadowed_clipboard_events(shadowed_on_its_line) == []
     # a comment that quotes the shadow
     quoted = (
         bare + '// Object.defineProperty(event, "clipboardData", { value: transfer })\n'
@@ -1631,6 +1756,15 @@ STRIPPER_SAMPLES = (
     ("if (a) {\n}\n/'/.test(s); // c", ["// c"]),
     ("return /'/.test(s); // c", ["// c"]),
     ("typeof /'/; // c", ["// c"]),
+    # `break`, `continue` and `debugger` end a statement at a line break, so a `/` on the next line is a regex; as a
+    # property they are names, and a `/` after them divides
+    ("while (a) break\n/'/.test(s); // c", ["// c"]),
+    ("for (;;) continue\n/'/.test(s); // c", ["// c"]),
+    ("debugger\n/'/.test(s); // c", ["// c"]),
+    ("while (a) { break\n/'/.test(s); } // c", ["// c"]),
+    ("const a = x.break / 2; // it's c", ["// it's c"]),
+    ("const a = x?.continue / 2; // it's c", ["// it's c"]),
+    ("const a = x.debugger / 2; // it's c", ["// it's c"]),
     # the `)` that ends the head of `if`, `while`, `for` and `with` ends a statement: a `/` after it is a regex
     ("if (a) /'/.test(s); // c", ["// c"]),
     ('while (a) /"/.test(s); // c', ["// c"]),
@@ -1891,11 +2025,22 @@ ACORN_CANNOT_PARSE = (
 )
 
 
-# What the stripper gets wrong on purpose, because the fix is more code than the form is worth: a regular expression right
-# after a prefix `++` or `--`. The characters `++` end a value when they follow one (`n++ / 2`) and do not when they
-# come first (`++/a/.lastIndex`), and the stripper reads both as the first. The test below pins the error, so a fix that
-# makes it go away has to remove the limit from this list and from the README.
-STRIPPER_LIMITS = ("++/'/.lastIndex; // c", "-- /'/.lastIndex; // c")
+# What the stripper gets wrong on purpose, because the fix is more code than the form is worth. (1) A regular expression
+# right after a prefix `++` or `--`. The characters `++` end a value when they follow one (`n++ / 2`) and do not when they
+# come first (`++/a/.lastIndex`), and the stripper reads both as the first. (2) A regular expression on the line after
+# `break label` or `continue label`: the label is a name, and a `/` after a name divides, but here a line break ends the
+# statement. (3) A regular expression on the line after the string that ends an `import` or an `export ... from`:
+# the same, a string is a value and a `/` after it divides. Each needs the scan to know the statement that it is in. The
+# test below pins the errors, so a fix that makes one go away has to remove its limit from this list and from the README.
+STRIPPER_LIMITS = (
+    "++/'/.lastIndex; // c",
+    "-- /'/.lastIndex; // c",
+    "a: while (b) break a\n/'/.test(s); // c",
+    "a: while (b) continue a\n/'/.test(s); // c",
+    'import x from "y"\n/\'/.test(s); // c',
+    'export * from "y"\n/\'/.test(s); // c',
+    'import "y"\n/\'/.test(s); // c',
+)
 
 
 def test_the_comment_stripper_blanks_comments_and_keeps_everything_else() -> None:

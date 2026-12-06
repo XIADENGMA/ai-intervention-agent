@@ -1,0 +1,604 @@
+# original first line: #!/usr/bin/env python3
+"""Mutation proof of tests/test_browser_scripts_firefox.py, round 13 (the words break, continue and debugger of the
+stripper and its pinned limits; the destructuring rules of connect and fetch; the receiver of `.connect` through
+optional chaining; the window of the paste rule; the table of the lines of the escapes; and everything that the
+rounds before had).
+
+usage: mutate14.py <worktree> <out-file> [--last N] [--check]
+
+--check applies every change to the copy and says whether the text to change is there; it runs no test.
+
+It works on a COPY of what the test reads (`tools/`, the test file, and the README of the Firefox evidence), so it
+never touches a file that a browser run reads and can run beside one. For each mutation: change one file of the
+copy, run the test file, record which tests fail, put the original text back, and check that the restore is exact.
+A mutation must turn red, and the test that is named for it must be among the failed ones.
+Writes the report to <out-file> and exits 1 if a mutation stays green, the wrong test fails, or a restore differs.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+source = Path(sys.argv[1])
+out = Path(sys.argv[2])
+root = Path("/private/tmp/mut-tree-14")
+PY = "/private/tmp/aiia-tools-venv/bin/python"
+NODE_DIR = str(Path(shutil.which("node")).parent)
+TEST = "tests/test_browser_scripts_firefox.py"
+EVIDENCE_README = "docs/rust-rewrite/evidence/final/firefox/README.md"
+
+if root.exists():
+    shutil.move(str(root), str(Path.home() / ".Trash" / f"mut-tree-14-{int(time.time())}"))
+shutil.copytree(source / "tools", root / "tools")
+shutil.copytree(source / "node_modules" / "acorn", root / "node_modules" / "acorn")
+(root / "tests").mkdir(parents=True)
+shutil.copy2(source / TEST, root / TEST)
+(root / EVIDENCE_README).parent.mkdir(parents=True)
+shutil.copy2(source / EVIDENCE_README, root / EVIDENCE_README)
+
+LISTENER = "test_no_script_registers_a_console_listener_of_its_own"
+LIB_LISTENER = "test_lib_has_one_console_listener_and_it_is_the_one_that_cuts_the_place"
+FETCH = "test_no_script_reaches_a_fetch_as_a_member_and_the_helper_asks_for_gzip"
+PASTE = "test_every_synthetic_paste_gives_the_event_the_data_that_the_test_made"
+ALLOW = "test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose"
+ENGINE = "test_firefox_is_on_request_and_not_in_the_default_set"
+PAGES = "test_every_page_that_a_script_opens_directly_is_listed"
+TRACKED = "test_a_page_of_the_rust_server_that_a_script_opens_directly_is_tracked"
+README = "test_the_readme_has_a_firefox_section_with_the_commands_and_the_table"
+HELPERS = "test_the_helpers_that_the_ui_dev_readme_lists_exist_in_lib"
+FAILED_LOAD = "test_the_failed_load_pattern_names_the_line_of_the_engine"
+ROUTE = "test_k02_matches_a_failed_request_with_its_route"
+S9 = "test_s9_allows_the_lines_of_the_fault_flows_on_the_page_of_a_fault_flow_only"
+S10 = "test_s10_explains_a_429_line_only_for_the_route_that_the_oracle_limits"
+REQUEST_RULE = "test_the_request_rule_wants_the_line_start_one_route_and_the_end"
+BOUNDS = "test_k02_bounds_each_line_that_it_leaves_out"
+PREFS = "test_every_firefox_of_the_tests_gets_the_network_change_preference"
+LOADER = "test_no_script_gets_playwright_without_the_loader"
+OWN_PREFS = "test_no_script_sets_a_firefox_preference_of_its_own"
+LOADER_RULE = "test_the_loader_rule_finds_each_form_and_lets_a_comment_pass"
+PREF_RULE = "test_the_preference_rule_finds_each_form_and_lets_a_comment_pass"
+LAUNCH = "test_no_script_starts_a_browser_in_a_way_that_the_loader_does_not_wrap"
+LAUNCH_RULE = "test_the_launch_rule_finds_each_form_and_lets_launch_and_a_socket_pass"
+LISTENER_RULE = "test_the_listener_rule_finds_each_form"
+FETCH_RULE = "test_the_fetch_rule_finds_each_form_and_lets_the_helper_and_a_comment_pass"
+PASTE_RULE = "test_the_paste_rule_finds_a_constructor_without_the_right_shadow"
+ALLOW_BAD = "test_the_allowance_rule_finds_each_bad_form"
+PAGE_RULE = "test_the_page_rule_counts_every_mention_of_newpage_and_not_comments"
+STRIPPER = "test_the_comment_stripper_blanks_comments_and_keeps_everything_else"
+PARSER = "test_the_comment_stripper_agrees_with_a_real_parser_on_the_scripts"
+SAMPLES = "test_the_samples_of_the_stripper_say_what_a_real_parser_reads"
+LIMITS = "test_the_known_limits_of_the_stripper_are_still_limits"
+V8 = "test_the_samples_that_acorn_cannot_parse_are_scripts_to_v8"
+ESC_RULE = "test_the_escape_rule_counts_each_form_and_lets_a_comment_and_a_pair_pass"
+ESC_LIST = "test_every_escape_of_a_script_is_listed"
+ESC_MOVED = "test_an_escape_that_moves_into_a_name_changes_the_table_though_the_count_stays"
+DESTRUCT = "test_the_destructuring_rules_read_one_nested_level_and_no_deeper"
+
+
+def run_tests() -> tuple[int, list[str], str]:
+    proc = subprocess.run(
+        [PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--noconftest", TEST, "-o", "log_cli=false"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        env={"PATH": "/usr/bin:/bin:" + NODE_DIR, "HOME": str(Path.home())},
+    )
+    failed = [line.split("::")[1].split(" ")[0] for line in proc.stdout.splitlines() if line.startswith("FAILED ")]
+    tail = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""
+    return proc.returncode, failed, tail
+
+
+def append(text: str):
+    return lambda t: t + text
+
+
+def swap(old: str, new: str):
+    def change(t: str) -> str:
+        if t.count(old) < 1:
+            raise SystemExit(f"the text to swap is not there: {old[:100]}")
+        return t.replace(old, new, 1)
+
+    return change
+
+
+def drop_from_set(name: str, word: str):
+    """Take the line of one word out of the frozenset `name` of the test file."""
+
+    def change(t: str) -> str:
+        start = t.index(f"{name} = frozenset(")
+        end = t.index("\n)\n", start)
+        line = f'        "{word}",\n'
+        block = t[start:end]
+        if line not in block:
+            raise SystemExit(f"{word} is not in {name}")
+        return t[:start] + block.replace(line, "", 1) + t[end:]
+
+    return change
+
+
+S3 = "tools/browser/s3_tabs.mjs"
+S4 = "tools/browser/s4_submit.mjs"
+S5 = "tools/browser/s5_composer.mjs"
+S6 = "tools/browser/s6_images.mjs"
+S7 = "tools/browser/s7_render.mjs"
+S9F = "tools/browser/s9_settings.mjs"
+S10F = "tools/browser/s10_theme.mjs"
+GB = "tools/browser/g_page_b.mjs"
+S1B = "tools/browser/s1b_server.mjs"
+S2L = "tools/browser/s2_live.mjs"
+S1 = "tools/browser/s1_foundation.mjs"
+TESTFILE = "tests/test_browser_scripts_firefox.py"
+T = TESTFILE
+ST = STRIPPER
+LIB = "tools/ui-dev/lib.mjs"
+UI_README = "tools/ui-dev/README.md"
+LONG_REASON = "this reason has more than twenty characters"
+FAILED_500 = r"^Failed to load resource: the server responded with a status of 500 \(Internal Server Error\)"
+
+# (name, file, change, the test that must fail)
+MUTATIONS = [
+    # console listeners
+    ("a console listener of its own", S3, append('\nconst __m = (page) => page.on("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener split over lines", S3, append('\nconst __m = (page) =>\n  page\n    .on(\n      "console",\n      (m) => m.text(),\n    );\n'), LISTENER),
+    ("a console listener with once", S3, append('\nconst __m = (page) => page.once("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener with addListener", S3, append('\nconst __m = (page) => page.addListener("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener by bracket", S3, append('\nconst __m = (page) => page["on"]("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener with backquotes", S3, append("\nconst __m = (page) => page.on(`console`, (m) => m.text());\n"), LISTENER),
+    ("a second console listener in lib.mjs", LIB, append('\nexport const __m = (page) => page.on("console", () => {});\n'), LIB_LISTENER),
+    # fetch
+    ("a route.fetch()", S7, append("\nconst __m = async (route) => route.fetch();\n"), FETCH),
+    ("a route.fetch() through an alias", S7, append("\nconst __m = async (route) => {\n  const r = route;\n  return r.fetch();\n};\n"), FETCH),
+    ("a route.fetch call split over lines", S7, append("\nconst __m = async (route) => route\n  .fetch();\n"), FETCH),
+    ("a route.fetch taken as a value and called with call()", S7, append("\nconst __m = async (route) => {\n  const f = route.fetch;\n  return f.call(route);\n};\n"), FETCH),
+    ("a route[\"fetch\"]()", S7, append('\nconst __m = async (route) => route["fetch"]();\n'), FETCH),
+    ("the gzip header of fetchReadable removed", LIB, swap('"accept-encoding": "gzip"', '"accept-encoding": "identity"'), FETCH),
+    # ClipboardEvent
+    ("the shadow of clipboardData removed", S6, swap('Object.defineProperty(event, "clipboardData"', 'Object.defineProperty(event, "clipboardDataX"'), PASTE),
+    ("the shadow of clipboardData put on another variable", S6, swap('Object.defineProperty(event, "clipboardData"', 'Object.defineProperty(other, "clipboardData"'), PASTE),
+    ("a ClipboardEvent whose only shadow is a comment", S6, append('\nconst __e = new ClipboardEvent("paste", { clipboardData: null });\n// Object.defineProperty(__e, "clipboardData", { value: null });\n'), PASTE),
+    ("a ClipboardEvent whose shadow is six lines away", S6, append('\nconst __e = new ClipboardEvent("paste", { clipboardData: null });\n\n\n\n\n\n\nObject.defineProperty(__e, "clipboardData", { value: null });\n'), PASTE),
+    ("a ClipboardEvent made through window", S3, append('\nconst __e = new window.ClipboardEvent("paste", { clipboardData: null });\n'), PASTE),
+    # allowances
+    ("an allowNoise call without a reason", S4, append("\nallowNoise(/^anything/);\n"), ALLOW),
+    ("an allowNoise call with a short reason", S5, append('\nallowNoise(/^anything/, "short");\n'), ALLOW),
+    ("an allowNoise call with a pattern that matches everything", S7, append(f'\nallowNoise(/.*/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowNoise call with a pattern of three characters", S7, append(f'\nallowNoise(/^err/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowNoise call through call()", S7, append(f'\nallowNoise.call(null, /^some line of text here$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowNoise call through an alias", S7, append(f'\nconst __q = allowNoise;\n__q(/^some line of text here$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowNoise call whose pattern is a variable that cannot be read", S7, append(f'\nallowNoise(__unknown, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowNoiseIn call with a loose pattern", S7, append(f'\nallowNoiseIn(__logs, /x/, "{LONG_REASON}");\n'), ALLOW),
+    ("an explainNoise call with a short reason", S7, append('\nexplainNoise("short", __explain);\n'), ALLOW),
+    # failed requests: the pattern names the status, the route and the end of the line
+    ("an allowance for a failed request without a route", S7, append(f'\nallowNoise(/{FAILED_500}$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a failed request with a route of two characters", S7, append(f'\nallowNoise(/{FAILED_500} @ \\/a$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a failed request that does not end at the route", S7, append(f'\nallowNoise(/{FAILED_500} @ \\/api\\/tasks\\/x/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a failed request that does not start the line", S7, append(f'\nallowNoise(/Failed to load resource: the server responded with a status of 500 @ \\/api\\/tasks\\/x$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a status line without the start and the route", S10F, append(f'\nallowNoise(/status of 429 \\(Too Many Requests\\)/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a network error without the route", S7, append(f'\nallowNoise(/^Failed to load resource: net::ERR_FAILED$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance made with FAILED_LOAD", GB, append(f'\nallowNoise(FAILED_LOAD, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a failed request with two routes", S7, append(f'\nallowNoise(/{FAILED_500} @ \\/api\\/tasks @ \\/api\\/other$/, "{LONG_REASON}");\n'), ALLOW),
+    ("FAILED_LOAD widened", LIB, swap("export const FAILED_LOAD = /^Failed to load resource: /;", "export const FAILED_LOAD = /^Failed/;"), FAILED_LOAD),
+    # the lib builds the text that the patterns see
+    ("the route dropped from the text that K-02 matches", LIB, swap("return route === undefined ? entry.text : `${entry.text} @ ${route}`;", "return entry.text;"), ROUTE),
+    ("the route of a failed request no longer recorded", LIB, swap("if (address && FAILED_LOAD.test(text)) ROUTES.set(entry, routeOf(address));", ""), ROUTE),
+    ("an allowance matched against the bare text", LIB, swap("const text = noiseText(entry);", "const text = entry.text;"), ROUTE),
+    ("the log line of a refused entry without the route", LIB, swap("bump(groups, fold(`${entry.type}: ${noiseText(entry)}`));", "bump(groups, fold(`${entry.type}: ${entry.text}`));"), ROUTE),
+    ("the log line of an allowed entry without the route", LIB, swap("bump(covered, `${reason}\\u0000${fold(`${entry.type}: ${noiseText(entry)}`)}`);", "bump(covered, `${reason}\\u0000${fold(`${entry.type}: ${entry.text}`)}`);"), ROUTE),
+    ("the entry carrying the route in its text", LIB, swap("const entry = { type: message.type(), text };", "const entry = { type: message.type(), text: text + ' @ ' + (message.location().url || '') };"), ROUTE),
+    # s9 and s10
+    ("the fault lines of s9 allowed for the whole script", S9F, swap("allowNoiseIn(opened.logs, pattern, ", "allowNoise(pattern, "), S9),
+    ("one fault line of s9 allowed for the whole script", S9F, append(f'\nallowNoise(/^Load settings failed; using defaults: /, "{LONG_REASON}");\n'), S9),
+    ("the fault lines of s9 allowed on every new page", S9F, swap('if (kind === "new" && setup.canned) for', 'if (kind === "new") for'), S9),
+    ("s10 explaining a 429 line of any route", S10F, swap("/status of 429/i.test(entry.text) && onLimitedRoute(entry)", "/status of 429/i.test(entry.text)"), S10),
+    ("s10 limited route changed", S10F, swap('const LIMITED_ROUTE = "/api/get-feedback-prompts";', 'const LIMITED_ROUTE = "/api/";'), S10),
+    # pages
+    ("a page that a script opens directly and nobody lists", S3, append("\nconst __p = async (context) => context.newPage();\n"), PAGES),
+    ("a third page that s2_live opens directly (the table says two observers)", S2L, append("\nconst __q = async (context) => context.newPage();\n"), PAGES),
+    ("the tracking of the offline page of s1b removed", S1B, swap("trackPage(page, { rust: true });", ""), TRACKED),
+    # engine set
+    ("Firefox added to the default set of run-all.sh", "tools/browser/run-all.sh", swap('engines="chromium,webkit"', 'engines="chromium,webkit,firefox"'), ENGINE),
+    ("Firefox added to the default engines of one script", S7, swap('"chromium,webkit"', '"chromium,webkit,firefox"'), ENGINE),
+    # README
+    ("the test file named no more in the Firefox section of the README", "tools/browser/README.md", swap("`tests/test_browser_scripts_firefox.py`", "`tests/test_browser_scripts_gone.py`"), README),
+    ("a helper removed from the README of the dev tools", UI_README, swap("`holdColorScheme(", "`holdColourScheme("), HELPERS),
+    ("trackPage removed from the README of the dev tools", UI_README, swap("`trackPage(", "`trackPageX("), HELPERS),
+    ("noiseText removed from the README of the dev tools", UI_README, swap("`noiseText(", "`noiseTextX("), HELPERS),
+    # the bounds of the lines that K-02 leaves out
+    ("the AudioContext line loses its parity bound", LIB, swap("    max: Infinity,\n    parity: true,\n", "    max: Infinity,\n"), BOUNDS),
+    ("the layout line loses its count", LIB, swap("    max: 3,\n  },", "    max: Infinity,\n  },"), BOUNDS),
+    ("the layout line given a parity bound", LIB, swap("    max: 3,\n  },", "    max: 3,\n    parity: true,\n  },"), BOUNDS),
+    ("the parity bound without the floor of one page line", LIB, swap("Math.max(1, ...kinds.other)", "Math.max(0, ...kinds.other)"), BOUNDS),
+    ("a breach of the parity bound no longer counted", LIB, swap("if (bound !== null && most > bound) {\n      warnings += 1;", "if (bound !== null && most > bound) {\n      warnings += 0;"), BOUNDS),
+    ("a breach of the parity bound no longer listed", LIB, swap("      bump(groups, `warning: left out in", "      void (`warning: left out in"), BOUNDS),
+    ("the left-out lines looked at after the lines are printed", LIB, swap("leftOut.push({ item, kinds, bound });", "/* moved */"), BOUNDS),
+    ("the layout line counted without its bound", LIB, swap("left && left.count < left.max", "left"), BOUNDS),
+    # the preference of the network change
+    ("the preference of the network change removed", LIB, swap('  "network.http.network-changed.timeout": 600,\n', ""), PREFS),
+    ("the preference lowered to 300 s", LIB, swap('"network.http.network-changed.timeout": 600', '"network.http.network-changed.timeout": 300'), PREFS),
+    ("the preference back at the default of 5 s", LIB, swap('"network.http.network-changed.timeout": 600', '"network.http.network-changed.timeout": 5'), PREFS),
+    ("a second preference in FIREFOX_PREFS", LIB, swap('  "network.http.network-changed.timeout": 600,\n', '  "network.http.network-changed.timeout": 600,\n  "network.notify.changed": false,\n'), PREFS),
+    ("FIREFOX_PREFS no longer frozen", LIB, swap("export const FIREFOX_PREFS = Object.freeze({", "export const FIREFOX_PREFS = Object.assign({"), PREFS),
+    ("the launcher passes the call through without the preferences", LIB, swap("launch({ ...options, firefoxUserPrefs: { ...FIREFOX_PREFS, ...options.firefoxUserPrefs } })", "launch(options)"), PREFS),
+    ("the preferences of the call can no longer win", LIB, swap("{ ...FIREFOX_PREFS, ...options.firefoxUserPrefs }", "{ ...options.firefoxUserPrefs, ...FIREFOX_PREFS }"), PREFS),
+    ("the launcher wrapped on every call of loadPlaywright", LIB, swap("if (!firefox.launch.addsFirefoxPrefs) {", "if (true) {"), PREFS),
+    ("the flag of the wrapper never set", LIB, swap("    firefox.launch.addsFirefoxPrefs = true;\n", ""), PREFS),
+    ("loadPlaywright hands out the package without the wrapper", LIB, swap("  return playwright;\n}", '  return createRequire(path.join(dir, "package.json"))("playwright");\n}'), PREFS),
+    ("a script that requires playwright", S3, append('\nconst __pw = require("playwright");\n'), LOADER),
+    ("a script that imports playwright-core", S3, append("\nimport { firefox as __f } from 'playwright-core';\n"), LOADER),
+    ("a script that imports @playwright/test", S4, append('\nimport { test as __t } from "@playwright/test";\n'), LOADER),
+    ("a script that imports playwright dynamically", S7, append('\nconst __pw = await import("playwright");\n'), LOADER),
+    ("a script that imports playwright dynamically over lines", S7, append('\nconst __pw = await import(\n  "playwright",\n);\n'), LOADER),
+    ("a script with a createRequire of its own", S5, append("\nconst __r = createRequire(import.meta.url);\n"), LOADER),
+    ("the marionette module that requires playwright", "tools/ui-dev/marionette.mjs", append('\nconst __pw = require("playwright");\n'), LOADER),
+    ("a launch with a preference of its own", S5, swap("const browser = await playwright[engine].launch();", 'const browser = await playwright[engine].launch({ firefoxUserPrefs: { "network.http.network-changed.timeout": 5 } });'), OWN_PREFS),
+    ("a firefoxUserPrefs object in a script", S9F, append("\nconst __o = { firefoxUserPrefs: {} };\n"), OWN_PREFS),
+    ("the name of the preference in a script", S1, append('\nconst __k = "network.http.network-changed.timeout";\n'), OWN_PREFS),
+    ("the name of the preference in a matrix file", "tools/browser/k_matrix/harness.mjs", append("\nconst __k = `network.http.network-changed.timeout`;\n"), OWN_PREFS),
+    ("loadPlaywright no longer listed in the README of the dev tools", UI_README, swap("`loadPlaywright()`, `FIREFOX_PREFS`", "`loadPlaywrightX`, `FIREFOX_PREFS`"), HELPERS),
+    # the rules of the test find what they are for
+    ("the loader rule no longer reads a dynamic import", TESTFILE, swap(r"(?:\b(?:require|import)\s*\(\s*|\bfrom\s+|\bimport\s+)", r"(?:\brequire\s*\(\s*|\bfrom\s+|\bimport\s+)"), LOADER_RULE),
+    ("the loader rule no longer reads createRequire", TESTFILE, swap('CREATE_REQUIRE = re.compile(r"\\bcreateRequire\\b")', 'CREATE_REQUIRE = re.compile(r"\\bcreateRequireX\\b")'), LOADER_RULE),
+    ("the preference rule no longer reads firefoxUserPrefs", TESTFILE, swap('r"firefoxUserPrefs|network-changed"', 'r"firefoxUserPrefsX|network-changed"'), PREF_RULE),
+    ("the preference rule no longer reads the preference name", TESTFILE, swap('r"firefoxUserPrefs|network-changed"', 'r"firefoxUserPrefs"'), PREF_RULE),
+    # ---- round 11: code that a line-based reading took for a comment or a string, and the forms that the rules missed
+    ("a console listener after a block comment", S3, append('\n/* c */ const __m = (page) => page.on("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener after a multi-line block comment", S3, append('\n/*\n * a block\n */ const __m = (page) => page.on("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener after a // inside a string", S3, append('\nconst __u = "https://x"; const __m = (page) => page.on("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener with prependOnceListener", S3, append('\nconst __m = (page) => page.prependOnceListener("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener through an optional call", S3, append('\nconst __m = (page) => page.on?.("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener whose event name is in a variable", S3, append('\nconst __e = "console";\nconst __m = (page) => page.on(__e, (m) => m.text());\n'), LISTENER),
+    ("a route.fetch() after a block comment", S7, append("\nconst __m = async (route) => /* c */ route.fetch();\n"), FETCH),
+    ("a route.fetch() after a // inside a string", S7, append('\nconst __u = "https://x"; const __m = async (route) => route.fetch();\n'), FETCH),
+    ("a ClipboardEvent after a block comment", S3, append('\n/* c */ const __e = new ClipboardEvent("paste", { clipboardData: null });\n'), PASTE),
+    ("a ClipboardEvent after a // inside a string", S3, append('\nconst __u = "https://x"; const __e = new ClipboardEvent("paste", { clipboardData: null });\n'), PASTE),
+    ("a ClipboardEvent made through an alias", S3, append('\nconst __CE = ClipboardEvent;\nconst __e = new __CE("paste");\n'), PASTE),
+    ("a ClipboardEvent made with Reflect.construct", S3, append('\nconst __e = Reflect.construct(ClipboardEvent, ["paste"]);\n'), PASTE),
+    ("a ClipboardEvent made through a parenthesised constructor", S3, append('\nconst __e = new (window.ClipboardEvent)("paste");\n'), PASTE),
+    ("an allowance of every line after a block comment", S7, append(f'\n/* c */ allowNoise(/.*/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance of every line after a // inside a string", S7, append(f'\nconst __u = "https://x"; allowNoise(/.*/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance without a reason after a multi-line block comment", S7, append('\n/*\n * c\n */ allowNoise(/^anything/);\n'), ALLOW),
+    ("a page opened with newPage( )", S3, append("\nconst __p = async (context) => context.newPage( );\n"), PAGES),
+    ("a page opened with a viewport", S3, append("\nconst __p = async (context) => context.newPage({ viewport: { width: 1, height: 1 } });\n"), PAGES),
+    ("a page opened through a bracket", S3, append('\nconst __p = async (context) => context["newPage"]();\n'), PAGES),
+    ("a page opened through a destructured newPage", S3, append("\nconst __p = async (context) => {\n  const { newPage } = context;\n  return newPage.call(context);\n};\n"), PAGES),
+    ("a page opened after a block comment", S3, append("\nconst __p = async (context) => /* c */ context.newPage();\n"), PAGES),
+    ("a page opened after a // inside a string", S3, append('\nconst __u = "https://x"; const __p = async (context) => context.newPage();\n'), PAGES),
+    ("a fourth page in the self-test of the matrix", "tools/browser/k_matrix/selftest.mjs", append("\nconst __p = async (browser) => browser.newPage({ viewport: { width: 1, height: 1 } });\n"), PAGES),
+    ("a require of playwright after a block comment", S3, append('\n/* c */ const __pw = require("playwright");\n'), LOADER),
+    ("a require of playwright after a // inside a string", S3, append('\nconst __u = "https://x"; const __pw = require("playwright");\n'), LOADER),
+    ("a require of playwright-firefox", S3, append('\nconst __pw = require("playwright-firefox");\n'), LOADER),
+    ("an import of @playwright/browser-firefox", S4, append('\nimport { firefox as __f } from "@playwright/browser-firefox";\n'), LOADER),
+    ("a preference object after a block comment", S9F, append("\n/* c */ const __o = { firefoxUserPrefs: {} };\n"), OWN_PREFS),
+    ("the preference name after a // inside a string", S1, append('\nconst __u = "https://x"; const __k = "network.http.network-changed.timeout";\n'), OWN_PREFS),
+    ("a launchPersistentContext", S3, append('\nconst __c = async (playwright) => playwright.firefox.launchPersistentContext("/tmp/x", {});\n'), LAUNCH),
+    ("a launchServer", S3, append("\nconst __s = async (playwright) => playwright.firefox.launchServer({});\n"), LAUNCH),
+    ("a connectOverCDP", S3, append("\nconst __c = async (playwright) => playwright.chromium.connectOverCDP('http://127.0.0.1:1');\n"), LAUNCH),
+    ("a connect to a Playwright server", S3, append("\nconst __c = async (playwright) => playwright.firefox.connect('ws://127.0.0.1:1');\n"), LAUNCH),
+    ("a connect to a Playwright server through a bracket", S3, append('\nconst __c = async (engine) => engine["connect"]("ws://127.0.0.1:1");\n'), LAUNCH),
+    ("a launchPersistentContext after a block comment", S3, append('\n/* c */ const __c = async (playwright) => playwright.firefox.launchPersistentContext("/tmp/x", {});\n'), LAUNCH),
+    ("a launchPersistentContext in a file of the dev tools", "tools/ui-dev/marionette.mjs", append('\nconst __c = async (playwright) => playwright.firefox.launchPersistentContext("/tmp/x", {});\n'), LAUNCH),
+    # ---- round 12: the comment stripper (after its rewrite), by what each line of it decides
+    ("the stripper no longer blanks block comments", T, swap('            elif text.startswith("/*", index):', '            elif False and text.startswith("/*", index):'), ST),
+    ("the stripper no longer blanks line comments", T, swap('            elif text.startswith("//", index):', '            elif False and text.startswith("//", index):'), ST),
+    ("the stripper no longer blanks line comments (the real scripts)", T, swap('            elif text.startswith("//", index):', '            elif False and text.startswith("//", index):'), PARSER),
+    ("the stripper no longer blanks block comments (the real scripts)", T, swap('            elif text.startswith("/*", index):', '            elif False and text.startswith("/*", index):'), PARSER),
+    ("the stripper reads a // inside a string as a comment", T, swap(r'''            elif char in "'\"":''', r'''            elif False and char in "'\"":'''), ST),
+    ("the stripper reads a // inside a template as a comment", T, swap('            elif char == "`":\n                index = template(index)', '            elif False and char == "`":\n                index = template(index)'), ST),
+    ("the stripper does not look into the ${ } of a template", T, swap('            elif text.startswith("${", index):\n                index = code(index + 2, in_template=True)', '            elif False:\n                index = code(index + 2, in_template=True)'), ST),
+    ("the stripper ends a ${ } at the first closing brace", T, swap("                    if in_template and not braces:", "                    if in_template:"), ST),
+    ("the stripper ends a template at an escaped backquote", T, swap(r'''            if char == "\\":
+                index += 2
+            elif char == "`":''', r'''            if False:
+                index += 2
+            elif char == "`":'''), ST),
+    ("the stripper lets a string end at an escaped quote", T, swap(r'''            index += 2 if text[index] == "\\" else 1''', "            index += 1"), ST),
+    ("the stripper lets a string run over the end of its line", T, swap(r'''while index < size and text[index] not in (quote, "\n"):''', "while index < size and text[index] != quote:"), ST),
+    ("the stripper lets a regular expression run over the end of its line", T, swap('        while index < size and text[index] != "\\n":\n            char = text[index]\n            if char == "\\\\":', '        while index < size:\n            char = text[index]\n            if char == "\\\\":'), ST),
+    ("the stripper ends a regular expression at a slash in a class", T, swap('            elif char == "/" and not in_class:', '            elif char == "/":'), ST),
+    ("the stripper never leaves the class of a regular expression", T, swap('            elif char == "]":\n                in_class = False\n', '            elif False:\n                in_class = False\n'), ST),
+    ("the stripper never enters the class of a regular expression", T, swap('            if char == "[":\n                in_class = True\n', '            if False:\n                in_class = True\n'), ST),
+    ("the stripper ends a regular expression at an escaped slash", T, swap(r'''            if char == "\\":
+                index += 2
+                continue
+            if char == "[":''', '''            if char == "[":'''), ST),
+    ("the stripper does not know the line of the interpreter", T, swap('    if text.startswith("#!"):', "    if False:"), ST),
+    ("the stripper blanks the newlines of a block comment", T, swap(r'''            if out[index] != "\n":
+                out[index] = " "''', '''            if True:
+                out[index] = " "'''), ST),
+    ("a // comment ends only at a line feed", T, swap(r'_LINE_END = re.compile("[\n\r\u2028\u2029]")', r'_LINE_END = re.compile("\n")'), ST),
+    ("a // comment does not end at U+2028", T, swap(r'_LINE_END = re.compile("[\n\r\u2028\u2029]")', r'_LINE_END = re.compile("[\n\r\u2029]")'), ST),
+    ("a // comment does not end at U+2029", T, swap(r'_LINE_END = re.compile("[\n\r\u2028\u2029]")', r'_LINE_END = re.compile("[\n\r\u2028]")'), ST),
+    ("a // comment does not end at a carriage return", T, swap(r'_LINE_END = re.compile("[\n\r\u2028\u2029]")', r'_LINE_END = re.compile("[\n\u2028\u2029]")'), ST),
+    ("the line of the interpreter ends only at a line feed", T, swap("        found = _LINE_END.search(text)\n        start = size if found is None else found.start()", '        start = text.find("\\n")\n        start = size if start == -1 else start'), ST),
+    # the decision between a regular expression and a division
+    ("the stripper reads a regular expression as a division", T, swap("                if starts_regex:", "                if False:"), ST),
+    ("the stripper reads every slash as a regular expression", T, swap("                if starts_regex:", "                if True:"), ST),
+    ("the stripper reads a slash after the head of an if as a division", T, swap("starts_regex = head_closed or (", "starts_regex = False or ("), ST),
+    ("the stripper reads a slash at the start of the text as a division", T, swap('                        last == ""\n                        or (\n                            last in _REGEX_AFTER_CHARS', '                        False\n                        or (\n                            last in _REGEX_AFTER_CHARS'), ST),
+    ("the stripper reads a slash after the } of an expression as a regular expression", T, swap('\n                            and not (last == "}" and expr_closed)', ""), ST),
+    ("the stripper never knows a } that closes an expression", T, swap("closes_expr = braces.pop() if braces else False", "closes_expr = (braces.pop() and False) if braces else False"), ST),
+    ("the stripper reads a slash after a name before a dot as a keyword", T, swap('                            before != "." and (word in _REGEX_AFTER_WORDS or of_keyword)', "                            (word in _REGEX_AFTER_WORDS or of_keyword)"), ST),
+    ("the stripper no longer knows of as a keyword before a slash", T, swap('before != "." and (word in _REGEX_AFTER_WORDS or of_keyword)', 'before != "." and (word in _REGEX_AFTER_WORDS)'), ST),
+    ("the stripper reads a slash after ++ as a regular expression", T, swap("                    and not joined\n", "                    and True\n"), ST),
+    ("the stripper does not ask whether ++ is one token", T, swap(" and last_at == before_at + 1", ""), ST),
+    ("the stripper knows ++ and not --", T, swap('before + last in ("++", "--")', 'before + last in ("++",)'), ST),
+    ("the stripper knows -- and not ++", T, swap('before + last in ("++", "--")', 'before + last in ("--",)'), ST),
+    ("the stripper keeps the head open over the next token", T, swap("head_closed = of_keyword = False", "of_keyword = False"), ST),
+    ("the stripper keeps of a keyword over the next token", T, swap("head_closed = of_keyword = False", "head_closed = False"), ST),
+    ("the stripper reads x.if( as the head of an if", T, swap('opens = word if before != "." and word in _STATEMENT_HEADS else ""', 'opens = word if word in _STATEMENT_HEADS else ""'), ST),
+    ("the stripper reads every ( as the head of a statement", T, swap('opens = word if before != "." and word in _STATEMENT_HEADS else ""', 'opens = "if"'), ST),
+    ("the stripper never closes a head", T, swap('closes_head, closes_params = opened != "", parameters', 'closes_head, closes_params = False, parameters'), ST),
+    ("the stripper no longer knows if as a head", T, swap('_STATEMENT_HEADS = frozenset(["if", "while", "for", "with"])', '_STATEMENT_HEADS = frozenset(["while", "for", "with"])'), ST),
+    ("the stripper no longer knows while as a head", T, swap('_STATEMENT_HEADS = frozenset(["if", "while", "for", "with"])', '_STATEMENT_HEADS = frozenset(["if", "for", "with"])'), ST),
+    ("the stripper no longer knows for as a head", T, swap('_STATEMENT_HEADS = frozenset(["if", "while", "for", "with"])', '_STATEMENT_HEADS = frozenset(["if", "while", "with"])'), ST),
+    ("the stripper no longer knows with as a head", T, swap('_STATEMENT_HEADS = frozenset(["if", "while", "for", "with"])', '_STATEMENT_HEADS = frozenset(["if", "while", "for"])'), ST),
+    # `of`
+    ("the stripper reads of as a keyword outside a head", T, swap('elif name == "of" and for_head():', 'elif name == "of":'), ST),
+    ("the stripper looks at the outermost parenthesis for the head of a for", T, swap('return bool(parens) and parens[-1][0] == "for"', 'return bool(parens) and parens[0][0] == "for"'), ST),
+    ("the stripper reads of in any parenthesis as a keyword", T, swap('return bool(parens) and parens[-1][0] == "for"', "return bool(parens)"), ST),
+    ("the stripper reads every of in a head as a name", T, swap("next_of = not expression_may_start()", "next_of = False"), ST),
+    ("the stripper reads every of in a head as a keyword", T, swap("next_of = not expression_may_start()", "next_of = True"), ST),
+    ("the stripper reads a property that is called class as the keyword of a class", T, swap('                if last == ".":\n                    pass  # a property\n', '                if False:\n                    pass  # a property\n'), ST),
+    # functions and classes
+    ("the stripper reads the function after async as a declaration", T, swap("fn_expr = async_expr", "fn_expr = False"), ST),
+    ("the stripper reads every function after a word as an expression", T, swap('fn_expr = async_expr if word == "async" else expression_may_start()', 'fn_expr = async_expr if word == "async" else bool(word) or expression_may_start()'), ST),
+    ("the stripper does not know the name of a function", T, swap("elif fn_step in (1, 2):", "elif False:"), ST),
+    ("the stripper does not know the name that follows function*", T, swap("elif fn_step in (1, 2):", "elif fn_step == 1:"), ST),
+    ("the stripper does not know the name that follows function", T, swap("elif fn_step in (1, 2):", "elif fn_step == 2:"), ST),
+    ("the stripper does not know function*", T, swap('elif char == "*" and fn_step == 1:', "elif False:"), ST),
+    ("the stripper forgets the step of function*", T, swap("                fn_step = step\n", "                fn_step = 0\n"), ST),
+    ("the stripper never sees the parameters of a function expression", T, swap("parens.append((opens, fn_step > 0 and fn_expr))", "parens.append((opens, False))"), ST),
+    ("the stripper keeps the function of an earlier expression", T, swap("parens.append((opens, fn_step > 0 and fn_expr))", "parens.append((opens, fn_expr))"), ST),
+    ("the stripper never closes the parameters of a function", T, swap('closes_head, closes_params = opened != "", parameters', 'closes_head, closes_params = opened != "", False'), ST),
+    ("the stripper reads every class after a word as an expression", T, swap("                        expression_may_start(),\n                        len(parens),", "                        bool(word) or expression_may_start(),\n                        len(parens),"), ST),
+    ("the stripper does not count the parentheses around a class", T, swap("                        len(parens),\n", "                        0,\n"), ST),
+    ("the stripper ends the head of a class at any brace", T, swap("class_head is not None and class_head[1] == len(parens)", "class_head is not None"), ST),
+    ("the stripper never sees the body of a class", T, swap("if class_head is not None and class_head[1] == len(parens):", "if False:"), ST),
+    ("the stripper keeps the head of a class after its body", T, swap("holds_expression, class_head = class_head[0], None", "holds_expression = class_head[0]"), ST),
+    ("a class that is a key keeps its head after the colon", T, swap('and char in ":}"', 'and char in "}"'), ST),
+    ("a class that is an export name keeps its head after the brace", T, swap('and char in ":}"', 'and char in ":"'), ST),
+    ("the head of a class is cleared inside its parentheses", T, swap("\n                    and len(parens) == class_head[1]", ""), ST),
+    ("the stripper does not know async before function", T, swap("async_expr = expression_may_start()", "async_expr = False"), ST),
+    ("the stripper does not know for await", T, swap('"for" if name == "await" and word == "for" else name', "name"), ST),
+    # does an expression start here, and does a { hold one
+    ("a function at the start of a ${ } is a declaration", T, swap('            if last == "":\n                return in_template  # the start of a `${ }`\n            if last in _STATEMENT_STARTS:', '            if last == "":\n                return False  # the start of a `${ }`\n            if last in _STATEMENT_STARTS:'), ST),
+    ("a { at the start of a ${ } is a block", T, swap('            if last == "":\n                return in_template  # the start of a `${ }`\n            if last == ")":', '            if last == "":\n                return False  # the start of a `${ }`\n            if last == ")":'), ST),
+    ("a function after a ; { or } is an expression", T, swap('            if last in _STATEMENT_STARTS:\n                return False\n            if last == ":":\n                return colon_expression\n            if word:', '            if last == ":":\n                return colon_expression\n            if word:'), ST),
+    ("a function after a colon is always a declaration", T, swap('            if last == ":":\n                return colon_expression\n            if word:\n                return before != "." and (word in _EXPRESSION_WORDS or of_keyword)', '            if last == ":":\n                return False\n            if word:\n                return before != "." and (word in _EXPRESSION_WORDS or of_keyword)'), ST),
+    ("a function after a colon is always an expression", T, swap('            if last == ":":\n                return colon_expression\n            if word:\n                return before != "." and (word in _EXPRESSION_WORDS or of_keyword)', '            if last == ":":\n                return True\n            if word:\n                return before != "." and (word in _EXPRESSION_WORDS or of_keyword)'), ST),
+    ("a function after a property that is called in is an expression", T, swap('                return before != "." and (word in _EXPRESSION_WORDS or of_keyword)', "                return word in _EXPRESSION_WORDS or of_keyword"), ST),
+    ("a function after the of of a head is a declaration", T, swap('return before != "." and (word in _EXPRESSION_WORDS or of_keyword)', 'return before != "." and (word in _EXPRESSION_WORDS)'), ST),
+    ("a function after any name is an expression", T, swap('return before != "." and (word in _EXPRESSION_WORDS or of_keyword)', 'return before != "."'), ST),
+    ("a function after an operator is a declaration", T, swap("            return last in _REGEX_AFTER_CHARS\n\n        def brace_holds_expression", "            return False\n\n        def brace_holds_expression"), ST),
+    ("a { after the ) of parameters is a block", T, swap("                return params_closed\n", "                return False\n"), ST),
+    ("a { after any ) is the body of an expression", T, swap("                return params_closed\n", "                return True\n"), ST),
+    ("the body of an arrow function is an object", T, swap('            if last == ">" and before == "=":\n                return False  # the body of an arrow function\n', ""), ST),
+    ("a > after a name is the arrow", T, swap('if last == ">" and before == "=":', 'if last == ">":'), ST),
+    ("a { after default is a block", T, swap('word in _EXPRESSION_WORDS or word == "default" or of_keyword', "word in _EXPRESSION_WORDS or of_keyword"), ST),
+    ("a { after the of of a head is a block", T, swap('word in _EXPRESSION_WORDS or word == "default" or of_keyword', 'word in _EXPRESSION_WORDS or word == "default"'), ST),
+    ("a { after a property that is called in is an object", T, swap('                return before != "." and (\n                    word in _EXPRESSION_WORDS or word == "default" or of_keyword\n                )', '                return (\n                    word in _EXPRESSION_WORDS or word == "default" or of_keyword\n                )'), ST),
+    ("a { after any name is an object", T, swap('                return before != "." and (\n                    word in _EXPRESSION_WORDS or word == "default" or of_keyword\n                )', '                return before != "."'), ST),
+    ("a { after a colon is always a block", T, swap("            if last == \":\":\n                return colon_expression\n            return last in _REGEX_AFTER_CHARS and last not in _STATEMENT_STARTS", "            if last == \":\":\n                return False\n            return last in _REGEX_AFTER_CHARS and last not in _STATEMENT_STARTS"), ST),
+    ("a { after a colon is always an object", T, swap("            if last == \":\":\n                return colon_expression\n            return last in _REGEX_AFTER_CHARS and last not in _STATEMENT_STARTS", "            if last == \":\":\n                return True\n            return last in _REGEX_AFTER_CHARS and last not in _STATEMENT_STARTS"), ST),
+    ("a { after ; { or } is an object", T, swap("            return last in _REGEX_AFTER_CHARS and last not in _STATEMENT_STARTS", "            return last in _REGEX_AFTER_CHARS"), ST),
+    ("a { after an operator is a block", T, swap("            return last in _REGEX_AFTER_CHARS and last not in _STATEMENT_STARTS", "            return False"), ST),
+    # braces, parentheses, conditionals
+    ("the stripper never knows a { that holds an expression", T, swap("braces.append(holds_expression)", "braces.append(False)"), ST),
+    ("a } with no { stops the scan", T, swap("closes_expr = braces.pop() if braces else False", "closes_expr = braces.pop()"), ST),
+    ("a ) with no ( stops the scan", T, swap('opened, parameters = parens.pop() if parens else ("", False)', "opened, parameters = parens.pop()"), ST),
+    ("the stripper keeps one count of ? for every brace", T, swap("                    open_ternaries.append(0)\n", ""), ST),
+    ("the stripper never ends the count of ? of a brace", T, swap("                    if len(open_ternaries) > 1:\n                        open_ternaries.pop()\n", ""), ST),
+    ("a } with no { in a conditional stops the scan", T, swap("                    if len(open_ternaries) > 1:\n                        open_ternaries.pop()\n", "                    open_ternaries.pop()\n"), ST),
+    ("a ?? counts as a conditional", T, swap('                    if text.startswith("??", index):\n                        width = 2  # nullish coalescing\n                    elif not (', '                    if False:\n                        width = 2  # nullish coalescing\n                    elif not ('), ST),
+    ("a ?. counts as a conditional", T, swap('                        text.startswith("?.", index)\n                        and not text[index + 2 : index + 3].isdigit()\n', '                        False\n                        and not text[index + 2 : index + 3].isdigit()\n'), ST),
+    ("a ?.5 does not count as a conditional", T, swap("\n                        and not text[index + 2 : index + 3].isdigit()", ""), ST),
+    ("a ?? is two tokens", T, swap("                index += width\n", "                index += 1\n"), ST),
+    ("a : never ends a conditional", T, swap("conditional = open_ternaries[-1] > 0", "conditional = False"), ST),
+    ("a : does not use up its conditional", T, swap("                    if conditional:\n                        open_ternaries[-1] -= 1\n", ""), ST),
+    ("a : after a key is no expression", T, swap("colon_expression = conditional or (bool(braces) and braces[-1])", "colon_expression = conditional"), ST),
+    ("a : in a conditional is no expression", T, swap("colon_expression = conditional or (bool(braces) and braces[-1])", "colon_expression = bool(braces) and braces[-1]"), ST),
+    ("a name cannot start with _ or $", T, swap('elif char.isalnum() or char in "_$":', "elif char.isalnum():"), ST),
+    ("a name cannot contain _ or $", T, swap('while index < size and (text[index].isalnum() or text[index] in "_$"):', "while index < size and text[index].isalnum():"), ST),
+    ("a name cannot contain $", T, swap('while index < size and (text[index].isalnum() or text[index] in "_$"):', 'while index < size and (text[index].isalnum() or text[index] in "_"):'), ST),
+    ("a name cannot contain _", T, swap('while index < size and (text[index].isalnum() or text[index] in "_$"):', 'while index < size and (text[index].isalnum() or text[index] in "$"):'), ST),
+    ("a name cannot start with $", T, swap('elif char.isalnum() or char in "_$":', 'elif char.isalnum() or char in "_":'), ST),
+    ("a name cannot start with _", T, swap('elif char.isalnum() or char in "_$":', 'elif char.isalnum() or char in "$":'), ST),
+    # ---- the rules that read the code after the stripper
+    ("the code matcher reads the comments too", T, swap("        for found in pattern.finditer(strip_comments(text))\n", "        for found in pattern.finditer(text)\n"), LOADER_RULE),
+    ("the listener rule reads the comments too", T, swap("    code = strip_comments(text)\n    return [\n        _line_at(text, found.start())\n        for found in CONSOLE_NAME.finditer(code)", "    code = text\n    return [\n        _line_at(text, found.start())\n        for found in CONSOLE_NAME.finditer(code)"), LISTENER_RULE),
+    ("the listener rule lets the event name of a waitForEvent pass no more", T, swap("        if not WAITS_FOR_EVENT.search(code[: found.start()])", "        if True"), LISTENER),
+    ("the listener rule no longer reads a name in backquotes", T, swap(r'''CONSOLE_NAME = re.compile(r"""(?<![\w$])["'`]console["'`](?![\w$])""")''', r'''CONSOLE_NAME = re.compile(r"""(?<![\w$])["']console["'](?![\w$])""")'''), LISTENER_RULE),
+    ("the fetch rule reads the comments too", T, swap("    code = strip_comments(text)\n    found = [\n        _line_at(text, match.start())\n        for match in MEMBER_FETCH.finditer(code)", "    code = text\n    found = [\n        _line_at(text, match.start())\n        for match in MEMBER_FETCH.finditer(code)"), FETCH_RULE),
+    ("the paste rule reads the comments too", T, swap(r'''    code = strip_comments(text)
+    constructors''', r'''    code = text
+    constructors'''), PASTE_RULE),
+    ("the paste rule no longer reads a mention that is no constructor", T, swap("        if not any(\n            found.start() <= name.start() < found.end() for found in constructors\n        )\n", "        if False\n"), PASTE_RULE),
+    ("the paste rule no longer stops at the first dispatchEvent", T, swap("        if dispatched:\n            window = window[: dispatched.start()]\n", ""), PASTE_RULE),
+    ("the paste rule looks for another word than dispatchEvent", T, swap(r'''DISPATCH = re.compile(r"\bdispatchEvent\b")''', r'''DISPATCH = re.compile(r"\bdispatchEventX\b")'''), PASTE_RULE),
+    ("the paste rule reads one line too few below the constructor", T, swap(r'''.split("\n", 5)[:5]''', r'''.split("\n", 4)[:4]'''), PASTE_RULE),
+    ("the paste rule reads one line too many below the constructor", T, swap(r'''.split("\n", 5)[:5]''', r'''.split("\n", 6)[:6]'''), PASTE_RULE),
+    ("the allowance rule reads the comments too", T, swap("    text, lib = strip_comments(text), strip_comments(lib)\n", "    text, lib = text, lib\n"), ALLOW_BAD),
+    ("the allowance rule lets an import under another name pass", T, swap("            for renamed in RENAMED_ALLOWANCE.finditer(statement[0])\n", '            for renamed in RENAMED_ALLOWANCE.finditer("")\n'), ALLOW_BAD),
+    ("the rename pattern wants one space around as", T, swap(r"\s+as\s+{NAME}", r"\sas\s{NAME}"), ALLOW_BAD),
+    ("the page rule counts only newPage()", T, swap(r'''NEW_PAGE = re.compile(r"\bnewPage\b")''', r'''NEW_PAGE = re.compile(r"\.newPage\(\)")'''), PAGE_RULE),
+    ("the page rule reads the comments too", T, swap("    return len(NEW_PAGE.findall(strip_comments(text)))", "    return len(NEW_PAGE.findall(text))"), PAGE_RULE),
+    ("the launch rule no longer reads launchPersistentContext", T, swap("launchPersistentContext|launchServer|connectOverCDP", "launchServer|connectOverCDP"), LAUNCH_RULE),
+    ("the launch rule no longer reads launchServer", T, swap("launchPersistentContext|launchServer|connectOverCDP", "launchPersistentContext|connectOverCDP"), LAUNCH_RULE),
+    ("the launch rule no longer reads connectOverCDP", T, swap("launchPersistentContext|launchServer|connectOverCDP", "launchPersistentContext|launchServer"), LAUNCH_RULE),
+    ("the launch rule lets every connect pass", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"$")'''), LAUNCH_RULE),
+    ("the launch rule flags net.connect", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])netX\s*(?:\?\.?)?\s*$")'''), LAUNCH),
+    ("the launch rule lets a receiver that ends in net pass", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![$.])net\s*(?:\?\.?)?\s*$")'''), LAUNCH_RULE),
+    ("the launch rule lets a property that is called net pass", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$])net\s*(?:\?\.?)?\s*$")'''), LAUNCH_RULE),
+    ("the launch rule no longer reads connect in brackets", T, swap(r'''|\[\s*["'`]connect["'`]\s*\]"""''', '"""'), LAUNCH_RULE),
+    ("the launch rule reads connected as connect", T, swap(r'''\.\s*connect\b|''', r'''\.\s*connect|'''), LAUNCH_RULE),
+    ("the launch rule reads only a dot that touches connect", T, swap(r'''\.\s*connect\b|''', r'''\.connect\b|'''), LAUNCH_RULE),
+    ("the launch rule no longer reads a destructured connect", T, swap("    found += [_line_at(text, m.start()) for m in CONNECT_DESTRUCTURED.finditer(code)]\n", ""), LAUNCH_RULE),
+    ("the launch rule reads connected in a destructuring as connect", T, swap(r'''here = rf"\b{name}\b{flat}"''', r'''here = rf"\b{name}{flat}"'''), LAUNCH_RULE),
+    ("the launch rule reads a comparison after a braced name as a destructuring", T, swap(r'''r")\}\s*=(?!=)")''', r'''r")\}\s*=")'''), LAUNCH_RULE),
+    ("the loader rule no longer reads a dynamic import", T, swap(r"(?:\b(?:require|import)\s*\(\s*|\bfrom\s+|\bimport\s+)", r"(?:\brequire\s*\(\s*|\bfrom\s+|\bimport\s+)"), LOADER_RULE),
+    ("the loader rule no longer reads createRequire", T, swap('CREATE_REQUIRE = re.compile(r"\\bcreateRequire\\b")', 'CREATE_REQUIRE = re.compile(r"\\bcreateRequireX\\b")'), LOADER_RULE),
+    ("the loader rule no longer reads a name that has a suffix", T, swap(r'''@?playwright[\w./~-]*["'`]''', r'''@?playwright["'`]'''), LOADER_RULE),
+    ("the loader rule no longer reads @playwright", T, swap(r'''["'`]@?playwright[\w./~-]*''', r'''["'`]playwright[\w./~-]*'''), LOADER_RULE),
+    ("the loader rule no longer reads import from", T, swap(r'''|\bfrom\s+|\bimport\s+)''', r'''|\bimport\s+)'''), LOADER_RULE),
+    ("the loader rule no longer reads a bare import", T, swap(r'''|\bfrom\s+|\bimport\s+)''', r'''|\bfrom\s+)'''), LOADER_RULE),
+    ("the preference rule no longer reads firefoxUserPrefs", T, swap('r"firefoxUserPrefs|network-changed"', 'r"firefoxUserPrefsX|network-changed"'), PREF_RULE),
+    ("the preference rule no longer reads the preference name", T, swap('r"firefoxUserPrefs|network-changed"', 'r"firefoxUserPrefs"'), PREF_RULE),
+    # escapes
+    ("the escape rule reads the comments too", T, swap("for found in ESCAPE.finditer(strip_comments(text))", "for found in ESCAPE.finditer(text)"), ESC_RULE),
+    ("the escape rule counts a pair of backslashes as an escape", T, swap(r'''(?<!\\)(?:\\\\)*''', ""), ESC_RULE),
+    ("the escape rule counts the second backslash of a pair as an escape", T, swap(r'''(?<!\\)(?:\\\\)*''', r'''(?:\\\\)*'''), ESC_RULE),
+    ("the escape rule does not skip a pair before an escape", T, swap(r'''(?<!\\)(?:\\\\)*''', r'''(?<!\\)'''), ESC_RULE),
+    ("the escape rule no longer reads \\u", T, swap("u[0-9A-Fa-f{]|x[0-9A-Fa-f]{2}", "x[0-9A-Fa-f]{2}"), ESC_RULE),
+    ("the escape rule no longer reads \\x", T, swap("u[0-9A-Fa-f{]|x[0-9A-Fa-f]{2}", "u[0-9A-Fa-f{]"), ESC_RULE),
+    ("the escape rule no longer reads \\u{", T, swap("u[0-9A-Fa-f{]", "u[0-9A-Fa-f]"), ESC_RULE),
+    ("the escape rule reads \\u without a hex digit", T, swap("u[0-9A-Fa-f{]", "u"), ESC_RULE),
+    ("the escape rule reads \\u only before a lowercase hex digit", T, swap("u[0-9A-Fa-f{]", "u[0-9a-f{]"), ESC_RULE),
+    ("the escape rule reads \\u only before an uppercase hex digit", T, swap("u[0-9A-Fa-f{]", "u[0-9A-F{]"), ESC_RULE),
+    ("the escape rule reads \\x only with lowercase hex digits", T, swap("x[0-9A-Fa-f]{2}", "x[0-9a-f]{2}"), ESC_RULE),
+    ("the escape rule reads \\x only with uppercase hex digits", T, swap("x[0-9A-Fa-f]{2}", "x[0-9A-F]{2}"), ESC_RULE),
+    ("the escape rule reads \\x with one hex digit", T, swap("x[0-9A-Fa-f]{2}", "x[0-9A-Fa-f]"), ESC_RULE),
+    ("the escape rule no longer reads a backslash before a line feed", T, swap(r'''[\n\r\u2028\u2029])"''', r'''[\r\u2028\u2029])"'''), ESC_RULE),
+    ("the escape rule no longer reads a backslash before a carriage return", T, swap(r'''[\n\r\u2028\u2029])"''', r'''[\n\u2028\u2029])"'''), ESC_RULE),
+    ("the escape rule no longer reads a backslash before U+2028", T, swap(r'''[\n\r\u2028\u2029])"''', r'''[\n\r\u2029])"'''), ESC_RULE),
+    ("the escape rule no longer reads a backslash before U+2029", T, swap(r'''[\n\r\u2028\u2029])"''', r'''[\n\r\u2028])"'''), ESC_RULE),
+    ("a script with an escape that the table does not list", S3, append('\nconst __e = "\\u0063onsole";\n'), ESC_LIST),
+    ("a script with a backslash before a line break", S3, append('\nconst __e = "con\\\nsole";\n'), ESC_LIST),
+    ("the table of escapes lists one too few for lib.mjs", T, swap(r'''        r'const [reason, line] = key.split("\u0000");',''' + "\n", ""), ESC_LIST),
+    ("the table of escapes lists one too many for s4", T, swap('"tools/browser/s4_submit.mjs": (_CJK_LINE, _CJK_LINE),', '"tools/browser/s4_submit.mjs": (_CJK_LINE, _CJK_LINE, _CJK_LINE),'), ESC_LIST),
+    ("the table of escapes lists another file than s5", T, swap('"tools/browser/s5_composer.mjs": (', '"tools/browser/s5_composerX.mjs": ('), ESC_LIST),
+    # the samples against a parser, the limits, the broken samples
+    ("a sample names a comment that the parser does not read", T, swap("(\"const a = x.return / 2; // it's c\", [\"// it's c\"])", "(\"const a = x.return / 2; // it's c\", [\"/ 2; // it's c\"])"), SAMPLES),
+    ("the parser of the samples rejects a return outside a function", T, swap("allowReturnOutsideFunction: true, ", ""), SAMPLES),
+    ("the sample that acorn cannot parse is not named", T, swap("    \"a\\nof / 2; // it's c\",\n", ""), SAMPLES),
+    ("a broken sample is not named", T, swap('    "} // c",\n    ") // c",\n', ""), SAMPLES),
+    ("the parser side of the samples ends the line of the interpreter at a line feed only", T, swap(r'text.search(/[\n\r\u2028\u2029]/)', r'text.search(/\n/)'), SAMPLES),
+    ("the parser side of the real scripts forgets the comments", T, swap("for (const c of comments) for (let k = c.start; k < c.end; k += 1) inside.add(k);", "for (const c of []) for (let k = c.start; k < c.end; k += 1) inside.add(k);"), PARSER),
+    ("a limit of the stripper that the stripper reads right", T, swap('''    "++/'/.lastIndex; // c",\n''', '''    "n++ / 2; // c",\n'''), LIMITS),
+    ("the V8 check takes every text", T, swap("catch (error) { return false; } })));", "catch (error) { return true; } })));"), V8),
+    ("the V8 check takes no text", T, swap("try { new vm.Script(text); return true; }", "try { new vm.Script(text); return false; }"), V8),
+    ("the control of the V8 check is a script", T, swap('control = "const a = ; // it\'s c"', 'control = "const a = 1; // it\'s c"'), V8),
+    ("a sample that acorn cannot parse is no script to V8", T, swap('    "for (const k of function () {} / 2) ; // it\'s c",\n    "a\\nof', '    "for (const k of function () {} / 2 ; // it\'s c",\n    "a\\nof'), V8),
+    # ---- round 13: the stripper words break, continue and debugger (generated below), the limits, the destructuring
+    # rules, the socket receiver, the paste window and the table of the lines of the escapes
+    ("a limit of the stripper that the stripper reads right (a prefix -- before a regular expression)", T, swap('''    "-- /'/.lastIndex; // c",\n''', '''    "n-- / 2; // c",\n'''), LIMITS),
+    ("a limit of the stripper that the stripper reads right (break with a label)", T, swap(r'''    "a: while (b) break a\n/'/.test(s); // c",''', r'''    "a: while (b) break a;\n/'/.test(s); // c",'''), LIMITS),
+    ("a limit of the stripper that the stripper reads right (continue with a label)", T, swap(r'''    "a: while (b) continue a\n/'/.test(s); // c",''', r'''    "a: while (b) continue a;\n/'/.test(s); // c",'''), LIMITS),
+    ("a limit of the stripper that the stripper reads right (the end of an import with from)", T, swap(r"""    'import x from "y"\n/\'/.test(s); // c',""", r"""    'import x from "y";\n/\'/.test(s); // c',"""), LIMITS),
+    ("a limit of the stripper that the stripper reads right (the end of an export with from)", T, swap(r"""    'export * from "y"\n/\'/.test(s); // c',""", r"""    'export * from "y";\n/\'/.test(s); // c',"""), LIMITS),
+    ("a limit of the stripper that the stripper reads right (the end of an import of a file)", T, swap(r"""    'import "y"\n/\'/.test(s); // c',""", r"""    'import "y";\n/\'/.test(s); // c',"""), LIMITS),
+    # the destructuring rules (the helper that builds the patterns of connect and fetch)
+    ("the destructuring rules no longer read a name at the first level", T, swap(r'''"(?:" + here + "|" + nested + r")''', r'''"(?:" + nested + r")'''), LAUNCH_RULE),
+    ("the destructuring rules no longer read a name in a nested pattern", T, swap(r'''"(?:" + here + "|" + nested + r")''', r'''"(?:" + here + r")'''), LAUNCH_RULE),
+    ("the destructuring rules do not read the braces of a default value", T, swap(r'''flat = r"(?:[^{}]|\{[^{}]*\})*"''', r'''flat = r"(?:[^{}])*"'''), LAUNCH_RULE),
+    ("the destructuring rules read a name that ends a longer name at the first level", T, swap(r'''here = rf"\b{name}\b{flat}"''', r'''here = rf"{name}\b{flat}"'''), LAUNCH_RULE),
+    ("the destructuring rules read a name that ends a longer name in a nested pattern", T, swap(r'''nested = r"\{[^{}]*" + rf"\b{name}\b" + r"[^{}]*\}" + flat''', r'''nested = r"\{[^{}]*" + rf"{name}\b" + r"[^{}]*\}" + flat'''), LAUNCH_RULE),
+    ("the destructuring rules read a name that starts a longer name in a nested pattern", T, swap(r'''nested = r"\{[^{}]*" + rf"\b{name}\b" + r"[^{}]*\}" + flat''', r'''nested = r"\{[^{}]*" + rf"\b{name}" + r"[^{}]*\}" + flat'''), LAUNCH_RULE),
+    ("the destructuring rules read a name that starts a longer name at the first level", T, swap(r'''here = rf"\b{name}\b{flat}"''', r'''here = rf"\b{name}{flat}"'''), FETCH_RULE),
+    ("the destructuring rules read a comparison after a braced name (the fetch rule)", T, swap(r'''r")\}\s*=(?!=)")''', r'''r")\}\s*=")'''), FETCH_RULE),
+    ("the destructuring rules read a name in a pattern nested two levels deep", T, swap(r'''    return re.compile(r"\{" + flat + "(?:" + here + "|" + nested + r")\}\s*=(?!=)")''', r'''    deeper = r"\{" + flat + r"\{[^{}]*" + rf"\b{name}\b" + r"[^{}]*\}" + flat + r"\}" + flat
+    return re.compile(r"\{" + flat + "(?:" + here + "|" + nested + "|" + deeper + r")\}\s*=(?!=)")'''), DESTRUCT),
+    # the destructuring of connect and of fetch reads the code, not the comments
+    ("the destructured connect is read in the comments too", T, swap("for m in CONNECT_DESTRUCTURED.finditer(code)", "for m in CONNECT_DESTRUCTURED.finditer(text)"), LAUNCH_RULE),
+    ("the destructured fetch is read in the comments too", T, swap("for match in FETCH_DESTRUCTURED.finditer(code)", "for match in FETCH_DESTRUCTURED.finditer(text)"), FETCH_RULE),
+    # the fetch rule: a destructured fetch, and the page's own fetch
+    ("the fetch rule no longer reads a destructured fetch", T, swap('''    found += [
+        _line_at(text, match.start())
+        for match in FETCH_DESTRUCTURED.finditer(code)
+        if not PAGE_SIDE_SOURCE.match(code, match.end())
+    ]
+''', ""), FETCH_RULE),
+    ("the fetch rule reads a destructuring of the page's own fetch as a finding", T, swap("        if not PAGE_SIDE_SOURCE.match(code, match.end())\n", ""), FETCH_RULE),
+    ("the fetch rule reads a destructuring of window.fetch as a finding", T, swap(r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)\b")''', r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:globalThis|self)\b")'''), FETCH_RULE),
+    ("the fetch rule reads a destructuring of globalThis.fetch as a finding", T, swap(r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)\b")''', r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|self)\b")'''), FETCH_RULE),
+    ("the fetch rule reads a destructuring of self.fetch as a finding", T, swap(r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)\b")''', r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis)\b")'''), FETCH_RULE),
+    ("the fetch rule lets a destructuring of a longer name that starts like the page pass", T, swap(r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)\b")''', r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)")'''), FETCH_RULE),
+    # the socket receiver, through optional chaining
+    ("the launch rule flags net?.connect", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*$")'''), LAUNCH_RULE),
+    ("the launch rule flags net?.[\"connect\"]", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?)?\s*$")'''), LAUNCH_RULE),
+    ("the launch rule flags net ?. connect", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net(?:\?\.?)?\s*$")'''), LAUNCH_RULE),
+    # the paste window
+    ("the paste window starts at the next line and not behind the constructor", T, swap(r'''window = "\n".join(code[found.end() :].split("\n", 5)[:5])''', r'''window = "\n".join(code[code.find("\n", found.end()) + 1 :].split("\n", 4)[:4])'''), PASTE_RULE),
+    # the table of the lines of the escapes
+    ("the list of the lines of the escapes holds one empty line for each escape (the table test)", T, swap("        _line_at(text, found.start()) for found in ESCAPE.finditer(strip_comments(text))", '        "" for found in ESCAPE.finditer(strip_comments(text))'), ESC_LIST),
+    ("the list of the lines of the escapes holds one empty line for each escape (the test of the moved escape)", T, swap("        _line_at(text, found.start()) for found in ESCAPE.finditer(strip_comments(text))", '        "" for found in ESCAPE.finditer(strip_comments(text))'), ESC_MOVED),
+    ("the table of escapes holds another line for s5", T, swap('box: "ab\\u{1F600}cd", caret: 4, clip: "x" },\',', 'box: "ab\\u{1F600}cd", caret: 5, clip: "x" },\','), ESC_LIST),
+    ("the table of escapes lists a second line for s5", T, swap('''    "tools/browser/s5_composer.mjs": (
+        r'{ name''', '''    "tools/browser/s5_composer.mjs": (
+        r"x",
+        r'{ name'''), ESC_LIST),
+]
+
+CHARS = "(,=:[!&|?{};+-*/%<>~^"
+WORDS_AFTER = ["return", "typeof", "case", "in", "delete", "void", "throw", "new", "else", "do", "yield", "await", "instanceof", "default", "break", "continue", "debugger"]
+WORDS_EXPRESSION = ["return", "typeof", "case", "in", "delete", "void", "throw", "new", "yield", "await", "instanceof"]
+CHARS_OLD = '_REGEX_AFTER_CHARS = frozenset("' + CHARS + '")'
+for char in CHARS:
+    chars_new = '_REGEX_AFTER_CHARS = frozenset("' + CHARS.replace(char, "", 1) + '")'
+    MUTATIONS.append(("the stripper reads a slash after " + char + " as a division", T, swap(CHARS_OLD, chars_new), ST))
+for word in WORDS_AFTER:
+    MUTATIONS.append(("the stripper reads a slash after " + word + " as a division", T, drop_from_set("_REGEX_AFTER_WORDS", word), ST))
+for word in WORDS_EXPRESSION:
+    MUTATIONS.append(("a function and a { after " + word + " are an expression", T, drop_from_set("_EXPRESSION_WORDS", word), ST))
+for char in "{};":
+    starts_new = '_STATEMENT_STARTS = frozenset("' + "{};".replace(char, "", 1) + '")'
+    MUTATIONS.append((char + " no longer starts a statement", T, swap('_STATEMENT_STARTS = frozenset("{};")', starts_new), ST))
+
+
+if "--check" in sys.argv:  # only whether the text to change is there
+    problems = 0
+    for name, rel, change, expect in MUTATIONS:
+        text = (root / rel).read_text(encoding="utf-8")
+        try:
+            mutated = change(text)
+        except SystemExit as error:
+            print("TEXT NOT THERE:", name, "|", error)
+            problems += 1
+            continue
+        if mutated == text:
+            print("DOES NOT CHANGE:", name)
+            problems += 1
+    print(f"{len(MUTATIONS)} mutations, {problems} problems")
+    sys.exit(1 if problems else 0)
+
+if "--last" in sys.argv:  # a quick look at the newest mutants; the proof file is written by a run without it
+    MUTATIONS = MUTATIONS[-int(sys.argv[sys.argv.index("--last") + 1]) :]
+
+lines: list[str] = []
+code, failed, tail = run_tests()
+lines.append(f"baseline: exit {code}, {tail}")
+bad = code != 0
+for name, rel, change, expect in MUTATIONS:
+    path = root / rel
+    original = path.read_bytes()
+    original_text = original.decode("utf-8")
+    mutated = change(original_text)
+    if mutated == original_text:
+        lines.append(f"MUTATION DID NOT CHANGE THE FILE: {name}")
+        bad = True
+        continue
+    path.write_text(mutated, encoding="utf-8")
+    try:
+        code, failed, tail = run_tests()
+    finally:
+        path.write_bytes(original)
+    same = path.read_bytes() == original
+    if code == 0:
+        status = "STAYS GREEN"
+    elif expect not in failed:
+        status = "WRONG TEST"
+    else:
+        status = "red"
+    lines.append(f"{status}: {name} ({rel}); failed tests: {', '.join(failed) or 'none'}; restore exact: {same}")
+    if status != "red" or not same:
+        bad = True
+
+code, failed, tail = run_tests()
+lines.append(f"after all restores: exit {code}, {tail}")
+bad = bad or code != 0
+out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print("\n".join(lines))
+sys.exit(1 if bad else 0)

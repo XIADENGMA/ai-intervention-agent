@@ -1,0 +1,133 @@
+# original first line: #!/usr/bin/env python3
+"""Write evidence/final/firefox/fuzz.txt: the differential fuzz of strip_comments against acorn, on the final guard test
+and on the version that the reviewers read (41c8b05c), and the samples of the final test that the old version reads wrongly.
+
+usage: mk-fuzz-evidence.py <worktree with the final guard test> <worktree at 41c8b05c, with node_modules>
+
+Keeps fuzz-lexer.py, lexer-compare.py and old-vs-new-samples.py in evidence/final/scripts/ as .txt files.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+work, old_tree = Path(sys.argv[1]), Path(sys.argv[2])
+python = "/private/tmp/aiia-tools-venv/bin/python"
+k02 = Path("/private/tmp/k02")
+scripts = work / "docs" / "rust-rewrite" / "evidence" / "final" / "scripts"
+for name in ("fuzz-lexer.py", "lexer-compare.py"):
+    shutil.copy2(k02 / name, scripts / f"{name}.txt")
+shutil.copy2(k02 / "mk-fuzz-evidence.py", scripts / "mk-fuzz-evidence.py.txt")
+
+SEEDS = list(range(51, 61))
+COUNT = 50_000
+
+
+def fuzz(tree: Path, count: int, seed: int, show: int) -> str:
+    done = subprocess.run(
+        [python, "-B", str(k02 / "fuzz-lexer.py"), str(tree), str(count), str(seed), "--show", str(show)],
+        capture_output=True, text=True, check=False,
+    )
+    return done.stdout + done.stderr
+
+
+acorn = subprocess.run(
+    ["node", "-e", f"console.log(require('{old_tree}/node_modules/acorn/package.json').version)"], capture_output=True, text=True, check=True
+).stdout.strip()
+node = subprocess.run(["node", "--version"], capture_output=True, text=True, check=True).stdout.strip()
+
+SUMMARY = r"programs: (\d+), valid for acorn and V8: (\d+), only acorn takes: (\d+), only V8 takes: (\d+), different: (\d+) \(seed (\d+)\)"
+rows = []
+total = valid = only_acorn = only_v8 = different = 0
+for seed in SEEDS:
+    first = fuzz(work, COUNT, seed, 3).splitlines()[0]
+    found = re.fullmatch(SUMMARY, first)
+    assert found and int(found.group(6)) == seed, first
+    p, v, a, e, d = (int(found.group(i)) for i in (1, 2, 3, 4, 5))
+    total, valid, only_acorn, only_v8, different = total + p, valid + v, only_acorn + a, only_v8 + e, different + d
+    rows.append(f"seed {seed}: programs {p:,}, taken by acorn and V8 {v:,}, only acorn {a}, only V8 {e:,}, different {d}")
+assert different == 0, "the final stripper differs from acorn on a fuzz program"
+
+old_out = fuzz(old_tree, 20_000, 11, 400)
+old_first = old_out.splitlines()[0]
+old_found = re.fullmatch(SUMMARY, old_first)
+assert old_found, old_first
+old_programs = [line for line in old_out.splitlines()[1:] if line.startswith(("'", '"'))]
+
+
+def load(path: Path, name: str):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+new = load(work / "tests" / "test_browser_scripts_firefox.py", "guard_new")
+old = load(old_tree / "tests" / "test_browser_scripts_firefox.py", "guard_old")
+samples = list(new.STRIPPER_SAMPLES)
+wrong = [text for text, comments in samples if old.strip_comments(text) != new._blanked(text, comments)]
+assert all(new.strip_comments(text) == new._blanked(text, comments) for text, comments in samples)
+
+classes = {
+    "a `/` divides after the `}` of an object literal, a function expression or a class expression": [t for t in wrong if re.search(r"\} / 2|\{\} / |\} / /|\{ [a-z]: 1 \} / 2", t) and "of / 2" not in t],
+    "`of` that is a name and divides (`of / 2`, `for (… of of / 2)`)": [t for t in wrong if re.search(r"\bof / 2", t)],
+    "a regular expression after the `/` that divides": [t for t in wrong if re.search(r"b / /", t)],
+    "a regular expression after two unary operators (`+ +/a/`, `- -/a/`)": [t for t in wrong if re.search(r"[+-] [+-]?/'", t) or "+ +/" in t or "- -/" in t],
+    "a regular expression after `export default`": [t for t in wrong if t.startswith("export default /")],
+    "a regular expression after the head of `for await (…)`": [t for t in wrong if t.startswith("async function h() {\n  for await")],
+}
+placed = {t for members in classes.values() for t in members}
+rest = [t for t in wrong if t not in placed]
+
+text = f"""The differential fuzz of strip_comments (tests/test_browser_scripts_firefox.py) against acorn, round 12.
+Made on {time.strftime("%Y-%m-%d %H:%M:%S")} (CST) with acorn {acorn} and node {node}, by evidence/final/scripts/fuzz-lexer.py.txt
+(the script that built this file is evidence/final/scripts/mk-fuzz-evidence.py.txt; evidence/final/scripts/lexer-compare.py.txt compares one file).
+
+What the fuzzer does. A small grammar writes JavaScript programs that put slashes where a lexer has to decide between a division and
+a regular expression, strings and templates that hold `//` and `/*`, and comments of both kinds between the tokens. Acorn (ecmaVersion
+latest, as a module) says where the comments are. V8 (`vm.SourceTextModule`, which only parses) says what is JavaScript. A program that
+acorn or V8 cannot parse is thrown away. For each program that both take, the characters that acorn reads as comments must be exactly
+the characters that strip_comments blanks. The reference is a parser and not the guess of the author of the stripper.
+`fuzz-lexer.py <worktree> <count> <seed>` is deterministic: the same seed writes the same programs.
+
+Why V8 is a second reference. The first run of this file used acorn alone. Seed 53 gave one different program of 50,000:
+`from?.typeof` then a line break and `/\\//u; () => 0;`. Acorn reads the keyword `typeof` after `?.` and starts a regular expression, so it
+keeps the text after it as code. V8 reads a property name, divides, and rejects the program (`\\/` is not an expression), so it is not
+JavaScript. The stripper follows V8, as it does for `x?.typeof / 2` (the sample in ACORN_CANNOT_PARSE), and the difference was in the
+reference. The script now asks V8 too, and counts the programs that only one parser takes: acorn rejects forms that V8 accepts
+(`x?.typeof / 2`, a name `of` after a line break), and those are not compared here. `test_the_samples_that_acorn_cannot_parse_are_scripts_to_v8`
+runs the samples of that kind through V8 instead.
+
+1. The final guard test: {len(SEEDS)} seeds of {COUNT:,} programs
+{chr(10).join("   " + r for r in rows)}
+   total: programs {total:,}, taken by acorn and V8 {valid:,}, only acorn {only_acorn}, only V8 {only_v8:,}, different {different}
+
+2. The version that the reviewers read (41c8b05c): seed 11, 20,000 programs
+   {old_first}
+   {len(old_programs)} of the differing programs are listed in the order of their length (the shortest first):
+{chr(10).join("   " + p for p in old_programs)}
+   Command: `fuzz-lexer.py <worktree at 41c8b05c> 20000 11 --show 400`. The classes in the list: a regular expression after two unary
+   operators (`+ +/…/`, `~ - - /…/`), after `export default`, after the `/` that divides, and after the head of `for await (…)`; a name `of`
+   that divides; a `}}` of an object literal, a function expression or a class expression that is followed by a division.
+
+3. The {len(samples)} samples of the final test that the version of 41c8b05c reads wrongly: {len(wrong)}
+   (`old-vs-new-samples` in the same script; the final stripper reads all {len(samples)} right.)
+{chr(10).join(f"   {name}: {len(members)}" for name, members in classes.items())}
+   other: {len(rest)}{"".join(chr(10) + "   " + repr(t) for t in rest)}
+
+   The reviewers named four of these classes: GLM S1 (a division after the `}}` of an object literal or a function expression), GLM S2 (two
+   unary operators before a regular expression), Muse F-strip-1 (`export default`) and Muse F-strip-2 (a `}}` that is followed by a division,
+   and a name `of` that divides). Two classes neither reviewer named: a regular expression after the `/` that divides, and a regular
+   expression after the head of `for await (…)`. The fuzzer finds both in the version of 41c8b05c (section 2).
+"""
+out = work / "docs" / "rust-rewrite" / "evidence" / "final" / "firefox" / "fuzz.txt"
+out.write_text(text, encoding="utf-8")
+print(text[:3000])
+print("... written", out, "wrong", len(wrong), "rest", len(rest))

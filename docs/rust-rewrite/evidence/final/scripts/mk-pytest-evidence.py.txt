@@ -1,0 +1,86 @@
+# original first line: #!/usr/bin/env python3
+"""Write evidence/final/firefox/pytest-whole-r12.txt: the whole Python test run on 22c5dd7c.
+
+usage: mk-pytest-evidence.py <worktree-to-write-in>
+
+Inputs (all in /private/tmp, made by hand with the commands that the file prints):
+  pytest-r12.log      the whole run on 22c5dd7c (rust-rewrite tip, clean tree, real node_modules)
+  collect-old.txt     pytest --collect-only -q on 41c8b05c (the worktree review12-glm)
+  collect-new.txt     the same on 22c5dd7c
+The output has no trailing white space and one final line break (the hooks of the repository would change it).
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+OUT = Path(sys.argv[1]) / "docs/rust-rewrite/evidence/final/firefox/pytest-whole-r12.txt"
+LOG = Path("/private/tmp/pytest-r12.log").read_text(encoding="utf-8").splitlines()
+OLD = Path("/private/tmp/collect-old.txt").read_text(encoding="utf-8").splitlines()
+NEW = Path("/private/tmp/collect-new.txt").read_text(encoding="utf-8").splitlines()
+
+
+def ids(lines: list[str]) -> set[str]:
+    return {line for line in lines if "::" in line}
+
+
+def total(lines: list[str]) -> int:
+    for line in lines:
+        m = re.match(r"(\d+) tests collected", line)
+        if m:
+            return int(m.group(1))
+    raise SystemExit("no collected line")
+
+
+old_ids, new_ids = ids(OLD), ids(NEW)
+added = sorted(new_ids - old_ids)
+removed = sorted(old_ids - new_ids)
+assert not removed, removed
+assert len(added) == total(NEW) - total(OLD) == 9, (len(added), total(NEW), total(OLD))
+
+summary = next(line for line in reversed(LOG) if re.match(r"\d+ passed", line))
+assert re.fullmatch(r"6411 passed, 3 skipped, 1340 subtests passed in [\d.]+s \(.*\)", summary), summary
+assert LOG[-1] == "pytest exit 0", LOG[-1]
+skipped = [line for line in LOG if line.startswith("SKIPPED")]
+assert len(skipped) == 3, skipped
+flagged = [line for line in LOG if re.search(r"warning|error|fail", line, re.I)]
+assert not flagged, flagged
+
+text = f"""The whole Python test run on commit 22c5dd7c (round 12), the tip of the branch rust-rewrite.
+
+Machine: Apple M3 Max, macOS 27.2.1, arm64. The tree was clean (git status printed nothing) and had the real node_modules, so
+the tests that use acorn ran and did not skip.
+
+Command (in the worktree of the branch, with the tools environment and no sync):
+
+    UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1 PYTHONDONTWRITEBYTECODE=1 \\
+      uv run --no-sync pytest -q -rs -o log_cli=false -n 4 --dist=loadfile -p no:cacheprovider
+
+Result: {summary}
+Lines of the log that hold "warning", "error" or "fail" (case does not matter): none.
+
+The earlier whole run, on 41c8b05c, was 6402 passed and 3 skipped. The two collections below say where the 9 more come from.
+Both ran as "pytest --collect-only -q -p no:cacheprovider tests", the old one in a detached worktree of 41c8b05c.
+
+    tests collected at 41c8b05c: {total(OLD)}  (6402 passed + 3 skipped)
+    tests collected at 22c5dd7c: {total(NEW)}  (6411 passed + 3 skipped)
+    ids that the later collection has and the earlier one lacks: {len(added)}
+    ids that the earlier collection has and the later one lacks: {len(removed)}
+
+The {len(added)} new ids:
+
+""" + "\n".join(f"    {item}" for item in added) + """
+
+Four are guard tests, two are tracked tests, and three are the heading-outline check of a new page (the soak README and the
+two reports of round 12). Commits that only add a page to the records add one such id for each page.
+
+The log of the run (the progress lines show dots, and u for a subtest that passed):
+
+""" + "\n".join(f"    {line}" for line in LOG)
+
+text = "\n".join(line.rstrip(" \t") for line in text.split("\n")).rstrip("\n") + "\n"
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT.write_text(text, encoding="utf-8")
+print(f"wrote {OUT} ({len(text.splitlines())} lines)")

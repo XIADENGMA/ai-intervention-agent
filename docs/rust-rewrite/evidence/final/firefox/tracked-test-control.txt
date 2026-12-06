@@ -1,5 +1,5 @@
 # controls for tests/test_rust_rewrite_evidence_is_tracked.py and for evidence/final/scripts/tracked-check.py.txt
-# made on 2026-12-06 20:57:55 (CST) by evidence/final/scripts/mk-tracked-evidence.py.txt, in the tree of the commit that holds this file (every record is staged)
+# made on 2026-12-06 23:10:35 (CST) by evidence/final/scripts/mk-tracked-evidence.py.txt, in the tree of the commit that holds this file (every record is staged)
 # each control makes one check fail on purpose, shows its message, moves the file away (to /private/tmp), and shows that the check passes again
 
 ## 1. a file that .gitignore hides
@@ -9,31 +9,31 @@ $ pytest tests/test_rust_rewrite_evidence_is_tracked.py
 E     Left contains one more item: 'docs/rust-rewrite/zz-control.log'
 E     Use -v to get more diff
 __________ test_every_path_that_the_records_name_is_tracked_or_listed __________
-tests/test_rust_rewrite_evidence_is_tracked.py:99: in test_every_path_that_the_records_name_is_tracked_or_listed
+tests/test_rust_rewrite_evidence_is_tracked.py:134: in test_every_path_that_the_records_name_is_tracked_or_listed
     assert done.returncode == 0, done.stdout[-3000:] + done.stderr[-1000:]
 E   AssertionError: NOT TRACKED  zz-control.log (docs/rust-rewrite/zz-control.log)  (named in audit.md)
-E     checked 326 named paths that exist on the disk; 1 are not tracked; 0 names match no tracked path and are not listed; 21 names are listed as no files; 0 listed names are stale
+E     checked 488 named paths that exist on the disk; 1 are not tracked; 0 names match no tracked path and are not listed; 36 names are listed as no files; 0 listed names are stale
 E
 E   assert 1 == 0
-E    +  where 1 = CompletedProcess(args=['/private/tmp/aiia-tools-venv/bin/python', '/Users/xiadengma/Downloads/arch/aiia-workers/fix-r1...ames match no tracked path and are not listed; 21 names are listed as no files; 0 listed na
+E    +  where 1 = CompletedProcess(args=['/private/tmp/aiia-tools-venv/bin/python', '/Users/xiadengma/Downloads/arch/aiia-workers/fix-r1...ames match no tracked path and are not listed; 36 names are listed as no files; 0 listed na
 =========================== short test summary info ============================
 FAILED tests/test_rust_rewrite_evidence_is_tracked.py::test_no_file_of_the_rust_rewrite_records_is_hidden_by_gitignore
 FAILED tests/test_rust_rewrite_evidence_is_tracked.py::test_every_path_that_the_records_name_is_tracked_or_listed
-2 failed, 1 passed in 1.69s
+2 failed, 3 passed in 2.70s
 exit 1
 $ (the file is moved away)  pytest again
-...                                                                      [100%]
-3 passed in 1.95s
+.....                                                                    [100%]
+5 passed in 3.03s
 exit 0
 
 ## 2. a file that is new and not ignored
 $ printf 'x\n' > docs/rust-rewrite/zz-control-untracked.md   (not ignored; git status shows it as ??)
 ?? docs/rust-rewrite/zz-control-untracked.md
 $ pytest tests/test_rust_rewrite_evidence_is_tracked.py
-.F.                                                                      [100%]
+.F...                                                                    [100%]
 =================================== FAILURES ===================================
 ____________ test_no_file_of_the_rust_rewrite_records_is_untracked _____________
-tests/test_rust_rewrite_evidence_is_tracked.py:82: in test_no_file_of_the_rust_rewrite_records_is_untracked
+tests/test_rust_rewrite_evidence_is_tracked.py:95: in test_no_file_of_the_rust_rewrite_records_is_untracked
     assert untracked == [], (
 E   AssertionError: 1 file(s) under docs/rust-rewrite/ are on the disk and in no commit and not in the index. Add them with `git add`. The first: ['docs/rust-rewrite/zz-control-untracked.md']
 E   assert ['docs/rust-r...untracked.md'] == []
@@ -42,33 +42,106 @@ E     Left contains one more item: 'docs/rust-rewrite/zz-control-untracked.md'
 E     Use -v to get more diff
 =========================== short test summary info ============================
 FAILED tests/test_rust_rewrite_evidence_is_tracked.py::test_no_file_of_the_rust_rewrite_records_is_untracked
-1 failed, 2 passed in 1.74s
+1 failed, 4 passed in 3.19s
 exit 1
 
 ## 3. a text names a path that exists nowhere
 $ python tracked-check.py.txt <worktree> names-a-missing-path.md   (the text holds `definitely-missing-12345.log`)
 NAMED, NOT IN GIT, NOT A LISTED NON-FILE  definitely-missing-12345.log  (named in names-a-missing-path.md)
-checked 0 named paths that exist on the disk; 0 are not tracked; 1 names match no tracked path and are not listed; 21 names are listed as no files; 0 listed names are stale
+checked 0 named paths that exist on the disk; 0 are not tracked; 1 names match no tracked path and are not listed; 36 names are listed as no files; 0 listed names are stale
 exit 1
 
 ## 4. a text names a file that exists and is not tracked
 $ python tracked-check.py.txt <worktree> names-an-untracked-file.md   (the file of control 2 is still there)
 NOT TRACKED  docs/rust-rewrite/zz-control-untracked.md (docs/rust-rewrite/zz-control-untracked.md)  (named in names-an-untracked-file.md)
 NAMED, NOT IN GIT, NOT A LISTED NON-FILE  docs/rust-rewrite/zz-control-untracked.md  (named in names-an-untracked-file.md)
-checked 1 named paths that exist on the disk; 1 are not tracked; 1 names match no tracked path and are not listed; 21 names are listed as no files; 0 listed names are stale
+checked 1 named paths that exist on the disk; 1 are not tracked; 1 names match no tracked path and are not listed; 36 names are listed as no files; 0 listed names are stale
 exit 1
 $ (the file of control 2 is moved away)  pytest again
-...                                                                      [100%]
-3 passed in 1.39s
+.....                                                                    [100%]
+5 passed in 3.54s
 exit 0
 
 ## 5. a path in the folder above the Firefox folder (the finding F-tracked-2 of round 12)
 $ python tracked-check.py.txt <worktree> names-a-script.md   (the text holds `scripts/firefox-round-xdiff2.py.txt`)
-checked 1 named paths that exist on the disk; 0 are not tracked; 0 names match no tracked path and are not listed; 21 names are listed as no files; 0 listed names are stale
+checked 1 named paths that exist on the disk; 0 are not tracked; 0 names match no tracked path and are not listed; 36 names are listed as no files; 0 listed names are stale
 exit 0
 
 ## 6. an entry of NOT_FILES that no text names any more
-$ python <tracked-check.py.txt with one more entry in NOT_FILES> <worktree>   (default mode: it reads the audit and the README)
+$ python <tracked-check.py.txt with one more entry in NOT_FILES> <worktree>   (default mode: it reads the audit and every README)
 STALE ENTRY OF NOT_FILES  no-text-names-this-12345.md  (no text names it)
-checked 325 named paths that exist on the disk; 0 are not tracked; 0 names match no tracked path and are not listed; 22 names are listed as no files; 1 listed names are stale
+checked 487 named paths that exist on the disk; 0 are not tracked; 0 names match no tracked path and are not listed; 37 names are listed as no files; 1 listed names are stale
 exit 1
+
+## 7. a tracked file that is gone from the disk (round 13: `git ls-files --others` does not list it)
+$ printf 'x\n' > docs/rust-rewrite/zz-control-gone.md; git add docs/rust-rewrite/zz-control-gone.md; rm docs/rust-rewrite/zz-control-gone.md   (the index holds it, the disk does not; the file was moved to /private/tmp)
+AD docs/rust-rewrite/zz-control-gone.md
+$ git ls-files --others --exclude-standard -- docs/rust-rewrite   (what tests 1 and 2 of round 12 ask)
+(nothing)
+$ pytest tests/test_rust_rewrite_evidence_is_tracked.py
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+____ test_no_tracked_file_of_the_rust_rewrite_records_is_gone_from_the_disk ____
+tests/test_rust_rewrite_evidence_is_tracked.py:106: in test_no_tracked_file_of_the_rust_rewrite_records_is_gone_from_the_disk
+    assert gone == [], (
+E   AssertionError: 1 tracked file(s) under docs/rust-rewrite/ are gone from the disk. Restore them (`git checkout -- <path>`) or stage the removal (`git rm`). The first: ['docs/rust-rewrite/zz-control-gone.md']
+E   assert ['docs/rust-r...trol-gone.md'] == []
+E
+E     Left contains one more item: 'docs/rust-rewrite/zz-control-gone.md'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_rust_rewrite_evidence_is_tracked.py::test_no_tracked_file_of_the_rust_rewrite_records_is_gone_from_the_disk
+1 failed, 4 passed in 3.00s
+exit 1
+$ git rm --cached docs/rust-rewrite/zz-control-gone.md  (the removal is staged)  pytest again
+.....                                                                    [100%]
+5 passed in 2.67s
+exit 0
+
+## 8. a file that is only an intent to add (round 13: `git ls-files --others` does not list it either)
+$ printf 'x\n' > docs/rust-rewrite/zz-control-intent.md; git add -N docs/rust-rewrite/zz-control-intent.md   (the index holds an empty placeholder)
+ A docs/rust-rewrite/zz-control-intent.md
+$ git ls-files --others --exclude-standard -- docs/rust-rewrite
+(nothing)
+$ pytest tests/test_rust_rewrite_evidence_is_tracked.py
+...F.                                                                    [100%]
+=================================== FAILURES ===================================
+______ test_no_file_of_the_rust_rewrite_records_is_only_an_intent_to_add _______
+tests/test_rust_rewrite_evidence_is_tracked.py:117: in test_no_file_of_the_rust_rewrite_records_is_only_an_intent_to_add
+    assert placeholders == [], (
+E   AssertionError: 1 file(s) under docs/rust-rewrite/ are only an intent to add (`git add -N`): the index holds an empty placeholder and no commit gets the content. Add them with `git add`. The first: ['docs/rust-rewrite/zz-contr
+E   assert ['docs/rust-r...ol-intent.md'] == []
+E
+E     Left contains one more item: 'docs/rust-rewrite/zz-control-intent.md'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_rust_rewrite_evidence_is_tracked.py::test_no_file_of_the_rust_rewrite_records_is_only_an_intent_to_add
+1 failed, 4 passed in 3.12s
+exit 1
+$ (the placeholder is removed and the file moved away)  pytest again
+.....                                                                    [100%]
+5 passed in 2.71s
+exit 0
+
+## 9. a text given as a relative path, with the script started in another folder (round 13: the first version crashed)
+$ cd <the folder of the text>; python tracked-check.py.txt <worktree> names-a-script-relative.md
+checked 1 named paths that exist on the disk; 0 are not tracked; 0 names match no tracked path and are not listed; 36 names are listed as no files; 0 listed names are stale
+exit 0
+
+## 10. a README of another folder is read in the default mode (round 13: the default texts are the audit and every README)
+$ printf 'A record that exists nowhere: `definitely-missing-67890.log`.\n' > docs/rust-rewrite/zz-control-folder/README.md; python tracked-check.py.txt <worktree>   (no text given)
+NAMED, NOT IN GIT, NOT A LISTED NON-FILE  definitely-missing-67890.log  (named in README.md)
+checked 487 named paths that exist on the disk; 0 are not tracked; 1 names match no tracked path and are not listed; 36 names are listed as no files; 0 listed names are stale
+exit 1
+$ (the folder is moved away)  python tracked-check.py.txt <worktree>
+checked 487 named paths that exist on the disk; 0 are not tracked; 0 names match no tracked path and are not listed; 36 names are listed as no files; 0 listed names are stale
+exit 0
+
+## 11. the closed list of extensions: a name without a slash is read as a file only when it ends in the list
+$ python tracked-check.py.txt <worktree> names-a-picture.md   (the text holds `zz-missing-picture-12345.png`; .png is in the list)
+NAMED, NOT IN GIT, NOT A LISTED NON-FILE  zz-missing-picture-12345.png  (named in names-a-picture.md)
+checked 0 named paths that exist on the disk; 0 are not tracked; 1 names match no tracked path and are not listed; 36 names are listed as no files; 0 listed names are stale
+exit 1
+$ python tracked-check.py.txt <worktree> names-an-unlisted-ending.md   (the text holds `zz-missing-thing-12345.xyz`; .xyz is not in the list, so this is the documented limit)
+checked 0 named paths that exist on the disk; 0 are not tracked; 0 names match no tracked path and are not listed; 36 names are listed as no files; 0 listed names are stale
+exit 0

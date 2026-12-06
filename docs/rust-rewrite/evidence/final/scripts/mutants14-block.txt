@@ -1,0 +1,48 @@
+    # ---- round 13: the stripper words break, continue and debugger (generated below), the limits, the destructuring
+    # rules, the socket receiver, the paste window and the table of the lines of the escapes
+    ("a limit of the stripper that the stripper reads right (a prefix -- before a regular expression)", T, swap('''    "-- /'/.lastIndex; // c",\n''', '''    "n-- / 2; // c",\n'''), LIMITS),
+    ("a limit of the stripper that the stripper reads right (break with a label)", T, swap(r'''    "a: while (b) break a\n/'/.test(s); // c",''', r'''    "a: while (b) break a;\n/'/.test(s); // c",'''), LIMITS),
+    ("a limit of the stripper that the stripper reads right (continue with a label)", T, swap(r'''    "a: while (b) continue a\n/'/.test(s); // c",''', r'''    "a: while (b) continue a;\n/'/.test(s); // c",'''), LIMITS),
+    ("a limit of the stripper that the stripper reads right (the end of an import with from)", T, swap(r"""    'import x from "y"\n/\'/.test(s); // c',""", r"""    'import x from "y";\n/\'/.test(s); // c',"""), LIMITS),
+    ("a limit of the stripper that the stripper reads right (the end of an export with from)", T, swap(r"""    'export * from "y"\n/\'/.test(s); // c',""", r"""    'export * from "y";\n/\'/.test(s); // c',"""), LIMITS),
+    ("a limit of the stripper that the stripper reads right (the end of an import of a file)", T, swap(r"""    'import "y"\n/\'/.test(s); // c',""", r"""    'import "y";\n/\'/.test(s); // c',"""), LIMITS),
+    # the destructuring rules (the helper that builds the patterns of connect and fetch)
+    ("the destructuring rules no longer read a name at the first level", T, swap(r'''"(?:" + here + "|" + nested + r")''', r'''"(?:" + nested + r")'''), LAUNCH_RULE),
+    ("the destructuring rules no longer read a name in a nested pattern", T, swap(r'''"(?:" + here + "|" + nested + r")''', r'''"(?:" + here + r")'''), LAUNCH_RULE),
+    ("the destructuring rules do not read the braces of a default value", T, swap(r'''flat = r"(?:[^{}]|\{[^{}]*\})*"''', r'''flat = r"(?:[^{}])*"'''), LAUNCH_RULE),
+    ("the destructuring rules read a name that ends a longer name at the first level", T, swap(r'''here = rf"\b{name}\b{flat}"''', r'''here = rf"{name}\b{flat}"'''), LAUNCH_RULE),
+    ("the destructuring rules read a name that ends a longer name in a nested pattern", T, swap(r'''nested = r"\{[^{}]*" + rf"\b{name}\b" + r"[^{}]*\}" + flat''', r'''nested = r"\{[^{}]*" + rf"{name}\b" + r"[^{}]*\}" + flat'''), LAUNCH_RULE),
+    ("the destructuring rules read a name that starts a longer name in a nested pattern", T, swap(r'''nested = r"\{[^{}]*" + rf"\b{name}\b" + r"[^{}]*\}" + flat''', r'''nested = r"\{[^{}]*" + rf"\b{name}" + r"[^{}]*\}" + flat'''), LAUNCH_RULE),
+    ("the destructuring rules read a name that starts a longer name at the first level", T, swap(r'''here = rf"\b{name}\b{flat}"''', r'''here = rf"\b{name}{flat}"'''), FETCH_RULE),
+    ("the destructuring rules read a comparison after a braced name (the fetch rule)", T, swap(r'''r")\}\s*=(?!=)")''', r'''r")\}\s*=")'''), FETCH_RULE),
+    ("the destructuring rules read a name in a pattern nested two levels deep", T, swap(r'''    return re.compile(r"\{" + flat + "(?:" + here + "|" + nested + r")\}\s*=(?!=)")''', r'''    deeper = r"\{" + flat + r"\{[^{}]*" + rf"\b{name}\b" + r"[^{}]*\}" + flat + r"\}" + flat
+    return re.compile(r"\{" + flat + "(?:" + here + "|" + nested + "|" + deeper + r")\}\s*=(?!=)")'''), DESTRUCT),
+    # the destructuring of connect and of fetch reads the code, not the comments
+    ("the destructured connect is read in the comments too", T, swap("for m in CONNECT_DESTRUCTURED.finditer(code)", "for m in CONNECT_DESTRUCTURED.finditer(text)"), LAUNCH_RULE),
+    ("the destructured fetch is read in the comments too", T, swap("for match in FETCH_DESTRUCTURED.finditer(code)", "for match in FETCH_DESTRUCTURED.finditer(text)"), FETCH_RULE),
+    # the fetch rule: a destructured fetch, and the page's own fetch
+    ("the fetch rule no longer reads a destructured fetch", T, swap('''    found += [
+        _line_at(text, match.start())
+        for match in FETCH_DESTRUCTURED.finditer(code)
+        if not PAGE_SIDE_SOURCE.match(code, match.end())
+    ]
+''', ""), FETCH_RULE),
+    ("the fetch rule reads a destructuring of the page's own fetch as a finding", T, swap("        if not PAGE_SIDE_SOURCE.match(code, match.end())\n", ""), FETCH_RULE),
+    ("the fetch rule reads a destructuring of window.fetch as a finding", T, swap(r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)\b")''', r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:globalThis|self)\b")'''), FETCH_RULE),
+    ("the fetch rule reads a destructuring of globalThis.fetch as a finding", T, swap(r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)\b")''', r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|self)\b")'''), FETCH_RULE),
+    ("the fetch rule reads a destructuring of self.fetch as a finding", T, swap(r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)\b")''', r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis)\b")'''), FETCH_RULE),
+    ("the fetch rule lets a destructuring of a longer name that starts like the page pass", T, swap(r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)\b")''', r'''PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)")'''), FETCH_RULE),
+    # the socket receiver, through optional chaining
+    ("the launch rule flags net?.connect", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*$")'''), LAUNCH_RULE),
+    ("the launch rule flags net?.[\"connect\"]", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?)?\s*$")'''), LAUNCH_RULE),
+    ("the launch rule flags net ?. connect", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net(?:\?\.?)?\s*$")'''), LAUNCH_RULE),
+    # the paste window
+    ("the paste window starts at the next line and not behind the constructor", T, swap(r'''window = "\n".join(code[found.end() :].split("\n", 5)[:5])''', r'''window = "\n".join(code[code.find("\n", found.end()) + 1 :].split("\n", 4)[:4])'''), PASTE_RULE),
+    # the table of the lines of the escapes
+    ("the list of the lines of the escapes holds one empty line for each escape (the table test)", T, swap("        _line_at(text, found.start()) for found in ESCAPE.finditer(strip_comments(text))", '        "" for found in ESCAPE.finditer(strip_comments(text))'), ESC_LIST),
+    ("the list of the lines of the escapes holds one empty line for each escape (the test of the moved escape)", T, swap("        _line_at(text, found.start()) for found in ESCAPE.finditer(strip_comments(text))", '        "" for found in ESCAPE.finditer(strip_comments(text))'), ESC_MOVED),
+    ("the table of escapes holds another line for s5", T, swap('box: "ab\\u{1F600}cd", caret: 4, clip: "x" },\',', 'box: "ab\\u{1F600}cd", caret: 5, clip: "x" },\','), ESC_LIST),
+    ("the table of escapes lists a second line for s5", T, swap('''    "tools/browser/s5_composer.mjs": (
+        r'{ name''', '''    "tools/browser/s5_composer.mjs": (
+        r"x",
+        r'{ name'''), ESC_LIST),

@@ -1,0 +1,24 @@
+# original first line: #!/bin/zsh
+# usage: keep-r13.sh <ABSOLUTE path of the worktree>
+# Keeps the scratch tooling of round 13 as .txt files in docs/rust-rewrite/evidence/final/scripts (keep-scripts.py does the copy).
+# The generators that changed in round 13 are written again from the scratch folder, and the new scripts are added. The
+# round-12 versions of the fuzz and soak generators are kept already (mk-fuzz-evidence-round12.py.txt and
+# mk-soak-evidence-round12.py.txt). tracked-check.py.txt is edited in the tree and is not copied from here.
+W=$1
+case "$W" in
+  /*) ;;
+  *) echo "the worktree path must be absolute"; exit 2 ;;
+esac
+cd /private/tmp/k02 || exit 2
+args=()
+for n in mutate14.py build-mutate14.py r13-facts.py decide-r13.py readme-r13-edit.py audit-round13-edit.py reviews-readme-r13-edit.py \
+  mk-tracked-evidence.py mk-streams-windows.py mk-soak-evidence.py mk-fuzz-evidence.py mk-lexer-evidence.py fuzz-lexer.py lexer-compare.py \
+  make-brief-r13.py mk-pytest-evidence.py mk-pytest-evidence-r13.py keep-r13.sh; do
+  [ -f "$n" ] || { echo "missing: $n"; exit 3; }
+  args+=("/private/tmp/k02/$n=$n.txt")
+done
+for b in fixes14-block.txt mutants14-block.txt; do
+  [ -f "$b" ] || { echo "missing: $b"; exit 3; }
+  args+=("/private/tmp/k02/$b=$b")
+done
+python3 -B /private/tmp/keep-scripts.py "$W" "${args[@]}"

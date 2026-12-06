@@ -4,13 +4,26 @@
 `git add -A` leaves them on the disk of the author and out of the tree of every reader (round 10b did that to 467 of
 its logs, and the review of round 11 found it). Two more ways to leave a record out came up in round 12: a file that
 is new and not ignored, which `git status` shows and a hurried commit can skip, and a path that a text names and
-that exists nowhere, neither on the disk nor in a commit. The three tests below look at each:
+that exists nowhere, neither on the disk nor in a commit. Round 13 added two more states that `git ls-files --others`
+does not list: a tracked record that is gone from the disk, and a record that was added with `git add -N` (intent to
+add: the index holds an empty placeholder and the content is in no commit until a real `git add`). The five tests
+below look at each:
 
 - No file under `docs/rust-rewrite/` is ignored by `.gitignore`. A log has to be added with `git add -f`.
 - No file under `docs/rust-rewrite/` is untracked. A new record is added (`git add`) before the tests run.
-- `tracked-check.py` (kept as `docs/rust-rewrite/evidence/final/scripts/tracked-check.py.txt`) reads the audit and the
-  README of the Firefox round and exits 1 when a path that they name exists on the disk and is not tracked, or looks
-  like a file and matches no tracked path and is not on its list of names that are no files.
+- No tracked file under `docs/rust-rewrite/` is gone from the disk (`git ls-files --deleted`).
+- No file under `docs/rust-rewrite/` is only an intent to add (`git diff --diff-filter=A`: a path that the work tree
+  has and the index holds as a placeholder).
+- `tracked-check.py` (kept as `docs/rust-rewrite/evidence/final/scripts/tracked-check.py.txt`) reads the audit and
+  every `README.md` and `README.txt` under `docs/rust-rewrite` and exits 1 when a path that they name exists on the
+  disk and is not tracked, or looks like a file and matches no tracked path and is not on its list of names that are
+  no files. It does not read `PLAN.md`, the notes in `api/`, the briefs, the reports of the reviewers or
+  `decisions.tsv`, and it reads a token without a `/` as a file name only when it ends in one of a closed list of
+  extensions.
+
+Limits, on purpose: the tests look at which files git knows, not at what is in them. A tracked record that was changed
+on the disk and not staged (`git status` shows ` M`) passes, and so does a staged record whose content differs from the
+commit. The commit that holds the records is the one that is checked, and a reader sees the commit.
 
 The tests need a work tree of git and the `git` program, and they skip without them (a source archive has neither).
 """
@@ -82,6 +95,28 @@ def test_no_file_of_the_rust_rewrite_records_is_untracked() -> None:
     assert untracked == [], (
         f"{len(untracked)} file(s) under {EVIDENCE}/ are on the disk and in no commit and not in the index. "
         f"Add them with `git add`. The first: {untracked[:5]}"
+    )
+
+
+def test_no_tracked_file_of_the_rust_rewrite_records_is_gone_from_the_disk() -> None:
+    _work_tree_with_records()
+    listed = _git("ls-files", "--deleted", "--", EVIDENCE)
+    assert listed.returncode == 0, listed.stderr
+    gone = [name for name in listed.stdout.splitlines() if not _is_litter(name)]
+    assert gone == [], (
+        f"{len(gone)} tracked file(s) under {EVIDENCE}/ are gone from the disk. "
+        f"Restore them (`git checkout -- <path>`) or stage the removal (`git rm`). The first: {gone[:5]}"
+    )
+
+
+def test_no_file_of_the_rust_rewrite_records_is_only_an_intent_to_add() -> None:
+    _work_tree_with_records()
+    listed = _git("diff", "--name-only", "--diff-filter=A", "--", EVIDENCE)
+    assert listed.returncode == 0, listed.stderr
+    placeholders = [name for name in listed.stdout.splitlines() if not _is_litter(name)]
+    assert placeholders == [], (
+        f"{len(placeholders)} file(s) under {EVIDENCE}/ are only an intent to add (`git add -N`): the index holds an "
+        f"empty placeholder and no commit gets the content. Add them with `git add`. The first: {placeholders[:5]}"
     )
 
 
