@@ -1,0 +1,59 @@
+# original first line: #!/usr/bin/env python3
+"""Round 14: the fetch and connect rules of HEAD and of the work tree, over a corpus of real JavaScript.
+A file where the new rules find more than the old ones shows which forms the new endings (parameter, loop head) take in."""
+import importlib.util
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path("/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust")
+
+
+def load(name: str, path: str):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+old = load("guard_old", "/private/tmp/k02/guard-head.py")
+new = load("guard_new", str(REPO / "tests/test_browser_scripts_firefox.py"))
+
+files = subprocess.run(["git", "-C", str(REPO), "ls-files", "*.js", "*.mjs", "*.cjs", "*.ts"], capture_output=True, text=True).stdout.split()
+files = [REPO / f for f in files]
+nm = REPO / "node_modules"
+if nm.exists():
+    files += [p for p in nm.rglob("*") if p.suffix in (".js", ".mjs", ".cjs") and p.is_file()]
+seen = 0
+more = []
+fewer = []
+errors = 0
+for path in files:
+    try:
+        if path.stat().st_size > 400_000:
+            continue
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        continue
+    seen += 1
+    try:
+        o = (old.member_fetches(text), old.other_browser_starts(text))
+        n = (new.member_fetches(text), new.other_browser_starts(text))
+    except Exception as exc:  # noqa: BLE001
+        errors += 1
+        print("ERROR", path, type(exc).__name__, exc)
+        continue
+    if o != n:
+        lines = text.split("\n")
+        extra = [x for x in n[0] + n[1] if x not in o[0] + o[1]]
+        lost = [x for x in o[0] + o[1] if x not in n[0] + n[1]]
+        if extra:
+            more.append((path, extra[:3]))
+        if lost:
+            fewer.append((path, lost[:3]))
+print(f"files read {seen}, errors {errors}, files with more findings {len(more)}, with fewer {len(fewer)}")
+for path, extra in more[:40]:
+    print("MORE", str(path).replace(str(REPO) + "/", ""), [e[:140] for e in extra])
+for path, lost in fewer[:20]:
+    print("FEWER", str(path).replace(str(REPO) + "/", ""), [e[:140] for e in lost])

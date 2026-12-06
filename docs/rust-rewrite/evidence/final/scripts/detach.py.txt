@@ -1,0 +1,25 @@
+# original first line: #!/usr/bin/env python3
+"""Start a command in a new session, so that it survives the end of the tool call (and of my turn) that started it.
+
+usage: detach.py <pid-file> <cwd> <command> [args ...]
+
+The command runs with no stdin, and with stdout and stderr to /dev/null: the command writes its own log files.
+The pid is written to <pid-file>. macOS has no setsid command, so this does what setsid does.
+"""
+import os
+import subprocess
+import sys
+
+pid_file, cwd, *command = sys.argv[1:]
+process = subprocess.Popen(
+    command,
+    cwd=cwd,
+    stdin=subprocess.DEVNULL,
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+    start_new_session=True,
+    close_fds=True,
+)
+with open(pid_file, "w", encoding="utf-8") as handle:
+    handle.write(str(process.pid) + "\n")
+print(f"started pid {process.pid} in a new session (pgid {os.getpgid(process.pid)})")

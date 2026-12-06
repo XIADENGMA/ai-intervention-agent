@@ -1,0 +1,17 @@
+`--print-config` on a config that does not parse, on both programs (round 14, Muse Wonder 1.0 in its garbage table).
+Made by evidence/final/scripts/r14-print-config-errors.py.txt. Three texts: an unclosed table, a key twice, and a value of the wrong type. For each program it prints the exit code, the size of stdout and the whole stderr, with the time of each log line.
+The stdout and the exit code are equal in all three. The stderr is not: the Rust program writes the line format of `tracing` (an RFC 3339 time in UTC, the level, the module) and the error text of `toml_edit`; the oracle writes its own line format (a local time, a dash, the logger name, the level) and the error text of `tomlkit`. The contract harness does not compare stderr (`decisions/mcp-wire.tsv:6`). A value of the wrong type prints nothing on either side.
+The Rust side is the release build of the tip of the branch (sha256 of the binary begins 8a5e0e34; the product source is the same as at commit 3772a2e8). The other side is the Python oracle, the tag python-oracle-final (a1ce4af2). Both servers listen on 127.0.0.1 only, each with its own state folder.
+
+## unclosed table
+rust: exit 0, stdout 2355 bytes, stderr: '2026-12-06T16:59:02.310792Z ERROR ai_intervention_agent::config::manager: 加载配置文件失败: <state>/config.toml: unclosed table, expected `]` at line 1 col 8\n2026-12-06T16:59:02.310839Z  WARN ai_intervention_agent::config::manager: 先用默认配置运行，不会改写这个配置文件；修好并保存后会自动重新加载\n2026-12-06T16:59:02.310895Z ERROR ai_intervention_agent::config::manager_netsec: 读取 network_security 配置失败，又没有上一份可用的配置，按最保守的方式运行：只监听本机（127.0.0.1）、只放行本机访问。<state>/config.toml 修好后访问控制自动恢复，监听地址在下次启动服务时恢
+oracle: exit 0, stdout 2355 bytes, stderr: "2026-12-07 00:59:02,690 - ai_intervention_agent.config_manager - ERROR - 加载配置文件失败: <state>/config.toml: Unexpected character: '\\n' at line 1 col 7\n2026-12-07 00:59:02,690 - ai_intervention_agent.config_manager - WARNING - 先用默认配置运行，不会改写这个配置文件；修好并保存后会自动重新加载\n2026-12-07 00:59:02,725 - ai_intervention_agent.config_modules.network_security - ERROR - 读取 network_security 配置失败，又没有上一份可用的配置，按最保守的方式运行：只监听本机（127.0.0.1）、只放行本机访问。<state>/config.toml 修好后访问控制自动恢复，监听地
+stdout equal: True
+## duplicated key
+rust: exit 0, stdout 2355 bytes, stderr: '2026-12-06T16:59:02.854101Z ERROR ai_intervention_agent::config::manager: 加载配置文件失败: <state>/config.toml: duplicate key at line 3 col 1\n2026-12-06T16:59:02.854144Z  WARN ai_intervention_agent::config::manager: 先用默认配置运行，不会改写这个配置文件；修好并保存后会自动重新加载\n2026-12-06T16:59:02.854201Z ERROR ai_intervention_agent::config::manager_netsec: 读取 network_security 配置失败，又没有上一份可用的配置，按最保守的方式运行：只监听本机（127.0.0.1）、只放行本机访问。<state>/config.toml 修好后访问控制自动恢复，监听地址在下次启动服务时恢复: duplicate ke
+oracle: exit 0, stdout 2355 bytes, stderr: '2026-12-07 00:59:03,266 - ai_intervention_agent.config_manager - ERROR - 加载配置文件失败: <state>/config.toml: Key "port" already exists. at line 3 col 0\n2026-12-07 00:59:03,266 - ai_intervention_agent.config_manager - WARNING - 先用默认配置运行，不会改写这个配置文件；修好并保存后会自动重新加载\n2026-12-07 00:59:03,304 - ai_intervention_agent.config_modules.network_security - ERROR - 读取 network_security 配置失败，又没有上一份可用的配置，按最保守的方式运行：只监听本机（127.0.0.1）、只放行本机访问。<state>/config.toml 修好后访问控制自动恢复，监听地址
+stdout equal: True
+## wrong type
+rust: exit 0, stdout 2355 bytes, stderr: ''
+oracle: exit 0, stdout 2355 bytes, stderr: ''
+stdout equal: True

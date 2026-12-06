@@ -1,0 +1,24 @@
+# original first line: #!/usr/bin/env python3
+"""Round 14: `--print-config` on a config that does not parse, on both programs (Muse Wonder 1.0, garbage table).
+
+Prints the exit code, stdout (cut) and stderr of each program for four texts: an unclosed table, a duplicated key, a
+value of the wrong type, and a bad Bark URL. The timestamps stay in, so the format of the log line shows.
+"""
+import sys
+
+sys.path.insert(0, "/private/tmp/k02")
+import pair
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+TEXTS = {
+    "unclosed table": "[web_ui\n",
+    "duplicated key": "[web_ui]\nport = 1\nport = 2\n",
+    "wrong type": '[web_ui]\nport = "abc"\n',
+}
+
+for name, text in TEXTS.items():
+    rust, oracle = pair.print_config(repo=REPO, work=f"/private/tmp/k02/r14-print-config/{name.replace(' ', '-')}", config_text=text)
+    print(f"## {name}")
+    for kind, result in (("rust", rust), ("oracle", oracle)):
+        print(f"{kind}: exit {result[0]}, stdout {len(result[1])} bytes, stderr: {result[2]!r}")
+    print("stdout equal:", rust[1] == oracle[1])

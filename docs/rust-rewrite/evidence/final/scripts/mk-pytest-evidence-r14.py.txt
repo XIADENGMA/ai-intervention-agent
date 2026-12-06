@@ -1,0 +1,106 @@
+# original first line: #!/usr/bin/env python3
+"""Write evidence/final/firefox/pytest-whole-r14.txt: the whole Python test run on the tree of round 14.
+
+usage: mk-pytest-evidence-r14.py <worktree-to-write-in> <the commit that the tree is built on> <short note about the tree>
+
+Inputs (all in /private/tmp, made by hand with the commands that the file prints):
+  pytest-r14.log      the whole run on the tree (the commit of round 13 plus the changes of round 14, all staged)
+  collect-r13c.txt    pytest --collect-only -q on 40dfe6a4 (the worktree review14a-muse, which is detached on that commit)
+  collect-r14.txt     the same on the tree of round 14
+The output has no trailing white space and one final line break (the hooks of the repository would change it).
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+WORK = Path(sys.argv[1])
+BASE = sys.argv[2]
+NOTE = sys.argv[3]
+OUT = WORK / "docs/rust-rewrite/evidence/final/firefox/pytest-whole-r14.txt"
+LOG = Path("/private/tmp/pytest-r14.log").read_text(encoding="utf-8").splitlines()
+OLD = Path("/private/tmp/collect-r13c.txt").read_text(encoding="utf-8").splitlines()
+NEW = Path("/private/tmp/collect-r14.txt").read_text(encoding="utf-8").splitlines()
+
+
+def ids(lines: list[str]) -> set[str]:
+    return {line for line in lines if "::" in line}
+
+
+def total(lines: list[str]) -> int:
+    for line in lines:
+        m = re.match(r"(\d+) tests collected", line)
+        if m:
+            return int(m.group(1))
+    raise SystemExit("no collected line")
+
+
+old_ids, new_ids = ids(OLD), ids(NEW)
+added = sorted(new_ids - old_ids)
+removed = sorted(old_ids - new_ids)
+assert not removed, removed
+assert len(added) == total(NEW) - total(OLD), (len(added), total(NEW), total(OLD))
+
+summary = next(line for line in reversed(LOG) if re.match(r"\d+ passed", line))
+done = re.fullmatch(r"(\d+) passed, (\d+) skipped, (\d+) subtests passed in ([\d.]+s \(.*\))", summary)
+assert done, summary
+passed, skipped_count = int(done.group(1)), int(done.group(2))
+assert LOG[-1] == "pytest exit 0", LOG[-1]
+skipped = [line for line in LOG if line.startswith("SKIPPED")]
+assert len(skipped) == skipped_count == 3, skipped
+flagged = [line for line in LOG if re.search(r"warning|error|fail", line, re.I)]
+assert not flagged, flagged
+assert passed + skipped_count == total(NEW), (passed, skipped_count, total(NEW))
+
+kinds = Counter()
+for item in added:
+    if item.startswith("tests/test_browser_scripts_firefox.py::"):
+        kinds["guard tests"] += 1
+    elif item.startswith("tests/test_rust_rewrite_evidence_is_tracked.py::"):
+        kinds["tracked tests"] += 1
+    elif item.startswith("tests/test_markdown_pages_keep_a_clean_heading_outline.py::"):
+        kinds["heading-outline checks of new pages"] += 1
+    else:
+        kinds["other"] += 1
+kinds_text = ", ".join(f"{count} {name}" for name, count in kinds.items())
+
+text = f"""The whole Python test run on the tree of round 14: {NOTE}.
+
+Machine: Apple M3 Max, macOS 27.2.1, arm64. The tree had the real node_modules (a link to the node_modules of the branch tree), so
+the tests that use acorn ran and did not skip. Every file of the round was staged (the only path that git status showed as untracked
+was the link node_modules) and the run came before the commit. After the run only this file was written again, from the log of the run.
+No test reads it, and nothing that a test reads changed after the run.
+
+Command (in the worktree, with the tools environment and no sync):
+
+    UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1 PYTHONDONTWRITEBYTECODE=1 \\
+      uv run --no-sync pytest -q -rs -o log_cli=false -n 4 --dist=loadfile -p no:cacheprovider
+
+Result: {summary}
+Lines of the log that hold "warning", "error" or "fail" (case does not matter): none.
+
+The earlier whole run, on the tree of round 13 (the commit {BASE} has the same tests), was 6418 passed and 3 skipped (pytest-whole-r13.txt). The two collections below say where the {len(added)} more come from.
+Both ran as "pytest --collect-only -q -p no:cacheprovider tests".
+
+    tests collected at {BASE}: {total(OLD)}  (6418 passed + 3 skipped in the earlier run)
+    tests collected on the tree of round 14: {total(NEW)}  ({passed} passed + {skipped_count} skipped)
+    ids that the later collection has and the earlier one lacks: {len(added)}
+    ids that the earlier collection has and the later one lacks: {len(removed)}
+
+The {len(added)} new ids:
+
+""" + "\n".join(f"    {item}" for item in added) + f"""
+
+By kind: {kinds_text}. Commits that only add a page to the records add one heading-outline id for each page.
+
+The log of the run (the progress lines show dots, and u for a subtest that passed):
+
+""" + "\n".join(f"    {line}" for line in LOG)
+
+text = "\n".join(line.rstrip(" \t") for line in text.split("\n")).rstrip("\n") + "\n"
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT.write_text(text, encoding="utf-8")
+print(f"wrote {OUT} ({len(text.splitlines())} lines)")

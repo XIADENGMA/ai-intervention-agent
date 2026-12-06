@@ -1,0 +1,37 @@
+Malformed HTTP, sent from the wire to both servers: 30 inputs, the ones in the garbage tables of the three reviewers of round 14 and the limits of the header count.
+Made by evidence/final/scripts/r14-garbage.py.txt with the harness evidence/final/scripts/pair.py.txt. One raw request on a fresh connection to each server, 0.2 s apart (the oracle allows 10 requests per second to one client).
+Each line: the status line and the size of the body of the Rust server, then the same of the oracle. `no reply` means that nothing came back in 2.5 s.
+'same' is the same status line and the same size of the body: 3 of 30. In 5 of the 27 lines that differ, only the case of the reason phrase differs (Bad Request and BAD REQUEST) and the status code and the size of the body are equal. The rest are the inputs that hyper or the parser of Werkzeug refuses and the other one does not, and the text of the refusal.
+The Rust side is the release build of the tip of the branch (sha256 of the binary begins 8a5e0e34; the product source is the same as at commit 3772a2e8). The other side is the Python oracle, the tag python-oracle-final (a1ce4af2). Both servers listen on 127.0.0.1 only, each with its own state folder.
+
+differ | HTTP version 9.9 | rust: HTTP/1.1 400 Bad Request [body 18 B] | oracle: HTTP/1.1 505 Invalid HTTP version (9.9) [body 340 B]
+differ | request line is one word | rust: HTTP/1.1 400 Bad Request [body 0 B] | oracle: HTTP/1.1 400 Bad request syntax ('GARBAGE') [body 362 B]
+differ | Host is another name | rust: HTTP/1.1 400 Bad Request [body 130 B] | oracle: HTTP/1.1 400 BAD REQUEST [body 130 B]
+differ | Host with a bad port | rust: HTTP/1.1 400 Bad Request [body 135 B] | oracle: HTTP/1.1 400 BAD REQUEST [body 135 B]
+differ | two Host headers | rust: HTTP/1.1 400 Bad Request [body 141 B] | oracle: HTTP/1.1 400 BAD REQUEST [body 141 B]
+differ | Content-Length -5 on GET | rust: HTTP/1.1 400 Bad Request [body 0 B] | oracle: HTTP/1.1 200 OK [body 34 B]
+differ | Content-Length abc on GET | rust: HTTP/1.1 400 Bad Request [body 0 B] | oracle: HTTP/1.1 200 OK [body 34 B]
+same   | Content-Length twice, equal | rust: HTTP/1.1 200 OK [body 34 B] | oracle: HTTP/1.1 200 OK [body 34 B]
+differ | Content-Length twice, different | rust: HTTP/1.1 400 Bad Request [body 0 B] | oracle: HTTP/1.1 200 OK [body 34 B]
+same   | Content-Length and chunked | rust: HTTP/1.1 200 OK [body 34 B] | oracle: HTTP/1.1 200 OK [body 34 B]
+differ | chunk size ZZZ | rust: HTTP/1.1 400 Bad Request [body 143 B] | oracle: HTTP/1.1 400 BAD REQUEST [body 143 B]
+differ | Transfer-Encoding gzip | rust: HTTP/1.1 400 Bad Request [body 0 B] | oracle: HTTP/1.1 400 BAD REQUEST [body 143 B]
+differ | transfer-encoding CHUNKED (a valid body) | rust: HTTP/1.1 400 Bad Request [body 99 B] | oracle: HTTP/1.1 400 BAD REQUEST [body 99 B]
+differ | NUL byte in a header value | rust: HTTP/1.1 400 Bad Request [body 0 B] | oracle: HTTP/1.1 200 OK [body 34 B]
+differ | header line without a colon | rust: HTTP/1.1 400 Bad Request [body 0 B] | oracle: HTTP/1.1 200 OK [body 34 B]
+differ | space before the colon | rust: HTTP/1.1 400 Bad Request [body 0 B] | oracle: HTTP/1.1 200 OK [body 34 B]
+same   | 99 headers in all | rust: HTTP/1.1 200 OK [body 34 B] | oracle: HTTP/1.1 200 OK [body 34 B]
+differ | 100 headers in all | rust: HTTP/1.1 200 OK [body 34 B] | oracle: HTTP/1.1 431 Too many headers [body 333 B]
+differ | 101 headers in all | rust: HTTP/1.1 431 Request Header Fields Too Large [body 0 B] | oracle: HTTP/1.1 431 Too many headers [body 333 B]
+differ | 122 headers in all | rust: HTTP/1.1 431 Request Header Fields Too Large [body 0 B] | oracle: HTTP/1.1 431 Too many headers [body 333 B]
+differ | space in the request target | rust: HTTP/1.1 400 Bad Request [body 18 B] | oracle: HTTP/1.1 400 Bad request syntax ('GET /api/heal th HTTP/1.1') [body 380 B]
+differ | NUL byte in the path | rust: HTTP/1.1 400 Bad Request [body 18 B] | oracle: HTTP/1.1 404 NOT FOUND [body 38 B]
+differ | blank line before the request line | rust: HTTP/1.1 200 OK [body 34 B] | oracle: no reply
+differ | request line ends in a bare CR | rust: HTTP/1.1 400 Bad Request [body 0 B] | oracle: HTTP/1.1 400 Bad request version ('127.0.0.1') [body 365 B]
+differ | HTTP/2 preface | rust: no reply | oracle: HTTP/1.1 505 Invalid HTTP version (2.0) [body 340 B]
+differ | lower case request line | rust: HTTP/1.1 400 Bad Request [body 18 B] | oracle: HTTP/1.1 400 Bad request version ('http/1.1') [body 364 B]
+differ | Upgrade: websocket on a plain route | rust: HTTP/1.1 200 OK [body 34 B] | oracle: HTTP/1.1 400 BAD REQUEST [body 167 B]
+differ | empty method | rust: HTTP/1.1 400 Bad Request [body 18 B] | oracle: HTTP/1.1 400 Bad HTTP/0.9 request type ('/api/health') [body 373 B]
+differ | Content-Length wider than 64 bits | rust: HTTP/1.1 400 Bad Request [body 0 B] | oracle: HTTP/1.1 200 OK [body 34 B]
+differ | HTTP/1.0 without Host | rust: HTTP/1.0 200 OK [body 34 B] | oracle: HTTP/1.1 200 OK [body 34 B]
+3 of 30 cases give the same status line and body size

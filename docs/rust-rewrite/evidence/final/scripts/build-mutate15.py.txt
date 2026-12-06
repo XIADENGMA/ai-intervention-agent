@@ -1,0 +1,103 @@
+# original first line: #!/usr/bin/env python3
+"""Build mutate15.py from mutate14.py, fixes15-block.txt and mutants15-block.txt (round 14: the answer to the fifth review).
+
+fixes15-block.txt holds the mutants of earlier rounds whose text to change moved in the test file (a new anchor, same
+idea); each one replaces the entry of the same name. mutants15-block.txt holds the new mutants and is added at the end of
+the list. Two sets are made here and not written by hand: a copy for the launch rule of each new mutant of the
+destructuring helper (the helper serves two rules, and the test of each rule has to see the change), and one mutant for
+each character that the page rule reads after the name of the page.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+K = Path("/private/tmp/k02")
+text = (K / "mutate14.py").read_text(encoding="utf-8")
+fixes = (K / "fixes15-block.txt").read_text(encoding="utf-8")
+block = (K / "mutants15-block.txt").read_text(encoding="utf-8")
+
+
+def entries(source: str) -> list[tuple[str, str]]:
+    "The (name, text) of each entry that starts a line with `    (\"`."
+    found: list[tuple[str, list[str]]] = []
+    for line in source.split("\n"):
+        start = re.match(r'    \("(.*?)", ', line)
+        if start:
+            found.append((start[1], [line]))
+        elif found and not line.startswith("    #") and line != "":
+            found[-1][1].append(line)
+    return [(name, "\n".join(lines) + "\n") for name, lines in found]
+
+
+replaced = 0
+for name, entry in entries(fixes):
+    opening = re.compile(r'^    \("' + re.escape(name) + r'", ', re.M)
+    starts = list(opening.finditer(text))
+    if len(starts) != 1:
+        sys.exit(f"the entry {name!r} is not there exactly once ({len(starts)})")
+    start = starts[0].start()
+    ending = re.compile(r"\), [A-Z_0-9]+\),\n").search(text, start)
+    if ending is None:
+        sys.exit(f"no end for {name!r}")
+    text = text[:start] + entry + text[ending.end() :]
+    replaced += 1
+
+# a copy of each new mutant of the helper, for the test of the launch rule
+launch_copies = ""
+for name, entry in entries(block):
+    if name.startswith("the destructuring rules") and entry.rstrip().endswith(", FETCH_RULE),"):
+        copy = entry.replace(f'("{name}", ', f'("{name} (the launch rule)", ', 1)
+        copy = copy.rstrip()[: -len("FETCH_RULE),")] + "LAUNCH_RULE),\n"
+        launch_copies += copy
+if not launch_copies:
+    sys.exit("no copy for the launch rule was made")
+block = block.rstrip("\n") + "\n" + launch_copies
+
+closing = "]\n\nCHARS = "
+if text.count(closing) != 1:
+    sys.exit("the end of the list is not there exactly once")
+text = text.replace(closing, block + closing)
+
+anchor = 'DESTRUCT = "test_the_destructuring_rules_read_one_nested_level_and_no_deeper"\n'
+if text.count(anchor) != 1:
+    sys.exit("DESTRUCT not there exactly once")
+text = text.replace(anchor, anchor + 'LIMITS_KEPT = "test_the_destructuring_rules_keep_these_limits"\n')
+
+loop = '''
+# the characters that the page rule reads after the name of the page (a member, an index, a call, a template, an operator)
+PAGE_CLASS = r"[.\\[(`+\\-*/%<>=!&|?^]"
+PAGE_TOKENS = {
+    ".": "a dot (a member)", r"\\[": "a bracket (an index)", "(": "a parenthesis (a call)", "`": "a backquote (a template)",
+    "+": "a plus sign", r"\\-": "a minus sign", "*": "a star", "/": "a slash", "%": "a percent sign", "<": "a less-than sign",
+    ">": "a greater-than sign", "=": "an equals sign", "!": "an exclamation mark", "&": "an ampersand", "|": "a bar",
+    "?": "a question mark", "^": "a caret",
+}
+for token, word in PAGE_TOKENS.items():
+    mutated = "[" + PAGE_CLASS[1:-1].replace(token, "", 1) + "]"
+    MUTATIONS.append((f"the page rule reads {word} after the name as the end of the source", T, swap(PAGE_CLASS, mutated), FETCH_RULE))
+
+'''
+marker = '\nif "--check" in sys.argv:'
+if text.count(marker) != 1:
+    sys.exit("the check marker is not there exactly once")
+text = text.replace(marker, loop + marker[1:])
+
+old_doc = text[text.index('"""Mutation proof') : text.index("usage: mutate14.py")]
+new_doc = '''"""Mutation proof of tests/test_browser_scripts_firefox.py, round 14 (the endings of the destructuring rules, a loop
+head and a parameter list; the source of a destructuring, the name of the page and nothing after it; the holder of the
+paste rule read from the declaration; the symmetric limit of the stripper; the pinned limits of the destructuring rules;
+and everything that the rounds before had).
+
+'''
+text = text.replace(old_doc, new_doc)
+text = text.replace("usage: mutate14.py", "usage: mutate15.py")
+text = text.replace("/private/tmp/mut-tree-14", "/private/tmp/mut-tree-15").replace("mut-tree-14-", "mut-tree-15-")
+for leftover in ("mutate14", "mut-tree-14"):
+    if leftover in text:
+        sys.exit(f"{leftover} is still in the text")
+
+Path(K / "mutate15.py").write_text(text, encoding="utf-8")
+print("written", len(text.splitlines()), "lines;", replaced, "entries replaced;", len(entries(launch_copies)), "launch copies")

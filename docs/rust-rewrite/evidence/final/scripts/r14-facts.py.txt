@@ -1,0 +1,142 @@
+# original first line: #!/usr/bin/env python3
+"""Round 14: collect the numbers that the records of round 14 quote, from the evidence files, and write them to
+/private/tmp/k02/r14-facts.json. The scripts that write the decision rows, the README and the audit read that file.
+
+usage: r14-facts.py <worktree>
+
+Reads (in the worktree): evidence/final/firefox/mutation-proof.txt (the proof of round 14, installed),
+evidence/final/firefox/superseded/mutation-proof-round13.txt, evidence/final/firefox/tracked-test-control.txt,
+evidence/final/firefox/tracked-check.txt, evidence/final/firefox/pytest-whole-r14.txt, the tracked check script
+(EXTENSIONS and NOT_FILES) and the garbage evidence of part B.
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FF = ROOT / "docs/rust-rewrite/evidence/final/firefox"
+PB = ROOT / "docs/rust-rewrite/evidence/final/product-review14"
+facts: dict = {}
+
+
+def proof(path: Path) -> dict:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    base = re.fullmatch(r"baseline: exit 0, (\d+) passed in [\d.]+s", lines[0])
+    last = re.fullmatch(r"after all restores: exit 0, (\d+) passed in [\d.]+s", lines[-1])
+    assert base and last, (lines[0], lines[-1])
+    red = [line for line in lines[1:-1] if line.startswith("red: ")]
+    other = [line for line in lines[1:-1] if not line.startswith("red: ")]
+    assert not other, other[:3]
+    assert all(line.endswith("restore exact: True") for line in red)
+    names = [re.match(r"red: (.*) \((?:[^()]*)\); failed tests:", line)[1] for line in red]
+    counts = Counter(names)
+    return {
+        "tests_before": int(base[1]),
+        "tests_after": int(last[1]),
+        "red": len(red),
+        "distinct": len(counts),
+        "repeated": sorted(name for name, count in counts.items() if count > 1),
+        "names": names,
+    }
+
+
+new = proof(FF / "mutation-proof.txt")
+old = proof(FF / "superseded/mutation-proof-round13.txt")
+gone = sorted(set(old["names"]) - set(new["names"]))
+added = [name for name in new["names"] if name not in set(old["names"])]
+facts["proof"] = {
+    "red": new["red"],
+    "tests_before": new["tests_before"],
+    "tests_after": new["tests_after"],
+    "distinct": new["distinct"],
+    "repeated": new["repeated"],
+    "old_red": old["red"],
+    "old_distinct": old["distinct"],
+    "old_repeated": old["repeated"],
+    "gone": gone,
+    "added": len(added),
+}
+assert not gone, gone
+
+controls = (FF / "tracked-test-control.txt").read_text(encoding="utf-8")
+control_numbers = sorted({int(m[1]) for m in re.finditer(r"^## (\d+)\. ", controls, re.M)})
+facts["controls"] = {"count": len(control_numbers), "numbers": control_numbers}
+
+check = (FF / "tracked-check.txt").read_text(encoding="utf-8")
+done = re.search(
+    r"checked (\d+) named paths that exist on the disk; (\d+) are not tracked; (\d+) names match no tracked path and are not listed; (\d+) names are listed as no files; (\d+) listed names are stale",
+    check,
+)
+assert done, check[-300:]
+facts["check"] = {
+    "named": int(done[1]),
+    "untracked": int(done[2]),
+    "unmatched": int(done[3]),
+    "listed": int(done[4]),
+    "stale": int(done[5]),
+}
+
+pytest = (FF / "pytest-whole-r14.txt").read_text(encoding="utf-8")
+result = re.search(r"^Result: (\d+) passed, (\d+) skipped, (\d+) subtests passed in ([\d.]+)s \((.*)\)$", pytest, re.M)
+assert result, pytest[:600]
+facts["pytest"] = {
+    "passed": int(result[1]),
+    "skipped": int(result[2]),
+    "subtests": int(result[3]),
+    "seconds": result[4],
+    "clock": result[5],
+}
+more = re.search(r"ids that the later collection has and the earlier one lacks: (\d+)", pytest)
+facts["pytest"]["new_ids"] = int(more[1])
+kinds = re.search(r"^By kind: (.*)\. Commits that only add", pytest, re.M)
+facts["pytest"]["kinds"] = kinds[1] if kinds else ""
+
+tree = ast.parse((ROOT / "docs/rust-rewrite/evidence/final/scripts/tracked-check.py.txt").read_text(encoding="utf-8"))
+consts = {
+    node.targets[0].id: ast.literal_eval(node.value)
+    for node in tree.body
+    if isinstance(node, ast.Assign)
+    and isinstance(node.targets[0], ast.Name)
+    and node.targets[0].id in ("EXTENSIONS", "NOT_FILES")
+}
+facts["extensions"] = len(consts["EXTENSIONS"])
+facts["not_files"] = len(consts["NOT_FILES"])
+
+garbage = (PB / "garbage-http.txt").read_text(encoding="utf-8")
+total = re.search(r"(\d+) inputs", garbage)
+same = re.search(r"size of the body: (\d+) of (\d+)\.", garbage)
+case = re.search(r"In (\d+) of the (\d+) lines that differ", garbage)
+assert total and same and case, garbage[:900]
+facts["garbage"] = {
+    "inputs": int(total[1]),
+    "same": int(same[1]),
+    "differ": int(case[2]),
+    "case_only": int(case[1]),
+}
+assert facts["garbage"]["same"] + facts["garbage"]["differ"] == facts["garbage"]["inputs"] == int(same[2])
+tasks = (PB / "tasks-grid.txt").read_text(encoding="utf-8")
+grid = re.search(r"a grid of (\d+) bodies", tasks)
+grid_done = re.search(r"^cases (\d+), differing (\d+)$", tasks, re.M)
+assert grid_done and grid_done[1] == grid[1] if grid else False
+sse = (PB / "sse-resume.txt").read_text(encoding="utf-8")
+sse_done = re.search(r"cases (\d+), with at least one event frame (\d+), differing (\d+)", sse)
+static = (PB / "static-routes.txt").read_text(encoding="utf-8")
+static_done = re.search(r"^done (\d+)$", static, re.M)
+assert grid and sse_done and static_done
+facts["probes"] = {
+    "tasks_cases": int(grid[1]),
+    "tasks_differing": int(grid_done[2]),
+    "sse_cases": int(sse_done[1]),
+    "sse_differing": int(sse_done[3]),
+    "static_differing": int(static_done[1]),
+}
+
+Path("/private/tmp/k02/r14-facts.json").write_text(json.dumps(facts, indent=1) + "\n", encoding="utf-8")
+print(json.dumps({k: v for k, v in facts.items() if k != "proof"}, indent=None)[:400])
+print({k: v for k, v in facts["proof"].items() if k not in ("gone",)})

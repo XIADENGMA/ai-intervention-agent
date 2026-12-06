@@ -1,0 +1,7 @@
+The event stream with a resume position, on both servers (round 14).
+Made by evidence/final/scripts/r14-own-sse.py.txt. 35 values (empty, negative, a sign, a space, a tab, digits of other scripts, a number wider than 64 bits, NaN, hexadecimal, underscores) each as the query `last_event_id`, as the header `Last-Event-ID`, as both, and as an empty query with the header (the values that a header cannot carry are left out of the header forms). Then six other spellings of the parameter (a repeated one, `Last_Event_Id`, `last-event-id`, `lastEventId`, `after_id`, `last_event_id[]`), and HEAD and OPTIONS. The callback of the stream registers on the first connection to `/api/events`, so the probe connects first and creates tasks after. It compares the status, whether the first comment arrives, and the list of event ids, names and data that arrive in the time of the read.
+The Rust side is the release build of the tip of the branch (sha256 of the binary begins 8a5e0e34; the product source is the same as at commit 3772a2e8). The other side is the Python oracle, the tag python-oracle-final (a1ce4af2). Both servers listen on 127.0.0.1 only, each with its own state folder.
+
+baseline rust : HTTP/1.1 200 OK 4 [('2', 'task_changed'), ('3', 'task_changed'), ('4', 'task_changed'), ('5', 'task_changed')]
+baseline oracle: HTTP/1.1 200 OK 4 [('2', 'task_changed'), ('3', 'task_changed'), ('4', 'task_changed'), ('5', 'task_changed')]
+cases 136, with at least one event frame 72, differing 0

@@ -1,0 +1,100 @@
+# original first line: #!/usr/bin/env python3
+"""My own cross-check of round 14 (POST /api/tasks and the routes of one task): a grid of field values on both servers."""
+import json
+import sys
+
+sys.path.insert(0, "/private/tmp/k02")
+import pair
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+JSON = {"Content-Type": "application/json"}
+BASE = {"task_id": "t1", "prompt": "hi"}
+
+TASK_IDS = ["a1", "任务-1", "a/b", "a b", " a ", "", "   ", "x" * 64, "x" * 65, "x" * 128, "x" * 129, "x" * 300, "1", "-1", "a\x00b",
+            "a\nb", "A", "..", "../x", "%2e%2e", "a%2Fb", "é", "e\u0301", "😀", "\u202eabc", "a\u200bb", "con", "t.json", "a;b", "a?b", "a#b",
+            "ａ", "task:1", "a\\b", "~", "null", "None", "true", "0", "00", "a" * 1000]
+PROMPTS = ["hi", "", None, 5, 1.5, True, ["a"], {"a": 1}, "x" * 10_000, "x" * 100_000, "x" * 1_000_000, "😀" * 1000, "a\x00b", "a\r\nb", "<script>alert(1)</script>",
+           "![x](/etc/passwd)", "![x](file:///etc/passwd)", "```\ncode\n```", "\ud800" if False else "ok", "  ", "\n"]
+OPTIONS = [None, [], ["a", "b"], ["a", 1], ["a", None], "a", {"a": 1}, ["a"] * 50, ["a"] * 200, ["x" * 10_000], ["", "a"], ["a", "a"], [["a"]], [True], 5,
+           ["😀", "e\u0301"], ["a\nb"], [" a "], ["a"] * 10, ["a"] * 11, ["a"] * 100]
+DEFAULTS = [None, [], [True], [False, True], [True, True, True], ["a"], "x", 1, [1, 0], [None]]
+TIMEOUTS = [None, 0, 1, 2, 9, 10, 11, 239, 240, 241, 599, 600, 3599, 3600, 3601, 99999, 10**9, -1, -100, 1.5, 0.5, "5", "abc", True, False, 1e308, [5], {"a": 1}, 2**63, 2**64]
+STRFIELDS = [None, "", "x", "x" * 15, "x" * 16, "x" * 17, "x" * 100, "x" * 200, "x" * 201, "x" * 5000, 5, ["a"], "😀", "a\nb"]
+
+
+def cases():
+    for v in TASK_IDS:
+        yield f"task_id={v!r:.60}", {**BASE, "task_id": v}
+    for v in PROMPTS:
+        yield f"prompt={v!r:.60}", {**BASE, "prompt": v}
+    for v in OPTIONS:
+        yield f"options={v!r:.60}", {**BASE, "predefined_options": v}
+    for v in DEFAULTS:
+        yield f"defaults={v!r:.60}", {**BASE, "predefined_options": ["a", "b"], "predefined_options_defaults": v}
+    for v in TIMEOUTS:
+        yield f"timeout={v!r:.60}", {**BASE, "auto_resubmit_timeout": v}
+    for key in ("feedback_placeholder", "header_label", "loop_id", "loop_objective", "loop_phase", "success_criteria", "iteration_label"):
+        for v in STRFIELDS:
+            yield f"{key}={v!r:.40}", {**BASE, key: v}
+    yield "aliases", {"id": "t1", "message": "hi", "options": ["a"], "timeout": 30}
+    yield "alias-conflict", {"id": "t0", "task_id": "t1", "message": "m", "prompt": "hi"}
+    yield "extra-key", {**BASE, "zzz": 1}
+    yield "prompt_images-list", {**BASE, "prompt_images": [{"data": "aGk=", "mime_type": "image/png"}]}
+    yield "prompt_images-bad", {**BASE, "prompt_images": "x"}
+    yield "prompt_images-none", {**BASE, "prompt_images": None}
+
+
+def main(port_base: int, work: str) -> None:
+    diffs = []
+    ncase = 0
+    runs = 0
+    p = None
+    try:
+        for name, body in cases():
+            if p is None or ncase % 6 == 0:
+                if p is not None:
+                    p.__exit__(None, None, None)
+                runs += 1
+                p = pair.Pair(work=f"{work}/run{runs}", repo=REPO, port_base=port_base)
+                p.__enter__()
+            ncase += 1
+            raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            r, o = p.both("POST", "/api/tasks", headers=JSON, body=raw)
+            d = pair.diff(r, o)
+            task_id = body.get("task_id") if isinstance(body.get("task_id"), str) else None
+            follow = []
+            if r.status == 200 and o.status == 200 and task_id is not None:
+                tid = task_id.strip()
+                from urllib.parse import quote
+                q = quote(tid, safe="")
+                for step, method, path, kw in (
+                    ("get", "GET", f"/api/tasks/{q}", {}),
+                    ("list", "GET", "/api/tasks", {}),
+                    ("close", "POST", f"/api/tasks/{q}/close", {"headers": JSON, "body": b"{}"}),
+                ):
+                    rr, oo = p.both(method, path, **kw)
+                    dd = pair.diff(rr, oo)
+                    if dd:
+                        follow.append((step, dd))
+            if (r.status == 200) != (o.status == 200) and task_id is not None:
+                # One side made the task and the other did not (the case of an integer wider than 64 bits). Close it on
+                # both, so that the next case does not meet a task that only one side has.
+                from urllib.parse import quote as _quote
+
+                p.both("POST", f"/api/tasks/{_quote(task_id.strip(), safe='')}/close", headers=JSON, body=b"{}")
+            if d or follow:
+                diffs.append((name, r.status, o.status, d, follow))
+    finally:
+        if p is not None:
+            p.__exit__(None, None, None)
+    print(f"cases {ncase}, differing {len(diffs)}")
+    for name, rs, os_, d, follow in diffs:
+        print(f"-- {name}: rust={rs} oracle={os_}")
+        for line in d[:4]:
+            print("     ", line[:500])
+        for step, dd in follow[:3]:
+            print("     after", step, [x[:300] for x in dd[:3]])
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]), sys.argv[2])

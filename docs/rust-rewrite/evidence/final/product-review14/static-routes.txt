@@ -1,0 +1,5 @@
+Static files, 18 header sets (Accept-Encoding with weights, Range, If-Modified-Since, If-None-Match) on 15 paths, for GET and HEAD, on both servers, and a conditional request with the real ETag of each side (round 14).
+Made by evidence/final/scripts/r14-own-static.py.txt. A compressed body is decoded before the comparison, and the ETag of each side is used for its own conditional request. The last line is the number of pairs of a path and a method with a difference: `done 0` is none.
+The Rust side is the release build of the tip of the branch (sha256 of the binary begins 8a5e0e34; the product source is the same as at commit 3772a2e8). The other side is the Python oracle, the tag python-oracle-final (a1ce4af2). Both servers listen on 127.0.0.1 only, each with its own state folder.
+
+done 0

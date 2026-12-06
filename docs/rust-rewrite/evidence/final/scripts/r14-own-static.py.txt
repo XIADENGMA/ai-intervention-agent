@@ -1,0 +1,83 @@
+# original first line: #!/usr/bin/env python3
+"""My own cross-check of round 14 (static routes): the same request on the Rust server and on the oracle."""
+import sys
+sys.path.insert(0, "/private/tmp/k02")
+import pair
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+FILES = [
+    "/static/css/main.css",
+    "/static/css/prism.css",
+    "/static/js/prism.js",
+    "/static/js/marked.js",
+    "/static/js/tex-mml-chtml.js",
+    "/static/locales/en.json",
+    "/static/locales/_pseudo/pseudo.json",
+    "/static/lottie/checkmark.json",
+    "/sounds/deng.wav",
+    "/sounds/deng%5B%E5%99%94%5D.mp3",
+    "/static/js/output/chtml/fonts/woff-v2/MathJax_Main-Regular.woff",
+    "/favicon.ico",
+    "/manifest.webmanifest",
+    "/offline.html",
+    "/notification-service-worker.js",
+]
+HEADERS = [
+    {},
+    {"Accept-Encoding": "gzip"},
+    {"Accept-Encoding": "br"},
+    {"Accept-Encoding": "gzip, deflate, br"},
+    {"Accept-Encoding": "br;q=0, gzip"},
+    {"Accept-Encoding": "gzip;q=0.5, br;q=0.9"},
+    {"Accept-Encoding": "identity"},
+    {"Accept-Encoding": "*"},
+    {"Accept-Encoding": "zstd"},
+    {"Range": "bytes=0-9"},
+    {"Range": "bytes=-5"},
+    {"Range": "bytes=5-"},
+    {"Range": "bytes=0-0,5-9"},
+    {"Range": "bytes=999999999-"},
+    {"Range": "bytes=0-9", "Accept-Encoding": "br"},
+    {"If-Modified-Since": "Sun, 06 Dec 2099 00:00:00 GMT"},
+    {"If-None-Match": '"nope"'},
+    {"If-None-Match": "*"},
+]
+
+
+def main(port_base: int, work: str) -> None:
+    results = {}
+    with pair.Pair(work=work, repo=REPO, port_base=port_base) as p:
+        # learn the etags
+        for path in FILES:
+            for method in ("GET", "HEAD"):
+                for hdr in HEADERS:
+                    r, o = p.both(method, path, headers=hdr)
+                    d = pair.diff(r, o, compare_body=(method == "GET"))
+                    if d:
+                        results.setdefault((path, method), []).append((hdr, d, r.status, o.status))
+            # conditional with the real etag of each side: each server gets its own etag
+            r0, o0 = p.both("GET", path)
+            re_, oe_ = r0.header("etag"), o0.header("etag")
+            for label, rh, oh in (
+                ("own-etag", {"If-None-Match": re_} if re_ else None, {"If-None-Match": oe_} if oe_ else None),
+                ("own-etag-weak", {"If-None-Match": "W/" + re_} if re_ else None, {"If-None-Match": "W/" + oe_} if oe_ else None),
+                ("own-etag-list", {"If-None-Match": '"x", ' + re_} if re_ else None, {"If-None-Match": '"x", ' + oe_} if oe_ else None),
+            ):
+                if rh is None or oh is None:
+                    if (re_ is None) != (oe_ is None):
+                        results.setdefault((path, "etag-presence"), []).append(({}, [f"rust etag={re_} oracle etag={oe_}"], r0.status, o0.status))
+                    continue
+                r = p.rust.request("GET", path, headers=rh)
+                o = p.oracle.request("GET", path, headers=oh)
+                d = pair.diff(r, o)
+                if d:
+                    results.setdefault((path, "GET-" + label), []).append((rh, d, r.status, o.status))
+    for (path, method), items in results.items():
+        print(f"== {method} {path}: {len(items)} header sets differ")
+        for hdr, d, rs, os_ in items[:6]:
+            print("   ", hdr, f"rust={rs} oracle={os_}", d[:3])
+    print("done", len(results))
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]), sys.argv[2])

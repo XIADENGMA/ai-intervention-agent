@@ -1,0 +1,36 @@
+    # ---- round 14: the endings of the destructuring rules (a loop head, a parameter list), the source of a
+    # destructuring (the name and nothing after it), the holder of the paste rule, the symmetric limit (++), the
+    # pinned limits of the destructuring rules (the characters of the page rule are added by a loop below)
+    ("the destructuring rules no longer read a loop head with of", T, swap(r'''r"|(?:of|in)(?![\w$])"''', r'''r"|(?:in)(?![\w$])"'''), FETCH_RULE),
+    ("the destructuring rules no longer read a loop head with in", T, swap(r'''r"|(?:of|in)(?![\w$])"''', r'''r"|(?:of)(?![\w$])"'''), FETCH_RULE),
+    ("the destructuring rules read a word that starts with of or in after a pattern", T, swap(r'''r"|(?:of|in)(?![\w$])"''', r'''r"|(?:of|in)"'''), FETCH_RULE),
+    ("the destructuring rules no longer read a parameter list that ends in an arrow", T, swap(r'''\)\s*(?:\{|=>))"''', r'''\)\s*(?:\{))"'''), FETCH_RULE),
+    ("the destructuring rules no longer read a parameter list that ends in a brace", T, swap(r'''\)\s*(?:\{|=>))"''', r'''\)\s*(?:=>))"'''), FETCH_RULE),
+    ("the destructuring rules no longer read the parameters that follow a pattern", T, swap(r'''r"|(?:,[^;(){}]*)?\)\s*(?:\{|=>))"''', r'''r"|\)\s*(?:\{|=>))"'''), FETCH_RULE),
+    ("the destructuring rules read a call that is followed by a block as a parameter list", T, swap(r'''r"|(?:,[^;(){}]*)?\)\s*(?:\{|=>))"''', r'''r"|(?:,[^;{}]*)?\)\s*(?:\{|=>))"'''), FETCH_RULE),
+    ("the destructuring rules no longer read a parameter list at all", T, swap(r'''r"|(?:,[^;(){}]*)?\)\s*(?:\{|=>))"''', r'''r")"'''), FETCH_RULE),
+    ("the fetch rule checks the source of a parameter or a loop head too", T, swap('''match["assigned"] is None or ''', ""), FETCH_RULE),
+    ("the page rule reads a statement that starts with in or instanceof as the end of the source no more", T, swap(r'''(?:in|instanceof)(?![\w$])''', r'''(?:in|instanceof)'''), FETCH_RULE),
+    ("the page rule no longer reads in after the name", T, swap(r'''(?:in|instanceof)(?![\w$])''', r'''(?:instanceof)(?![\w$])'''), FETCH_RULE),
+    ("the page rule no longer reads instanceof after the name", T, swap(r'''(?:in|instanceof)(?![\w$])''', r'''(?:in)(?![\w$])'''), FETCH_RULE),
+    # the holder of the paste rule is read from the declaration
+    ("the paste rule reads the holder from the line of the constructor only", T, swap(r'''        holder = re.search(
+            r"(?:const|let|var)\s+(\w+)\s*=\s*$",
+            code[max(0, found.start() - 300) : found.start()],
+        )''', r'''        holder = re.match(
+            r"\s*(?:const|let|var)\s+(\w+)\s*=\s*$",
+            code[code.rfind("\n", 0, found.start()) + 1 : found.start()],
+        )'''), PASTE_RULE),
+    ("the paste rule reads no white space between the equals sign and the constructor", T, swap(r'''r"(?:const|let|var)\s+(\w+)\s*=\s*$"''', r'''r"(?:const|let|var)\s+(\w+)\s*=$"'''), PASTE_RULE),
+    ("the paste rule no longer reads a const holder", T, swap(r'''r"(?:const|let|var)\s+(\w+)\s*=\s*$"''', r'''r"(?:let|var)\s+(\w+)\s*=\s*$"'''), PASTE_RULE),
+    ("the paste rule no longer reads a let holder", T, swap(r'''r"(?:const|let|var)\s+(\w+)\s*=\s*$"''', r'''r"(?:const|var)\s+(\w+)\s*=\s*$"'''), PASTE_RULE),
+    ("the paste rule no longer reads a var holder", T, swap(r'''r"(?:const|let|var)\s+(\w+)\s*=\s*$"''', r'''r"(?:const|let)\s+(\w+)\s*=\s*$"'''), PASTE_RULE),
+    # the limit of the stripper that GLM named with no mutant of its own
+    ("a limit of the stripper that the stripper reads right (a prefix ++ before a regular expression)", T, swap('''    "++/'/.lastIndex; // c",\n''', '''    "n++ / 2; // c",\n'''), LIMITS),
+    # the limits of the destructuring rules, pinned by a test of their own
+    ("the launch rule lets a destructured connect of net pass", T, swap('''    found += [_line_at(text, m.start()) for m in CONNECT_DESTRUCTURED.finditer(code)]''', '''    found += [
+        _line_at(text, m.start())
+        for m in CONNECT_DESTRUCTURED.finditer(code)
+        if not re.match(r"\\s*net\\b", code[m.end() :])
+    ]'''), LIMITS_KEPT),
+    ("the fetch rule reads an array pattern", T, swap('''FETCH_DESTRUCTURED = _destructured("fetch")''', '''FETCH_DESTRUCTURED = re.compile(_destructured("fetch").pattern + r"|\\[[^\\[\\]]*\\bfetch\\b[^\\[\\]]*\\]\\s*=(?!=)")'''), LIMITS_KEPT),

@@ -1,0 +1,146 @@
+# original first line: #!/usr/bin/env python3
+"""Round 14: the forms that the reviewers of round 14 named, run through the rules of commit 40dfe6a4 and through the
+rules of the work tree. Writes docs/rust-rewrite/evidence/final/firefox/rule-forms-round14.txt.
+
+usage: r14-forms.py <worktree>
+
+The old rules are `git show 40dfe6a4:tests/test_browser_scripts_firefox.py`, loaded from a temporary copy. A form that
+the old rules let pass and that the new rules find is a problem that the round fixed. A form that both let pass, or both
+find, is a control."""
+
+import importlib.util
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+COMMIT = "40dfe6a4"
+
+
+def load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def main() -> int:
+    repo = Path(sys.argv[1]).resolve()
+    with tempfile.TemporaryDirectory(dir="/private/tmp") as tmp:
+        old_path = Path(tmp) / "guard_old.py"
+        shown = subprocess.run(
+            ["git", "-C", str(repo), "show", f"{COMMIT}:tests/test_browser_scripts_firefox.py"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        old_path.write_text(shown.stdout, encoding="utf-8")
+        old = load("guard_old", old_path)
+        new = load("guard_new", repo / "tests/test_browser_scripts_firefox.py")
+
+        def fetch(module, text):
+            return bool(module.member_fetches(text))
+
+        def launch(module, text):
+            return bool(module.other_browser_starts(text))
+
+        def paste(module, text):
+            return bool(module.unshadowed_clipboard_events(text))
+
+        shadow = (
+            'if (event.clipboardData !== transfer) Object.defineProperty(event, "clipboardData", { value: transfer });\n'
+            "target.dispatchEvent(event);\n"
+        )
+        # (finding, rule, form, should the rule find it)
+        cases = [
+            ("Muse N1, DeepSeek A3", fetch, "const { fetch } = window.first;", True),
+            ("Muse N1", fetch, "const { fetch } = self.first;", True),
+            ("Muse N1", fetch, "const { fetch } = globalThis.first;", True),
+            ("Muse N1, DeepSeek A3", fetch, "const { fetch } = window?.x;", True),
+            ("DeepSeek A3", fetch, "const { fetch } = window || route;", True),
+            ("DeepSeek A3", fetch, "const { fetch } = window[name];", True),
+            ("control: the page itself", fetch, "const { fetch } = window;", False),
+            ("control: the page itself", fetch, "const { fetch } = globalThis;", False),
+            ("control: the page itself", fetch, "const { fetch } = self;", False),
+            ("Muse N3, DeepSeek A1", fetch, "function g({ fetch }) { return fetch(u); }", True),
+            ("Muse N3, DeepSeek A1", fetch, "const g = ({ fetch }) => fetch(u);", True),
+            ("Muse N3, DeepSeek A1", fetch, "const g = async ({ a, fetch }, other) => fetch(u);", True),
+            ("Muse N3, DeepSeek A1", fetch, "try { go(); } catch ({ fetch }) { fetch(u); }", True),
+            ("Muse N3, DeepSeek A1", fetch, "for (const { fetch } of routes) await fetch(u);", True),
+            ("Muse N3, DeepSeek A1", fetch, "for (const { fetch } in routes) fetch(u);", True),
+            ("Muse N3, DeepSeek A1", fetch, "const o = { m({ fetch }) { return fetch(u); } };", True),
+            ("control: a call, no parameter list", fetch, "register({ fetch });", False),
+            ("control: a call, no parameter list", fetch, "register({ fetch }, other);", False),
+            ("control: a call, no parameter list", fetch, "if (isReady({ fetch })) { go(); }", False),
+            ("control: a call, no parameter list", fetch, "while (check({ fetch }, retries)) { go(); }", False),
+            ("control: an object that is no pattern", fetch, "const o = { fetch };", False),
+            ("control: an object that is no pattern", fetch, "const o = { fetch }\noffset();", False),
+            ("control: an object that is no pattern", fetch, "const o = { fetch }\ninclude();", False),
+            ("DeepSeek A2", launch, "async function start({ connect }) {}", True),
+            ("DeepSeek A2", launch, "const start = ({ connect }) => connect(endpoint);", True),
+            ("DeepSeek A2", launch, "try { go(); } catch ({ connect }) { connect(1); }", True),
+            ("DeepSeek A2", launch, "for (const { connect } of engines) await connect(endpoint);", True),
+            ("control: a socket of Node", launch, "const upstream = net.connect(port);", False),
+            ("control: a call, no parameter list", launch, "register({ connect });", False),
+            ("control: a call, no parameter list", launch, "if (isReady({ connect })) { go(); }", False),
+            (
+                "Muse N4",
+                paste,
+                'const event =\n  new ClipboardEvent("paste", { clipboardData: transfer });\n' + shadow,
+                False,
+            ),
+            (
+                "control: Muse N4, a wrong holder",
+                paste,
+                'const ev =\n  new ClipboardEvent("paste", { clipboardData: transfer });\n' + shadow,
+                True,
+            ),
+            (
+                "control: no shadow",
+                paste,
+                'const event = new ClipboardEvent("paste", { clipboardData: transfer });\n'
+                "target.dispatchEvent(event);\n",
+                True,
+            ),
+            # the limits that the round pinned: both versions agree, and the README says so
+            ("limit, GLM R1", launch, "const { connect } = net;\nconnect(port);", True),
+            ("limit, DeepSeek A4", fetch, "const { url, options = { fetch: true } } = cfg;", True),
+            ("limit, found while fixing", fetch, "function f({ fetch }, x = g()) {}", False),
+            ("limit, Muse guess", fetch, "const [fetch] = route;", False),
+        ]
+        rows = []
+        fixed = 0
+        wrong = 0
+        for finding, rule, form, expect in cases:
+            was = rule(old, form)
+            now = rule(new, form)
+            if now != expect:
+                wrong += 1
+            if was != now:
+                fixed += 1
+            shown_form = form.replace("\n", "\\n")
+            rows.append(
+                f"{'found' if was else 'passes':7} | {'found' if now else 'passes':7} | "
+                f"{'ok' if now == expect else 'WRONG':5} | {finding} | {rule.__name__} | {shown_form}"
+            )
+    out = [
+        f"The forms that the reviewers of round 14 named, through the rules of commit {COMMIT} and the rules now (round 14).",
+        "Made by evidence/final/scripts/r14-forms.py.txt. The old rules are the guard test of that commit, loaded from `git show`.",
+        "Columns: the old rules, the new rules, whether the new rules gave the wanted answer, the finding, the rule, the text.",
+        "A line whose first two columns differ is a form that the round changed. Passes and then found closes a hole of the old",
+        "rules. Found and then passes ends a refusal of good code (Muse N4). The lines named control or limit give the same answer",
+        "before and after, and the limits are the ones that `test_the_destructuring_rules_keep_these_limits` pins.",
+        "",
+        *rows,
+        "",
+        f"{len(cases)} forms, {fixed} answer differently now, {wrong} not as wanted.",
+    ]
+    target = repo / "docs/rust-rewrite/evidence/final/firefox/rule-forms-round14.txt"
+    target.write_text("\n".join(out) + "\n", encoding="utf-8")
+    print(out[-1])
+    return 1 if wrong else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

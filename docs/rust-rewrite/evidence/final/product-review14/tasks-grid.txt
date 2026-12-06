@@ -1,0 +1,9 @@
+POST /api/tasks and the routes of one task: a grid of 227 bodies on both servers (round 14).
+Made by evidence/final/scripts/r14-own-tasks.py.txt. The grid varies one field at a time: 41 for task_id, 21 for prompt, 21 for options, 10 for defaults, 30 for timeout, 14 for feedback_placeholder, 14 for header_label, 14 for loop_id, 14 for loop_objective, 14 for loop_phase, 14 for success_criteria, 14 for iteration_label, 6 for other forms. After a creation that both accepted it reads the task, lists the tasks and closes the task, and compares each answer.
+The one difference is an integer wider than 64 bits in the timeout (the row JSON of the table of known differences, D1). After such a case that only one side accepted the script closes the task on both, so that the next case does not meet a task that only one side has. (The first run of this probe did not do that and printed a second difference, the duplicate id of the next case.)
+The Rust side is the release build of the tip of the branch (sha256 of the binary begins 8a5e0e34; the product source is the same as at commit 3772a2e8). The other side is the Python oracle, the tag python-oracle-final (a1ce4af2). Both servers listen on 127.0.0.1 only, each with its own state folder.
+
+cases 227, differing 1
+-- timeout=18446744073709551616: rust=400 oracle=200
+      status: rust=400 oracle=200
+      body: rust='{"error": "请求体必须是合法的 JSON，并带上 Content-Type: application/json", "success": false}' (143 bytes) oracle='{"success": true, "task_id": "t1"}' (32 bytes)

@@ -1,0 +1,14 @@
+The status lines of 7 requests, and the first bytes of the event stream, of both servers from the wire (round 14).
+Made by evidence/final/scripts/r14-http10.py.txt. GLM 5.3 and Muse Wonder 1.0 wrote that an HTTP/1.0 request gets `HTTP/1.0` from the Rust server and `HTTP/1.1` from the oracle. DeepSeek V4.1 Flash wrote it the other way round. This file shows the first order is right.
+In each line of the first part the first answer is the Rust server and the second is the oracle.
+The Rust side is the release build of the tip of the branch (sha256 of the binary begins 8a5e0e34; the product source is the same as at commit 3772a2e8). The other side is the Python oracle, the tag python-oracle-final (a1ce4af2). Both servers listen on 127.0.0.1 only, each with its own state folder.
+
+HTTP/1.0, no Host -> ['HTTP/1.0 200 OK', 'HTTP/1.1 200 OK']
+HTTP/1.0, Host -> ['HTTP/1.0 200 OK', 'HTTP/1.1 200 OK']
+HTTP/1.1, Host -> ['HTTP/1.1 200 OK', 'HTTP/1.1 200 OK']
+HTTP/1.0, 404 -> ['HTTP/1.0 404 Not Found', 'HTTP/1.1 404 NOT FOUND']
+HTTP/1.1, 404 -> ['HTTP/1.1 404 Not Found', 'HTTP/1.1 404 NOT FOUND']
+HTTP/1.1, 405 -> ['HTTP/1.1 405 Method Not Allowed', 'HTTP/1.1 405 METHOD NOT ALLOWED']
+HTTP/1.1, 400 JSON -> ['HTTP/1.1 400 Bad Request', 'HTTP/1.1 400 BAD REQUEST']
+event stream, rust: status line b'HTTP/1.1 200 OK', body starts b'D\r\n: connected\n\n\r\n'
+event stream, oracle: status line b'HTTP/1.1 200 OK', body starts b'd\r\n: connected\n\n\r\n'

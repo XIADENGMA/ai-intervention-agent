@@ -1,0 +1,175 @@
+# original first line: #!/usr/bin/env python3
+"""Assemble evidence/final/product-review14 and the corpus file of the Firefox folder from the outputs of my probes.
+
+usage: mk-product-evidence-r14.py <worktree>
+
+Every probe prints to a file under /private/tmp/k02. This script puts a header on each output (what was asked, which
+script made it, on which build) and writes it into the records, with the same trimming that the hooks of the
+repository apply (the end of each line and the end of the file). Running it again writes the same files.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+SCRATCH = Path("/private/tmp/k02")
+PRODUCT = ROOT / "docs/rust-rewrite/evidence/final/product-review14"
+FIREFOX = ROOT / "docs/rust-rewrite/evidence/final/firefox"
+PRODUCT.mkdir(parents=True, exist_ok=True)
+
+BUILD = (
+    "The Rust side is the release build of the tip of the branch (sha256 of the binary begins 8a5e0e34; the product source is the "
+    "same as at commit 3772a2e8). The other side is the Python oracle, the tag python-oracle-final (a1ce4af2). "
+    "Both servers listen on 127.0.0.1 only, each with its own state folder."
+)
+
+
+def normalize(text: str) -> str:
+    "What the hooks trailing-whitespace and end-of-file-fixer make of a text file."
+    return "\n".join(line.rstrip(" \t") for line in text.split("\n")).rstrip("\n") + "\n"
+
+
+def garbage_counts() -> tuple[int, int, int]:
+    """(cases, cases with the same status line and body size, cases that differ only in the case of the reason phrase)."""
+    total = same = phrase_only = 0
+    for line in (SCRATCH / "r14-garbage.out").read_text(encoding="utf-8").splitlines():
+        parts = line.split(" | ")
+        if len(parts) != 4 or parts[0].strip() not in ("same", "differ"):
+            continue
+        total += 1
+        rust, oracle = parts[2].removeprefix("rust: "), parts[3].removeprefix("oracle: ")
+        if parts[0].strip() == "same":
+            same += 1
+        elif rust.lower() == oracle.lower():
+            phrase_only += 1
+    return total, same, phrase_only
+
+
+def task_groups() -> dict[str, int]:
+    "The number of bodies of each group of the grid of r14-own-tasks.py."
+    import importlib.util
+
+    sys.path.insert(0, str(SCRATCH))
+    spec = importlib.util.spec_from_file_location("r14_own_tasks", SCRATCH / "r14-own-tasks.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    groups: dict[str, int] = {}
+    for name, _ in module.cases():
+        key = name.split("=", 1)[0] if "=" in name else "other forms"
+        groups[key] = groups.get(key, 0) + 1
+    return groups
+
+
+def write(folder: Path, name: str, header: list[str], source: str) -> None:
+    body = (SCRATCH / source).read_text(encoding="utf-8")
+    (folder / name).write_text(normalize("\n".join(header) + "\n\n" + body), encoding="utf-8")
+    print("wrote", folder.name + "/" + name)
+
+
+GARBAGE_TOTAL, GARBAGE_SAME, GARBAGE_PHRASE_ONLY = garbage_counts()
+write(
+    PRODUCT,
+    "garbage-http.txt",
+    [
+        f"Malformed HTTP, sent from the wire to both servers: {GARBAGE_TOTAL} inputs, the ones in the garbage tables of the three reviewers of round 14 and the limits of the header count.",
+        "Made by evidence/final/scripts/r14-garbage.py.txt with the harness evidence/final/scripts/pair.py.txt. One raw request on a fresh connection to each server, 0.2 s apart (the oracle allows 10 requests per second to one client).",
+        "Each line: the status line and the size of the body of the Rust server, then the same of the oracle. `no reply` means that nothing came back in 2.5 s.",
+        f"'same' is the same status line and the same size of the body: {GARBAGE_SAME} of {GARBAGE_TOTAL}. In {GARBAGE_PHRASE_ONLY} of the {GARBAGE_TOTAL - GARBAGE_SAME} lines that differ, only the case of the reason phrase differs (Bad Request and BAD REQUEST) and the status code and the size of the body are equal. The rest are the inputs that hyper or the parser of Werkzeug refuses and the other one does not, and the text of the refusal.",
+        BUILD,
+    ],
+    "r14-garbage.out",
+)
+write(
+    PRODUCT,
+    "status-lines-and-event-stream.txt",
+    [
+        "The status lines of 7 requests, and the first bytes of the event stream, of both servers from the wire (round 14).",
+        "Made by evidence/final/scripts/r14-http10.py.txt. GLM 5.3 and Muse Wonder 1.0 wrote that an HTTP/1.0 request gets `HTTP/1.0` from the Rust server and `HTTP/1.1` from the oracle. DeepSeek V4.1 Flash wrote it the other way round. This file shows the first order is right.",
+        "In each line of the first part the first answer is the Rust server and the second is the oracle.",
+        BUILD,
+    ],
+    "r14-http10.out",
+)
+write(
+    PRODUCT,
+    "mcp-cancel-and-progress.txt",
+    [
+        "Cancellation and progress tokens of a blocked `interactive_feedback` call, on both servers over stdio (round 14).",
+        "Made by evidence/final/scripts/r14-own-mcp-cancel.py.txt (a copy of the part of the probe of Muse Wonder 1.0 that did not finish in its run) and compared after the noise is removed by evidence/final/scripts/r14-cancel-compare.py.txt (the id of a task holds the name of the state folder and a random part, and `duration_ms` is a clock). The raw log is in mcp-cancel-and-progress-raw.txt.",
+        "Each probe starts the call, sends the cancel notification of MCP (a float id, an id with a reason, an unknown id, a null id, no parameters) or sets `_meta.progressToken` (a string, an integer), answers through the Web UI, and compares everything the two servers print.",
+        BUILD,
+    ],
+    "r14-own-mcp-cancel.compared",
+)
+write(
+    PRODUCT,
+    "mcp-cancel-and-progress-raw.txt",
+    [
+        "The raw log of the probe in mcp-cancel-and-progress.txt, before the noise is removed (the DIFF lines are the id of a task and a clock, see that file).",
+    ],
+    "r14-own-mcp-cancel.log",
+)
+write(
+    PRODUCT,
+    "static-routes.txt",
+    [
+        "Static files, 18 header sets (Accept-Encoding with weights, Range, If-Modified-Since, If-None-Match) on 15 paths, for GET and HEAD, on both servers, and a conditional request with the real ETag of each side (round 14).",
+        "Made by evidence/final/scripts/r14-own-static.py.txt. A compressed body is decoded before the comparison, and the ETag of each side is used for its own conditional request. The last line is the number of pairs of a path and a method with a difference: `done 0` is none.",
+        BUILD,
+    ],
+    "r14-own-static.out",
+)
+write(
+    PRODUCT,
+    "tasks-grid.txt",
+    [
+        "POST /api/tasks and the routes of one task: a grid of 227 bodies on both servers (round 14).",
+        "Made by evidence/final/scripts/r14-own-tasks.py.txt. The grid varies one field at a time: " + ", ".join(f"{count} for {key}" for key, count in task_groups().items()) + ". After a creation that both accepted it reads the task, lists the tasks and closes the task, and compares each answer.",
+        "The one difference is an integer wider than 64 bits in the timeout (the row JSON of the table of known differences, D1). After such a case that only one side accepted the script closes the task on both, so that the next case does not meet a task that only one side has. (The first run of this probe did not do that and printed a second difference, the duplicate id of the next case.)",
+        BUILD,
+    ],
+    "r14-own-tasks.out",
+)
+write(
+    PRODUCT,
+    "sse-resume.txt",
+    [
+        "The event stream with a resume position, on both servers (round 14).",
+        "Made by evidence/final/scripts/r14-own-sse.py.txt. 35 values (empty, negative, a sign, a space, a tab, digits of other scripts, a number wider than 64 bits, NaN, hexadecimal, underscores) each as the query `last_event_id`, as the header `Last-Event-ID`, as both, and as an empty query with the header (the values that a header cannot carry are left out of the header forms). Then six other spellings of the parameter (a repeated one, `Last_Event_Id`, `last-event-id`, `lastEventId`, `after_id`, `last_event_id[]`), and HEAD and OPTIONS. The callback of the stream registers on the first connection to `/api/events`, so the probe connects first and creates tasks after. It compares the status, whether the first comment arrives, and the list of event ids, names and data that arrive in the time of the read.",
+        BUILD,
+    ],
+    "r14-own-sse.out",
+)
+write(
+    PRODUCT,
+    "bark-placement.txt",
+    [
+        "Where the warnings about a bad Bark setting appear (round 14, DeepSeek V4.1 Flash F1).",
+        "Made by evidence/final/scripts/r14-own-bark-probe.py.txt. The config has `bark_enabled = true` and `bark_url = \"ftp://example/x\"`. First `--print-config` on both and the stderr of each. Then both Web UIs, `recent-logs` right after the start, and again after a call of `get-notification-config`.",
+        "The oracle writes the two warnings on stderr of `--print-config` and none into the logs of the Web UI at its start. The Rust server writes none on `--print-config` and two into the logs of the Web UI at its start. The third part starts both Web UIs with a clean config and saves a bad Bark URL with an empty key through `update-notification-config`: both answer 200 with the same body, and both write the two warnings into `recent-logs` at the save (the oracle in Chinese, the Rust server in English). A log line of the oracle has a local time and a dash format, a log line of the Rust server is the format of `tracing` (the known difference of `decisions/logging.tsv:20`).",
+        BUILD,
+    ],
+    "r14-own-bark.out",
+)
+write(
+    PRODUCT,
+    "print-config-errors.txt",
+    [
+        "`--print-config` on a config that does not parse, on both programs (round 14, Muse Wonder 1.0 in its garbage table).",
+        "Made by evidence/final/scripts/r14-print-config-errors.py.txt. Three texts: an unclosed table, a key twice, and a value of the wrong type. For each program it prints the exit code, the size of stdout and the whole stderr, with the time of each log line.",
+        "The stdout and the exit code are equal in all three. The stderr is not: the Rust program writes the line format of `tracing` (an RFC 3339 time in UTC, the level, the module) and the error text of `toml_edit`; the oracle writes its own line format (a local time, a dash, the logger name, the level) and the error text of `tomlkit`. The contract harness does not compare stderr (`decisions/mcp-wire.tsv:6`). A value of the wrong type prints nothing on either side.",
+        BUILD,
+    ],
+    "r14-print-config-errors.out",
+)
+write(
+    FIREFOX,
+    "rule-corpus-round14.txt",
+    [
+        "The rules of the guard test of round 14 against the rules of commit 40dfe6a4, on 2,484 JavaScript files (round 14).",
+        "Made by evidence/final/scripts/r14-rule-corpus.py.txt. It runs the fetch finder and the launch finder of both versions of the test over the files of tools/ and over the JavaScript files of the tracked tree, and prints the files where the new version finds more or fewer than the old one. The old version is `git show 40dfe6a4:tests/test_browser_scripts_firefox.py`.",
+    ],
+    "r14-rule-corpus.out",
+)
