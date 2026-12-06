@@ -65,6 +65,8 @@ The script updates `Cargo.toml` (`version` under `[workspace.package]`), `Cargo.
 
 If `npm install` fails silently under fnm lazy-load, patch the three `version` fields in `package-lock.json` by hand for a metadata-only bump. Do not hand-patch when dependencies changed.
 
+The script does not touch the prose of the README. The quick start of `README.md` and `README.zh-CN.md` says today that there are no binaries to download yet and that the PyPI package is the earlier Python release. That is false as soon as the first Rust release is on PyPI. Change it in the same commit: run the program with `uvx ai-intervention-agent`, name the five platforms that have a wheel (Linux x86_64 and aarch64 with glibc 2.28 or newer, macOS arm64 and x86_64, Windows x86_64), and keep the build from source for every other platform. There is no sdist. On a platform without a wheel (musl such as Alpine, Windows on ARM64, FreeBSD, glibc older than 2.28), pip and uv skip the new release without an error and keep the earlier Python release 1.9.2. Write that in the README, so that a user on such a platform knows why the version does not change.
+
 Commit the bump on `main`.
 
 ## 5. Tag

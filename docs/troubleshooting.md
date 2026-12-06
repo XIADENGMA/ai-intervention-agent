@@ -17,7 +17,7 @@ For support channels and escalation, see [`SUPPORT.md`](../.github/SUPPORT.md).
 
 **By area:** Web UI → §1, 3, 5, 7, 8, 19, 21, 22, 24 · VS Code extension → §2, 11, 14, 15, 22 ·
 Notifications → §4, 8 · MCP client → §16, 20 · Configuration → §6, 17, 18, 19, 23, 24
-(details in [`configuration.md`](configuration.md)) · Install / CI → §9, 10 ·
+(details in [`configuration.md`](configuration.md)) · Install / CI → §9, 10, 26 ·
 Release → §12 · Performance → §15 ([`performance.md`](performance.md)) ·
 Monitoring payloads → §13 ([`observability/README.md`](observability/README.md)).
 
@@ -421,6 +421,26 @@ The panel draws the Markdown with `marked`, and it shows plain text in two more 
 - The language is not on the list. The page and the panel color a block whose fence names `js`, `css`, `html`, `bash` (`sh`, `zsh`), `c`, `cpp`, `csharp` (`cs`), `diff` (`patch`), `docker` (`dockerfile`), `go` (`golang`), `ini`, `java`, `json` (`jsonc`), `jsx`, `kotlin` (`kt`), `lua`, `makefile` (`make`), `markdown` (`md`), `nginx`, `php`, `powershell` (`pwsh`, `ps1`), `python` (`py`), `ruby` (`rb`), `rust` (`rs`), `scss`, `shell-session` (`console`), `sql`, `swift`, `toml`, `tsx`, `typescript` (`ts`) or `yaml` (`yml`). They load the file of a language the first time a block needs it. A block in any other language, such as `haskell`, stays plain.
 
 **Fix**: Split a long block into parts of fewer than 12,000 characters, or read it as plain text. For a language on the list, open the browser console and look for a failed request to `/static/js/prism-components/`. In the panel, run `Developer: Open Webview Developer Tools` and look for a failed request to `prism-components/`.
+
+## 26. `cargo xtask build-ui` stops with "the wasm32 target is not installed"
+
+**Symptom**: The build of the page stops at once with `Error: the wasm32 target is not installed. Run `rustup target add wasm32-unknown-unknown``. `rustup target list --installed` lists `wasm32-unknown-unknown`, and `rustup target add wasm32-unknown-unknown` changes nothing.
+
+**Cause**: The `rustc` that the build runs is not the one of the pinned rustup toolchain. Another Rust comes first on `PATH`, for example the `rust` package of Homebrew. That Rust ignores `rust-toolchain.toml` and has no `wasm32` target. The same happens when `~/.cargo/bin` holds rustup proxies that point at a file that no longer exists (for example a missing `rustup-init`): the shell skips a proxy that it cannot run and takes the next `rustc` on `PATH`.
+
+**Fix**: In the clone, run `rustc --print sysroot`. A folder under `~/.rustup/toolchains/1.100.1-…` is right. Any other folder (for example `/opt/homebrew/Cellar/rust/1.100.1`) is the cause. Put the pinned toolchain first on `PATH` for this shell, and run the build again:
+
+```bash
+export PATH="$(dirname "$(rustup which rustc)"):$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$(rustc --print sysroot)/lib"   # macOS only, see below
+rustc --print sysroot   # now a folder under ~/.rustup/toolchains/
+cargo xtask build-ui
+cargo install --locked --path crates/ai-intervention-agent
+```
+
+The second `export` is for macOS. A proxy of rustup sets `DYLD_FALLBACK_LIBRARY_PATH` for the programs that it starts, and with the folder of the toolchain on `PATH` you skip the proxy. Without the variable, `rust-objcopy` of the toolchain cannot load `libLLVM.dylib` ([rust-lang/rust#164063](https://github.com/rust-lang/rust/issues/164063)). The build still succeeds, but it prints `warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)` twice (the note says `Library not loaded: @rpath/libLLVM.dylib`), and the binary keeps its debug info: 23.5 MB, not 20.4 MB. It works the same. In a clone that you built before, run `cargo clean --release -p ai-intervention-agent` first, because a new value of the variable does not make cargo build again.
+
+To make it last, repair the proxies (`ls -l ~/.cargo/bin/rustc` must lead to a file that exists), or take the other `rust` package out of the front of `PATH`. When the proxies are broken, `rustup run 1.100.1 cargo xtask build-ui` does not help: the build starts `rustc` by name, and `rustup run` puts `~/.cargo/bin` in front of `PATH`, not the folder of the toolchain.
 
 ## Still stuck?
 
