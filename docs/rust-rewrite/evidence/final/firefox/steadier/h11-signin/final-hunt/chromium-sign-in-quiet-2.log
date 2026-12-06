@@ -1,0 +1,12 @@
+[chromium] -- sign-in
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/tasks","error":"net::ERR_ABORTED","at":2152,"trail":["nav@86","dcl@400","load@401"]}
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/tasks","error":"net::ERR_ABORTED","at":2660,"trail":["nav@86","dcl@400","load@401","nav@2236","dcl@2428","load@2428"]}
+[chromium] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"settled":true,"created":200,"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":701,"old":795},"reads":{"fresh":[102,473,502],"old":[99,559,585]},"state":{"fresh":null,"old":null}})
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/tasks","error":"net::ERR_ABORTED","at":32934,"trail":["nav@86","dcl@400","load@401","nav@2236","dcl@2428","load@2428"]}
+[chromium] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[chromium] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+
+3 of 3 checks pass.
+K-02 allowed x7 (the polling and sign-in sections make the list route answer 500 and 401): error: Failed to load resource: the server responded with a status of # (Unauthorized) @ /api/tasks
+K-02 allowed x4 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 11 lines allowed; 2 Rust pages

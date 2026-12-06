@@ -1,0 +1,13 @@
+[chromium] -- evicted
+[chromium] H-07 pass  a stream that asks after an evicted id gets the gap warning from the oracle  ({"events":144,"rounds":48,"warnings":2,"history":128,"asked":[3,3],"before":3})
+TIMELINE H-07 requests {"fresh":[128],"old":[-7,240],"freshResp":["200@138"],"oldResp":["200@-1","200@248"],"openGap":-13}
+[chromium] H-07 pass  after the warning and the replay each page reads the list a few times, as the old page does  ({"fresh":1,"old":2})
+[chromium] F-040 pass  after a gap each page holds the id of the last event that the oracle replayed  ({"held":{"fresh":82,"old":82},"expected":82})
+
+3 of 3 checks pass.
+K-02 allowed x2 (the sections that refuse the event stream make the server answer 503): error: Failed to load resource: the server responded with a status of # (Service Unavailable) @ /api/events?last_event_id=#
+K-02 allowed x1 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x1 (no gesture has unlocked audio in a headless page, and the old page prints the same line): warning: Audio context not initialized; trying fallback
+K-02 allowed x1 (a section cuts the event stream or aborts the request for it): error: Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING @ /api/events
+K-02 allowed x1 (a section cuts the event stream or aborts the request for it): error: Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING @ /api/events?last_event_id=#
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 6 lines allowed; 1 Rust pages

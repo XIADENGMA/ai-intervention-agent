@@ -1,0 +1,14 @@
+RAF-TRACE new {"change":843.2,"calls":[{"asked":1.4,"ran":2},{"asked":32.4,"ran":72.3},{"asked":193,"ran":208.7},{"asked":193.8,"ran":230.1},{"asked":233.6,"ran":305.8}]}
+RAF-TRACE old {"change":3709.1,"calls":[{"asked":0.5,"ran":0.9},{"asked":28.5,"ran":83.7},{"asked":201.6,"ran":235.3},{"asked":202.2,"ran":241.2},{"asked":244,"ran":313.4}]}
+[chromium] D-09 pass  strip: spinnerChrome is the same  ({"old":{"count":"1","container":"image-preview-container visible","containerShown":true},"new":{"count":"1","container":"image-preview-container visible","containerShown":true}})
+[chromium] D-09 pass  strip: thumbnail is the same  ({"old":"<div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"noise-6mb.jpg\" class=\"image-preview-thumbnail\"><button class=\"image-preview-remove\" aria-label=\"Remove image\">×</button><div class=\"image-preview-info\">noise-6mb.jpg (439 KB)</div></div>","new":"<div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"noise-6mb.jpg\" class=\"imag)
+[chromium] D-09 pass  strip: three is the same  ({"old":{"tiles":"<div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"noise-6mb.jpg\" class=\"image-preview-thumbnail\"><button class=\"image-preview-remove\" aria-label=\"Remove image\">×</button><div class=\"image-preview-info\">noise-6mb.jpg (439 KB)</div></div><div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"small.jpg\" class=\"image-pr)
+[chromium] D-15 pass  strip: removed is the same  ({"old":{"tiles":"<div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"noise-6mb.jpg\" class=\"image-preview-thumbnail\"><button class=\"image-preview-remove\" aria-label=\"Remove image\">×</button><div class=\"image-preview-info\">noise-6mb.jpg (439 KB)</div></div><div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"alpha.png\" class=\"image-pr)
+[chromium] D-15 pass  strip: cleared is the same  ({"old":{"tiles":"","chrome":{"count":"0","container":"image-preview-container hidden","containerShown":false},"count":0},"new":{"tiles":"","chrome":{"count":"0","container":"image-preview-container hidden","containerShown":false},"count":0}})
+[chromium] D-09 pass  while a big picture shrinks its tile shows the spinner, then the thumbnail  (old spinner true, new true)
+[chromium] D-15 pass  one tile is removed and then all are cleared  (["noise-6mb.jpg","alpha.png"])
+[chromium] D-15 pass  the Rust page logs no error or warning on remove and clear  ([])
+0 comparisons met a raw template of the Rust page
+
+9 of 9 checks pass. Report: /private/tmp/k02/swap-out/work-chromium-strip-quiet-1/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 1 Rust pages

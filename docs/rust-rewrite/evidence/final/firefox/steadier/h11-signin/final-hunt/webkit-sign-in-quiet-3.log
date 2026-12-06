@@ -1,0 +1,10 @@
+[webkit] -- sign-in
+[webkit] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"settled":true,"created":200,"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":552,"old":554},"reads":{"fresh":[102,365,526],"old":[100,355,362,367]},"state":{"fresh":null,"old":null}})
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/tasks","error":"cancelled","at":32696,"trail":["dcl@378","load@413","nav@2145","dcl@2364","load@2377","nav@32607","dcl@32675","load@32695"]}
+[webkit] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[webkit] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+
+3 of 3 checks pass.
+K-02 allowed x6 (the polling and sign-in sections make the list route answer 500 and 401): error: Failed to load resource: the server responded with a status of # (Unauthorized) @ /api/tasks
+K-02 allowed x4 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 10 lines allowed; 2 Rust pages

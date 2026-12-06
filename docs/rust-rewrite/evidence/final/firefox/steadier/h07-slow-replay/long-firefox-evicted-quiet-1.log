@@ -1,0 +1,11 @@
+[firefox] -- evicted
+[firefox] H-07 pass  a stream that asks after an evicted id gets the gap warning from the oracle  ({"events":144,"rounds":48,"warnings":2,"history":128,"asked":[3,3],"before":3})
+TIMELINE H-07 requests {"fresh":[3,106,291,1106,1321,1418,1523,1616,1714,2026,2129,2321,2408,2511,2634,2728,4151,4250,4351,4444,4538,4631,4948,5057,5158,5256,5348,5452,5536,5859,6243,6350,6455,6541],"old":[30,101,287,385,503,1302,1398,1499,1811,1902,2005,2822,2919,3015,3112,3209,3305,3404,3519,3825,4129,4238,4317,4616,4712,4929,5037,5135,5324,5517,5840,5934,6034,6224,6335,6523],"freshResp":["200@8","200@113","200@301","200@1109","200@1325","200@1425","200@1535","200@1623","200@1721","200@2035","200@2139","200@2324","200@2410","200@2513","200@2645","200@2737","200@4159","200@4267","200@4357","200@4451","200@4541","200@4633","200@4951","200@5066","200@5168","200@5258","200@5350","200@5455","200@5538","200@5861","200@6244","200@6353","200@6457","200@6544"],"oldResp":["200@33","200@104","200@297","200@392","200@512","200@1307","200@1406","200@1515","200@1821","200@1910","200@2015","200@2831","200@2928","200@3024","200@3123","200@3215","200@3311","200@3411","200@3525","200@3834","200@4138","200@4249","200@4324","200@4618","200@4714","200@4933","200@5048","200@5150","200@5328","200@5519","200@5844","200@5936","200@6036","200@6226","200@6337","200@6526"],"openGap":-18}
+[firefox] H-07 FAIL  after the warning and the replay each page reads the list a few times, as the old page does  ({"fresh":34,"old":36})
+[firefox] F-040 pass  after a gap each page holds the id of the last event that the oracle replayed  ({"held":{"fresh":82,"old":82},"expected":82})
+
+2 of 3 checks pass.
+K-02 allowed x4 (Firefox logs this line when a section stops the server and the event stream ends): error: [JavaScript Error: "Firefox can’t establish a connection to the server at http://#.#.#.#:#/api/events?last_event_id=#."]
+K-02 allowed x2 (no gesture has unlocked audio in a headless page, and the old page prints the same line): warning: Audio context not initialized; trying fallback
+K-02 allowed x1 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 7 lines allowed; 1 Rust pages

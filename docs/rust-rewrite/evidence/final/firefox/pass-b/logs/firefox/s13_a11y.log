@@ -1,0 +1,28 @@
+[firefox] K-05 pass  the waiting page: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (4 stops)
+[firefox] K-05 pass  the waiting page: both walks end the same way (came back)  (old came back, rust came back)
+[firefox] K-05 pass  the waiting page: the walk reaches the controls (at least 3 stops)  (old 4, rust 4)
+[firefox] K-05 pass  the waiting page: the elements that can take focus are the same, in the order of the page (4)
+[firefox] K-05 pass  the waiting page: every element with a role or an aria-* attribute is the same (76)
+[firefox] K-05 pass  the waiting page: the Rust page printed no error while it was walked  ([])
+[firefox] K-05 pass  one task: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (15 stops)
+[firefox] K-05 pass  one task: both walks end the same way (came back)  (old came back, rust came back)
+[firefox] K-05 pass  one task: the walk reaches the controls (at least 3 stops)  (old 15, rust 15)
+[firefox] K-05 pass  one task: the elements that can take focus are the same, in the order of the page (15)
+[firefox] K-05 pass  one task: every element with a role or an aria-* attribute is the same (78)
+[firefox] K-05 pass  one task: the Rust page printed no error while it was walked  ([])
+[firefox] K-05 pass  three tasks: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (15 stops)
+[firefox] K-05 pass  three tasks: both walks end the same way (came back)  (old came back, rust came back)
+[firefox] K-05 pass  three tasks: the walk reaches the controls (at least 3 stops)  (old 15, rust 15)
+[firefox] K-05 pass  three tasks: the elements that can take focus are the same, in the order of the page (15)
+[firefox] K-05 pass  three tasks: every element with a role or an aria-* attribute is the same (80)
+[firefox] K-05 pass  three tasks: the Rust page printed no error while it was walked  ([])
+[firefox] K-05 pass  the open settings dialog: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (26 stops)
+[firefox] K-05 pass  the open settings dialog: both walks end the same way (came back)  (old came back, rust came back)
+[firefox] K-05 pass  the open settings dialog: the walk reaches the controls (at least 3 stops)  (old 26, rust 26)
+[firefox] K-05 pass  the open settings dialog: the elements that can take focus are the same, in the order of the page (29)
+[firefox] K-05 pass  the open settings dialog: every element with a role or an aria-* attribute is the same (78)
+[firefox] K-05 pass  the open settings dialog: the Rust page printed no error while it was walked  ([])
+
+24 of 24 checks pass.
+K-02 allowed x4 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages

@@ -1,0 +1,104 @@
+[firefox] GPA-02 pass  settings dialog, Escape, inside the composition
+[firefox] GPA-02 pass  settings dialog, Escape, inside the composition: the engine kept the key code  ({"prevented":true,"kept":true,"before":"#settings-close-btn","after":"#settings-close-btn","focusable":157})
+[firefox] GPA-02 pass  settings dialog, Escape, inside the composition: the dialog is left as it was  ({"state":{"open":true,"box":"answer","active":"#settings-close-btn"},"marked":{"prevented":true,"kept":true,"before":"#settings-close-btn","after":"#settings-close-btn","focusable":157}})
+[firefox] GPA-02 pass  settings dialog, Escape, inside the composition: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"#settings-close-btn","after":"#settings-btn","focusable":157},"after":{"open":false,"box":"answer","active":"#settings-btn"}})
+[firefox] GPA-02 pass  settings dialog, Escape, composition flag only
+[firefox] GPA-02 pass  settings dialog, Escape, composition flag only: the engine kept the key code  ({"prevented":true,"kept":true,"before":"#settings-close-btn","after":"#settings-close-btn","focusable":157})
+[firefox] GPA-02 pass  settings dialog, Escape, composition flag only: the dialog is left as it was  ({"state":{"open":true,"box":"answer","active":"#settings-close-btn"},"marked":{"prevented":true,"kept":true,"before":"#settings-close-btn","after":"#settings-close-btn","focusable":157}})
+[firefox] GPA-02 pass  settings dialog, Escape, composition flag only: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"#settings-close-btn","after":"#settings-btn","focusable":157},"after":{"open":false,"box":"answer","active":"#settings-btn"}})
+[firefox] GPA-02 pass  settings dialog, Escape, key code 229 after compositionend
+[firefox] GPA-02 pass  settings dialog, Escape, key code 229 after compositionend: the engine kept the key code  ({"prevented":true,"kept":true,"before":"#settings-close-btn","after":"#settings-close-btn","focusable":157})
+[firefox] GPA-02 pass  settings dialog, Escape, key code 229 after compositionend: the dialog is left as it was  ({"state":{"open":true,"box":"answer","active":"#settings-close-btn"},"marked":{"prevented":true,"kept":true,"before":"#settings-close-btn","after":"#settings-close-btn","focusable":157}})
+[firefox] GPA-02 pass  settings dialog, Escape, key code 229 after compositionend: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"#settings-close-btn","after":"#settings-btn","focusable":157},"after":{"open":false,"box":"answer","active":"#settings-btn"}})
+[firefox] GPA-02 pass  settings dialog, Tab, inside the composition
+[firefox] GPA-02 pass  settings dialog, Tab, inside the composition: the engine kept the key code  ({"prevented":false,"kept":true,"before":"a.version-link","after":"a.version-link","focusable":157})
+[firefox] GPA-02 pass  settings dialog, Tab, inside the composition: the dialog is left as it was and the key is not prevented  ({"state":{"open":true,"box":"answer","active":"a.version-link"},"marked":{"prevented":false,"kept":true,"before":"a.version-link","after":"a.version-link","focusable":157}})
+[firefox] GPA-02 pass  settings dialog, Tab, inside the composition: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"a.version-link","after":"#settings-close-btn","focusable":157},"after":{"open":true,"box":"answer","active":"#settings-close-btn"}})
+[firefox] GPA-02 pass  settings dialog, Tab, composition flag only
+[firefox] GPA-02 pass  settings dialog, Tab, composition flag only: the engine kept the key code  ({"prevented":false,"kept":true,"before":"a.version-link","after":"a.version-link","focusable":157})
+[firefox] GPA-02 pass  settings dialog, Tab, composition flag only: the dialog is left as it was and the key is not prevented  ({"state":{"open":true,"box":"answer","active":"a.version-link"},"marked":{"prevented":false,"kept":true,"before":"a.version-link","after":"a.version-link","focusable":157}})
+[firefox] GPA-02 pass  settings dialog, Tab, composition flag only: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"a.version-link","after":"#settings-close-btn","focusable":157},"after":{"open":true,"box":"answer","active":"#settings-close-btn"}})
+[firefox] GPA-02 pass  settings dialog, Tab, key code 229 after compositionend
+[firefox] GPA-02 pass  settings dialog, Tab, key code 229 after compositionend: the engine kept the key code  ({"prevented":false,"kept":true,"before":"a.version-link","after":"a.version-link","focusable":157})
+[firefox] GPA-02 pass  settings dialog, Tab, key code 229 after compositionend: the dialog is left as it was and the key is not prevented  ({"state":{"open":true,"box":"answer","active":"a.version-link"},"marked":{"prevented":false,"kept":true,"before":"a.version-link","after":"a.version-link","focusable":157}})
+[firefox] GPA-02 pass  settings dialog, Tab, key code 229 after compositionend: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"a.version-link","after":"#settings-close-btn","focusable":157},"after":{"open":true,"box":"answer","active":"#settings-close-btn"}})
+[firefox] GPA-02 pass  code dialog, Escape, inside the composition
+[firefox] GPA-02 pass  code dialog, Escape, inside the composition: the engine kept the key code  ({"prevented":false,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157})
+[firefox] GPA-02 pass  code dialog, Escape, inside the composition: the dialog is left as it was  ({"state":{"open":true,"box":"answer","active":"#code-paste-textarea"},"marked":{"prevented":false,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157}})
+[firefox] GPA-02 pass  code dialog, Escape, inside the composition: the same key with no mark does its work  ({"control":{"prevented":false,"kept":true,"before":"#code-paste-textarea","after":"#insert-code-btn","focusable":157},"after":{"open":false,"box":"answer","active":"#insert-code-btn"}})
+[firefox] GPA-02 pass  code dialog, Escape, composition flag only
+[firefox] GPA-02 pass  code dialog, Escape, composition flag only: the engine kept the key code  ({"prevented":false,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157})
+[firefox] GPA-02 pass  code dialog, Escape, composition flag only: the dialog is left as it was  ({"state":{"open":true,"box":"answer","active":"#code-paste-textarea"},"marked":{"prevented":false,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157}})
+[firefox] GPA-02 pass  code dialog, Escape, composition flag only: the same key with no mark does its work  ({"control":{"prevented":false,"kept":true,"before":"#code-paste-textarea","after":"#insert-code-btn","focusable":157},"after":{"open":false,"box":"answer","active":"#insert-code-btn"}})
+[firefox] GPA-02 pass  code dialog, Escape, key code 229 after compositionend
+[firefox] GPA-02 pass  code dialog, Escape, key code 229 after compositionend: the engine kept the key code  ({"prevented":false,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157})
+[firefox] GPA-02 pass  code dialog, Escape, key code 229 after compositionend: the dialog is left as it was  ({"state":{"open":true,"box":"answer","active":"#code-paste-textarea"},"marked":{"prevented":false,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157}})
+[firefox] GPA-02 pass  code dialog, Escape, key code 229 after compositionend: the same key with no mark does its work  ({"control":{"prevented":false,"kept":true,"before":"#code-paste-textarea","after":"#insert-code-btn","focusable":157},"after":{"open":false,"box":"answer","active":"#insert-code-btn"}})
+[firefox] GPA-02 pass  code dialog, Tab, inside the composition
+[firefox] GPA-02 pass  code dialog, Tab, inside the composition: the engine kept the key code  ({"prevented":false,"kept":true,"before":"#code-paste-insert-btn","after":"#code-paste-insert-btn","focusable":157})
+[firefox] GPA-02 pass  code dialog, Tab, inside the composition: the dialog is left as it was and the key is not prevented  ({"state":{"open":true,"box":"answer","active":"#code-paste-insert-btn"},"marked":{"prevented":false,"kept":true,"before":"#code-paste-insert-btn","after":"#code-paste-insert-btn","focusable":157}})
+[firefox] GPA-02 pass  code dialog, Tab, inside the composition: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"#code-paste-insert-btn","after":"#code-paste-close-btn","focusable":157},"after":{"open":true,"box":"answer","active":"#code-paste-close-btn"}})
+[firefox] GPA-02 pass  code dialog, Tab, composition flag only
+[firefox] GPA-02 pass  code dialog, Tab, composition flag only: the engine kept the key code  ({"prevented":false,"kept":true,"before":"#code-paste-insert-btn","after":"#code-paste-insert-btn","focusable":157})
+[firefox] GPA-02 pass  code dialog, Tab, composition flag only: the dialog is left as it was and the key is not prevented  ({"state":{"open":true,"box":"answer","active":"#code-paste-insert-btn"},"marked":{"prevented":false,"kept":true,"before":"#code-paste-insert-btn","after":"#code-paste-insert-btn","focusable":157}})
+[firefox] GPA-02 pass  code dialog, Tab, composition flag only: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"#code-paste-insert-btn","after":"#code-paste-close-btn","focusable":157},"after":{"open":true,"box":"answer","active":"#code-paste-close-btn"}})
+[firefox] GPA-02 pass  code dialog, Tab, key code 229 after compositionend
+[firefox] GPA-02 pass  code dialog, Tab, key code 229 after compositionend: the engine kept the key code  ({"prevented":false,"kept":true,"before":"#code-paste-insert-btn","after":"#code-paste-insert-btn","focusable":157})
+[firefox] GPA-02 pass  code dialog, Tab, key code 229 after compositionend: the dialog is left as it was and the key is not prevented  ({"state":{"open":true,"box":"answer","active":"#code-paste-insert-btn"},"marked":{"prevented":false,"kept":true,"before":"#code-paste-insert-btn","after":"#code-paste-insert-btn","focusable":157}})
+[firefox] GPA-02 pass  code dialog, Tab, key code 229 after compositionend: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"#code-paste-insert-btn","after":"#code-paste-close-btn","focusable":157},"after":{"open":true,"box":"answer","active":"#code-paste-close-btn"}})
+[firefox] GPA-02 pass  code dialog, Mod+Enter, inside the composition
+[firefox] GPA-02 pass  code dialog, Mod+Enter, inside the composition: the engine kept the key code  ({"prevented":true,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157})
+[firefox] GPA-02 pass  code dialog, Mod+Enter, inside the composition: the dialog is left as it was  ({"state":{"open":true,"box":"answer","active":"#code-paste-textarea"},"marked":{"prevented":true,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157}})
+[firefox] GPA-02 pass  code dialog, Mod+Enter, inside the composition: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"#code-paste-textarea","after":"#insert-code-btn","focusable":157},"after":{"open":false,"box":"answer\n```\nx = 1\n```\n","active":"#insert-code-btn"}})
+[firefox] GPA-02 pass  code dialog, Mod+Enter, composition flag only
+[firefox] GPA-02 pass  code dialog, Mod+Enter, composition flag only: the engine kept the key code  ({"prevented":true,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157})
+[firefox] GPA-02 pass  code dialog, Mod+Enter, composition flag only: the dialog is left as it was  ({"state":{"open":true,"box":"answer","active":"#code-paste-textarea"},"marked":{"prevented":true,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157}})
+[firefox] GPA-02 pass  code dialog, Mod+Enter, composition flag only: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"#code-paste-textarea","after":"#insert-code-btn","focusable":157},"after":{"open":false,"box":"answer\n```\nx = 1\n```\n","active":"#insert-code-btn"}})
+[firefox] GPA-02 pass  code dialog, Mod+Enter, key code 229 after compositionend
+[firefox] GPA-02 pass  code dialog, Mod+Enter, key code 229 after compositionend: the engine kept the key code  ({"prevented":true,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157})
+[firefox] GPA-02 pass  code dialog, Mod+Enter, key code 229 after compositionend: the dialog is left as it was  ({"state":{"open":true,"box":"answer","active":"#code-paste-textarea"},"marked":{"prevented":true,"kept":true,"before":"#code-paste-textarea","after":"#code-paste-textarea","focusable":157}})
+[firefox] GPA-02 pass  code dialog, Mod+Enter, key code 229 after compositionend: the same key with no mark does its work  ({"control":{"prevented":true,"kept":true,"before":"#code-paste-textarea","after":"#insert-code-btn","focusable":157},"after":{"open":false,"box":"answer\n```\nx = 1\n```\n","active":"#insert-code-btn"}})
+[firefox] GPA-02 pass  no page error on the Rust page  ([])
+[firefox] GPA-03 pass  settings, closed by Escape: the focus goes back to what had it
+[firefox] GPA-03 pass  settings, closed by Escape: the focus is on the opener again  ({"opener":"#gpa-opener","during":true,"closed":true,"active":"#gpa-opener"})
+[firefox] GPA-03 pass  settings, closed by close button: the focus goes back to what had it
+[firefox] GPA-03 pass  settings, closed by close button: the focus is on the opener again  ({"opener":"#gpa-opener","during":true,"closed":true,"active":"#gpa-opener"})
+[firefox] GPA-03 pass  settings, closed by backdrop: the focus goes back to what had it
+[firefox] GPA-03 pass  settings, closed by backdrop: the focus is on the gear again  ({"opener":"#gpa-opener","during":true,"closed":true,"active":"#settings-btn"})
+[firefox] GPA-03 pass  settings: the opener is gone, so the focus goes where the old page puts it
+[firefox] GPA-03 pass  settings: the fallback is #settings-btn  ({"active":"#settings-btn"})
+[firefox] GPA-03 pass  settings: a second opening gives the focus back to its own opener
+[firefox] GPA-03 pass  settings: both openers got the focus back  ({"first":"#gpa-first","back":"#gpa-first","second":"#gpa-second","again":"#gpa-second"})
+[firefox] GPA-03 pass  code, closed by Escape: the focus goes back to what had it
+[firefox] GPA-03 pass  code, closed by Escape: the focus is on the opener again  ({"opener":"#gpa-opener","during":true,"closed":true,"active":"#gpa-opener"})
+[firefox] GPA-03 pass  code, closed by close button: the focus goes back to what had it
+[firefox] GPA-03 pass  code, closed by close button: the focus is on the opener again  ({"opener":"#gpa-opener","during":true,"closed":true,"active":"#gpa-opener"})
+[firefox] GPA-03 pass  code, closed by backdrop: the focus goes back to what had it
+[firefox] GPA-03 pass  code, closed by backdrop: the focus is on the opener again  ({"opener":"#gpa-opener","during":true,"closed":true,"active":"#gpa-opener"})
+[firefox] GPA-03 pass  code: the opener is gone, so the focus goes where the old page puts it
+[firefox] GPA-03 pass  code: the fallback is #feedback-text  ({"active":"#feedback-text"})
+[firefox] GPA-03 pass  code: a second opening gives the focus back to its own opener
+[firefox] GPA-03 pass  code: both openers got the focus back  ({"first":"#gpa-first","back":"#gpa-first","second":"#gpa-second","again":"#gpa-second"})
+[firefox] GPA-03 pass  image, closed by Escape: the focus goes back to what had it
+[firefox] GPA-03 pass  image, closed by Escape: the focus is on the opener again  ({"opener":"#gpa-opener","during":true,"closed":true,"active":"#gpa-opener"})
+[firefox] GPA-03 pass  image, closed by close button: the focus goes back to what had it
+[firefox] GPA-03 pass  image, closed by close button: the focus is on the opener again  ({"opener":"#gpa-opener","during":true,"closed":true,"active":"#gpa-opener"})
+[firefox] GPA-03 pass  image, closed by backdrop: the focus goes back to what had it
+[firefox] GPA-03 pass  image, closed by backdrop: the focus is on the opener again  ({"opener":"#gpa-opener","during":true,"closed":true,"active":"#gpa-opener"})
+[firefox] GPA-03 pass  image: the opener is gone, so the focus goes where the old page puts it
+[firefox] GPA-03 pass  image: nothing is focused by force when the opener is gone  ({"active":"body"})
+[firefox] GPA-03 pass  image: a second opening gives the focus back to its own opener
+[firefox] GPA-03 pass  image: both openers got the focus back  ({"first":"#gpa-first","back":"#gpa-first","second":"#gpa-second","again":"#gpa-second"})
+[firefox] GPA-03 pass  no page error on the Rust page  ([])
+[firefox] GPA-07 pass  settings: the sequence of Tab and Shift+Tab
+[firefox] GPA-07 pass  settings: the focus never leaves the dialog and never reaches a hidden control  ({"total":24,"outside":[],"forward":["div.settings-body","#notification-enabled","#web-notification-enabled","#auto-request-permission","#test-notification-btn","#sound-notification-enabled","#sound-mute","#sound-volume","#custom-sound-input","#mobile-vibrate","#bark-notification-enabled","summary.prompt-fold-summary","#reset-settings-btn","#feedback-submit-mode-select","#feedback-countdown","#feedback-resubmit-prompt","summary.prompt-fold-summary","#feedback-prompt-suffix","summary.prompt-fold-summary","#reset-feedback-config-btn","#language-select","#config-file-path","#open-config-file-btn","summary.prompt-fold-summary","a.version-link","#settings-close-btn","div.settings-body"]})
+[firefox] GPA-07 pass  code: the sequence of Tab and Shift+Tab
+[firefox] GPA-07 pass  code: the focus never leaves the dialog and never reaches a hidden control  ({"total":4,"outside":[],"forward":["#code-paste-cancel-btn","#code-paste-insert-btn","#code-paste-close-btn","#code-paste-textarea","#code-paste-cancel-btn","#code-paste-insert-btn","#code-paste-close-btn"]})
+[firefox] GPA-07 pass  image: the sequence of Tab and Shift+Tab
+[firefox] GPA-07 pass  image: the focus never leaves the dialog and never reaches a hidden control  ({"total":1,"outside":[],"forward":["button.image-modal-close","button.image-modal-close","button.image-modal-close","button.image-modal-close"]})
+[firefox] GPA-07 pass  no page error on the Rust page  ([])
+
+99 of 99 checks pass. Report: /private/tmp/k02/gpa-short2-out/fixed2/work-firefox-ime,focus,trap-quiet-2/report.json
+K-02 allowed x16 (the test makes the clipboard refuse, so that the code dialog opens at once and empty): error: Clipboard read failed: NotAllowedError: denied
+K-02 allowed x3 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 19 lines allowed; 3 Rust pages

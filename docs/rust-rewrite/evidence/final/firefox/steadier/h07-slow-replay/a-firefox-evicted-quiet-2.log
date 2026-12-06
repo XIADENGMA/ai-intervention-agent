@@ -1,0 +1,11 @@
+[firefox] -- evicted
+[firefox] H-07 pass  a stream that asks after an evicted id gets the gap warning from the oracle  ({"events":144,"rounds":48,"warnings":2,"history":128,"asked":[3,3],"before":3})
+TIMELINE H-07 requests {"fresh":[35,105,509,806,1316,1831],"old":[62,103,396,910,1408,1937],"freshResp":["200@40","200@109","200@515","200@821","200@1327","200@1840"],"oldResp":["200@65","200@107","200@408","200@919","200@1416","200@1946"],"openGap":-73}
+[firefox] H-07 FAIL  after the warning and the replay each page reads the list a few times, as the old page does  ({"fresh":6,"old":6})
+[firefox] F-040 FAIL  after a gap each page holds the id of the last event that the oracle replayed  ({"held":{"fresh":43,"old":42},"expected":82})
+
+1 of 3 checks pass.
+K-02 allowed x4 (Firefox logs this line when a section stops the server and the event stream ends): error: [JavaScript Error: "Firefox can’t establish a connection to the server at http://#.#.#.#:#/api/events?last_event_id=#."]
+K-02 allowed x2 (no gesture has unlocked audio in a headless page, and the old page prints the same line): warning: Audio context not initialized; trying fallback
+K-02 allowed x1 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 7 lines allowed; 1 Rust pages

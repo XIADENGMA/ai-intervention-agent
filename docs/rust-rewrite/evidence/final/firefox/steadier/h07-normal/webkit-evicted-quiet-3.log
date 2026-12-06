@@ -1,0 +1,12 @@
+[webkit] -- evicted
+[webkit] H-07 pass  a stream that asks after an evicted id gets the gap warning from the oracle  ({"events":144,"rounds":48,"warnings":2,"history":128,"asked":[3,3],"before":3})
+TIMELINE H-07 requests {"fresh":[0,83],"old":[82],"freshResp":["200@5","200@90"],"oldResp":["200@91"],"openGap":0}
+[webkit] H-07 pass  after the warning and the replay each page reads the list a few times, as the old page does  ({"fresh":2,"old":1})
+[webkit] F-040 pass  after a gap each page holds the id of the last event that the oracle replayed  ({"held":{"fresh":82,"old":82},"expected":82})
+
+3 of 3 checks pass.
+K-02 allowed x1 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x1 (no gesture has unlocked audio in a headless page, and the old page prints the same line): warning: Audio context not initialized; trying fallback
+K-02 allowed x1 (a section cuts the event stream or aborts the request for it): error: Failed to load resource: The network connection was lost. @ /api/events
+K-02 allowed x1 (a section cuts the event stream or aborts the request for it): error: Failed to load resource: The network connection was lost. @ /api/events?last_event_id=#
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 1 Rust pages

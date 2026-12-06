@@ -1,0 +1,130 @@
+firefox desktop light en waiting dom=same shot=0.00% log=ok tab=same
+firefox desktop dark en waiting dom=same shot=0.00% log=ok tab=same
+firefox phone light en waiting dom=same shot=0.00% log=ok tab=same
+firefox phone dark en waiting dom=same shot=0.00% log=ok tab=same
+firefox desktop light en task dom=same shot=0.00% log=ok tab=same
+firefox desktop dark en task dom=same shot=0.00% log=ok tab=same
+firefox phone light en task dom=same shot=0.00% log=ok tab=same
+firefox phone dark en task dom=same shot=0.00% log=ok tab=same
+firefox desktop light en tabs dom=same shot=0.00% log=ok tab=same
+firefox desktop dark en tabs dom=same shot=0.00% log=ok tab=same
+firefox phone light en tabs dom=same shot=0.00% log=ok tab=same
+firefox phone dark en tabs dom=same shot=0.00% log=ok tab=same
+firefox desktop light en composer dom=same shot=0.00% log=ok tab=same
+firefox desktop dark en composer dom=same shot=0.00% log=ok tab=same
+firefox phone light en composer dom=same shot=0.00% log=ok tab=same
+firefox phone dark en composer dom=same shot=0.00% log=ok tab=same
+firefox desktop light en settings dom=same shot=0.00% log=ok tab=same
+firefox desktop dark en settings dom=same shot=0.00% log=ok tab=same
+firefox phone light en settings dom=same shot=0.00% log=ok tab=same
+firefox phone dark en settings dom=same shot=0.00% log=ok tab=same
+firefox desktop light en help dom=same shot=0.00% log=ok tab=same
+firefox desktop dark en help dom=same shot=0.00% log=ok tab=same
+firefox phone light en help dom=same shot=0.00% log=ok tab=same
+firefox phone dark en help dom=same shot=0.00% log=ok tab=same
+firefox desktop light en viewer dom=same shot=0.00% log=ok tab=same
+firefox desktop dark en viewer dom=same shot=0.00% log=ok tab=same
+firefox phone light en viewer dom=same shot=0.00% log=ok tab=same
+firefox phone dark en viewer dom=same shot=0.00% log=ok tab=same
+firefox desktop light en toast dom=same shot=0.00% log=ok tab=same
+firefox desktop dark en toast dom=same shot=0.00% log=ok tab=same
+firefox phone light en toast dom=same shot=0.00% log=ok tab=same
+firefox phone dark en toast dom=same shot=0.00% log=ok tab=same
+firefox desktop light en closed dom=same shot=0.00% log=ok tab=same
+firefox desktop dark en closed dom=same shot=0.00% log=ok tab=same
+firefox phone light en closed dom=same shot=0.00% log=ok tab=same
+firefox phone dark en closed dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-CN waiting dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-CN waiting dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-CN waiting dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-CN waiting dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-CN task dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-CN task dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-CN task dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-CN task dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-CN tabs dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-CN tabs dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-CN tabs dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-CN tabs dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-CN composer dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-CN composer dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-CN composer dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-CN composer dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-CN settings dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-CN settings dom=same shot=0.00% log=ok tab=same retried
+    first run: new page: Error: the Rust page did not log [aiia] started |     at openSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix/
+firefox phone light zh-CN settings dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-CN settings dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-CN help dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-CN help dom=same shot=0.00% log=ok tab=same retried
+    first run: new page: Error: the Rust page did not log [aiia] started |     at openSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix/
+firefox phone light zh-CN help dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-CN help dom=same shot=0.00% log=ok tab=same retried
+    first run: new page: Error: the Rust page did not log [aiia] started |     at openSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix/
+firefox desktop light zh-CN viewer dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-CN viewer dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-CN viewer dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-CN viewer dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-CN toast dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-CN toast dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-CN toast dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-CN toast dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-CN closed dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-CN closed dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-CN closed dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-CN closed dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-TW waiting dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-TW waiting dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-TW waiting dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-TW waiting dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-TW task dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-TW task dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-TW task dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-TW task dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-TW tabs dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-TW tabs dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-TW tabs dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-TW tabs dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-TW composer dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-TW composer dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-TW composer dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-TW composer dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-TW settings dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-TW settings dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-TW settings dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-TW settings dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-TW help dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-TW help dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-TW help dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-TW help dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-TW viewer dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-TW viewer dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-TW viewer dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-TW viewer dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-TW toast dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-TW toast dom=same shot=0.00% log=ok tab=same
+firefox phone light zh-TW toast dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-TW toast dom=same shot=0.00% log=ok tab=same
+firefox desktop light zh-TW closed dom=same shot=0.00% log=ok tab=same
+firefox desktop dark zh-TW closed dom=n/a shot=FAIL(0.00%) log=ok tab=same new page: Error: the Rust page did not log [aiia] started |     at openSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix/harness.mjs:207:45) |     at async runSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix.mjs:125:20)
+    new page: Error: the Rust page did not log [aiia] started |     at openSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix/harness.mjs:207:45) |     at async runSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix.mjs:125:20)
+    the pages took different pictures: old [closed] new []
+firefox phone light zh-TW closed dom=same shot=0.00% log=ok tab=same
+firefox phone dark zh-TW closed dom=same shot=0.00% log=ok tab=same
+
+state     firefox pass/total
+waiting   12/12
+task      12/12
+tabs      12/12
+composer  12/12
+settings  12/12
+help      12/12
+viewer    12/12
+toast     12/12
+closed    11/12
+all       107/108
+cells 108, pass 107, fail 1, passed only on a second run 3
+pictures and notes of the failed cells: /private/tmp/final11b-matrix-ff/firefox/k_matrix/cells
+[firefox] K-matrix FAIL  desktop dark zh-TW closed  (new page: Error: the Rust page did not log [aiia] started |     at openSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix/harness.mjs:207:45) |     at async runSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix.mjs:125:20))
+
+107 of 108 checks pass. Report: /private/tmp/final11b-matrix-ff/firefox/k_matrix/report-2026-12-06T07-30-54-427Z.json

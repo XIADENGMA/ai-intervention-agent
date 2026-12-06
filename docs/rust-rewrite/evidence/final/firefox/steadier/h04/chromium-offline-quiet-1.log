@@ -1,0 +1,19 @@
+[chromium] -- offline
+[chromium] H-04 pass  the Rust page starts while the server is down and does not claim to be connected  (starts 2, pill reconnecting, errors 0)
+[chromium] H-04 pass  the Rust page connects the stream by itself when the server is back  (1844 ms after the start)
+TIMELINE H-04 {"backAt":1844,"tasks":["502@-4632","502@-1396","502@-1395","502@-1203","502@-200","200@1807"],"events":["502@-201","200@1805"]}
+[chromium] H-04 pass  a good list read follows the return of the server  (1807 ms after the start)
+[chromium] H-04 pass  a reload after the return of the server shows the task and connects
+
+4 of 4 checks pass.
+K-02 allowed x5 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/tasks
+K-02 allowed x3 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x3 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/get-feedback-prompts
+K-02 allowed x2 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/events
+K-02 allowed x1 (a section cuts the event stream or aborts the request for it): error: Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING @ /api/events
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/get-notification-config
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/config
+K-02 allowed x1 (a section answers the config route with an empty body, which is not the JSON that the page expects): warning: Config load failed: the answer is not the JSON that was expected: EOF while parsing a value at line # column #
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/system/open-config-file/info
+K-02 allowed x1 (a section stops the server, and the proxy in front of it answers 502 to each request of the page): error: Failed to load resource: the server responded with a status of # (Bad Gateway) @ /api/system/network-base-url-status
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 19 lines allowed; 1 Rust pages

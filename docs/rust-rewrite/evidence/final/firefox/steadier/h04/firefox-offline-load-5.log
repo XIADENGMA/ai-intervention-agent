@@ -1,0 +1,12 @@
+[firefox] -- offline
+[firefox] H-04 pass  the Rust page starts while the server is down and does not claim to be connected  (starts 2, pill reconnecting, errors 0)
+[firefox] H-04 pass  the Rust page connects the stream by itself when the server is back  (1671 ms after the start)
+TIMELINE H-04 {"backAt":1671,"tasks":["502@-4883","502@-1664","502@-1660","502@-1497","502@-323","200@1664"],"events":["502@-421","200@1661"]}
+[firefox] H-04 pass  a good list read follows the return of the server  (1664 ms after the start)
+[firefox] H-04 pass  a reload after the return of the server shows the task and connects
+
+4 of 4 checks pass.
+K-02 allowed x4 (Firefox logs this line when a section stops the server and the event stream ends): error: [JavaScript Error: "Firefox can’t establish a connection to the server at http://#.#.#.#:#/api/events."]
+K-02 allowed x3 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x1 (a section answers the config route with an empty body, which is not the JSON that the page expects): warning: Config load failed: the answer is not the JSON that was expected: EOF while parsing a value at line # column #
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 8 lines allowed; 1 Rust pages

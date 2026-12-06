@@ -1,0 +1,32 @@
+[firefox] -- sign-in
+POLL {"site":"fresh","t":3990,"seen":{"reloaded":false,"at":null,"notice":false},"loads":1,"trail":["dcl@2","load@2","nav@574","dcl@1114","load@1191"]}
+POLL {"site":"fresh","t":4271,"seen":{"reloaded":false,"at":null,"notice":false},"loads":1,"trail":["dcl@2","load@2","nav@574","dcl@1114","load@1191"]}
+REQFAIL {"section":"sign-in","url":"/","route":"/api/system/network-base-url-status","error":"NS_BINDING_ABORTED","at":2268,"trail":["dcl@2","load@2","nav@574","dcl@1114","load@1191"]}
+REQFAIL {"section":"sign-in","url":"/","route":"/api/system/open-config-file/info","error":"NS_BINDING_ABORTED","at":2268,"trail":["dcl@2","load@2","nav@574","dcl@1114","load@1191"]}
+WARNLINE {"section":"sign-in","url":"/","text":"network-base-url-status fetch failed: NetworkError when attempting to fetch resource.","at":2273,"trail":["dcl@2","load@2","nav@574","dcl@1114","load@1191"]}
+WARNLINE {"section":"sign-in","url":"/","text":"open-config-file info fetch failed: NetworkError when attempting to fetch resource.","at":2274,"trail":["dcl@2","load@2","nav@574","dcl@1114","load@1191"]}
+POLL {"site":"fresh","t":4529,"seen":{"reloaded":false,"at":"1796506819806","notice":false},"loads":1,"trail":["dcl@2","load@2","nav@574","dcl@1114","load@1191"]}
+REQFAIL {"section":"sign-in","url":"/","route":"/api/tasks","error":"NS_BINDING_ABORTED","at":2364,"trail":["dcl@2","load@2","nav@574","dcl@1114","load@1191"]}
+POLL {"site":"old","t":4828,"seen":{"reloaded":false,"at":null,"notice":false},"loads":1,"trail":["dcl@0","load@1","nav@212","dcl@498","load@662"]}
+POLL {"site":"fresh","t":4829,"seen":{"reloaded":true,"at":"1796506819806","notice":false},"loads":1,"trail":["load@2","nav@574","dcl@1114","load@1191","nav@2367","dcl@2497"]}
+REQFAIL {"section":"sign-in","url":"/","route":"/api/get-feedback-prompts","error":"NS_BINDING_ABORTED","at":804,"trail":["dcl@0","load@1","nav@212","dcl@498","load@662"]}
+REQFAIL {"section":"sign-in","url":"/","route":"/api/get-feedback-prompts","error":"NS_BINDING_ABORTED","at":804,"trail":["dcl@0","load@1","nav@212","dcl@498","load@662"]}
+WARNLINE {"section":"sign-in","url":"/","text":"Load feedback config failed: JSHandle@object","at":883,"trail":["dcl@0","load@1","nav@212","dcl@498","load@662"]}
+WARNLINE {"section":"sign-in","url":"/","text":"Failed to fetch feedback prompts; using in-memory defaults: JSHandle@object","at":884,"trail":["dcl@0","load@1","nav@212","dcl@498","load@662"]}
+POLL {"site":"old","t":5060,"seen":null,"loads":1,"trail":["dcl@0","load@1","nav@212","dcl@498","load@662"]}
+POLL {"site":"fresh","t":5069,"seen":{"reloaded":true,"at":"1796506819806","notice":false},"loads":2,"trail":["nav@574","dcl@1114","load@1191","nav@2367","dcl@2497","load@2645"]}
+POLL {"site":"fresh","t":5282,"seen":{"reloaded":true,"at":"1796506819806","notice":false},"loads":2,"trail":["nav@574","dcl@1114","load@1191","nav@2367","dcl@2497","load@2645"]}
+POLL {"site":"old","t":5320,"seen":{"reloaded":true,"at":"1796506820176","notice":false},"loads":1,"trail":["load@1","nav@212","dcl@498","load@662","nav@1032","dcl@1290"]}
+POLL {"site":"fresh","t":5501,"seen":{"reloaded":true,"at":"1796506819806","notice":true},"loads":2,"trail":["nav@574","dcl@1114","load@1191","nav@2367","dcl@2497","load@2645"]}
+POLL {"site":"old","t":5581,"seen":{"reloaded":true,"at":"1796506820176","notice":true},"loads":2,"trail":["nav@212","dcl@498","load@662","nav@1032","dcl@1290","load@1437"]}
+SIGNIN-END {"fresh":{"loads":2,"trail":["dcl@2","load@2","nav@574","dcl@1114","load@1191","nav@2367","dcl@2497","load@2645"]},"old":{"loads":2,"trail":["dcl@0","load@1","nav@212","dcl@498","load@662","nav@1032","dcl@1290","load@1437"]}}
+[firefox] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":5501,"old":5582},"reads":{"fresh":[4455,4557,5280],"old":[4825,4921,5321]},"state":{"fresh":null,"old":null}})
+REQFAIL {"section":"sign-in","url":"/","route":"/api/tasks","error":"NS_BINDING_ABORTED","at":32145,"trail":["dcl@498","load@662","nav@1032","dcl@1290","load@1437","nav@31838","dcl@32014","load@32139"]}
+[firefox] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[firefox] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+
+3 of 3 checks pass.
+K-02 allowed x4 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x1 (the page asks for its settings while a section stops the server, and the request fails at the network): warning: network-base-url-status fetch failed: NetworkError when attempting to fetch resource.
+K-02 allowed x1 (the page asks for its settings while a section stops the server, and the request fails at the network): warning: open-config-file info fetch failed: NetworkError when attempting to fetch resource.
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 6 lines allowed; 2 Rust pages

@@ -1,0 +1,19 @@
+[webkit] -- sign-in
+REQFAIL {"section":"sign-in","site":"fresh","url":"/","route":"/api/tasks","error":"cancelled","at":455,"trail":["nav@86","dcl@153","load@157"]}
+REQFAIL {"section":"sign-in","site":"fresh","url":"/","route":"/api/system/network-base-url-status","error":"cancelled","at":493,"trail":["nav@86","dcl@153","load@157"]}
+WARNLINE {"section":"sign-in","site":"fresh","url":"/","text":"network-base-url-status fetch failed: Load failed","at":493,"trail":["nav@86","dcl@153","load@157"]}
+REQFAIL {"section":"sign-in","site":"fresh","url":"/","route":"/api/tasks","error":"cancelled","at":935,"trail":["nav@86","dcl@153","load@157","nav@565","dcl@602","load@707"]}
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/tasks","error":"cancelled","at":722,"trail":["nav@380","dcl@684","load@704"]}
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/system/network-base-url-status","error":"cancelled","at":722,"trail":["nav@380","dcl@684","load@704"]}
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/system/open-config-file/info","error":"cancelled","at":722,"trail":["nav@380","dcl@684","load@704"]}
+WARNLINE {"section":"sign-in","site":"old","url":"/","text":"network-base-url-status fetch failed: TypeError: Load failed","at":722,"trail":["nav@380","dcl@684","load@704"]}
+WARNLINE {"section":"sign-in","site":"old","url":"/","text":"open-config-file info fetch failed: TypeError: Load failed","at":722,"trail":["nav@380","dcl@684","load@704"]}
+[webkit] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":1622,"old":2064},"reads":{"fresh":[1120,1134,1511,1598,1836],"old":[1847,1861,2032,2053]},"state":{"fresh":null,"old":null}})
+[webkit] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[webkit] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+
+3 of 3 checks pass.
+K-02 allowed x9 (the polling and sign-in sections make the list route answer 500 and 401): error: Failed to load resource: the server responded with a status of # (Unauthorized) @ /api/tasks
+K-02 allowed x4 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x1 (the page asks for its settings while a section stops the server or reloads the page, and the request fails at the network): warning: network-base-url-status fetch failed: Load failed
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 14 lines allowed; 2 Rust pages
