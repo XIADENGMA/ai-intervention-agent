@@ -1,0 +1,25 @@
+[webkit] -- sign-in
+REQFAIL {"section":"sign-in","site":"fresh","url":"/","route":"/api/tasks","error":"cancelled","at":404,"trail":["nav@53","dcl@151","load@157"]}
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/tasks","error":"cancelled","at":676,"trail":["nav@273","dcl@598","load@608"]}
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/get-feedback-prompts","error":"cancelled","at":676,"trail":["nav@273","dcl@598","load@608"]}
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/get-feedback-prompts","error":"cancelled","at":676,"trail":["nav@273","dcl@598","load@608"]}
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/get-feedback-prompts","error":"cancelled","at":676,"trail":["nav@273","dcl@598","load@608"]}
+WARNLINE {"section":"sign-in","site":"old","url":"/","text":"Failed to fetch feedback prompts; using in-memory defaults: TypeError: Load failed","at":676,"trail":["nav@273","dcl@598","load@608"]}
+WARNLINE {"section":"sign-in","site":"old","url":"/","text":"Failed to fetch feedback prompts; using in-memory defaults: TypeError: Load failed","at":676,"trail":["nav@273","dcl@598","load@608"]}
+WARNLINE {"section":"sign-in","site":"old","url":"/","text":"Load feedback config failed: TypeError: Load failed","at":677,"trail":["nav@273","dcl@598","load@608"]}
+PAGEERROR {"section":"sign-in","site":"old","text":"Fetch API cannot load http: /127.0.0.1:53878/api/system/open-config-file/info due to access control checks.","stack":"Fetch API cannot load http://127.0.0.1:53878/api/system/open-config-file/info due to access control checks.\n    at fetchWithLanguage (http://127.0.0.1:53878/static/js/i18n.js?v=96319534:451:26)\n    at initOpenConfigFileButton (http://127.0.0.1:53878/static/js/settings-manager.js?v=96319534:99:401)\n    at unknown (http://127.0.0.1:53878/static/js/settings-manager.js?v=96319534:48:181)","at":677,"trail":["nav@273","dcl@598","load@608"]}
+PAGEERROR {"section":"sign-in","site":"old","text":"Fetch API cannot load http: /127.0.0.1:53878/api/system/network-base-url-status due to access control checks.","stack":"Fetch API cannot load http://127.0.0.1:53878/api/system/network-base-url-status due to access control checks.\n    at fetchWithLanguage (http://127.0.0.1:53878/static/js/i18n.js?v=96319534:451:26)\n    at unknown (http://127.0.0.1:53878/static/js/settings-manager.js?v=96319534:109:470)\n    at initBarkBaseUrlStatus (http://127.0.0.1:53878/static/js/settings-manager.js?v=96319534:116:19)\n    at unknown (http://127.0.0.1:53878/static/js/settings-manager.js?v=96319534:48:210)","at":677,"trail":["nav@273","dcl@598","load@608"]}
+WARNLINE {"section":"sign-in","site":"old","url":"/","text":"open-config-file info fetch failed: TypeError: Load failed","at":677,"trail":["nav@273","dcl@598","load@608"]}
+WARNLINE {"section":"sign-in","site":"old","url":"/","text":"network-base-url-status fetch failed: TypeError: Load failed","at":677,"trail":["nav@273","dcl@598","load@608"]}
+PAGEERROR {"section":"sign-in","site":"old","text":"Fetch API cannot load http: /127.0.0.1:53878/api/tasks due to access control checks.","stack":"Fetch API cannot load http://127.0.0.1:53878/api/tasks due to access control checks.\n    at fetchWithLanguage (http://127.0.0.1:53878/static/js/i18n.js?v=96319534:451:26)\n    at fetchAndApplyTasks (http://127.0.0.1:53878/static/js/multi_task.js?v=96319534:205:31)\n    at unknown (http://127.0.0.1:53878/static/js/multi_task.js?v=96319534:220:73)","at":677,"trail":["nav@273","dcl@598","load@608"]}
+WARNLINE {"section":"sign-in","site":"old","url":"/","text":"Failed to fetch task list: TypeError: Load failed","at":677,"trail":["nav@273","dcl@598","load@608"]}
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/tasks","error":"cancelled","at":1050,"trail":["nav@273","dcl@598","load@608","nav@689","dcl@1017","load@1049"]}
+[webkit] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":1306,"old":2144},"reads":{"fresh":[949,1000,1192,1245,1541],"old":[1651,1727,2074,2100]},"state":{"fresh":null,"old":null}})
+REQFAIL {"section":"sign-in","site":"old","url":"/","route":"/api/tasks","error":"cancelled","at":31373,"trail":["dcl@598","load@608","nav@689","dcl@1017","load@1049","nav@31244","dcl@31324","load@31325"]}
+[webkit] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[webkit] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+
+3 of 3 checks pass.
+K-02 allowed x9 (the polling and sign-in sections make the list route answer 500 and 401): error: Failed to load resource: the server responded with a status of # (Unauthorized) @ /api/tasks
+K-02 allowed x4 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 2 Rust pages

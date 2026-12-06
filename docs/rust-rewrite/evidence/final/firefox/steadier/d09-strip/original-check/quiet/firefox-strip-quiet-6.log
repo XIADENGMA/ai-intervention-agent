@@ -1,0 +1,15 @@
+STRIP-PROBE old {"origin":1796526385803,"change":2648,"spinner":2649,"thumb":3159,"pickReturnedAt":1796526388456,"sampledAt":1796526388577,"spinnerAtSample":true}
+STRIP-PROBE new {"origin":1796526387655,"change":2908,"spinner":2909,"thumb":3417,"pickReturnedAt":1796526390564,"sampledAt":1796526390697,"spinnerAtSample":true}
+[firefox] D-09 pass  strip: spinnerChrome is the same  ({"old":{"count":"1","container":"image-preview-container visible","containerShown":true},"new":{"count":"1","container":"image-preview-container visible","containerShown":true}})
+[firefox] D-09 pass  strip: thumbnail is the same  ({"old":"<div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"noise-6mb.jpg\" class=\"image-preview-thumbnail\"><button class=\"image-preview-remove\" aria-label=\"Remove image\">×</button><div class=\"image-preview-info\">noise-6mb.jpg (438.7 KB)</div></div>","new":"<div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"noise-6mb.jpg\" class=\"im)
+[firefox] D-09 pass  strip: three is the same  ({"old":{"tiles":"<div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"noise-6mb.jpg\" class=\"image-preview-thumbnail\"><button class=\"image-preview-remove\" aria-label=\"Remove image\">×</button><div class=\"image-preview-info\">noise-6mb.jpg (438.7 KB)</div></div><div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"small.jpg\" class=\"image-)
+[firefox] D-15 pass  strip: removed is the same  ({"old":{"tiles":"<div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"noise-6mb.jpg\" class=\"image-preview-thumbnail\"><button class=\"image-preview-remove\" aria-label=\"Remove image\">×</button><div class=\"image-preview-info\">noise-6mb.jpg (438.7 KB)</div></div><div id=\"preview-ID\" class=\"image-preview-item\"><img src=\"blob:URL\" alt=\"alpha.png\" class=\"image-)
+[firefox] D-15 pass  strip: cleared is the same  ({"old":{"tiles":"","chrome":{"count":"0","container":"image-preview-container hidden","containerShown":false},"count":0},"new":{"tiles":"","chrome":{"count":"0","container":"image-preview-container hidden","containerShown":false},"count":0}})
+[firefox] D-09 pass  while a big picture shrinks its tile shows the spinner, then the thumbnail  (old spinner true, new true)
+[firefox] D-15 pass  one tile is removed and then all are cleared  (["noise-6mb.jpg","alpha.png"])
+[firefox] D-15 pass  the Rust page logs no error or warning on remove and clear  ([])
+0 comparisons met a raw template of the Rust page
+
+9 of 9 checks pass. Report: /private/tmp/k02/strip-probe-out/quiet/work-firefox-strip-quiet-6/report.json
+K-02 left out in firefox x1 (the AudioContext that both pages make when they load): Rust pages: 1 pages, 1 lines, at most 1 on one page; other pages: 0 pages, 0 lines, at most 0 on one page; a Rust page may print 1 on one page
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 1 Rust pages

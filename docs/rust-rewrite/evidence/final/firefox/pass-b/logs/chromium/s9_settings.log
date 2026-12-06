@@ -1,0 +1,388 @@
+[chromium] G-01 pass  the dialog is closed at the start
+[chromium] G-01 pass  a click on the gear shows the panel and marks the other blocks inert at once
+[chromium] G-01 pass  the focus is on the close button after 50 ms
+[chromium] G-01 pass  70 Tab presses stay in the dialog, in the same order
+[chromium] G-01 pass  Shift+Tab goes back through the same ring
+[chromium] G-01 pass  Shift+Tab on the first control goes to the last
+[chromium] G-01 pass  Tab on the last control goes to the first
+[chromium] G-01 pass  Escape while an input method composes does not close
+[chromium] G-01 pass  key code 229 does not close
+[chromium] G-01 pass  Escape closes, lifts the marks and gives the focus back to the gear
+[chromium] G-01 pass  Escape with the dialog closed does nothing
+[chromium] G-01 pass  a second click on the gear while open leaves it open
+[chromium] G-01 pass  a click on the backdrop closes
+[chromium] G-01 pass  the close button closes and the focus returns to the gear
+[chromium] G-01 pass  the focus goes back to the element that held it before the click
+[chromium] G-01 pass  a Bark test with no key shows a warning toast and sends nothing
+[chromium] G-01 pass  a reply reset shows a success toast
+[chromium] G-01 pass  the console holds the same warnings and errors in both pages
+[chromium] G-01 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[chromium] G-01 pass  the open dialog marks some blocks inert  (["div.header","div#task-tabs-container.task-tabs-container.hidden","div#aiia-tri-state-panel.aiia-tri-state-panel","div#no-content-container.no-content-container","div#content-container.content"])
+[chromium] G-01 pass  the panel is a modal dialog  ({"role":"dialog","modal":"true"})
+[chromium] G-01 pass  Tab leaves the dialog at the same steps as in the old page, and never in Chromium or Firefox  ({"old":[],"new":[]})
+[chromium] G-01 pass  the focus is on the close button  (button#settings-close-btn.settings-close-btn)
+[chromium] A-11 pass  a success toast stays about 1.8 s in both pages  ({"old":[1777,"Reply settings reset"],"new":[1772,"Reply settings reset"]})
+[chromium] A-11 pass  a warning toast stays about 1.8 s in both pages  ({"old":[1755,"Enter the Device Key first"],"new":[1773,"Enter the Device Key first"]})
+[chromium] G-02 pass  opening reads both settings
+[chromium] G-02 pass  notification-enabled = false
+[chromium] G-02 pass  notification-enabled = true
+[chromium] G-02 pass  web-notification-enabled = false
+[chromium] G-02 pass  web-notification-enabled = true
+[chromium] G-02 pass  auto-request-permission = false
+[chromium] G-02 pass  auto-request-permission = true
+[chromium] G-02 pass  sound-notification-enabled = false
+[chromium] G-02 pass  sound-notification-enabled = true
+[chromium] G-02 pass  sound-mute = true
+[chromium] G-02 pass  sound-mute = false
+[chromium] G-02 pass  sound-volume = "35"
+[chromium] G-02 pass  sound-volume = "100"
+[chromium] G-02 pass  mobile-vibrate = false
+[chromium] G-02 pass  mobile-vibrate = true
+[chromium] G-02 pass  bark-notification-enabled = true
+[chromium] G-02 pass  bark-device-key = "  abc123  "
+[chromium] G-02 pass  bark-url = "https://example.com/push"
+[chromium] G-02 pass  bark-icon = "https://example.com/i.png"
+[chromium] G-02 pass  bark-action = "url"
+[chromium] G-02 pass  bark-action = "copy"
+[chromium] G-02 pass  bark-url-template = "{base_url}/x?task_id={task_id}"
+[chromium] G-02 pass  bark-level = "timeSensitive"
+[chromium] G-02 pass  bark-level = "critical"
+[chromium] G-02 pass  bark-volume = "7"
+[chromium] G-02 pass  bark-volume = "99"
+[chromium] G-02 pass  bark-volume = "-3"
+[chromium] G-02 pass  bark-level = "passive"
+[chromium] G-02 pass  bark-sound = "alarm"
+[chromium] G-02 pass  bark-sound = "not a sound!"
+[chromium] G-02 pass  bark-call = true
+[chromium] G-02 pass  bark-subtitle = "  A subtitle  "
+[chromium] G-02 pass  bark-subtitle = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+[chromium] G-02 pass  bark-group = "group one"
+[chromium] G-02 pass  bark-image = "https://example.com/p.png"
+[chromium] G-02 pass  bark-image = "ftp://example.com/p.png"
+[chromium] G-02 pass  bark-markdown = true
+[chromium] G-02 pass  bark-is-archive = "always"
+[chromium] G-02 pass  bark-ttl = "3600"
+[chromium] G-02 pass  bark-ttl = "99999999999"
+[chromium] G-02 pass  bark-retract = true
+[chromium] G-02 pass  bark-notification-enabled = false
+[chromium] G-02 pass  bark-notification-enabled = true
+[chromium] G-02 pass  after a reload the dialog shows the same settings
+[chromium] G-02 pass  the console holds the same warnings and errors in both pages
+[chromium] G-02 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[chromium] G-02 pass  the controls are the same after a reload in the new page when they are in the old page  ({"old":false,"new":false})
+[chromium] G-02 pass  the saved copy in the browser is the same after a reload  ({"old":true,"new":true})
+[chromium] G-02 pass  the config file of the server holds the same notification keys
+[chromium] G-02 pass  a body has 25 camelCase keys from enabled to barkRetract  (["enabled","webEnabled","autoRequestPermission","soundEnabled","soundMute","soundVolume","mobileOptimized","mobileVibrate","barkEnabled","barkUrl","barkDeviceKey","barkIcon","barkAction","barkUrlTemplate","barkLevel","barkVolume","barkSound","barkCall","barkGroup","barkIsArchive","barkTtl","barkSubtitle","barkImage","barkMarkdown","barkRetract"])
+[chromium] G-02 pass  every change sent one request to the server, except the values that the page refuses, and the old page did the same  ({"old":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,1,1],"new":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,1,1]})
+[chromium] F-12 pass  with Bark off its fields are hidden
+[chromium] F-12 pass  ticking Bark shows its fields
+[chromium] F-12 pass  the critical level shows the volume
+[chromium] F-12 pass  another level hides the volume
+[chromium] F-12 pass  the action url shows the link fields
+[chromium] F-12 pass  the action none hides them
+[chromium] F-12 pass  the eye button shows the key box as text
+[chromium] F-12 pass  the eye button hides it again
+[chromium] F-12 pass  the test with no key says so and sends nothing
+[chromium] F-12 pass  the test sends the settings and shows the answer of the server
+[chromium] G-03 pass  a reset sends the defaults with the Bark address and key kept
+[chromium] G-03 pass  after a reload the defaults are still there
+[chromium] F-12 pass  the console holds the same warnings and errors in both pages
+[chromium] A-11 pass  an error toast stays about 6 s in both pages  ({"old":[5978,"Could not send the Bark push. Check your Bark settings."],"new":[5917,"Could not send the Bark push. Check your Bark settings."]})
+[chromium] A-11 pass  a warning toast stays about 1.8 s in both pages  ({"old":[1764,"Enter the Device Key first"],"new":[1773,"Enter the Device Key first"]})
+[chromium] F-12 pass  the test sent one request to /api/test-bark  (["{\"bark_url\":\"http://127.0.0.1:9/push\",\"bark_device_key\":\"fakekey123\",\"bark_icon\":\"\",\"bark_action\":\"none\",\"bark_url_template\":\"{base_url}/?task_id={task_id}\",\"bark_level\":\"passive\",\"bark_volume\":5,\"bark_sound\":\"\",\"bark_call\":false,\"bark_group\":\"\",\"bark_is_archive\":\"default\",\"bark_ttl\":0,\"bark_subtitle\":\"\",\"bark_image\":\"\",\"bark_markdown\":false}"])
+[chromium] G-03 pass  the reset sent the notification settings once  (["/api/update-notification-config"])
+[chromium] G-03 pass  the reset kept the Bark address and key and gave back the other defaults  ({"enabled":true,"webEnabled":true,"autoRequestPermission":true,"soundEnabled":true,"soundMute":false,"soundVolume":80,"mobileOptimized":true,"mobileVibrate":true,"barkEnabled":false,"barkUrl":"http://127.0.0.1:9/push","barkDeviceKey":"fakekey123","barkIcon":"","barkAction":"none","barkUrlTemplate":"{base_url}/?task_id={task_id}","barkLevel":"default","barkVolume":5,"barkSound":"","barkCall":false,"barkGroup":"","barkIsArchive":"default","barkTtl":0,"barkSubtitle":"","barkImage":"","barkMarkdown":false,"barkRetract":false})
+[chromium] F-01 pass  the four status rows hold the same markup where the dialog owns the inputs
+[chromium] F-01 pass  opening a second time keeps the rows
+[chromium] F-01 pass  the console holds the same warnings and errors in both pages
+[chromium] F-01 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[chromium] G-04 pass  countdown 90 is saved alone
+[chromium] G-04 pass  countdown 5000 is clamped to 3600 in the box and the body
+[chromium] G-04 pass  countdown 0 turns the countdown off
+[chromium] G-04 pass  a countdown that is no number goes back and saves nothing
+[chromium] G-04 pass  the mode rotate is saved
+[chromium] G-04 pass  typing the resubmit prompt is saved once
+[chromium] G-04 pass  two boxes within 800 ms are merged into one request
+[chromium] G-04 pass  a new followup row saves nothing
+[chromium] G-04 pass  a followup is typed into the first row
+[chromium] G-04 pass  a second row is added and typed
+[chromium] G-04 pass  the second row moves up
+[chromium] G-04 pass  the first row moves down
+[chromium] G-04 pass  a row is removed
+[chromium] G-04 pass  a preset row is added and its three boxes are typed
+[chromium] G-04 pass  the preset row is removed
+[chromium] G-04 pass  the add button stops at 20 rows
+[chromium] G-04 pass  before the reload a followup is typed
+[chromium] G-04 pass  after a reload the reply settings come back from the server
+[chromium] G-05 pass  the reply reset asks the server and reads again
+[chromium] G-04 pass  the console holds the same warnings and errors in both pages
+[chromium] G-04 pass  the first save is the countdown alone  ([{"method":"POST","path":"/api/update-feedback-config","body":"{\"frontend_countdown\":90}"}])
+[chromium] G-04 pass  5000 is clamped to 3600 in the field and in the body  ({"countdown":"3600","requests":[{"method":"POST","path":"/api/update-feedback-config","body":"{\"frontend_countdown\":3600}"}]})
+[chromium] G-04 pass  old: a save goes out about 800 ms after the last edit  ([825,819,810,807,806,815,803,806,800,816,812,823,810,821])
+[chromium] G-04 pass  new: a save goes out about 800 ms after the last edit  ([828,810,814,806,808,824,841,831,802,806,810,818,810,807])
+[chromium] G-04 pass  the reply settings are the same after a reload in the new page when they are in the old page  ({"old":false,"new":false})
+[chromium] G-04 pass  the config file of the server holds the same reply keys
+[chromium] G-05 pass  the reset is one POST to reset-feedback-config, and a new read if the answer has no defaults  (["POST /api/reset-feedback-config"])
+[chromium] G-09 pass  the dialog starts in English
+[chromium] G-09 pass  the language select goes to zh-CN
+[chromium] G-09 pass  the language select goes to zh-TW
+[chromium] G-09 pass  the language select goes to auto
+[chromium] G-09 pass  the language select goes to en
+[chromium] G-09 pass  the language select goes to zh-CN
+[chromium] G-09 pass  a row of the followup list is written again in the new language
+[chromium] G-09 pass  the console holds the same warnings and errors in both pages
+[chromium] G-09 pass  the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[chromium] G-09 pass  the page is not reloaded by a switch
+[chromium] G-09 pass  html lang follows each switch  (["zh-CN","zh-TW","en","en","zh-CN"])
+[chromium] G-10 pass  each switch sends one POST /api/update-language with the chosen word  ([["{\"language\":\"zh-CN\"}"],["{\"language\":\"zh-TW\"}"],["{\"language\":\"auto\"}"],["{\"language\":\"en\"}"],["{\"language\":\"zh-CN\"}"]])
+[chromium] G-11 pass  aiia:langchange fires once per switch  ([["zh-CN"],["zh-TW"],["en"],["en"],["zh-CN"]])
+[chromium] G-10 pass  the server keeps the last language  ({"old":"\"en\"","new":"\"en\""})
+[chromium] G-10 pass  stale: en is chosen while zh-TW still loads
+[chromium] G-10 pass  stale: the late locale does not win
+[chromium] G-10 pass  stale: the console holds the same warnings and errors in both pages
+[chromium] G-10 pass  stale: the Rust page has no console warning or error and no page error  ({"messages":[],"errors":[]})
+[chromium] G-10 pass  the file of zh-TW was held in both pages while en was chosen  ({"old":1,"new":1})
+[chromium] G-10 pass  a stale switch is ignored: no request for zh-TW, the page stays in en  ({"name":"the late locale does not win","requests":[],"lang":"en","configLang":"en","select":"en","events":["en"]})
+[chromium] G-13 pass  the default page
+[chromium] G-13 pass  the address ?lang=zh-CN
+[chromium] G-13 pass  the address ?lang=zh-TW
+[chromium] G-13 pass  the address ?lang=en
+[chromium] G-13 pass  the address ?lang=de
+[chromium] G-13 pass  the address ?lang=auto
+[chromium] G-02 pass  faults-load: the settings read gets a full config with odd values
+[chromium] G-02 pass  faults-load: the settings read gets an empty config
+[chromium] G-02 pass  faults-load: the settings read gets a config of nulls
+[chromium] G-02 pass  faults-load: the settings read gets a status that is not success
+[chromium] G-02 pass  faults-load: the settings read gets no config
+[chromium] G-02 pass  faults-load: the settings read gets a 500
+[chromium] G-02 pass  faults-load: the settings read gets a body that is not JSON
+[chromium] G-02 pass  faults-load: the settings read gets a JSON null
+[chromium] G-02 pass  faults-load: the settings read gets a network failure
+[chromium] G-02 pass  faults-load: the settings read gets a 500 and the saved copy is broken
+[chromium] G-02 pass  faults-load: the settings read gets a refusal with a status 200 and the saved copy is broken
+[chromium] G-02 pass  faults-load: the reply read gets a config with odd values
+[chromium] G-02 pass  faults-load: the reply read gets lists given as a text and an object
+[chromium] G-02 pass  faults-load: the reply read gets more rows than the limit
+[chromium] G-02 pass  faults-load: the reply read gets an empty config
+[chromium] G-02 pass  faults-load: the reply read gets no config
+[chromium] G-02 pass  faults-load: the reply read gets a status that is not success
+[chromium] G-02 pass  faults-load: the reply read gets a 500
+[chromium] G-02 pass  faults-load: the reply read gets a body that is not JSON
+[chromium] G-02 pass  faults-load: the reply read gets a JSON null
+[chromium] G-02 pass  faults-load: the reply read gets a network failure
+[chromium] G-02 pass  faults-load: the console holds the same warnings and errors in both pages
+[chromium] G-02 pass  faults-load: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[chromium] G-02 pass  faults-notify: the save gets a success
+[chromium] G-02 pass  faults-notify: the save gets a success that the file did not take
+[chromium] G-02 pass  faults-notify: the save gets a success that says persisted
+[chromium] G-02 pass  faults-notify: the save gets an error answer with a message
+[chromium] G-02 pass  faults-notify: the save gets an error status with a message
+[chromium] G-02 pass  faults-notify: the save gets an error status that is not JSON
+[chromium] G-02 pass  faults-notify: the save gets a success status that is not JSON
+[chromium] G-02 pass  faults-notify: the save gets an empty body
+[chromium] G-02 pass  faults-notify: the save gets a JSON null
+[chromium] G-02 pass  faults-notify: the save gets a status that is not success
+[chromium] G-02 pass  faults-notify: the save gets a network failure
+[chromium] G-02 pass  faults-notify: a failed save and a good one behind it
+[chromium] G-02 pass  faults-notify: a good save and a failed one behind it
+[chromium] G-02 pass  faults-notify: the console holds the same warnings and errors in both pages
+[chromium] G-02 pass  faults-notify: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[chromium] G-04 pass  faults-reply: the reply save gets a success
+[chromium] G-04 pass  faults-reply: the reply save gets a success that the file did not take
+[chromium] G-04 pass  faults-reply: the reply save gets an error answer with a message
+[chromium] G-04 pass  faults-reply: the reply save gets an error answer without a message
+[chromium] G-04 pass  faults-reply: the reply save gets an error status with a message
+[chromium] G-04 pass  faults-reply: the reply save gets an error status that is not JSON
+[chromium] G-04 pass  faults-reply: the reply save gets a success status that is not JSON
+[chromium] G-04 pass  faults-reply: the reply save gets a JSON null
+[chromium] G-04 pass  faults-reply: the reply save gets a network failure
+[chromium] G-04 pass  faults-reply: a failed reply save and a good one behind it
+[chromium] G-04 pass  faults-reply: a good reply save and a failed one behind it
+[chromium] G-04 pass  faults-reply: the reply reset gets defaults in the answer
+[chromium] G-04 pass  faults-reply: the reply reset gets a part of the defaults
+[chromium] G-04 pass  faults-reply: the reply reset gets defaults that are no object
+[chromium] G-04 pass  faults-reply: the reply reset gets no defaults, so the page reads again
+[chromium] G-04 pass  faults-reply: the reply reset gets defaults that the file did not take
+[chromium] G-04 pass  faults-reply: the reply reset gets an error answer with a message
+[chromium] G-04 pass  faults-reply: the reply reset gets an error status
+[chromium] G-04 pass  faults-reply: the reply reset gets an error status that is not JSON
+[chromium] G-04 pass  faults-reply: the reply reset gets a success status that is not JSON
+[chromium] G-04 pass  faults-reply: the reply reset gets a JSON null
+[chromium] G-04 pass  faults-reply: the reply reset gets a network failure
+[chromium] G-04 pass  faults-reply: the console holds the same warnings and errors in both pages
+[chromium] G-04 pass  faults-reply: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[chromium] G-10 pass  faults-language: the switch to zh-CN gets an error status
+[chromium] G-10 pass  faults-language: the switch to zh-TW gets a network failure
+[chromium] G-10 pass  faults-language: the switch to en gets a success that the file did not take
+[chromium] G-10 pass  faults-language: the switch to zh-CN gets a success status that is not JSON
+[chromium] G-10 pass  faults-language: the switch to en gets a success
+[chromium] G-10 pass  faults-language: the switch to zh-TW gets a JSON null
+[chromium] G-10 pass  faults-language: the switch to en gets a success that says persisted
+[chromium] G-10 pass  faults-language: the console holds the same warnings and errors in both pages
+[chromium] G-10 pass  faults-language: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[chromium] F-12 pass  faults-bark: the test gets a success
+[chromium] F-12 pass  faults-bark: the test gets a success without a message
+[chromium] F-12 pass  faults-bark: the test gets an error answer with a message
+[chromium] F-12 pass  faults-bark: the test gets an error answer without a message
+[chromium] F-12 pass  faults-bark: the test gets an error status with a message
+[chromium] F-12 pass  faults-bark: the test gets an error status that is not JSON
+[chromium] F-12 pass  faults-bark: the test gets a success status that is not JSON
+[chromium] F-12 pass  faults-bark: the test gets a network failure
+[chromium] F-12 pass  faults-bark: the test gets a JSON null
+[chromium] F-12 pass  faults-bark: the console holds the same warnings and errors in both pages
+[chromium] F-12 pass  faults-bark: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[chromium] S9-open pass  faults-open: the editor check gets a 403
+[chromium] S9-open pass  faults-open: the editor check gets a 500
+[chromium] S9-open pass  faults-open: the editor check gets success false
+[chromium] S9-open pass  faults-open: the editor check gets a JSON null
+[chromium] S9-open pass  faults-open: the editor check gets a body that is not JSON
+[chromium] S9-open pass  faults-open: the editor check gets a network failure
+[chromium] S9-open pass  faults-open: the editor check gets no editor and no fallback
+[chromium] S9-open pass  faults-open: the editor check gets no editor and a fallback
+[chromium] S9-open pass  faults-open: the editor check gets an editor
+[chromium] S9-open pass  faults-open: the editor check gets an editor with no name
+[chromium] S9-open pass  faults-open: the editor check gets a name with no editor
+[chromium] S9-open pass  faults-open: the open button gets a success with an editor and a path
+[chromium] S9-open pass  faults-open: the open button gets a success with nothing else
+[chromium] S9-open pass  faults-open: the open button gets a success with another editor and path
+[chromium] S9-open pass  faults-open: the open button gets an error with a message
+[chromium] S9-open pass  faults-open: the open button gets an error with no message
+[chromium] S9-open pass  faults-open: the open button gets success false with a status 200
+[chromium] S9-open pass  faults-open: the open button gets a 403 that is not JSON
+[chromium] S9-open pass  faults-open: the open button gets a 200 that is not JSON
+[chromium] S9-open pass  faults-open: the open button gets a JSON null
+[chromium] S9-open pass  faults-open: the open button gets a network failure
+[chromium] S9-open pass  faults-open: a language switch asks the editor check again
+[chromium] S9-open pass  faults-open: the console holds the same warnings and errors in both pages
+[chromium] S9-open pass  faults-open: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[chromium] S9-base pass  faults-base: the address check gets ok
+[chromium] S9-base pass  faults-base: the address check gets no recommendation
+[chromium] S9-base pass  faults-base: the address check gets a loopback address and a LAN address
+[chromium] S9-base pass  faults-base: the address check gets a loopback address and no LAN address
+[chromium] S9-base pass  faults-base: the address check gets no address to reach
+[chromium] S9-base pass  faults-base: the address check gets another address and a LAN address
+[chromium] S9-base pass  faults-base: the address check gets success false
+[chromium] S9-base pass  faults-base: the address check gets a 500
+[chromium] S9-base pass  faults-base: the address check gets a JSON null
+[chromium] S9-base pass  faults-base: the address check gets a body that is not JSON
+[chromium] S9-base pass  faults-base: the address check gets a network failure
+[chromium] S9-base pass  faults-base: the copy button says what happened and goes back
+[chromium] S9-base pass  faults-base: the console holds the same warnings and errors in both pages
+[chromium] S9-base pass  faults-base: every step reached the route that it had an answer for, in both pages  ({"old":[],"new":[]})
+[chromium] K-01 pass  desktop light, as it opens: both pages scroll through the dialog in as many views, of the same size
+[chromium] K-01 pass  desktop light, as it opens, view 1 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, as it opens, view 2 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, as it opens, view 3 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, as it opens, view 4 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, as it opens, view 5 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, as it opens: the console holds the same warnings and errors in both pages
+[chromium] K-01 pass  desktop light, folds open and Bark on: both pages scroll through the dialog in as many views, of the same size
+[chromium] K-01 pass  desktop light, folds open and Bark on, view 1 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, folds open and Bark on, view 2 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, folds open and Bark on, view 3 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, folds open and Bark on, view 4 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, folds open and Bark on, view 5 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, folds open and Bark on, view 6 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, folds open and Bark on, view 7 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, folds open and Bark on, view 8 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, folds open and Bark on, view 9 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, folds open and Bark on, view 10 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, folds open and Bark on, view 11 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop light, folds open and Bark on: the console holds the same warnings and errors in both pages
+[chromium] K-01 pass  desktop dark, as it opens: both pages scroll through the dialog in as many views, of the same size
+[chromium] K-01 pass  desktop dark, as it opens, view 1 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, as it opens, view 2 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, as it opens, view 3 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, as it opens, view 4 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, as it opens, view 5 of 5: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, as it opens: the console holds the same warnings and errors in both pages
+[chromium] K-01 pass  desktop dark, folds open and Bark on: both pages scroll through the dialog in as many views, of the same size
+[chromium] K-01 pass  desktop dark, folds open and Bark on, view 1 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, folds open and Bark on, view 2 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, folds open and Bark on, view 3 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, folds open and Bark on, view 4 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, folds open and Bark on, view 5 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, folds open and Bark on, view 6 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, folds open and Bark on, view 7 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, folds open and Bark on, view 8 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, folds open and Bark on, view 9 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, folds open and Bark on, view 10 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, folds open and Bark on, view 11 of 11: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":592000,"over":0,"box":null})
+[chromium] K-01 pass  desktop dark, folds open and Bark on: the console holds the same warnings and errors in both pages
+[chromium] K-01 pass  mobile light, as it opens: both pages scroll through the dialog in as many views, of the same size
+[chromium] K-01 pass  mobile light, as it opens, view 1 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, as it opens, view 2 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, as it opens, view 3 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, as it opens, view 4 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, as it opens: the console holds the same warnings and errors in both pages
+[chromium] K-01 pass  mobile light, folds open and Bark on: both pages scroll through the dialog in as many views, of the same size
+[chromium] K-01 pass  mobile light, folds open and Bark on, view 1 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, folds open and Bark on, view 2 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, folds open and Bark on, view 3 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, folds open and Bark on, view 4 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, folds open and Bark on, view 5 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, folds open and Bark on, view 6 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, folds open and Bark on, view 7 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, folds open and Bark on, view 8 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, folds open and Bark on, view 9 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile light, folds open and Bark on: the console holds the same warnings and errors in both pages
+[chromium] K-01 pass  mobile dark, as it opens: both pages scroll through the dialog in as many views, of the same size
+[chromium] K-01 pass  mobile dark, as it opens, view 1 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, as it opens, view 2 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, as it opens, view 3 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, as it opens, view 4 of 4: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, as it opens: the console holds the same warnings and errors in both pages
+[chromium] K-01 pass  mobile dark, folds open and Bark on: both pages scroll through the dialog in as many views, of the same size
+[chromium] K-01 pass  mobile dark, folds open and Bark on, view 1 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, folds open and Bark on, view 2 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, folds open and Bark on, view 3 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, folds open and Bark on, view 4 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, folds open and Bark on, view 5 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, folds open and Bark on, view 6 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, folds open and Bark on, view 7 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, folds open and Bark on, view 8 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, folds open and Bark on, view 9 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
+[chromium] K-01 pass  mobile dark, folds open and Bark on: the console holds the same warnings and errors in both pages
+
+345 of 345 checks pass. Report: /private/tmp/final11b-chromium/chromium/s9_settings/report.json
+K-02 allowed x2 (a fault flow makes a request fail in each way that the page names): warning: Load settings failed; using defaults: Expected property name or '}' in JSON at position # (line # column #)
+K-02 allowed x1 (the bark section tests a push to an address that nobody serves, and the server answers 500): error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/test-bark
+K-02 allowed x1 (the bark section pushes to an address that nobody serves, and the server answers that it could not send): error: Bark notification send failed: {"message":"Could not send the Bark push. Check your Bark settings.","status":"error"}
+K-02 allowed x1 (the test types text into the number box of the countdown, and Chromium warns about it): warning: The specified value "soon" cannot be parsed, or is out of range.
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load settings from server failed; falling back to localStorage: Cannot read properties of undefined (reading 'enabled')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load settings from server failed; falling back to localStorage: Unexpected token 'o', "ok" is not valid JSON
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load settings from server failed; falling back to localStorage: Cannot read properties of null (reading 'status')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load settings from server failed; falling back to localStorage: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load feedback config failed: Unexpected token 'o', "ok" is not valid JSON
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load feedback config failed: Cannot read properties of null (reading 'status')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load feedback config failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Sync notification config to server failed: nope
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Sync notification config to server failed: broken
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Sync notification config to server failed: Unexpected token '<', "<html>boom</html>" is not valid JSON
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Sync notification config to server failed: Unexpected token 'o', "ok" is not valid JSON
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Sync notification config to server failed: Unexpected end of JSON input
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Sync notification config to server failed: Cannot read properties of null (reading 'status')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Sync notification config to server failed: undefined
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Sync notification config to server failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Sync notification config to server failed: first
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Sync notification config to server failed: second
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Save feedback config failed: Cannot read properties of null (reading 'status')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Save feedback config failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Reset feedback config failed: Cannot read properties of null (reading 'status')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Reset feedback config failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Persist language preference failed: #
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Persist language preference failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark notification send failed: {"status":"error","message":"bad key"}
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark notification send failed: {"status":"error"}
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark notification send failed: {"status":"error","message":"refused"}
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark test notification failed: Failed to execute 'json' on 'Response': Unexpected token '<', "<html>bad "... is not valid JSON
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark test notification failed: Failed to execute 'json' on 'Response': Unexpected token 'i', "fine" is not valid JSON
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark test notification failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark test notification failed: Cannot read properties of null (reading 'status')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: open-config-file info fetch failed: Unexpected token 'o', "ok" is not valid JSON
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: open-config-file info fetch failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Open config file failed: Cannot read properties of null (reading 'success')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Open config file failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: network-base-url-status fetch failed: Unexpected token 'o', "ok" is not valid JSON
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: network-base-url-status fetch failed: offline
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 41 lines allowed; 28 Rust pages

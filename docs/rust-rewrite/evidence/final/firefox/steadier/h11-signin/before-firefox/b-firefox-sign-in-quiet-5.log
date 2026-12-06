@@ -1,0 +1,22 @@
+[firefox] -- sign-in
+POLL {"site":"fresh","t":3716,"seen":{"reloaded":false,"at":null,"notice":false},"loads":1,"trail":["dcl@1","load@1","nav@654","dcl@1443","load@1542"]}
+POLL {"site":"fresh","t":4219,"seen":{"reloaded":false,"at":null,"notice":false},"loads":1,"trail":["dcl@1","load@1","nav@654","dcl@1443","load@1542"]}
+POLL {"site":"fresh","t":4455,"seen":{"reloaded":false,"at":null,"notice":false},"loads":1,"trail":["dcl@1","load@1","nav@654","dcl@1443","load@1542"]}
+POLL {"site":"fresh","t":4668,"seen":{"reloaded":false,"at":null,"notice":false},"loads":1,"trail":["dcl@1","load@1","nav@654","dcl@1443","load@1542"]}
+POLL {"site":"fresh","t":4920,"seen":{"reloaded":false,"at":null,"notice":false},"loads":1,"trail":["dcl@1","load@1","nav@654","dcl@1443","load@1542"]}
+POLL {"site":"fresh","t":5151,"seen":{"reloaded":true,"at":"1796506755487","notice":false},"loads":2,"trail":["nav@654","dcl@1443","load@1542","nav@2818","dcl@2914","load@2933"]}
+REQFAIL {"section":"sign-in","url":"/","route":"/api/get-feedback-prompts","error":"NS_BINDING_ABORTED","at":799,"trail":["dcl@1","load@1","nav@76","dcl@528","load@760"]}
+WARNLINE {"section":"sign-in","url":"/","text":"Load feedback config failed: JSHandle@object","at":806,"trail":["dcl@1","load@1","nav@76","dcl@528","load@760"]}
+POLL {"site":"old","t":5350,"seen":{"reloaded":false,"at":"1796506755735","notice":false},"loads":1,"trail":["dcl@1","load@1","nav@76","dcl@528","load@760"]}
+POLL {"site":"fresh","t":5385,"seen":{"reloaded":true,"at":"1796506755487","notice":false},"loads":2,"trail":["nav@654","dcl@1443","load@1542","nav@2818","dcl@2914","load@2933"]}
+POLL {"site":"old","t":5584,"seen":{"reloaded":true,"at":"1796506755735","notice":false},"loads":1,"trail":["dcl@1","load@1","nav@76","dcl@528","load@760","nav@972"]}
+POLL {"site":"fresh","t":5630,"seen":{"reloaded":true,"at":"1796506755487","notice":true},"loads":2,"trail":["nav@654","dcl@1443","load@1542","nav@2818","dcl@2914","load@2933"]}
+POLL {"site":"old","t":5799,"seen":{"reloaded":true,"at":"1796506755735","notice":true},"loads":2,"trail":["nav@76","dcl@528","load@760","nav@972","dcl@1196","load@1247"]}
+SIGNIN-END {"fresh":{"loads":2,"trail":["dcl@1","load@1","nav@654","dcl@1443","load@1542","nav@2818","dcl@2914","load@2933"]},"old":{"loads":2,"trail":["dcl@1","load@1","nav@76","dcl@528","load@760","nav@972","dcl@1196","load@1247"]}}
+[firefox] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":5630,"old":5799},"reads":{"fresh":[4844,4929,5444,5534],"old":[5017,5698]},"state":{"fresh":null,"old":null}})
+[firefox] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[firefox] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+
+3 of 3 checks pass.
+K-02 allowed x4 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 2 Rust pages

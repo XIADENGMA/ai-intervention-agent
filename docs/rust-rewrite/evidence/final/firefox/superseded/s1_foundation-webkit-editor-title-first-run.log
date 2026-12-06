@@ -1,0 +1,76 @@
+oracle on http://127.0.0.1:62645, static copy on http://127.0.0.1:62648, wasm version d6a14c74a666
+[webkit] A-04 pass  no console error or warning at load  ({"problems":[],"errors":[],"failed":[]})
+[webkit] S1-boot pass  the page starts and says which inits ran  ([aiia] started: foundation, live, tabs, submit, composer-widgets, images, description, notifications, settings, theme, tri-state, shortcut-help, animations)
+[webkit] S1-boot pass  no error screen
+[webkit] A-02 pass  Els::bind() finds every id of its table  (137 bound, 0 absent: )
+[webkit] A-02 pass  every id that is not bound has a reason  (masterBg: SVG gradient of the logo, painted through `url(#masterBg)`; no script reads it | aiFluidCore: SVG gradient of the logo, painted through `url(#aiFluidCore)`; no script reads it | interventionControl: SVG gradient of the logo, painted through `url(#interventionControl)`; no script reads it | aiShape: SVG path of the logo, drawn by the SVG itself; no script reads it | option-0: the checkbox of one option of a task; the page makes one for each option, as the old page does | option-1: the checkbox of one option of a task; the page makes one for each option, as the old page does)
+[webkit] S1-loader pass  boot.js, app.js and app_bg.wasm come with the same ?v=  (/static/js/wasm/boot.js?v=d6a14c74a666 /static/js/wasm/app.js?v=d6a14c74a666 /static/js/wasm/app_bg.wasm?v=d6a14c74a666)
+[webkit] S1-net pass  the page calls only the paths of api-usage.md  (30 documented calls, 11 made, strays: none)
+[webkit] S1-net pass  boot fetches the English table once and nothing else  (/static/locales/en.json?v=96319534)
+[webkit] S1-lang pass  boot sets <html lang>, dir and the offline key  ({"lang":"en","dir":"ltr","stored":"en"})
+[webkit] S1-lang pass  boot writes <html lang> and dir into a shell that has none  ({"lang":"en","dir":"ltr"})
+[webkit] A-10 pass  task page, success: a toast shows within a frame  (shown at 6 ms (the style change at 6 ms, the first sample at 42 ms))
+[webkit] A-10 pass  task page, success: the toast hides after 1.8 s  (hidden at 1822 ms)
+[webkit] A-09 pass  the pill has role=status, aria-live=polite, one element, in <body>  ({"role":"status","live":"polite","parent":"BODY","count":1,"text":"Saved"})
+[webkit] A-10 pass  task page, success: no inline text
+[webkit] A-10 pass  task page, warning: the same pill shows the new text for 1.8 s
+[webkit] A-10 pass  task page, info: shows nowhere
+[webkit] A-10 pass  task page, error: inline in #status-message, hides after 10 s  (shown 0 hidden 10062 class status-message status-error)
+[webkit] A-11 pass  settings open, success: toast, hides after 1.8 s  (hidden at 1819)
+[webkit] A-11 pass  settings open, error: toast, hides after 6 s  (hidden at 6008)
+[webkit] A-04 pass  no console error or warning while the statuses ran on the task page  ([])
+[webkit] A-10 pass  waiting page, success: inline in #no-content-status-message with the class of the kind  (class status-message status-success)
+[webkit] A-10 pass  waiting page, success: hides after 3000 ms or so  (hidden at 3091)
+[webkit] A-10 pass  waiting page, warning: inline in #no-content-status-message with the class of the kind  (class status-message status-warning)
+[webkit] A-10 pass  waiting page, warning: hides after 5000 ms or so  (hidden at 5064)
+[webkit] A-10 pass  waiting page, error: hides after 10 s  (hidden at 10057)
+[webkit] A-10 pass  waiting page, info: stays
+[webkit] A-11 pass  paste dialog open on the waiting page, warning: toast, not inline
+[webkit] A-04 pass  no console error or warning while the statuses ran on the waiting page  ([])
+[webkit] S1-lang pass  boot in auto: <html lang> is en  ({"lang":"en","dir":"ltr","stored":"en","title":"Skip to content"})
+[webkit] S1-lang pass  boot in auto?lang=zh-CN: <html lang> is zh-CN  ({"lang":"zh-CN","dir":"ltr","stored":"zh-CN","title":"跳转到内容"})
+[webkit] S1-lang pass  boot in zh-CN: <html lang> is zh-CN  ({"lang":"zh-CN","dir":"ltr","stored":"zh-CN","title":"跳转到内容"})
+[webkit] S1-lang pass  boot in zh-TW: <html lang> is zh-TW  ({"lang":"zh-TW","dir":"ltr","stored":"zh-TW","title":"跳轉到內容"})
+[webkit] S1-lang pass  boot in en: <html lang> is en  ({"lang":"en","dir":"ltr","stored":"en","title":"Skip to content"})
+[webkit] S1-lang pass  select zh-CN: <html lang>, the offline key and aiia:langchange follow  ({"lang":"zh-CN","stored":"zh-CN","events":["zh-CN"]})
+[webkit] S1-lang pass  select zh-TW: <html lang>, the offline key and aiia:langchange follow  ({"lang":"zh-TW","stored":"zh-TW","events":["zh-CN","zh-TW"]})
+[webkit] S1-lang pass  select en: <html lang>, the offline key and aiia:langchange follow  ({"lang":"en","stored":"en","events":["zh-CN","zh-TW","en"]})
+[webkit] S1-lang pass  select auto: <html lang>, the offline key and aiia:langchange follow  ({"lang":"en","stored":"en","events":["zh-CN","zh-TW","en","en"]})
+[webkit] S1-lang pass  one aiia:langchange per switch  (1,2,3,4)
+[webkit] S1-lang pass  the three tables differ from each other
+[webkit] S1-lang pass  no console error during the switches
+[webkit] S1-lang pass  data-i18n-html writes markup and not text  ({"lang":"zh-TW","html":"<b>bold</b> &amp; plain","bold":"bold"})
+[webkit] S1-teardown pass  before the teardown the glue holds listeners and timers  ({"listeners":{"total":145,"glue":131,"byType":{"change":11,"visibilitychange":5,"input":9,"pagehide":3,"click":38,"dblclick":2,"animationend":1,"aiia:langchange":3,"keydown":10,"pointerdown":3,"pointermove":1,"pointerup":2,"pointercancel":2,"lostpointercapture":1,"focus":2,"resize":4,"keyup":1,"compositionend":1,"focusout":1,"scroll":3,"pageshow":3,"dragenter":2,"dragover":2,"dragleave":2,"drop":2,"paste":1,"touchstart":1,"storage":1,"blur":1,"theme-changed":1,"statechange":1,"touchend":1,"notification-permission-changed":1,"beforeunload":1,"online":1,"message":1,"open":1,"error":1,"task_changed":1,"config_changed":1,"gap_warning":1,"heartbeat":1}},"timers":{"total":8,"glue":8,"byName":{"setInterval":5,"setTimeout":2,"requestAnimationFrame":1},"delays":[30000,1000,2500,30000,2000,30000,null,1800]}})
+[webkit] S1-teardown pass  after the teardown the glue holds no listener, and no timer except the abort timer of a request still in flight  ({"listeners":{"total":14,"glue":0,"byType":{}},"timers":{"total":0,"glue":0,"byName":{},"delays":[]},"inflight":[]})
+[webkit] S1-teardown pass  when the requests in flight have ended (8 s at most) the glue holds no timer and the page said nothing  ({"quiet":true,"inflight":[],"timers":{"total":0,"glue":0,"byName":{},"delays":[]}})
+[webkit] S1-teardown pass  the teardown removes exactly the listeners that the glue added  (145 before, 14 after, 131 from the glue)
+[webkit] S1-teardown pass  after the teardown a status is refused and a language change does nothing  ({"accepted":true,"refused":false,"lang":"en"})
+[webkit] S1-teardown pass  no console error  ([])
+[webkit] S1-teardown pass  the teardown says how many guards it dropped  ([aiia] torn down: 73 guards dropped)
+[webkit] S1-teardown pass  a read in flight at the teardown leaves no listener and at most its abort timer  ({"listeners":{"total":14,"glue":0,"byType":{}},"timers":{"total":0,"glue":0,"byName":{},"delays":[]},"inflight":["/api/get-feedback-prompts","/api/get-feedback-prompts","/api/tasks","/sounds/deng.wav"]})
+[webkit] S1-teardown pass  the late answer of that read ends its timer and writes nothing into the page  ({"quiet":true,"timers":{"total":0,"glue":0,"byName":{},"delays":[]},"sameBody":true})
+[webkit] S1-teardown pass  the late answer logs no error and no warning  ({"errors":[],"console":[]})
+[webkit] S1-teardown pass  a switch that waits for its file when the page is torn down writes nothing  ({"waiting":1,"lang":"en","stored":"en"})
+[webkit] S1-error pass  a shell that does not match shows the error screen  ({"text":"The page could not start, because its HTML does not match the code.\n2 required ids are missing: feedback-text, submit-btn\n`close-btn` should be HtmlButtonElement and is <div>","role":"alert"})
+[webkit] S1-error pass  the screen names the missing ids and the wrong element  (The page could not start, because its HTML does not match the code.
+2 required ids are missing: feedback-text, submit-btn
+`close-btn` should be HtmlButtonElement and is <div>)
+[webkit] S1-error pass  the console has the same text and the page did not start
+[webkit] S1-no-wasm pass  a page whose code does not load shows the error screen with a Reload button  ({"role":"alert","text":"The page code did not load. Reload the page. If it fails again, check that the browser allows WebAssembly.Reload","button":"Reload"})
+[webkit] S1-no-wasm pass  the console says so once and the app did not start  (["Web Inspector blocked http://127.0.0.1:62648/static/js/wasm/app_bg.wasm?v=d6a14c","[aiia] the page code did not load TypeError: Load failed"])
+[webkit] S1-no-wasm pass  the Reload button loads the page again  (12 loads of / before, 13 after)
+[webkit] S1-diff pass  boot auto: 186 of 186 translated slots are identical in the old page and the Rust page  (0 are rewritten later by old scripts of other slices: )
+[webkit] S1-diff FAIL  boot auto?lang=zh-CN: 185 of 186 translated slots are identical in the old page and the Rust page  (title:settings.openConfigInIde#0: Rust wrote "用 cursor 打开", the table says "用编辑器打开配置文件")
+[webkit] S1-diff pass  boot zh-CN: 186 of 186 translated slots are identical in the old page and the Rust page  (0 are rewritten later by old scripts of other slices: )
+[webkit] S1-diff pass  boot zh-TW: 186 of 186 translated slots are identical in the old page and the Rust page  (0 are rewritten later by old scripts of other slices: )
+[webkit] S1-diff pass  boot en: 186 of 186 translated slots are identical in the old page and the Rust page  (0 are rewritten later by old scripts of other slices: )
+[webkit] S1-diff pass  switch to zh-CN: 184 of 186 translated slots are identical in the old page and the Rust page  (2 are rewritten later by old scripts of other slices: text:settings.detecting)
+[webkit] S1-diff pass  switch to zh-TW: 184 of 186 translated slots are identical in the old page and the Rust page  (2 are rewritten later by old scripts of other slices: text:settings.detecting)
+[webkit] S1-diff pass  switch to en: 183 of 186 translated slots are identical in the old page and the Rust page  (3 are rewritten later by old scripts of other slices: text:settings.detecting, title:settings.openConfigInIde)
+[webkit] S1-diff pass  switch to auto: 184 of 186 translated slots are identical in the old page and the Rust page  (2 are rewritten later by old scripts of other slices: text:settings.detecting)
+
+66 of 67 checks pass. Report: /private/tmp/final11-webkit/webkit/s1_foundation/report.json
+FAIL [webkit] S1-diff boot auto?lang=zh-CN: 185 of 186 translated slots are identical in the old page and the Rust page  title:settings.openConfigInIde#0: Rust wrote "用 cursor 打开", the table says "用编辑器打开配置文件"
+K-02 allowed x1 (the broken section serves a page that cannot start, on purpose): error: [aiia] The page could not start, because its HTML does not match the code. # required ids are missing: feedback-text, submit-btn `close-btn` should be HtmlButtonElement and is <div>
+K-02 allowed x1 (the section no-wasm cuts the file of the page code on purpose): error: [aiia] the page code did not load TypeError: Load failed
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages

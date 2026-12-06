@@ -1,0 +1,110 @@
+[webkit] E-01 pass  the 115 prompts of the corpus give the same DOM as the oracle  (115 identical, 0 equal apart from white space between blocks, 0 accepted (), 0 different)
+[webkit] E-01 pass  the Rust page logged no error or warning that the old page did not log too  ([[],[],["404 /api/tasks/1/images/0"],["404 /api/tasks/1/images/0"],["refused to load http://x/y.png because it does not appear in the img-src directive of the content security policy.","refused to load http://x/y.png because it does not appear in the img-src directive of the content security policy.","failed to load resource: the server responded with a status of 404 (not found)"]])
+[webkit] E-02 pass  hostile markup "img" gives the DOM of the oracle
+[webkit] E-02 pass  hostile markup "img" makes no element and runs nothing  ({"images":0,"breaks":0,"alerted":0,"xss":0})
+[webkit] E-02 pass  hostile markup "script" gives the DOM of the oracle
+[webkit] E-02 pass  hostile markup "script" makes no element and runs nothing  ({"images":0,"breaks":0,"alerted":0,"xss":0})
+[webkit] E-02 pass  hostile markup "br" gives the DOM of the oracle
+[webkit] E-02 pass  hostile markup "br" makes no element and runs nothing  ({"images":0,"breaks":1,"alerted":0,"xss":0})
+[webkit] E-02 pass  hostile markup "all" gives the DOM of the oracle
+[webkit] E-02 pass  hostile markup "all" makes no element and runs nothing  ({"images":0,"breaks":1,"alerted":0,"xss":0})
+[webkit] E-03 pass  the links give the DOM of the oracle
+[webkit] E-03 pass  http, https, mailto, tel and # are kept and nothing else is a link  (["http://example.com/a","https://example.com/b","mailto:a@example.com","tel:+123456","#section"])
+[webkit] E-03 pass  external links open in a new tab with noopener noreferrer  ([["_blank","noopener noreferrer"],["_blank","noopener noreferrer"]])
+[webkit] E-03 pass  a link that is dropped leaves its text  (http and https and mail and tel and hash and js and data and mixed and [tab](java	script:alert(1)) and vb
+)
+[webkit] E-04 pass  images with data:image/, a same-origin path and http are kept  (["data:image/png;base64,iVBORw0KGgoAAAANSU","/icons/icon-96.png","ORIGIN/icons/icon-72.png"])
+[webkit] E-04 pass  an ftp, javascript and blob image is dropped and its alt text stays  ("   ftp js blob\n")
+[webkit] E-04 pass  the images give the DOM of the oracle  (["   ftp js blob\n","   ftp js blob\n"])
+[webkit] E-04 pass  the zoom attributes of the images are those of the oracle
+[webkit] E-05 pass  the first picture is made ready to open and the linked and the broken one are not  ([{"alt":"an icon","zoom":"1","tab":"0","role":"button","label":"View larger image: an icon"},{"alt":"linked","zoom":null,"tab":null,"role":null,"label":null},{"alt":"gone","zoom":null,"tab":null,"role":null,"label":null}])
+[webkit] E-05 pass  a click on the picture opens the zoom with its address and its alt text  ({"rust":[{"kind":"viewer-open","src":"http://127.0.0.1:50390/icons/icon-96.png","alt":"an icon"}],"old":{"shown":true,"src":"http://127.0.0.1:50387/icons/icon-96.png","alt":"an icon"}})
+[webkit] E-05 pass  Enter on the focused picture opens the zoom
+[webkit] E-05 pass  Space on the focused picture opens the zoom
+[webkit] E-05 pass  Shift+Enter opens nothing
+[webkit] E-05 pass  Tab opens nothing
+[webkit] E-05 pass  Enter opens the zoom and takes the key  ({"rust":{"opened":1,"prevented":[true]},"old":{"opened":1,"prevented":[true]}})
+[webkit] E-05 pass  Space opens the zoom and takes the key  ({"rust":{"opened":1,"prevented":[true]},"old":{"opened":1,"prevented":[true]}})
+[webkit] E-05 pass  Control+Enter opens nothing  ({"rust":{"opened":0,"prevented":[false,false]},"old":{"opened":0,"prevented":[false,false]}})
+[webkit] E-05 pass  Meta+Enter opens nothing  ({"rust":{"opened":0,"prevented":[false,true]},"old":{"opened":0,"prevented":[false,true]}})
+[webkit] E-05 pass  Alt+Enter opens nothing  ({"rust":{"opened":0,"prevented":[false,false]},"old":{"opened":0,"prevented":[false,false]}})
+[webkit] E-05 pass  a opens nothing and leaves the key alone  ({"rust":{"opened":0,"prevented":[false]},"old":{"opened":0,"prevented":[false]}})
+[webkit] E-05 pass  ArrowDown opens nothing and leaves the key alone  ({"rust":{"opened":0,"prevented":[false]},"old":{"opened":0,"prevented":[false]}})
+[webkit] E-05 pass  Escape opens nothing  ({"rust":{"opened":0,"prevented":[true]},"old":{"opened":0,"prevented":[true]}})
+[webkit] E-05 pass  Delete opens nothing and leaves the key alone  ({"rust":{"opened":0,"prevented":[false]},"old":{"opened":0,"prevented":[false]}})
+[webkit] E-05 pass  an Enter that somebody else already took opens nothing  ({"tookRust":0,"tookOld":false})
+[webkit] E-05 pass  a picture inside a link opens no zoom
+[webkit] E-05 pass  a new message closes the zoom that came from the old one, and asks the viewer to do it  (old page: open before true, open after false. Rust page: 1 close requests)
+[webkit] E-05 pass  a picture that fails after it was made ready loses all four marks, as on the old page  ({"before":[[true,true,true,true],[true,true,true,true]],"after":[[false,false,false,false],[false,false,false,false]]})
+[webkit] E-06 pass  CJK emphasis, strike, tables, task lists, bare URLs and hard breaks give the DOM of the oracle
+[webkit] E-06 pass  the page has strike, a table, two task boxes, links and breaks  ({"strike":3,"table":1,"tasks":2,"links":3,"breaks":2,"strong":2})
+[webkit] E-07 pass  a prompt of 200000 characters gives the DOM of the oracle  ([{"children":1,"first":"P","cls":"","length":196493},{"children":1,"first":"P","cls":"","length":196493}])
+[webkit] E-07 pass  a prompt of 200001 characters gives the DOM of the oracle  ([{"children":1,"first":"DIV","cls":"code-block-container","length":200010},{"children":1,"first":"DIV","cls":"code-block-container","length":200010}])
+[webkit] E-07 pass  a prompt of 250000 characters gives the DOM of the oracle  ([{"children":1,"first":"DIV","cls":"code-block-container","length":250009},{"children":1,"first":"DIV","cls":"code-block-container","length":250009}])
+[webkit] E-08 pass  a Python block gives the DOM of the oracle, token classes included
+[webkit] E-08 pass  the block is highlighted  (25 token spans)
+[webkit] E-08 pass  prism-python.min.js loads once on each page, however many blocks there are  (Rust page 1, old page 1)
+[webkit] E-08 pass  the page asks for the same Prism files in the same order  ([["/static/js/prism-components/prism-python.min.js"],["/static/js/prism-components/prism-python.min.js"]])
+[webkit] E-08 pass  the text handed to the clipboard is the code of the block, on both pages  ([["import os\n\ndef greet(nam"],["import os\n\ndef greet(nam"]])
+[webkit] E-08 pass  the copy button shows copied and goes back to idle, as the oracle's does  ({"rust":[0,48,2049],"old":[0,71,2072]})
+[webkit] E-08 pass  the copied state lasts 2 s  (Rust 2001 ms, old 2001 ms)
+[webkit] E-08 pass  the clipboard holds the code of the block  ([null,null])
+[webkit] E-08 pass  a copy that the browser refuses shows the failure state and goes back, as the oracle's does  ({"rust":[0,46,2049],"old":[0,48,2050]})
+[webkit] E-08 pass  with no Clipboard API the code is copied through a selection inside the click, and focus comes back, as the oracle's does  ({"rust":{"sync":1,"calls":[{"command":"copy","tag":"TEXTAREA","value":"import os\n\ndef greet(name):\n    return f\"hello {name}\"\n\nfor i in range(3):\n    print(greet(i))\n","readonly":"","hidden":"true","position":"fixed","offscreen":["-1000px","-1000px"],"attached":true}],"before":0,"after":0,"focused":"focus-probe","state":"copy-button copied"},"old":{"sync":1,"calls":[{"command":"copy","tag)
+[webkit] E-09 pass  a block with an unknown language gives the DOM of the oracle
+[webkit] E-09 pass  an unknown language loads no file on either page
+[webkit] E-09 pass  the names and aliases of the languages give the DOM of the oracle
+[webkit] E-09 pass  the two pages load the same component files  ([["/static/js/prism-components/prism-bash.min.js","/static/js/prism-components/prism-docker.min.js","/static/js/prism-components/prism-go.min.js","/static/js/prism-components/prism-json.min.js","/static/js/prism-components/prism-rust.min.js","/static/js/prism-components/prism-sql.min.js","/static/js/prism-components/prism-typescript.min.js","/static/js/prism-components/prism-yaml.min.js"],["/static/js/prism-components/prism-bash.min.js","/static/js/prism-components/prism-docker.min.js","/static/js/prism-components/prism-go.min.js","/static/js/prism-components/prism-json.min.js","/static/js/prism-components/prism-rust.min.js","/static/js/prism-components/prism-sql.min.js","/static/js/prism-components/prism-typescript.min.js","/static/js/prism-components/prism-yaml.min.js"]])
+[webkit] E-09 pass  a block of 14,400 characters gives the DOM of the oracle and is not highlighted  ([0,0])
+[webkit] E-09 pass  the Rust page logged no error or warning that the old page did not log too  ([[],[]])
+[webkit] E-11 pass  a prompt without math gives the DOM of the oracle and MathJax never loads (cut loader)  (Rust 0, old 0)
+[webkit] E-12 pass  "costs $5 and $6" gives the DOM of the oracle (cut loader)  ( MathJax loads: Rust 0, old 0)
+[webkit] E-10 pass  box m1 has the typeset output of the oracle (cut loader)  (4/4 containers )
+[webkit] E-10 pass  box m2 has the typeset output of the oracle (cut loader)  (4/4 containers )
+[webkit] E-10 pass  tex-mml-chtml.js loads once on each page (cut loader)  (Rust 1, old 1)
+[webkit] E-10 pass  the typeset box looks the same on both pages (cut loader)  (11479 and 11479 bytes)
+[webkit] E-10 pass  a later prompt with math is typeset without a second load (cut loader)
+[webkit] E-10 pass  the description box gets the same typeset output (cut loader)  (equal)
+[webkit] E-10 pass  the Rust page logged no error or warning that the old page did not log too (cut loader)  ([[],[]])
+[webkit] E-10 pass  the console lines about MathJax are the same on both pages (cut loader)  ([["debug:MathJax: math content detected, loading MathJax (~1.17MB)…","debug:MathJax loaded","debug:MathJax script loaded"],["debug:MathJax: math content detected, loading MathJax (~1.17MB)…","debug:MathJax loaded","debug:MathJax script loaded"]])
+[webkit] E-11 pass  a prompt without math gives the DOM of the oracle and MathJax never loads (whole loader)  (Rust 0, old 0)
+[webkit] E-12 pass  "costs $5 and $6" gives the DOM of the oracle (whole loader)  ( MathJax loads: Rust 0, old 0)
+[webkit] E-10 pass  box m1 has the typeset output of the oracle (whole loader)  (4/4 containers )
+[webkit] E-10 pass  box m2 has the typeset output of the oracle (whole loader)  (4/4 containers )
+[webkit] E-10 pass  tex-mml-chtml.js loads once on each page (whole loader)  (Rust 1, old 1)
+[webkit] E-10 pass  the typeset box looks the same on both pages (whole loader)  (11479 and 11479 bytes)
+[webkit] E-10 pass  a later prompt with math is typeset without a second load (whole loader)
+[webkit] E-10 pass  the description box gets the same typeset output (whole loader)  (equal)
+[webkit] E-10 pass  the Rust page logged no error or warning that the old page did not log too (whole loader)  ([[],[]])
+[webkit] E-10 pass  the console lines about MathJax are the same on both pages (whole loader)  ([["debug:MathJax: math content detected, loading MathJax (~1.17MB)…","debug:MathJax loaded","debug:MathJax script loaded"],["debug:MathJax: math content detected, loading MathJax (~1.17MB)…","debug:MathJax loaded","debug:MathJax script loaded"]])
+[webkit] D-detail pass  the old page painted the task at its start  (139 tokens)
+[webkit] D-detail pass  the list of tasks and the active task reach the Rust page  ({"listed":true,"activated":true,"tasks":1})
+[webkit] D-detail pass  the load of the details paints the description as the old page did  (equal; 0 labels of the old page were the key when it painted)
+[webkit] D-detail pass  the load asked for the details of the task once  (["/api/tasks/rich-1"])
+[webkit] D-detail pass  the load hands the options of the task to the option boxes  ({"options":[{"kind":"options","options":["A","B"],"defaults":[true,false]}],"oldOptions":["A","B"]})
+[webkit] D-detail pass  the countdown of the task runs after the load: its ring counts down  ({"ringAtLoad":148,"ringLater":145})
+[webkit] D-detail pass  a second load of the same task leaves the description as it is
+[webkit] D-detail pass  a task that is not the active one logs no failure on either page
+[webkit] D-detail pass  the active task that the server refuses logs the line of the old page, once  ({"rustLines":["Load task details failed: Task not found"],"oldLines":["Load task details failed: Task not found"]})
+[webkit] D-detail pass  the failed load leaves the description as it was
+[webkit] D-detail pass  the same prompt twice paints once  (<p data-mark="1">Same prompt</p>
+)
+[webkit] D-detail pass  the Rust page logged no error or warning besides the missing task  ([{"type":"error","text":"Failed to load resource: the server responded with a status of 404 (Not Found)"},{"type":"error","text":"Failed to load resource: the server responded with a status of 404 (Not Found)"},{"type":"error","text":"Load task details failed: Task not found"}])
+[webkit] guards pass  at the start the description holds the two hooks in Prism and nothing else  ([0,0,0,2,0])
+[webkit] guards pass  thirty paints leave at most one button and one picture held  ([1,1,0,2,0])
+[webkit] guards pass  the hooks are in Prism, once  ([1,1,0,2,0])
+[webkit] guards pass  a paint waits for its frame as one held frame  ({"waiting":1,"painted":0,"held":[0,0,0,0,0],"renders":false,"shows":false,"plugin":false})
+[webkit] guards pass  the teardown cancels the frame that waits  ({"waiting":1,"painted":0,"held":[0,0,0,0,0],"renders":false,"shows":false,"plugin":false})
+[webkit] guards pass  after the teardown nothing is held and the exports refuse  ({"waiting":1,"painted":0,"held":[0,0,0,0,0],"renders":false,"shows":false,"plugin":false})
+[webkit] guards pass  after the teardown the plugin is out of Prism  ({"waiting":1,"painted":0,"held":[0,0,0,0,0],"renders":false,"shows":false,"plugin":false})
+[webkit] guards pass  a button left on the page does nothing after the teardown  ([])
+
+98 of 98 checks pass. Report: /private/tmp/final11b-webkit/webkit/s7_render/report.json
+K-02 allowed x6 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x2 (the security section tries an image from another origin and the policy blocks it, and each engine words the line its own way): error: Refused to load http://x/y.png because it does not appear in the img-src directive of the Content Security Policy.
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /api/tasks/#/images/#
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /icons/no-such-image.png
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /api/tasks/no-such-task
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /api/tasks/rich-#
+K-02 allowed x1 (a section opens the details of a task that is gone): error: Load task details failed: Task not found
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages

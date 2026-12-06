@@ -1,0 +1,8 @@
+[firefox] -- sign-in
+[firefox] H-11 pass  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"fresh":[2,true,true],"old":[2,true,true],"shownAt":{"fresh":6736,"old":7527},"reads":{"fresh":[6213,6474,7501],"old":[6725]},"state":{"fresh":null,"old":null}})
+[firefox] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[firefox] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+
+3 of 3 checks pass.
+K-02 allowed x4 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 2 Rust pages

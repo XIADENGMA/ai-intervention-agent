@@ -1,0 +1,63 @@
+INSTRUMENT align: waiting 30618 ms for the start of a window of the oracle
+INSTRUMENT section tabs starts 20:25:02.001
+[webkit] taskid pass  the label of each tab is marked copyable with its task id
+[webkit] hint pass  the tooltip of a label is the task id and the hint on a second line, and the hint is kept in an attribute
+[webkit] r810 pass  a label of a tab, id: a working clipboard is used alone: both pages do the same
+[webkit] taskid pass  a double click copies the task id: a working clipboard is used alone
+[webkit] taskid pass  a double click on a label does not reach the document, and the page cancels the default action: a working clipboard is used alone
+[webkit] r810 pass  a label of a tab, link: a working clipboard is used alone: both pages do the same
+[webkit] link pass  a Shift double click copies the link to the task: a working clipboard is used alone
+[webkit] link pass  a Shift double click on a label does not reach the document, and the page cancels the default action: a working clipboard is used alone
+[webkit] taskid pass  a single click on a label copies nothing and only switches the tab: a working clipboard is used alone
+[webkit] r810 pass  a label of a tab, id: a refused write falls back to the selection: both pages do the same
+[webkit] taskid pass  a double click copies the task id: a refused write falls back to the selection
+[webkit] taskid pass  a double click on a label does not reach the document, and the page cancels the default action: a refused write falls back to the selection
+[webkit] r810 pass  a label of a tab, link: a refused write falls back to the selection: both pages do the same
+[webkit] link pass  a Shift double click copies the link to the task: a refused write falls back to the selection
+[webkit] link pass  a Shift double click on a label does not reach the document, and the page cancels the default action: a refused write falls back to the selection
+[webkit] taskid pass  a single click on a label copies nothing and only switches the tab: a refused write falls back to the selection
+[webkit] r810 pass  a label of a tab, id: a refused write and a refused command show the failure: both pages do the same
+[webkit] taskid pass  a double click copies the task id: a refused write and a refused command show the failure
+[webkit] taskid pass  a double click on a label does not reach the document, and the page cancels the default action: a refused write and a refused command show the failure
+[webkit] r810 pass  a label of a tab, link: a refused write and a refused command show the failure: both pages do the same
+[webkit] link pass  a Shift double click copies the link to the task: a refused write and a refused command show the failure
+[webkit] link pass  a Shift double click on a label does not reach the document, and the page cancels the default action: a refused write and a refused command show the failure
+[webkit] taskid pass  a single click on a label copies nothing and only switches the tab: a refused write and a refused command show the failure
+[webkit] r810 pass  a label of a tab, id: without a clipboard the selection copy runs inside the double click: both pages do the same
+[webkit] taskid pass  a double click copies the task id: without a clipboard the selection copy runs inside the double click
+[webkit] taskid pass  a double click on a label does not reach the document, and the page cancels the default action: without a clipboard the selection copy runs inside the double click
+[webkit] r810 pass  a label of a tab, link: without a clipboard the selection copy runs inside the double click: both pages do the same
+[webkit] link pass  a Shift double click copies the link to the task: without a clipboard the selection copy runs inside the double click
+[webkit] link pass  a Shift double click on a label does not reach the document, and the page cancels the default action: without a clipboard the selection copy runs inside the double click
+[webkit] taskid pass  a single click on a label copies nothing and only switches the tab: without a clipboard the selection copy runs inside the double click
+[webkit] r810 pass  a label of a tab, id: without a clipboard a refused command shows the failure: both pages do the same
+[webkit] taskid pass  a double click copies the task id: without a clipboard a refused command shows the failure
+[webkit] taskid pass  a double click on a label does not reach the document, and the page cancels the default action: without a clipboard a refused command shows the failure
+[webkit] r810 pass  a label of a tab, link: without a clipboard a refused command shows the failure: both pages do the same
+[webkit] link pass  a Shift double click copies the link to the task: without a clipboard a refused command shows the failure
+[webkit] link pass  a Shift double click on a label does not reach the document, and the page cancels the default action: without a clipboard a refused command shows the failure
+[webkit] taskid pass  a single click on a label copies nothing and only switches the tab: without a clipboard a refused command shows the failure
+INSTRUMENT section submit starts 20:25:50.788
+[webkit] r734 pass  a failed send keeps the text and the byte counter, and sends no input event
+[webkit] r734 pass  a send that works clears the box with no input event, and the byte counter follows the clear
+INSTRUMENT calls by route (count in the busiest wall-clock minute, in the busiest second, total, 429 answers):
+INSTRUMENT GET /api/tasks/:id: minute 123, second 4, total 123 (fresh 61, old 62), 429 x0
+INSTRUMENT POST /api/tasks/:id/activate: minute 62, second 2, total 62 (fresh 31, old 31), 429 x2 20:25:53.083 limit=60 20:25:53.123 limit=60
+INSTRUMENT GET /api/tasks: minute 61, second 3, total 61 (fresh 30, old 31), 429 x0
+INSTRUMENT GET /api/get-feedback-prompts: minute 12, second 3, total 12 (fresh 6, old 6), 429 x0
+INSTRUMENT GET /api/get-notification-config: minute 4, second 1, total 4 (fresh 2, old 2), 429 x0
+INSTRUMENT GET /api/config: minute 4, second 1, total 4 (fresh 2, old 2), 429 x0
+INSTRUMENT GET /api/system/open-config-file/info: minute 4, second 1, total 4 (fresh 2, old 2), 429 x0
+INSTRUMENT GET /api/system/network-base-url-status: minute 4, second 1, total 4 (fresh 2, old 2), 429 x0
+INSTRUMENT GET /api/events: minute 4, second 1, total 4 (fresh 2, old 2), 429 x0
+INSTRUMENT POST /api/tasks/:id/submit: minute 4, second 1, total 4 (fresh 2, old 2), 429 x0
+INSTRUMENT - SECTION tabs: minute 1, second 1, total 1 (fresh 0, old 0), 429 x0
+INSTRUMENT - SECTION submit: minute 1, second 1, total 1 (fresh 0, old 0), 429 x0
+INSTRUMENT activate timeline (s from the first call, status, minute-window): ["3.1:200:705","4.0:200:705","4.0:200:705","5.2:200:705","5.2:200:705","6.4:200:705","7.6:200:705","8.6:200:705","8.6:200:705","9.8:200:705","9.8:200:705","11.0:200:705","12.2:200:705","13.2:200:705","13.2:200:705","14.4:200:705","14.4:200:705","15.6:200:705","16.8:200:705","17.7:200:705","17.7:200:705","19.0:200:705","19.0:200:705","20.2:200:705","21.4:200:705","22.3:200:705","22.3:200:705","23.5:200:705","23.5:200:705","24.8:200:705","26.0:200:705","26.9:200:705","26.9:200:705","28.1:200:705","28.1:200:705","29.3:200:705","30.5:200:705","31.5:200:705","31.5:200:705","32.7:200:705","32.7:200:705","33.9:200:705","35.1:200:705","36.0:200:705","36.0:200:705","37.2:200:705","37.2:200:705","38.5:200:705","39.7:200:705","40.6:200:705","40.6:200:705","41.8:200:705","41.8:200:705","43.0:200:705","44.2:200:705","45.2:200:705","45.2:200:705","46.4:200:705","46.4:200:705","47.6:200:705","51.1:429:705","51.1:429:705"]
+
+39 of 39 checks pass. Report: /private/tmp/k02/gb-out-orig/work-webkit-tabs,submit-1/report.json
+K-02 not allowed x1: error: Failed to load resource: the server responded with a status of # (Too Many Requests) @ /api/tasks/gb-sub-rust/activate
+K-02 not allowed x1: error: Activate task failed: rate_limit_exceeded
+K-02 not allowed x1: error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/tasks/gb-one/submit
+K-02 allowed x2 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 Rust-page console: 3 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 2 Rust pages

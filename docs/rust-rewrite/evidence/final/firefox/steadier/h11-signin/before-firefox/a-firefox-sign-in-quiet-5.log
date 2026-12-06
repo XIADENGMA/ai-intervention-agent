@@ -1,0 +1,12 @@
+[firefox] -- sign-in
+WARNLINE {"section":"sign-in","url":"/","text":"Load feedback config failed: The operation was aborted. ","at":1700,"trail":["dcl@1","load@1","nav@362","dcl@759","load@813"]}
+REQFAIL {"section":"sign-in","url":"/","route":"/api/get-feedback-prompts","error":"NS_BINDING_ABORTED","at":762,"trail":["dcl@1","load@1","nav@120","dcl@438","load@621"]}
+WARNLINE {"section":"sign-in","url":"/","text":"Load feedback config failed: JSHandle@object","at":763,"trail":["dcl@1","load@1","nav@120","dcl@438","load@621"]}
+[firefox] H-11 FAIL  a 401 reloads once, keeps the time in sessionStorage and then shows the notice  ({"fresh":[2,true,true],"old":[1,true,true],"shownAt":{"fresh":4067,"old":4059},"reads":{"fresh":[3302,3942],"old":[3690]},"state":{"fresh":null,"old":null}})
+[firefox] H-11 pass  after the 30 s gap the next 401 reloads the page again  ({"rust":3,"old":3})
+[firefox] H-11 pass  typed text stops the reload and the notice appears  ({"loads":{"fresh":0,"old":0},"notices":{"fresh":true,"old":true},"marks":{"fresh":null,"old":null}})
+
+2 of 3 checks pass.
+K-02 not allowed x1: warning: Load feedback config failed: The operation was aborted.
+K-02 allowed x4 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 Rust-page console: 0 errors, 1 warnings and 0 page errors that no check allowed; 4 lines allowed; 2 Rust pages
