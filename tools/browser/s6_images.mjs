@@ -947,12 +947,29 @@ async function stripSection(E, browser, running, getPair) {
     await d.clear();
     await d.reset();
     const out = {};
+    // Both pages draw a tile on the next frame, so the frame rate of the engine says when the spinner is in the strip. Chromium
+    // gave the Rust page its frame 21 to 134 ms after the choice and the old page its frame 1 to 2 ms after it, and a read at 120 ms
+    // missed the spinner of the Rust page in one run of ten. A record of the nodes that were added keeps the spinner for a read that
+    // comes at any time. The node itself is tested, not what is below it: the tile is added first and is filled when the frame comes.
+    await d.page.evaluate(() => {
+      const order = [];
+      window.__tileOrder = order;
+      new MutationObserver((records) => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (node.nodeType !== 1) continue;
+            const what = node.matches(".image-loading, .loading-spinner") ? "spinner" : node.matches(".image-preview-thumbnail") ? "thumbnail" : null;
+            if (what && order[order.length - 1] !== what) order.push(what);
+          }
+        }
+      }).observe(document.getElementById("image-previews"), { childList: true, subtree: true });
+    });
     await d.pick(["noise-6mb.jpg"]);
     await sleep(120);
-    out.spinner = await d.tiles();
     out.spinnerChrome = await d.chrome();
     await d.idle();
     out.thumbnail = await d.tiles();
+    out.order = await d.page.evaluate(() => window.__tileOrder.slice());
     await d.pick(["small.jpg", "alpha.png"]);
     await d.idle();
     out.three = { tiles: await d.tiles(), chrome: await d.chrome() };
@@ -967,7 +984,13 @@ async function stripSection(E, browser, running, getPair) {
   for (const key of ["spinnerChrome", "thumbnail", "three", "removed", "cleared"]) {
     check(E, key === "removed" || key === "cleared" ? "D-15" : "D-09", `strip: ${key} is the same`, same(seen.old[key], seen.fresh[key]), show({ old: seen.old[key], new: seen.fresh[key] }));
   }
-  check(E, "D-09", "while a big picture shrinks its tile shows the spinner, then the thumbnail", seen.fresh.spinner.includes("loading-spinner") === seen.old.spinner.includes("loading-spinner") && seen.fresh.thumbnail.includes("image-preview-thumbnail"), `old spinner ${seen.old.spinner.includes("loading-spinner")}, new ${seen.fresh.spinner.includes("loading-spinner")}`);
+  check(
+    E,
+    "D-09",
+    "while a big picture shrinks its tile shows the spinner, then the thumbnail",
+    same(seen.old.order, seen.fresh.order) && seen.fresh.order.join() === "spinner,thumbnail" && seen.fresh.thumbnail.includes("image-preview-thumbnail"),
+    show({ old: seen.old.order, new: seen.fresh.order }),
+  );
   check(E, "D-15", "one tile is removed and then all are cleared", seen.fresh.removed.names.length === 2 && seen.fresh.cleared.count === 0 && seen.fresh.cleared.chrome.containerShown === false, show(seen.fresh.removed.names));
   const noisy = noise(pages.fresh.logs, pages.old.logs);
   check(E, "D-15", "the Rust page logs no error or warning on remove and clear", noisy.length === 0 && pages.fresh.logs.errors.length === 0, show(noisy));
