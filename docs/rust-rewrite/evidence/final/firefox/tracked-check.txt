@@ -1,8 +1,9 @@
-Made on 2026-12-06 20:57:55 (CST) by evidence/final/scripts/tracked-check.py.txt, in the tree of the commit that holds this file (every record is staged).
-The script reads docs/rust-rewrite/audit.md and docs/rust-rewrite/evidence/final/firefox/README.md. A backtick token that looks like a path counts.
+Made on 2026-12-06 23:10:35 (CST) by evidence/final/scripts/tracked-check.py.txt, in the tree of the commit that holds this file (every record is staged).
+The script reads docs/rust-rewrite/audit.md and every README.md and README.txt under docs/rust-rewrite (round 13: the first version read the audit and the Firefox README only). A backtick token that looks like a path counts.
+It does not read PLAN.md, the notes in api/, the briefs, the reports of the reviewers or decisions.tsv, and a token without a slash counts as a file only when it ends in one of a closed list of extensions (the docstring of the script says so).
 Two things fail it (exit 1): a token that names a file or folder that exists on the disk and has no tracked file (`NOT TRACKED`), and a token that looks like a file and matches no tracked path and is not on the list of names that are no files (`NAMED, NOT IN GIT, NOT A LISTED NON-FILE`).
 In this default mode an entry of that list that no text names fails too (`STALE ENTRY OF NOT_FILES`). The first version of this check printed such names as `informational` and exited 0.
 Folders that a build or an install makes (node_modules, target, .venv, dist, build) are skipped on purpose.
 The controls that make each of these fail on purpose are in tracked-test-control.txt.
-checked 325 named paths that exist on the disk; 0 are not tracked; 0 names match no tracked path and are not listed; 21 names are listed as no files; 0 listed names are stale
+checked 487 named paths that exist on the disk; 0 are not tracked; 0 names match no tracked path and are not listed; 36 names are listed as no files; 0 listed names are stale
 exit 0

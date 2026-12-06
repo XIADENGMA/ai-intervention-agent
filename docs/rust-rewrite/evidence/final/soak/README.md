@@ -64,6 +64,8 @@ The names of the rules are the names that the driver writes.
 | no warning, error or panic line in the log of the server | pass | pass | pass |
 | **Rules passed** | **17 of 18** | **19 of 19** | **19 of 19** |
 
+The name of the thread rule says "those of the start", and the rule allows more. The driver tests `end_cool["threads"] <= start["threads"] + RULES["threads_extra_after_cool_max"]` and the limit is 2 (`soak.py.txt`, lines 62 and 566). Each run started with 18 threads and ended its cool-down with 19, so each ended with one thread more than it started with. The names of the rules are the names that the driver wrote and are not changed here, because the reports of the runs carry them.
+
 | Figure | Run 1 | Run 2 | Run 3 |
 |---|---|---|---|
 | Load, cool-down | 20 min, 3 min | 60 min, 3 min | 30 min, 2 min |
@@ -80,7 +82,8 @@ The names of the rules are the names that the driver writes.
 | RSS at the end of the cool-down (KB) | 26,832 | 37,840 | 35,424 |
 | RSS slope, second half of the load (KB/min) | 167.0 | 31.9 | -3.6 |
 | The same slope, from the samples within 4 MB of the highest RSS so far (KB/min) | 204.9 | 9.4 | -3.6 |
-| Samples more than 4 MB below the highest RSS of the load | 3 of 120 | 28 of 357 | 5 of 180 |
+| Dips that the samples of 10 s caught after the first 2 minutes (runs of samples more than 4 MB below the highest RSS so far) | 1 (1 of 120 samples) | 17 (20 of 357 samples) | 1 (1 of 180 samples) |
+| Depth of those dips, lowest and highest (KB) | 8,192 and 8,192 | 8,096 and 8,272 | 8,272 and 8,272 |
 | Threads, start and after the cool-down | 18 and 19 | 18 and 19 | 18 and 19 |
 | Open files, start and after the cool-down | 13 and 23 | 13 and 23 | 13 and 23 |
 | Heartbeats sent by the server (see below) | 70 | 70 | 40 |
@@ -91,7 +94,7 @@ The heartbeat counter has the same value in the runs of every length. A stream g
 
 The slope rule is a least-squares line over the second half of the load. Run 1 gave 167.0 KB/min against 100. The RSS of run 1 was not a line. After the first minute the highest RSS so far rose by 100 KB or more at these times (seconds from the start of the load): +0.2 MB at 357 s, +1.6 MB at 683 s, +0.3 MB at 713 s, +0.2 MB at 1,007 s, +0.3 MB at 1,037 s. In between it was flat. A line through steps reads as a slope.
 
-I did not change the slope rule and I did not rerun run 1. The same numbers could come from a staircase or from a leak, so I added one rule that asks for the plateau directly (`hwm_growth_mb_max`: the highest RSS of the last third of the load is under 3 MB above the highest RSS from minute 2 to the start of that third), made the load three times as long, and wrote down what each reading predicts before I started. That file is `run2-prediction.txt`. It was written at 18:15:47 (CST), six seconds before run 2 started at 18:15:53 (CST).
+I did not change the slope rule and I did not rerun run 1. The same numbers could come from a staircase or from a leak, so I added one rule that asks for the plateau directly (`hwm_growth_mb_max`: the highest RSS of the last third of the load is under 3 MB above the highest RSS from minute 2 to the start of that third), made the load three times as long, and wrote down what each reading predicts before I started. That file is `run2-prediction.txt`. It was written at 18:15:47 (CST), six seconds before run 2 started at 18:15:53 (CST). Both times are the birth times that the file system of the Mac holds for the file and for the folder of run 2 (`file-times.txt`). Run 2 has no clock inside its own files, so the order of the prediction and the run rests on those two birth times and on nothing else.
 
 The dips of the RSS (below) are not the cause of the failure. Without the samples that are more than 4 MB below the highest RSS so far, the slope of the second half of run 1 is 204.9 KB/min, and still over 100.
 
@@ -123,7 +126,7 @@ The one big step is +2.0 MB, in minutes 10 to 15. After it come steps of +48 KB 
 
 ## What the 8 MB steps are
 
-The RSS of the server is not one level. In run 1 and run 2 it jumps between a high level and a level that is 8.1 to 8.3 MB lower, and comes back to the same high level: 3 of 120 samples of run 1 and 28 of 357 samples of run 2 are in the low state. Run 1 ended its load, and run 2 ended its cool-down, in different states, which is why the RSS after the cool-down differs by 8 MB between the two runs (26,832 KB and 37,840 KB).
+The RSS of the server is not one level. In run 1, run 2 and run 3 it jumps between a high level and a level that is 8,096 to 8,272 KB lower, and comes back to the same high level. A dip is a run of consecutive samples that are more than 4 MB below the highest RSS so far. After the first two minutes (the warm-up and the first climb to the high level; the samples of those two minutes are not counted) run 1 has 1 dip (1 sample of 120), run 2 has 17 dips (20 samples of 357) and run 3 has 1 dip (1 sample of 180). A dip lasts about 2 s and the samples are 10 s apart, so most dips fall between two samples: the sampler of run 3, which looked every second, saw 35 dips in that run. The first version of this file counted every sample below the highest RSS of the whole run, which took in the climb of the first minutes (3 of 120 samples of run 1 and 28 of 357 of run 2), and said that run 1 and run 2 ended in different states. The states at the end are these. Run 1 ended its load at 35,104 KB, its highest level, and its cool-down in a dip at 26,832 KB, which is 8,272 KB lower. Run 2 ended its load and its cool-down at its highest level, 37,840 KB. The two values after the cool-down differ by 11,008 KB: 8,272 KB are the dip of run 1 and 2,736 KB are the difference between the highest levels of the two runs (35,104 KB and 37,840 KB).
 
 I did not know what it was when I wrote the first version of this file, so I looked.
 
@@ -131,13 +134,15 @@ I did not know what it was when I wrote the first version of this file, so I loo
 
 | Dip at (s) | Lasted (s) | RSS before, in the dip, after (KB) | Dirty memory in the dip and after (KB) | `Malloc Large` in the dip and after (KB) |
 |---|---|---|---|---|
-| 18.8 | 1.7 | 24,384 to 24,384 to 32,496 | 10,257 to 18,369 | 176 to 8,272 |
-| 81.2 | 1.9 | 24,832 to 24,832 to 32,928 | 8,833 to 16,929 | 176 to 8,272 |
-| 162.6 | 1.8 | 24,848 to 24,848 to 32,944 | 8,609 to 16,705 | 176 to 8,272 |
-| 214.7 | 1.8 | 24,848 to 24,848 to 32,944 | 8,609 to 16,705 | 176 to 8,272 |
-| 235.4 | 1.7 | 24,672 to 24,672 to 32,944 | 8,433 to 16,705 | 0 to 8,272 |
-| 254.8 | 1.8 | 24,928 to 24,928 to 33,024 | 8,609 to 16,705 | 176 to 8,272 |
-| 355.4 | 1.8 | 24,944 to 24,944 to 33,040 | 8,545 to 16,641 | 176 to 8,272 |
+| 18.8 | 1.7 | 32,304 to 24,384 to 32,496 | 10,257 to 18,369 | 176 to 8,272 |
+| 81.2 | 1.9 | 32,928 to 24,832 to 32,928 | 8,833 to 16,929 | 176 to 8,272 |
+| 162.6 | 1.8 | 32,944 to 24,848 to 32,944 | 8,609 to 16,705 | 176 to 8,272 |
+| 214.7 | 1.8 | 32,944 to 24,848 to 32,944 | 8,609 to 16,705 | 176 to 8,272 |
+| 235.4 | 1.7 | 32,944 to 24,672 to 32,944 | 8,433 to 16,705 | 0 to 8,272 |
+| 254.8 | 1.8 | 33,024 to 24,928 to 33,024 | 8,609 to 16,705 | 176 to 8,272 |
+| 355.4 | 1.8 | 33,040 to 24,944 to 33,040 | 8,545 to 16,641 | 176 to 8,272 |
+
+The first version of this table repeated the value of the dip in its column "RSS before". The generator read that value from the file of the rise and not from the file of the fall, and it was found by the reviews of round 13 (Muse F1, DeepSeek S1). The column now holds the RSS before the dip, read from the file of the fall, and the generator stops unless that value is more than 7,000 KB above the RSS in the dip.
 
 At each dip the category `Malloc Large` holds one region of about 176 KB. A moment later it holds one region of 8,272 KB. The sum of the dirty memory moves by the same amount. So the process really holds 8 MB less in the dip. It is not a change in how the RSS is counted.
 
@@ -171,7 +176,7 @@ Only the last row makes the block: a page (`/`, 97,590 bytes of HTML) sent with 
 
 ## Run 3: the second figure
 
-The prediction of run 3 is in `run3-prediction.txt`, written before the run (20:00:11 CST, item 4 reworded at 20:00:25, run started at 20:00:28). It defines `D(t)`, the sum of the dirty memory of all categories minus `Malloc Large`, read from `footprint` every 15 s (`run3/sampler/rss-footprint.tsv`, columns `dirty_total_kb`, `malloc_large_kb`).
+The prediction of run 3 is in `run3-prediction.txt`, written before the run (20:00:11 CST, item 4 reworded at 20:00:25, run started at 20:00:28; the three times are in `file-times.txt`, and the launch time that `vmmap` printed for the server of run 3, 20:00:28.208 CST, agrees with the last one: `run3/sampler/`). It defines `D(t)`, the sum of the dirty memory of all categories minus `Malloc Large`, read from `footprint` every 15 s (`run3/sampler/rss-footprint.tsv`, columns `dirty_total_kb`, `malloc_large_kb`).
 
 | What A (bounded) predicts | Result |
 |---|---|
@@ -213,6 +218,7 @@ The sampler saw 35 dips in run 3 (each a down event and, about 2 s later, an up 
 | `probe/` | the sampler (`dip-probe.py.txt` of run 3, `dip-probe-v1.py.txt` of the 6 minute probe) and the request probe (`br-probe.py.txt`, and the first try `br-probe-first-try.py.txt`) |
 | `soak.py.txt`, `soak-run1.py.txt` | the drivers |
 | `run2-prediction.txt`, `run3-prediction.txt` | the predictions, written before the runs |
+| `file-times.txt` | the birth and modification times of the predictions, the folders of the runs and the drivers, as the file system of the Mac holds them; a checkout of git does not keep them |
 | `../scripts/mk-soak-evidence.py.txt` | the script that wrote this folder and every number in this file |
 
 The commit hooks of this repository (`trailing-whitespace` and `end-of-file-fixer`) trim the spaces and tabs at the end of a line and the blank lines at the end of a file. The text files of this folder went through them, and `keep()` in the script above does the same, so that running the script again writes the same files. In the TSV files a row whose last fields are empty has lost its trailing tabs, so it has fewer tab-separated fields than the header. The missing fields are empty. The first line `#!...` of a script was changed to `# original first line: #!...`, because a hook refuses a text file that has a shebang and is not executable.

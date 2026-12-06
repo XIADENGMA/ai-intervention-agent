@@ -1,0 +1,84 @@
+# original first line: #!/usr/bin/env python3
+"""Build mutate14.py from mutate13.py, fixes14-block.txt and mutants14-block.txt (round 13: the answer to the fourth review).
+
+fixes14-block.txt holds the mutants of round 12 whose text to change moved in the test file (a new anchor, same idea);
+each one replaces the entry of the same name. mutants14-block.txt holds the new mutants and is added at the end of the list.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+K = Path("/private/tmp/k02")
+text = (K / "mutate13.py").read_text(encoding="utf-8")
+fixes = (K / "fixes14-block.txt").read_text(encoding="utf-8")
+block = (K / "mutants14-block.txt").read_text(encoding="utf-8")
+
+
+def entries(source: str) -> list[tuple[str, str]]:
+    "The (name, text) of each entry that starts a line with `    (\"`."
+    found: list[tuple[str, list[str]]] = []
+    for line in source.split("\n"):
+        start = re.match(r'    \("(.*?)", ', line)
+        if start:
+            found.append((start[1], [line]))
+        elif found and not line.startswith("    #") and line != "":
+            found[-1][1].append(line)
+    return [(name, "\n".join(lines) + "\n") for name, lines in found]
+
+
+replaced = 0
+for name, entry in entries(fixes):
+    opening = re.compile(r'^    \("' + re.escape(name) + r'", ', re.M)
+    starts = list(opening.finditer(text))
+    if len(starts) != 1:
+        sys.exit(f"the entry {name!r} is not there exactly once ({len(starts)})")
+    start = starts[0].start()
+    ending = re.compile(r"\), [A-Z_0-9]+\),\n").search(text, start)
+    if ending is None:
+        sys.exit(f"no end for {name!r}")
+    text = text[:start] + entry + text[ending.end() :]
+    replaced += 1
+
+closing = "]\n\nCHARS = "
+if text.count(closing) != 1:
+    sys.exit("the end of the list is not there exactly once")
+if not block.endswith("\n"):
+    block += "\n"
+text = text.replace(closing, block + closing)
+
+# the words of the stripper that a line break ends: three more
+old_words = 'WORDS_AFTER = ["return", "typeof", "case", "in", "delete", "void", "throw", "new", "else", "do", "yield", "await", "instanceof", "default"]'
+if text.count(old_words) != 1:
+    sys.exit("WORDS_AFTER not there exactly once")
+text = text.replace(old_words, old_words[:-1] + ', "break", "continue", "debugger"]')
+
+# the names of the tests that the new mutants must fail
+anchor = 'ESC_LIST = "test_every_escape_of_a_script_is_listed"\n'
+if text.count(anchor) != 1:
+    sys.exit("ESC_LIST not there exactly once")
+text = text.replace(
+    anchor,
+    anchor
+    + 'ESC_MOVED = "test_an_escape_that_moves_into_a_name_changes_the_table_though_the_count_stays"\n'
+    + 'DESTRUCT = "test_the_destructuring_rules_read_one_nested_level_and_no_deeper"\n',
+)
+
+old_doc = text[text.index('"""Mutation proof'): text.index("usage: mutate13.py")]
+new_doc = '''"""Mutation proof of tests/test_browser_scripts_firefox.py, round 13 (the words break, continue and debugger of the
+stripper and its pinned limits; the destructuring rules of connect and fetch; the receiver of `.connect` through
+optional chaining; the window of the paste rule; the table of the lines of the escapes; and everything that the
+rounds before had).
+
+'''
+text = text.replace(old_doc, new_doc)
+text = text.replace("usage: mutate13.py", "usage: mutate14.py")
+text = text.replace("/private/tmp/mut-tree-13", "/private/tmp/mut-tree-14").replace("mut-tree-13-", "mut-tree-14-")
+for leftover in ("mutate13", "mut-tree-13"):
+    if leftover in text:
+        sys.exit(f"{leftover} is still in the text")
+
+Path(K / "mutate14.py").write_text(text, encoding="utf-8")
+print("written", len(text.splitlines()), "lines;", replaced, "entries replaced")

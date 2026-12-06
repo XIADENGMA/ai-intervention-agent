@@ -3,7 +3,7 @@
 
 usage: mk-tracked-evidence.py <worktree>
 
-The script needs every new record staged (git add -A, and git add -f for a log), because the three tests of
+The script needs every new record staged (git add -A, and git add -f for a log), because the five tests of
 tests/test_rust_rewrite_evidence_is_tracked.py and tracked-check.py look at git. It runs controls that make each check fail
 on purpose and then pass again, and it moves every file that it made out of the tree (to /private/tmp/k02/ctl-moved).
 It writes the two evidence files, and it stops with exit 1 if a control does not behave as claimed.
@@ -67,7 +67,7 @@ def move_away(path: Path) -> None:
 
 def staged_state() -> None:
     _, status = run(["git", "status", "--short"])
-    loose = [line for line in status.splitlines() if line.startswith("??")]
+    loose = [line for line in status.splitlines() if line.startswith("??") and line[3:].rstrip("/") != "node_modules"]  # the link of a worktree is no record
     if loose:
         sys.exit("mk-tracked-evidence: untracked files exist, stage them first:\n" + "\n".join(loose))
 
@@ -146,17 +146,92 @@ anchor = '    "zz-control.log": "a file that a control run made and removed, to 
 assert body.count(anchor) == 1, "the NOT_FILES anchor moved in tracked-check.py.txt"
 stale_copy.write_text(body.replace(anchor, anchor + '    "no-text-names-this-12345.md": "a control entry that nothing names",\n'), encoding="utf-8")
 code, text = run([PY, "-B", str(stale_copy), str(ROOT)])
-out.append(f"$ python <tracked-check.py.txt with one more entry in NOT_FILES> <worktree>   (default mode: it reads the audit and the README)\n{text}\nexit {code}")
+out.append(f"$ python <tracked-check.py.txt with one more entry in NOT_FILES> <worktree>   (default mode: it reads the audit and every README)\n{text}\nexit {code}")
 expect(code == 1 and "STALE ENTRY OF NOT_FILES  no-text-names-this-12345.md" in text, "a stale entry did not fail the check")
+out.append("")
+
+out.append("## 7. a tracked file that is gone from the disk (round 13: `git ls-files --others` does not list it)")
+gone_rel = "docs/rust-rewrite/zz-control-gone.md"
+gone = ROOT / gone_rel
+gone.write_text("x\n")
+run(["git", "add", gone_rel])
+move_away(gone)
+out.append(f"$ printf 'x\\n' > {gone_rel}; git add {gone_rel}; rm {gone_rel}   (the index holds it, the disk does not; the file was moved to /private/tmp)")
+_, status = run(["git", "status", "--short", "--", gone_rel])
+out.append(status)
+_, others = run(["git", "ls-files", "--others", "--exclude-standard", "--", "docs/rust-rewrite"])
+out.append(f"$ git ls-files --others --exclude-standard -- docs/rust-rewrite   (what tests 1 and 2 of round 12 ask)\n{others or '(nothing)'}")
+code, text = pytest_run()
+out.append(f"$ pytest {TEST}\n{short(text)}\nexit {code}")
+expect(code == 1 and "gone_from_the_disk" in text and "zz-control-gone.md" in text, "the tracked file that is gone did not fail the new test")
+run(["git", "rm", "--cached", "-q", "-f", gone_rel])
+code, text = pytest_run()
+out.append(f"$ git rm --cached {gone_rel}  (the removal is staged)  pytest again\n{short(text, 3)}\nexit {code}")
+expect(code == 0, "the tests did not pass after the removal of the gone file was staged")
+out.append("")
+
+out.append("## 8. a file that is only an intent to add (round 13: `git ls-files --others` does not list it either)")
+ita_rel = "docs/rust-rewrite/zz-control-intent.md"
+ita = ROOT / ita_rel
+ita.write_text("x\n")
+run(["git", "add", "-N", ita_rel])
+out.append(f"$ printf 'x\\n' > {ita_rel}; git add -N {ita_rel}   (the index holds an empty placeholder)")
+_, status = run(["git", "status", "--short", "--", ita_rel])
+out.append(status)
+_, others = run(["git", "ls-files", "--others", "--exclude-standard", "--", "docs/rust-rewrite"])
+out.append(f"$ git ls-files --others --exclude-standard -- docs/rust-rewrite\n{others or '(nothing)'}")
+code, text = pytest_run()
+out.append(f"$ pytest {TEST}\n{short(text)}\nexit {code}")
+expect(code == 1 and "only_an_intent_to_add" in text and "zz-control-intent.md" in text, "the intent to add did not fail the new test")
+run(["git", "rm", "--cached", "-q", "-f", ita_rel])
+move_away(ita)
+code, text = pytest_run()
+out.append(f"$ (the placeholder is removed and the file moved away)  pytest again\n{short(text, 3)}\nexit {code}")
+expect(code == 0, "the tests did not pass after the intent to add was removed")
+out.append("")
+
+out.append("## 9. a text given as a relative path, with the script started in another folder (round 13: the first version crashed)")
+relative_text = work / "names-a-script-relative.md"
+relative_text.write_text("A script in the scripts folder: `scripts/firefox-round-xdiff2.py.txt`.\n")
+code, text = run([PY, "-B", str(CHECK), str(ROOT), "names-a-script-relative.md"], cwd=work)
+out.append(f"$ cd <the folder of the text>; python tracked-check.py.txt <worktree> names-a-script-relative.md\n{text}\nexit {code}")
+expect(code == 0 and "checked 1 named paths that exist on the disk; 0 are not tracked; 0 names match" in text, "a relative text path did not work")
+out.append("")
+
+out.append("## 10. a README of another folder is read in the default mode (round 13: the default texts are the audit and every README)")
+folder_rel = "docs/rust-rewrite/zz-control-folder"
+folder = ROOT / folder_rel
+folder.mkdir()
+(folder / "README.md").write_text("A record that exists nowhere: `definitely-missing-67890.log`.\n")
+code, text = run([PY, "-B", str(CHECK), str(ROOT)])
+out.append(f"$ printf 'A record that exists nowhere: `definitely-missing-67890.log`.\\n' > {folder_rel}/README.md; python tracked-check.py.txt <worktree>   (no text given)\n{text}\nexit {code}")
+expect(code == 1 and "NAMED, NOT IN GIT, NOT A LISTED NON-FILE  definitely-missing-67890.log  (named in README.md)" in text, "a README of another folder was not read")
+move_away(folder)
+code, text = run([PY, "-B", str(CHECK), str(ROOT)])
+out.append(f"$ (the folder is moved away)  python tracked-check.py.txt <worktree>\n{text.splitlines()[-1]}\nexit {code}")
+out.append("")
+
+out.append("## 11. the closed list of extensions: a name without a slash is read as a file only when it ends in the list")
+picture_text = work / "names-a-picture.md"
+picture_text.write_text("A picture that exists nowhere: `zz-missing-picture-12345.png`.\n")
+code, text = run([PY, "-B", str(CHECK), str(ROOT), str(picture_text)])
+out.append(f"$ python tracked-check.py.txt <worktree> names-a-picture.md   (the text holds `zz-missing-picture-12345.png`; .png is in the list)\n{text}\nexit {code}")
+expect(code == 1 and "NAMED, NOT IN GIT, NOT A LISTED NON-FILE  zz-missing-picture-12345.png" in text, "a name that ends in .png was not read")
+other_text = work / "names-an-unlisted-ending.md"
+other_text.write_text("A file that exists nowhere: `zz-missing-thing-12345.xyz`.\n")
+code, text = run([PY, "-B", str(CHECK), str(ROOT), str(other_text)])
+out.append(f"$ python tracked-check.py.txt <worktree> names-an-unlisted-ending.md   (the text holds `zz-missing-thing-12345.xyz`; .xyz is not in the list, so this is the documented limit)\n{text}\nexit {code}")
+expect(code == 0 and "checked 0 named paths" in text, "a name with an ending outside the list was read")
 out.append("")
 (FIREFOX / "tracked-test-control.txt").write_text(normalize("\n".join(out) + "\n"), encoding="utf-8")
 
 # ---- the check on the real texts ---------------------------------------------------------------------------------------------
-run(["git", "add", "-A"])
+run(["git", "add", "-A", "--", ".", ":!node_modules"])  # the link node_modules of a worktree is not a record
 code, text = run([PY, "-B", str(CHECK), str(ROOT)])
 header = [
     f"Made on {stamp} by evidence/final/scripts/tracked-check.py.txt, in the tree of the commit that holds this file (every record is staged).",
-    "The script reads docs/rust-rewrite/audit.md and docs/rust-rewrite/evidence/final/firefox/README.md. A backtick token that looks like a path counts.",
+    "The script reads docs/rust-rewrite/audit.md and every README.md and README.txt under docs/rust-rewrite (round 13: the first version read the audit and the Firefox README only). A backtick token that looks like a path counts.",
+    "It does not read PLAN.md, the notes in api/, the briefs, the reports of the reviewers or decisions.tsv, and a token without a slash counts as a file only when it ends in one of a closed list of extensions (the docstring of the script says so).",
     "Two things fail it (exit 1): a token that names a file or folder that exists on the disk and has no tracked file (`NOT TRACKED`), and a token that looks like a file and matches no tracked path and is not on the list of names that are no files (`NAMED, NOT IN GIT, NOT A LISTED NON-FILE`).",
     "In this default mode an entry of that list that no text names fails too (`STALE ENTRY OF NOT_FILES`). The first version of this check printed such names as `informational` and exited 0.",
     "Folders that a build or an install makes (node_modules, target, .venv, dist, build) are skipped on purpose.",
@@ -166,9 +241,9 @@ header = [
 (FIREFOX / "tracked-check.txt").write_text(normalize("\n".join(header) + text + f"\nexit {code}\n"), encoding="utf-8")
 expect(code == 0, "tracked-check.py on the real texts did not exit 0")
 
-run(["git", "add", "-A"])
+run(["git", "add", "-A", "--", ".", ":!node_modules"])  # the link node_modules of a worktree is not a record
 code2, text2 = pytest_run()
-expect(code2 == 0, "the three tests of the tracked file do not pass on the final tree")
+expect(code2 == 0, "the five tests of the tracked file do not pass on the final tree")
 print("tracked check: exit", code, "| tests:", short(text2, 2).splitlines()[-1] if text2 else "")
 if problems:
     print("PROBLEMS:", *problems, sep="\n  ")

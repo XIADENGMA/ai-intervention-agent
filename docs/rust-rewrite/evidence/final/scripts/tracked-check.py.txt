@@ -3,10 +3,22 @@
 
 usage: tracked-check.py <worktree> [text ...]
 
-Without texts it reads docs/rust-rewrite/audit.md and docs/rust-rewrite/evidence/final/firefox/README.md.
+Without texts it reads docs/rust-rewrite/audit.md and every README.md or README.txt under docs/rust-rewrite (the
+Firefox README, the README of the soak, the README of the reviews, of the final evidence, of the cutover and the other
+folders). It does not read PLAN.md, the notes in api/, the briefs, the reports of the reviewers, decisions.tsv or any
+other text: the notes and the plan name paths of trees that are not this one, the reports quote a reviewer, and a row
+of the table is a decision and not a record. A text that is not read is named here so that nobody thinks it is checked;
+pass it as an argument to check it.
+Texts are given as paths; a relative path is resolved against the folder where the script is started.
+
 A backtick token that looks like a path counts. It is looked up under the root of the worktree, under
 docs/rust-rewrite, under docs/rust-rewrite/evidence, under docs/rust-rewrite/evidence/final, under the folder of the
 Firefox round and under the folder of the text itself.
+
+What looks like a path: the characters of `PATHLIKE` only, and either a `/` in the token or one of the endings of
+EXTENSIONS (a closed list; on the day it was written it held the extension of every tracked file under
+docs/rust-rewrite, and no test keeps it so). A token without a `/` that ends in another extension (a `.out`, a `.mp4`)
+is not read as a file, and neither is a token with a space, so `evidence/final/x.mp4` is read and `x.mp4` alone is not.
 
 Two things fail the check (exit 1):
 
@@ -32,9 +44,13 @@ from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
 default_mode = len(sys.argv) <= 2
-texts = [Path(p) for p in sys.argv[2:]] or [
+texts = [Path(p).resolve() for p in sys.argv[2:]] or [
     root / "docs/rust-rewrite/audit.md",
-    root / "docs/rust-rewrite/evidence/final/firefox/README.md",
+    *sorted(
+        path
+        for path in (root / "docs/rust-rewrite").rglob("README*")
+        if path.name in ("README.md", "README.txt")
+    ),
 ]
 tracked = set(
     subprocess.run(
@@ -50,28 +66,48 @@ folders = {
 PATHLIKE = re.compile(r"^[\w@+.,/-]+$")
 # Folders that a text names and that no commit has, on purpose: what an install or a build makes.
 BUILT_FOLDERS = {"node_modules", "target", ".venv", "dist", "build"}
-EXTENSIONS = (".md", ".txt", ".log", ".json", ".mjs", ".js", ".py", ".rs", ".toml", ".tsv", ".sh", ".diff", ".html", ".css", ".yml", ".yaml")
+# The endings that make a token without a `/` a file name. The list is closed on purpose (see the docstring).
+EXTENSIONS = (
+    ".md", ".txt", ".log", ".json", ".jsonl", ".mjs", ".cjs", ".js", ".ts", ".tsx", ".jsx", ".py", ".rs", ".toml", ".lock",
+    ".tsv", ".csv", ".sh", ".diff", ".patch", ".html", ".css", ".yml", ".yaml", ".gz", ".br", ".zst", ".png", ".jpg",
+    ".jpeg", ".gif", ".svg", ".webp", ".pdf", ".wasm", ".plist", ".cfg", ".ini", ".conf", ".xml", ".sql", ".bin", ".har",
+)
 # Names that look like a file or a path and are none of this tree. Each has its reason.
 NOT_FILES = {
+    ".br": "a file extension, not a file",
+    ".gz": "a file extension, not a file",
     ".log": "a file extension, not a file",
     ".min.css": "a file extension, not a file",
     ".min.js": "a file extension, not a file",
     ".mjs": "a file extension, not a file",
     ".txt": "a file extension, not a file",
+    ".wasm": "a file extension, not a file",
     "@loader_path/../lib": "an rpath that a macOS binary carries",
     "@playwright/": "an npm scope",
+    "app_bg.wasm": "the WebAssembly file that the build of the page makes; a build output is not tracked",
+    "checkmark.json": "a Lottie asset that stays in the main tree (src/ai_intervention_agent/static/lottie/), not in this one",
+    "ci_gate.py": "a script of the old Python tree (tag python-oracle-final), gone after the cutover",
+    "confetti.json": "a Lottie asset that stays in the main tree (src/ai_intervention_agent/static/lottie/), not in this one",
     "docs/deployment": "the doc docs/deployment.md, named without its extension",
+    "fireworks.json": "a Lottie asset that stays in the main tree (src/ai_intervention_agent/static/lottie/), not in this one",
+    "image.png": "the name of a picture that Chromium hands to a page in a paste, no file of this tree",
+    "n/a": "the status `n/a` (not applicable) of a table of the cutover, no path",
+    "noise-6mb.jpg": "a picture that s6_images.mjs makes at run time and does not keep",
     "remote_environment.py": "a file of the old Python tree (tag python-oracle-final), gone after the cutover",
-    "server_feedback.py": "a file of the old Python tree (tag python-oracle-final), gone after the cutover",
-    "web_ui.py": "a file of the old Python tree (tag python-oracle-final), gone after the cutover",
-    "web_ui_lease_keeper.py": "a file of the old Python tree (tag python-oracle-final), gone after the cutover",
     "round1/05-build": "a block of the audit that holds the raw lines of round 1, not a file",
+    "server_feedback.py": "a file of the old Python tree (tag python-oracle-final), gone after the cutover",
     "settings-manager.js": "the URL of a script that the old page served",
+    "shapes.json": "a Lottie asset that stays in the main tree (src/ai_intervention_agent/static/lottie/), not in this one",
     "static/js/notification-manager.js": "the URL of a script that the old page served",
     "static/js/wasm/app.js": "the URL of a script that the served page loads",
     "taiki-e/install-action": "the name of a GitHub Action",
     "tools/call": "a method of the MCP protocol",
     "tools/list": "a method of the MCP protocol",
+    "untracked/": "a folder inside the archive wip-main/main-wip.tar.gz, not a folder of this tree",
+    "web_ui.py": "a file of the old Python tree (tag python-oracle-final), gone after the cutover",
+    "web_ui_lease_keeper.py": "a file of the old Python tree (tag python-oracle-final), gone after the cutover",
+    "windows.json": "a Lottie asset that stays in the main tree (src/ai_intervention_agent/static/lottie/), not in this one",
+    "wip-main-pack/main-wip.patch": "a file inside the archive wip-main/main-wip.tar.gz, not a file of this tree",
     "xdiff.py": "the name that the tool had in /private/tmp when it ran; the README names the kept copy next to it",
     "zz-control.log": "a file that a control run made and removed, to show that git add -A skips a log",
 }

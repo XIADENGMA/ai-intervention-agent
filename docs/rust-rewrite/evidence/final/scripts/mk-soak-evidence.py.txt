@@ -68,6 +68,47 @@ keep(SRC / "br-probe" / "server-log.txt", DEST / "br-probe" / "server-log.txt")
 keep(SRC / "br-probe.out", DEST / "br-probe" / "console.txt")
 keep(SRC / "br-probe-first-try.out", DEST / "br-probe" / "superseded-first-try.txt")
 keep(Path("/private/tmp/k02/mk-soak-evidence.py"), DEST.parent / "scripts" / "mk-soak-evidence.py.txt")
+keep(Path("/private/tmp/k02/mk-soak-evidence-r12.py"), DEST.parent / "scripts" / "mk-soak-evidence-round12.py.txt")
+
+# ---- the clock facts: the file times of the inputs, which a checkout of git does not keep
+def stamp(path: Path, which: str) -> str:
+    out = subprocess.run(["stat", "-t", "%Y-%m-%d %H:%M:%S", "-f", f"%{which}", str(path)], capture_output=True, text=True, check=True).stdout.strip()
+    return out
+
+
+time_rows = [
+    ("run2-prediction.txt", "the prediction of run 2"),
+    ("run3-prediction.txt", "the prediction of run 3 (item 4 was reworded after it was first written)"),
+    ("run1", "the folder of run 1: its birth is the start of run 1"),
+    ("run2", "the folder of run 2: its birth is the start of run 2"),
+    ("run3", "the folder of run 3: its birth is the start of run 3"),
+    ("probe3", "the folder of the 6 minute probe"),
+    ("soak-run1.py", "the driver of run 1: a copy of soak.py saved before the plateau rule was added to soak.py (its birth is after run 1 ended)"),
+    ("soak.py", "the driver of runs 2 and 3 and of the probe: last changed after soak-run1.py was saved and before run 2 started"),
+    ("dip-probe-v1.py", "the sampler of the probe"),
+    ("dip-probe.py", "the sampler of run 3"),
+    ("br-probe.py", "the request probe"),
+    ("run2/soak-report.json", "the report of run 2 (written when run 2 ended)"),
+    ("run3/soak-report.json", "the report of run 3 (written when run 3 ended)"),
+]
+launch = []
+for sampler_dir in ("run3/sampler", "probe3/sampler"):
+    first = sorted((DEST / sampler_dir).glob("event-*-vmmap.txt"))[0]
+    found = re.search(r"^Launch Time:\s*(.+)$", first.read_text(), re.M)
+    assert found, first
+    launch.append((sampler_dir, first.name, found.group(1)))
+file_times = (
+    "The times that the file system of the Mac holds for the inputs of this folder, in /private/tmp/soak (CST, 2026-12-06 for every row).\n"
+    "A checkout of git gives every file the time of the checkout, so the times are written here once, by `stat -f %SB` (birth) and `stat -f %Sm` (modification).\n"
+    "The order of a prediction and its run rests on these times. Run 1 had no prediction. Run 2 has no clock inside its own files; run 3 and the probe have the\n"
+    "launch time that `vmmap` printed for the server (below).\n\n"
+    f"{'birth':<20} {'modified':<20} {'file or folder':<24} what it is\n"
+    + "\n".join(f"{stamp(SRC / name, 'SB'):<20} {stamp(SRC / name, 'Sm'):<20} {name:<24} {what}" for name, what in time_rows)
+    + "\n\nThe launch time of the server that `vmmap` printed in the first event file of the sampler (an independent clock):\n"
+    + "\n".join(f"{folder}/{name}: Launch Time: {value}" for folder, name, value in launch)
+    + "\n"
+)
+(DEST / "file-times.txt").write_text(normalize(file_times), encoding="utf-8")
 
 # ---- the binary ------------------------------------------------------------------------------------------------------
 binary = Path("/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent")
@@ -125,9 +166,31 @@ def high_state(points: list[tuple[float, int]]) -> list[tuple[float, int]]:
     return out
 
 
+WARM_UP = 120.0  # seconds: the warm-up and the first climb to the high level (the baseline is read from minute 2 to 4)
+
+
+def dips_of(points: list[tuple[float, int]], warm: float = WARM_UP) -> list[dict]:
+    """The dips at or after `warm` seconds: a dip is a run of consecutive samples that are more than 4 MB below the
+    highest RSS so far. Each is {"samples": n, "depth": the highest RSS so far minus the lowest sample of the run, in KB}."""
+    top, found, current = 0, [], None
+    for t, v in points:
+        top = max(top, v)
+        low = t >= warm and v < top - 4096
+        if low and current is None:
+            current = {"samples": 0, "depth": 0}
+            found.append(current)
+        if low:
+            current["samples"] += 1
+            current["depth"] = max(current["depth"], top - v)
+        elif current is not None:
+            current = None
+    return found
+
+
 def row(n: int) -> dict:
     report, c = reports[n], reports[n]["counters"]
     points = load_rows(n)
+    dips = dips_of(points)
     minutes = report["minutes"]
     second = [p for p in points if p[0] >= minutes * 30]
     kept = high_state(points)
@@ -140,7 +203,7 @@ def row(n: int) -> dict:
         "end": report["end_load_rss_kb"], "after": report["end_cool_rss_kb"],
         "slope2": report["slope_second_half_kb_per_min"], "slope_all": report["slope_whole_load_kb_per_min"],
         "slope2_high": slope([p for p in kept if p[0] >= minutes * 30]), "slope_all_high": slope(kept),
-        "low": sum(1 for _, v in points if v < max(x for _, x in points) - 4096), "samples": len(points),
+        "dips": len(dips), "low": sum(d["samples"] for d in dips), "depths": [d["depth"] for d in dips], "samples": len(points),
         "threads": (report["start"]["threads"], report["end_cool"]["threads"]),
         "fds": (report["start"]["fds"], report["end_cool"]["fds"]),
         "heartbeats": report["end_cool"]["heartbeat_total"],
@@ -149,6 +212,12 @@ def row(n: int) -> dict:
 
 
 R = {n: row(n) for n in (1, 2, 3)}
+DEPTH_MIN = min(d for n in (1, 2, 3) for d in R[n]["depths"])
+DEPTH_MAX = max(d for n in (1, 2, 3) for d in R[n]["depths"])
+assert 7000 < DEPTH_MIN and DEPTH_MAX < 9000, (DEPTH_MIN, DEPTH_MAX)
+assert R[1]["end"] == R[1]["peak"] and R[2]["after"] == R[2]["peak"], "the states at the end are not those that the README says"
+assert R[1]["end"] - R[1]["after"] == 8272, (R[1]["end"], R[1]["after"])
+assert all(R[n]["threads"][1] == R[n]["threads"][0] + 1 for n in (1, 2, 3)), "a run did not end with one thread more than at the start"
 
 
 def high_steps(points: list[tuple[float, int]], after: float = 60.0, minimum: int = 100) -> list[tuple[float, int]]:
@@ -203,12 +272,16 @@ for i, e in enumerate(probe_events):
     if e["dir"] == "down" and i + 1 < len(probe_events) and probe_events[i + 1]["dir"] == "up":
         up = probe_events[i + 1]
         files = {}
+        before = None
         for name, ev in (("down", e), ("up", up)):
             match = list((SRC / "probe3-dips").glob(f"event-{ev['n']:03d}-*-{name}-footprint.txt"))
             assert len(match) == 1, (ev, match)
-            d = dirty(match[0].read_text())
+            body = match[0].read_text()
+            if name == "down":  # round 13: the RSS before the dip is in the file of the down event (the first version read the up file)
+                before = int(re.search(r"rss before (\d+) KB", body).group(1))
+            d = dirty(body)
             files[name] = (round(sum(d.values())), round(d.get("Malloc Large", 0)))
-        before = int(re.search(r"rss before (\d+) KB", match[0].read_text()).group(1))
+        assert before is not None and before - e["rss"] > 7000 and up["rss"] - e["rss"] > 7000, (before, e, up)
         pairs.append({"down": e["t"], "up": up["t"], "rss_high": before, "rss_low": e["rss"], "rss_back": up["rss"],
                       "dirty_low": files["down"][0], "large_low": files["down"][1],
                       "dirty_back": files["up"][0], "large_back": files["up"][1]})
@@ -334,6 +407,8 @@ The names of the rules are the names that the driver writes.
 {rule_rows}
 | **Rules passed** | **{p1} of {t1}** | **{p2} of {t2}** | **{p3} of {t3}** |
 
+The name of the thread rule says "those of the start", and the rule allows more. The driver tests `end_cool["threads"] <= start["threads"] + RULES["threads_extra_after_cool_max"]` and the limit is 2 (`soak.py.txt`, lines 62 and 566). Each run started with {R[1]['threads'][0]} threads and ended its cool-down with {R[1]['threads'][1]}, so each ended with one thread more than it started with. The names of the rules are the names that the driver wrote and are not changed here, because the reports of the runs carry them.
+
 | Figure | Run 1 | Run 2 | Run 3 |
 |---|---|---|---|
 | Load, cool-down | {R[1]['minutes']} min, {R[1]['cool']} min | {R[2]['minutes']} min, {R[2]['cool']} min | {R[3]['minutes']} min, {R[3]['cool']} min |
@@ -350,7 +425,8 @@ The names of the rules are the names that the driver writes.
 | RSS at the end of the cool-down (KB) | {num(R[1]['after'])} | {num(R[2]['after'])} | {num(R[3]['after'])} |
 | RSS slope, second half of the load (KB/min) | {R[1]['slope2']:.1f} | {R[2]['slope2']:.1f} | {R[3]['slope2']:.1f} |
 | The same slope, from the samples within 4 MB of the highest RSS so far (KB/min) | {R[1]['slope2_high']:.1f} | {R[2]['slope2_high']:.1f} | {R[3]['slope2_high']:.1f} |
-| Samples more than 4 MB below the highest RSS of the load | {R[1]['low']} of {R[1]['samples']} | {R[2]['low']} of {R[2]['samples']} | {R[3]['low']} of {R[3]['samples']} |
+| Dips that the samples of 10 s caught after the first 2 minutes (runs of samples more than 4 MB below the highest RSS so far) | {R[1]['dips']} ({R[1]['low']} of {R[1]['samples']} samples) | {R[2]['dips']} ({R[2]['low']} of {R[2]['samples']} samples) | {R[3]['dips']} ({R[3]['low']} of {R[3]['samples']} samples) |
+| Depth of those dips, lowest and highest (KB) | {num(min(R[1]['depths']))} and {num(max(R[1]['depths']))} | {num(min(R[2]['depths']))} and {num(max(R[2]['depths']))} | {num(min(R[3]['depths']))} and {num(max(R[3]['depths']))} |
 | Threads, start and after the cool-down | {R[1]['threads'][0]} and {R[1]['threads'][1]} | {R[2]['threads'][0]} and {R[2]['threads'][1]} | {R[3]['threads'][0]} and {R[3]['threads'][1]} |
 | Open files, start and after the cool-down | {R[1]['fds'][0]} and {R[1]['fds'][1]} | {R[2]['fds'][0]} and {R[2]['fds'][1]} | {R[3]['fds'][0]} and {R[3]['fds'][1]} |
 | Heartbeats sent by the server (see below) | {R[1]['heartbeats']} | {R[2]['heartbeats']} | {R[3]['heartbeats']} |
@@ -361,7 +437,7 @@ The heartbeat counter has the same value in the runs of every length. A stream g
 
 The slope rule is a least-squares line over the second half of the load. Run 1 gave {R[1]['slope2']:.1f} KB/min against 100. The RSS of run 1 was not a line. After the first minute the highest RSS so far rose by 100 KB or more at these times (seconds from the start of the load): {steps1_text}. In between it was flat. A line through steps reads as a slope.
 
-I did not change the slope rule and I did not rerun run 1. The same numbers could come from a staircase or from a leak, so I added one rule that asks for the plateau directly (`hwm_growth_mb_max`: the highest RSS of the last third of the load is under 3 MB above the highest RSS from minute 2 to the start of that third), made the load three times as long, and wrote down what each reading predicts before I started. That file is `run2-prediction.txt`. It was written at 18:15:47 (CST), six seconds before run 2 started at 18:15:53 (CST).
+I did not change the slope rule and I did not rerun run 1. The same numbers could come from a staircase or from a leak, so I added one rule that asks for the plateau directly (`hwm_growth_mb_max`: the highest RSS of the last third of the load is under 3 MB above the highest RSS from minute 2 to the start of that third), made the load three times as long, and wrote down what each reading predicts before I started. That file is `run2-prediction.txt`. It was written at 18:15:47 (CST), six seconds before run 2 started at 18:15:53 (CST). Both times are the birth times that the file system of the Mac holds for the file and for the folder of run 2 (`file-times.txt`). Run 2 has no clock inside its own files, so the order of the prediction and the run rests on those two birth times and on nothing else.
 
 The dips of the RSS (below) are not the cause of the failure. Without the samples that are more than 4 MB below the highest RSS so far, the slope of the second half of run 1 is {R[1]['slope2_high']:.1f} KB/min, and still over 100.
 
@@ -382,7 +458,7 @@ The one big step is +{big_step[1] / 1024:.1f} MB, in minutes {big_step[0]} to {b
 
 ## What the 8 MB steps are
 
-The RSS of the server is not one level. In run 1 and run 2 it jumps between a high level and a level that is 8.1 to 8.3 MB lower, and comes back to the same high level: {R[1]['low']} of {R[1]['samples']} samples of run 1 and {R[2]['low']} of {R[2]['samples']} samples of run 2 are in the low state. Run 1 ended its load, and run 2 ended its cool-down, in different states, which is why the RSS after the cool-down differs by 8 MB between the two runs ({num(R[1]['after'])} KB and {num(R[2]['after'])} KB).
+The RSS of the server is not one level. In run 1, run 2 and run 3 it jumps between a high level and a level that is {num(DEPTH_MIN)} to {num(DEPTH_MAX)} KB lower, and comes back to the same high level. A dip is a run of consecutive samples that are more than 4 MB below the highest RSS so far. After the first two minutes (the warm-up and the first climb to the high level; the samples of those two minutes are not counted) run 1 has {R[1]['dips']} dip ({R[1]['low']} sample of {R[1]['samples']}), run 2 has {R[2]['dips']} dips ({R[2]['low']} samples of {R[2]['samples']}) and run 3 has {R[3]['dips']} dip ({R[3]['low']} sample of {R[3]['samples']}). A dip lasts about 2 s and the samples are 10 s apart, so most dips fall between two samples: the sampler of run 3, which looked every second, saw {len(downs3)} dips in that run. The first version of this file counted every sample below the highest RSS of the whole run, which took in the climb of the first minutes (3 of 120 samples of run 1 and 28 of 357 of run 2), and said that run 1 and run 2 ended in different states. The states at the end are these. Run 1 ended its load at {num(R[1]['end'])} KB, its highest level, and its cool-down in a dip at {num(R[1]['after'])} KB, which is {num(R[1]['end'] - R[1]['after'])} KB lower. Run 2 ended its load and its cool-down at its highest level, {num(R[2]['after'])} KB. The two values after the cool-down differ by {num(R[2]['after'] - R[1]['after'])} KB: {num(R[1]['end'] - R[1]['after'])} KB are the dip of run 1 and {num(R[2]['peak'] - R[1]['peak'])} KB are the difference between the highest levels of the two runs ({num(R[1]['peak'])} KB and {num(R[2]['peak'])} KB).
 
 I did not know what it was when I wrote the first version of this file, so I looked.
 
@@ -391,6 +467,8 @@ I did not know what it was when I wrote the first version of this file, so I loo
 | Dip at (s) | Lasted (s) | RSS before, in the dip, after (KB) | Dirty memory in the dip and after (KB) | `Malloc Large` in the dip and after (KB) |
 |---|---|---|---|---|
 {pair_rows}
+
+The first version of this table repeated the value of the dip in its column "RSS before". The generator read that value from the file of the rise and not from the file of the fall, and it was found by the reviews of round 13 (Muse F1, DeepSeek S1). The column now holds the RSS before the dip, read from the file of the fall, and the generator stops unless that value is more than 7,000 KB above the RSS in the dip.
 
 At each dip the category `Malloc Large` holds one region of about 176 KB. A moment later it holds one region of 8,272 KB. The sum of the dirty memory moves by the same amount. So the process really holds 8 MB less in the dip. It is not a change in how the RSS is counted.
 
@@ -413,7 +491,7 @@ Only the last row makes the block: a page (`/`, 97,590 bytes of HTML) sent with 
 
 ## Run 3: the second figure
 
-The prediction of run 3 is in `run3-prediction.txt`, written before the run (20:00:11 CST, item 4 reworded at 20:00:25, run started at 20:00:28). It defines `D(t)`, the sum of the dirty memory of all categories minus `Malloc Large`, read from `footprint` every 15 s (`run3/sampler/rss-footprint.tsv`, columns `dirty_total_kb`, `malloc_large_kb`).
+The prediction of run 3 is in `run3-prediction.txt`, written before the run (20:00:11 CST, item 4 reworded at 20:00:25, run started at 20:00:28; the three times are in `file-times.txt`, and the launch time that `vmmap` printed for the server of run 3, 20:00:28.208 CST, agrees with the last one: `run3/sampler/`). It defines `D(t)`, the sum of the dirty memory of all categories minus `Malloc Large`, read from `footprint` every 15 s (`run3/sampler/rss-footprint.tsv`, columns `dirty_total_kb`, `malloc_large_kb`).
 
 | What A (bounded) predicts | Result |
 |---|---|
@@ -450,6 +528,7 @@ The sampler saw {len(downs3)} dips in run 3 (each a down event and, about 2 s la
 | `probe/` | the sampler (`dip-probe.py.txt` of run 3, `dip-probe-v1.py.txt` of the 6 minute probe) and the request probe (`br-probe.py.txt`, and the first try `br-probe-first-try.py.txt`) |
 | `soak.py.txt`, `soak-run1.py.txt` | the drivers |
 | `run2-prediction.txt`, `run3-prediction.txt` | the predictions, written before the runs |
+| `file-times.txt` | the birth and modification times of the predictions, the folders of the runs and the drivers, as the file system of the Mac holds them; a checkout of git does not keep them |
 | `../scripts/mk-soak-evidence.py.txt` | the script that wrote this folder and every number in this file |
 
 The commit hooks of this repository (`trailing-whitespace` and `end-of-file-fixer`) trim the spaces and tabs at the end of a line and the blank lines at the end of a file. The text files of this folder went through them, and `keep()` in the script above does the same, so that running the script again writes the same files. In the TSV files a row whose last fields are empty has lost its trailing tabs, so it has fewer tab-separated fields than the header. The missing fields are empty. The first line `#!...` of a script was changed to `# original first line: #!...`, because a hook refuses a text file that has a shebang and is not executable.

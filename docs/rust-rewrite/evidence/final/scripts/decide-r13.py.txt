@@ -1,0 +1,162 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 13 (the answer to the fourth review of the Firefox round).
+
+usage: decide-r13.py <worktree>
+
+Reads /private/tmp/k02/r13-facts.json (written by r13-facts.py from the evidence files). The rows go in through
+tools/decide.sh. The script refuses to run twice: it looks for the first row. It writes the line numbers of the rows to
+/private/tmp/k02/r13-rows.json for the scripts that write the README and the audit.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+F = json.loads(Path("/private/tmp/k02/r13-facts.json").read_text())
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+FZ = F["fuzz"]
+
+import ast
+
+_tree = ast.parse((ROOT / "docs/rust-rewrite/evidence/final/scripts/tracked-check.py.txt").read_text())
+_consts = {
+    node.targets[0].id: ast.literal_eval(node.value)
+    for node in _tree.body
+    if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in ("EXTENSIONS", "NOT_FILES")
+}
+N_EXT = len(_consts["EXTENSIONS"])
+N_NOT = len(_consts["NOT_FILES"])
+RUNS = F["runs"]
+FIRST = "Round 13 review of the Firefox round at commit 22c5dd7c (GLM 5.3, Muse Wonder 1.0 and DeepSeek V4.1 Flash): 18 findings, all accepted"
+assert FIRST not in LOG.read_text(), "the rows of round 13 are in the log already"
+
+first_run = RUNS[0]
+if len(RUNS) == 1:
+    runs_text = f"The run left no mutant green: {first_run['red']} of {first_run['total']} red, each restore exact, {F['guard_tests']} tests before and after."
+else:
+    runs_text = "; ".join(
+        f"run {i + 1}: {r['red']} of {r['total']} red, {len(r['green'])} green"
+        + (" (" + ", ".join(r["green"]) + ")" if r["green"] else "")
+        for i, r in enumerate(RUNS)
+    ) + f". The last run is the proof: {RUNS[-1]['red']} of {RUNS[-1]['total']} red, each restore exact, {F['guard_tests']} tests before and after."
+
+
+ROWS = [
+    (
+        "review",
+        FIRST,
+        "The three reviewers read commit 22c5dd7c and checked the records as claims. GLM gave 4 findings (3 x P2, 1 x P3) and would sign off with two small conditions. Muse gave 6 (5 x P2, 1 x P3) and would not sign off yet. "
+        "DeepSeek gave 8 (1 x P1, 1 x P2, 6 x P3) before its job ended on the timeout of 30 minutes (exit 4); the findings file that it wrote is its report, and it gave no verdict. DeepSeek S1 is Muse F1, so there are 17 different problems. GLM and Muse gave 2 guesses each. No product defect was among them. "
+        "The stripper: a regular expression on the line after `break`, `continue` or `debugger` was read as a division (GLM F1), and the grammar of the fuzz never wrote those words, so its '0 differences' did not reach them (GLM F2). "
+        "The rules: a destructured `fetch` stayed green (GLM F3); a `connect` destructured one level down stayed green (GLM F4); `net?.connect` was a finding although `net.connect` passes (DeepSeek S7); the escape rule counted escapes per file and did not say where they sit, so an escape that moves into a name that a rule reads kept the count (Muse F4); "
+        "the paste rule looked at the four lines below the constructor and not at the rest of its own line (Muse F6). "
+        "The tracked checks: the check read two texts only (Muse F2) and a closed list of extensions (Muse F3); a record that was deleted, or only an intent to add, passed the tests (DeepSeek S2). "
+        "The soak records: the dip table printed the dip value as the value before it (Muse F1, DeepSeek S1); the thread rule was worded as 'back to the start' and allows +2, and each run ended with +1 (Muse F5); the sentence that run 1 and run 2 ended in different states was wrong (DeepSeek S3); the low-state counts took in the warm-up (DeepSeek S4); the start time of run 2 had no source in the files (DeepSeek S5, Muse guess). "
+        "Labels: the clocked streams runs carried the label of round 11 in one place and the record of round 12 in another (DeepSeek S6); the README named the wrong mutant for the second run of round 12 (DeepSeek S8). "
+        "The guesses: both of Muse's are the clock times of run 2 and of the prediction of run 3 (true, and the birth times in `file-times.txt` now carry them); GLM's are that the stripper's error always gives a false finding and never hides a call (not shown for every rule, recorded), and that `Reflect.get(route, \"fetch\")` and `Object.entries` forms pass (true, and next to the run-time limit that is recorded).",
+        "docs/rust-rewrite/evidence/reviews/round13-firefox-glm.md, round13-firefox-muse.md and round13-firefox-deepseek-partial.md",
+        "All 18 were fixed or recorded as limits. None was rejected (the rows below). Reviewed by GLM 5.3 (Z.ai), Muse Wonder 1.0 (Meta) and DeepSeek V4.1 Flash (DeepSeek), vendors other than the writer's (Anthropic). "
+        "DeepSeek was not asked in rounds 8 to 12 under the owner's delegation; this round it was asked, and its job timed out, so its report is partial. Gemini was not asked.",
+    ),
+    (
+        "finding",
+        "A regular expression on the line after `break`, `continue` or `debugger` was read as a division, and the fuzz could not see it because its grammar never wrote these words (GLM F1, F2)",
+        "`while (a) break` then a line break and `/'/.test(s); // c`: the line break ends the statement, so the `/` starts a regular expression. The stripper read a division, took the `'` for the start of a string, and kept `// c` as code. "
+        "`break`, `continue` and `debugger` are now words after which a `/` starts a regular expression (as a property name, `x.break / 2`, a `/` still divides). The test has 7 new samples (4 forms and 3 property names), each compared with acorn. "
+        f"The fuzz grammar now writes the three words and a regular expression on the next line. On the new grammar, the version of 22c5dd7c gives {F['fuzz_r13_version']['different']} different programs of {F['fuzz_r13_version']['both']:,} (seed 51) and reads {F['r13_version_wrong_samples']} of the {F['samples']} samples wrongly, so the comparison can fail on this form. "
+        f"The final stripper: {FZ['programs']:,} programs of {F['fuzz_seeds']} seeds, {FZ['both']:,} taken by acorn and V8, {FZ['different']} different (only acorn {FZ['only_acorn']}, only V8 {FZ['only_v8']:,}). "
+        f"The corpus comparison: {F['corpus_files']:,} files ({F['corpus_repo']} tracked JavaScript files and {F['corpus_nm']:,} in node_modules, acorn cannot parse {F['corpus_nm_unparsed']}), 0 different. "
+        f"Three forms stay wrong on purpose and are pinned in `STRIPPER_LIMITS` ({F['stripper_limits']} entries): a regular expression right after a prefix `++` or `--`, on the line after `break label` or `continue label`, and on the line after the string that ends an `import` or an `export ... from`. Each needs the scan to know the statement that it is in. "
+        "When the stripper reads a regular expression as a division the error shows as text that stays code, so the rules can only see a form that is written in a comment, a false finding. They cannot miss a call. This is argued from the direction of the error and not shown for every rule (GLM guess).",
+        "evidence/final/firefox/fuzz.txt (sections 1 to 4), lexer-corpus.txt; evidence/final/scripts/fuzz-lexer.py.txt, mk-fuzz-evidence.py.txt, lexer-compare.py.txt; tests/test_browser_scripts_firefox.py (STRIPPER_SAMPLES, STRIPPER_LIMITS)",
+        f"Fixed for the three words. Limits recorded: the three forms above. Owner decision under the delegation: implement the words that need no statement knowledge, record the three that do. The fuzz of round 12 (superseded/fuzz-round12.txt) is the same fuzz with the old grammar; its numbers are not comparable, and its '0 differences' was true for a grammar that could not write these words.",
+    ),
+    (
+        "test",
+        "Five rules of the guard test are tightened: a destructured `fetch`, a `connect` one pattern down, `net?.connect`, the table of escapes by line, and the paste window (GLM F3, F4, DeepSeek S7, Muse F4, F6)",
+        "Fetch: `const { fetch } = route;` (also renamed, nested, an assignment, a default value, a parameter, over lines) is a finding, except when its source is `window`, `globalThis` or `self` (the fetch of the page itself). The source must be that name and not only start with it (`selfish`, `windows.first` are findings). "
+        "Destructuring: one helper (`_destructured`) reads a pattern that holds the name at its own level or in one pattern nested in it, with the braces of a default value counted; `fetch` and `connect` use it. A pattern nested two levels deep is outside the rules and a test pins that (`test_the_destructuring_rules_read_one_nested_level_and_no_deeper`). "
+        "`net?.connect(...)`, `net ?. connect(...)` and `net?.[\"connect\"](...)` pass like `net.connect(...)`; a name that only ends in `net` (`mynet?.connect`) is a finding. "
+        f"`ESCAPES` holds the line of each escape (not a count): {F['escape_lines']} lines in {F['escape_files']} scripts. Muse's attack (the listed emoji written as a character and `conso\\u006ce` added) leaves the count at one and now changes the line, and a test builds it. "
+        "Paste: the window that must hold the shadow before the first `dispatchEvent` is the rest of the constructor line and the four lines below it, so a dispatch on the line of the constructor makes a later shadow too late. "
+        f"The mutation proof has a mutant for each of these ({RUNS[-1]['red']} mutants in all, see the row about the proof).",
+        "tests/test_browser_scripts_firefox.py (FETCH_DESTRUCTURED, CONNECT_DESTRUCTURED, SOCKET_RECEIVER, ESCAPES, escape_lines, the paste window); evidence/final/firefox/mutation-proof.txt",
+        f"Fixed. Limits recorded: a destructuring pattern nested two levels deep, `Reflect.get(route, \"fetch\")` and `Object.entries` forms, and what a script builds at run time. The guard test has {F['guard_tests']} tests and {F['samples']} stripper samples.",
+    ),
+    (
+        "test",
+        "The tracked-records tests now see a record that is gone or only an intent to add, and the check reads every README and a wider list of file types (DeepSeek S2, Muse F2, F3)",
+        "Two new tests in `tests/test_rust_rewrite_evidence_is_tracked.py`: no tracked file under docs/rust-rewrite is gone from the disk (`git ls-files --deleted`), and no file is only an intent to add (`git diff --name-only --diff-filter=A`; after `git add -N` the index holds an empty placeholder and no commit gets the content). The file has 5 tests. "
+        "`tracked-check.py` reads `audit.md` and every `README.md` or `README.txt` under docs/rust-rewrite (the README of the soak, of the reviews, of the final evidence, of the cutover and the rest), not only the audit and the Firefox README (Muse's control: a missing path named in the README of the soak stayed green). "
+        f"It does not read PLAN.md, the notes in api/, the briefs, the reports of the reviewers or decisions.tsv, and the script says so. The list of endings that make a bare name a file name has {N_EXT} entries (`.png`, `.csv`, `.gz`, `.wasm` and more were missing); a name without a `/` and with another ending is still not read. NOT_FILES has {N_NOT} entries, each with its reason. "
+        "The numbers of the check on the tree of the commit are in `tracked-check.txt`. `tracked-test-control.txt` has 11 controls: 1 to 8 and 10 make a check fail on purpose and show the pass after the file is moved away, 9 shows that a relative text path works (the first version of the check crashed on it), and 11 shows that a name that ends in the list is read and one that does not is not.",
+        "tests/test_rust_rewrite_evidence_is_tracked.py; evidence/final/scripts/tracked-check.py.txt, mk-tracked-evidence.py.txt; evidence/final/firefox/tracked-check.txt, tracked-test-control.txt",
+        "Fixed for deleted, intent-to-add, the texts and the file types. Owner decision under the delegation: a tracked record that was changed on the disk and not staged (` M`) still passes, and so does a staged record whose content differs from the commit, because the tests look at which files git knows and not at what is in them; the limit is in the docstring and in the README. "
+        "Limits: the check does not read PLAN.md, api/, the briefs, the reviewer reports or decisions.tsv; a name with a `/` or with an ending on the list is read, any other bare name is not.",
+    ),
+    (
+        "fix",
+        "The records of the soak are corrected in six places and no run was repeated and no rule was changed (Muse F1, F5 and guesses; DeepSeek S1, S3, S4, S5)",
+        "(1) The dip table printed the dip value in its column 'RSS before': the generator took `rss before` from the up file after its loop. The first row read 24,384 to 24,384 to 32,496, and the down file says 32,304 KB before. The generator now reads it from the down file inside the loop and stops unless it is more than 7,000 KB above the RSS in the dip (the first reading would have failed that); all 7 rows show the fall. "
+        "(2) The thread rule is worded 'back to the start' in its name, and the driver tests `threads <= start + 2`; each run started with 18 threads and ended its cool-down with 19. The README says so; the names of the rules stay as the driver wrote them because the reports of the runs carry them. "
+        "(3) 'Run 1 ended its load, and run 2 ended its cool-down, in different states' was wrong: run 1 ended its load at 35,104 KB (high) and run 2 its cool-down at 37,840 KB (high). What differs is the cool-down of run 1 (26,832 KB, in a dip) against run 2 (37,840 KB): 11,008 KB, which is 8,272 KB of dip and 2,736 KB between the highest levels of the two runs. "
+        "(4) The counts '3 of 120 samples of run 1 and 28 of 357 of run 2 are in the low state' counted the warm-up. A dip is now a run of samples more than 4 MB below the highest RSS so far, counted after the first two minutes: run 1 has 1 dip (1 sample of 120), run 2 has 17 (20 of 357), run 3 has 1 (1 of 180); the depth is 8,096 to 8,272 KB. "
+        "(5) Run 2 has no clock inside its files, and the order of a prediction and its run rested on a time that only the README and the generator held. `file-times.txt` now lists the birth and modification times of the predictions, the folders of the runs and the drivers, and the launch time that `vmmap` printed for run 3 (20:00:28.208) agrees with the birth of its folder. "
+        "(6) The README says that the first version of the dip table was wrong and what the generator had read.",
+        "evidence/final/soak/README.md, file-times.txt; evidence/final/scripts/mk-soak-evidence.py.txt, mk-soak-evidence-round12.py.txt (the version that made the first README)",
+        "Fixed in the generator and the README. Rows 211 and 212 stay as they are (the log is append-only). Corrections to them: row 211 says that threads return to their start values (they end one above the start, and the rule allows two); row 211 and row 212 quote low-state counts that took in the warm-up. "
+        "Limits: the birth times are metadata of one file system that a checkout does not keep and that the owner of the disk could change; run 2 has no other clock.",
+    ),
+    (
+        "fix",
+        "Three names that the fourth review found wrong are corrected: the round of the clocked streams runs, the mutant that stayed green in the second run of round 12, and the files that hold the round-12 numbers (DeepSeek S6, S8)",
+        "`probes/streams-many-windows.txt` and the README called the three clocked streams runs 'round 11', and the audit lists them under round 12. The runs started at 2026-12-06 18:18:01, after the review of round 11 (which asked for clock times) and before the commit that holds them (round 12). The label says that, and the generator `mk-streams-windows.py.txt` carries the same line. "
+        "The README named the green mutant of the second run 'the mutant that drops the branch for a name after a dot'; the report names it 'the stripper reads a property that is called of as a keyword'. The README uses the name from the file. "
+        "The round-12 numbers of the fuzz (111 of 3,140; 56 of 228; 500,000 programs with 79,201 taken by both) and of the proof (356 mutants) were cited from `fuzz.txt` and `mutation-proof.txt`, which hold round 13 now. The round-12 versions are `superseded/fuzz-round12.txt` and `superseded/mutation-proof-round12.txt`, and the README and the audit cite them. Rows 213, 214 and 215 name the files of the same names for round 12 and stay as they are.",
+        "evidence/final/firefox/probes/streams-many-windows.txt, README.md, superseded/fuzz-round12.txt, superseded/mutation-proof-round12.txt; evidence/final/scripts/mk-streams-windows.py.txt",
+        "Fixed. The label and the citations are text; no run was repeated.",
+    ),
+    (
+        "test",
+        f"The mutation proof of the guard test is rebuilt for round 13: {RUNS[-1]['red']} mutants, all red on the final text",
+        f"`mutate13.py.txt` of round 12 does not match the test after the fixes of round 13: 15 of its mutants look for text that changed (the fetch, paste, escape, socket and limit entries), so `mutate14.py.txt` was built from it with `build-mutate14.py.txt`, `fixes14-block.txt` (the 15 re-anchored mutants) and `mutants14-block.txt` (the new ones). "
+        f"It has {F['mutants']} mutants: {F['mutants_kept']} of round 12 by name and file, and {F['mutants_new']} that are new (the three words of the stripper, the three limits, the destructuring rules at each level and boundary, the destructured reads in comments, the fetch finder and its page-side exemption, the socket receiver, the paste window, the escape table by line). {F['mutants_gone']} of round 12 are gone. "
+        f"It works on a copy of what the test reads, so the live tree is never mutated, and its report is written at the end. {runs_text} "
+        "One mutant that I wrote could not change the result (a paste window counted from the start of the line: the holder must start the line, so the text before the constructor never holds `dispatchEvent`); I took it out and said so here. A second one, meant to read two nested levels, changed only the flat part of the pattern, so I replaced it with one that reads a deeper pattern.",
+        "evidence/final/firefox/mutation-proof.txt, superseded/mutation-proof-round12.txt (the proof of round 12); evidence/final/scripts/mutate14.py.txt, build-mutate14.py.txt, fixes14-block.txt, mutants14-block.txt",
+        "Proven on the final text. Limits: a mutant is a change that I thought of; a rule that I did not think to mutate has no proof; the proof runs on one machine with a copy of `tools/`.",
+    ),
+    (
+        "decision",
+        "Owner decisions under the delegation for round 13: what is implemented, what is recorded as a limit, and one reversal about DeepSeek",
+        "Under the delegation of the owner ('按你推荐来继续任务') I took my recommended default for each open choice. (1) Implement the words after which a `/` starts a regular expression when no statement knowledge is needed (`break`, `continue`, `debugger`); record `break label`, `continue label` and the end of `import` and `export ... from` as limits and pin them (the reviewer allowed either). "
+        "(2) The destructuring rules read one nested level; deeper is a pinned limit. (3) The tracked tests see deleted and intent-to-add records; a record that was only edited on the disk passes, and that is a documented limit. "
+        "(4) The check reads the audit and every README, not PLAN.md, api/, the briefs, the reviewer reports or decisions.tsv. (5) The names of the soak rules stay as the driver wrote them; the README says what each rule allows. "
+        "(6) DeepSeek was not asked in rounds 8 to 12 and was asked in this round, to widen the panel for the last review before the report; its job ended on the 30 minute timeout and its findings file is kept as a partial report. Gemini was not asked. "
+        "Each choice is a default that the owner can change; none changes the product.",
+        "docs/rust-rewrite/decisions.tsv (this row and the rows above); tests/test_browser_scripts_firefox.py (STRIPPER_LIMITS); evidence/final/firefox/README.md (Limits)",
+        "Recorded. The owner can ask for any of the limits to be implemented. The reversal about DeepSeek is shown here so that the earlier rows ('not asked') are read with it.",
+    ),
+    (
+        "correction",
+        "Corrections to rows 211, 212, 213, 214 and 215 after the fourth review",
+        "Row 211 says that open files, threads and subscribers return to their start values: the threads end one above the start (18 to 19) and the rule allows two. Rows 211 and 212 quote counts of samples in a low state ('3 of 120', '28 of 357') that include the warm-up; the README of the soak has the counts after the first two minutes. "
+        "Rows 213, 214 and 215 cite `fuzz.txt` and `mutation-proof.txt` for the numbers of round 12; those files hold round 13 now and the round-12 versions are in `superseded/`. "
+        "Row 210 says 'the three streams-many runs of round 11'; the runs were made after the review of round 11 and are kept with the record of round 12.",
+        "evidence/final/soak/README.md; evidence/final/firefox/superseded/fuzz-round12.txt, superseded/mutation-proof-round12.txt, probes/streams-many-windows.txt",
+        "Recorded here because the log is append-only. The rows stay as they were written.",
+    ),
+]
+
+KEYS = ["review", "stripper", "rules", "tracked", "soak", "names", "proof", "owner", "correction"]
+assert len(KEYS) == len(ROWS), (len(KEYS), len(ROWS))
+numbers: dict[str, int] = {}
+for key, (phase, decision, why, evidence, result) in zip(KEYS, ROWS, strict=True):
+    subprocess.run([str(ROOT / "tools" / "decide.sh"), phase, decision, why, evidence, result], check=True, cwd=ROOT)
+    numbers[key] = len(LOG.read_text(encoding="utf-8").splitlines())
+Path("/private/tmp/k02/r13-rows.json").write_text(json.dumps(numbers, indent=1) + "\n")
+print(numbers)

@@ -1,10 +1,12 @@
 # original first line: #!/usr/bin/env python3
-"""Write evidence/final/firefox/fuzz.txt: the differential fuzz of strip_comments against acorn, on the final guard test
-and on the version that the reviewers read (41c8b05c), and the samples of the final test that the old version reads wrongly.
+"""Write evidence/final/firefox/fuzz.txt (round 13): the differential fuzz of strip_comments against acorn, on the final
+guard test and on the two versions that the reviewers read (41c8b05c in round 12, 22c5dd7c in round 13), and the samples
+of the final test that each old version reads wrongly.
 
-usage: mk-fuzz-evidence.py <worktree with the final guard test> <worktree at 41c8b05c, with node_modules>
+usage: mk-fuzz-evidence.py <worktree with the final guard test> <worktree at 41c8b05c> <worktree at 22c5dd7c> <tree with node_modules>
 
-Keeps fuzz-lexer.py, lexer-compare.py and old-vs-new-samples.py in evidence/final/scripts/ as .txt files.
+Keeps fuzz-lexer.py, lexer-compare.py and this script in evidence/final/scripts/ as .txt files. The file of round 12 is kept as
+superseded/fuzz-round12.txt and its script as scripts/mk-fuzz-evidence-round12.py.txt.
 """
 
 from __future__ import annotations
@@ -17,13 +19,14 @@ import sys
 import time
 from pathlib import Path
 
-work, old_tree = Path(sys.argv[1]), Path(sys.argv[2])
+work, old_tree, old_tree13, modules_tree = (Path(a) for a in sys.argv[1:5])
 python = "/private/tmp/aiia-tools-venv/bin/python"
 k02 = Path("/private/tmp/k02")
 scripts = work / "docs" / "rust-rewrite" / "evidence" / "final" / "scripts"
 for name in ("fuzz-lexer.py", "lexer-compare.py"):
     shutil.copy2(k02 / name, scripts / f"{name}.txt")
 shutil.copy2(k02 / "mk-fuzz-evidence.py", scripts / "mk-fuzz-evidence.py.txt")
+shutil.copy2(k02 / "mk-fuzz-evidence-r12.py", scripts / "mk-fuzz-evidence-round12.py.txt")
 
 SEEDS = list(range(51, 61))
 COUNT = 50_000
@@ -38,7 +41,7 @@ def fuzz(tree: Path, count: int, seed: int, show: int) -> str:
 
 
 acorn = subprocess.run(
-    ["node", "-e", f"console.log(require('{old_tree}/node_modules/acorn/package.json').version)"], capture_output=True, text=True, check=True
+    ["node", "-e", f"console.log(require('{modules_tree}/node_modules/acorn/package.json').version)"], capture_output=True, text=True, check=True
 ).stdout.strip()
 node = subprocess.run(["node", "--version"], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -60,6 +63,17 @@ old_found = re.fullmatch(SUMMARY, old_first)
 assert old_found, old_first
 old_programs = [line for line in old_out.splitlines()[1:] if line.startswith(("'", '"'))]
 
+# round 13: the version that the reviewers read in round 13. The grammar now writes `break`, `continue` and `debugger`
+# followed by a line break and a regular expression; that version reads each of them as a division.
+old13_out = fuzz(old_tree13, 20_000, 51, 400)
+old13_first = old13_out.splitlines()[0]
+old13_found = re.fullmatch(SUMMARY, old13_first)
+assert old13_found, old13_first
+old13_programs = [line for line in old13_out.splitlines()[1:] if line.startswith(("'", '"'))]
+assert len(old13_programs) == int(old13_found.group(5)), (len(old13_programs), old13_first)
+without_jump = [line for line in old13_programs if not any(marker in line for marker in ("break", "continue", "debugger"))]
+assert not without_jump, without_jump[:3]
+
 
 def load(path: Path, name: str):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -71,9 +85,13 @@ def load(path: Path, name: str):
 
 new = load(work / "tests" / "test_browser_scripts_firefox.py", "guard_new")
 old = load(old_tree / "tests" / "test_browser_scripts_firefox.py", "guard_old")
+old13 = load(old_tree13 / "tests" / "test_browser_scripts_firefox.py", "guard_old13")
 samples = list(new.STRIPPER_SAMPLES)
 wrong = [text for text, comments in samples if old.strip_comments(text) != new._blanked(text, comments)]
+wrong13 = [text for text, comments in samples if old13.strip_comments(text) != new._blanked(text, comments)]
 assert all(new.strip_comments(text) == new._blanked(text, comments) for text, comments in samples)
+# the pinned limits: the final stripper and the version of round 13 read them the same way (wrong, on purpose)
+limits_same = all(old13.strip_comments(text) == new.strip_comments(text) for text in new.STRIPPER_LIMITS)
 
 classes = {
     "a `/` divides after the `}` of an object literal, a function expression or a class expression": [t for t in wrong if re.search(r"\} / 2|\{\} / |\} / /|\{ [a-z]: 1 \} / 2", t) and "of / 2" not in t],
@@ -82,11 +100,12 @@ classes = {
     "a regular expression after two unary operators (`+ +/a/`, `- -/a/`)": [t for t in wrong if re.search(r"[+-] [+-]?/'", t) or "+ +/" in t or "- -/" in t],
     "a regular expression after `export default`": [t for t in wrong if t.startswith("export default /")],
     "a regular expression after the head of `for await (…)`": [t for t in wrong if t.startswith("async function h() {\n  for await")],
+    "a regular expression after `break`, `continue` or `debugger` and a line break (round 13)": [t for t in wrong if re.search(r"(?:break|continue|debugger)\n/", t)],
 }
 placed = {t for members in classes.values() for t in members}
 rest = [t for t in wrong if t not in placed]
 
-text = f"""The differential fuzz of strip_comments (tests/test_browser_scripts_firefox.py) against acorn, round 12.
+text = f"""The differential fuzz of strip_comments (tests/test_browser_scripts_firefox.py) against acorn, round 13 (the file of round 12 is superseded/fuzz-round12.txt).
 Made on {time.strftime("%Y-%m-%d %H:%M:%S")} (CST) with acorn {acorn} and node {node}, by evidence/final/scripts/fuzz-lexer.py.txt
 (the script that built this file is evidence/final/scripts/mk-fuzz-evidence.py.txt; evidence/final/scripts/lexer-compare.py.txt compares one file).
 
@@ -96,6 +115,13 @@ latest, as a module) says where the comments are. V8 (`vm.SourceTextModule`, whi
 acorn or V8 cannot parse is thrown away. For each program that both take, the characters that acorn reads as comments must be exactly
 the characters that strip_comments blanks. The reference is a parser and not the guess of the author of the stripper.
 `fuzz-lexer.py <worktree> <count> <seed>` is deterministic: the same seed writes the same programs.
+
+What round 13 added to the grammar. GLM F2 of round 13: the grammar of round 12 never wrote `break`, `continue`, `debugger` or the end of
+an `import`, so its "0 differences" did not reach the slash decisions after them, and the 228 samples had none either. The grammar now writes
+`while (a) break`, `for (;;) continue` and `debugger`, then a line break (or a comment and a line break) and a regular expression as the next
+statement. It does not write the forms that are pinned as limits of the stripper (STRIPPER_LIMITS in the test): `break lab` and `continue lab`
+with a label, the end of an `import` or an `export ... from`, and a prefix `++` or `--` that touches a regular expression. The programs of
+this file are the programs of the new grammar, so the numbers differ from those of round 12 (superseded/fuzz-round12.txt) for the same seeds.
 
 Why V8 is a second reference. The first run of this file used acorn alone. Seed 53 gave one different program of 50,000:
 `from?.typeof` then a line break and `/\\//u; () => 0;`. Acorn reads the keyword `typeof` after `?.` and starts a regular expression, so it
@@ -114,10 +140,21 @@ runs the samples of that kind through V8 instead.
    {len(old_programs)} of the differing programs are listed in the order of their length (the shortest first):
 {chr(10).join("   " + p for p in old_programs)}
    Command: `fuzz-lexer.py <worktree at 41c8b05c> 20000 11 --show 400`. The classes in the list: a regular expression after two unary
-   operators (`+ +/…/`, `~ - - /…/`), after `export default`, after the `/` that divides, and after the head of `for await (…)`; a name `of`
-   that divides; a `}}` of an object literal, a function expression or a class expression that is followed by a division.
+   operators (`+ +/…/`, `~ - - /…/`), after `export default`, after the `/` that divides, after the head of `for await (…)`, and after
+   `break`, `continue` or `debugger` and a line break (the grammar of round 13 writes the last three); a name `of` that divides; a `}}` of an
+   object literal, a function expression or a class expression that is followed by a division.
 
-3. The {len(samples)} samples of the final test that the version of 41c8b05c reads wrongly: {len(wrong)}
+3. The version that the reviewers read in round 13 (22c5dd7c): seed 51, 20,000 programs of the new grammar
+   {old13_first}
+   {len(old13_programs)} programs differ. Every one of them holds `break`, `continue` or `debugger` (checked in the script). The shortest 40 in the order of their length:
+{chr(10).join("   " + p for p in old13_programs[:40])}
+   Command: `fuzz-lexer.py <worktree at 22c5dd7c> 20000 51 --show 400`. The final stripper reads the same 20,000 programs with 0 differences (section 1 runs seed 51 with 50,000 programs; the
+   first 20,000 are these).
+   The version of 22c5dd7c reads {len(wrong13)} of the {len(samples)} samples of the final test wrongly:
+{chr(10).join("   " + repr(t) for t in wrong13)}
+   Both versions read the pinned limit forms of break and continue with a label and of import and export from in the same way (wrong, on purpose): {limits_same}.
+
+4. The {len(samples)} samples of the final test that the version of 41c8b05c reads wrongly: {len(wrong)}
    (`old-vs-new-samples` in the same script; the final stripper reads all {len(samples)} right.)
 {chr(10).join(f"   {name}: {len(members)}" for name, members in classes.items())}
    other: {len(rest)}{"".join(chr(10) + "   " + repr(t) for t in rest)}
@@ -125,7 +162,9 @@ runs the samples of that kind through V8 instead.
    The reviewers named four of these classes: GLM S1 (a division after the `}}` of an object literal or a function expression), GLM S2 (two
    unary operators before a regular expression), Muse F-strip-1 (`export default`) and Muse F-strip-2 (a `}}` that is followed by a division,
    and a name `of` that divides). Two classes neither reviewer named: a regular expression after the `/` that divides, and a regular
-   expression after the head of `for await (…)`. The fuzzer finds both in the version of 41c8b05c (section 2).
+   expression after the head of `for await (…)`. The fuzzer finds both in the version of 41c8b05c (section 2). The last class of the list,
+   a regular expression after `break`, `continue` or `debugger`, is GLM F1 of round 13; the version of 41c8b05c and the version of 22c5dd7c
+   read it the same way.
 """
 out = work / "docs" / "rust-rewrite" / "evidence" / "final" / "firefox" / "fuzz.txt"
 out.write_text(text, encoding="utf-8")

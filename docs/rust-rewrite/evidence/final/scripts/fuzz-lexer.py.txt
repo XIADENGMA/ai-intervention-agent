@@ -57,7 +57,7 @@ FORM_MARKERS = [
     "for await", "of of", "of / 2", "export default function", "export default class", "export default async function",
     "yield", "const { a", "label: { a; }", "? {} : {}", "extends b {}", "async function ah", "k of class {}", "k of {}",
     "function () {} /", "class {} /", "} /", ") / ", "++ /", "-- /", "+ +", "- -", "?.of", "?.in", ".return",
-    "`${", "#!/usr/bin/env node", "a\\\n//b",
+    "`${", "#!/usr/bin/env node", "a\\\n//b", "break\n/", "continue\n/", "debugger\n/",
 ]
 
 
@@ -169,6 +169,18 @@ def block(depth: int) -> str:
     return "{" + ws() + "".join(stmt(depth + 1) + ws() for _ in range(R.randint(0, 2))) + "}"
 
 
+def jump_statement() -> str:
+    """A `break`, `continue` or `debugger` that a line break ends, and a regular expression that starts the next line
+    (a comment may stand between). The label forms (`break lab`) and the end of an `import` are limits of the stripper
+    (STRIPPER_LIMITS), so the grammar does not write them."""
+    word = pick(["break", "continue", "debugger"])
+    follow = pick(["\n", "\n", "\n/* c */ ", "\n// c\n"])
+    regex = pick(REGEXES) + pick([".test(s)", ".source", ""]) + pick([";", "\n"])
+    if word == "debugger":
+        return word + follow + regex
+    return pick(["while" + ws() + "(" + ident() + ")" + ws(), "for" + ws() + "(;;)" + ws()]) + word + follow + regex
+
+
 def stmt(depth: int = 0) -> str:
     roll = R.random()
     if depth > 3:
@@ -197,7 +209,9 @@ def stmt(depth: int = 0) -> str:
         return "try" + ws() + block(depth + 1) + ws() + "catch" + ws() + "(e)" + ws() + block(depth + 1)
     if roll < 0.9:
         return "lab" + ws() + ":" + ws() + stmt(depth + 1)
-    if roll < 0.95:
+    if roll < 0.94:
+        return jump_statement()
+    if roll < 0.97:
         return pick(KEYWORD_PREFIX[:1]) + sp() + expr(depth + 1) + ";"
     return expr(depth) + ";"
 

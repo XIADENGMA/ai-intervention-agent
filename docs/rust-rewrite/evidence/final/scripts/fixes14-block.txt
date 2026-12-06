@@ -1,0 +1,17 @@
+    ("the fetch rule reads the comments too", T, swap("    code = strip_comments(text)\n    found = [\n        _line_at(text, match.start())\n        for match in MEMBER_FETCH.finditer(code)", "    code = text\n    found = [\n        _line_at(text, match.start())\n        for match in MEMBER_FETCH.finditer(code)"), FETCH_RULE),
+    ("the paste rule reads the comments too", T, swap(r'''    code = strip_comments(text)
+    constructors''', r'''    code = text
+    constructors'''), PASTE_RULE),
+    ("the paste rule reads one line too few below the constructor", T, swap(r'''.split("\n", 5)[:5]''', r'''.split("\n", 4)[:4]'''), PASTE_RULE),
+    ("the paste rule reads one line too many below the constructor", T, swap(r'''.split("\n", 5)[:5]''', r'''.split("\n", 6)[:6]'''), PASTE_RULE),
+    ("the launch rule lets every connect pass", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"$")'''), LAUNCH_RULE),
+    ("the launch rule flags net.connect", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])netX\s*(?:\?\.?)?\s*$")'''), LAUNCH),
+    ("the launch rule lets a receiver that ends in net pass", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![$.])net\s*(?:\?\.?)?\s*$")'''), LAUNCH_RULE),
+    ("the launch rule lets a property that is called net pass", T, swap(r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$.])net\s*(?:\?\.?)?\s*$")''', r'''SOCKET_RECEIVER = re.compile(r"(?<![\w$])net\s*(?:\?\.?)?\s*$")'''), LAUNCH_RULE),
+    ("the launch rule reads connected in a destructuring as connect", T, swap(r'''here = rf"\b{name}\b{flat}"''', r'''here = rf"\b{name}{flat}"'''), LAUNCH_RULE),
+    ("the launch rule reads a comparison after a braced name as a destructuring", T, swap(r'''r")\}\s*=(?!=)")''', r'''r")\}\s*=")'''), LAUNCH_RULE),
+    ("the escape rule reads the comments too", T, swap("for found in ESCAPE.finditer(strip_comments(text))", "for found in ESCAPE.finditer(text)"), ESC_RULE),
+    ("the table of escapes lists one too few for lib.mjs", T, swap(r'''        r'const [reason, line] = key.split("\u0000");',''' + "\n", ""), ESC_LIST),
+    ("the table of escapes lists one too many for s4", T, swap('"tools/browser/s4_submit.mjs": (_CJK_LINE, _CJK_LINE),', '"tools/browser/s4_submit.mjs": (_CJK_LINE, _CJK_LINE, _CJK_LINE),'), ESC_LIST),
+    ("the table of escapes lists another file than s5", T, swap('"tools/browser/s5_composer.mjs": (', '"tools/browser/s5_composerX.mjs": ('), ESC_LIST),
+    ("a limit of the stripper that the stripper reads right", T, swap('''    "++/'/.lastIndex; // c",\n''', '''    "n++ / 2; // c",\n'''), LIMITS),

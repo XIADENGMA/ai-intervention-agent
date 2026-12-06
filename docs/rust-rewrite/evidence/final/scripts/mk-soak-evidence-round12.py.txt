@@ -1,0 +1,483 @@
+# original first line: #!/usr/bin/env python3
+"""Write docs/rust-rewrite/evidence/final/soak/: the soak runs of the Rust server, the probes that explain the 8 MB steps
+of the RSS, the drivers, the predictions that were written before runs 2 and 3, and a README that states the rules, the
+numbers, the verdict and the limits.
+
+usage: mk-soak-evidence.py <worktree>
+
+Reads /private/tmp/soak: run{1,2,3}/, run{1,2,3}.out, probe3/, probe3.out, probe3-dips/, run3-dips/, br-probe/,
+br-probe.out, br-probe-first-try.out, the drivers and probes (*.py), run2-prediction.txt and run3-prediction.txt.
+Every number in the README is read from those files.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+from pathlib import Path
+
+work = Path(sys.argv[1])
+SRC = Path("/private/tmp/soak")
+DEST = work / "docs" / "rust-rewrite" / "evidence" / "final" / "soak"
+DEST.mkdir(parents=True, exist_ok=True)
+
+
+def normalize(text: str) -> str:
+    """What the hooks trailing-whitespace and end-of-file-fixer of this repository make of a text file."""
+    body = "\n".join(line.rstrip(" \t") for line in text.split("\n"))
+    return body.rstrip("\n") + "\n" if body.strip("\n") else ""
+
+
+def keep(src: Path, dst: Path) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    text = normalize(src.read_text(encoding="utf-8"))
+    if dst.name.endswith(".py.txt"):  # the hook check-shebang-scripts-are-executable refuses a text file with a shebang
+        first, _, rest = text.partition("\n")
+        if first.startswith("#!"):
+            text = "# original first line: " + first + "\n" + rest
+    dst.write_text(text, encoding="utf-8")
+
+
+# ---- the files -------------------------------------------------------------------------------------------------------
+for n in (1, 2, 3):
+    keep(SRC / f"run{n}" / "soak-report.json", DEST / f"run{n}" / "soak-report.json")
+    keep(SRC / f"run{n}" / "soak-samples.tsv", DEST / f"run{n}" / "soak-samples.tsv")
+    keep(SRC / f"run{n}" / "server.log", DEST / f"run{n}" / "server-log.txt")
+    keep(SRC / f"run{n}.out", DEST / f"run{n}" / "console.txt")
+keep(SRC / "probe3" / "soak-report.json", DEST / "probe3" / "soak-report.json")
+keep(SRC / "probe3" / "soak-samples.tsv", DEST / "probe3" / "soak-samples.tsv")
+keep(SRC / "probe3" / "server.log", DEST / "probe3" / "server-log.txt")
+keep(SRC / "probe3.out", DEST / "probe3" / "console.txt")
+for source, target in (("probe3-dips", "probe3/sampler"), ("run3-dips", "run3/sampler")):
+    for path in sorted((SRC / source).iterdir()):
+        if path.is_file():
+            keep(path, DEST / target / path.name)
+for name in ("soak.py", "soak-run1.py"):
+    keep(SRC / name, DEST / f"{name}.txt")
+for name in ("run2-prediction.txt", "run3-prediction.txt"):
+    keep(SRC / name, DEST / name)
+for name in ("dip-probe-v1.py", "dip-probe.py", "br-probe.py", "br-probe-first-try.py"):
+    keep(SRC / name, DEST / "probe" / f"{name}.txt")
+keep(SRC / "br-probe" / "br-probe-table.txt", DEST / "br-probe" / "br-probe-table.txt")
+keep(SRC / "br-probe" / "server-log.txt", DEST / "br-probe" / "server-log.txt")
+keep(SRC / "br-probe.out", DEST / "br-probe" / "console.txt")
+keep(SRC / "br-probe-first-try.out", DEST / "br-probe" / "superseded-first-try.txt")
+keep(Path("/private/tmp/k02/mk-soak-evidence.py"), DEST.parent / "scripts" / "mk-soak-evidence.py.txt")
+
+# ---- the binary ------------------------------------------------------------------------------------------------------
+binary = Path("/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent")
+sha = subprocess.run(["shasum", "-a", "256", str(binary)], capture_output=True, text=True, check=True).stdout.split()[0]
+rust_diff = subprocess.run(
+    ["git", "diff", "--stat", "3772a2e8", "HEAD", "--", "crates", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "xtask"],
+    cwd=work, capture_output=True, text=True, check=True,
+).stdout.strip()
+if rust_diff:
+    sys.exit("the Rust sources changed after the binary was built: " + rust_diff)
+
+# ---- the reports -----------------------------------------------------------------------------------------------------
+reports = {n: json.loads((SRC / f"run{n}" / "soak-report.json").read_text()) for n in (1, 2, 3)}
+probe_report = json.loads((SRC / "probe3" / "soak-report.json").read_text())
+
+
+def passed(report: dict) -> tuple[int, int]:
+    return sum(1 for c in report["checks"] if c["pass"]), len(report["checks"])
+
+
+p1, t1 = passed(reports[1])
+p2, t2 = passed(reports[2])
+p3, t3 = passed(reports[3])
+pp, tp = passed(probe_report)
+SLOPE = "the RSS slope in the second half of the load is under 100.0 KB/min"
+assert [c["name"] for c in reports[1]["checks"] if not c["pass"]] == [SLOPE]
+assert (p2, t2) == (19, 19) and (p1, t1) == (18 - 1, 18) and (pp, tp) == (19, 19), (p1, t1, p2, t2, pp, tp)
+
+
+def num(value: float | int) -> str:
+    return f"{value:,.0f}"
+
+
+def load_rows(n: int) -> list[tuple[float, int]]:
+    rows = list(csv.DictReader((SRC / f"run{n}" / "soak-samples.tsv").open(), delimiter="\t"))
+    load = [r for r in rows if r["phase"] in ("load", "load-end") and r["rss_kb"]]
+    t0 = float(load[0]["t_s"])
+    return [(float(r["t_s"]) - t0, int(r["rss_kb"])) for r in load]
+
+
+def slope(points: list[tuple[float, float]]) -> float:
+    """Least squares, KB per minute (t in seconds)."""
+    mean_x = sum(x for x, _ in points) / len(points)
+    mean_y = sum(y for _, y in points) / len(points)
+    return sum((x - mean_x) * (y - mean_y) for x, y in points) / sum((x - mean_x) ** 2 for x, _ in points) * 60
+
+
+def high_state(points: list[tuple[float, int]]) -> list[tuple[float, int]]:
+    """The samples that are not more than 4 MB below the highest RSS seen up to then."""
+    top, out = 0, []
+    for t, v in points:
+        top = max(top, v)
+        if v >= top - 4096:
+            out.append((t, v))
+    return out
+
+
+def row(n: int) -> dict:
+    report, c = reports[n], reports[n]["counters"]
+    points = load_rows(n)
+    minutes = report["minutes"]
+    second = [p for p in points if p[0] >= minutes * 30]
+    kept = high_state(points)
+    return {
+        "minutes": int(minutes), "cool": int(report["cool_minutes"]),
+        "created": c["task.created"], "answered": c["task.answered"], "pictures": c["task.answered.with_picture"],
+        "streams": c["stream.churn.opened"], "static": c["static.200"], "static_mb": c["static.bytes"] / 1e6,
+        "edits": c["config.edits"], "read": c["stream.reader.bytes"], "cpu": report["cpu_time"],
+        "start": report["start"]["rss_kb"], "base": report["baseline_rss_kb"], "peak": report["peak_rss_kb"],
+        "end": report["end_load_rss_kb"], "after": report["end_cool_rss_kb"],
+        "slope2": report["slope_second_half_kb_per_min"], "slope_all": report["slope_whole_load_kb_per_min"],
+        "slope2_high": slope([p for p in kept if p[0] >= minutes * 30]), "slope_all_high": slope(kept),
+        "low": sum(1 for _, v in points if v < max(x for _, x in points) - 4096), "samples": len(points),
+        "threads": (report["start"]["threads"], report["end_cool"]["threads"]),
+        "fds": (report["start"]["fds"], report["end_cool"]["fds"]),
+        "heartbeats": report["end_cool"]["heartbeat_total"],
+        "sec_to_last_step": None,
+    }
+
+
+R = {n: row(n) for n in (1, 2, 3)}
+
+
+def high_steps(points: list[tuple[float, int]], after: float = 60.0, minimum: int = 100) -> list[tuple[float, int]]:
+    """The times (seconds from the start of the load) at which the highest RSS so far rose by at least `minimum` KB."""
+    top, out = 0, []
+    for t, v in points:
+        if t >= after and v >= top + minimum:
+            out.append((t, v - top))
+        top = max(top, v)
+    return out
+
+
+steps1 = high_steps(load_rows(1))
+steps1_text = ", ".join(f"+{k / 1024:.1f} MB at {t:,.0f} s" for t, k in steps1)
+assert len(steps1) >= 3, steps1
+assert R[1]["slope2_high"] > 100, "the failed slope of run 1 is not an effect of the dips"
+
+# ---- the highest RSS of each five minutes of run 2 ---------------------------------------------------------------------
+by5 = reports[2]["rss_max_kb_by_5_min"]
+bins = sorted((int(k), v) for k, v in by5.items() if int(k) < 60)
+steps = [(label, after - before) for (label, before), (_, after) in zip([(b[0], b[1]) for b in bins], bins[1:], strict=False)]
+bin_rows = "\n".join(f"| {k:>2} to {k + 5:<2} | {v:,} |" for k, v in bins)
+step_list = [(bins[i][0], bins[i + 1][1] - bins[i][1]) for i in range(len(bins) - 1) if bins[i + 1][1] > bins[i][1]]
+big_step = max(step_list, key=lambda s: s[1])
+small_steps = [s for s in step_list if s != big_step and s[0] >= 30]
+hwm = reports[2]["hwm_growth_kb"]
+last_40 = by5["55"] - by5["20"]
+
+# ---- the dips of the 6 minute probe ----------------------------------------------------------------------------------
+UNIT = {"B": 1 / 1024, "KB": 1, "MB": 1024, "GB": 1024 * 1024}
+CATEGORY = re.compile(r"^\s*([0-9.]+)\s*(B|KB|MB|GB)\s+[0-9.]+\s*(?:B|KB|MB|GB)\s+[0-9.]+\s*(?:B|KB|MB|GB)\s+\d+\s+(.+?)\s*$", re.M)
+
+
+def dirty(text: str) -> dict[str, float]:
+    rows = {m.group(3): float(m.group(1)) * UNIT[m.group(2)] for m in CATEGORY.finditer(text)}
+    rows.pop("TOTAL", None)
+    return rows
+
+
+def events(folder: Path) -> list[dict]:
+    out = []
+    for line in (folder / "rss-footprint.tsv").read_text().splitlines()[1:]:
+        cells = line.split("\t")
+        if len(cells) >= 4 and cells[-1].startswith("event "):
+            out.append({"t": float(cells[0]), "rss": int(cells[1]), "dir": cells[-1].split()[-1], "n": int(cells[-1].split()[1])})
+    return out
+
+
+probe_events = events(SRC / "probe3-dips")
+pairs = []
+for i, e in enumerate(probe_events):
+    if e["dir"] == "down" and i + 1 < len(probe_events) and probe_events[i + 1]["dir"] == "up":
+        up = probe_events[i + 1]
+        files = {}
+        for name, ev in (("down", e), ("up", up)):
+            match = list((SRC / "probe3-dips").glob(f"event-{ev['n']:03d}-*-{name}-footprint.txt"))
+            assert len(match) == 1, (ev, match)
+            d = dirty(match[0].read_text())
+            files[name] = (round(sum(d.values())), round(d.get("Malloc Large", 0)))
+        before = int(re.search(r"rss before (\d+) KB", match[0].read_text()).group(1))
+        pairs.append({"down": e["t"], "up": up["t"], "rss_high": before, "rss_low": e["rss"], "rss_back": up["rss"],
+                      "dirty_low": files["down"][0], "large_low": files["down"][1],
+                      "dirty_back": files["up"][0], "large_back": files["up"][1]})
+assert len(pairs) >= 5, pairs
+assert all(p["large_low"] < 1000 and 8000 < p["large_back"] < 8500 for p in pairs), pairs
+assert all(abs((p["dirty_back"] - p["dirty_low"]) - (p["large_back"] - p["large_low"])) < 400 for p in pairs), pairs
+pair_rows = "\n".join(
+    f"| {p['down']:.1f} | {p['up'] - p['down']:.1f} | {num(p['rss_high'])} to {num(p['rss_low'])} to {num(p['rss_back'])} | "
+    f"{num(p['dirty_low'])} to {num(p['dirty_back'])} | {num(p['large_low'])} to {num(p['large_back'])} |"
+    for p in pairs
+)
+
+# ---- run 3: the dirty memory without the large block ------------------------------------------------------------------
+lines = (SRC / "run3-dips" / "rss-footprint.tsv").read_text().splitlines()
+header = lines[0].split("\t")
+assert header[:6] == ["t_s", "rss_kb", "footprint_kb", "dirty_total_kb", "malloc_large_kb", "malloc_small_kb"], header
+samples3 = []
+for line in lines[1:]:
+    cells = line.split("\t")
+    if len(cells) >= 6 and cells[3] and cells[4]:
+        samples3.append({"t": float(cells[0]), "total": int(cells[3]), "large": int(cells[4]), "small": int(cells[5]), "rss": int(cells[1])})
+gone = [float(l.split("\t")[0]) for l in lines[1:] if l.endswith("process gone")]
+end_of_server = gone[0] if gone else samples3[-1]["t"]
+# The sampler found the server about 8 s after it started, and the load began about 3 s after the start: sampler time
+# is load time minus about 5 s. The load lasts 30 minutes.
+LOAD_END = 30 * 60 - 5
+for s in samples3:
+    s["d"] = s["total"] - s["large"]
+early3 = [s["d"] for s in samples3 if 115 <= s["t"] < 1195]
+late3 = [s["d"] for s in samples3 if 1195 <= s["t"] <= LOAD_END]
+growth_d = max(late3) - max(early3)
+slope_d = slope([(s["t"], s["d"]) for s in samples3 if 595 <= s["t"] <= LOAD_END])
+larges = sorted({s["large"] for s in samples3})
+low_large = [v for v in larges if v < 1000]
+high_large = [v for v in larges if v >= 1000]
+bins3 = {}
+for s in samples3:
+    if s["t"] <= LOAD_END + 5:
+        bins3.setdefault(int(s["t"] // 300) * 5, []).append(s)
+ev3 = events(SRC / "run3-dips")
+downs3 = [e for e in ev3 if e["dir"] == "down"]
+rss3_high = max(s["rss"] for s in samples3)
+bin3_rows = "\n".join(
+    f"| {k:>2} to {k + 5:<2} | {num(max(s['d'] for s in v))} | {num(min(s['d'] for s in v))} | {num(max(s['large'] for s in v))} | {len(v)} |"
+    for k, v in sorted(bins3.items())
+)
+a_holds = (
+    all(v < 1000 for v in low_large) and all(8000 <= v <= 8500 for v in high_large)
+    and growth_d <= 1024 and slope_d < 100 and (p3, t3) == (19, 19)
+)
+verdict3 = "A holds" if a_holds else "A DOES NOT HOLD"
+if not a_holds:
+    print("run 3 does not match the prediction:", dict(low=low_large, high=high_large, growth=growth_d, slope=slope_d, checks=(p3, t3)))
+
+# ---- the page of the brotli probe ---------------------------------------------------------------------------------------
+br_table = (SRC / "br-probe" / "br-probe-table.txt").read_text().rstrip("\n")
+br_lines = br_table.splitlines()
+assert br_lines[-1].startswith("/ ") and " br " in br_lines[-1] and "8272 KB" in br_lines[-1], br_lines[-1]
+assert all(l.rstrip().endswith("none") for l in br_lines[1:-1]), "a request other than the last made a large block"
+first_try = (SRC / "br-probe-first-try.out").read_text()
+first_429 = len(re.findall(r"\b429\b", first_try))
+
+# ---- the rules table, with the names of the rules as the driver writes them ---------------------------------------------
+names = [c["name"] for c in reports[2]["checks"]]
+assert [c["name"] for c in reports[3]["checks"]] == names
+
+
+def cell(n: int, name: str) -> str:
+    found = next((c for c in reports[n]["checks"] if c["name"] == name), None)
+    if found is None:
+        return "no such rule"
+    return "pass" if found["pass"] else f"**FAIL**: {found['detail']}"
+
+
+rule_rows = "\n".join(f"| {name} | {cell(1, name)} | {cell(2, name)} | {cell(3, name)} |" for name in names)
+
+C = {n: reports[n]["counters"] for n in (1, 2, 3)}
+readme = f"""# Soak test of the Rust server
+
+Three runs of the release binary under steady churn on one Mac, a six minute probe, and a test that finds what the RSS steps are.
+Run 1 (20 minutes) failed one rule. Run 2 (60 minutes) passed all 19. Run 3 (30 minutes, with a second figure for the memory) passed all 19, and the second figure is flat.
+The RSS of the server moves up and down by 8 MB. That is one block of memory that the brotli encoder takes for each page that is sent compressed. It is not a leak.
+This folder is evidence of memory, threads, open files and answers over up to an hour. It is not a load test and not a proof that no leak exists.
+
+## What the driver does
+
+`soak.py.txt` is the driver of runs 2 and 3 and of the probe. `soak-run1.py.txt` is the driver of run 1: the same file without the plateau rule and without the table of the highest RSS of each five minutes. It uses the Python 3 standard library only.
+
+1. It starts the server in a room of its own: `HOME`, `TMPDIR` and the config file are under `<out>/room`. The server listens on a free loopback port.
+2. For the load phase it runs five kinds of churn at the same time, with a fixed seed (`--seed 1`, the default):
+   - a task is created and answered every 1.25 s (one answer in five has a 128 x 128 noise picture of about 49 KB that does not compress; the others are text);
+   - an event stream is opened and closed about 2.8 times a second (a third by a reset, a third by a graceful close, a third just closed);
+   - one of seven static paths is read with `Accept-Encoding: br, gzip`, about 3.2 times a second (the paths are `/`, a script, a locale file, the manifest, the icon, the offline page and the style sheet);
+   - the config file is edited every 5 s (`sound_volume` flips between 80 and 81), and the driver checks that the server serves the last value;
+   - 10 event streams stay open for the whole run and are read to the end.
+3. Then all churn stops for a cool-down. The 10 streams stay open. Then the server gets SIGTERM.
+4. Every 10 s the driver samples the RSS and the threads of the server. Every 30 s it also reads the open files, the task counts and the subscribers.
+
+The commands (`<dir>` is a folder of the run, `<binary>` the release binary):
+
+```
+python3 -B -u soak.py --binary <binary> --out <dir>/run1 --minutes 20 --cool 3 --streams 10
+python3 -B -u soak.py --binary <binary> --out <dir>/run2 --minutes 60 --cool 3 --streams 10
+python3 -B -u soak.py --binary <binary> --out <dir>/run3 --minutes 30 --cool 2 --streams 10
+python3 -B -u soak.py --binary <binary> --out <dir>/probe3 --minutes 6 --cool 1 --streams 10
+```
+
+## Setup
+
+| Item | Value |
+|---|---|
+| Machine | Apple M3 Max, 16 cores, 64 GB, macOS 27.2.1 (Darwin 27.2.0), arm64 |
+| Binary | release build, `ai-intervention-agent 1.9.2`, sha256 `{sha}`, built on 2026-12-05 12:15 after commit `3772a2e8` |
+| Rust sources | no change from `3772a2e8` to the commit of this record: `git diff --stat 3772a2e8 HEAD -- crates Cargo.toml Cargo.lock rust-toolchain.toml xtask` is empty |
+| Rules | fixed in `RULES` of the driver before run 1. One rule was added after run 1 and before run 2 (see below). Nothing changed after that. |
+
+## The rules and what each run did
+
+The names of the rules are the names that the driver writes.
+
+| Rule | Run 1 (20 min) | Run 2 (60 min) | Run 3 (30 min) |
+|---|---|---|---|
+{rule_rows}
+| **Rules passed** | **{p1} of {t1}** | **{p2} of {t2}** | **{p3} of {t3}** |
+
+| Figure | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| Load, cool-down | {R[1]['minutes']} min, {R[1]['cool']} min | {R[2]['minutes']} min, {R[2]['cool']} min | {R[3]['minutes']} min, {R[3]['cool']} min |
+| Tasks created and answered | {num(R[1]['created'])} ({num(R[1]['pictures'])} with a picture) | {num(R[2]['created'])} ({num(R[2]['pictures'])} with a picture) | {num(R[3]['created'])} ({num(R[3]['pictures'])} with a picture) |
+| Event streams opened and closed | {num(R[1]['streams'])} | {num(R[2]['streams'])} | {num(R[3]['streams'])} |
+| Static reads, answered 200 | {num(R[1]['static'])} ({R[1]['static_mb']:.0f} MB) | {num(R[2]['static'])} ({R[2]['static_mb']:.0f} MB) | {num(R[3]['static'])} ({R[3]['static_mb']:.0f} MB) |
+| Config edits | {R[1]['edits']} | {R[2]['edits']} | {R[3]['edits']} |
+| Bytes read by the 10 open streams | {num(R[1]['read'])} | {num(R[2]['read'])} | {num(R[3]['read'])} |
+| CPU time of the server | {R[1]['cpu']} | {R[2]['cpu']} | {R[3]['cpu']} |
+| RSS of the idle server at the start (KB) | {num(R[1]['start'])} | {num(R[2]['start'])} | {num(R[3]['start'])} |
+| Baseline RSS (median, minutes 2 to 4 of the load, KB) | {num(R[1]['base'])} | {num(R[2]['base'])} | {num(R[3]['base'])} |
+| Highest RSS (KB) | {num(R[1]['peak'])} | {num(R[2]['peak'])} | {num(R[3]['peak'])} |
+| RSS at the end of the load (KB) | {num(R[1]['end'])} | {num(R[2]['end'])} | {num(R[3]['end'])} |
+| RSS at the end of the cool-down (KB) | {num(R[1]['after'])} | {num(R[2]['after'])} | {num(R[3]['after'])} |
+| RSS slope, second half of the load (KB/min) | {R[1]['slope2']:.1f} | {R[2]['slope2']:.1f} | {R[3]['slope2']:.1f} |
+| The same slope, from the samples within 4 MB of the highest RSS so far (KB/min) | {R[1]['slope2_high']:.1f} | {R[2]['slope2_high']:.1f} | {R[3]['slope2_high']:.1f} |
+| Samples more than 4 MB below the highest RSS of the load | {R[1]['low']} of {R[1]['samples']} | {R[2]['low']} of {R[2]['samples']} | {R[3]['low']} of {R[3]['samples']} |
+| Threads, start and after the cool-down | {R[1]['threads'][0]} and {R[1]['threads'][1]} | {R[2]['threads'][0]} and {R[2]['threads'][1]} | {R[3]['threads'][0]} and {R[3]['threads'][1]} |
+| Open files, start and after the cool-down | {R[1]['fds'][0]} and {R[1]['fds'][1]} | {R[2]['fds'][0]} and {R[2]['fds'][1]} | {R[3]['fds'][0]} and {R[3]['fds'][1]} |
+| Heartbeats sent by the server (see below) | {R[1]['heartbeats']} | {R[2]['heartbeats']} | {R[3]['heartbeats']} |
+
+The heartbeat counter has the same value in the runs of every length. A stream gets a heartbeat when no event reaches it for 25 s. During the load a task event reaches every stream every few seconds, so no heartbeat is due. During the cool-down each of the 10 streams gets one every 25 s: 10 streams times 7 heartbeats in the 3 minutes of runs 1 and 2 is 70. The 2 minutes of run 3 give {R[3]['heartbeats']}.
+
+## Run 1 failed a rule, and the verdict of run 1 stays FAIL
+
+The slope rule is a least-squares line over the second half of the load. Run 1 gave {R[1]['slope2']:.1f} KB/min against 100. The RSS of run 1 was not a line. After the first minute the highest RSS so far rose by 100 KB or more at these times (seconds from the start of the load): {steps1_text}. In between it was flat. A line through steps reads as a slope.
+
+I did not change the slope rule and I did not rerun run 1. The same numbers could come from a staircase or from a leak, so I added one rule that asks for the plateau directly (`hwm_growth_mb_max`: the highest RSS of the last third of the load is under 3 MB above the highest RSS from minute 2 to the start of that third), made the load three times as long, and wrote down what each reading predicts before I started. That file is `run2-prediction.txt`. It was written at 18:15:47 (CST), six seconds before run 2 started at 18:15:53 (CST).
+
+The dips of the RSS (below) are not the cause of the failure. Without the samples that are more than 4 MB below the highest RSS so far, the slope of the second half of run 1 is {R[1]['slope2_high']:.1f} KB/min, and still over 100.
+
+## Run 2: the prediction and the result
+
+| Reading | What it predicts for 60 minutes | What run 2 showed |
+|---|---|---|
+| A staircase of one-time steps (the allocator keeps what the biggest request needed, the stores are bounded) | The highest RSS of the last 20 minutes is less than 3 MB above the highest from minute 2 to minute 40. The slope in the second half is under 100 KB/min. The RSS after the cool-down is at most 1.1 times the RSS at the end of the load. | Growth {hwm} KB. Slope {R[2]['slope2']:.1f} KB/min. {R[2]['after'] / R[2]['end']:.2f} times. All three hold. |
+| A leak that grows with the work | The slope stays at or above 100 KB/min, and the highest RSS of the last 20 minutes is 3 MB or more above the highest before it. | Neither holds. |
+
+The highest RSS of each five minutes of the load of run 2 (KB):
+
+| Minutes | Highest RSS |
+|---|---|
+{bin_rows}
+
+The one big step is +{big_step[1] / 1024:.1f} MB, in minutes {big_step[0]} to {big_step[0] + 5}. After it come steps of {", ".join(f"+{s[1]} KB (minutes {s[0]} to {s[0] + 5})" for s in small_steps)}. From minute 20 to minute 60 the highest RSS rose by {last_40} KB while the server handled about {num(R[2]['created'] * 2 // 3)} tasks, {num(R[2]['streams'] * 2 // 3)} stream opens and {num(R[2]['static'] * 2 // 3)} static reads (two thirds of the totals; the churn is steady).
+
+## What the 8 MB steps are
+
+The RSS of the server is not one level. In run 1 and run 2 it jumps between a high level and a level that is 8.1 to 8.3 MB lower, and comes back to the same high level: {R[1]['low']} of {R[1]['samples']} samples of run 1 and {R[2]['low']} of {R[2]['samples']} samples of run 2 are in the low state. Run 1 ended its load, and run 2 ended its cool-down, in different states, which is why the RSS after the cool-down differs by 8 MB between the two runs ({num(R[1]['after'])} KB and {num(R[2]['after'])} KB).
+
+I did not know what it was when I wrote the first version of this file, so I looked.
+
+**The probe.** `probe3/` is a soak of 6 minutes ({pp} of {tp} rules pass), with a sampler beside it (`probe/dip-probe-v1.py.txt`). The sampler reads the RSS every second. When the RSS moves by 4 MB or more between two samples it runs `footprint -p` and `vmmap -summary` at once and keeps both outputs (`probe3/sampler/`). `footprint` is the tool of macOS that reports what a process holds, in categories. Each row below is a dip: the RSS falls by about 8 MB, stays low for under two seconds, and comes back.
+
+| Dip at (s) | Lasted (s) | RSS before, in the dip, after (KB) | Dirty memory in the dip and after (KB) | `Malloc Large` in the dip and after (KB) |
+|---|---|---|---|---|
+{pair_rows}
+
+At each dip the category `Malloc Large` holds one region of about 176 KB. A moment later it holds one region of 8,272 KB. The sum of the dirty memory moves by the same amount. So the process really holds 8 MB less in the dip. It is not a change in how the RSS is counted.
+
+**The request.** `br-probe/` is a test against a fresh server (`probe/br-probe.py.txt`). It sends four requests, 2.1 s apart, for each case, and reads the RSS and the footprint before, during (every 20 ms) and 3 s after. The page route is rate limited, so the first try (`br-probe/superseded-first-try.txt`, 40 requests at 20 a second) got {first_429} answers of 429 for `/` and told nothing about it. This is the second try:
+
+```
+{br_table}
+```
+
+Only the last row makes the block: a page (`/`, 97,590 bytes of HTML) sent with `Accept-Encoding: br`. The static files that carry `br` come from the precompressed copies in the binary. The manifest and the two `/api/` routes are too small to compress (under 500 bytes). `gzip` and `deflate` of the same page leave nothing, and `zstd` leaves about 2.4 MB (the footprint of 5,728 KB goes to 8,128 KB, and `Malloc Large` stays at none).
+
+**The code.** `crates/ai-intervention-agent/src/assets/compress.rs` compresses a page on the fly, as the Python server does with `flask-compress`. For `br` it calls `brotli::BrotliCompress` with quality 4 and a 4 MiB window (`lgwin: 22`, line 148) on the whole body, once per request. A window of 4 MiB asks for a ring buffer of that size, and the encoder keeps more tables beside it. That fits a block of 8,272 KB. I did not trace `malloc`, so the link between the code and the block rests on the probe above and not on a trace.
+
+**What it means.**
+
+- The high level of the RSS holds one such block that the allocator still has after the last page. A dip is the moment that the allocator gave the block back, and the next page asked for a new one about 2 s later. The high level is the figure to read.
+- The plateau rule reads the highest RSS, so it ignores dips. The rule on the slope and the rule on the RSS after the cool-down read single samples, and a dip is 8 MB: it is 22 percent of the RSS, and the rule allows 10. In run 1 the cool-down started in a dip and the rule passed with a ratio of {R[1]['after'] / R[1]['end']:.2f}. I changed no rule after I saw this.
+- The same encoder runs once for every page that is sent with `br`. With `br` and a page at the rate that the limiter allows, there is one block at a time. If several pages were asked at once, each would take its own block for the time of its compression. I did not measure that. The Python server uses the same library and the same settings. I did not measure its memory either.
+- After the load stops, no page is compressed, so the block stays where it was: held (run 2) or given back (run 1, probe3).
+
+## Run 3: the second figure
+
+The prediction of run 3 is in `run3-prediction.txt`, written before the run (20:00:11 CST, item 4 reworded at 20:00:25, run started at 20:00:28). It defines `D(t)`, the sum of the dirty memory of all categories minus `Malloc Large`, read from `footprint` every 15 s (`run3/sampler/rss-footprint.tsv`, columns `dirty_total_kb`, `malloc_large_kb`).
+
+| What A (bounded) predicts | Result |
+|---|---|
+| `Malloc Large` is under 1 MB or between 8 MB and 8.5 MB, and never above 8.5 MB | values: {", ".join(f"{v:,}" for v in larges)} KB |
+| The highest `D` of minutes 20 to 30 is at most 1,024 KB above the highest `D` of minutes 2 to 20 | {num(max(late3))} KB against {num(max(early3))} KB: growth {growth_d:+,} KB |
+| The slope of `D` over minutes 10 to 30 is under 100 KB/min | {slope_d:.1f} KB/min |
+| The rules of the driver pass, except the one on the RSS after the cool-down (no prediction) | {p3} of {t3} pass (including that one) |
+
+Verdict: {verdict3}. (The sampler's time is the load time minus about 5 s. `D` is the sum of the dirty memory of all categories except `Malloc Large`.)
+
+| Minutes (sampler time) | Highest `D` (KB) | Lowest `D` (KB) | Highest `Malloc Large` (KB) | Reads |
+|---|---|---|---|---|
+{bin3_rows}
+
+The sampler saw {len(downs3)} dips in run 3 (each a down event and, about 2 s later, an up event; the first {min(len(ev3), 12)} events have their `footprint` and `vmmap` outputs in `run3/sampler/`).
+
+## What this does not say
+
+- It is one machine, one binary and one seed, and 63 minutes at most. A leak that shows only after hours, or only under another load, is outside it.
+- The load is steady and moderate (about 0.8 tasks, 2.8 stream opens and 3.2 static reads a second). It is not a stress test of throughput.
+- RSS is a coarse figure and `footprint` is in whole KB per category. Run 2 bounds the growth in its last 40 minutes to {last_40} KB, and run 3 bounds the growth of `D` in its last 10 minutes to {growth_d:+,} KB. A leak of a few KB a minute is not excluded by one hour. `footprint` was read in run 3 and in the probe only, not in runs 1 and 2.
+- Why the block is held in some moments and given back in others is the allocator's choice. I read it from the footprint and did not trace `malloc`.
+- The server is on loopback only, with no browser, no MCP client, no TLS and no mDNS peer in the loop.
+- `vsz` (about 488 GB) is the address space of a macOS process. No rule uses it.
+- The rule on the RSS after the cool-down compares two single samples. Run 1 passed it because it was in a dip.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `run1/`, `run2/`, `run3/`, `probe3/` | `soak-report.json` (rules, counters, samples), `soak-samples.tsv` (the samples as a table), `server-log.txt` (what the server printed), `console.txt` (what the driver printed) |
+| `run3/sampler/`, `probe3/sampler/` | the sampler: `rss-footprint.tsv` (RSS each second, `footprint` every 15 s and at every move of 4 MB), and the `footprint` and `vmmap` outputs of the events |
+| `br-probe/` | `br-probe-table.txt` (the table above), `console.txt`, `server-log.txt`, `superseded-first-try.txt` |
+| `probe/` | the sampler (`dip-probe.py.txt` of run 3, `dip-probe-v1.py.txt` of the 6 minute probe) and the request probe (`br-probe.py.txt`, and the first try `br-probe-first-try.py.txt`) |
+| `soak.py.txt`, `soak-run1.py.txt` | the drivers |
+| `run2-prediction.txt`, `run3-prediction.txt` | the predictions, written before the runs |
+| `../scripts/mk-soak-evidence.py.txt` | the script that wrote this folder and every number in this file |
+
+The commit hooks of this repository (`trailing-whitespace` and `end-of-file-fixer`) trim the spaces and tabs at the end of a line and the blank lines at the end of a file. The text files of this folder went through them, and `keep()` in the script above does the same, so that running the script again writes the same files. In the TSV files a row whose last fields are empty has lost its trailing tabs, so it has fewer tab-separated fields than the header. The missing fields are empty. The first line `#!...` of a script was changed to `# original first line: #!...`, because a hook refuses a text file that has a shebang and is not executable.
+"""
+(DEST / "README.md").write_text(readme, encoding="utf-8")
+print(readme)
+print("verdict:", verdict3)
+# The numbers that the decision rows and the audit quote, for the scripts that write them (scratch file, not evidence).
+Path("/private/tmp/k02/soak-facts.json").write_text(
+    json.dumps(
+        {
+            "verdict3": verdict3,
+            "rules": {"p1": p1, "t1": t1, "p2": p2, "t2": t2, "p3": p3, "t3": t3, "pp": pp, "tp": tp},
+            "runs": {str(n): {k: v for k, v in R[n].items() if k != "sec_to_last_step"} for n in (1, 2, 3)},
+            "pairs": len(pairs),
+            "growth_d": growth_d,
+            "slope_d": slope_d,
+            "larges": larges,
+            "last_40": last_40,
+            "big_step_kb": big_step[1],
+            "big_step_at": big_step[0],
+            "small_steps": small_steps,
+            "downs3": len(downs3),
+            "br_first_429": first_429,
+            "max_late_d": max(late3),
+            "max_early_d": max(early3),
+        },
+        indent=1,
+    )
+    + "\n"
+)

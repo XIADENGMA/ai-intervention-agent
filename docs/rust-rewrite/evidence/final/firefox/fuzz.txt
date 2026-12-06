@@ -1,5 +1,5 @@
-The differential fuzz of strip_comments (tests/test_browser_scripts_firefox.py) against acorn, round 12.
-Made on 2026-12-06 20:52:20 (CST) with acorn 8.17.0 and node v24.22.1, by evidence/final/scripts/fuzz-lexer.py.txt
+The differential fuzz of strip_comments (tests/test_browser_scripts_firefox.py) against acorn, round 13 (the file of round 12 is superseded/fuzz-round12.txt).
+Made on 2026-12-06 21:56:38 (CST) with acorn 8.17.0 and node v24.22.1, by evidence/final/scripts/fuzz-lexer.py.txt
 (the script that built this file is evidence/final/scripts/mk-fuzz-evidence.py.txt; evidence/final/scripts/lexer-compare.py.txt compares one file).
 
 What the fuzzer does. A small grammar writes JavaScript programs that put slashes where a lexer has to decide between a division and
@@ -8,6 +8,13 @@ latest, as a module) says where the comments are. V8 (`vm.SourceTextModule`, whi
 acorn or V8 cannot parse is thrown away. For each program that both take, the characters that acorn reads as comments must be exactly
 the characters that strip_comments blanks. The reference is a parser and not the guess of the author of the stripper.
 `fuzz-lexer.py <worktree> <count> <seed>` is deterministic: the same seed writes the same programs.
+
+What round 13 added to the grammar. GLM F2 of round 13: the grammar of round 12 never wrote `break`, `continue`, `debugger` or the end of
+an `import`, so its "0 differences" did not reach the slash decisions after them, and the 228 samples had none either. The grammar now writes
+`while (a) break`, `for (;;) continue` and `debugger`, then a line break (or a comment and a line break) and a regular expression as the next
+statement. It does not write the forms that are pinned as limits of the stripper (STRIPPER_LIMITS in the test): `break lab` and `continue lab`
+with a label, the end of an `import` or an `export ... from`, and a prefix `++` or `--` that touches a regular expression. The programs of
+this file are the programs of the new grammar, so the numbers differ from those of round 12 (superseded/fuzz-round12.txt) for the same seeds.
 
 Why V8 is a second reference. The first run of this file used acorn alone. Seed 53 gave one different program of 50,000:
 `from?.typeof` then a line break and `/\//u; () => 0;`. Acorn reads the keyword `typeof` after `?.` and starts a regular expression, so it
@@ -18,147 +25,394 @@ reference. The script now asks V8 too, and counts the programs that only one par
 runs the samples of that kind through V8 instead.
 
 1. The final guard test: 10 seeds of 50,000 programs
-   seed 51: programs 50,000, taken by acorn and V8 7,820, only acorn 0, only V8 175, different 0
-   seed 52: programs 50,000, taken by acorn and V8 7,877, only acorn 0, only V8 159, different 0
-   seed 53: programs 50,000, taken by acorn and V8 8,030, only acorn 2, only V8 174, different 0
-   seed 54: programs 50,000, taken by acorn and V8 7,834, only acorn 0, only V8 169, different 0
-   seed 55: programs 50,000, taken by acorn and V8 8,085, only acorn 0, only V8 160, different 0
-   seed 56: programs 50,000, taken by acorn and V8 7,995, only acorn 0, only V8 144, different 0
-   seed 57: programs 50,000, taken by acorn and V8 7,768, only acorn 1, only V8 153, different 0
-   seed 58: programs 50,000, taken by acorn and V8 8,042, only acorn 0, only V8 165, different 0
-   seed 59: programs 50,000, taken by acorn and V8 7,797, only acorn 0, only V8 148, different 0
-   seed 60: programs 50,000, taken by acorn and V8 7,953, only acorn 0, only V8 181, different 0
-   total: programs 500,000, taken by acorn and V8 79,201, only acorn 3, only V8 1,628, different 0
+   seed 51: programs 50,000, taken by acorn and V8 8,781, only acorn 0, only V8 174, different 0
+   seed 52: programs 50,000, taken by acorn and V8 9,000, only acorn 0, only V8 171, different 0
+   seed 53: programs 50,000, taken by acorn and V8 9,015, only acorn 1, only V8 189, different 0
+   seed 54: programs 50,000, taken by acorn and V8 8,979, only acorn 0, only V8 170, different 0
+   seed 55: programs 50,000, taken by acorn and V8 8,944, only acorn 0, only V8 188, different 0
+   seed 56: programs 50,000, taken by acorn and V8 8,859, only acorn 0, only V8 192, different 0
+   seed 57: programs 50,000, taken by acorn and V8 8,844, only acorn 1, only V8 186, different 0
+   seed 58: programs 50,000, taken by acorn and V8 9,104, only acorn 1, only V8 187, different 0
+   seed 59: programs 50,000, taken by acorn and V8 8,900, only acorn 0, only V8 178, different 0
+   seed 60: programs 50,000, taken by acorn and V8 8,989, only acorn 0, only V8 166, different 0
+   total: programs 500,000, taken by acorn and V8 89,415, only acorn 3, only V8 1,801, different 0
 
 2. The version that the reviewers read (41c8b05c): seed 11, 20,000 programs
-   programs: 20000, valid for acorn and V8: 3140, only acorn takes: 0, only V8 takes: 68, different: 111 (seed 11)
-   111 of the differing programs are listed in the order of their length (the shortest first):
-   '+ +/\\/*/;\n// end\n'
-   'export default /**/ /\\/*/\n '
-   'export default // */\n/\\/\\//\n\n'
-   'export default // \' "\n/\\/\\//\n\n'
-   'for (const k of of / 2) //\n{ } '
-   'export default /\\/\\//; /* e */\n'
-   'export default /**/ /\\/*/; /* e */\n'
-   '! + .5;\nwhile (~ - - /\\//u) 10n; /* e */\n'
-   '#!/usr/bin/env node\nexport default /\\//u;\n'
-   'for\n(const k of of / 2) // \' "\n{ }\n// end\n'
-   "for (let i = of / 2; i < 3; i++) ''; /* e */\n"
-   'do for(const k of of / 2) {} // \' "\nwhile\n(1e3);\n'
-   "let b = ( /* // */ `//`% 2.5 > 1\n) / /\\/*/ /**/ *\n'*/'\n\n"
-   '"a\\\n//b"\n /* e */\n{ $z=> (of /* \' */ / "/" | `a\\n\\n`); // /*\n}\n'
-   '/(?:)/; set?.class; for (let i = of / 2; i < 3; i++) {} /* e */\n'
+   programs: 20000, valid for acorn and V8: 3545, only acorn takes: 1, only V8 takes: 70, different: 302 (seed 11)
+   302 of the differing programs are listed in the order of their length (the shortest first):
+   'const $z = - - /\\//u\n\n'
+   'debugger\n/\\/*/.source\n\n'
+   'debugger\n/\\//u.source; '
+   'debugger\n/\\/*/.test(s); '
+   'while(of) break\n/\\/\\//\n '
+   'debugger\n/\\/\\//\n /* e */\n'
+   'debugger\n/* c */ /\\/\\//\n\n'
+   'while (_q) break\n/\\/\\//\n\n'
+   'while (of)continue\n/\\/*/\n\n'
+   'while ($z) continue\n/\\/*/\n\n'
+   'while (as) continue\n/\\/*/\n\n'
+   'debugger\n// c\n/\\/*/.test(s)\n '
+   'while\n(x)break\n/\\//u.source\n '
+   'debugger\n/* c */ /\\/*/.source;\n'
+   'for (;;) continue\n/\\/*/\n\n// end\n'
+   'debugger\n/* c */ /\\/\\//.source;\n'
+   'debugger\n/* c */ /\\/*/.test(s)\n\n'
+   '{} while (from) continue\n/\\//u\n '
+   'for\n(;;) continue\n/\\//u\n /* e */\n'
+   'while (get) break\n/\\/*/; /* e */\n'
+   'while(as) continue\n/\\/*/.test(s);\n'
+   'for\n(;;) continue\n/\\/\\//.test(s)\n\n'
+   'while(n1) break\n/\\//u; 2.5\n\n// end\n'
+   '$z\n debugger\n/* c */ /\\//u\n\n// end\n'
+   'for (;;) /**/ break\n/\\/\\//; /* e */\n'
+   'debugger\n// c\n/\\//u.source\n /* e */\n'
+   'for (;;)continue\n// c\n/x*/; /* e */\n'
+   'debugger\n// c\n/\\/*/.source\n /* e */\n'
+   'debugger\n// c\n/\\/*/.test(s)\n\n// end\n'
+   'debugger\n// c\n/\\/*/.source; /* e */\n'
+   'class //\nK { }\nfor (;;) break\n/\\//u\n '
+   'export default // \' "\n/\\/\\//;\n// end\n'
+   'for (;;)\nbreak\n/* c */ /\\/*/.source; '
+   'while\n(set) break\n// c\n/\\/\\//.source; '
+   'for (;;) break\n/\\/*/.test(s); /* e */\n'
+   'while (x) break\n/\\/*/.test(s);\n// end\n'
+   'debugger\n/* c */ /\\/*/.source;\n// end\n'
+   'for (;;) break\n/\\/*/.test(s)\n /* e */\n'
+   'while\n(c) /* c */ break\n/\\/\\//\n\n// end\n'
+   'debugger\n/* c */ /x*/.test(s); /* e */\n'
+   'for (;;)\ncontinue\n/* c */ /\\//u;\n// end\n'
+   'debugger\n/* c */ /\\/*/.test(s); /* e */\n'
+   'debugger\n/* c */ /\\/*/.test(s)\n /* e */\n'
+   'while (a) // `x`\ncontinue\n/\\//u.source;\n'
+   'while\n(get) break\n/* c */ /\\/*/; /* e */\n'
+   'for(const k of of / 2) { /* " */ }\n// end\n'
+   'for //\n(;;) continue\n/\\/*/.test(s)\n /* e */\n'
+   'for /* // */ (;;) break\n// c\n/\\/*/.test(s); '
+   'for /* ` */ (;;) break\n/\\//u.source; /* e */\n'
+   'lab // */\n: debugger\n/* c */ /\\/\\//\n /* e */\n'
+   'while (a) continue\n// c\n/\\/\\//.source\n /* e */\n'
+   'for /**/ (;;) // /*\nbreak\n/\\/\\//.source;\n// end\n'
+   "export default /* ' */ /\\/\\//??\n`\\`//`\n /* e */\n"
+   'while(n1) /* c */ continue\n/\\//u.source\n\n// end\n'
+   '+\n+ /\\/*/ - { /* // */ "s": 1 /* c */ }; /* e */\n'
+   'while (async) // */\nbreak\n/\\//u.test(s); /* e */\n'
+   'var b= "//"\n /* e */\ndebugger\n// c\n/\\//u\n /* e */\n'
+   '{ { 1 +2.5; } /a/gi\n } for (;;)break\n/\\//u.test(s)\n '
+   'function f(a) //\n{ } while (as)break\n/\\//u.test(s);\n'
+   '{ while //\n(of) continue\n/* c */ /\\//u.source; } get;\n'
+   'debugger\n/* c */ /\\/\\//.source;\n{ // `x`\na }; /* e */\n'
+   'class // c\nK{\n} for(const k of of / 2) // c\n{ }\n// end\n'
+   '{ // */\n} while (y)\nfor (;;) // */\nbreak\n/\\/*/.test(s);\n'
+   'void "//"; while (async) continue\n/\\/*/.source; /* e */\n'
+   'for (of of /x/) while ($z)\ncontinue\n// c\n/\\/\\//.test(s)\n '
+   'for (;;) break\n// c\n/(?:)/\n debugger\n// c\n/\\/\\//.test(s)\n\n'
+   'var x = NaN; /* e */\nwhile (of) continue\n// c\n/\\/*/.source; '
+   '{ }\nfunction /* / */ f (a)\n{ }\n// end\nexport default /\\/\\//;\n'
+   'while\n(y) continue\n// c\n/x*/.test(s); debugger\n/\\/*/\n\n// end\n'
+   'debugger\n/\\/*/.source; /* e */\nconst { a = /x/.source } = b;\n '
+   'debugger\n/\\/*/.source\n /* e */\nclass // */\nK {\nm() {}}\n// end\n'
+   'debugger\n/\\/\\//.source\n /* e */\nexport default /(?:)/;\n// end\n'
+   'function f(a) { /* c */ debugger\n// c\n/\\//u.test(s)\n };\n// end\n'
    'async function ah() {\nfor await (const k of of / 2) /* ` */ x;}\n '
-   '_q( (a, b)=>get++/ get( + + "//" /* / */ ) /+ 1) / /* / */ /\\//u;\n'
-   'export default _q( ( !\n+ $z|| ~ "/" //\n> 2.5 ) ) /\n/\\//u; /* e */\n'
-   'export default /\\/\\//;\nwhile (! + // */\n{a: ! // /*\n2.5& 1 }) { }\n'
-   'for (let i = of / 2; i < 3; i++) { ( { m() {} // c\n}) / /\\/\\//; } '
-   'void // */\n- - /\\/\\// /* / */ ? a.x /* c */ : // `x`\nvoid ( !2.5 )\n\n'
-   "{ x( class K extends b { x = 1; } ) / /x*/ /* ' */ |`/*`\n } /* e */\n"
-   'for(let i = of / 2; i < 3; i++) // \' "\nif ( /* c */ "//" // \' "\n) {} '
-   'for (const k of of / 2){ let set = (a) /* ` */ =>delete 1\n } /* e */\n'
-   "''\n\nasync function ah() { for await (k of of / 2) { // /*\n}}\n\n// end\n"
-   'async function ah() { for await (const k of /a\\/b/g.exec(s))/\\/\\//;}\n '
-   "async function ah() { /* ' */ for await (k of of / 2) // `x`\n{}}\n /* e */\n"
-   '(\n$z ) / function() // /*\n{ for // \' "\n(const k of of / 2) { 1;}}; /* e */\n'
-   'async function ah() { for await (k of of / 2) /* c */ { /* c */ }}\n\n// end\n'
-   'async function ah() { for await (k of of / 2) { /* ` */ }}\n\n// end\nb\n /* e */\n'
-   'void [ b( 1 /* ` */ && 1 /* // */ ) / /\\/\\// /* c */ < [ 2.5 > 2.5 /* c */ ] ]; '
-   'for(const k of /a\\/b/g.exec(s)) {{ 1; } for(const k of of / 2) { // /*\nasync;} }\n'
-   'async function ah() { for await (k of of / 2) /**/ { async.class\n- "x"\n }}\n /* e */\n'
-   'export default ( b( /a/gi //\n) / //\n/\\//u\n? 1 : function f(a)\n{ // `x`\n!- 2.5;\n}\n)\n\n'
-   'try // `x`\n{ } // c\ncatch (e){ // /*\n} for (const k of of / 2) /* // */ { /* " */ } '
-   'set([ \'*/\' ] ||from( // `x`\n( get ) / /\\/*/ ) / y< // \' "\n"a//b" ^\'*/\' // c\n) /"\\"";\n'
-   'export default //\n/\\//u ??\n/(?:)/; /* e */\n{ // c\n{ // c\nasync /**/ ? 1 : 2.5; } } 1e3\n\n'
-   'function* gen() { yield n1( from( ~\n( // `x`\n1 //\n-\n"a//b" ) ) /true ) / /\\/*/;}\n\n// end\n'
-   '#!/usr/bin/env node\nof / from( // `x`\n\'*/\') / \'\\\'\' > function *g(a) {"a\\\n//b"; } + 2.5;\n// end\n'
-   '{ if( { /* / */ "s": 1 /* ` */ }\n/ // c\n2.5 << "http://x.y") 2.5 > /* ` */ café<< set; /* " */ }\n0\n\n'
-   'export default /**/ /\\/\\// //\n| + - of( "x")\n/ //\n"x" - (\'/*\' ) % ( \'/*\' << // */\nasync++ /\n"//" ); '
-   'export default y?.async\n class K { m() {}} /* e */\nfor (let i = of / 2; i < 3; i++) // \' "\n{\n} /* e */\n'
+   '#!/usr/bin/env node\nlab : debugger\n/* c */ /\\//u.test(s)\n\n// end\n'
+   'for (let i = of / 2; i < 3; i++) try {} catch // */\n(e) //\n{ //\n} '
+   '#!/usr/bin/env node\nwhile (of) /* / */ break\n// c\n/\\/\\//; /* e */\n'
+   '{ }\n// end\ndebugger\n/* c */ /\\/*/.test(s);\n// end\n({ a } = b / 2);\n '
+   '[\nasync] // \' "\n| + +\n/\\//u & "a//b" ?? // */\n"/" // c\n?? `a`\n\n// end\n'
+   'const [{ a }] = b;\n\n// end\ny( // */\n! + true // `x`\n) / /x*/; /* e */\n'
+   'debugger\n/* c */ /\\//u.test(s);\n// end\nconst { a = /x/.source } = b;\n '
+   'try //\n{\nwhile (n1) /* // */ break\n/\\/*/;\n}catch(e) /* c */ { }\n// end\n'
+   'function /* c */ f (a) { } /* e */\ndebugger\n// c\n/\\/*/.source\n /* e */\n'
+   'while /* c */ (y) // */\nbreak\n/\\/\\//\n /* e */\nfunction f\n(a) {} /* e */\n'
+   "try /* ' */ { } // c\ncatch /* ` */ (e) { debugger\n// c\n/\\//u\n } /* e */\n"
+   'for(;;) break\n/[/\\]]/.source\n /* e */\ndebugger\n/\\//u.source\n .5;\n// end\n'
+   'function f({ a }) {}\n\nfor /* // */ (const k of of / 2) { 0x1f;} /* e */\n'
+   'while (as)continue\n/\\/*/.test(s)\n\n// end\nfor(const { a } of b) // `x`\n{}\n'
+   'let of\n= ( ``\n) / /\\/\\//; /* e */\nlet set /* // */ = from;\n// end\n/\\/*/\n\n'
+   'for (;;) continue\n// c\n/\\/\\//.source\n\n// end\nexport default 10n; /* e */\n'
+   'export default /\\//u\n\n// end\nclass K /* / */ {\n} let async /* // */ =\n_q\n\n'
+   'function /* c */ f\n(a){ debugger\n/* c */ /\\/*/.test(s); /* c */ } /* e */\n'
+   'while(async)continue\n// c\n/\\//u.test(s); /* e */\n({ a } = b / 2);\n /* e */\n'
+   'function f\n() {}\n// end\nclass /* " */ K {m() {}} while (n1) break\n// c\n/\\//u; '
+   'while(void 1<< 1 /\n1e3 > ! + ( //\n1 ) /2.5) { debugger\n/\\/\\//.source;}\n// end\n'
+   'let async\n=\n/a/gi;\n// end\nexport default // */\nb( // `x`\n0x1f) / /\\/*/\n\n// end\n'
+   'for (;;) break\n/[/\\]]/.source;\n// end\nclass // \' "\nK { m() {}} debugger\n/\\//u;\n'
+   'from;\nexport default c.x;\n// end\nwhile\n(a)break\n/\\/*/.source\n /* e */\nfrom.of; '
+   '#!/usr/bin/env node\nfunction f /* / */ (a) { /* / */ } /* e */\ndebugger\n/\\/*/\n '
+   'for\n(;;)continue\n/* c */ /\\/*/;\n// end\nfunction f({ a }) {}\n\n// end\nclass K { }\n'
+   'function* gen() { yield /* / */ `\\${`\n}\n /* e */\ndebugger\n/\\/\\//.source;\n// end\n'
+   'lab:\nvar from // `x`\n= (null ?? function (a) /* // */ { })\n/ {  } / n1; /* e */\n'
+   "{ ! + - null\n for\n(let i = of / 2; i < 3; i++) // */\n{'\\''^ 2.5; } } as; /* e */\n"
+   '{}for // /*\n(;;) continue\n/* c */ /(?:)/.source\n\n// end\ndebugger\n/\\/\\//.test(s);\n'
+   "do /* ' */ { debugger\n/* c */ /\\//u\n // `x`\n} //\nwhile (of)\n export default /a/gi\n\n"
+   '{ // */\nfor(;;) break\n/\\/*/.source\n /* / */ } class K {m() {}} export default y;\n// end\n'
+   'async function ah() { for await (k of of / 2){ lab // `x`\n: { from; } }}\n\n+ -2.5\n\n// end\n'
+   'function /* " */ f /* / */ () { } // \' "\n0x1f;\nfor (;;) break\n// c\n/\\/*/.test(s);\n// end\n'
+   'export default /\\//u* n1( +\n- - // \' "\n+ 2.5 && 1 )/ /* / */ set( /x*/) / void y++ / 2.5; '
+   "var _q =async\n /* e */\n_q(\n+ +\n/x*/ %\n/x*/ |typeof n1 ^ /* ' */ _q ) /* / */ / undefined\n "
+   'debugger\n/* c */ /\\/*/; /* e */\nfor\n(;;) continue\n/* c */ /\\/*/; void // `x`\n( { /**/ } )\n\n'
+   'for\n(let i = of / 2; i < 3; i++){ + + /* " */ \'\' , 1 ? ~ "a\\\n//b" // c\n: 1 / 2.5\n} /* e */\n'
+   '#!/usr/bin/env node\nwhile (of) continue\n/* c */ /(?:)/.source; export default /\\/*/;\n// end\n'
+   'for (;;)break\n/\\/*/.source; async function h () { /* // */ await // /*\nclass K { m() {}};}\n\n'
+   "'*/' <=/\\/*/; for (;;) continue\n/* c */ /\\/\\//.source; /* e */\nlabel: { a; } /re/.test(s);\n "
+   '#!/usr/bin/env node\nexport default class K extends b {}\n/a/gi.test(s)\n for\n(;;) break\n/\\/\\//;\n'
+   'for // `x`\n(;;) break\n// c\n/\\/\\//.test(s); /* e */\nclass // \' "\nK /**/ {m() {}} /a/gi\n\n// end\n'
+   'async function ah() { // */\nfor await (k of of / 2) /* " */ of /* c */ - a ^ /a\\/b/g\n}\n\n// end\n'
+   '{ function f (a) { /* // */ x(1\n) // */\n/"a//b"; } lab :while /* \' */ (c)break\n/\\/*/.source\n } '
+   'for (;;)break\n/\\//u\n async.async >> [ /* c */ x(NaN\n) / new y( "http://x.y" ) + this]; /* e */\n'
+   'for (const k of of / 2)0x1f; /* e */\nasync function h () // \' "\n{ // */\nawait `/*\\n`;}\n\n// end\n'
+   'lab : {\nif( //\nb.return ) { } } class K { /* " */ m() {}} while\n(async) continue\n/\\//u.test(s);\n'
+   'while (1e3 - ! - /**/ y( /**/ 1 ) // */\n/ //\n2.5/\n"a//b") { //\ndebugger\n// c\n/\\//u.source\n //\n} '
+   "#!/usr/bin/env node\nwhile /* c */ (y) /* ' */ continue\n/[/]/\n for (;;)\nbreak\n// c\n/\\/*/; /* e */\n"
+   '{ // \' "\n- + \'\' << 2.5 +\n(\n( /* " */ 2.5 ) ) /* ` */ /\'\'\n< of; } debugger\n/\\/\\//.source; /* e */\n'
+   'const // c\nof= /**/ ``\n\nasync /* c */ function h () // `x`\n{ await 2.5;}\n\ndebugger\n/\\/\\//.test(s)\n\n'
+   'if ( - new from( 1 /* / */ & 2.5 //\n?? [ /* ` */ "a\\\n//b"\n]) )\n{ // c\n} else // \' "\ndebugger\n/\\//u; '
+   '{ const //\na = { }\n} while (set) break\n/\\//u.source\n\nexport default function () {} /a\\/b/g.test(s)\n '
+   'async function ah() {for await (const k of [/a/g]) // \' "\nfor /* / */ (;;) continue\n/\\/\\//;}\n /* e */\n'
+   'while (x) continue\n/* c */ /\\/*/.source;\nwhile (+ -! function(a) { $z;\n"a//b"; /* // */ }) // \' "\n{ }\n'
    'for(const k of of / 2)for /* ` */ (let i = 0; i < 2; i++) { 1? a++ / // /*\n2.5 :! - 2.5\n // /*\n}\n// end\n'
-   'function *g(a) // \' "\n{};\nasync function ah() {for await (k of of / 2) { /* ` */ lab : { } ( from // c\n); }}\n '
-   'export default `\\n${ //\nasync /**/ }${ -\nfunction f() { } / async /* ` */ }`;\n// end\nclass K { m() {}} /* e */\n'
-   'for (const k of b)typeof ! /* / */ of( n1 << $z ) / 1\n& "\\"";\nexport default ( ( void "x" ) / n1) / /\\/\\//;\n// end\n'
-   'class /* // */ K { }for (const k of of / 2) { for (const k of b) // c\n{ }\n{ } }\n// end\nfor ([a, b] of b / 2) /[/]/; '
-   'async function // \' "\nh () {await + // */\nset(\n(set( of++/ get) / // */\n1e3 )) / (+\nx( "//" ) /\n1) / /\\/\\//;}\n\n// end\n'
-   'async function ah() { for await (const k of of / 2) {0x1f /* c */ ^ 1 ? /**/ 1 : // */\n"/"\n^ ( ( x ) / 1 ); }}\n /* e */\n'
-   'label: { a; } /re/.test(s);\n\n{ //\n} /* e */\n! ( // \' "\n"a\\\n//b" / 1 // `x`\n&& \'*/\' - n1\n+ // /*\n- ~ 1 ) / /\\/*/; /* e */\n'
-   'let /* / */ from= /* // */ class{static y = /a\\/b/; }/ /* // */ + /* ` */ - 10n&& a( (c ) ) / // */\nn1( 0x1f ) /- 2.5; /* e */\n'
-   'switch (( ` \' ${ ( "a//b" // /*\n< 2.5 ) / café(\n\'\' ) / /* c */ 1 }` /* / */ ) / /\\/*/) { case - +null == - -/a/gi: 1;default: } '
-   'async function ah() { for await (k of of / 2) { /* c */ if ( café.class ) { }else /**/ 1 ^$z++ / (b /* ` */ ); }}\n\nget; /* e */\n'
-   'async function h () /**/ {\nawait typeof 2.5? 1 // /*\n: "a//b" // c\n>> _q( a) / // /*\n2.5 /* // */ >+ from<\n0 + - - /**/ /\\/*/;}\n '
+   'async /* ` */ function h () { /* ` */ await /* ` */ !\n_q( async ) /\n/\\/\\// // `x`\n=== /* // */ ( get\n);}\n\n'
+   '{\n} /* e */\nfunction f\n() { while(0) var async\n=1\n| /* / */ 2.5; for (;;) //\ncontinue\n// c\n/\\/*/.source; } '
+   'if ( void // /*\n! get( from ^1) /* // */ / c ? /**/ _q :\n_q) for // `x`\n(;;) continue\n/* c */ /\\//u.source\n '
+   "debugger\n/\\/\\//\n /* e */\nasync function /* ` */ h ()\n{ /* ' */ await /[/]/;}\n\n// end\ndebugger\n/\\/\\//.source; "
+   'async function h\n() // */\n{ //\nawait 2.5;}\n debugger\n// c\n/\\/\\//.source; /* e */\nexport default 1e3\n /* e */\n'
+   'try\n{ /* // */ } catch (e){ /* // */ function // `x`\nf() { // /*\n} while (a) continue\n/\\/\\//.test(s);} /* e */\n'
+   'debugger\n/\\/\\//.test(s);\nfor\n(;;) continue\n/* c */ /(?:)/.test(s);\nasync /**/ function // /*\nh () { await 2.5;}\n '
+   'try{ while(set)\nbreak\n// c\n/x*/; /* / */ }\ncatch /* " */ (e) { const x = 1 == function *g(a, b) { // \' "\n1;1; }\n } '
+   'const [{ a }] = b;\n function f // */\n(a) { for // */\n(const k in b) debugger\n/* c */ /\\//u.test(s)\n\n2.5; } /* e */\n'
+   'for\n(const { a } of b) // c\n{ /**/ if ( /x*/ /* // */ ) try // c\n{ 2.5; } catch (e) { }for (k of {}) { of/ a;} //\n}\n'
+   'function f (a){while\n(async)continue\n/\\/\\//.test(s)\n } /* e */\nfor (;;)\nbreak\n/[/]/.source\n const x // `x`\n= /a/gi;\n'
+   'function* gen() { yield + - .5\n}\n /* e */\nclass K // c\n{\n} for (const { a } of b) {\n}\nwhile ($z) break\n/\\/*/.source\n '
+   'as( /a\\/b/g )/ 1 * ! - /* ` */ + 2.5 ^ (get\n)\n/`${ "x" /* " */ }${\nset }`;\n// end\nwhile (café) continue\n/\\//u.source\n\n'
+   "function f (){ /* ' */ } get\n `${ class K // c\n{ m() {} /**/ } }\\n\\n`; /* e */\nfor (;;) //\nbreak\n/\\/*/.source\n /* e */\n"
+   'for (k of {}) {\n( 1\n)\n/ b // /*\n| 1 ^ n1-- //\n/ class K // `x`\n{  /* ` */ }; (\n( /* c */ [ 2.5 ] )\n) / /x*/; /* c */ }\n'
+   'set( // c\nvoid - // `x`\n- 2.5&& 1\n?1 : 2.5 // /*\n+ 1?\n"//" : /* // */ 1 === class extends (b) {  } ) / /\\/\\//; /* e */\n'
+   "export default async function () {} /(?:)/.test(s); /* e */\nwhile(as-- //\n/ /\\/\\// < // `x`\n'*/' > // /*\n0){ } /* e */\n"
+   'async function h () /* / */ { await /* / */ /x*/;}\n\nlab :\ndebugger\n// c\n/\\//u; class K { m() {}} debugger\n/[/]/\n\n// end\n'
+   'const f = ({ a }) => /a/.test(a);\n\n// end\nclass K {\n} while($z) // `x`\nbreak\n/\\/*/.test(s);\nconst { a, b: c } = x / 2;\n\n'
+   "let /**/ from =b( {  } )\n\n// end\nlet c = ( ` ' ${ ( as)/ 1 //\n}${ /* ` */ - $z // c\n}` ) /\n/\\/\\// |delete 'it\\'s // c'\n\n"
+   'if // */\n( // \' "\n- - - `` ||\nundefined ) /* c */ { ~as // c\n% 1 // */\n|| `a`; }else for(;;)\nbreak\n/\\//u.source; /* e */\n'
+   'async function h\n() {\nawait -café;}\n for (;;) continue\n/\\/\\//\n\n``;\n// end\nexport default "/" && { [x]: 2 } >c?.x\n\n// end\n'
+   'async function ah() { for await (k of of / 2) /* " */ - + /* ` */ n1 - + - of | get(\n"x"\n) /* \' */ / _q // /*\n& [ y ]\n}\n\n'
+   'let y = ( _q )\n\nif (\n0x1f ) for /* / */ (let i = of / 2; i < 3; i++) async _q => 2.5% /* c */ 1 instanceof + 2.5\n /* e */\n'
+   "2.5+ // */\n+ + delete '/*' * '*/' ?? ( NaN // `x`\n)/\n/\\/\\//; class K\n{ m() {}}\ntry{ /a/gi\n /* / */ }\ncatch (e) { // `x`\n} "
+   'for (const k of [/a/g]) for([a, b] of b / 2) /* \' */ { for (;;) continue\n/[/\\]]/.test(s)\n // \' "\nwhile (c) break\n/\\/*/; }\n'
+   'export default - - + 0x1f ^ null? /\\/*/ /* / */ ? + + /\\/*/ :a?.x : from( y ) / "/"\n /* e */\ndebugger\n/\\/\\//.test(s);\n// end\n'
+   '#!/usr/bin/env node\nwhile (async) break\n/\\//u; /* e */\n( typeof !+1\n&\nthis?\n- ! "\\"" %1 // `x`\n: ~ ( ( \'/*\' ) ) )/as?.typeof;\n'
+   'try { for(const k of of) - - /**/ of\n< 2.5; // */\ndebugger\n// c\n/\\//u; } catch (e) { /* ` */ }\nundefined++ //\n/ !true;\n// end\n'
+   'while\n(as) break\n/* c */ /a/gi.test(s)\n\n// end\nexport default function* () {} /a\\/b/g.test(s)\n /* e */\ndebugger\n/\\//u.source; '
+   'export default delete /[/]/;\nfor (let i = of / 2; i < 3; i++) //\n{ }\nvoid + - "http://x.y" ==function f(a) /* " */ {}; /* e */\n'
+   'for\n(of of x) { lab : /* \' */ for (const k of of / 2) { 1; } { // `x`\n }; // c\n}\n// end\nvar // */\n_q= - + // \' "\n"a//b";\n// end\n'
+   'function /* ` */ f () {\nfor\n(let i = of / 2; i < 3; i++) /**/ { (\'\' ) / "x"; ( 1);\n} // */\nfor (;;)break\n/\\//u.test(s)\n }\n// end\n'
+   'for\n(const k of of / 2) /* " */ { ( true && // `x`\n1 && 1 )/ c % /* c */ 1 < /* / */ 2.5; } /* e */\nvar café =\nfunction *g(a){};\n'
+   "function f (a)\n{ //\nvar _q= ( /* ' */ 2.5 /**/ % // */\n1 ) / (\n2.5 )\n // c\n}while (c) /* ` */ break\n/* c */ /\\/*/.source;\n// end\n"
+   'lab // `x`\n: while (of) continue\n/\\/*/.source; /* e */\nlab : for(const { a } of b) while(void 1 |\n"a//b"){ "a//b" - $z; }\n// end\n'
+   'lab : // /*\n- - /* " */ "/"?? "http://x.y" // /*\n/\nfunction() { 1; "http://x.y"; } // */\n/1<<2.5== get(get // \' "\n) /\n2.5;\n// end\n'
+   '+ /[/]/\n- true\n== ( void "x" * x > /* ` */ "x" === +- 2.5) /* \' */ / /* // */ ( n1 ); /* e */\ndebugger\n/* c */ /\\/*/.source;\n// end\n'
+   'function* gen() { yield // \' "\nvoid [ delete // */\n2.5 ] , function(a, b){ } <<\n- - /\\//u % + - get << café ^ \'/*\' * /[/]/\n}\n\n// end\n'
    'const as = function(a) { 2.5; /* c */ } === [true // \' "\n]\n/ /\\/*/ -\nclass extends c.d {\nstatic y = /a\\/b/; /* // */ } %\n1 ^ 1\n /* e */\n'
-   'lab /* " */ : [ /* c */ 2.5 // */\n] // /*\n?"a\\\n//b" : 1\n& 1 == ! //\n- 1 /* c */ < // `x`\n/[/\\]]/ ??( // c\n( (1 ) / "//" ) / /\\//u\n); /* e */\n'
-   'class K\n{\nm() {}} for // c\n(const k of of / 2) { /* \' */ + + +2.5;\nconst n1\n= /* c */ 2.5 /* \' */ === 1; /* \' */ }\nlet // \' "\n$z =``; /* e */\n'
-   'const from = class {  } / // `x`\n"a\\\n//b"\n /* e */\nexport default class {}\n/a\\/b/g.test(s); /* e */\nfor(const k of /a\\/b/g.exec(s)){ } /* e */\n'
-   "( //\n+ /* ` */ - +a++ / 2.5 &{ ...b // c\n}) / x-- /* // */ / /* // */ from( /* ' */ of( y * /**/ 2.5 //\n) / /\\/*/ /**/ ) /* / */ / (! // */\n1 )\n\n"
-   'for (var of of of) for /* " */ (let i = of / 2; i < 3; i++) {2.5 /* / */ <= /* c */ 2.5; // \' "\n/[/]/; } /* // */ function f (a) { }\n\'/*\'\n\n// end\n'
-   "try { for(of of x) { // */\ntrue; } } catch // */\n(e) { //\n}\nvar café = + + ( // */\n1<< 1 ) / void 2.5 ? [\nb(\n(a) => '/*' ) / /\\/*/ ] :\n'\\'';\n// end\n"
-   "export default async function () {}\n/a/gi.test(s)\n /* e */\nasync function ah() { /* ' */ for await (k of of / 2) try /* // */ {\n}catch (e)\n{ }}\n /* e */\n"
-   '$z?.of;\n// end\nfunction /**/ f // */\n(a) // `x`\n{ /**/ try{ /\\/*/; } // `x`\ncatch (e) { } for (let i = of / 2; i < 3; i++) // */\nvar async = // `x`\n+ -b;\n} '
-   'const y = /* " */ (a, b) =>/x*/; /* e */\nif (a ) { 2.5=== 2.5 ?1 ===1 : //\n! // */\nc ??/\\/\\//; for /* ` */ (const k of of / 2) /* / */ { delete 1;\n}\n}\n// end\n'
-   'export default async function () {}\n/a/gi.test(s);\n// end\nasync function ah() { for await (k of of / 2) /* c */ { lab : for (x of of) { of; "x"; }\n}}\n /* e */\n'
-   'export default typeof (_q(+\n-get( 1 )\n/ // /*\n\'*/\' // c\n) /* // */ / /\\/\\//>> 1 - 1 // `x`\n) / ! +2.5 -1<<\n! + "a//b"\n? "a\\\n//b" ^ 1 :{ ...b /* // */ };\n// end\n'
-   'class K {} /* e */\nfor (const k of of / 2){if ( y( ~ //\n2.5) ) { /* \' */ "a\\\n//b" / "/"; } else for (let i = of / 2; i < 3; i++) /* / */ \'\\\'\'&&\n"a//b";}\n// end\n'
-   'const { a = /x/.source } = b;\n { } /* \' */ while (- // `x`\n+ 2.5 && y / \'/*\' /* " */ ?b :\'/*\'\n??- // \' "\n+ 2.5) {for(let i = of / 2; i < 3; i++) /* \' */ café; }\n'
-   'class K { m() {}} //\nfor(let i = of / 2; i < 3; i++) { } function f () /* " */ { class /* \' */ K { // */\nm() {}} function // \' "\nf (a){\n}\n- \'/*\'; /* " */ } /* e */\n'
-   "export default function* () {}\n/\\/\\//.test(s); async function ah() { for await (const k of of / 2) /* c */ for (const k of [/a/g]){ }}\n\ny( /* ' */ `\\${`\n)\n /* e */\n"
-   '+ +\nx( ( 2.5 ) /2.5 ) / /\\/*/ - 0x1f // */\n? - 2.5 : /* \' */ ( // /*\n1 ) / 1 ? async from => (1 | // /*\n"/")% // `x`\n- !+ \'\\\'\' :`${ "\\"" || as >\n\'/*\' }\\${`; /* e */\n'
-   'class /* // */ K { m() {}}do get /* \' */ << café--/\nfunction *g(a) { /* c */ } / as( // */\n_q) / café & café /2.5; while (+ ( 2.5 ? // \' "\n1\n:2.5 ) / // /*\n{ // c\na }); /* e */\n'
-   'for (let i = of / 2; i < 3; i++) /* c */ { ( async( /* \' */ y ) // \' "\n/ /* \' */ 1 ) /\n2.5 ? "http://x.y" :2.5 ? + "a\\\n//b" /* c */ + "/" : café-- // c\n/ 1 ||1 << // \' "\n2.5;\n}\n'
-   "if( 2.5 /* // */ ){ // `x`\ntry{ 0; }\ncatch(e) { }\n} /* e */\nwhile\n(async _q => (void typeof /* ' */ 2.5==!\n+a)) { while (( 2.5 ? 'it\\'s // c' : b) / /\\//u) { x // c\n| 1; }\n}\n// end\n"
-   '( ! /* c */ -( 1\n) / /* \' */ [b ] )\n/ +\n+ /* // */ /\\/\\// <=n1(\n"\\"" // */\n) / /* " */ 1&& b; /* e */\n"a//b";\n// end\nexport default class {} /\\//u.test(s); /* e */\nfor(k of {}) /* c */ { } '
-   'do { /* \' */ for /* \' */ (const k of of / 2) if /* \' */ (as in /* " */ 1 /* / */ ){ //\n2.5; } // \' "\nelse from instanceof set; //\nfunction f /* \' */ (a) { `/*\\n`; } // /*\n} while (( \'*/\')); '
-   'async function ah() {for await (k of of / 2){ switch (! + n1) { case 1== // c\n\'it\\\'s // c\'<= $z: /* " */ ( typeof // \' "\n"http://x.y" /* \' */ ) /\n+ /* c */ - /* ` */ 1; default: }}}\n\n// end\n'
-   '1e3\n\n// end\nfor (const k of of / 2) while (!+ // /*\nclass extends c.d{ x = 1; } ? + a /* \' */ in /* / */ from( 1 ) // \' "\n/ 1 :\n2.5 /* " */ +\nb >> // \' "\n[ /* // */ 1])1;\ny( class {\n}) / 1\n\n// end\n'
-   'export default /\\/*/ % get( 2.5) / b <=\n1 > 2.5 // \' "\n?- /**/ \'\'===function f() { /* " */ }\n: ( set( 2.5\n) / a)/ 2.5 > 1\n<=( /* " */ function () //\n{ } )\n\nasync function /* c */ h () { await "x";}\n\n'
-   '#!/usr/bin/env node\nexport default of;\nif ( /* " */ class{ /* / */ static y = /a\\/b/;\n})\n{ } // */\nelse for /* / */ (const k of of / 2) {lab /* // */ : c( 1 /* // */ ) // /*\n/ "x"; + \'*/\' ^ café; }\n// end\n'
-   'const // c\nx // /*\n=\n"a\\\n//b"\n /* e */\nasync function ah() {for await (const k of b) {\nof( /**/ get(\n1 ) // `x`\n/ of ) /\n/x*/ << ~ 1 /* \' */ - a; function // `x`\nf ()\n{ of; 1 > /* " */ 1;} // c\n}}\n /* e */\n'
-   'do /(?:)/ // `x`\n<- + n1 // /*\n=== from\n|| /x*/; while // c\n(2.5)\n\nfor (let i = of / 2; i < 3; i++) { { x== "/"; 2.5 || \'\'; // \' "\n} lab : café > c; !+ /* ` */ ~ /* ` */ as( "http://x.y" ) / \'\\\'\'; } /* e */\n'
-   'var x /* // */ =- 10n;\nasync café /* ` */ => typeof /**/ ( /* ` */ ~\'it\\\'s // c\' ^ /* \' */ \'\'\n) /typeof /* / */ { "s": 1 // */\n}; /* e */\n+ /* " */ + /x*/ // /*\n==- - a(function *g(){ \'/*\'; async; } )/ /\\/*/; '
-   "async /* ' */ function // `x`\nh() { await - c;}\n\n( // c\nasync ) / /\\//u;\n// end\ntry /* ' */ {\n}\ncatch\n(e) { // `x`\nlet /* ` */ of =y( 1 //\n? //\n1 : 2.5)/ // */\n1 << 1;\n} /* e */\nconst { a, b: c } = x / 2;\n\n// end\n"
-   'export default function* () {}\n/(?:)/.test(s)\n /* e */\n-\n+ /* \' */ \'\'\n>> _q( { // c\na: 1 } )\n/ \'*/\' % function(a) /* " */ { "\\""; } / as ^ 1 - // `x`\n\'it\\\'s // c\' ,\n2.5 /* // */ <= of({\na: "/" } ) |\n( () =>\n2.5 ); '
-   '$z?.in;\nfor(x of of) // /*\n{ }\nwhile(café( x( 1) / 2.5 ?\n"http://x.y" ^ /**/ "\\"" // */\n: $z // \' "\n) /\n/\\//u in\ntypeof 1<( 1 )/ /* ` */ 1 < ( 2.5 )\n/ 2.5?\n(a, b) =>\n2.5 :_q /* " */ %\n2.5) { } void /* ` */ set\n\n// end\n'
-   'function f(a) { for (let i = of / 2; i < 3; i++) /* c */ {\n} /* " */ } /* e */\nif ( // */\n/[/\\]]/ in\nc( // c\n"\\""\n) /\n$z( c( \'it\\\'s // c\' ) / set) // \' "\n/ /* ` */ "x" ===\nas ) // \' "\n{ /* / */ const c =\'\\\'\'; /* c */ }\n'
-   'var get ={ m() {} // \' "\n}\n\n// end\nwhile (+ // */\na( //\n( /* / */ of( 2.5 /* " */ ) // `x`\n/ /* / */ 2.5 ) /1 // */\n- // */\n1 /**/ ) /\n/\\//u) { /* ` */ try{ // c\n(\ncafé ); ( /* c */ 1 ); // c\n} /* / */ catch (e) /* " */ { } } '
-   '[ ( \'/*\') / // c\ny /* \' */ ^ 1 // `x`\n|\n\'/*\' /* / */ < // /*\n`` << `\\n` ]\n /* e */\nasync function h () { await new of(\n_q( class extends c.d{ // c\nstatic y = /a\\/b/; } // */\n) /**/ / /\\//u ?? 1 | /**/ 2.5 * // `x`\n{ "s": 1 });}\n\n// end\n'
-   'async function ah() { for await (k of of / 2)\n2.5\n}\n if ( 10n ){ for (let i = of / 2; i < 3; i++) /* ` */ { /* " */ } // /*\n}\n// end\nfunction f /* ` */ (a) //\n{ return a== café( 2.5 ) / /* " */ \'/*\'; `${ typeof //\nb }{` &10n //\n+ 1 < a; }\n// end\n'
-   'async function ah() { for await (k of of / 2) { let // `x`\n_q =\n( "http://x.y" // \' "\n|| 2.5 ) /\n1 ? /* c */ y :1;\n}}\n\n// end\ndo // c\n{for (const k of b) /**/ while ("a\\\n//b") // c\n{ 2.5; 2.5; } "x"=== $z?.x\n* /x*/; } while // /*\n(/a/gi)\n /* e */\n'
-   'export default ( .5 ? 1 / set :\n( /* // */ \'\') /* " */ /\n1 // c\n+ café++/$z ) / /* c */ _q(function (a, b) { \'it\\\'s // c\'; } ) / /\\/*/ /* // */ + function *g(a) { /**/ };\n// end\n{ while (2.5 /* ` */ , 2.5 // */\n>> c) + 1 /**/ , -\n-"a\\\n//b"; }\n// end\n'
-   'export default function () {}\n/[/\\]]/.test(s)\n\n// end\ndo { for /* ` */ (let i = of / 2; i < 3; i++) // \' "\n{ } } // */\nwhile (function f(a) {\ntry {\nset; \'\'; } catch\n(e) {\n}})\n\n// end\nwhile /* ` */ (/a\\/b/g) { /* ` */ for\n(let i = 0; i < 2; i++){ } }\n// end\n'
-   'if ("x" ?2.5 /* \' */ +"x"\n: /* ` */ true < from\n|| 1 ^ "x" ^\n/\\//u\nin class extends (b){ m() {} /**/ }\n< + // */\nof /**/ ) for (let i = of / 2; i < 3; i++) {set /* c */ => /* \' */ ("a//b"> 2.5)\n } else for (const { a } of b)\n{ "//"\nin \'\'; "x" // /*\n, /* c */ x; /* // */ }\n'
-   "( - !\n- // c\nx === 1 /* / */ &2.5 /* // */ )\n/of( /[/\\]]/ // c\n*\n'\\'' ) /\n/\\//u\n< ! + ! '*/'instanceof /* c */ async;\n// end\nif /* c */ ( undefined ) { /* // */ const b /* ` */ =\nclass extends (b) { /* c */ m() {} } &\nfunction (){ 2.5;\n2.5; }\n } /* e */\nexport default /(?:)/\n\n// end\nclass // `x`\nK {}\n"
-   'delete "\\""; /* e */\nasync( typeof /* " */ 1 ? 1 || // c\n2.5^ "x": // \' "\nset( /* // */ "a\\\n//b" ??\n2.5 // \' "\n)/ x << // c\n1 ) / /\\/\\// /\n2.5 // /*\n+\na === "http://x.y" // /*\n|\n2.5 // \' "\n?!+ /* " */ class extends c.d // `x`\n{x = 1;\n}\n: new as( ! /* \' */ set ) >> /* \' */ (undefined ) /\ncafé( 1 ) /\nof\n\n'
-   'function f (a) { } while (get) { // /*\nb( (\nof( 1 ) // \' "\n/ /* ` */ 2.5 //\n) / // `x`\n- "x" ) / - - (\n\'*/\' ) / 1\nvoid 2.5 | /* / */ from + /* // */ ( 1 ); // `x`\n}\n// end\n(\n$z( // c\n1 %1 | from)/ !- y-- / /\\//u\n& // \' "\n`` ) / typeof // /*\n/[/\\]]/;\n// end\nexport default function () {} /a\\/b/g.test(s); '
-   '#!/usr/bin/env node\nwhile /**/ (c( -\nb(2.5 ) /* " */ / "//")\n/ /* ` */ function () { } | b( // \' "\n! + // `x`\n/a/gi) / 2.5)(\n2.5) // */\n/ // c\n2.5 // c\n? // c\nn1( /* c */ 1) // \' "\n/ \'\\\'\' :\n~2.5\n% /**/ x( delete //\n\'/*\' )\n/ get ? 2.5 //\n: from ? _q : set( // /*\nclass /* / */ { x = 1; }\n) / /\\//u; /* e */\n'
-   'lab : // /*\nasync.return;\ntypeof { /* / */ a } <= /* // */ (1 <<\'it\\\'s // c\' ) /* ` */ / /\\/\\// // c\n=== [ /**/ ( 2.5 + $z /* / */ & \'\' ? \'\\\'\' : 1 // c\n) // /*\n];\nasync function h\n(){ await "http://x.y";}\n\n// end\n+ + /* // */ `${ /* " */ get( [ //\n\'\' ] // `x`\n) / ( "\\"" ) } \' `\ninstanceof ! + /a\\/b/g\n\n// end\n'
-   'async function ah() { /**/ for await (const k of of / 2) // /*\n{ try // */\n{ // c\n2.5\n,\n2.5; // \' "\nasync -1; // /*\n}\ncatch\n(e) // /*\n{(2.5 ) / of;} switch (/(?:)/){\ncase //\n! /**/ [ /* c */ 1 ]: function f(a) { }\ndefault: /* // */ } /* ` */ }}\n\nclass K { // `x`\n} /* e */\nfor(let i = 0; i < 2; i++){\n}\n// end\n'
-   'lab /* c */ : `${ function f(a, b) {\n"http://x.y"; // /*\n2.5; // c\n} //\n/ n1 >> /**/ void 2.5 /* c */ }\\n \' `; /* e */\nexport default function () {}\n/\\//u.test(s);\n// end\nasync function ah() { for await (const k of of / 2) { /* // */ [ ( 1 // c\n? 1 :\n"a//b" ) ]; { // `x`\ntrue; // `x`\n+ - // c\n1; /* \' */ } }}\n\n'
-   'function f (){set; class K { m() {}} // c\nif( // */\n(a) => // `x`\n{ of;} )\'\\\'\' ,set;else y( 2.5 ) / "/"; /* c */ } // c\nfor /* / */ (let i = of / 2; i < 3; i++){ get => 2.5&& // `x`\n1;function // c\nf (a)\n{ /* " */ "http://x.y"; /* c */ } of ?? 1;\n}\nasync function ah() { //\nfor await (const k of b) { // c\n}}\n\n// end\n'
-   'export default as( { a: _q( café\n) // \' "\n/ b }\nin a( $z( set )\n/ 2.5) / "a//b" //\n=== 2.5 // /*\n+b ) / ! `{` // \' "\n/ \'*/\' < 2.5 // */\ninstanceof from\n /* e */\nasync function ah() { for await (const k of of / 2) { for (const k of of) { class K extends b { m() {} }; /* ` */ } for ([a, b] of b / 2) while (typeof // `x`\n2.5) b - \'*/\';}}\n '
-   'async /* // */ function h () {\nawait /* // */ `${ "/" }`;}\n /* e */\nexport default (\nb // c\n/ true- // \' "\ntypeof // \' "\n2.5 /* / */ | /* c */ \'*/\' <= //\ncafé &\n{...b} ) /* c */ / \'it\\\'s // c\'\n /* e */\nwhile\n(function f(a) { }) //\n- /* " */ -/[/\\]]/\n?? async(1) /\ncafé\n/ b( ( a ? 2.5 :"http://x.y"\n)/ /\\/*/ ) // c\n/+ - 2.5 ?"/" : of; /* e */\n'
-   '- // \' "\nc( (undefined /* // */ ) /**/ / // */\n1 , 1 ) /* / */ / //\nvoid 2.5>> /* " */ !- /* " */ $z > of(\nc(\n-\n+ // `x`\n\'*/\' +"//"\n) /* c */ / ( \'it\\\'s // c\' ) / /* " */ "http://x.y" % "a//b" /* // */ ) /{ a: $z(2.5 ) / 2.5 || new of(2.5 ) // /*\n};\nfor (let i = of / 2; i < 3; i++) { /* / */ }\nwhile(+ true)\n{ } /* e */\nexport default function* () {}\n/\\/*/.test(s)\n /* e */\n'
-   'export default café( { ...b} //\n) / (\ndelete delete y(\n1 ) // `x`\n/\nb\n) // /*\n/ /* " */ (\n"//" /* // */ ) % (\na ) / /* \' */ set++ / + /* " */ ( // */\n2.5 ) / 1\n /* e */\n! +class K extends b {  } // */\n/ .5 in /* / */ function f()\n{ // c\nfunction f () // `x`\n{ 1; //\nget; // c\n} // c\n}; /* e */\nwhile\n(2.5) { for /**/ (k of {}) for(var of of of) /* / */ \'\'=== 1; /* ` */ } /* e */\n0x1f; /* e */\n'
+   'label: { a; } /re/.test(s);\n\n// end\nwhile\n($z) continue\n/* c */ /\\//u.source; /* e */\nas( // */\n`${ /\\/*/}` /**/ )/ void /[/]/\n /* e */\n'
+   'for (let i = of / 2; i < 3; i++) ~ as( 1\n)\n/ 1 ? "//" // `x`\n? 2.5 : \'/*\' :\n- + \'*/\'^ void "a//b" &\'/*\' /* // */ instanceof 2.5; /* e */\n'
+   'class K { /* // */ m() {}}- /* " */ -/a/gi ^ /* ` */ ( \'\'\n) ?? ( 1 /**/ ) / 1 // \' "\n== [ "x" /* // */ ]\n /* e */\ndebugger\n/\\/*/\n\n// end\n'
+   'const async =! ! - ( "a//b"|| // c\n1 ); debugger\n/* c */ /\\/\\//.test(s); /* e */\nwhile\n(async) /* ` */ continue\n/[/\\]]/.test(s); /* e */\n'
+   'while (of) break\n// c\n/\\/\\//.source\n\n// end\nfunction f(a) { /* ` */ ( 1 >"/" ===/\\/*/ )\n/ 2.5\n- "/" // `x`\n- "http://x.y";async;}\n// end\n'
+   'while(/\\/\\//) { for (;;)break\n// c\n/\\/*/;}\n// end\nfunction //\nf (a){} { /**/ \'/*\' // */\ninstanceof "a\\\n//b" /* \' */ &&n1+ "//"; } /* e */\n'
+   'async function ah() { for await (k of of / 2) //\n{( of( `\\n\\n${ "//" }`) / - \'it\\\'s // c\')/ ( get || 2.5 ) //\n/ // \' "\n+ /* c */ 1;}}\n /* e */\n'
+   'void //\n/[/]/\ninstanceof null /* c */ in async( ! $z )\n/\n( // \' "\n- /* // */ + 2.5 ) ^ /* \' */ -\n+ // c\n( 2.5 //\n);\ndebugger\n// c\n/\\//u;\n// end\n'
+   'const //\nas =\nasync( 2.5 ) / /* c */ from == 1 ? 1 : n1 /* c */ ^ // /*\n( 2.5\n?1 :"http://x.y")/ 1 ? 2.5 :2.5 /* \' */ > // c\n-\n- /* ` */ /\\/*/; '
+   'while // /*\n($z) /* " */ break\n/\\/*/.test(s); async function ah() { for await (const k of of / 2) { /* " */ - +- -( /* // */ 2.5) / // \' "\nc\n }}\n '
+   '{ switch (+ + async-- / c) /* " */ { case (\n+ /* // */ c )/ n1("//" ) / café: debugger\n// c\n/\\/*/.test(s); default: } }\n// end\nconst from= // c\nas\n\n'
+   'while (a) continue\n/\\/\\//.test(s); /* e */\n{ // /*\nundefined;~\n- /* \' */ + // c\nof <"a\\\n//b"\n }\nwhile (get) continue\n/* c */ /\\/\\//.test(s)\n\n// end\n'
+   'while /* / */ (of) continue\n/* c */ /[/]/.source;\nclass K {\n} if( { a // */\n} ){ let $z ="//"; } /* e */\nfor\n(;;) /* // */ break\n// c\n/\\/*/.test(s); '
+   'typeof // c\nnull\n /* e */\nswitch // */\n(delete async.x) // */\n{ /* ` */ case n1?.of: debugger\n/(?:)/.source\n default: } /* e */\ndebugger\n// c\n/\\/\\//; '
+   '#!/usr/bin/env node\nfor /**/ (;;) continue\n/\\/\\//.test(s); /* e */\nwhile (y) break\n/* c */ /[/\\]]/\n export default class K extends b {} /x*/.test(s)\n '
+   "function f(a)\n{ //\n};\n// end\nthis;\n// end\nfor (let i = of / 2; i < 3; i++) { try { 1 ^ async; 2.5 == // c\n2.5; /**/ } catch (e) {'\\'' // `x`\n| '/*'; } } "
+   'for (const k of of / 2) /* ` */ while // */\n(`//`)lab : switch (1 + /* c */ 1) { /* \' */ case of(\nn1 // c\n) // c\n/ // */\n\'\': // \' "\n2.5 >\n2.5;default: //\n} '
+   'async function ah() { for await (k of of / 2) do { n1(`\\n${ //\nget }${ 1 /* // */ }` /* ` */ ) / typeof 2.5 //\n+ /* // */ true; // c\n} /**/ while(/a/gi)\n}\n '
+   "do /* / */ do { // */\n} while\n(_q( '\\'' / ! 1 ) / /a/gi);\nwhile (function f(a){ } ??\n( 0x1f\n) / class extends (b) { })\n\nfor(;;) /* c */ break\n/\\//u; /\\/*/; "
+   'for (const k of of / 2) if ( ~ ! /* ` */ + /* " */ -1) {var /* " */ y = ( // /*\n"a\\\n//b" // */\n) /n1\n + 2.5 === /**/ function(a, b) {\n}\n } //\nelse {}\n// end\n'
+   '{}\nwhile (get) // `x`\nbreak\n/\\/*/.test(s)\n\n// end\ndo { } while\n(+async ?? NaN /* / */ ==\n/x*/ ^ - _q ? (\'*/\' // \' "\n) / /* ` */ 2.5 /* // */ : y(\'\' ) / "/"); '
+   'class K { /**/ m() {}} async function ah() {for await (k of of / 2) /* " */ { let $z /* ` */ = 10n\ndo "x" instanceof\nget--/ \'/*\' == // `x`\n2.5\n while (n1); }}\n\n'
+   '[ set( b?.async /* / */ ) / ( function() /* \' */ { \'it\\\'s // c\'; // */\n} ) / ( 1 ) /* " */ * /* // */ +\n+ "//" ];\n// end\nfor (;;) continue\n/\\//u.test(s)\n\n// end\n'
+   'debugger\n/* c */ /x*/.source; /* e */\ndo { /* " */ [ 1 > \'/*\' + /* // */ - + /* ` */ 1 // */\n]; }while /* " */ (class extends c.d // /*\n{ x = 1; // c\n});\n// end\n'
+   'function // \' "\nf (a) {\ndo //\n{ } while (( // /*\n! /**/ + "http://x.y"))\n /* ` */ }lab : for (const k of of){ } lab : /* ` */ { } /* e */\ndebugger\n/\\/*/.test(s)\n\n'
+   'try { } catch (e) { ``; get( "a//b"\n) / ( ! async ) / set , "/"; } /\\/*/\n\n// end\nconst //\n$z= /* / */ -\n-\n/\\//u in /**/ 2.5 & /* ` */ from ? 1 // `x`\n=== 1 :\n"x"\n\n'
+   "async function ah() {\nfor await (const k of [/a/g]) /\\//u\n}\n - /* ` */ - /(?:)/ in [ /**/ '/*']&& - //\n+from( 2.5\n)/ 1\n\ntry{ /* / */ } // */\ncatch (e) { } { }\n// end\n"
+   'try { // `x`\nlet $z /* \' */ = "/"\n //\ny; } catch (e){ }\n// end\nif ( // `x`\n.5 )\n/[/\\]]/; try {{ /* c */ }\n} catch (e) { /* ` */ for (;;) // `x`\nbreak\n/\\//u.test(s)\n\n} '
+   'x = a ? {} : {} / 2;\n /* e */\nclass K{ static { } }; /* e */\nfor (const k of /a\\/b/g.exec(s)) { /* / */ for // `x`\n(;;) break\n/* c */ /\\/*/; }\n({ a } = b / 2);\n\n// end\n'
+   'async function ah() { for await (const k of of / 2) { while // \' "\n($z)break\n/[/]/.test(s)\n }}\n\nif ( + /[/]/) { while (class K extends b { // `x`\nx = 1; }){ } }\n// end\n'
+   '/a/gi // `x`\n% /[/\\]]/ << _q( delete // \' "\n\'it\\\'s // c\' /* \' */ ?? \'/*\' / 1)/ café( 1 ) // /*\n/ of ? //\n$z(of\n)/ //\n_q: (set ); debugger\n/* c */ /\\//u.test(s)\n\n// end\n'
+   'export default /* // */ typeof y ?\nclass extends (b) // \' "\n{ // /*\n } / /\\//u /* \' */ ? - "a//b" - _q: function(a) { // \' "\n1; /* " */ } /* // */ < typeof "//" : ~ _q\n\n'
+   'debugger\n/\\/\\//.test(s); export default /* / */ $z( this // \' "\n) / +` \' ${\ny( /* " */ 1 /* \' */ &\nn1 ) //\n/ //\ncafé++ //\n/1\n}`\n\n// end\nfor (const k of [/a/g]){\n}\n// end\n'
+   '#!/usr/bin/env node\n{}\n// end\nswitch(! (\n! +1\n== /**/ café-- / 2.5 ) /* / */ / /x*/) { case ( { a } // */\n) / from?.default: function // \' "\nf\n() //\n{ } default: }\n// end\n'
+   'for (;;) // `x`\nbreak\n/\\/\\//.source; /* e */\na?.return\n /* e */\n-\n+ - /* c */ + async(async ) /* // */ / b % /a/gi ?? // `x`\n_q( { a: 1 /**/ } + // \' "\nof,\n"http://x.y" )/ 1;\n'
+   'for (let i = of / 2; i < 3; i++) { try /* / */ {b(2.5) // \' "\n/ as; } /* c */ catch(e) { /**/ 2.5 * // */\n"//";} } export default async function () {}\n/\\/\\//.test(s)\n /* e */\n'
+   'for /* // */ (var of of of)\ntry{debugger\n// c\n/\\//u;\nclass /* c */ K // */\n{ m() {}} ( 2.5 );} // c\ncatch\n(e) {class K {m() {}} // c\n( async /* " */ ) / 1\n>>"/" ? 1 : café;\n} '
+   'debugger\n/\\//u.source\n `//${ /\\/*/ % ! /* // */ - 2.5 // `x`\nin /* \' */ 2.5 instanceof async // `x`\n&& "http://x.y" }`; export default function* () {} /a\\/b/g.test(s)\n /* e */\n'
+   'n1(\ncafé&& ( [\nof ] ) ? 2.5 + 1 +async : a( /* // */ "\\"" //\n==\n2.5 )\n/1 < $z // /*\n) / /* \' */ - +NaN ? { ...b } : .5 < of( new café( /* " */ /[/]/ ) // /*\n)/\n/\\/\\//; /* e */\n'
+   'for (;;)continue\n/\\/*/\n\n// end\nfor\n(x of of) { /* // */ !\n+ +2.5 / $z<= // c\n2.5\nif // c\n( /* // */ a( /**/ "/" ) / {[x]: 2 }\n) { } else of( `${ \'\\\'\'}` ) / \'\' /* / */ * 2.5\n } '
+   'export default /* // */ /\\/\\//\n\n// end\nlab : while // */\n(async( /**/ set( /* // */ (a, b)=> // \' "\nb // */\n) // */\n/\n`` ) /! // `x`\n- //\n+1) { while (a) continue\n// c\n/\\/*/;\n}\n'
+   'class // c\nK { m() {}}\nswitch (y( \'it\\\'s // c\' )\n/{ a: 2.5 , _q /* c */ }) // `x`\n{ case // c\n- // \' "\n+\n{\na: 1 } <=`$`:\nwhile (as) break\n/\\/\\//.test(s); default: /* ` */ }\n// end\n'
+   'async function ah() {for await (k of of / 2) // \' "\nwhile //\n(- - [true\n]) {\nfunction f(a) // \' "\n{}\nif ( \'/*\') "a\\\n//b"; else // `x`\n/\\/\\//;const x\n= + - -+ // /*\n2.5;}}\n /* e */\n'
+   'while (as) continue\n// c\n/x*/.test(s)\n\n// end\nexport default function () { // */\nfor (let i = of / 2; i < 3; i++) /* \' */ { /* ` */ "http://x.y"\n? \'it\\\'s // c\' /* \' */ : "x"; } };\n'
+   'for(of of /x/) while (b)continue\n/\\//u.source;\nfunction f (){ ( (\n1 // \' "\n- /* // */ 1 ) /* c */ /(get )\n) /* \' */ / /**/ this\n& /* // */ from;\n}for /* // */ (of of /x/) /* " */ {}\n'
+   '( ( // */\n-+ //\nNaN /* ` */ ) // `x`\n/\n~ 1 / [ 1 ] /* ` */ ? ( /* " */ get )/ ( - // c\n+ x )/ "a\\\n//b"| // `x`\n1 : (a)=>( 0 )\n/ /\\//u // */\n) /\nclass K { static y = /a\\/b/; }; /* e */\n'
+   '#!/usr/bin/env node\na ||`` % typeof /* / */ 2.5 || "x"\n== ( "http://x.y") /\n"/" <= /* / */ ( \'it\\\'s // c\' ) / /* " */ "a//b"\n for\n(let i = of / 2; i < 3; i++) // /*\n{ /* // */ }\n// end\n'
+   'while(async)continue\n// c\n/x*/.source\n /* e */\nfunction* gen() {yield (\nthis );yield ( _q( 2.5 >> "x"\n) / /\\//u /* ` */ )+ 10n // c\n? \'/*\' : 0 /* / */ ^\nfunction *g(a, b) { };}\n /* e */\n'
+   'async function ah() { // `x`\nfor await (const k of of / 2) { try{\n( // \' "\n"x" // c\n) /**/ / 2.5; // `x`\n} catch (e) /* " */ {\'/*\'; + 2.5;} }}\n\n// end\nfor\n(;;)\nbreak\n/\\/*/.source\n\n// end\n'
+   'function* gen() { yield // c\n(! /* " */ + // c\n_q | // */\n"a\\\n//b" | 1\n& ( "http://x.y" ) // /*\n/ // c\n$z )/ `{`\n}\n /* e */\ntry { /* / */ for (;;)\nbreak\n// c\n/\\/\\//; // /*\n} catch (e)\n{ } '
+   'for (of of x) for (let i = of / 2; i < 3; i++) switch (( /* " */ ~\n1 ) / async( /* / */ $z /* " */ )\n/ get) {\ncase async x => \'/*\' == /* c */ - + // `x`\n1: /* ` */ /\\/\\//; default:} /* e */\n'
+   'debugger\n/\\/*/.source; /* e */\nfor /* / */ (;;)continue\n/\\/*/.source\n /* e */\nclass // /*\nK { m() {}}\nwhile // */\n(1 ^ // /*\n( /**/ - - y )\n/ "http://x.y" /* / */ && // */\n"a//b") {\n}\n// end\n'
+   'function f() { } /* e */\nfunction* gen() { yield \'it\\\'s // c\' ^ "/";yield ! /[/\\]]/;}\n /* e */\nof(\nn1(! - /**/ 1 | 1 == /* / */ ! - 1 ) /\ndelete ( //\n1 /* / */ & 2.5 ) ) / // c\n/\\/\\//\n\n// end\n'
+   "for (;;)\ncontinue\n/* c */ /\\/\\//.test(s);\n// end\nexport default class K extends b {}\n/x*/.test(s);\n// end\n~c( _q) //\n/ from == /* ' */ '' /**/ < NaN /* c */ ??void /* / */ 'it\\'s // c'\n /* e */\n"
+   'while (set)\ncontinue\n/\\/\\//.test(s); lab\n: if ( class extends (b) // /*\n{  /* \' */ }) if (\n10n\n) {$z-- /\n"x"; } else do // c\nset( async )/ get;while /* c */ ("x"); for(;;)continue\n/a/gi;\n// end\n'
+   'while (! + // */\n`` <\ncafé( c ) // `x`\n/ "a\\\n//b" /* / */ ?? n1 /* c */ === // /*\n"//") // c\nswitch (`\\n`){case $z( y(\n( _q ) / "\\"" ) ) /~ + "/": // `x`\ndebugger\n/\\/*/; default: // */\n}\n// end\n'
+   'switch ((a, b) => {x?.class; /* \' */ }) { case ~ /\\/*/ /* / */ >> \'\\\'\'\n? 1 // /*\n: from\n? ("a//b" ) /"a//b" : // /*\na-- / //\n"\\"" / "/"* /* // */ 2.5: // */\nlab\n: + + /\\/\\//; default: } /* e */\n'
+   'café( of ) // `x`\n/set(\ntypeof 1 ) / /* c */ ( \'\\\'\' // /*\n) > "/" ? /* " */ 2.5 :\'\' // */\n| + + /* c */ async++ / 0x1f; for ([a, b] of b / 2)while(y) continue\n/\\/*/.test(s)\n /* e */\n/a/gi;\n// end\n'
+   'debugger\n/x*/; /* e */\nif( /[/\\]]/ ) ! +b.return++\n/ // c\n1\n> a( /* ` */ 1\n) // c\n/ //\n"\\"" ^ /* \' */ class extends c.d { // `x`\n };\n// end\nexport default class K extends b {} /x*/.test(s)\n\n// end\n'
+   'function f (a)\n{\nfor (let i = of / 2; i < 3; i++) do // c\n2.5 // `x`\n> \'it\\\'s // c\'; while (from); //\n} export default function () {}\n/(?:)/.test(s); let a = void +\n+ // \' "\n{ a } ^ void 1\n\n// end\n'
+   "let as =\n''; /* e */\nfor // `x`\n(of of /x/) async y=>(`${ class K extends b { \n} }\\${`)\n\n// end\nfor /**/ (;;) // /*\ncontinue\n// c\n/\\//u.source\n\n// end\nexport default class {} /\\//u.test(s)\n /* e */\n"
+   'if( of( a( /* \' */ "a\\\n//b" === 2.5)\n/ { ...b }\n,\nvoid [ /* / */ 2.5 ] //\n) /* / */ / /\\/*/\n) // /*\nwhile(as?.typeof)switch(()=> /**/ {}) { case // `x`\n"x": /* c */ "a//b"\n??2.5 , 2.5 / y\n default:}\n'
+   'for (;;) continue\n/\\/*/; export default function () {}\n/a\\/b/g.test(s)\n\n// end\nfunction f // */\n(a) { (a, b) =>{ /* c */ };switch (delete ``) { case undefined: // `x`\n[ //\n`\\n\\${` ]; default: /* ` */ }} '
+   'while (set) continue\n/\\/*/.test(s)\n\nif // \' "\n(delete as( /* ` */ 2.5 ) / 2.5& // c\nclass { m() {} // `x`\n}\n| { a: - + //\n\'*/\' || /* c */ 2.5\n|| /* c */ 1 } ) // `x`\n{ lab // /*\n:\n!\n+ 2.5 & 2.5; // \' "\n}\n'
+   "typeof /a\\/b/g; try {for (;;) break\n/* c */ /(?:)/\n } /* ` */ catch\n(e) {} function f\n(a){ if (a\n&& a ? !+ // `x`\n1 : _q /**/ ) async( /* ' */ 0 ) / /\\/\\//; else as & 1 ?\n2.5 /* // */ ? 1 : 1: 2.5\n /* ` */ }\n"
+   '~set(\n+ - /a\\/b/g )/[ "\\""]\n, // */\nx( y( // c\n\'\' ) // /*\n/1) //\n/ // */\ncafé?.default & void 1 - /* \' */ 1<= // \' "\n"a\\\n//b";\n// end\nasync function ah() { // \' "\nfor await (const k of of / 2) //\n{\n}}\n\n// end\n'
+   'for (;;)continue\n/\\//u.source\n\n// end\nif (- "a//b" ) { } /* e */\nasync function ah() { /* / */ for await (const k of b) { try {}catch //\n(e){!\n- 1; /* ` */ }\n}}\n /* e */\nfor(;;) continue\n/* c */ /\\//u;\n// end\n'
+   'for (const { a } of b) { } /* e */\nfor (;;)\nbreak\n/\\/\\//\n if /**/ (\n( /(?:)/ && /* " */ `${ 2.5}\\n${ 2.5}`) // `x`\n/ _q++ / from++\n/ ! + \'\' in\n! + 2.5 <= 2.5| function f(a) /* \' */ { // c\n"a//b"; 2.5; } )\n/\\/*/; '
+   "/a/gi\n|| (2.5 /* ' */ ? '\\'' : /* c */ get // `x`\n)& set ? b : ! typeof ! + //\n1 /* ' */ *\n1;\nlabel: { a; } /re/.test(s);\n /* e */\nexport default function () {}\n/[/]/.test(s)\n /* e */\ndebugger\n// c\n/\\//u\n\n// end\n"
+   'async function ah() { for await (const k of /a\\/b/g.exec(s)) { _q( /* / */ [c ? 2.5 : // \' "\n"/"] //\n) /* \' */ /\n/\\//u; this;\n}}\n debugger\n// c\n/\\/*/.source;\nexport default function () {}\n/a/gi.test(s);\n// end\n{ }\n'
+   "#!/usr/bin/env node\nexport default y; /* e */\nlabel: { a; } /re/.test(s);\n /* e */\ndebugger\n/* c */ /\\//u\n\n{ ( void 1 >> 2.5 ) /\nfunction *g() { '/*'; 2.5; } , (of )\n/1;class K extends b {\nm() {}}; /* ' */ }\n// end\n"
+   'lab : { }if ( `` /* " */ ) /* \' */ if ( {\n"s": 1 // */\n}) _q<=\'\'; while(of) break\n/\\/*/; /* e */\nconst // c\n_q =\n( `` ) // /*\n/ function f(a){\n} << -b //\n> ( // \' "\n2.5 /* // */ | //\n"\\"" // \' "\n) / // `x`\nx?.async; '
+   '#!/usr/bin/env node\nasync function ah() { for await (const k of of / 2) if ( true ) /* \' */ if (x( // /*\n0x1f // `x`\n) /* / */ / // c\n\'\\\'\' instanceof _q ===new from( "http://x.y") ) { lab: c( // \' "\n2.5 ) / 2.5; }}\n '
+   '( // /*\n2.5 ) /{ a: 1 }\n&&+ + + /* " */ async /* / */ ^ /* \' */ !+ /* / */ 1\n if // /*\n(\n( // /*\n.5\n) /of(\nfrom( 1? 2.5 :\n\'/*\' ) / ( 1)\n/ 1\n) / set( +2.5 )\n/2.5 ? "a\\\n//b" :2.5) while (of) continue\n// c\n/\\/*/;\n// end\n'
+   'of.async;\n// end\nfunction f () { // `x`\ndebugger\n/* c */ /\\/*/.source\n function f // */\n(a) /* // */ { 2.5; !\n+ n1; }} debugger\n/\\/*/;\nasync function ah() { for await (k of of / 2) if( undefined // */\n)\n{ }}\n /* e */\n'
+   'for (;;) break\n/\\/\\//.test(s);\n// end\n~ y(\n( ! \'\\\'\') /void async)/ // \' "\n2.5 ?"//" : "a\\\n//b" ?\n1 === 2.5 /* // */ :1\n,\n"a\\\n//b"% .5 in as( new get(get( 2.5 // `x`\n) / // c\n2.5\n) /* c */ ) /* " */ / // c\n\'it\\\'s // c\';\n'
+   '#!/usr/bin/env node\nlab /* " */ : /* \' */ for /* " */ (let i = of / 2; i < 3; i++) { if (1 & 2.5 ) "x" << 2.5; else `${ 2.5 }{a`; const // /*\ncafé = $z(\nn1 )/ /* // */ 2.5\n } export default function () {} /\\/*/.test(s)\n\n'
+   'x( "a\\\n//b" // c\n? // */\n-\na.of /* / */ >> /* ` */ 2.5 - a // c\n: (\n~ 1 ) /* ` */ / from / n1?.default % /[/]/ ) / async.in;\n// end\nif (~ { [x]: 2 } ) {for(;;) break\n/\\/*/.test(s); for\n(const k of of) { /* c */ } /* / */ }\n'
+   'const a = + +2.5? x\n: 1 > void "\\"" /* ` */ < a( "/" instanceof\nof )\n async function ah() {for await (k of of / 2) /* " */ { }}\n lab :!\n- /(?:)/^ // c\n$z( // `x`\n!- 2.5 -2.5 /* ` */ ) /**/ / + /* // */ "http://x.y"\n\n// end\n'
+   'let c = async _q => /* / */ (( - /* // */ $z( café ) /\n"/" // */\n) / /\\/*/);\n// end\ndo { /* " */ }\nwhile ({  } /* c */ && function (a, b) { ( //\n1 )/ /* " */ \'\';}); /* e */\nexport default async function () {} /\\/*/.test(s)\n '
+   '#!/usr/bin/env node\nfunction /* " */ f(a) // `x`\n{ const get = (\nb ? 2.5 :\n2.5 /* " */ )\n/ 2.5\n&\n2.5;return // */\n!+ // */\n\'*/\';} /* \' */ ( //\n(\n- "http://x.y" ) ||from--/ /**/ 1<= async\n&& 1 ); for(;;)break\n/\\//u.source;\n// end\n'
+   '( typeof /* " */ "/" // c\n); /* e */\nwhile (! ! // /*\nclass K extends b{ /* " */ x = 1; }/ ( 1e3\n)) { /**/ for\n(let i = of / 2; i < 3; i++) /* c */ { } } class /* // */ K { /* c */ }for (;;) continue\n/* c */ /(?:)/.source\n\n// end\n'
+   '#!/usr/bin/env node\n+ + (set+ /* \' */ 2.5 , // \' "\n1 )/ { /* c */ m() {} } == // /*\nfunction() { /* ` */ for (;;) break\n/[/]/.source\ndebugger\n// c\n/a/gi.source\n // `x`\n}\n export default /\\/\\//;\nfor (;;) break\n/* c */ /[/]/.source; '
+   'async function // */\nh() /* " */ {await - - $z(c instanceof // `x`\n\'it\\\'s // c\' <="a\\\n//b"\n<= 2.5 ) / `/*`&& "\\"";}\n\n// end\ndebugger\n/* c */ /[/]/;\nexport default function* () {}\n/[/\\]]/.test(s)\n for (;;) break\n/\\//u.test(s);\n// end\n'
+   'while (/a\\/b/g) { } /* e */\n! /\\//u <= (\n! - \'*/\' ) /* \' */ instanceof ` \' ${ 2.5 }\\n` << \'*/\' === 2.5;\nlab /* \' */ : debugger\n/x*/; /* e */\nfor (const { a } of b)lab :!typeof /* ` */ c-- / 2.5 ?? 2.5\n? ( 2.5 )\n/\nset : get(\'*/\') / "\\"";\n'
+   'function f({ a }) {}\n /* e */\nasync function h /* // */ ()\n{ await { [x]: 2} / + -+- // `x`\n1 // `x`\n=== ( _q) /1\n< as( typeof 2.5|| - // c\n- 2.5 // \' "\n/ ( /* // */ b\n== 1 ) )\n/ ( void !-get ) / a( 1 /* \' */ * 1 ) / //\n( 1 );}\n /* e */\n'
+   'a( ( //\nc( c )/ // /*\n"/" ) /\n/\\/\\// & /[/]/ ) /class{ static y = /a\\/b/; } ??{ a\n}\n\nvoid /* // */ .5 ? // /*\nasync n1=>(1)\n: ( 1 /* c */ ) / c /* \' */ <=- - 1 // `x`\n|| 1 < /* " */ { a: 1}\n /* e */\nexport default class {} /\\/\\//.test(s);\n'
+   'export default class K extends b {} /\\/*/.test(s);\ndo { // \' "\nwhile(+ n1(1 ) / //\n"//") debugger\n/\\/*/.source;switch (~ 1 * /* " */ as) // */\n{ /* ` */ case async a =>\n("\\"" ==2.5): - + // \' "\ny& 2.5;\ndefault: } } while // /*\n(of?.async); '
+   'debugger\n/\\/*/.source;\nlab :\n{ } do { class K{\nstatic { } }; } while /* c */ ([ // /*\n1 <= //\n2.5 ]);\n// end\nfor (const k of of / 2) { // `x`\nconst //\nset = /* " */ - + 1 in /**/ \'\\\'\'; let y=b( // */\n( x )\n) / // c\n( 1)\n // /*\n} 0x1f; /* e */\n'
+   'async function ah() { for await (const k of [/a/g]) {}}\n /* e */\nfunction* gen() { //\nyield 2.5;}\n while (.5) for (of of /x/) x( café( café &1 ) /* ` */ / 2.5\n? /* ` */ "//":"http://x.y" ) / café\n\nfor (const k of of / 2) //\nvar from ={"s": 1\n}\n\n'
+   'for // `x`\n([a, b] of b / 2){ - // `x`\ndelete 1? "/" ?? async :c\n+\n$z; debugger\n// c\n/(?:)/;}\n// end\nfor (let i = of / 2; i < 3; i++) // \' "\nif //\n( c - /* ` */ undefined instanceof /a\\/b/g // c\n) { while\n(get) break\n// c\n/\\/*/.source; }\n// end\n'
+   'try //\n{ } /**/ catch(e) { }\n// end\nconst y = // `x`\ntypeof of\n/ "a\\\n//b" ? y ?"a//b" :2.5 : + + a || // c\n{a: 1 }\n\nexport default from( + \'\\\'\' // c\n> ! 1== 2.5 ?async /* c */ : b *\n\'\' - "http://x.y" >> set // \' "\n) / // \' "\n+ + as; let x = [ c ]\n '
+   'try /* ` */ { debugger\n/\\/\\//.test(s)\n // \' "\nlet /* \' */ y /* / */ = // /*\n( y-- / 1 /* \' */ ) / 2.5 > 2.5\n} catch /* / */ (e) { try {\n$z in "a\\\n//b";"a\\\n//b" && \'\';} catch\n(e) { y; }} export default class {} /x*/.test(s)\n /* e */\n!\n/(?:)/\n\n// end\n'
+   'debugger\n// c\n/\\/*/\n\n!\n+ (\n+- `/*${ /**/ n1}${\n"x"}` ) // c\n? class K extends b{ // */\n /* / */ } /* \' */ : function *g(a, b) { /* c */ switch // \' "\n(c( 1) / // /*\n1) { /* \' */ case //\n/a/gi: //\n/[/\\]]/; default: }if( 1 <= 2.5 ) async== 1;}\n\n// end\n'
+   "class K /* // */ { m() {}} /* ` */ while // */\n(b) break\n/* c */ /a\\/b/g; /* e */\nfrom( new set( from( /\\/*/\n) / - + '/*' /**/ ) // /*\n? c( (/[/]/ )/ /* ` */ typeof 1\n) / /(?:)/ : - 1 /* / */ & 1 >> 1 == 2.5 ) //\\//u\n\ndebugger\n/* c */ /\\/\\//;\n// end\n"
+   'try {const as = // \' "\n( as( /* c */ set ) / /**/ "//" )/ c /**/ in café; { 2.5\n?1 :\n\'\';} for\n(const k of of / 2) {"//"; as; } } catch (e) { /* \' */ while\n((a, b) =>\n("a\\\n//b" // */\n)) {} { } } /* e */\nasync function h () { await // \' "\n! n1;}\n\n// end\n'
+   'do {try{ "a//b" &2.5; `\\${${ 1 // */\n}`; } catch (e){\n! -\'\\\'\';\n(1\n) / /* \' */ y; }} while\n(b <</\\//u);\n[-\n+ class{ /* // */ x = 1; }\n+ // `x`\n"/" ];\n// end\nlab : /* \' */ while (async) break\n/\\//u.test(s)\n\nwhile (café) break\n/* c */ /x*/.source\n\n// end\n'
+   'var x\n= /* c */ /\\//u ? - // \' "\n- /* \' */ a( // `x`\nset) /\n2.5:1 instanceof /* c */ 2.5 ? - + 1 : NaN-- / ! /* " */ -$z\n debugger\n/\\/\\//.test(s); /* e */\nfunction // /*\nf () /* ` */ {+ - y( - 2.5 /* ` */ )\n/ as| 1; } class /* c */ K /* " */ { } /* e */\n'
+   '#!/usr/bin/env node\n"a\\\n//b" ? NaN:c( 1e3? 1 // */\n& /**/ 2.5 : ( // c\nasync //\n) /"a\\\n//b" +async ? \'\\\'\' : 2.5 ==\n+ - \'it\\\'s // c\' ) / + // `x`\n+ /* ` */ `$` + async; /* e */\ndo (() => undefined\n); // c\nwhile (/\\/\\// % /[/\\]]/)\n\ndebugger\n/* c */ /\\/\\//;\n'
+   'switch (_q?.class) { case /(?:)/: /* c */ for // */\n(let i = of / 2; i < 3; i++) { switch (from?.of) /* ` */ {case as: /* / */ x // c\ninstanceof\nx; default: }\n}default: } /* e */\n! /* // */ 1 ? 2.5 :1 * - - \'*/\' ||2.5 > "a//b" - /\\//u & ! 1 in\n1 in - from; '
+   'export default /* ` */ set( async )\n/\n{ // /*\na: 1 /* \' */ }\n\n{while // c\n(\'*/\' + 2.5 /* / */ <= [ \'/*\' /* c */ ]) // c\n( 1) instanceof /[/]/; } if ( /\\/\\// ) + - x ?? "/" | 2.5?? 1\n else debugger\n// c\n/\\//u\n /* e */\nfunction* gen() { yield /* \' */ {  }\n}\n '
+   'if /* / */ ( void 1e3 )n1( +\n( $z\n) / \'it\\\'s // c\' /* " */ ? + - `${ x } \' {` : from( function() { } ) / 2.5 /* c */ ==\n"x" ) / /a/gi\n "http://x.y";\n// end\n{ /* c */ lab : + -! - 2.5; for (of of /x/) for(k of {}) // `x`\n{ get; } } while(async)\nbreak\n// c\n/\\//u; '
+   '_q;\nwhile\n(a) continue\n/* c */ /\\/\\//.source\n\n// end\nexport default // c\nas( /* \' */ 2.5 instanceof of && "\\"" //\n|| 1 in // c\n(1)/ /**/ a-- /**/ /x("a\\\n//b" /* ` */ ) / 1 // `x`\n) /as- `\\n` * // c\nb( /**/ 2.5?1\n: 1 )/ - _q\n<= (1 ) / "\\"" & /* \' */ 2.5 && 1\n /* e */\n'
+   'if (typeof /* \' */ as(\n+\n- // /*\n2.5 ? /* \' */ 2.5 : "//" ) /* \' */ ) - //\n\'*/\' in\nn1 >> //\n- // `x`\n2.5 , // c\n"//";\n// end\n{ /* // */ for // \' "\n(;;) break\n/[/\\]]/; } while (x) continue\n/\\/\\//.source\n lab : for\n(;;)\n{1 <= 1 >> class extends c.d { /* / */ x = 1;}\n } '
+   'async function ah() {\nfor await (k of of / 2) // `x`\n`` /* " */ - + - ( 2.5 instanceof 2.5 //\n) // /*\n/ /a\\/b/g /* " */ ^ 1 <="/" > 1 / // c\n2.5\n}\n /* e */\nof( () => _q?.typeof\n) / // `x`\n"http://x.y"?-as /* ` */ : /a/gi; a\n\n// end\nconst { a = /x/.source } = b;\n\n// end\n'
+   'try {}catch (e) {\nvar as // \' "\n= typeof "\\""% "http://x.y"; for // \' "\n(const k of of / 2) // \' "\n{ 1 /2.5;\n1, /* " */ as; // c\n}} /* e */\nfunction* gen() { // */\nyield - // \' "\n+ ( ( // \' "\n1 <\n\'/*\' /* ` */ <="a//b" ? 2.5 : set )\n/ /**/ n1.of // /*\n)/ - -\n`{${ as => /* ` */ 1}/*`;}\n\n'
+   'async function ah() { for await (const k of b) // \' "\n{ }}\n try { /* c */ let as //\n= class extends c.d { m() {} }\n } catch(e){ a(\n( 2.5)/ // \' "\ny )/ void 2.5 |\n/\\/*/; function f\n(a) { delete /* / */ 1; `${\n2.5 }`; } \'/*\' / 2.5 // */\n|as; /* / */ } for (let i = of / 2; i < 3; i++){} /* e */\n'
+   'for /* / */ (;;)continue\n/* c */ /\\/*/.test(s);\nasync function h() // \' "\n{ await - - "\\"" % ! // */\n+ 2.5?x /* c */ ==\nb( 2.5 ) : \'*/\'\n===_q?\n2.5\n: \'\'\n^ ! + 1 %\n- "a\\\n//b"\n<< 2.5 == 2.5 /* // */ in 2.5 /* ` */ / a?\nclass K{ // `x`\nm() {} } : ( "a\\\n//b" ) // /*\n/ $z| /\\/*/ <=\n1\nin\nof-- / 0;}\n '
+   'export default ( /* " */ true )/\n/\\/\\//\n\n// end\nclass // */\nK\n{ }\n// end\n{\nvar // /*\n_q= b( 1e3\n) / /* \' */ 2.5 & /* c */ as\n\n! as( ! /* ` */ 1 ) /( \'\\\'\' )/ "a\\\n//b"; /* " */ } while (+ // \' "\n- /* c */ + + /* " */ x |\'\')if\n( `` ) /a\\/b/g\n /**/ else if (( n1 /* " */ )) set;\nelse 2.5>> /* c */ 1;\n// end\n'
+   'for ([a, b] of b / 2) { // \' "\ntry { } //\ncatch // */\n(e) { } while //\n(class extends (b) {static { } }) 1 // */\n& // `x`\n2.5; } /* e */\nfunction f (a) // \' "\n{ for (var of of of) /* c */ { ("a\\\n//b" ) / "/"; /* \' */ } // /*\nwhile ({ m() {}\n})\n{/[/]/; 2.5\n||\n1; }} for (;;) continue\n/* c */ /\\/*/\n\n// end\n'
+   '{if /* " */ ( /* \' */ $z( /* \' */ 2.5 ) >>a( "a//b" /* / */ )/ /* " */ 1 ) // /*\n{"/"* 2.5; 2.5?? "x"; } else NaN\n { + /* \' */ + n1; }try { }catch\n(e) {} }\nfunction f\n(a) { // */\n-\n( 1 ) / "a\\\n//b"=== /\\/*/ ??(2.5 //\n);} while (_q) /**/ break\n/a\\/b/g.source; /* e */\nfor /* c */ (;;) break\n/* c */ /\\/\\//; '
+   'export default ! function *g(a){do 1 -\n\'*/\';\nwhile\n(( // c\n"//" )\n/ c); for // `x`\n(let i = of / 2; i < 3; i++) // /*\n"a\\\n//b" || /* // */ "a//b"; // `x`\n}\n /* e */\nwhile(c) /* c */ { if ( 2.5 <<\nset++ // \' "\n/ // c\nas ){ get /* // */ ? 2.5 :\n"a//b"; } else if\n(\n1 /* // */ / // \' "\n"x") {\n_q; "a//b"; //\n}} '
+   'do /* " */ {\n/\\//u\n } // `x`\nwhile\n(( class extends c.d // /*\n{m() {}} // */\n&& ` \' ` ? 1 === 2.5\n: get( 1 )/\n2.5 ) / ! - /* // */ \'it\\\'s // c\' || "//" ? typeof y // /*\n? 1 :\'\' :b((n1 ) /1\n) // c\n/ /* ` */ 2.5 /* c */ - 1)\n\n// end\nfor (const k of of / 2){ // c\n() => \'/*\';\n{ "/";} true; } export default "/"\n\n'
+   'switch(c){ case ( delete void 2.5 // */\n?( /* \' */ b )\n/ 2.5: // `x`\n2.5 <= 1 /* \' */ ) /\n_q>> café % 2.5 // c\n? \'*/\'/b >> c\n: $z /* c */ < "\\""< ( 2.5) /* c */ / c: { }\ndefault: } /* e */\nwhile (x?.in){ /* c */ for /**/ (const k of of / 2) try { a; 1; /* \' */ } /* \' */ catch (e){ /**/ 1; 1; /* c */ } }\n// end\n'
+   'for (;;) //\nbreak\n// c\n/\\/*/.source;\n// end\nfunction f (a) /* // */ {\n}\nlet café = ( !- /* / */ get /* / */ ) / "a\\\n//b" ?\n- class extends (b){ } : get(n1-- /\'it\\\'s // c\'\n)/ /* \' */ ( /* \' */ 1 ) / café /* // */ %\nas.class\n\n// end\nfor (const k of of / 2) {do // c\n{ 2.5; "/" /**/ | \'/*\'; } while (typeof 1 | 2.5)\n } '
+   'class // \' "\nK { m() {}}\nfor (x of of) { debugger\n/* c */ /\\//u.test(s); try\n{"x" /* \' */ ,\n2.5; }catch\n(e)\n{ // c\n} } switch (from => a.return)\n{case [ _q--/ "x" == class extends c.d { x = 1; /* \' */ } / // */\n( /\\/\\// )/ // */\n+ + from // */\n]: function /* / */ f (a) {\n}\ndefault: }\n// end\nexport default x\n /* e */\n'
+   'do { for // \' "\n(;;)\nbreak\n/* c */ /\\//u\n // \' "\nx({ "s": 1 }\n); } while /* " */ (!"a\\\n//b" >> 1 ^ 1 || // c\n2.5 & x >> of ?( _q\n)\n:\n! - // /*\n"\\"");\n! + a-- /function f(){ for\n(const k of of) { }\n! _q-- /1; // */\n}; /* e */\nconst //\n_q = + /* " */ +\n+ +2.5 ? 2.5\n<<\ny : 1 ?? /* \' */ \'\' & - -\n10n\n /* e */\nclass K {} /* e */\n'
+   'export default (\na( 1\n)\n/ 1 in // c\n( 2.5 ) ?? NaN / { get a() { return 1 } } ,( /* / */ { a: 1 } // */\n) /* ` */ )\n try {debugger\n/* c */ /\\//u.test(s)\n\nget; } catch (e) // */\n{ (\n/[/]/ )/ // c\nasync(2.5 ) /* ` */ / // c\nb=== /* " */ _q( // /*\nb ) / // c\n_q; // `x`\ntypeof /* ` */ b( // \' "\n1 > // /*\n1 ) /\n"a//b" ?as : 2.5\n }\n// end\n'
+   'async function h () {await (/\\/*/ // /*\n);}\n\nwhile (from) break\n// c\n/a\\/b/g.source\n\n// end\nfunction* gen() { yield /* ` */ ( [ 1\n] )\n| /* " */ + + // \' "\nof( // */\n\'*/\' ) / c++ / /* " */ (\n[ b ] && ( // `x`\n1 )\n) /* \' */ / typeof b++ /* ` */ / /\\/*/ , ( async get => \'/*\' +\n2.5 >>async ) /get(2.5 ) /\n"//" >> //\n`\\n`;yield a?.return;}\n '
+   'const café = function () /* // */ { "http://x.y"instanceof // `x`\n1 // */\n?\n1 /* \' */ && // c\nset: /* " */ - from\n }\n\n// end\nlab : { while (2.5 +set) { /* c */ } // `x`\nfor(let i = of / 2; i < 3; i++) { /* / */ 2.5;\n}\n} /* e */\nclass K // */\n{ }\nfor (const k of /a\\/b/g.exec(s))\ndo // c\n{\n{\nof; /* c */ }\nb; }\nwhile /* c */ (x)\n /* e */\n'
+   '#!/usr/bin/env node\n/\\/*/ || n1 << /* // */ 1 /* c */ >> 2.5 //\n? /**/ 1 : 1 || x?.in /* / */ ? "\\"" // \' "\n: "\\"" /**/ || 2.5 , of? 1 :"/" // `x`\n=== // */\ntypeof get || /**/ as ? // c\n+ `${ 2.5 ==1\n}${ set--/ /* / */ "\\"" }${ 0x1f }` /* \' */ : ( /**/ void { [x]: 2 /* ` */ }) / /x*/ // c\n?\ntypeof /* // */ 2.5 :( set ) / 2.5;\n// end\nexport default - - /**/ _q; '
+   'export default function() { ! - + + /* " */ 2.5; } instanceoftypeof ( /a/gi +\n{\n[x]: 2 /**/ } /* // */ );\n{ while (- - "\\"" >> /* / */ 1 // /*\n< 1)\n{ // */\n!+\n\'/*\'; }typeof 2.5 /* \' */ ?\nget( 2.5)/ x: \'*/\'<<1 instanceof ( /**/ 0x1f\n) /* / */ /"\\"" >>1;}\nvar of = // /*\nfunction f(a, b) // `x`\n{ } /* ` */ >>\nof/ { get a() { return 1 } //\n} | ! /* " */ +! + n1;\n// end\n'
+   'async function ah() { /* \' */ for await (const k of of / 2) // c\n{ // /*\n}}\n\nfor // `x`\n(x of of) { typeof // /*\n1 ? // \' "\n1: // c\n"/" ? + - void 2.5\n:\n+\n+café in // /*\n1; function /* c */ f() { /* \' */ as( 2.5)/ 2.5; } } /* e */\ntry /**/ { } // */\ncatch (e) {}\nlab : void `//` ? \'/*\' ? get : 1: delete /* / */ 1 < (( "\\"" //\n? // /*\n2.5 // \' "\n: /* ` */ 2.5 )\n/ 1 > 1\n);\n'
+   'async function ah() { for await (const k of [/a/g]) if ( //\n+ ( 1 ) / 2.5 /* / */ >> async++ /( \'*/\' /**/ ) / 1 | async(\nof )\n/ "x" ? /**/ `\\n`:\n/x*/ ) // \' "\n{ /* ` */ class // `x`\nK { /* // */ m() {}} } // \' "\nelse while (( c , "a//b" ) // /*\n/ "//" ?? 1\n<1 /* " */ ??1 ?+ + 2.5: delete "http://x.y") { // `x`\ndebugger\n// c\n/\\/\\//.source\n }}\n /* e */\n- void /* / */ as; /* e */\n'
    'do for (var of of of) { }\nwhile (void typeof /**/ from // c\n* from - y( a )\n/ /**/ 1); try { function /* " */ f () {n1(2.5 ) // */\n/ as; /* " */ typeof // \' "\n\'it\\\'s // c\';}! -1>> /* // */ as == _q &&\nset< n1 & a\n } catch /* c */ (e) { }\nfor(let i = of / 2; i < 3; i++) //\n{ // */\ndo //\nswitch ((\'\' /* ` */ )){ /* " */ case - 2.5:this; /* c */ default: }\nwhile ((a, b) =>\nas > 0);class K { /* " */ }\n}\n'
-   'async function ah() { for await (k of of / 2) /* ` */ { switch (/x*/){ case {"s": 1 } , ! - 2.5: /* / */ let // `x`\nasync= /* " */ `\\``\ndefault: /**/ } /* / */ }}\n\n{ } if (\n(a, b) => 1 ? "\\"" /* // */ : \'/*\' in ( // c\nvoid 2.5) / /**/ \'\'% // \' "\n1 ) lab : async( a ^ /* // */ 2.5 ); /* \' */ else do // `x`\nswitch(2.5 <=2.5) {\ncase /* " */ y( of ) // \' "\n/ n1: ( 2.5 ) / // \' "\n"a//b"; default:} while // */\n(n1( 2.5) / /* c */ "/"\n|| 1e3);\n'
-   'switch(- + ( x( /* " */ !\n- set // `x`\n) /-+ 2.5))\n{case async y => (- /* / */ +``\n*n1( 2.5< of ) / 2.5 instanceof\'it\\\'s // c\'): while(( function *g(){\n} /* / */ , /* // */ 1 %\'it\\\'s // c\' // */\n)) x(\n{ get a() { return 1 } }\n) / { // `x`\n"s": 1 } >> /* ` */ 1 + c; default: } /* e */\nfor //\n(const k of of / 2)café( x( //\n2.5 &1 instanceof // `x`\n\'/*\' // `x`\n< 1 )\n/ ( // c\n"a//b" ) / /* / */ \'\\\'\' /**/ > $z > 2.5 )\n/ ~!+ _q?.of\n\n// end\n"x"; /* e */\n'
-   'export default /* / */ n1( ( \'it\\\'s // c\' // `x`\n|1\n) /\n1 ==\n1 /* ` */ * ( 1 in a)/ //\nfrom( 1 ) / 2.5 << void /* \' */ ( - + n1 ) / 2.5 + 1 /* c */ )/ /\\//u;\n// end\nswitch (\'\'in -\ntypeof "//") { /* ` */ case function f(a) { }:for (of of x) // */\n{ ! /* / */ - y== \'\\\'\' == 1;from > "http://x.y" // /*\n?\n2.5 - 1: - - \'*/\'; //\n} default:\n}\n// end\n{class K /**/ { m() {} }; // */\n[ x <<2.5 /* c */ ]|| //\nset(\n{\nm() {} } ) // */\n/"http://x.y"\n? /* c */ 1\n: async;\n}\n'
-   'lab : "\\"" //\n? { m() {} } // \' "\n>> // c\nset(1 )/ 1 : /* c */ class extends (b){  //\n} <= { // \' "\n"s": 1 }\n /* e */\nif (\na( of - function (a) { /* / */ }\n) / ( /* c */ "/" //\n< "//" ?\n\'\' : /* // */ 0) / ( 1\n< /* ` */ "x" )\n/ 2.5== "http://x.y" )\n{ } // c\nelse do //\n{ for (let i = of / 2; i < 3; i++) /* " */ { } // `x`\nwhile // c\n(2.5\n<= \'it\\\'s // c\') /* " */ { \'\\\'\'; }\n} /* " */ while // `x`\n(void ( /* // */ 2.5 // */\n&& 2.5 )/\nvoid /* // */ 1)\n\nexport default - + + `\\n{\\n`\n\n'
+   'set\n /* e */\nexport default function () {}\n/\\/*/.test(s)\n for(;;) break\n// c\n/\\//u;\ndo if ( /* \' */ function (a) { //\n( /* c */ 2.5 /* \' */ ) // */\n/ 1; } //\n)\n{ function f (a) { } /\\/*/; /* \' */ for /* \' */ (const k of b){ }\n} else // */\n~ from> "x" < // `x`\n`${ from( // c\n1 )/\'\' // */\n}`;while (y( $z( 0 // /*\n) / // c\n~ /**/ \'it\\\'s // c\'\n%\'\\\'\' ) /\n$z( - + 2.5<= "a\\\n//b" ) /\n(1 ) /**/ / void \'*/\');\n'
+   'function* gen() { yield //\n+ // */\nas( "http://x.y" ?\nvoid get( 1 ) /as : class extends c.d /* c */ { static y = /a\\/b/; } // `x`\n,"a\\\n//b" /* // */ ^ /* \' */ 1 )\n/ n1( c( café < 1 ) / x + 1 ) / \'\\\'\' + 1 ||\n1\n< \'\';yield /* c */ $z( /* / */ as?.of )/function f(a) {- + y;\n} , get => (café);}\n\n// end\nfor\n(;;) break\n/\\//u.test(s); /* e */\nget( ! - -1 // */\n? 2.5 : // c\n2.5 //\n/ // `x`\n"/" - of )\n /* e */\n'
+   'while(- + 2.5 + // c\n2.5 + // c\nas /* // */ << void 2.5 ??\nset) //\nif ( from( 1 instanceof 2.5)/ /\\/*/ || +\nget(\n2.5 ) / /* // */ "a//b" ) // /*\n{for (k of {}) /* / */ { \'\'; // \' "\nb; } function f () // */\n{ from; \'*/\'; } ( 2.5); } async; from(\n`${0x1f }/*${ /* ` */ "x" ?\'it\\\'s // c\'=== /* ` */ 1 : /* ` */ of( "/" ) /a }`\n== ( of.of ) // c\n/ 1 /* / */ == \'*/\' ? 2.5 // */\n? set : //\n1 :{a: 1 } ) // /*\n/ /(?:)/; /* e */\n'
+   'export default as(\n! - 1 /* / */ ? y : café< $z in // /*\n"a//b"\n, // \' "\n2.5 instanceof\n1 | "x" == /* ` */ \'it\\\'s // c\' ) / /\\/*/\n<= /\\//u instanceof { // \' "\n...b };\n// end\ncafé\n\nlet as //\n=x\n<< class { /* / */ }\n\ndo try /* \' */ {\nswitch(y) {\ncase 2.5 || n1:\n.5; default: } } catch (e) // */\n{ for (const k of of / 2) { "http://x.y"; 1; // `x`\n} } //\nwhile\n(function f() // c\n{ while (2.5<< /* ` */ 2.5) { 2.5;\n}});\n// end\n'
+   '#!/usr/bin/env node\nclass K\n{ /* ` */ m() {}} do /* \' */ {debugger\n/* c */ /\\//u.test(s);} while ([ \'\\\'\' ] == class K extends b // c\n{static { }}&& 1\n< c | /* // */ delete 2.5)\n /* e */\nlab // /*\n: if /* c */ ({ a }) { debugger\n/* c */ /(?:)/.test(s);\n} else void .5\n? café :\nasync set =>"//"; /* e */\nswitch // */\n(café) // */\n{ case // /*\n{get a() { return 1 } /* ` */ }: b( // `x`\n( ( /* c */ 2.5 ) / 2.5 /* // */ ) / "a//b" >2.5| /\\/*/ /**/ ||~ 2.5 ) / /\\/*/; /* " */ default:\n} /* e */\n'
+   '( ( a( \'\' )/ /* \' */ ( -\n+ 2.5 )/ true)\n)/ ! // c\n+\n( 2.5 ) / // \' "\n1 // `x`\n>> // `x`\ncafé( // /*\nn1 // c\n) / //\ny /**/ - /* \' */ ("//"\n) /**/ /\nof / 1 ? get /* ` */ : 1 /* // */ , ( ! 2.5) //\n/\nas; switch (.5)\n{ case café( { "s": 1} /* " */ ) /* c */ /\n/[/\\]]/ //\n?\nthis :\n( 2.5 < 1 ) ?"/" : /* ` */ typeof // c\nx: do try\n{async // c\n? /**/ 1 : // */\n\'\\\'\'; // /*\ntypeof // `x`\n$z; } catch (e) { 1 // `x`\n* //\n1; } while // \' "\n([ ( void from ) ])\n default: } lab : for (const { a } of b) `${{ m() {} } }\\n`+\n( "a\\\n//b") / // \' "\n1\n? 2.5 ? /* \' */ \'it\\\'s // c\' : async //\n: /* \' */ [\n"\\"" /* " */ ]\n '
    Command: `fuzz-lexer.py <worktree at 41c8b05c> 20000 11 --show 400`. The classes in the list: a regular expression after two unary
-   operators (`+ +/…/`, `~ - - /…/`), after `export default`, after the `/` that divides, and after the head of `for await (…)`; a name `of`
-   that divides; a `}` of an object literal, a function expression or a class expression that is followed by a division.
+   operators (`+ +/…/`, `~ - - /…/`), after `export default`, after the `/` that divides, after the head of `for await (…)`, and after
+   `break`, `continue` or `debugger` and a line break (the grammar of round 13 writes the last three); a name `of` that divides; a `}` of an
+   object literal, a function expression or a class expression that is followed by a division.
 
-3. The 228 samples of the final test that the version of 41c8b05c reads wrongly: 56
-   (`old-vs-new-samples` in the same script; the final stripper reads all 228 right.)
+3. The version that the reviewers read in round 13 (22c5dd7c): seed 51, 20,000 programs of the new grammar
+   programs: 20000, valid for acorn and V8: 3415, only acorn takes: 0, only V8 takes: 68, different: 208 (seed 51)
+   208 programs differ. Every one of them holds `break`, `continue` or `debugger` (checked in the script). The shortest 40 in the order of their length:
+   'debugger\n/\\//u; '
+   'debugger\n/\\//u;\n'
+   'debugger\n/\\/*/;\n'
+   'debugger\n// c\n/\\/\\//\n '
+   'debugger\n/\\/*/;\n// end\n'
+   'debugger\n/\\//u\n\n// end\n'
+   'debugger\n/\\/*/.test(s)\n '
+   'debugger\n/\\/\\//.source\n\n'
+   'debugger\n/\\//u.test(s)\n '
+   'debugger\n/\\//u.test(s);\n'
+   'debugger\n/\\/\\//.test(s)\n\n'
+   'a\n\n// end\ndebugger\n/\\/\\//\n\n'
+   'for (;;) break\n// c\n/\\//u\n '
+   '10n;\ndebugger\n/\\/\\//\n\n// end\n'
+   'for (;;) break\n/\\//u.test(s)\n '
+   'while (y) break\n/\\//u;\n// end\n'
+   'debugger\n/\\/*/.source;\n// end\n'
+   'while (y) break\n/* c */ /\\//u;\n'
+   'debugger\n/* c */ /\\//u.source\n '
+   'debugger\n/\\//u.test(s)\n\n// end\n'
+   'for (;;) continue\n/\\/*/.source\n '
+   'while (async) break\n// c\n/\\/*/\n '
+   'debugger\n/* c */ /\\/\\//.source; '
+   'debugger\n/* c */ /\\/\\//.source; '
+   'debugger\n/* c */ /\\//u.test(s)\n\n'
+   'debugger\n/\\/\\//.test(s); /* e */\n'
+   'while // c\n(n1)break\n// c\n/\\/*/; '
+   'while (async) break\n/\\//u.test(s)\n '
+   'debugger\n// c\n/\\/*/.source; /* e */\n'
+   'debugger\n// c\n/\\/*/.test(s)\n\n// end\n'
+   'debugger\n// c\n/\\//u.source; /* e */\n'
+   'while (c)\nbreak\n// c\n/\\/\\//.test(s); '
+   'class K { m() {}} { } debugger\n/\\/*/\n '
+   'for (;;) /**/ continue\n/\\//u\n /* e */\n'
+   'for (;;) continue\n// c\n/\\/\\//.source;\n'
+   'while (c) continue\n// c\n/\\//u;\n// end\n'
+   'while\n(café) continue\n/\\/\\//\n /* e */\n'
+   'while (of) /**/ continue\n/* c */ /\\//u;\n'
+   'while (y) break\n/* c */ /\\/\\//.test(s)\n\n'
+   'for\n(;;) // `x`\ncontinue\n/\\/\\//.source; '
+   Command: `fuzz-lexer.py <worktree at 22c5dd7c> 20000 51 --show 400`. The final stripper reads the same 20,000 programs with 0 differences (section 1 runs seed 51 with 50,000 programs; the
+   first 20,000 are these).
+   The version of 22c5dd7c reads 4 of the 235 samples of the final test wrongly:
+   "while (a) break\n/'/.test(s); // c"
+   "for (;;) continue\n/'/.test(s); // c"
+   "debugger\n/'/.test(s); // c"
+   "while (a) { break\n/'/.test(s); } // c"
+   Both versions read the pinned limit forms of break and continue with a label and of import and export from in the same way (wrong, on purpose): True.
+
+4. The 235 samples of the final test that the version of 41c8b05c reads wrongly: 60
+   (`old-vs-new-samples` in the same script; the final stripper reads all 235 right.)
    a `/` divides after the `}` of an object literal, a function expression or a class expression: 45
    `of` that is a name and divides (`of / 2`, `for (… of of / 2)`): 5
    a regular expression after the `/` that divides: 2
    a regular expression after two unary operators (`+ +/a/`, `- -/a/`): 2
    a regular expression after `export default`: 1
    a regular expression after the head of `for await (…)`: 1
+   a regular expression after `break`, `continue` or `debugger` and a line break (round 13): 4
    other: 0
 
    The reviewers named four of these classes: GLM S1 (a division after the `}` of an object literal or a function expression), GLM S2 (two
    unary operators before a regular expression), Muse F-strip-1 (`export default`) and Muse F-strip-2 (a `}` that is followed by a division,
    and a name `of` that divides). Two classes neither reviewer named: a regular expression after the `/` that divides, and a regular
-   expression after the head of `for await (…)`. The fuzzer finds both in the version of 41c8b05c (section 2).
+   expression after the head of `for await (…)`. The fuzzer finds both in the version of 41c8b05c (section 2). The last class of the list,
+   a regular expression after `break`, `continue` or `debugger`, is GLM F1 of round 13; the version of 41c8b05c and the version of 22c5dd7c
+   read it the same way.

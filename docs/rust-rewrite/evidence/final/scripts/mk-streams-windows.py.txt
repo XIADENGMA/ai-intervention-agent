@@ -35,7 +35,7 @@ for line in EVENTS.read_text(encoding="utf-8").splitlines():
         events.append((datetime.strptime(match.group(1), FMT), match.group(2), match.group(3)))
 
 lines = [
-    "Windows of the three streams-many runs of round 11, and the host events inside them.",
+    "Windows of the three clocked streams-many runs (made after the review of round 11, which asked for clock times; kept with the record of round 12), and the host events inside them.",
     "Made by evidence/final/scripts/mk-streams-windows.py.txt from probes/streams-many-<engine>.out.txt and probes/streams-many-host-events.txt.",
     "The run script is evidence/final/scripts/run-streams12.sh.txt: it starts the three probes at the same time, 20 Rust pages each, 35 minutes, and `log stream` on configd with the predicate of netchange-host-log.txt.",
     "Each output starts with `start <date>` and ends with `end <date>`, written by `date`. The seconds in the lines between them count from the start of the probe, which is about 0.5 s after the `start` line.",
