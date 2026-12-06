@@ -1,0 +1,19 @@
+# control for tests/test_rust_rewrite_evidence_is_tracked.py: an ignored file under docs/rust-rewrite makes it fail, and moving it away makes it pass
+$ printf 'x\n' > docs/rust-rewrite/zz-control.log   (the pattern *.log of .gitignore hides it)
+.gitignore:169:*.log	docs/rust-rewrite/zz-control.log
+$ pytest tests/test_rust_rewrite_evidence_is_tracked.py
+=================================== FAILURES ===================================
+_______ test_no_file_of_the_rust_rewrite_records_is_hidden_by_gitignore ________
+tests/test_rust_rewrite_evidence_is_tracked.py:54: in test_no_file_of_the_rust_rewrite_records_is_hidden_by_gitignore
+    assert hidden == [], (
+E   AssertionError: 1 file(s) under docs/rust-rewrite/ are on the disk and ignored by .gitignore, so no commit has them. Add them with `git add -f`. The first: ['docs/rust-rewrite/zz-control.log']
+E   assert ['docs/rust-r...-control.log'] == []
+E
+E     Left contains one more item: 'docs/rust-rewrite/zz-control.log'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_rust_rewrite_evidence_is_tracked.py::test_no_file_of_the_rust_rewrite_records_is_hidden_by_gitignore
+1 failed in 0.06s
+$ (the file is moved away)  pytest again
+.                                                                        [100%]
+1 passed in 0.05s

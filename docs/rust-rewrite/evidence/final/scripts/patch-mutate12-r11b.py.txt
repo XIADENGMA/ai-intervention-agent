@@ -1,0 +1,77 @@
+# original first line: #!/usr/bin/env python3
+"""Add the mutants of round 11 (after the review) to mutate12.py: line terminators and the samples against a parser."""
+
+from pathlib import Path
+
+p = Path("/private/tmp/k02/mutate12.py")
+t = p.read_text()
+
+old = 'PARSER = "test_the_comment_stripper_agrees_with_a_real_parser_on_the_scripts"\n'
+new = old + 'SAMPLES = "test_the_samples_of_the_stripper_say_what_a_real_parser_reads"\n'
+assert t.count(old) == 1
+t = t.replace(old, new)
+
+tail = "]\n\nlines: list[str] = []\n"
+assert t.count(tail) == 1, t.count(tail)
+
+LINE_END = r'_LINE_END = re.compile("[\n\r\u2028\u2029]")'
+extra = [
+    (
+        "a // comment ends only at a line feed",
+        f"swap(r'{LINE_END}', r'_LINE_END = re.compile(\"\\n\")')",
+        "STRIPPER",
+    ),
+    (
+        "a // comment does not end at U+2028",
+        f"swap(r'{LINE_END}', r'_LINE_END = re.compile(\"[\\n\\r\\u2029]\")')",
+        "STRIPPER",
+    ),
+    (
+        "a // comment does not end at U+2029",
+        f"swap(r'{LINE_END}', r'_LINE_END = re.compile(\"[\\n\\r\\u2028]\")')",
+        "STRIPPER",
+    ),
+    (
+        "a // comment does not end at a carriage return",
+        f"swap(r'{LINE_END}', r'_LINE_END = re.compile(\"[\\n\\u2028\\u2029]\")')",
+        "STRIPPER",
+    ),
+    (
+        "the line of the interpreter ends only at a line feed",
+        'swap("        found = _LINE_END.search(text)\\n        start = size if found is None else found.start()", '
+        "'        start = text.find(\"\\\\n\")\\n        start = size if start == -1 else start')",
+        "STRIPPER",
+    ),
+    (
+        "a sample names a comment that the parser does not read",
+        "swap(\"(\\\"const a = x.return / 2; // it's c\\\", [\\\"// it's c\\\"])\", \"(\\\"const a = x.return / 2; // it's c\\\", [\\\"/ 2; // it's c\\\"])\")",
+        "SAMPLES",
+    ),
+    (
+        "the parser of the samples rejects a return outside a function",
+        'swap("allowReturnOutsideFunction: true, ", "")',
+        "SAMPLES",
+    ),
+    (
+        "the sample that acorn cannot parse is not named",
+        "swap(\"ACORN_CANNOT_PARSE = (\\\"const a = x?.typeof / 2; // it's c\\\",)\", \"ACORN_CANNOT_PARSE = ()\")",
+        "SAMPLES",
+    ),
+    (
+        "the parser side of the samples ends the line of the interpreter at a line feed only",
+        "swap(r'text.search(/[\\n\\r\\u2028\\u2029]/)', r'text.search(/\\n/)')",
+        "SAMPLES",
+    ),
+    (
+        "the parser side of the real scripts forgets the comments",
+        'swap("for (const c of comments) for (let k = c.start; k < c.end; k += 1) inside.add(k);", '
+        '"for (const c of []) for (let k = c.start; k < c.end; k += 1) inside.add(k);")',
+        "PARSER",
+    ),
+]
+block = "    # ---- round 11, after the review: the line terminators, and the samples against a parser\n"
+for name, change, expect in extra:
+    block += f'    ("{name}", TESTFILE, {change}, {expect}),\n'
+t = t.replace(tail, block + tail)
+p.write_text(t)
+print(f"added {len(extra)} mutants")

@@ -1,0 +1,10 @@
+Comparison of strip_comments (tests/test_browser_scripts_firefox.py) with the comments that acorn finds, on files that are not scripts of the bench.
+Made on 2026-12-06 18:41:00 (CST) with acorn 8.17.0 and node v24.22.1, by evidence/final/scripts/lexer-corpus.py.txt (the list of files came from evidence/final/scripts/mk-lexer-evidence.py.txt).
+For each file the script asks acorn to parse it (as a module, then as a script), blanks the characters of each comment and of a #! line, and compares the result with strip_comments of the file, character by character. A file that acorn cannot parse is counted and skipped.
+Line endings are folded to LF on both sides. The test test_the_comment_stripper_agrees_with_a_real_parser_on_the_scripts does the same for the 108 scripts of tools/.
+
+$ git ls-files '*.js' '*.mjs' '*.cjs'   (252 tracked JavaScript files of the repository: the Python static files, the minified libraries and the vendored Prism components included)
+files compared: 252, not parsed by acorn: 0, different: 0
+
+$ every *.js and *.mjs file of node_modules   (2181 files, installed from package-lock.json)
+files compared: 2174, not parsed by acorn: 7, different: 0

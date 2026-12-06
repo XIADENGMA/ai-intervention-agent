@@ -1,0 +1,79 @@
+# original first line: #!/usr/bin/env python3
+"""One-off: compare strip_comments of the guard test with acorn on every JS file of a corpus.
+
+usage: lexer-corpus.py <worktree with the new test file> <node_modules parent> <file list>
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+worktree = Path(sys.argv[1])
+modules = Path(sys.argv[2])
+files = [Path(line) for line in Path(sys.argv[3]).read_text().splitlines() if line.strip()]
+
+spec = importlib.util.spec_from_file_location("guard", worktree / "tests" / "test_browser_scripts_firefox.py")
+guard = importlib.util.module_from_spec(spec)
+sys.modules["guard"] = guard
+spec.loader.exec_module(guard)
+
+SCRIPT = r"""
+const fs = require('node:fs');
+const acorn = require(process.argv[1]);
+const out = {};
+for (const file of process.argv.slice(2)) {
+  const text = fs.readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
+  let comments = [];
+  let parsed = false;
+  for (const sourceType of ['module', 'script']) {
+    comments = [];
+    try {
+      acorn.parse(text, { ecmaVersion: 'latest', sourceType, allowHashBang: true, onComment: comments });
+      parsed = true;
+      break;
+    } catch (error) {
+      // try the next source type
+    }
+  }
+  if (!parsed) { out[file] = null; continue; }
+  const chars = [...text];
+  const units = [];
+  let index = 0;
+  for (const char of chars) { units.push([index, char]); index += char.length; }
+  const inside = new Set();
+  for (const c of comments) for (let k = c.start; k < c.end; k += 1) inside.add(k);
+  if (text.startsWith('#!')) for (let k = 0; k < text.indexOf('\n'); k += 1) inside.add(k);
+  out[file] = units.map(([at, char]) => (char !== '\n' && inside.has(at) ? ' ' : char)).join('');
+}
+process.stdout.write(JSON.stringify(out));
+"""
+
+done = subprocess.run(
+    ["node", "-e", SCRIPT, str(modules / "node_modules" / "acorn"), *map(str, files)],
+    capture_output=True, text=True, timeout=600, check=False,
+)
+if done.returncode != 0:
+    print("node failed:", done.stderr[-1500:])
+    sys.exit(2)
+expected = json.loads(done.stdout)
+checked = skipped = 0
+bad = []
+for path in files:
+    theirs = expected[str(path)]
+    if theirs is None:
+        skipped += 1
+        continue
+    text = path.read_text(encoding="utf-8")
+    ours = guard.strip_comments(text)
+    checked += 1
+    if ours != theirs:
+        first = next((i for i, (a, b) in enumerate(zip(ours, theirs)) if a != b), min(len(ours), len(theirs)))
+        bad.append((str(path), text.count("\n", 0, first) + 1, len(text)))
+print(f"files compared: {checked}, not parsed by acorn: {skipped}, different: {len(bad)}")
+for item in bad[:20]:
+    print("DIFF", item)
+sys.exit(1 if bad else 0)
