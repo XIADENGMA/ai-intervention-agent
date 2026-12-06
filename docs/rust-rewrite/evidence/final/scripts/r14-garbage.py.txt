@@ -1,0 +1,101 @@
+# original first line: #!/usr/bin/env python3
+"""Round 14: the malformed HTTP inputs that the three reviewers listed, sent to both servers from the wire.
+
+usage: r14-garbage.py <port base> <work folder>
+
+It is my own check of the "garbage input" tables of GLM 5.3, Muse Wonder 1.0 and DeepSeek V4.1 Flash. One raw
+request per case, on a fresh connection, to the Rust release binary and to the Python oracle. For each side it
+prints the status line and the size of the body, or `no reply` when nothing came back within the timeout.
+"""
+
+from __future__ import annotations
+
+import sys
+import time
+
+sys.path.insert(0, "/private/tmp/k02")
+import pair
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+HOST = b"Host: 127.0.0.1\r\n"
+CLOSE = b"Connection: close\r\n"
+
+
+def get(request_line: bytes, *headers: bytes) -> bytes:
+    return request_line + b"\r\n" + HOST + b"".join(headers) + CLOSE + b"\r\n"
+
+
+# Host and Connection are two headers more: 97 more make 99 in all, 98 more make 100, 99 more make 101.
+MANY_120 = b"".join(b"X-H%d: v\r\n" % i for i in range(120))
+MANY_99 = b"".join(b"X-H%d: v\r\n" % i for i in range(99))
+MANY_98 = b"".join(b"X-H%d: v\r\n" % i for i in range(98))
+MANY_97 = b"".join(b"X-H%d: v\r\n" % i for i in range(97))
+
+CASES: list[tuple[str, bytes]] = [
+    ("HTTP version 9.9", get(b"GET /api/health HTTP/9.9")),
+    ("request line is one word", b"GARBAGE\r\n\r\n"),
+    ("Host is another name", b"GET /api/health HTTP/1.1\r\nHost: evil.com\r\n" + CLOSE + b"\r\n"),
+    ("Host with a bad port", b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1:abc\r\n" + CLOSE + b"\r\n"),
+    ("two Host headers", b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nHost: 127.0.0.1\r\n" + CLOSE + b"\r\n"),
+    ("Content-Length -5 on GET", get(b"GET /api/health HTTP/1.1", b"Content-Length: -5\r\n")),
+    ("Content-Length abc on GET", get(b"GET /api/health HTTP/1.1", b"Content-Length: abc\r\n")),
+    ("Content-Length twice, equal", get(b"GET /api/health HTTP/1.1", b"Content-Length: 0\r\n", b"Content-Length: 0\r\n")),
+    ("Content-Length twice, different", get(b"GET /api/health HTTP/1.1", b"Content-Length: 0\r\n", b"Content-Length: 2\r\n")),
+    ("Content-Length and chunked", get(b"GET /api/health HTTP/1.1", b"Content-Length: 4\r\n", b"Transfer-Encoding: chunked\r\n")),
+    (
+        "chunk size ZZZ",
+        b"POST /api/tasks HTTP/1.1\r\n" + HOST + b"Content-Type: application/json\r\nTransfer-Encoding: chunked\r\n" + CLOSE + b"\r\nZZZ\r\nx\r\n0\r\n\r\n",
+    ),
+    (
+        "Transfer-Encoding gzip",
+        b"POST /api/tasks HTTP/1.1\r\n" + HOST + b"Content-Type: application/json\r\nTransfer-Encoding: gzip\r\n" + CLOSE + b"\r\n{}",
+    ),
+    (
+        "transfer-encoding CHUNKED (a valid body)",
+        b"POST /api/tasks HTTP/1.1\r\n" + HOST + b"Content-Type: application/json\r\ntransfer-encoding: CHUNKED\r\n" + CLOSE + b"\r\n2\r\n{}\r\n0\r\n\r\n",
+    ),
+    ("NUL byte in a header value", get(b"GET /api/health HTTP/1.1", b"X-A: a\x00b\r\n")),
+    ("header line without a colon", get(b"GET /api/health HTTP/1.1", b"XBad\r\n")),
+    ("space before the colon", get(b"GET /api/health HTTP/1.1", b"X-A : v\r\n")),
+    ("99 headers in all", get(b"GET /api/health HTTP/1.1", MANY_97)),
+    ("100 headers in all", get(b"GET /api/health HTTP/1.1", MANY_98)),
+    ("101 headers in all", get(b"GET /api/health HTTP/1.1", MANY_99)),
+    ("122 headers in all", get(b"GET /api/health HTTP/1.1", MANY_120)),
+    ("space in the request target", get(b"GET /api/heal th HTTP/1.1")),
+    ("NUL byte in the path", get(b"GET /api/he\x00alth HTTP/1.1")),
+    ("blank line before the request line", b"\r\n" + get(b"GET /api/health HTTP/1.1")),
+    ("request line ends in a bare CR", b"GET /api/health HTTP/1.1\r" + HOST + CLOSE + b"\r\n"),
+    ("HTTP/2 preface", b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"),
+    ("lower case request line", get(b"get /api/health http/1.1")),
+    ("Upgrade: websocket on a plain route", get(b"GET /api/health HTTP/1.1", b"Upgrade: websocket\r\n", b"Connection: Upgrade\r\n")),
+    ("empty method", get(b" /api/health HTTP/1.1")),
+    ("Content-Length wider than 64 bits", get(b"GET /api/health HTTP/1.1", b"Content-Length: 99999999999999999999\r\n")),
+    ("HTTP/1.0 without Host", b"GET /api/health HTTP/1.0\r\n\r\n"),
+]
+
+
+def summary(reply: bytes) -> str:
+    if not reply:
+        return "no reply"
+    head, _, body = reply.partition(b"\r\n\r\n")
+    status = head.split(b"\r\n", 1)[0].decode("latin-1")
+    return f"{status} [body {len(body)} B]"
+
+
+def main(port_base: int, work: str) -> None:
+    same = 0
+    with pair.Pair(work=work, repo=REPO, port_base=port_base) as p:
+        for label, raw in CASES:
+            # The oracle limits a client to 10 requests per second (`default_limits`), and the Rust server
+            # does the same for the requests that reach its routes. One request in 0.2 s stays below that.
+            time.sleep(0.2)
+            rust, oracle = p.raw_both(raw, timeout=2.5)
+            a, b = summary(rust), summary(oracle)
+            mark = "same" if a == b else "differ"
+            same += mark == "same"
+            print(f"{mark:6} | {label} | rust: {a} | oracle: {b}")
+    print(f"{same} of {len(CASES)} cases give the same status line and body size")
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]), sys.argv[2])

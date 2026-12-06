@@ -1,0 +1,84 @@
+import sys, json, re, urllib.request, urllib.parse, time, signal, os
+sys.path.insert(0,"/private/tmp/k02")
+import pair
+REPO="/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+def norm(x,port):
+    if x is None: return None
+    s=x if isinstance(x,str) else json.dumps(x,sort_keys=True,ensure_ascii=False)
+    s=s.replace(str(port),"<port>"); s=re.sub(r"(mcp-rust|mcp-oracle|review14b-muse|aiia-oracle)","<kind>",s); s=re.sub(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}[^\" ]*","<ts>",s)
+    return s[:700]
+def http(port,method,path,data=None,ctype=None):
+    req=urllib.request.Request(f"http://127.0.0.1:{port}{path}",method=method,data=data,headers={"Content-Type":ctype} if ctype else {})
+    try:
+        with urllib.request.urlopen(req,timeout=4) as r: return r.status,r.read().decode("utf-8","replace")
+    except Exception as e: return getattr(e,'code',None),str(e)
+def start_call(srv,args=None,meta=None):
+    srv.send({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"probe","version":"0"}}}); srv.read(timeout=15)
+    srv.send({"jsonrpc":"2.0","method":"notifications/initialized"})
+    params={"name":"interactive_feedback","arguments":args or {"message":"Q cancel"}}
+    if meta: params["_meta"]=meta
+    srv.send({"jsonrpc":"2.0","id":10,"method":"tools/call","params":params})
+    # drain notifications up to 4 until waiting or timeout
+    notes=[]
+    for _ in range(4):
+        r=srv.read(timeout=5)
+        if r is None: break
+        if isinstance(r,dict) and r.get("id")==10: return r,notes
+        notes.append(norm(r,srv.web_port))
+    return None,notes
+def get_tid(srv):
+    for _ in range(15):
+        st,b=http(srv.web_port,"GET","/api/tasks")
+        try:
+            t=json.loads(b)
+            if t.get("tasks"): return t["tasks"][0].get("task_id")
+        except: pass
+        time.sleep(0.3)
+    return None
+def submit(srv):
+    tid=get_tid(srv)
+    if not tid: return "notid"
+    st,b=http(srv.web_port,"POST",f"/api/tasks/{urllib.parse.quote(str(tid),safe='')}/submit",data=urllib.parse.urlencode({"feedback_text":"Ans"}).encode(),ctype="application/x-www-form-urlencoded")
+    return st
+def drain_result(srv,timeout=8):
+    out=[]
+    for _ in range(5):
+        r=srv.read(timeout=timeout)
+        if r is None: return out+["<timeout>"]
+        out.append(norm(r,srv.web_port))
+        if isinstance(r,dict) and r.get("id")==10: break
+    return out
+
+# cancel variants (the part that Muse's run did not finish: a float request id, a reason, an unknown id)
+for label, cancel_params in [
+    ("cancel_float", {"requestId": 10.0}),
+    ("cancel_with_reason", {"requestId": 10, "reason": "user changed their mind"}),
+    ("cancel_unknown_id", {"requestId": 999}),
+    ("cancel_null_id", {"requestId": None}),
+    ("cancel_no_params", {}),
+]:
+    port = 18860 + 4 * ["cancel_float", "cancel_with_reason", "cancel_unknown_id", "cancel_null_id", "cancel_no_params"].index(label)
+    with pair.McpPair(work=f"/private/tmp/k02/r14-own-mcp/m4-{label}", repo=REPO, port_base=port) as m:
+        row = {}
+        for s in (m.rust, m.oracle):
+            r0, notes = start_call(s)
+            tid = get_tid(s)
+            s.send({"jsonrpc": "2.0", "method": "notifications/cancelled", "params": cancel_params})
+            res = drain_result(s, timeout=4)
+            if res == ["<timeout>"] or (res and "<timeout>" in res[-1]):
+                st = submit(s)
+                res += ["after_submit:" + str(st)] + drain_result(s, timeout=6)
+            row[s.kind] = res
+        print("DIFF" if row["rust"] != row["oracle"] else "SAME", label, "" if row["rust"] == row["oracle"] else row, flush=True)
+
+# progress token (string and integer tokens)
+for label, token, port in [("progress_str", "tok-1", 18884), ("progress_int", 7, 18888)]:
+    with pair.McpPair(work=f"/private/tmp/k02/r14-own-mcp/m4-{label}", repo=REPO, port_base=port) as m:
+        row = {}
+        for s in (m.rust, m.oracle):
+            r0, notes = start_call(s, args={"message": "Q prog"}, meta={"progressToken": token})
+            st = submit(s)
+            res = drain_result(s, timeout=8)
+            row[s.kind] = (notes, res)
+        print("DIFF" if row["rust"] != row["oracle"] else "SAME", label, "" if row["rust"] == row["oracle"] else row, flush=True)
+print("done", flush=True)

@@ -6,24 +6,33 @@ its logs, and the review of round 11 found it). Two more ways to leave a record 
 is new and not ignored, which `git status` shows and a hurried commit can skip, and a path that a text names and
 that exists nowhere, neither on the disk nor in a commit. Round 13 added two more states that `git ls-files --others`
 does not list: a tracked record that is gone from the disk, and a record that was added with `git add -N` (intent to
-add: the index holds an empty placeholder and the content is in no commit until a real `git add`). The five tests
-below look at each:
+add: the index holds an empty placeholder and the content is in no commit until a real `git add`). Round 14 added a
+sixth: a record that was staged for deletion (`git rm`, or `git add -A` after the file was lost), which the test of
+round 13 cannot see because the index no longer lists it. The six tests below look at each:
 
 - No file under `docs/rust-rewrite/` is ignored by `.gitignore`. A log has to be added with `git add -f`.
 - No file under `docs/rust-rewrite/` is untracked. A new record is added (`git add`) before the tests run.
 - No tracked file under `docs/rust-rewrite/` is gone from the disk (`git ls-files --deleted`).
 - No file under `docs/rust-rewrite/` is only an intent to add (`git diff --diff-filter=A`: a path that the work tree
   has and the index holds as a placeholder).
+- No tracked file under `docs/rust-rewrite/` is staged for deletion (`git diff --cached -M --diff-filter=D`: a path
+  that `HEAD` has and the index does not; a rename is no deletion). A deletion that is on purpose is staged and
+  committed with this test left out (`-k "not staged_for_deletion"`); the test is there so that nobody commits one
+  by accident.
 - `tracked-check.py` (kept as `docs/rust-rewrite/evidence/final/scripts/tracked-check.py.txt`) reads the audit and
   every `README.md` and `README.txt` under `docs/rust-rewrite` and exits 1 when a path that they name exists on the
   disk and is not tracked, or looks like a file and matches no tracked path and is not on its list of names that are
-  no files. It does not read `PLAN.md`, the notes in `api/`, the briefs, the reports of the reviewers or
+  no files. A line suffix (`name.md:12`, `name.md:12-30`) or an anchor (`name.md#part`) is cut off before the name is
+  looked up (round 14). It does not read `PLAN.md`, the notes in `api/`, the briefs, the reports of the reviewers or
   `decisions.tsv`, and it reads a token without a `/` as a file name only when it ends in one of a closed list of
-  extensions.
+  extensions (in any letter case).
 
 Limits, on purpose: the tests look at which files git knows, not at what is in them. A tracked record that was changed
 on the disk and not staged (`git status` shows ` M`) passes, and so does a staged record whose content differs from the
-commit. The commit that holds the records is the one that is checked, and a reader sees the commit.
+commit. The commit that holds the records is the one that is checked, and a reader sees the commit. A deletion that is
+already in a commit is no state of the work tree and no test sees it: a commit that removes a record passes, and a
+reader sees the removal in the commit. The check reads backtick tokens only: a path in a link of Markdown without
+backticks, a name with a space and a name that ends in an extension that is not on the list pass.
 
 The tests need a work tree of git and the `git` program, and they skip without them (a source archive has neither).
 """
@@ -117,6 +126,22 @@ def test_no_file_of_the_rust_rewrite_records_is_only_an_intent_to_add() -> None:
     assert placeholders == [], (
         f"{len(placeholders)} file(s) under {EVIDENCE}/ are only an intent to add (`git add -N`): the index holds an "
         f"empty placeholder and no commit gets the content. Add them with `git add`. The first: {placeholders[:5]}"
+    )
+
+
+def test_no_tracked_file_of_the_rust_rewrite_records_is_staged_for_deletion() -> None:
+    _work_tree_with_records()
+    if _git("rev-parse", "--verify", "--quiet", "HEAD").returncode != 0:
+        pytest.skip("the repository has no commit yet")
+    listed = _git(
+        "diff", "--cached", "-M", "--name-only", "--diff-filter=D", "--", EVIDENCE
+    )
+    assert listed.returncode == 0, listed.stderr
+    removed = [name for name in listed.stdout.splitlines() if not _is_litter(name)]
+    assert removed == [], (
+        f"{len(removed)} file(s) under {EVIDENCE}/ are in HEAD and staged for deletion, so the next commit drops them. "
+        f"Restore them (`git restore --staged --worktree -- <path>`), or, when the deletion is on purpose, commit it with "
+        f'this test left out (-k "not staged_for_deletion"). The first: {removed[:5]}'
     )
 
 

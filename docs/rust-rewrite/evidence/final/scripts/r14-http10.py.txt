@@ -1,0 +1,48 @@
+# original first line: #!/usr/bin/env python3
+"""My own cross-check of round 14: the status lines, and the first bytes of an event stream, of both servers from the wire.
+
+GLM and Muse wrote that the Rust server answers an HTTP/1.0 request with `HTTP/1.0 200 OK` and the oracle with
+`HTTP/1.1 200 OK`. DeepSeek wrote it the other way round. GLM wrote that the chunk size of an event stream is
+written in upper case hex by the Rust server (`D`) and in lower case by the oracle (`d`). This probe reads the status
+line of both for 7 requests, and the first 120 bytes of `GET /api/events` for both.
+"""
+import sys
+
+sys.path.insert(0, "/private/tmp/k02")
+import pair
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+
+REQUESTS = [
+    ("HTTP/1.0, no Host", b"GET /api/health HTTP/1.0\r\n\r\n"),
+    ("HTTP/1.0, Host", b"GET /api/health HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n"),
+    ("HTTP/1.1, Host", b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"),
+    ("HTTP/1.0, 404", b"GET /nope HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n"),
+    ("HTTP/1.1, 404", b"GET /nope HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"),
+    ("HTTP/1.1, 405", b"PUT /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"),
+    ("HTTP/1.1, 400 JSON", b"POST /api/tasks HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: 1\r\nConnection: close\r\n\r\n{"),
+]
+
+
+def first_line(reply) -> str:
+    data = reply if isinstance(reply, (bytes, bytearray)) else getattr(reply, "raw", reply)
+    if isinstance(data, (bytes, bytearray)):
+        return bytes(data).split(b"\r\n", 1)[0].decode("latin-1")
+    return repr(data)[:120]
+
+
+def main(port_base: int, work: str) -> None:
+    with pair.Pair(work=work, repo=REPO, port_base=port_base) as p:
+        for label, raw in REQUESTS:
+            result = p.raw_both(raw)
+            print(label, "->", [first_line(part) for part in result])
+        # The first bytes of the event stream. The read ends on the timeout: the stream stays open.
+        stream = b"GET /api/events HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n"
+        rust, oracle = p.raw_both(stream, timeout=1.5)
+        for kind, reply in (("rust", rust), ("oracle", oracle)):
+            head, _, body = reply.partition(b"\r\n\r\n")
+            print(f"event stream, {kind}: status line {head.split(chr(13).encode(), 1)[0]!r}, body starts {body[:40]!r}")
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]), sys.argv[2])

@@ -1,0 +1,52 @@
+# original first line: #!/usr/bin/env python3
+"""Write evidence/final/firefox/superseded/pytest-whole-r14-first-run.txt: the first whole Python run of round 14 (one failure).
+
+usage: mk-pytest-first-run-r14.py <worktree-to-write-in>
+
+Input: /private/tmp/pytest-r14-run1-failed.log (the log of the first run, renamed after it failed; the second run wrote a new
+/private/tmp/pytest-r14.log). The output has no trailing white space and one final line break (the hooks of the repository would
+change it).
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+WORK = Path(sys.argv[1])
+OUT = WORK / "docs/rust-rewrite/evidence/final/firefox/superseded/pytest-whole-r14-first-run.txt"
+LOG = Path("/private/tmp/pytest-r14-run1-failed.log").read_text(encoding="utf-8").splitlines()
+
+result = [line for line in LOG if re.match(r"\d+ failed, \d+ passed, \d+ skipped, \d+ subtests passed in ", line)]
+assert len(result) == 1, result
+assert LOG[-1] == "pytest exit 1", LOG[-1]
+assert any("test_no_table_is_unrecognised_or_cut_short" in line for line in LOG), "the failing test is not in the log"
+summary = result[0].removesuffix(" ").strip()
+
+head = f"""The first whole Python test run of round 14 (one failure). Two runs came after the fix. The second (6427 passed, 3 skipped, 1340 subtests passed in 128.75s) ran before the texts of the round were written, and the third is ../pytest-whole-r14.txt, on the final tree.
+
+Machine: Apple M3 Max, macOS 27.2.1, arm64. The tree was the commit 40dfe6a4 plus the changes of round 14 that existed then, all staged, with the real
+node_modules (the same link as in the later runs).
+
+Command (in the worktree, with the tools environment and no sync):
+
+    UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1 PYTHONDONTWRITEBYTECODE=1 \\
+      uv run --no-sync pytest -q -rs -o log_cli=false -n 4 --dist=loadfile -p no:cacheprovider
+
+Result: {summary}
+
+The failure: test_no_table_is_unrecognised_or_cut_short in tests/test_markdown_renders_as_written_r908.py. Two copies of reports of the reviewers had the pipes of
+regular expressions inside table cells: row A3 of the DeepSeek report on the Firefox round (13 cells under a header of 7) and row N1 of the Muse report on the
+Firefox round (9 cells under a header of 7). A Markdown renderer reads each such pipe as the end of a cell and drops the rest, so the test is made to fail on it.
+The text was at fault and the test was right. The pipes are written \\| in the two copies now; the text is the same, and the README of the reviews says so.
+No test and no rule was changed for this.
+
+The log of the run:
+"""
+
+body = "\n".join(("    " + line) if line else "" for line in LOG)
+text = head + "\n" + body + "\n"
+text = "\n".join(line.rstrip(" \t") for line in text.split("\n")).rstrip("\n") + "\n"
+OUT.write_text(text, encoding="utf-8")
+print(f"wrote {OUT} ({len(text.splitlines())} lines)")

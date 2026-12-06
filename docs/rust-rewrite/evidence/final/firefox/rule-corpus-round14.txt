@@ -1,0 +1,4 @@
+The rules of the guard test of round 14 against the rules of commit 40dfe6a4, on 2,484 JavaScript files (round 14).
+Made by evidence/final/scripts/r14-rule-corpus.py.txt. It runs the fetch finder and the launch finder of both versions of the test over the files of tools/ and over the JavaScript files of the tracked tree, and prints the files where the new version finds more or fewer than the old one. The old version is `git show 40dfe6a4:tests/test_browser_scripts_firefox.py`.
+
+files read 2484, errors 0, files with more findings 0, with fewer 0

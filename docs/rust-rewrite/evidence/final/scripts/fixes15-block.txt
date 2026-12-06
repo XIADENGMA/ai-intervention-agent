@@ -1,0 +1,15 @@
+    ("the launch rule reads a comparison after a braced name as a destructuring", T, swap(r'''r"\s*(?:(?P<assigned>=(?!=))"''', r'''r"\s*(?:(?P<assigned>=)"'''), LAUNCH_RULE),
+    ("the destructuring rules read a comparison after a braced name (the fetch rule)", T, swap(r'''r"\s*(?:(?P<assigned>=(?!=))"''', r'''r"\s*(?:(?P<assigned>=)"'''), FETCH_RULE),
+    ("the destructuring rules read a name in a pattern nested two levels deep", T, swap(r'''    return re.compile(r"\{" + flat + "(?:" + here + "|" + nested + r")\}" + ends)''', r'''    deeper = r"\{" + flat + r"\{[^{}]*" + rf"\b{name}\b" + r"[^{}]*\}" + flat + r"\}" + flat
+    return re.compile(r"\{" + flat + "(?:" + here + "|" + nested + "|" + deeper + r")\}" + ends)'''), DESTRUCT),
+    ("the fetch rule no longer reads a destructured fetch", T, swap('''    found += [
+        _line_at(text, match.start())
+        for match in FETCH_DESTRUCTURED.finditer(code)
+        if match["assigned"] is None or not PAGE_SIDE_SOURCE.match(code, match.end())
+    ]
+''', ""), FETCH_RULE),
+    ("the fetch rule reads a destructuring of the page's own fetch as a finding", T, swap('''        if match["assigned"] is None or not PAGE_SIDE_SOURCE.match(code, match.end())\n''', ""), FETCH_RULE),
+    ("the fetch rule reads a destructuring of window.fetch as a finding", T, swap(r'''    r"\s*(?:window|globalThis|self)(?![\w$])"''', r'''    r"\s*(?:globalThis|self)(?![\w$])"'''), FETCH_RULE),
+    ("the fetch rule reads a destructuring of globalThis.fetch as a finding", T, swap(r'''    r"\s*(?:window|globalThis|self)(?![\w$])"''', r'''    r"\s*(?:window|self)(?![\w$])"'''), FETCH_RULE),
+    ("the fetch rule reads a destructuring of self.fetch as a finding", T, swap(r'''    r"\s*(?:window|globalThis|self)(?![\w$])"''', r'''    r"\s*(?:window|globalThis)(?![\w$])"'''), FETCH_RULE),
+    ("the fetch rule lets a destructuring of a longer name that starts like the page pass", T, swap(r'''    r"\s*(?:window|globalThis|self)(?![\w$])"''', r'''    r"\s*(?:window|globalThis|self)"'''), FETCH_RULE),

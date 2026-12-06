@@ -1,0 +1,116 @@
+# original first line: #!/usr/bin/env python3
+"""My own cross-check of round 14: /api/events resume parameters on both servers."""
+import json
+import re
+import sys
+
+sys.path.insert(0, "/private/tmp/k02")
+import pair
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+JSON = {"Content-Type": "application/json"}
+
+VALUES = ["", "0", "1", "2", "3", "4", "99", "-1", "-0", "abc", "1.5", "1e2", " 1", "1 ", " 2 ", "+2", "٣", "１", "1_0", "0x1", "1__0", "_1", "1_", "٠", "²",
+          "9" * 30, "0" * 20 + "2", "\t2", "2\n", "2,3", "NaN", "inf", "١٢", "\u00a02", "２"]
+
+
+def frames(raw: bytes):
+    head, _, body = raw.partition(b"\r\n\r\n")
+    text = body.decode("utf-8", "replace")
+    out = []
+    for m in re.finditer(r"(?:id: (\d+)\n)?event: (\w+)\ndata: (.*)\n\n", text):
+        data = m.group(3)
+        try:
+            data = json.dumps(pair._mask_clock(json.loads(data)), sort_keys=True, ensure_ascii=False)
+        except Exception:
+            pass
+        out.append((m.group(1), m.group(2), data))
+    status = head.split(b"\r\n", 1)[0].decode("latin1")
+    comment = b": connected" in body
+    return status, comment, out
+
+
+def get(server, query: str, header: str | None, timeout=1.0):
+    lines = [f"GET /api/events{query} HTTP/1.1", f"Host: 127.0.0.1:{server.port}", "Accept: text/event-stream"]
+    if header is not None:
+        lines.append(f"Last-Event-ID: {header}")
+    lines.append("Connection: close")
+    raw = server.raw(("\r\n".join(lines) + "\r\n\r\n").encode("utf-8"), timeout=timeout)
+    return frames(raw)
+
+
+def both_get(p, q, h, timeout=0.6):
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(2) as pool:
+        a = pool.submit(get, p.rust, q, h, timeout)
+        b = pool.submit(get, p.oracle, q, h, timeout)
+        return a.result(), b.result()
+
+
+def main(port_base: int, work: str) -> None:
+    from urllib.parse import quote
+    diffs = []
+    n = 0
+    nonempty = [0]
+    with pair.Pair(work=work, repo=REPO, port_base=port_base) as p:
+        both_get(p, "", None)  # the first connection registers the bus callback: tasks made before it send no event
+        for i in range(1, 4):
+            body = json.dumps({"task_id": f"s{i}", "prompt": f"p{i}", "predefined_options": ["a"]}).encode()
+            r, o = p.both("POST", "/api/tasks", headers=JSON, body=body)
+            assert r.status == 200 and o.status == 200, (r.short(), o.short())
+        r, o = p.both("POST", "/api/tasks/s1/close", headers=JSON, body=b"{}")
+        base_r, base_o = both_get(p, "?last_event_id=1", None)
+        print("baseline rust :", base_r[0], len(base_r[2]), [(a, b) for a, b, _ in base_r[2]])
+        print("baseline oracle:", base_o[0], len(base_o[2]), [(a, b) for a, b, _ in base_o[2]])
+        if base_r != base_o:
+            diffs.append(("baseline", base_r, base_o))
+        for value in VALUES:
+            for kind in ("query", "header", "both-query-wins", "empty-query-header"):
+                if kind == "query":
+                    q, h = "?last_event_id=" + quote(value, safe=""), None
+                elif kind == "header":
+                    try:
+                        value.encode("latin1")
+                    except UnicodeEncodeError:
+                        continue
+                    if "\n" in value or "\r" in value:
+                        continue
+                    q, h = "", value
+                elif kind == "both-query-wins":
+                    try:
+                        value.encode("latin1")
+                    except UnicodeEncodeError:
+                        continue
+                    if "\n" in value or "\r" in value:
+                        continue
+                    q, h = "?last_event_id=" + quote(value, safe=""), "1"
+                else:
+                    q, h = "?last_event_id=", "2"
+                rr, oo = both_get(p, q, h)
+                n += 1
+                nonempty[0] += 1 if rr[2] else 0
+                if rr != oo:
+                    diffs.append((f"{kind} {value!r}", rr, oo))
+        # other spellings of the parameter
+        for q in ("?last_event_id=2&last_event_id=1", "?Last_Event_Id=2", "?last-event-id=2", "?lastEventId=2", "?after_id=2", "?last_event_id[]=2"):
+            rr, oo = both_get(p, q, None)
+            n += 1
+            if rr != oo:
+                diffs.append((f"query {q}", rr, oo))
+        # HEAD and OPTIONS
+        for method in ("HEAD", "OPTIONS"):
+            r, o = p.both(method, "/api/events")
+            d = pair.diff(r, o)
+            n += 1
+            if d:
+                diffs.append((method, d, None))
+    print(f"cases {n}, with at least one event frame {nonempty[0]}, differing {len(diffs)}")
+    for name, a, b in diffs[:30]:
+        print("--", name)
+        print("   rust  :", str(a)[:600])
+        print("   oracle:", str(b)[:600])
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]), sys.argv[2])

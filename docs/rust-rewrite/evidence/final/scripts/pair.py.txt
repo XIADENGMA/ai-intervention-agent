@@ -1,0 +1,599 @@
+# original first line: #!/usr/bin/env python3
+"""Run the Rust binary and the Python oracle side by side and send both the same input.
+
+For reviewers of round 14. Read it, copy it into your own folder and change it as you like.
+
+Both servers listen on 127.0.0.1 only. Each one has its own state folder under `work`: its own HOME,
+TMPDIR, `config.toml` and `data/`. Nothing here touches your real home folder, your real config, or the
+network (apart from loopback). The desktop notification of macOS is switched off in the config that this
+file writes (`[notification] macos_native_enabled = false`), so a probe never pops up a message on the
+screen of the owner. Change it with `config_text` or `overlay` if a probe needs it.
+
+Use as a module:
+
+    import sys
+    sys.path.insert(0, "/private/tmp/k02")
+    import pair
+
+    with pair.Pair(work="/private/tmp/review-out/<job>/p1", repo="<your worktree>", port_base=18100) as p:
+        r, o = p.both("GET", "/api/health")                    # r: the Rust reply, o: the oracle reply
+        print(r.status, o.status, pair.diff(r, o))             # [] means: the same after the usual noise
+        r, o = p.both("POST", "/api/tasks", body=b'{"x":', headers={"Content-Type": "application/json"})
+        r, o = p.raw_both(b"GET /api/health HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\n\\r\\n")   # bytes on the wire
+
+An MCP session (stdio, one JSON object per line):
+
+    with pair.McpPair(work=..., repo=..., port_base=18150) as m:
+        for s in (m.rust, m.oracle):
+            s.send({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {...}})
+            print(s.read(timeout=20))
+
+The configuration printed by the command line:
+
+    pair.print_config(repo=..., work=..., config_text="[web_ui]\\nport = 9\\n")  # -> (rust_result, oracle_result)
+
+Self test: python3 pair.py selftest <work> <repo> <port_base>
+
+The Rust binary is the release build of the product (sha256 begins 8a5e0e34). The oracle is the Python product
+of the tag `python-oracle-final` in /private/tmp/aiia-oracle. Do not edit either. Every server this file starts
+is stopped when the `with` block ends; a server that stays behind after a crash of your script is yours to kill
+(`pkill -f <your work folder>` matches only your own processes, since the folder is in their arguments or cwd).
+"""
+
+from __future__ import annotations
+
+import gzip
+import http.client
+import json
+import os
+import queue
+import re
+import signal
+import socket
+import subprocess
+import sys
+import threading
+import time
+import zlib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+RUST_BIN = os.environ.get("AIIA_RUST_BIN", "/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent")
+ORACLE_ROOT = os.environ.get("AIIA_ORACLE_ROOT", "/private/tmp/aiia-oracle")
+ORACLE_PY = os.environ.get("AIIA_ORACLE_PYTHON", "/private/tmp/aiia-venv-cutover-ci/bin/python")
+HOST = "127.0.0.1"
+# The same classes of noise that the contract tool (crates/aiia-contract/src/compare.rs) ignores or normalizes.
+IGNORED_HEADERS = {"date", "server", "content-length", "connection", "keep-alive", "transfer-encoding"}
+PRESENCE_ONLY_HEADERS = {"etag", "last-modified", "set-cookie", "expires", "x-ratelimit-remaining", "x-ratelimit-reset"}
+SET_HEADERS = {"vary", "cache-control", "allow", "access-control-allow-methods", "access-control-allow-headers",
+               "access-control-expose-headers", "permissions-policy"}
+CLOCK_KEYS = {"server_time", "time_ms", "monotonic_ms", "deadline", "remaining_time"}  # more keys may need masking: add them
+
+
+# ---- config text ----------------------------------------------------------------------------------------------
+def set_config(text: str, table: str, key: str, literal: str) -> str:
+    """Set `key = literal` in `[table]` of a TOML text. Text level: the first line of that key in that table."""
+    lines = text.split("\n")
+    in_table = False
+    table_end = None
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith("["):
+            if in_table and table_end is None:
+                table_end = index
+            in_table = stripped == f"[{table}]"
+            continue
+        if in_table and re.match(rf"^\s*{re.escape(key)}\s*=", line):
+            lines[index] = f"{key} = {literal}"
+            return "\n".join(lines)
+    if not any(line.strip() == f"[{table}]" for line in lines):
+        return text.rstrip("\n") + f"\n\n[{table}]\n{key} = {literal}\n"
+    if table_end is None:
+        table_end = len(lines)
+    lines.insert(table_end, f"{key} = {literal}")
+    return "\n".join(lines)
+
+
+def base_config(repo: str, overlay: dict[tuple[str, str], str] | None = None) -> str:
+    """The default template of the repository, with the desktop notification off, plus your overlay.
+
+    overlay maps (table, key) to a TOML literal, for example {("web_ui", "port"): "9999"}.
+    """
+    text = Path(repo, "config.toml.default").read_text(encoding="utf-8")
+    text = set_config(text, "notification", "macos_native_enabled", "false")
+    for (table, key), literal in (overlay or {}).items():
+        text = set_config(text, table, key, literal)
+    return text
+
+
+# ---- ports ------------------------------------------------------------------------------------------------------
+def free_port(base: int, taken: set[int]) -> int:
+    for port in range(base, base + 100):
+        if port in taken:
+            continue
+        with socket.socket() as probe:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                probe.bind((HOST, port))
+            except OSError:
+                continue
+        taken.add(port)
+        return port
+    raise RuntimeError(f"no free port from {base} to {base + 99}")
+
+
+# ---- replies ------------------------------------------------------------------------------------------------
+@dataclass
+class Reply:
+    status: int | None
+    reason: str = ""
+    headers: list[tuple[str, str]] = field(default_factory=list)  # in the order sent, names as sent
+    body: bytes = b""
+    error: str | None = None  # the exception text when the request did not finish
+    port: int = 0  # the port of the server that answered (it is normalized away by `diff`)
+    state: str = ""  # the state folder of that server (also normalized away)
+
+    def header(self, name: str) -> str | None:
+        values = [v for k, v in self.headers if k.lower() == name.lower()]
+        return ", ".join(values) if values else None
+
+    def json(self):
+        return json.loads(self.body.decode("utf-8"))
+
+    def text(self) -> str:
+        return self.body.decode("utf-8", "replace")
+
+    def short(self) -> str:
+        shown = self.body[:300].decode("utf-8", "replace")
+        return f"{self.status} {self.reason} {dict(self.headers)} body={shown!r}" if self.error is None else f"ERROR {self.error}"
+
+
+_NONCE = re.compile(r"nonce-[A-Za-z0-9_\-+/=]+")
+_NONCE_ATTR = re.compile(r'nonce="[^"]*"')
+_TIMESTAMP = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?")
+
+
+def _norm_text(text: str, reply: Reply) -> str:
+    if reply.port:
+        text = re.sub(rf"\b{reply.port}\b", "<port>", text)
+    if reply.state:
+        text = text.replace(reply.state, "<state>")
+        if reply.state.startswith("/private"):
+            text = text.replace(reply.state[len("/private"):], "<state>")
+    text = _NONCE.sub("nonce-<nonce>", text)
+    text = _NONCE_ATTR.sub('nonce="<nonce>"', text)
+    return _TIMESTAMP.sub("<ts>", text)
+
+
+def _mask_clock(value):
+    if isinstance(value, dict):
+        return {k: ("<clock>" if k in CLOCK_KEYS else _mask_clock(v)) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_mask_clock(v) for v in value]
+    return value
+
+
+def decoded_body(reply: Reply) -> bytes:
+    """The body with its Content-Encoding removed (gzip, deflate, br; zstd through the `zstd` command), as a client sees it.
+    The encoders of the two programs give other bytes for the same content, so the comparison reads the decoded content.
+    If a body cannot be decoded, the bytes are returned as they are."""
+    coding = (reply.header("content-encoding") or "").strip().lower()
+    data = reply.body
+    if not coding or coding == "identity" or not data:
+        return data
+    try:
+        if coding in ("gzip", "x-gzip"):
+            return gzip.decompress(data)
+        if coding == "deflate":
+            try:
+                return zlib.decompress(data)
+            except zlib.error:
+                return zlib.decompress(data, -15)
+        if coding == "br":
+            import brotli  # noqa: PLC0415 - only when a reply is brotli
+
+            return brotli.decompress(data)
+        if coding == "zstd":
+            done = subprocess.run(["zstd", "-d", "-c"], input=data, capture_output=True, timeout=30)
+            return done.stdout if done.returncode == 0 else data
+    except Exception:  # noqa: BLE001 - a body that does not decode stays as it is
+        return data
+    return data
+
+
+def view(reply: Reply) -> dict:
+    """The reply as the comparison reads it: status, normalized headers, normalized body."""
+    if reply.error:
+        return {"error": reply.error}
+    grouped: dict[str, list[str]] = {}
+    for key, value in reply.headers:
+        grouped.setdefault(key.lower(), []).append(value)
+    headers: dict[str, str] = {}
+    for name, values in sorted(grouped.items()):
+        if name in IGNORED_HEADERS:
+            continue
+        if name in PRESENCE_ONLY_HEADERS:
+            headers[name] = ""
+        elif name in SET_HEADERS:
+            items = sorted({part.strip().lower() for v in values for part in v.split(",") if part.strip()})
+            headers[name] = ", ".join(items)
+        elif name == "content-security-policy":
+            parts = sorted(part.strip() for part in _norm_text("; ".join(values), reply).split(";") if part.strip())
+            headers[name] = "; ".join(parts)
+        else:
+            headers[name] = " | ".join(sorted(_norm_text(v, reply) for v in values))
+    body: object
+    text = decoded_body(reply).decode("utf-8", "replace")
+    try:
+        body = json.dumps(_mask_clock(json.loads(text)), sort_keys=True, ensure_ascii=False)
+        body = _norm_text(str(body), reply)
+    except ValueError:
+        body = _norm_text(text, reply)
+    return {"status": reply.status, "headers": headers, "body": body}
+
+
+def diff(rust: Reply, oracle: Reply, *, ignore_headers: set[str] | None = None, compare_body: bool = True) -> list[str]:
+    """Differences of two replies after the noise that the contract tool also removes (ports, nonces, state
+    paths, timestamps, the clock keys of the JSON, the headers that say nothing about behavior). The bodies are compared
+    after the Content-Encoding is removed (`decoded_body`); the Content-Encoding header itself is compared. [] means equal."""
+    a, b = view(rust), view(oracle)
+    if "error" in a or "error" in b:
+        return [] if a == b else [f"error: rust={a.get('error')!r} oracle={b.get('error')!r}"]
+    skip = {h.lower() for h in (ignore_headers or set())}
+    out: list[str] = []
+    if a["status"] != b["status"]:
+        out.append(f"status: rust={a['status']} oracle={b['status']}")
+    for name in sorted(set(a["headers"]) | set(b["headers"])):
+        if name in skip:
+            continue
+        if a["headers"].get(name) != b["headers"].get(name):
+            out.append(f"header {name}: rust={a['headers'].get(name)!r} oracle={b['headers'].get(name)!r}")
+    if compare_body and a["body"] != b["body"]:
+        out.append(f"body: rust={str(a['body'])[:300]!r} ({len(rust.body)} bytes) oracle={str(b['body'])[:300]!r} ({len(oracle.body)} bytes)")
+    return out
+
+
+# ---- one server ---------------------------------------------------------------------------------------------
+class Server:
+    def __init__(self, kind: str, work: Path, repo: str, port: int) -> None:
+        assert kind in ("rust", "oracle")
+        self.kind, self.repo, self.port = kind, repo, port
+        self.state = Path(work, f"state-{kind}")
+        self.proc: subprocess.Popen | None = None
+        for sub in ("home", "tmp", "data"):
+            (self.state / sub).mkdir(parents=True, exist_ok=True)
+
+    @property
+    def config_path(self) -> Path:
+        return self.state / "config.toml"
+
+    @property
+    def data_dir(self) -> Path:
+        return self.state / "data"
+
+    @property
+    def base(self) -> str:
+        return f"http://{HOST}:{self.port}"
+
+    def env(self) -> dict[str, str]:
+        env = {
+            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+            "HOME": str(self.state / "home"),
+            "TMPDIR": str(self.state / "tmp"),
+            "LANG": "en_US.UTF-8",
+            "NO_COLOR": "1",
+            "AI_INTERVENTION_AGENT_CONFIG_FILE": str(self.config_path),
+        }
+        if self.kind == "oracle":
+            src = f"{ORACLE_ROOT}/src"
+            env |= {"AIIA_ORACLE_SRC": src, "PYTHONPATH": src, "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+        return env
+
+    def command(self, extra: list[str]) -> tuple[list[str], str]:
+        common = ["--host", HOST, "--port", str(self.port), "--prompt", "", "--predefined-options", "", *extra]
+        if self.kind == "rust":
+            return [RUST_BIN, "web", *common], self.repo
+        return [ORACLE_PY, f"{ORACLE_ROOT}/tools/golden/serve.py", str(self.state), *common], ORACLE_ROOT
+
+    def start(self, config_text: str, extra: list[str] | None = None, env_extra: dict[str, str] | None = None, wait: float = 40.0) -> None:
+        self.config_path.write_text(config_text, encoding="utf-8")
+        argv, cwd = self.command(list(extra or []))
+        env = self.env() | (env_extra or {})
+        log = open(self.state / "server.log", "wb")  # noqa: SIM115 - kept open for the child
+        self.proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+        deadline = time.monotonic() + wait
+        while time.monotonic() < deadline:
+            if self.proc.poll() is not None:
+                raise RuntimeError(f"{self.kind} server ended at start with {self.proc.returncode}; log: {self.log_tail()}")
+            try:
+                if self.request("GET", "/api/health", timeout=2).status == 200:
+                    return
+            except OSError:
+                pass
+            time.sleep(0.2)
+        raise RuntimeError(f"{self.kind} server did not answer /api/health in {wait}s; log: {self.log_tail()}")
+
+    def log_tail(self, lines: int = 25) -> str:
+        try:
+            return "\n".join((self.state / "server.log").read_text(errors="replace").splitlines()[-lines:])
+        except OSError:
+            return ""
+
+    def alive(self) -> bool:
+        return self.proc is not None and self.proc.poll() is None
+
+    def stop(self) -> None:
+        if self.proc is None:
+            return
+        if self.proc.poll() is None:
+            try:
+                os.killpg(self.proc.pid, signal.SIGTERM)
+            except (ProcessLookupError, PermissionError):
+                pass
+            try:
+                self.proc.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(self.proc.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
+                self.proc.wait(timeout=5)
+        self.proc = None
+
+    def request(self, method: str, path: str, *, headers: dict[str, str] | None = None, body: bytes | str | None = None, timeout: float = 15.0) -> Reply:
+        """One request with `http.client`. A path that `http.client` refuses (a control byte) needs `raw`."""
+        if isinstance(body, str):
+            body = body.encode("utf-8")
+        try:
+            conn = http.client.HTTPConnection(HOST, self.port, timeout=timeout)
+            conn.request(method, path, body=body, headers=headers or {})
+            resp = conn.getresponse()
+            data = resp.read()
+            reply = Reply(resp.status, resp.reason, list(resp.getheaders()), data, port=self.port, state=str(self.state.resolve()))
+            conn.close()
+            return reply
+        except (OSError, http.client.HTTPException, ValueError) as exc:
+            return Reply(None, error=f"{type(exc).__name__}: {exc}", port=self.port)
+
+    def raw(self, data: bytes, *, timeout: float = 5.0, read_max: int = 1 << 20) -> bytes:
+        """Send bytes on a TCP connection, read until the peer closes, the timeout ends, or read_max."""
+        chunks: list[bytes] = []
+        try:
+            with socket.create_connection((HOST, self.port), timeout=timeout) as sock:
+                sock.sendall(data)
+                sock.settimeout(timeout)
+                total = 0
+                while total < read_max:
+                    try:
+                        chunk = sock.recv(65536)
+                    except (TimeoutError, socket.timeout):
+                        break
+                    except ConnectionResetError:
+                        chunks.append(b"<connection reset>")
+                        break
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+                    total += len(chunk)
+        except OSError as exc:
+            return f"<{type(exc).__name__}: {exc}>".encode()
+        return b"".join(chunks)
+
+
+class Pair:
+    """The Rust server and the oracle, started with the same config text."""
+
+    def __init__(self, work: str, repo: str, port_base: int, *, config_text: str | None = None,
+                 overlay: dict[tuple[str, str], str] | None = None, extra: list[str] | None = None) -> None:
+        self.work = Path(work)  # use a new folder name for each run: the folder keeps the logs of the servers
+        self.work.mkdir(parents=True, exist_ok=True)
+        taken: set[int] = set()
+        self.rust = Server("rust", self.work, repo, free_port(port_base, taken))
+        self.oracle = Server("oracle", self.work, repo, free_port(port_base, taken))
+        self.config_text = config_text if config_text is not None else base_config(repo, overlay)
+        self.extra = extra or []
+
+    def __enter__(self) -> Pair:
+        try:
+            self.rust.start(self.config_text, self.extra)
+            self.oracle.start(self.config_text, self.extra)
+        except BaseException:
+            self.__exit__(None, None, None)
+            raise
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        self.rust.stop()
+        self.oracle.stop()
+
+    def both(self, method: str, path: str, **kw) -> tuple[Reply, Reply]:
+        return self.rust.request(method, path, **kw), self.oracle.request(method, path, **kw)
+
+    def raw_both(self, data: bytes, **kw) -> tuple[bytes, bytes]:
+        return self.rust.raw(data, **kw), self.oracle.raw(data, **kw)
+
+
+# ---- MCP over stdio -----------------------------------------------------------------------------------------
+def descendants(pid: int) -> list[int]:
+    try:
+        out = subprocess.run(["pgrep", "-P", str(pid)], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    found: list[int] = []
+    for word in out.split():
+        if word.isdigit():
+            found += descendants(int(word)) + [int(word)]
+    return found
+
+
+class McpServer:
+    """One MCP server process. `send` writes a JSON line, `read` returns the next JSON line (or None on timeout)."""
+
+    def __init__(self, kind: str, work: Path, repo: str, web_port: int, config_text: str, extra_args: list[str] | None = None) -> None:
+        assert kind in ("rust", "oracle")
+        self.kind = kind
+        self.state = Path(work, f"mcp-{kind}")
+        for sub in ("home", "tmp", "data"):
+            (self.state / sub).mkdir(parents=True, exist_ok=True)
+        config = set_config(config_text, "web_ui", "port", str(web_port))
+        (self.state / "config.toml").write_text(config, encoding="utf-8")
+        self.web_port = web_port
+        env = {
+            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+            "HOME": str(self.state / "home"),
+            "TMPDIR": str(self.state / "tmp"),
+            "LANG": "en_US.UTF-8",
+            "NO_COLOR": "1",
+            "AI_INTERVENTION_AGENT_CONFIG_FILE": str(self.state / "config.toml"),
+        }
+        if kind == "rust":
+            argv, cwd = [RUST_BIN, *(extra_args or [])], repo
+        else:
+            src = f"{ORACLE_ROOT}/src"
+            env |= {"PYTHONPATH": src, "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+            argv, cwd = [ORACLE_PY, "-m", "ai_intervention_agent.server", *(extra_args or [])], ORACLE_ROOT
+        self.stderr_path = self.state / "mcp.log"
+        self.proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     stderr=open(self.stderr_path, "wb"), start_new_session=True)  # noqa: SIM115
+        self.lines: queue.Queue[str | None] = queue.Queue()
+        self.raw_lines: list[str] = []
+        threading.Thread(target=self._pump, daemon=True).start()
+
+    def _pump(self) -> None:
+        assert self.proc.stdout is not None
+        for raw in self.proc.stdout:
+            text = raw.decode("utf-8", "replace").rstrip("\r\n")
+            self.raw_lines.append(text)
+            self.lines.put(text)
+        self.lines.put(None)
+
+    def send(self, message: dict | str | bytes) -> None:
+        assert self.proc.stdin is not None
+        if isinstance(message, dict):
+            message = json.dumps(message)
+        if isinstance(message, str):
+            message = message.encode("utf-8")
+        self.proc.stdin.write(message + b"\n")
+        self.proc.stdin.flush()
+
+    def read(self, timeout: float = 10.0):
+        """The next line, parsed as JSON when it is JSON, else the text. None: timeout or the end of the output."""
+        try:
+            line = self.lines.get(timeout=timeout)
+        except queue.Empty:
+            return None
+        if line is None:
+            return None
+        try:
+            return json.loads(line)
+        except ValueError:
+            return line
+
+    def close_stdin(self) -> None:
+        if self.proc.stdin:
+            try:
+                self.proc.stdin.close()
+            except OSError:
+                pass
+
+    def stop(self) -> None:
+        kids = descendants(self.proc.pid)
+        if self.proc.poll() is None:
+            try:
+                os.killpg(self.proc.pid, signal.SIGTERM)
+            except (ProcessLookupError, PermissionError):
+                pass
+            try:
+                self.proc.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(self.proc.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass
+        for pid in kids:  # the Web UI that the MCP server started
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except (ProcessLookupError, PermissionError):
+                pass
+
+
+class McpPair:
+    """An MCP server of each kind. The Web UI that each one starts for a call uses its own port."""
+
+    def __init__(self, work: str, repo: str, port_base: int, *, config_text: str | None = None, extra_args: list[str] | None = None) -> None:
+        self.work = Path(work)
+        self.work.mkdir(parents=True, exist_ok=True)
+        taken: set[int] = set()
+        text = config_text if config_text is not None else base_config(repo)
+        self.rust = McpServer("rust", self.work, repo, free_port(port_base, taken), text, extra_args)
+        self.oracle = McpServer("oracle", self.work, repo, free_port(port_base, taken), text, extra_args)
+
+    def __enter__(self) -> McpPair:
+        return self
+
+    def __exit__(self, *_exc) -> None:
+        self.rust.stop()
+        self.oracle.stop()
+
+
+# ---- the command line -----------------------------------------------------------------------------------------
+def print_config(repo: str, work: str, config_text: str, extra_args: list[str] | None = None) -> tuple[tuple[int, str, str], tuple[int, str, str]]:
+    """Run `--print-config` of both programs on one config text. Each result is (exit code, stdout, stderr)."""
+    results = []
+    for kind in ("rust", "oracle"):
+        state = Path(work, f"print-{kind}")
+        for sub in ("home", "tmp"):
+            (state / sub).mkdir(parents=True, exist_ok=True)
+        (state / "config.toml").write_text(config_text, encoding="utf-8")
+        env = {"PATH": "/usr/bin:/bin", "HOME": str(state / "home"), "TMPDIR": str(state / "tmp"), "LANG": "en_US.UTF-8",
+               "NO_COLOR": "1", "AI_INTERVENTION_AGENT_CONFIG_FILE": str(state / "config.toml")}
+        if kind == "rust":
+            argv, cwd = [RUST_BIN, "--print-config", *(extra_args or [])], repo
+        else:
+            src = f"{ORACLE_ROOT}/src"
+            env |= {"PYTHONPATH": src, "PYTHONDONTWRITEBYTECODE": "1"}
+            argv, cwd = [ORACLE_PY, "-m", "ai_intervention_agent.server", "--print-config", *(extra_args or [])], ORACLE_ROOT
+        done = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=60, stdin=subprocess.DEVNULL)
+        folder = str(state.resolve())
+        texts = []
+        for stream in (done.stdout, done.stderr):  # the state folder differs by name only: mask it
+            text = stream.decode("utf-8", "replace").replace(folder, "<state>")
+            if folder.startswith("/private"):
+                text = text.replace(folder[len("/private"):], "<state>")
+            texts.append(text)
+        results.append((done.returncode, texts[0], texts[1]))
+    return results[0], results[1]
+
+
+# ---- self test ------------------------------------------------------------------------------------------------
+def selftest(work: str, repo: str, port_base: int) -> int:
+    ok = True
+    with Pair(work=f"{work}/selftest-http", repo=repo, port_base=port_base) as p:
+        r, o = p.both("GET", "/api/health")
+        print("health:", r.status, o.status, diff(r, o))
+        ok &= r.status == 200 and o.status == 200
+        r, o = p.both("GET", "/api/tasks")
+        print("tasks:", r.status, o.status, diff(r, o))
+        ok &= r.status == 200 and o.status == 200
+        a, b = p.raw_both(b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
+        print("raw:", a.split(b"\r\n")[0], b.split(b"\r\n")[0])
+        ok &= a.startswith(b"HTTP/1.1 200") and b.startswith(b"HTTP/1.")
+    a, b = print_config(repo, f"{work}/selftest-print", base_config(repo))
+    print("print-config exit:", a[0], b[0], "same stdout:", a[1] == b[1])
+    ok &= a[0] == 0 and b[0] == 0
+    with McpPair(work=f"{work}/selftest-mcp", repo=repo, port_base=port_base + 50) as m:
+        init = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "pair-selftest", "version": "0"}}}
+        for server in (m.rust, m.oracle):
+            server.send(init)
+            reply = server.read(timeout=30)
+            print(f"mcp {server.kind}:", (json.dumps(reply)[:160] if reply is not None else None))
+            ok &= isinstance(reply, dict) and "result" in reply
+    print("SELFTEST", "OK" if ok else "FAILED")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 5 and sys.argv[1] == "selftest":
+        raise SystemExit(selftest(sys.argv[2], sys.argv[3], int(sys.argv[4])))
+    print(__doc__)

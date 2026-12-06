@@ -1,0 +1,14 @@
+Cancellation and progress tokens of a blocked `interactive_feedback` call, on both servers over stdio (round 14).
+Made by evidence/final/scripts/r14-own-mcp-cancel.py.txt (a copy of the part of the probe of Muse Wonder 1.0 that did not finish in its run) and compared after the noise is removed by evidence/final/scripts/r14-cancel-compare.py.txt (the id of a task holds the name of the state folder and a random part, and `duration_ms` is a clock). The raw log is in mcp-cancel-and-progress-raw.txt.
+Each probe starts the call, sends the cancel notification of MCP (a float id, an id with a reason, an unknown id, a null id, no parameters) or sets `_meta.progressToken` (a string, an integer), answers through the Web UI, and compares everything the two servers print.
+The Rust side is the release build of the tip of the branch (sha256 of the binary begins 8a5e0e34; the product source is the same as at commit 3772a2e8). The other side is the Python oracle, the tag python-oracle-final (a1ce4af2). Both servers listen on 127.0.0.1 only, each with its own state folder.
+
+SAME cancel_float (after the noise is removed)
+SAME cancel_with_reason
+SAME cancel_unknown_id (after the noise is removed)
+SAME cancel_null_id (after the noise is removed)
+SAME cancel_no_params (after the noise is removed)
+SAME progress_str (after the noise is removed)
+SAME progress_int (after the noise is removed)
+done
+exit 0

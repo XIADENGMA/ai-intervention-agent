@@ -1,0 +1,37 @@
+# original first line: #!/usr/bin/env python3
+"""Compare the two sides of each probe line of r14-own-mcp-cancel.log after the noise is removed.
+
+The probe printed a DIFF line when the two answers differed in anything, including noise: the task id (the name
+of the state folder and a random id), `duration_ms` and the `took N ms` text. This script removes those and
+prints SAME or DIFF again.
+"""
+import ast
+import re
+import sys
+
+NOISE = [
+    (re.compile(r"(ai-intervention-agent-rust|aiia-oracle|<kind>)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"), "<task>"),
+    (re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"), "<uuid>"),
+    (re.compile(r'"duration_ms": \d+'), '"duration_ms": N'),
+    (re.compile(r"took \d+ ms"), "took N ms"),
+]
+
+
+def clean(text: str) -> str:
+    for pattern, replacement in NOISE:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+for line in open(sys.argv[1], encoding="utf-8"):
+    line = line.rstrip("\n")
+    if not line.startswith(("DIFF ", "SAME ")):
+        print(line)
+        continue
+    _, label, *rest = line.split(" ", 2)
+    if line.startswith("SAME"):
+        print("SAME", label)
+        continue
+    sides = ast.literal_eval(rest[0])
+    rust, oracle = clean(repr(sides["rust"])), clean(repr(sides["oracle"]))
+    print("SAME" if rust == oracle else "DIFF", label, "(after the noise is removed)", "" if rust == oracle else f"\n  rust:   {rust[:500]}\n  oracle: {oracle[:500]}")

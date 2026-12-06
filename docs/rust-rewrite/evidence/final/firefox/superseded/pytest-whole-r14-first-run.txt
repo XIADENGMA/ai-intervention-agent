@@ -1,0 +1,153 @@
+The first whole Python test run of round 14 (one failure). Two runs came after the fix. The second (6427 passed, 3 skipped, 1340 subtests passed in 128.75s) ran before the texts of the round were written, and the third is ../pytest-whole-r14.txt, on the final tree.
+
+Machine: Apple M3 Max, macOS 27.2.1, arm64. The tree was the commit 40dfe6a4 plus the changes of round 14 that existed then, all staged, with the real
+node_modules (the same link as in the later runs).
+
+Command (in the worktree, with the tools environment and no sync):
+
+    UV_PROJECT_ENVIRONMENT=/private/tmp/aiia-tools-venv UV_FROZEN=1 PYTHONDONTWRITEBYTECODE=1 \
+      uv run --no-sync pytest -q -rs -o log_cli=false -n 4 --dist=loadfile -p no:cacheprovider
+
+Result: 1 failed, 6426 passed, 3 skipped, 1340 subtests passed in 109.63s (0:01:49)
+
+The failure: test_no_table_is_unrecognised_or_cut_short in tests/test_markdown_renders_as_written_r908.py. Two copies of reports of the reviewers had the pipes of
+regular expressions inside table cells: row A3 of the DeepSeek report on the Firefox round (13 cells under a header of 7) and row N1 of the Muse report on the
+Firefox round (9 cells under a header of 7). A Markdown renderer reads each such pipe as the end of a cell and drops the rest, so the test is made to fail on it.
+The text was at fault and the test was right. The pipes are written \| in the two copies now; the text is the same, and the README of the reviews says so.
+No test and no rule was changed for this.
+
+The log of the run:
+
+    bringing up nodes...
+    bringing up nodes...
+
+    ........................................................................ [  1%]
+    ........................................................................ [  2%]
+    ........................................................................ [  3%]
+    ........................................................................ [  4%]
+    ........................................................................ [  5%]
+    ........................................................................ [  6%]
+    ........................................................................ [  7%]
+    ........................................................................ [  8%]
+    ........................................................................ [ 10%]
+    ........................................................................ [ 11%]
+    ........................................................................ [ 12%]
+    ........................................................................ [ 13%]
+    .........................................F.............................. [ 14%]
+    ........................................................................ [ 15%]
+    ........................................................................ [ 16%]
+    ........................................................................ [ 17%]
+    ........................................................................ [ 19%]
+    ........................................................................ [ 20%]
+    ........................................................................ [ 21%]
+    ........................................................................ [ 22%]
+    ........................................................................ [ 23%]
+    ........................................................................ [ 24%]
+    ........................s............................................... [ 25%]
+    ..........................................u.u.u......................... [ 26%]
+    ........................................................................ [ 27%]
+    ........................................................................ [ 29%]
+    .......................................................uuuuuu........... [ 30%]
+    ........................uuuuuuuuuu..uu...uuuuuu......................... [ 30%]
+    ........................................................................ [ 32%]
+    ........................................................................ [ 33%]
+    ........................................................................ [ 34%]
+    ........................................................................ [ 35%]
+    ........................................................................ [ 36%]
+    ........................................................................ [ 37%]
+    ........................................................................ [ 38%]
+    ........................................................................ [ 39%]
+    ........................................................................ [ 41%]
+    ........................................................................ [ 42%]
+    ........................................................................ [ 43%]
+    ........................................................................ [ 44%]
+    ........................................................................ [ 45%]
+    ........................................................................ [ 46%]
+    .......................................................................u [ 47%]
+    uuuuuuuu.uuu...uuu...................................................... [ 48%]
+    ........................................................................ [ 49%]
+    ..................................uuu..............uuu.................. [ 50%]
+    ........................................................................ [ 51%]
+    ........................................................................ [ 53%]
+    ........................................................................ [ 54%]
+    ..............................................uuuuuu.................... [ 55%]
+    ........................................................................ [ 56%]
+    ........................................................................ [ 57%]
+    ........................................................................ [ 58%]
+    ........................................................................ [ 59%]
+    ........................................................................ [ 60%]
+    ..................................................uuu.u..u..u..u.u..u..u [ 61%]
+    .u.u.u.uu.uu.uu.uu.u.u.uu..u............................................ [ 62%]
+    ..................uu.uu.uuu.u..uu.uu.uu.uu.u.u....u.uu.uuuu............. [ 63%]
+    ................................................uuuu.................... [ 64%]
+    ........................................................................ [ 65%]
+    ..........................uu.u..uuuu......uuu.uuuu...................... [ 66%]
+    ........................................................................ [ 67%]
+    ...........................................................uuu........uu [ 68%]
+    u..uu................................................................... [ 69%]
+    .......................u.....................u................uuuuuuu..u [ 70%]
+    uuuuuu..uuuuuuuuuu........uu..uuuuuu.uuuuuu..uuuuuu.uuuuuu...........u.. [ 71%]
+    ................uuuuu.uuuuuuuuuuuuuuuu.....................u..u......u.u [ 71%]
+    .u....u.u..u...u......u....................................u............ [ 72%]
+    .......................................u.............u.u.u.u.u.u.u.u.u.u [ 73%]
+    .u.u.uuuu.u.u.u.u.u.u.u..uuuuuuuuu..u................................... [ 74%]
+    ........................................................................ [ 75%]
+    .................................uuuuuuu................................ [ 76%]
+    ...........................................................uuu.......... [ 77%]
+    ........................................................................ [ 78%]
+    ........................................................................ [ 79%]
+    .............uuuuu.uuuuu..................................s............. [ 80%]
+    ..uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu...........uuu...... [ 81%]
+    .......................uuuuuu.uu.uu..uuuuuuuu.uu.uu..................... [ 81%]
+    ...................uuu.................................................. [ 83%]
+    .................u.u.uuuuuuuuuuuuu.uuuu.uu.uuuuu.uuu.uuuuuuuuuuuuuuuuuuu [ 83%]
+    uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuu.uu..uuu....................... [ 83%]
+    ...................................s.................................... [ 84%]
+    ....................uu................uuuu.uu.uu.uuuuuuuuuuu.uuuuu.uuuu. [ 85%]
+    uu..uu..................uuuuuuuuuuuu.u.uuuu..uuuuuuuuuuuu............... [ 86%]
+    ...........................................................uuu.....uuuuu [ 87%]
+    uuuuuu....................u..u...........u.....................uu.uuuu.. [ 88%]
+    ...................uuuuuuuuuuuuu.u.uuuuuuuuuuuuu.u.u.u.................. [ 88%]
+    ................................................................uuuuu.uu [ 89%]
+    uuu..........uu.uu.uuuuuu.uuuuuu........................................ [ 90%]
+    uuuuuuuuuu................................uuuuuu.uuuu...........u....... [ 91%]
+    ....................uuuuu.uuuuu..u..uuuuuuu..u.u..u.uuuuuuuuuuuuuuuuuuuu [ 91%]
+    uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 91%]
+    uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 91%]
+    uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu. [ 91%]
+    uuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuu [ 91%]
+    uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuu [ 91%]
+    uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..uuuu................... [ 92%]
+    ....................................uu.uu....................uuuuu.....u [ 93%]
+    uuuu.........u.......................................................uuu [ 94%]
+    uuuuuuuuuuuuu..uuuu..................uu....uuuuu.uuuuu.uuuuu.uuuuu.uuuu. [ 94%]
+    uuu.uu.uu.uu.uu.uuuu.uu...........uuu.uuuuuuuuuuuuuuuuuuuuuu.uuu.uuuuuuu [ 94%]
+    uuuuuuuuuuuuuuuuuuuuuuu...................................uu.uu..uu..... [ 95%]
+    ......uu.uuuuuuuuuuuu.u.u.uu..uuuu.uu................................... [ 96%]
+    ................uu.........uuuu......................................... [ 97%]
+    uu......uuu.uuu.......uuuu.......................uuu..u....uu....uuuuuuu [ 98%]
+    uu....................................................................uu [ 99%]
+    u.......u.uuuuuuuu.uuu....uuuuuuuu..uuuuuuuuu.uu.uu.u.uu....u....uuu.uuu [ 99%]
+    u...uuu..uuuuuuuuuuuuuuuuuu.u.u.uuuuuuuuuuuuuuuuuuu...............       [100%]
+    =================================== FAILURES ===================================
+    _ TestEveryMarkdownFileOfTheRepositoryRendersAsWritten.test_no_table_is_unrecognised_or_cut_short _
+    [gw0] darwin -- Python 3.13.15 /private/tmp/aiia-tools-venv/bin/python
+    tests/test_markdown_renders_as_written_r908.py:198: in test_no_table_is_unrecognised_or_cut_short
+        assert damaged == {}, (
+    E   AssertionError: a Markdown table that GitHub and a preview would not show as written: make the delimiter row as wide as the header, drop a stray empty cell, and write a pipe inside a cell as \|
+    E   assert {'docs/rust-r...re dropped')]} == {}
+    E
+    E     Left contains 2 more items:
+    E     {'docs/rust-rewrite/evidence/reviews/round14-firefox-deepseek-partial.md': [(9,
+    E                                                                                  'the '
+    E                                                                                  'row '
+    E                                                                                  'has '
+    E                                                                                  '13 '...
+    E
+    E     ...Full output truncated, use '-vv' to show
+    =========================== short test summary info ============================
+    SKIPPED [1] tests/test_script_output_has_no_dash_or_rst_backticks.py:57: its messages talk about double backticks
+    SKIPPED [1] tests/test_vscode_vsix_size_budget.py:130: packages/vscode/*.vsix 不存在（dev 机器尚未打包），跳过尺寸软 check。CI 在 release.yml 里会主动跑 npm run package，触发硬 check。
+    SKIPPED [1] tests/test_feat_audit_todo_status_r286.py:126: TODO.md 不存在，跳过 summary 断言
+    1 failed, 6426 passed, 3 skipped, 1340 subtests passed in 109.63s (0:01:49)
+    pytest exit 1

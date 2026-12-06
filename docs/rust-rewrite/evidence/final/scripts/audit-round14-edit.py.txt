@@ -1,0 +1,203 @@
+# original first line: #!/usr/bin/env python3
+"""Round 14: edit docs/rust-rewrite/audit.md (review table rows, paragraphs, rows of the table of intentional differences,
+the count of rounds, the exceptions).
+
+usage: audit-round14-edit.py <worktree>
+
+Reads /private/tmp/k02/r14-facts.json and /private/tmp/k02/r14-rows.json. Each edit checks that its anchor is there
+exactly once and that its new text is not there yet, so the script can run twice. Placeholders of the form @@KEY@@ are
+replaced from the facts, which keeps the braces of the code samples out of the way.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+F = json.loads(Path("/private/tmp/k02/r14-facts.json").read_text(encoding="utf-8"))
+R = json.loads(Path("/private/tmp/k02/r14-rows.json").read_text(encoding="utf-8"))
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+text = AUDIT.read_text(encoding="utf-8")
+
+P = F["proof"]
+C = F["controls"]
+K = F["check"]
+T = F["pytest"]
+G = F["garbage"]
+PR = F["probes"]
+
+
+def fmt(n: int) -> str:
+    return f"{n:,}"
+
+
+VALUES = {
+    "REVIEW": str(R["review"]),
+    "FINDING_A": str(R["findingA"]),
+    "GUARD": str(R["guard"]),
+    "TRACKED": str(R["tracked"]),
+    "RECORDS": str(R["records"]),
+    "PROOF": str(R["proof"]),
+    "FINDING_B": str(R["findingB"]),
+    "OWNER": str(R["owner"]),
+    "PYTEST": str(R["pytest"]),
+    "MUT": str(P["red"]),
+    "MUT_OLD": str(P["old_red"]),
+    "MUT_NEW": str(P["added"]),
+    "TESTS": str(P["tests_after"]),
+    "CONTROLS": str(C["count"]),
+    "NAMED": fmt(K["named"]),
+    "UNTRACKED": str(K["untracked"]),
+    "UNMATCHED": str(K["unmatched"]),
+    "STALE": str(K["stale"]),
+    "LISTED": str(K["listed"]),
+    "PASSED": str(T["passed"]),
+    "SKIPPED": str(T["skipped"]),
+    "SUBTESTS": str(T["subtests"]),
+    "NEW_IDS": str(T["new_ids"]),
+    "G_INPUTS": str(G["inputs"]),
+    "G_DIFFER": str(G["differ"]),
+    "G_CASE": str(G["case_only"]),
+    "TASKS_CASES": str(PR["tasks_cases"]),
+    "SSE_CASES": str(PR["sse_cases"]),
+    "DISTINCT_OLD": str(P["old_distinct"]),
+}
+
+
+def fill(s: str) -> str:
+    for key, value in VALUES.items():
+        s = s.replace(f"@@{key}@@", value)
+    assert "@@" not in s, s[s.index("@@") : s.index("@@") + 40]
+    return s
+
+
+def swap(old: str, new: str) -> None:
+    global text
+    new = fill(new)
+    if new in text:
+        return
+    assert text.count(old) == 1, (old[:80], text.count(old))
+    text = text.replace(old, new)
+
+
+def insert_after(prefix: str, new_lines: list[str], blank: bool = False) -> None:
+    """Insert `new_lines` after the one line that starts with `prefix` (and after the blank line that follows it when
+    `blank` is set, which is the layout of the paragraphs)."""
+    global text
+    lines = text.split("\n")
+    new_lines = [fill(line) for line in new_lines]
+    if new_lines[0] in lines:
+        return
+    hits = [i for i, line in enumerate(lines) if line.startswith(prefix)]
+    assert len(hits) == 1, (prefix[:60], len(hits))
+    at = hits[0] + 1
+    if blank:
+        lines[at:at] = ["", *sum(([line, ""] for line in new_lines), [])][:-1]
+    else:
+        lines[at:at] = new_lines
+    text = "\n".join(lines)
+
+
+# 1. the count of rounds, and the review table
+swap(
+    "- 审阅分十三轮，每轮的发现与处置记在",
+    "- 审阅分十四轮，每轮的发现与处置记在",
+)
+swap(
+    "第 13 轮审的是回答第 12 轮的提交 `22c5dd7c`。",
+    "第 13 轮审的是回答第 12 轮的提交 `22c5dd7c`，第 14 轮审的是回答第 13 轮的提交 `40dfe6a4`（A 部分），并在同一个提交上把 Rust 产品对 Python 基线读了一遍（B 部分）。",
+)
+
+insert_after(
+    "| 13 | 同上 | Gemini 3.1 Pro | 没有请",
+    [
+        "| 14 | 回答第 13 轮的提交（`40dfe6a4`），A 部分：守卫测试、追踪测试与检查、浸泡运行的记录 | Muse Wonder | 还不能干净地签收。4 条：N1、N2、N3 P2，N4 P3；3 个猜测。解构出的页面自己的 `fetch` 只看来源以 `window` 开头（N1）；追踪检查跳过带行号或锚点的名字（N2）；后面没有 `=` 的解构（参数、箭头函数、`catch` 的绑定、循环头）躲过两条规则（N3）；粘贴规则对拆成两行的声明误报（N4）。全部属实，已修或记为限度 | `decisions.tsv:@@FINDING_A@@`，`evidence/reviews/round14-firefox-muse.md` |",
+        "| 14 | 同上 | GLM 5.3 | 部分结果：任务在约 31 分钟处随我这一轮的结束被停掉（没有退出文件），它写下的发现文件就是报告，没有结论。3 条，都是 P3；2 个猜测。暂存了删除的记录躲过测试（T1）；`const { connect } = net;` 是发现而 `net.connect` 不是（R1）；`++` 的限度没有变异（M1）。全部属实，已修或记为限度 | `decisions.tsv:@@FINDING_A@@`，`evidence/reviews/round14-firefox-glm-partial.md` |",
+        "| 14 | 同上 | DeepSeek V4.1 Flash | 部分结果：同上（约 31 分钟处被停掉，没有结论）。8 条：A1、A3、A5 P2，A2、A4、A6、A7、A8 P3。参数形式的解构（A1、A2）、页面来源（A3）、默认值里的键（A4）、暂存的删除（A5）、审计里「5 行」（A6）、README 里两处旧标签（A7）、变异名重复（A8）。全部属实，已修或记为限度 | `decisions.tsv:@@FINDING_A@@`，`evidence/reviews/round14-firefox-deepseek-partial.md` |",
+        "| 14 | B 部分：Rust 产品在 `40dfe6a4` 上对 Python 基线（我加的范围） | GLM 5.3 | 可以签收。约 140 对探针（路由与头部的怪写法、CORS、鉴权、分段上传、静态文件、范围请求、SSE、限流、配置保存、Bark 发送到本机的假服务、MCP stdio）两边一致，只有 3 条文字层面的 P3 差别：错误状态的原因短语大小写（F1）、事件流分块长度的十六进制大小写（F2）、HTTP/1.0 请求的回答版本（F3）；另有一张畸形输入的表。3 个猜测。全部属实，记为已知差别 | `decisions.tsv:@@FINDING_B@@`，`evidence/reviews/round14-product-glm.md` |",
+        "| 14 | 同上 | Muse Wonder | 可以签收，附未审的部分。没有确认的产品缺陷：在有效客户端、MCP、安全、崩溃与数据输入上，除了已在接受清单或决定行里的，没有差别；差别只在畸形的 HTTP 与 TOML 输入和诊断用的 stderr 文字（`--print-config` 的行格式与错误文字、原因短语、HTTP/1.0 的版本、畸形请求的状态行与正文）。2 个猜测（stderr 日志格式总体上不同；SIGTERM 之后 Rust 起的 Web UI 早几百毫秒退出）。它没读完的进度令牌与浮点 `requestId` 的取消，我用探针补了（7 种变体全部相同） | `decisions.tsv:@@FINDING_B@@`，`evidence/reviews/round14-product-muse.md` |",
+        "| 14 | 同上 | DeepSeek V4.1 Flash | 部分结果：同上（约 31 分钟处被停掉，没有结论）。2 条 P3：Bark 警告的位置（F1），用 wheel 安装时找不到配置模板、`GET /api/system/open-config-file/info` 列 1 个路径而基线列 2 个（F2）；畸形输入的表里还有一项说 NaN 快照的行为（D1 一族）。表里 HTTP 版本的方向写反了（实际是 Rust 回 HTTP/1.0、基线回 HTTP/1.1），GLM 与 Muse 对。其余属实，记为已知差别 | `decisions.tsv:@@FINDING_B@@`，`evidence/reviews/round14-product-deepseek-partial.md` |",
+        "| 14 | 同上 | Gemini 3.1 Pro | 没有请：理由同第 8 到 13 轮，是我在用户不在时的决定 | `decisions.tsv:@@OWNER@@` |",
+    ],
+)
+
+# 2. the paragraph that says who read what
+swap(
+    "第 13 轮之后写的文字与代码（对第 13 轮的回应，包括这一段）还没有另一个厂商读过。",
+    "第 14 轮由 GLM、Muse 与 DeepSeek 读了第 13 轮的回应（A 部分）和 Rust 产品对基线的比较（B 部分，我加的范围）；GLM 的 A 部分、DeepSeek 的 A 与 B 部分在约 31 分钟处被停掉，只有部分结果；Gemini 没有请。第 14 轮之后写的文字与代码（对第 14 轮的回应，包括这一段）还没有另一个厂商读过。",
+)
+
+# 3. the paragraphs of round 14, after the paragraph of the owner decisions of round 13
+PARAGRAPHS = [
+    "第 13 轮的回应写完之后，GLM 5.3、Muse Wonder 1.0 与 DeepSeek V4.1 Flash 又各读了一遍（第 14 轮；被审的提交是 `40dfe6a4`）。这一轮分两部分。A 部分回答第 13 轮（`evidence/reviews/round14-firefox-muse.md`、`round14-firefox-glm-partial.md`、`round14-firefox-deepseek-partial.md`）：共 15 条，GLM 3 条、Muse 4 条、DeepSeek 8 条，6 条 P2、9 条 P3；Muse 的 N1 与 DeepSeek 的 A3 是同一条，GLM 的 T1 与 DeepSeek 的 A5 是同一条，Muse 的 N3 与 DeepSeek 的 A1、A2 同根，所以是 11 个不同的问题；另有 5 个猜测（GLM 2 个、Muse 3 个）。B 部分是我作为用户不在时的负责人加的范围（决定行 `decisions.tsv:@@OWNER@@`）：之前的四轮 Firefox 审阅只读了测试工具，自最终验证以来除 Claude 之外没有别的厂商把产品当整体读过，所以三位在同一个提交上拿到 Python 基线和一个并排启动两边服务器的工具（`evidence/final/scripts/pair.py.txt`），去比较两个程序的回答（`evidence/reviews/round14-product-glm.md`、`round14-product-muse.md`、`round14-product-deepseek-partial.md`）。六个任务里，Muse 的两个与 GLM 的 B 部分跑完了（504 秒、978 秒、1,370 秒）；GLM 的 A 部分、DeepSeek 的 A 与 B 部分在约 31 分钟处被停掉：我这一轮对话结束时，启动它们的 shell 被中止（启动器自己的限时是 40 与 45 分钟，不是它们超时）。它们没有退出文件，写下的发现文件就是报告，没有结论，所以只算部分结果，我没有重跑（决定行 `decisions.tsv:@@OWNER@@`）。Muse 对 A 部分的结论是还不能干净地签收；GLM 与 Muse 对 B 部分的结论都是可以签收（Muse 附未审的部分）。Gemini 没有请，理由同第 8 到 13 轮。没有产品缺陷。A 部分 15 条全部属实，没有驳回（决定行 `decisions.tsv:@@REVIEW@@`、`decisions.tsv:@@FINDING_A@@`）。",
+    "A 部分的问题与修法（决定行 `decisions.tsv:@@FINDING_A@@` 到 `decisions.tsv:@@RECORDS@@`）：解构出的页面自己的 `fetch`，只要来源以 `window`、`globalThis` 或 `self` 开头就放过，`const { fetch } = window.first;` 也过（Muse N1、DeepSeek A3），现在来源必须就是页面的名字，其后不再接续（点、`?.`、方括号、调用、反引号、运算符、`in`、`instanceof`，共 19 种，每种有样例）；后面没有 `=` 的解构不被规则读到，参数、箭头函数、`catch` 的绑定与循环头都能过，`fetch` 与 `connect` 都是（Muse N3、DeepSeek A1、A2），现在辅助函数读三种结尾：`=`、`of` 或 `in`、参数列表的结束（`)` 之后是 `{` 或 `=>`，且列表余下的部分没有括号，所以 `register({ fetch }, other)` 不是参数列表）；粘贴规则从构造函数所在的行读事件的名字，拆成两行的声明被误报（Muse N4），现在从构造函数之前的 300 个字符里读声明。追踪：检查跳过名字后面带行号、行号范围或锚点的写法（Muse N2），现在先去掉后缀再查，扩展名按小写比较；暂存了删除的记录躲过所有测试，因为测试读的 `git ls-files --deleted` 只列没有暂存的删除（GLM T1、DeepSeek A5），新增第六项测试读 `git diff --cached -M --name-only --diff-filter=D -- docs/rust-rewrite`。`const { connect } = net;` 是发现而 `net.connect(port)` 不是（GLM R1），默认值里的键被读成名字（DeepSeek A4），两条记为限度，由 `test_the_destructuring_rules_keep_these_limits` 钉住，连同我修的时候发现的另外两个（调用出现在默认值里的参数列表不被读到，数组解构不被读到）；`++` 的限度没有变异（GLM M1），已补。记录：本审计第 13 轮一段说转义表有 5 行，实际是 5 个转义、4 个不同的行（DeepSeek A6），已改；Firefox README 里还有两处旧标签（A7），已改；变异证明里有 4 个名字出现两次（A8），README 写明。猜测：解构的来源不是纯名字（`getWindow()`）时算发现，拒绝是向安全一侧失败；字符串里写的遮蔽会清掉粘贴规则、反引号之外的名字（Markdown 链接、带空格的名字）、扩展名表之外的结尾、数组解构，都是限度；大写结尾的名字现在读到了（控制 14）；追踪检查的控制这一轮全部重跑。",
+    "守卫测试现在有 @@TESTS@@ 项（之前 40 项）。剥离器没有改，所以第 13 轮的 `evidence/final/firefox/fuzz.txt` 与 `lexer-corpus.txt` 仍然有效；新旧规则对 2,484 个 JavaScript 文件（`tools/` 里的文件、树里已跟踪的 JavaScript 与 `node_modules`）给出相同的发现，没有多也没有少（`evidence/final/firefox/rule-corpus-round14.txt`）；审阅者给出的写法在旧规则和新规则上的结果见 `evidence/final/firefox/rule-forms-round14.txt`：37 个写法，18 个现在回答不同，方向都是发现所要求的。变异证明重建（决定行 `decisions.tsv:@@PROOF@@`）：`mutate14.py.txt` 里 9 个变异找的文字已移动，所以由它造出 `mutate15.py.txt`，有 @@MUT@@ 个变异（第 13 轮的 @@MUT_OLD@@ 个，新增 @@MUT_NEW@@ 个）。跑了两次，每个变异两次的结果相同：第一次之后 `ruff format` 把一个测试里的四条语句重新换了行，所以在格式化之后的测试上又跑了一次，提交里的就是这个测试，留下的 `mutation-proof.txt` 是第二次，第一次是 `evidence/final/firefox/superseded/mutation-proof-round14-first-run.txt`。每次 @@MUT@@ 个全红，每个都有它的目标测试在失败之列，还原逐字节相同，修改前后都是 @@TESTS@@ 项通过；第 13 轮的版本在 `evidence/final/firefox/superseded/mutation-proof-round13.txt`，它的 @@MUT_OLD@@ 行只有 @@DISTINCT_OLD@@ 个不同的名字。追踪检查有 @@CONTROLS@@ 个控制（新增：12 暂存的删除，13 带后缀的名字，14 大写的结尾），检查读到 @@NAMED@@ 个存在的路径，@@UNTRACKED@@ 个未跟踪，@@UNMATCHED@@ 个对不上，@@LISTED@@ 个列为非文件，@@STALE@@ 个过期。整套 pytest 在这一轮的树上 @@PASSED@@ 项通过、@@SKIPPED@@ 项跳过、@@SUBTESTS@@ 个子测试通过，没有警告（`evidence/final/firefox/pytest-whole-r14.txt`，决定行 `decisions.tsv:@@PYTEST@@`）。",
+    "B 部分（产品对基线，决定行 `decisions.tsv:@@FINDING_B@@`，`evidence/final/product-review14/README.md`）：没有产品缺陷，GLM 与 Muse 都可以签收。三位和我自己的探针一起找到 8 处 P3 的差别，都记为已知差别，写进下面的表：（1）错误状态的原因短语，Rust（hyper）是 `Not Found`，基线（Werkzeug）全大写；（2）事件流分块长度的十六进制，Rust 大写、基线小写，按 RFC 9112 两种都合法；（3）HTTP/1.0 请求，Rust 回 HTTP/1.0，基线回 HTTP/1.1（DeepSeek 的报告把方向写反了，我的探针证实 GLM 与 Muse 是对的）；（4）畸形 HTTP（扩展 B2），@@G_INPUTS@@ 个输入里 @@G_DIFFER@@ 个的状态行文字或正文大小不同，其中 @@G_CASE@@ 个只是原因短语的大小写，被拒绝的请求头个数是基线 100、Rust 101；（5）`--print-config` 在配置读不了时 stderr 的行格式与错误文字；（6）Bark 警告的位置，Rust 在 Web UI 启动时写，基线在 `--print-config` 的 stderr 上写，保存通知设置时两边都写，基线中文、Rust 英文；（7）用 wheel 安装时 Rust 找不到 `config.toml.default`，`GET /api/system/open-config-file/info` 列 1 个路径，基线列 2 个（扩展决定 113）；（8）任务快照里一个任务含 `NaN`、`Infinity` 或孤立的代理转义时，Rust 把整个文件隔离，基线只跳过那个任务（D1 一族，`decisions/tasks.tsv:15`；这一条原先不在本审计的表里）。我自己的探针：静态文件 18 组头在 15 个路径上 0 处不同；任务路由 @@TASKS_CASES@@ 个请求体 1 处不同（D1）；带续传位置的事件流 @@SSE_CASES@@ 个用例 0 处不同；阻塞中的调用的取消与进度令牌 7 种变体在去掉 id 与时钟的噪声之后全部相同。没有改任何产品文件，所以最终验证的日志仍然新鲜。这一轮没有人读到的：两个 MCP 进程共用一个 Web UI 与租约接管（第 3 轮读过，Rust 的测试里有租约测试）、MCP 的 roots/list 请求配本地图片、巨大的请求体与头、很多连接、慢速请求体、`config.toml` 的并发写、数据区的大部分、浏览器、Windows 与发布。",
+    "用户不在期间，我按「按你推荐来继续任务」为每个悬而未决的选择取了默认值（决定行 `decisions.tsv:@@OWNER@@`）：加上 B 部分；八处差别不改产品（每一处都是 hyper 或 Werkzeug 写同一个回答的方式，没有已知的客户端依赖它，而改产品会让最终验证的日志（构建、clippy、测试、契约、浸泡）作废并要重跑）；三个被停掉的任务不重跑（它们写下的发现都已核对，重跑每个约 40 分钟；用户可以要求）；审阅者指出的限度钉住或记下，不实现；从现在起长任务用 `detach.py.txt` 起在自己的会话里，因为作为后台 shell 起的任务会在我这一轮结束时被中止；Gemini 没有请；DeepSeek 把 HTTP 版本方向写反的说法已记下，不采用。每一项都是用户可以改的默认值，没有一项改变产品。",
+]
+insert_after(
+    "用户不在期间，我按「按你推荐来继续任务」为每个悬而未决的选择取了默认值（决定行 `decisions.tsv:223`）",
+    PARAGRAPHS,
+    blank=True,
+)
+
+# 4. the limits paragraph
+swap(
+    "名叫 `net` 而持有浏览器类型的变量，以及三种剥离器读成除号的写法（前缀 `++`/`--` 之后，`break 标签`、`continue 标签`之后的下一行，`import` 或 `export … from` 的字符串之后的下一行，`STRIPPER_LIMITS` 钉住它们）在它的规则之外；",
+    "名叫 `net` 而持有浏览器类型的变量，以及三种剥离器读成除号的写法（前缀 `++`/`--` 之后，`break 标签`、`continue 标签`之后的下一行，`import` 或 `export … from` 的字符串之后的下一行，`STRIPPER_LIMITS` 钉住它们）在它的规则之外；解构规则还有四个钉住的限度（默认值里的键被读成名字，`const { connect } = net;` 是发现，调用出现在默认值里的参数列表与数组解构不被读到），字符串里写的遮蔽会清掉粘贴规则；",
+)
+swap(
+    "追踪测试只看 git 知道哪些文件而不看内容（编辑过而没有暂存的记录会通过），检查只读审计与每个 README，",
+    "追踪测试只看 git 知道哪些文件而不看内容（编辑过而没有暂存的记录会通过），检查只读审计与每个 README 里反引号中的词（Markdown 链接里的名字、带空格的名字与扩展名表之外的结尾不读），第六项测试看的是暂存区（`git rm` 之后到提交之前是红的，提交之后没有东西可找），",
+)
+swap(
+    "这一轮没有在 Windows 或真机上跑任何东西。",
+    "这一轮没有在 Windows 或真机上跑任何东西。B 部分只对一个提交与一个基线做了并排探针，没有人读到的范围见上面的 B 部分一段。",
+)
+
+# 5. rows of the table of intentional differences
+insert_after(
+    "| HTTP | 请求目标不合规（裸 `<`、`>`、控制字节）时",
+    [
+        "| HTTP | 错误状态的原因短语：Rust（hyper）写 `Not Found`、`Bad Request`、`Method Not Allowed`，基线（Werkzeug）全大写；HTTP/1.0 的请求，Rust 的状态行是 HTTP/1.0，基线是 HTTP/1.1；事件流分块长度的十六进制，Rust 大写（`D`），基线小写（`d`）。状态码、头与正文相同 | 这是 hyper 写同一个回答的方式。原因短语只给人看，HTTP/2 里没有它；两种十六进制写法在 RFC 9112 里都合法。要对齐得给每个错误响应改原因短语，并自己写分块 | `decisions.tsv:@@FINDING_B@@`，`evidence/final/product-review14/status-lines-and-event-stream.txt` |",
+        "| HTTP | 畸形请求，@@G_INPUTS@@ 个输入里 @@G_DIFFER@@ 个的状态行文字或正文大小不同（其中 @@G_CASE@@ 个只是原因短语的大小写）。Rust 回 400、基线接受的：负数、非数字、重复而不同或超过 64 位的 `Content-Length`，头值里的 NUL，没有冒号的头行，冒号前的空格，路径里的 NUL；Rust 接受、基线不接受的：请求行之前的空行、普通路由上的 `Upgrade: websocket`、100 个请求头；两边都拒绝但状态码或文字不同的：版本 9.9、一个词的请求行、请求目标里的空格、行尾的裸 CR、小写的请求行、空方法、`Transfer-Encoding: gzip`、HTTP/2 前导（Rust 不应答，基线 505）、101 个以上的请求头。请求头个数：基线最多 99 个，Rust 最多 100 个 | 同 B2：hyper 在应用之前读请求行与头，只影响畸形请求；没有已知客户端发这样的请求 | `decisions.tsv:119`（B2），`decisions.tsv:@@FINDING_B@@`，`evidence/final/product-review14/garbage-http.txt` |",
+    ],
+)
+insert_after(
+    "| 任务 | 任务快照里某个任务的 `auto_resubmit_timeout` 超过 64 位时",
+    [
+        "| 任务 | 任务快照里的 `NaN`、`Infinity` 或孤立的代理转义（只有手改的文件里会有，基线的队列写不出它们）：Rust 把整个文件当作读不了并隔离，基线只跳过含它的那个任务，其余照常恢复。超过 64 位的整数是另一种处理（上一行） | `serde_json` 装不下这些值。基线写的文件里没有它们：倒计时有界，文字在边缘被清洗 | `decisions/tasks.tsv:15`（D1），`decisions.tsv:@@FINDING_B@@`，`crates/ai-intervention-agent/tests/tasks_restore_divergence.rs` |",
+    ],
+)
+insert_after(
+    "| 命令行 | `--print-config` 遇到配置里的 TOML 日期或时间",
+    [
+        "| 命令行 | `--print-config` 遇到读不了的配置（表没有闭合、键重复、值类型不对）：stdout 与退出码相同，stderr 不同。Rust 写 `tracing` 的行格式（UTC 的 RFC 3339 时间、级别、模块）与 `toml_edit` 的错误文字，基线写自己的行格式（本地时间、短横线、记录器名、级别）与 `tomlkit` 的错误文字 | stderr 不是接口，契约工具不比较它；两个 TOML 库的错误文字本来就不同 | `decisions/mcp-wire.tsv:6`，`decisions.tsv:@@FINDING_B@@`，`evidence/final/product-review14/print-config-errors.txt` |",
+    ],
+)
+insert_after(
+    "| 配置 | 分区缓存及其统计接口",
+    [
+        "| 配置 | 用 wheel 安装时，Rust 在二进制旁边与检出根目录都找不到 `config.toml.default`（wheel 只装二进制；模板的文字编进了二进制，只是不是磁盘上的文件），`GET /api/system/open-config-file/info` 的 `allowed_paths` 只有 1 项，基线有 2 项（模板在 Python 包里） | 模板的查找位置是二进制旁边或检出根目录（`crates/ai-intervention-agent/src/config/paths.rs`）。把模板放进 wheel 要改 `packaging/pypi/pyproject.toml`，那会让最终验证的日志作废 | `decisions.tsv:113`，`decisions.tsv:@@FINDING_B@@` |",
+    ],
+)
+insert_after(
+    "| 日志 | 行下面没有异常回溯",
+    [
+        "| 日志 | 关于 Bark 设置的警告（`bark_url` 不以 http 或 https 开头，`bark_enabled` 为真而 `bark_device_key` 为空）：Rust 在 Web UI 启动时写进 `recent-logs`，基线不写；基线在 `--print-config` 的 stderr 上打印，Rust 不打印；保存通知设置时两边都写，基线的文字是中文，Rust 的是英文 | 两边在不同的时机打印：基线在建立通知配置对象时，Rust 在 `crates/ai-intervention-agent/src/notify/settings.rs` 里规整设置时。两边都只是日志 | `decisions.tsv:@@FINDING_B@@`，`evidence/final/product-review14/bark-placement.txt` |",
+    ],
+)
+
+# 6. the exceptions
+insert_after(
+    "- 第 13 轮：启动整套 pytest 的那条命令里，我先写了一条 `rm -f /private/tmp/pytest-r13.log`",
+    [
+        "- 第 14 轮：三个审阅任务（GLM 的 A 部分、DeepSeek 的 A 与 B 部分）在约 31 分钟处被停掉：我把它们作为后台 shell 任务起的，我这一轮对话结束时 shell 被中止，没有退出文件，写下的发现文件就是报告；启动器给它们的限时是 40 与 45 分钟，不是它们自己超时。同一次中止也杀掉了第一次快速变异运行（45 个新变异）。之后我写了 `detach.py.txt`（`start_new_session`，macOS 没有 `setsid`），快速运行与整套变异证明都用它起；快速运行 45 个全红。试 `setsid` 时我写了一条 `rm -f /private/tmp/k02/setsid-test.txt`，路径不存在，什么也没删，这是第四次在不存在的路径上写 `rm`；同一段试验里还有 `sleep 1` 与 `sleep 0` 两处。按规则这些都不该写。我自己的探针有三处第一版不对：畸形 HTTP 的探针没有间隔，撞上基线每秒 10 个请求的限流（最后一个用例得 429），改成每个用例隔 0.2 秒；任务网格的探针在一侧单独接受的用例之后没有关掉任务，于是打出第二个差别（下一个用例的重复 id），改成两边都关；取消探针的第一版没有遮蔽任务 id 与时钟，每次都报不同，由 `r14-cancel-compare.py.txt` 去掉噪声之后 7 种全部相同。DeepSeek 的 B 部分把 HTTP 版本的方向写反了，已用探针核实，没有采用它的说法。B 部分 README 的第一稿有 6 处说法与事实不符（任务停止的时间与原因、长任务的起法、租约测试的出处、原子写入的出处、畸形输入的个数、请求头个数的界限），另有两句超出证据的话（说页面只读第一个路径；说客户端不读这些差别，现在写“没有已知客户端依赖”，并指出第一个路径是两边打开配置文件的默认目标），我写完后逐条对着文件核对时发现并改正，没有进入任何提交。",
+        "- 第 14 轮：第一次整套 pytest 有 1 个失败：仓库的表格渲染测试（`tests/test_markdown_renders_as_written_r908.py`）报两份审阅者副本里的表格行有多余的单元格，原因是正则里的竖线写在单元格内没有转义（DeepSeek 的 A3 行 6 个，Muse 的 N1 行 2 个）。我把这 8 个竖线写成 `\\|`（文字不变，与第 2、3 轮同样处理），说明写在 `docs/rust-rewrite/evidence/reviews/README.md`；那次运行的日志留在 `evidence/final/firefox/superseded/pytest-whole-r14-first-run.txt`。修好之后跑了两次，都没有失败；留下的是第三次，在最终的树上跑的。",
+    ],
+)
+
+AUDIT.write_text(text, encoding="utf-8")
+print("edited", AUDIT.name)

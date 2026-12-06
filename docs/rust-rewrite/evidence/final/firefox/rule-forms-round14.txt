@@ -1,0 +1,46 @@
+The forms that the reviewers of round 14 named, through the rules of commit 40dfe6a4 and the rules now (round 14).
+Made by evidence/final/scripts/r14-forms.py.txt. The old rules are the guard test of that commit, loaded from `git show`.
+Columns: the old rules, the new rules, whether the new rules gave the wanted answer, the finding, the rule, the text.
+A line whose first two columns differ is a form that the round changed. Passes and then found closes a hole of the old
+rules. Found and then passes ends a refusal of good code (Muse N4). The lines named control or limit give the same answer
+before and after, and the limits are the ones that `test_the_destructuring_rules_keep_these_limits` pins.
+
+passes  | found   | ok    | Muse N1, DeepSeek A3 | fetch | const { fetch } = window.first;
+passes  | found   | ok    | Muse N1 | fetch | const { fetch } = self.first;
+passes  | found   | ok    | Muse N1 | fetch | const { fetch } = globalThis.first;
+passes  | found   | ok    | Muse N1, DeepSeek A3 | fetch | const { fetch } = window?.x;
+passes  | found   | ok    | DeepSeek A3 | fetch | const { fetch } = window || route;
+passes  | found   | ok    | DeepSeek A3 | fetch | const { fetch } = window[name];
+passes  | passes  | ok    | control: the page itself | fetch | const { fetch } = window;
+passes  | passes  | ok    | control: the page itself | fetch | const { fetch } = globalThis;
+passes  | passes  | ok    | control: the page itself | fetch | const { fetch } = self;
+passes  | found   | ok    | Muse N3, DeepSeek A1 | fetch | function g({ fetch }) { return fetch(u); }
+passes  | found   | ok    | Muse N3, DeepSeek A1 | fetch | const g = ({ fetch }) => fetch(u);
+passes  | found   | ok    | Muse N3, DeepSeek A1 | fetch | const g = async ({ a, fetch }, other) => fetch(u);
+passes  | found   | ok    | Muse N3, DeepSeek A1 | fetch | try { go(); } catch ({ fetch }) { fetch(u); }
+passes  | found   | ok    | Muse N3, DeepSeek A1 | fetch | for (const { fetch } of routes) await fetch(u);
+passes  | found   | ok    | Muse N3, DeepSeek A1 | fetch | for (const { fetch } in routes) fetch(u);
+passes  | found   | ok    | Muse N3, DeepSeek A1 | fetch | const o = { m({ fetch }) { return fetch(u); } };
+passes  | passes  | ok    | control: a call, no parameter list | fetch | register({ fetch });
+passes  | passes  | ok    | control: a call, no parameter list | fetch | register({ fetch }, other);
+passes  | passes  | ok    | control: a call, no parameter list | fetch | if (isReady({ fetch })) { go(); }
+passes  | passes  | ok    | control: a call, no parameter list | fetch | while (check({ fetch }, retries)) { go(); }
+passes  | passes  | ok    | control: an object that is no pattern | fetch | const o = { fetch };
+passes  | passes  | ok    | control: an object that is no pattern | fetch | const o = { fetch }\noffset();
+passes  | passes  | ok    | control: an object that is no pattern | fetch | const o = { fetch }\ninclude();
+passes  | found   | ok    | DeepSeek A2 | launch | async function start({ connect }) {}
+passes  | found   | ok    | DeepSeek A2 | launch | const start = ({ connect }) => connect(endpoint);
+passes  | found   | ok    | DeepSeek A2 | launch | try { go(); } catch ({ connect }) { connect(1); }
+passes  | found   | ok    | DeepSeek A2 | launch | for (const { connect } of engines) await connect(endpoint);
+passes  | passes  | ok    | control: a socket of Node | launch | const upstream = net.connect(port);
+passes  | passes  | ok    | control: a call, no parameter list | launch | register({ connect });
+passes  | passes  | ok    | control: a call, no parameter list | launch | if (isReady({ connect })) { go(); }
+found   | passes  | ok    | Muse N4 | paste | const event =\n  new ClipboardEvent("paste", { clipboardData: transfer });\nif (event.clipboardData !== transfer) Object.defineProperty(event, "clipboardData", { value: transfer });\ntarget.dispatchEvent(event);\n
+found   | found   | ok    | control: Muse N4, a wrong holder | paste | const ev =\n  new ClipboardEvent("paste", { clipboardData: transfer });\nif (event.clipboardData !== transfer) Object.defineProperty(event, "clipboardData", { value: transfer });\ntarget.dispatchEvent(event);\n
+found   | found   | ok    | control: no shadow | paste | const event = new ClipboardEvent("paste", { clipboardData: transfer });\ntarget.dispatchEvent(event);\n
+found   | found   | ok    | limit, GLM R1 | launch | const { connect } = net;\nconnect(port);
+found   | found   | ok    | limit, DeepSeek A4 | fetch | const { url, options = { fetch: true } } = cfg;
+passes  | passes  | ok    | limit, found while fixing | fetch | function f({ fetch }, x = g()) {}
+passes  | passes  | ok    | limit, Muse guess | fetch | const [fetch] = route;
+
+37 forms, 18 answer differently now, 0 not as wanted.

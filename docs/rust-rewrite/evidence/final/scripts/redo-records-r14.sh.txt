@@ -1,0 +1,25 @@
+# original first line: #!/bin/bash
+# Restore the four records that the round 14 edit scripts change, run the scripts again, stage, regenerate the tracked evidence.
+set -u
+W=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust
+PY=/private/tmp/aiia-tools-venv/bin/python
+PRE=/private/tmp/k02/pre-r14
+cd "$W" || exit 1
+cp -p "$PRE/audit.md" docs/rust-rewrite/audit.md || exit 1
+cp -p "$PRE/firefox-README.md" docs/rust-rewrite/evidence/final/firefox/README.md || exit 1
+cp -p "$PRE/reviews-README.md" docs/rust-rewrite/evidence/reviews/README.md || exit 1
+cp -p "$PRE/decisions.tsv" docs/rust-rewrite/decisions.tsv || exit 1
+$PY -B /private/tmp/k02/r14-facts.py "$W" > /private/tmp/k02/redo-facts.out 2>&1 || { echo "facts failed"; tail -n 5 /private/tmp/k02/redo-facts.out; exit 1; }
+$PY -B /private/tmp/k02/decide-r14.py "$W" > /private/tmp/k02/redo-decide.out 2>&1 || { echo "decide failed"; tail -n 5 /private/tmp/k02/redo-decide.out; exit 1; }
+$PY -B /private/tmp/k02/readme-r14-edit.py "$W" > /private/tmp/k02/redo-readme.out 2>&1 || { echo "readme failed"; tail -n 5 /private/tmp/k02/redo-readme.out; exit 1; }
+$PY -B /private/tmp/k02/audit-round14-edit.py "$W" > /private/tmp/k02/redo-audit.out 2>&1 || { echo "audit failed"; tail -n 5 /private/tmp/k02/redo-audit.out; exit 1; }
+git add -A docs tests
+$PY -B docs/rust-rewrite/evidence/final/scripts/mk-tracked-evidence.py.txt "$W" > /private/tmp/k02/redo-tracked.out 2>&1
+echo "mk-tracked exit $?"
+tail -n 2 /private/tmp/k02/redo-tracked.out | cut -c1-200
+grep -n "^checked " docs/rust-rewrite/evidence/final/firefox/tracked-check.txt | cut -c1-240
+$PY -B -c "
+import json
+f = json.load(open('/private/tmp/k02/r14-facts.json'))
+print('facts used: named', f['check']['named'], 'controls', f['controls']['count'])"
+git add -A docs tests

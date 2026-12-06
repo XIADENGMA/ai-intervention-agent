@@ -1,0 +1,48 @@
+import sys, json, time, re
+sys.path.insert(0, "/private/tmp/k02")
+import pair
+
+REPO = "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust"
+WORK = "/private/tmp/k02/own-bark-1"
+overlay = {("notification", "bark_url"): '"ftp://example/x"',
+           ("notification", "bark_enabled"): "true"}
+
+# 1. print-config with an invalid bark_url: compare stderr after stripping timestamps.
+cfg = pair.base_config(REPO, overlay)
+r, o = pair.print_config(REPO, f"{WORK}/print", cfg)
+strip = lambda s: re.sub(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}[,.]\d+Z?", "<ts>", s)
+print("print-config rust stderr:", repr(strip(r[2]))[:400])
+print("print-config oracle stderr:", repr(strip(o[2]))[:400])
+
+# 2. web: read recent-logs right after start, then call get-notification-config, read again.
+with pair.Pair(work=WORK + "/web", repo=REPO, port_base=18820, overlay=overlay) as p:
+    time.sleep(0.5)
+    for tag in ("before", "after"):
+        for srv in (p.rust, p.oracle):
+            rep = srv.request("GET", "/api/system/recent-logs")
+            body = json.loads(rep.body)
+            hits = [e["message"] for e in body.get("entries", []) if "bark" in e["message"].lower()]
+            print(tag, srv.kind, "count", body.get("count"), "bark lines", len(hits), hits[:1])
+        if tag == "before":
+            p.both("GET", "/api/get-notification-config")
+            time.sleep(0.3)
+
+# 3. a save of the notification settings with a bad Bark URL and an empty key: do the Web UIs warn at the save?
+WORK3 = "/private/tmp/k02/own-bark-3"
+with pair.Pair(work=WORK3, repo=REPO, port_base=18826) as p:
+    time.sleep(0.5)
+
+    def bark_lines(srv):
+        body = json.loads(srv.request("GET", "/api/system/recent-logs").body)
+        return body.get("count"), [e["message"] for e in body.get("entries", []) if "bark" in e["message"].lower()]
+
+    for srv in (p.rust, p.oracle):
+        count, hits = bark_lines(srv)
+        print("clean config, before the save:", srv.kind, "count", count, "bark lines", len(hits))
+    r, o = p.both("POST", "/api/update-notification-config", headers={"Content-Type": "application/json"},
+                  body=json.dumps({"bark_enabled": True, "bark_url": "ftp://example/y", "bark_device_key": ""}).encode())
+    print("the save: rust", r.status, "oracle", o.status, "same answer" if not pair.diff(r, o) else pair.diff(r, o))
+    time.sleep(0.3)
+    for srv in (p.rust, p.oracle):
+        count, hits = bark_lines(srv)
+        print("after the save:", srv.kind, "count", count, "bark lines", len(hits), [h[:110] for h in hits[:3]])

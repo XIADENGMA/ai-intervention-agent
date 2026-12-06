@@ -426,27 +426,42 @@ def raw_console_listeners(text: str) -> list[str]:
 
 
 def _destructured(name: str) -> re.Pattern[str]:
-    """A destructuring pattern that holds `name` at its own level or in one pattern nested in it, and is followed by
-    `=` (not `==`): `const { name } = o`, `const { a: { name } } = o`, `({ name } = o)`, `({ name } = {}) => 1`. The
-    braces of a default value (`{ name = () => { return 1; } }`) are one nested group. A pattern that nests deeper
-    is outside the rule."""
+    """A destructuring pattern that holds `name` at its own level or in one pattern nested in it. The pattern ends
+    in one of three ways. A source or a default value follows it, `=` (not `==`; the group `assigned` holds the
+    `=`): `const { name } = o`, `const { a: { name } } = o`, `({ name } = o)`, `({ name } = {}) => 1`. A loop head
+    follows it, `of` or `in`: `for (const { name } of list)`. Or a parameter list ends after it (the rest of the list
+    holds no bracket, so a call such as `check({ name }, x)) {` is no parameter list): `function f({ name }) {`,
+    `({ name }) => 1`, `({ name }, other) => 1`, `catch ({ name }) {`. The braces of a default value
+    (`{ name = () => { return 1; } }`) are one nested group. A pattern that nests deeper is outside the rule."""
     flat = r"(?:[^{}]|\{[^{}]*\})*"  # text with nested groups of one level
     here = rf"\b{name}\b{flat}"
     nested = r"\{[^{}]*" + rf"\b{name}\b" + r"[^{}]*\}" + flat
-    return re.compile(r"\{" + flat + "(?:" + here + "|" + nested + r")\}\s*=(?!=)")
+    ends = (
+        r"\s*(?:(?P<assigned>=(?!=))"
+        r"|(?:of|in)(?![\w$])"
+        r"|(?:,[^;(){}]*)?\)\s*(?:\{|=>))"
+    )
+    return re.compile(r"\{" + flat + "(?:" + here + "|" + nested + r")\}" + ends)
 
 
 MEMBER_FETCH = re.compile(r"""\.\s*fetch\b|\[\s*["'`]fetch["'`]\s*\]""")
 FETCH_DESTRUCTURED = _destructured("fetch")
 PAGE_SIDE = re.compile(r"(?:window|globalThis|self)\s*$")
-PAGE_SIDE_SOURCE = re.compile(r"\s*(?:window|globalThis|self)\b")
+# The source of a destructuring is the page itself only when it is the name and nothing goes on after it: no `.`, `?.`,
+# `[` or `(` (a member or a call of the page), no operator, no `in`. `window.first` and `self?.x` are no page.
+PAGE_SIDE_SOURCE = re.compile(
+    r"\s*(?:window|globalThis|self)(?![\w$])"
+    r"(?!\s*(?:[.\[(`+\-*/%<>=!&|?^]|(?:in|instanceof)(?![\w$])))"
+)
 
 
 def member_fetches(text: str) -> list[str]:
     """Each place that reaches a `fetch` as a member of something: `route.fetch(`, `r.fetch(`, a call over two
-    lines, `const f = route.fetch;`, `route["fetch"](`, and a destructured `fetch` (`const { fetch } = route;`). The
-    plain `fetch(` of Node is no member and passes, and so does the `fetch` of the page itself (`window.fetch`,
-    `globalThis.fetch`, `const { fetch } = window;`), which code that runs in the page patches or binds."""
+    lines, `const f = route.fetch;`, `route["fetch"](`, and a destructured `fetch` (`const { fetch } = route;`, a
+    parameter `function f({ fetch }) {}`, a loop head `for (const { fetch } of routes)`). The plain `fetch(` of Node
+    is no member and passes, and so does the `fetch` of the page itself (`window.fetch`, `globalThis.fetch`,
+    `const { fetch } = window;`), which code that runs in the page patches or binds. The source of a destructuring
+    is the page only when it is that name and nothing goes on after it (`window.first` is no page)."""
     code = strip_comments(text)
     found = [
         _line_at(text, match.start())
@@ -456,7 +471,7 @@ def member_fetches(text: str) -> list[str]:
     found += [
         _line_at(text, match.start())
         for match in FETCH_DESTRUCTURED.finditer(code)
-        if not PAGE_SIDE_SOURCE.match(code, match.end())
+        if match["assigned"] is None or not PAGE_SIDE_SOURCE.match(code, match.end())
     ]
     return found
 
@@ -489,9 +504,11 @@ def unshadowed_clipboard_events(text: str) -> list[int]:
     ]
     for found in constructors:
         number = code.count("\n", 0, found.start()) + 1
-        line_start = code.rfind("\n", 0, found.start()) + 1
-        holder = re.match(
-            r"\s*(?:const|let|var)\s+(\w+)\s*=\s*$", code[line_start : found.start()]
+        # The declaration ends where the constructor starts: `const event =` and then the constructor, on the same
+        # line or on the next one, and after another statement on the line (`a(); const event = new ...`).
+        holder = re.search(
+            r"(?:const|let|var)\s+(\w+)\s*=\s*$",
+            code[max(0, found.start() - 300) : found.start()],
         )
         shadow = (
             re.compile(
@@ -1250,6 +1267,14 @@ def test_the_launch_rule_finds_each_form_and_lets_launch_and_a_socket_pass() -> 
         "const { other: { connect = 1 } } = engine;",
         "const {\n  connect,\n} = engine;",
         "async function start({ connect } = engine) {}",
+        # a parameter with no default value, an arrow function, a catch binding and a loop head
+        "async function start({ connect }) {}",
+        "const start = ({ connect }) => connect(endpoint);",
+        "const start = async ({ a, connect }, other) => connect(endpoint);",
+        "try { go(); } catch ({ connect }) { connect(1); }",
+        "for (const { connect } of engines) await connect(endpoint);",
+        "for (const { connect } in engines) connect(endpoint);",
+        "const o = { start({ connect }) { return connect(1); } };",
         # a receiver that is called `net` as a property, or that only ends in `net`, is no socket
         "const browser = await engine.net.connect(endpoint);",
         "const socket = await mynet.connect(port);",
@@ -1284,6 +1309,15 @@ def test_the_launch_rule_finds_each_form_and_lets_launch_and_a_socket_pass() -> 
         "const connect = () => 1;\nconnect();",
         "if (state === connect) run();",
         "const same = { connect } === other;",
+        "const o = { connect }\noffset();",
+        "const o = { connect }\ninclude();",
+        "const o = { connect } instanceof Other;",
+        "if (isReady({ connect })) { go(); }",
+        "while (check({ connect }, retries)) { go(); }",
+        "register({ connect });",
+        "register({ connect }, other);",
+        "setTimeout(function () { connect(1); }, 100);",
+        "p.then(() => { connect(1); }).then(() => {});",
         "const upstream = net.connect;",
         'const upstream = net["connect"];',
         "const up = socket.connected;",
@@ -1299,6 +1333,27 @@ def test_the_destructuring_rules_read_one_nested_level_and_no_deeper() -> None:
     assert member_fetches("const { a: { fetch } } = x;")
     assert other_browser_starts("const { a: { b: { connect } } } = x;") == []
     assert member_fetches("const { a: { b: { fetch } } } = x;") == []
+
+
+def test_the_destructuring_rules_keep_these_limits() -> None:
+    """Four limits, pinned. A change that moves one has to take it out of this test and out of the README (round 14
+    named all four; the first three refuse good code, the last one reads less than it could).
+
+    1. A key inside the default value of a property is read as the name: the rules refuse
+       `const { url, options = { fetch: true } } = cfg;`. They fail closed, and no script writes it.
+    2. The socket allowance of `net` does not reach a destructured `connect`: `const { connect } = net;` is a finding
+       and `net.connect(port)` passes. Write `net.connect(port)`.
+    3. A parameter list whose end the rules cannot see is not read: a default value that holds a call
+       (`function f({ fetch }, x = g()) {}`) puts a bracket in the rest of the list.
+    4. An array pattern (`const [fetch] = route;`) is not read. A Playwright route is no array."""
+    assert member_fetches("const { url, options = { fetch: true } } = cfg;")
+    assert other_browser_starts("const { port, options = { connect: true } } = cfg;")
+    assert other_browser_starts("const { connect } = net;\nconnect(port);")
+    assert other_browser_starts("const upstream = net.connect(port);") == []
+    assert member_fetches("function f({ fetch }, x = g()) {}") == []
+    assert other_browser_starts("function f({ connect }, x = g()) {}") == []
+    assert member_fetches("const [fetch] = route;") == []
+    assert other_browser_starts("const [connect] = engine;") == []
 
 
 def test_the_listener_rule_finds_each_form() -> None:
@@ -1335,6 +1390,31 @@ def test_the_listener_rule_finds_each_form() -> None:
         assert raw_console_listeners(text) == [], text
 
 
+# What can follow the name of the page and make the source something else: a member, an index, a call, a template, an
+# operator, a comparison, an assignment, a condition, `in` and `instanceof`. Each has its own sample below.
+PAGE_SIDE_CONTINUATIONS = (
+    ".",
+    "[",
+    "(",
+    "`",
+    "+",
+    "-",
+    "*",
+    "/",
+    "%",
+    "<",
+    ">",
+    "=",
+    "!",
+    "&",
+    "|",
+    "?",
+    "^",
+    "in",
+    "instanceof",
+)
+
+
 def test_the_fetch_rule_finds_each_form_and_lets_the_helper_and_a_comment_pass() -> (
     None
 ):
@@ -1363,6 +1443,32 @@ def test_the_fetch_rule_finds_each_form_and_lets_the_helper_and_a_comment_pass()
         # a source that only starts like the page's own names is no page
         "const { fetch } = selfish;",
         "const { fetch } = windows.first;",
+        # a source that goes on after the page's name is no page: a member, a call, an operator, over lines
+        "const { fetch } = window.first;",
+        "const { fetch } = self.api;",
+        "const { fetch } = globalThis?.x;",
+        "const { fetch } = window\n  .route;",
+        "const { fetch } = window[name];",
+        "const { fetch } = window.route;\nawait fetch(u);",
+        "const { fetch } = window || route;",
+        "const { fetch } = self ?? route;",
+        "const { fetch } = window ? a : route;",
+        "const { fetch } = window\n(route);",
+        # every way that an expression goes on after the page's name (the characters of `PAGE_SIDE_SOURCE`)
+        *(f"const {{ fetch }} = window {tail} x;" for tail in PAGE_SIDE_CONTINUATIONS),
+        # the source check belongs to `=`: a parameter or a loop head has no source, so a body or a list that starts with
+        # the page's name does not clear it
+        "function g({ fetch }) { window; }",
+        "for (const { fetch } of window) go();",
+        # a parameter with no default value, and a loop head
+        "function g({ fetch }) { return fetch(u); }",
+        "const g = ({ fetch }) => fetch(u);",
+        "const g = async ({ a, fetch }, other) => fetch(u);",
+        "function g({ a: { fetch } }) {}",
+        "try { go(); } catch ({ fetch }) { fetch(u); }",
+        "for (const { fetch } of routes) await fetch(u);",
+        "for (const { fetch } in routes) fetch(u);",
+        "const o = { m({ fetch }) { return fetch(u); } };",
     ):
         assert member_fetches(text), text
         for variant in _after_a_comment(text):
@@ -1387,6 +1493,26 @@ def test_the_fetch_rule_finds_each_form_and_lets_the_helper_and_a_comment_pass()
         "const same = { fetch } === other;",
         "const o = { fetch };",
         "if (ready) { fetch(url); }\nlast = 1;",
+        # the page's own name, and the statement ends after it in another way
+        "const { fetch } = window\nconst next = 1;",
+        "const { fetch } = window\ninclude();",
+        "const { fetch } = window\ninstanceofCheck();",
+        "const { fetch } = window, other = 2;",
+        "const { fetch } = globalThis // the page\nconst next = 1;",
+        # a call, an object and a block that look like a parameter list and are none
+        "if (isReady({ fetch })) { go(); }",
+        "while (check({ fetch }, retries)) { go(); }",
+        "register({ fetch });",
+        "register({ fetch }, other);",
+        "const next = cond({ fetch }) ? a : b;",
+        "setTimeout(function () { fetch(u); }, 100);",
+        "p.then(() => { fetch(u); }).then(() => {});",
+        "for (const x of items.map(() => { fetch(x); })) { go(x); }",
+        "run({ fetch })\nlast = 1;",
+        # a word after an object that only starts like `of` or `in`
+        "const o = { fetch }\noffset();",
+        "const o = { fetch }\ninclude();",
+        "const o = { fetch } instanceof Other;",
         "// `route.fetch()` forwards zstd",
         "/**\n * route.fetch() is not called here\n */",
         "go(); // route.fetch() would forward zstd",
@@ -1499,6 +1625,29 @@ def test_the_paste_rule_finds_a_constructor_without_the_right_shadow() -> None:
     # a mention that is the shadowed constructor passes, and the number of the line is the line of the mention
     assert unshadowed_clipboard_events("a();\n\n" + bare) == [3]
     assert unshadowed_clipboard_events("const CE = ClipboardEvent;\n" + good) == [1]
+    # the declaration split over two lines (round 14: the holder is read from the declaration, not from the line of the
+    # constructor), and a declaration after another statement on its line; a wrong holder is still a finding
+    two_lines = (
+        'const event =\n  new ClipboardEvent("paste", { clipboardData: transfer });\n'
+        + shadow
+        + "target.dispatchEvent(event);\n"
+    )
+    assert unshadowed_clipboard_events(two_lines) == []
+    assert unshadowed_clipboard_events(
+        two_lines.replace("const event", "const ev")
+    ) == [2]
+    for keyword in ("const", "let", "var"):
+        assert unshadowed_clipboard_events(good.replace("const", keyword, 1)) == [], (
+            keyword
+        )
+    assert unshadowed_clipboard_events("prepare(); " + good) == []
+    assert unshadowed_clipboard_events(
+        "prepare(); " + good.replace("const event", "const ev")
+    ) == [1]
+    assert unshadowed_clipboard_events("export " + good) == []
+    assert unshadowed_clipboard_events(
+        good.replace("const event = ", "var x = 1, event = ")
+    ) == [1]
 
 
 GOOD_REASON = '"the test makes the clipboard refuse on purpose"'

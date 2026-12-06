@@ -13,12 +13,16 @@ Texts are given as paths; a relative path is resolved against the folder where t
 
 A backtick token that looks like a path counts. It is looked up under the root of the worktree, under
 docs/rust-rewrite, under docs/rust-rewrite/evidence, under docs/rust-rewrite/evidence/final, under the folder of the
-Firefox round and under the folder of the text itself.
+Firefox round and under the folder of the text itself. A line suffix (`name.md:12`, `name.md:12-30`, `name.rs:4:8`) or an
+anchor (`name.md#part`) is cut off first, so the name is the one that is looked up (round 14: before that, a token with
+a suffix did not match the characters of `PATHLIKE` and was never looked up, and a file that exists nowhere could be
+named in that form).
 
 What looks like a path: the characters of `PATHLIKE` only, and either a `/` in the token or one of the endings of
-EXTENSIONS (a closed list; on the day it was written it held the extension of every tracked file under
-docs/rust-rewrite, and no test keeps it so). A token without a `/` that ends in another extension (a `.out`, a `.mp4`)
-is not read as a file, and neither is a token with a space, so `evidence/final/x.mp4` is read and `x.mp4` alone is not.
+EXTENSIONS (a closed list, compared in lower case: `README.MD` and `x.PNG` count; on the day it was written it held
+the extension of every tracked file under docs/rust-rewrite, and no test keeps it so). A token without a `/` that ends
+in another extension (a `.out`, a `.mp4`) is not read as a file, and neither is a token with a space, so
+`evidence/final/x.mp4` is read and `x.mp4` alone is not. A path in a link of Markdown without backticks is not read.
 
 Two things fail the check (exit 1):
 
@@ -64,6 +68,8 @@ folders = {
 }
 
 PATHLIKE = re.compile(r"^[\w@+.,/-]+$")
+# What follows the name of a file in a text: a line (`:12`, `:12-30`, `:4:8`) or an anchor (`#part`).
+LOCATION = re.compile(r"(?:(?::\d+(?:-\d+)?)+|#[\w.-]+)$")
 # Folders that a text names and that no commit has, on purpose: what an install or a build makes.
 BUILT_FOLDERS = {"node_modules", "target", ".venv", "dist", "build"}
 # The endings that make a token without a `/` a file name. The list is closed on purpose (see the docstring).
@@ -129,10 +135,10 @@ def tokens_of(body: str) -> list[str]:
     "The backtick tokens of a text that look like a path or a file, once each."
     found: list[str] = []
     for token in re.findall(r"`([^`\n]+)`", body):
-        token = token.strip()
+        token = LOCATION.sub("", token.strip())
         if token in found or token.startswith(("/", "~", "..")) or not PATHLIKE.match(token):
             continue
-        if "/" not in token and not token.endswith(EXTENSIONS):
+        if "/" not in token and not token.lower().endswith(EXTENSIONS):
             continue
         found.append(token)
     return found

@@ -1,0 +1,16 @@
+Where the warnings about a bad Bark setting appear (round 14, DeepSeek V4.1 Flash F1).
+Made by evidence/final/scripts/r14-own-bark-probe.py.txt. The config has `bark_enabled = true` and `bark_url = "ftp://example/x"`. First `--print-config` on both and the stderr of each. Then both Web UIs, `recent-logs` right after the start, and again after a call of `get-notification-config`.
+The oracle writes the two warnings on stderr of `--print-config` and none into the logs of the Web UI at its start. The Rust server writes none on `--print-config` and two into the logs of the Web UI at its start. The third part starts both Web UIs with a clean config and saves a bad Bark URL with an empty key through `update-notification-config`: both answer 200 with the same body, and both write the two warnings into `recent-logs` at the save (the oracle in Chinese, the Rust server in English). A log line of the oracle has a local time and a dash format, a log line of the Rust server is the format of `tracing` (the known difference of `decisions/logging.tsv:20`).
+The Rust side is the release build of the tip of the branch (sha256 of the binary begins 8a5e0e34; the product source is the same as at commit 3772a2e8). The other side is the Python oracle, the tag python-oracle-final (a1ce4af2). Both servers listen on 127.0.0.1 only, each with its own state folder.
+
+print-config rust stderr: ''
+print-config oracle stderr: "<ts> - ai_intervention_agent.notification_manager - WARNING - bark_url 'ftp://example/x' 格式无效，应以 http:// 或 https:// 开头\n<ts> - ai_intervention_agent.notification_manager - WARNING - bark_enabled=True 但 bark_device_key 为空，Bark 通知将无法发送\n"
+before rust count 2 bark lines 2 ['bark_url is not valid: it must start with http:// or https:// bark_url=ftp://example/x']
+before oracle count 0 bark lines 0 []
+after rust count 2 bark lines 2 ['bark_url is not valid: it must start with http:// or https:// bark_url=ftp://example/x']
+after oracle count 0 bark lines 0 []
+clean config, before the save: rust count 0 bark lines 0
+clean config, before the save: oracle count 0 bark lines 0
+the save: rust 200 oracle 200 same answer
+after the save: rust count 2 bark lines 2 ['bark_url is not valid: it must start with http:// or https:// bark_url=ftp://example/y', 'bark_enabled is on but bark_device_key is empty: Bark cannot send']
+after the save: oracle count 2 bark lines 2 ['bark_enabled=True 但 bark_device_key 为空，Bark 通知将无法发送', "bark_url 'ftp://example/y' 格式无效，应以 http:// 或 https:// 开头"]

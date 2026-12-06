@@ -3,7 +3,7 @@
 
 usage: mk-tracked-evidence.py <worktree>
 
-The script needs every new record staged (git add -A, and git add -f for a log), because the five tests of
+The script needs every new record staged (git add -A, and git add -f for a log), because the six tests of
 tests/test_rust_rewrite_evidence_is_tracked.py and tracked-check.py look at git. It runs controls that make each check fail
 on purpose and then pass again, and it moves every file that it made out of the tree (to /private/tmp/k02/ctl-moved).
 It writes the two evidence files, and it stops with exit 1 if a control does not behave as claimed.
@@ -223,6 +223,56 @@ code, text = run([PY, "-B", str(CHECK), str(ROOT), str(other_text)])
 out.append(f"$ python tracked-check.py.txt <worktree> names-an-unlisted-ending.md   (the text holds `zz-missing-thing-12345.xyz`; .xyz is not in the list, so this is the documented limit)\n{text}\nexit {code}")
 expect(code == 0 and "checked 0 named paths" in text, "a name with an ending outside the list was read")
 out.append("")
+
+out.append("## 12. a tracked record that is staged for deletion (round 14: `git ls-files --deleted` does not list it, and no text has to name it)")
+victim_rel = "docs/rust-rewrite/evidence/reviews/round9-five-commits-glm.md"
+victim = ROOT / victim_rel
+victim_bytes = victim.read_bytes()
+run(["git", "rm", "-q", victim_rel])
+out.append(f"$ git rm -q {victim_rel}   (the index and the disk lose it; HEAD still has it)")
+_, status = run(["git", "status", "--short", "--", victim_rel])
+out.append(status)
+_, deleted = run(["git", "ls-files", "--deleted", "--", "docs/rust-rewrite"])
+out.append(f"$ git ls-files --deleted -- docs/rust-rewrite   (what the test of round 13 asks)\n{deleted or '(nothing)'}")
+code, text = pytest_run()
+out.append(f"$ pytest {TEST}\n{short(text)}\nexit {code}")
+expect(code == 1 and "staged_for_deletion" in text and "round9-five-commits-glm.md" in text, "the staged deletion did not fail the new test")
+run(["git", "restore", "--source=HEAD", "--staged", "--worktree", "--", victim_rel])
+expect(victim.exists() and victim.read_bytes() == victim_bytes, "the record was not restored byte for byte")
+code, text = pytest_run()
+out.append(f"$ git restore --source=HEAD --staged --worktree -- {victim_rel}  (the record is back, byte for byte)  pytest again\n{short(text, 3)}\nexit {code}")
+expect(code == 0, "the tests did not pass after the record was restored")
+out.append("")
+
+out.append("## 13. a name with a line or an anchor behind it (round 14: before that, such a token was never looked up)")
+suffix_text = work / "names-a-missing-path-with-a-line.md"
+suffix_text.write_text(
+    "A record that exists nowhere, with a line: `definitely-missing-12345.md:12`, with a range: `definitely-missing-23456.md:12-30`,"
+    " with an anchor: `definitely-missing-67890.md#part`. A record that exists: `decisions.tsv:216` and `audit.md#part`.\n"
+)
+code, text = run([PY, "-B", str(CHECK), str(ROOT), str(suffix_text)])
+out.append(f"$ python tracked-check.py.txt <worktree> names-a-missing-path-with-a-line.md   (three names that exist nowhere and two that exist, each with a suffix)\n{text}\nexit {code}")
+expect(
+    code == 1
+    and all(f"NAMED, NOT IN GIT, NOT A LISTED NON-FILE  {name}" in text for name in ("definitely-missing-12345.md", "definitely-missing-23456.md", "definitely-missing-67890.md"))
+    and "NAMED, NOT IN GIT, NOT A LISTED NON-FILE  decisions.tsv" not in text
+    and "NAMED, NOT IN GIT, NOT A LISTED NON-FILE  audit.md" not in text,
+    "a name with a line or an anchor was not looked up",
+)
+out.append("")
+
+out.append("## 14. an ending in upper case is read; a name with a space and a link without backticks are not (the documented limits)")
+upper_text = work / "names-an-upper-case-ending.md"
+upper_text.write_text("A picture that exists nowhere: `ZZ-MISSING-PICTURE-12345.PNG`.\n")
+code, text = run([PY, "-B", str(CHECK), str(ROOT), str(upper_text)])
+out.append(f"$ python tracked-check.py.txt <worktree> names-an-upper-case-ending.md   (the text holds `ZZ-MISSING-PICTURE-12345.PNG`)\n{text}\nexit {code}")
+expect(code == 1 and "NAMED, NOT IN GIT, NOT A LISTED NON-FILE  ZZ-MISSING-PICTURE-12345.PNG" in text, "a name that ends in upper case .PNG was not read")
+limit_text = work / "names-a-space-and-a-link.md"
+limit_text.write_text("A name with a space: `zz missing 12345.md`. A link without backticks: [a record](zz-missing-link-12345.md).\n")
+code, text = run([PY, "-B", str(CHECK), str(ROOT), str(limit_text)])
+out.append(f"$ python tracked-check.py.txt <worktree> names-a-space-and-a-link.md   (a name with a space in backticks, and a path in a Markdown link; both are the documented limit)\n{text}\nexit {code}")
+expect(code == 0 and "checked 0 named paths" in text, "a name with a space or a link without backticks was read")
+out.append("")
 (FIREFOX / "tracked-test-control.txt").write_text(normalize("\n".join(out) + "\n"), encoding="utf-8")
 
 # ---- the check on the real texts ---------------------------------------------------------------------------------------------
@@ -243,7 +293,7 @@ expect(code == 0, "tracked-check.py on the real texts did not exit 0")
 
 run(["git", "add", "-A", "--", ".", ":!node_modules"])  # the link node_modules of a worktree is not a record
 code2, text2 = pytest_run()
-expect(code2 == 0, "the five tests of the tracked file do not pass on the final tree")
+expect(code2 == 0, "the six tests of the tracked file do not pass on the final tree")
 print("tracked check: exit", code, "| tests:", short(text2, 2).splitlines()[-1] if text2 else "")
 if problems:
     print("PROBLEMS:", *problems, sep="\n  ")
