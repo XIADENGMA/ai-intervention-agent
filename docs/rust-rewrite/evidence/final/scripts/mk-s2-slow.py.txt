@@ -1,0 +1,39 @@
+# original first line: #!/usr/bin/env python3
+"""Make the slow-replay copy of the instrumented s2_live.mjs (a control for H-07, not a product change).
+
+The event stream of the cutter hands out each event of the stream 100 ms after the one before, once
+`cutter.slowMs` is set. A page that reads the list when an event comes, with no pause of its own, then
+reads about once per event. The copy shows that the H-07 check named "reads the list a few times" fails
+for such a page.
+"""
+from pathlib import Path
+
+src = Path("/private/tmp/k02/instr/tools/browser/s2_live_instr.mjs")
+dst = Path("/private/tmp/k02/instr/tools/browser/s2_live_slow.mjs")
+text = src.read_text(encoding="utf-8")
+
+old = """        res.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(res);
+"""
+new = """        res.writeHead(answer.statusCode, answer.headers);
+        if (stream && control.slowMs > 0) {
+          // CONTROL: each event of the stream goes out slowMs after the one before.
+          let chain = Promise.resolve();
+          answer.on("data", (chunk) => {
+            for (const piece of chunk.toString("utf8").split(/(?<=\\n\\n)/)) {
+              chain = chain.then(() => new Promise((done) => setTimeout(() => { if (!res.destroyed) res.write(piece); done(); }, control.slowMs)));
+            }
+          });
+          answer.on("end", () => { chain = chain.then(() => { if (!res.destroyed) res.end(); }); });
+        } else {
+          answer.pipe(res);
+        }
+"""
+assert text.count(old) == 1
+text = text.replace(old, new)
+
+old2 = "    cutter.refuse = false;\n    const back = await waitFor(bothConnected(both.fresh, both.old), { timeoutMs: 25000 });"
+assert text.count(old2) == 1
+text = text.replace(old2, "    cutter.refuse = false;\n    cutter.slowMs = 100;\n    const back = await waitFor(bothConnected(both.fresh, both.old), { timeoutMs: 25000 });")
+dst.write_text(text, encoding="utf-8")
+print("wrote", dst)

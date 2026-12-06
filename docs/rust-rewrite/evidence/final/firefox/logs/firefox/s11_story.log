@@ -1,7 +1,7 @@
 [firefox] story-1 pass  the page shows the waiting text and no task
 [firefox] story-1 pass  the waiting text names the title of the locale  ("Waiting for your AI\n\nA new question shows up here as soon as it arrives.\n\nStop service")
 [firefox] story-1 pass  the tab bar is hidden  ([])
-[firefox] story-1 pass  the page has read the list of tasks, and sent no POST  (GET /api/get-notification-config 200, GET /api/config 200, GET /api/get-feedback-prompts 200, GET /api/get-feedback-prompts, GET /api/get-feedback-prompts, GET /api/tasks)
+[firefox] story-1 pass  the page has read the list of tasks, and sent no POST  (GET /api/config 200, GET /api/get-feedback-prompts 200, GET /api/get-feedback-prompts 200, GET /api/get-feedback-prompts 200, GET /api/tasks 200)
 [firefox] story-1 pass  the server holds no task
 [firefox] story-1 pass  ?lang=zh-CN: the waiting card shows the title of that locale  ({"lang":"zh-CN","text":"等待 AI 提问\n\nAI 有新提问时，会马上显示在这里。\n\n关闭服务"})
 [firefox] story-1 pass  ?lang=zh-CN: the console holds no error and no warning besides the ones of the harness
@@ -12,7 +12,7 @@
 [firefox] story-2 pass  the server accepts the task  (200 {"success":true,"task_id":"story-one"}
 )
 [firefox] story-2 pass  the page shows the task, its three boxes, its picture and one tab
-[firefox] story-2 pass  the waiting card is replaced within 2 s of the task, with no reload  (168 ms)
+[firefox] story-2 pass  the waiting card is replaced within 2 s of the task, with no reload  (165 ms)
 [firefox] story-2 pass  the text of the task is drawn
 [firefox] story-2 pass  the picture comes from the server
 [firefox] story-2 pass  the boxes are in the order of the task and the default is ticked
@@ -48,7 +48,7 @@
 [firefox] story-5 pass  in the second tab the second draft is there
 [firefox] story-5 pass  the box of the second task is ticked
 [firefox] story-5 pass  the server holds the last switch
-[firefox] story-5 pass  no answer was sent for the two tasks while the person switched  (POST /api/tasks/story-three/activate 200, GET /api/tasks/story-three 200, GET /api/tasks 200, GET /api/tasks/story-three 200, POST /api/tasks/story-two/activate 200, GET /api/tasks/story-two 200, GET /api/tasks 200, GET /api/tasks/story-two 200, POST /api/tasks/story-three/activate 200, GET /api/tasks/story-three 200)
+[firefox] story-5 pass  no answer was sent for the two tasks while the person switched  (POST /api/tasks/story-three/activate 200, GET /api/tasks/story-three 200, GET /api/tasks 200, GET /api/tasks/story-three 200, POST /api/tasks/story-two/activate 200, GET /api/tasks/story-two 200, GET /api/tasks 200, GET /api/tasks/story-two 200, POST /api/tasks/story-three/activate, GET /api/tasks/story-three 200)
 [firefox] story-6 pass  the page answered the countdown task by itself  (GET /api/events 200, GET /api/tasks 200, GET /api/tasks/story-two 200, POST /api/tasks/story-three/activate 200, GET /api/tasks/story-three 200, GET /api/tasks 200, GET /api/tasks/story-three 200, POST /api/tasks/story-two/activate 200, GET /api/tasks/story-two 200, GET /api/tasks 200, GET /api/tasks/story-two 200, POST /api/tasks/story-three/activate 200, GET /api/tasks/story-three 200, GET /api/tasks 200, GET /api/tasks/story-three 200, GET /api/tasks 200, GET /api/tasks/story-three 200, GET /api/get-feedback-prompts 200, POST /api/tasks/story-count/submit 200)
 [firefox] story-6 pass  the request holds the configured reply and says it is automatic
 [firefox] story-6 pass  the server accepted the answer
@@ -77,5 +77,7 @@
 [firefox] story-console pass  the console holds no error and no warning besides the ones of the harness
 [firefox] story-console pass  the page threw no error and no request failed besides the ones that a reload cut off
 
-77 of 77 checks pass. Report: /private/tmp/reg-runs-firefox/firefox/s11_story/report.json
+77 of 77 checks pass. Report: /private/tmp/final11-firefox/firefox/s11_story/report.json
+K-02 allowed x6 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x3 (no gesture has unlocked audio in a headless page, and the old page prints the same line): warning: Audio context not initialized; trying fallback
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 4 Rust pages

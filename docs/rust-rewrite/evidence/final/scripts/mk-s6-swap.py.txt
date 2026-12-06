@@ -1,0 +1,40 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of s6_images.mjs in which `onBoth` runs the Rust page first and the old page second.
+
+usage: mk-s6-swap.py <s6_images.mjs> <out copy>
+
+`onBoth` brings the old page to the front, runs a step on it, brings the Rust page to the front and runs the same step on it.
+The trace of mk-s6-raf-trace.py showed the page that runs second getting its first frame late in Chromium and WebKit, and
+that page is always the Rust page. The copy swaps the order. If the late frame follows the Rust page, it belongs to that page.
+If it follows the page that runs second, it belongs to the harness (the switch of the front tab) and not to the page.
+Nothing else changes, and the checks stay as they are.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+old = """async function onBoth(pages, step) {
+  await pages.old.page.bringToFront();
+  const old = await step(pages.old);
+  await pages.fresh.page.bringToFront();
+  const fresh = await step(pages.fresh);
+  return { old, fresh };
+}
+"""
+new = """async function onBoth(pages, step) {
+  await pages.fresh.page.bringToFront();
+  const fresh = await step(pages.fresh);
+  await pages.old.page.bringToFront();
+  const old = await step(pages.old);
+  return { old, fresh };
+}
+"""
+assert text.count(old) == 1, "onBoth is not the text that this generator expects"
+target.write_text(text.replace(old, new), encoding="utf-8")
+print("wrote", target)

@@ -1,0 +1,437 @@
+# original first line: #!/usr/bin/env python3
+"""Compare the check lines of two engines, and explain every difference or fail.
+
+usage: xdiff.py <repo> <logs-a> <logs-b> [<out-file>]
+
+`<logs-a>` and `<logs-b>` are folders that hold one `<script>.log` for each script of the browser suite (the
+final logs of two engines). A check line looks like `[engine] ID pass  name  (detail)`. The lines of one script
+are keyed by (ID, name). The tool finds, per script:
+
+  VERDICT  a check that passes in one engine and fails in the other
+  ONLY-A / ONLY-B  a check that exists in one log only
+  ZERO / BOOL / EMPTYB / THIN  a check that passes in both, with a detail that differs in a way that could hide an
+           empty comparison: a number that is zero in one detail and not in the other, true against false, a list
+           that is empty in one detail only, or `(equal, N characters)` with N twice as large in one log
+
+Each flagged line must match a rule of RULES below. A rule names the script, the check and the reason, and it has a
+`verify` function that reads the two details (and the logs, and the script source) and returns True only when the
+facts that the reason relies on hold. A line without a rule, or with a rule whose verify fails, is printed as
+UNEXPLAINED and the tool exits 1. The tool cannot see a check that does nothing in all engines.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable
+
+repo = Path(sys.argv[1])
+dir_a = Path(sys.argv[2])
+dir_b = Path(sys.argv[3])
+out_file = Path(sys.argv[4]) if len(sys.argv) > 4 else None
+
+LINE = re.compile(r"^\[(chromium|webkit|firefox)\] (\S+) (pass|FAIL|skip)\s+(.*)$")
+EQUAL = re.compile(r"^(?P<name>.*?)\s+\(equal, (?P<n>[\d,]+) characters\)\s*$")
+SCRIPTS = [
+    "s1_foundation", "s1b_server", "s2_live", "s3_tabs", "s4_submit", "s5_composer", "s6_images", "s7_render",
+    "s8_notify", "s9_settings", "s10_theme", "s11_story", "s12_pages", "s13_a11y", "g_page_a", "g_page_b", "g_page_c",
+]
+
+
+def load(path: Path) -> dict[tuple[str, str], list[tuple[str, str]]]:
+    out: dict[tuple[str, str], list[tuple[str, str]]] = defaultdict(list)
+    for raw in path.read_text(errors="replace").splitlines():
+        match = LINE.match(raw)
+        if not match:
+            continue
+        _engine, cid, verdict, rest = match.groups()
+        if verdict == "skip":
+            continue
+        eq = EQUAL.match(rest)
+        if eq:
+            name, detail = eq.group("name"), f"equal:{int(eq.group('n').replace(',', ''))}"
+        else:
+            split = re.match(r"^(.*?)\s{2,}(\(.*\))\s*$", rest)
+            name, detail = (split.group(1), split.group(2)) if split else (rest, "")
+        out[(cid, name)].append((verdict, detail))
+    return out
+
+
+def skips(path: Path) -> list[str]:
+    return [raw for raw in path.read_text(errors="replace").splitlines() if re.match(r"^\[\w+\] \S+ skip ", raw)]
+
+
+def mask(text: str) -> str:
+    """The text with each number replaced by #."""
+    return re.sub(r"\d[\d.,]*", "#", text)
+
+
+def parse(detail: str):
+    """The JSON of a detail like `({...})`, or None."""
+    text = detail.strip()
+    if text.startswith("(") and text.endswith(")"):
+        text = text[1:-1]
+    try:
+        return json.loads(text)
+    except ValueError:
+        return None
+
+
+@dataclass
+class Flag:
+    script: str
+    kind: str
+    key: tuple[str, str]
+    a: str
+    b: str
+    other_key: tuple[str, str] | None = None
+
+
+@dataclass
+class Rule:
+    script: str
+    kinds: tuple[str, ...]
+    cid: str  # regex on the row id
+    name: str  # regex on the name
+    why: str
+    verify: Callable[[Flag, "Context"], bool]
+
+
+@dataclass
+class Context:
+    logs_a: Path
+    logs_b: Path
+    skips_a: list[str]
+    skips_b: list[str]
+    source: str
+
+
+# ---- verify functions -----------------------------------------------------------------------------
+
+
+def numbers_only(flag: Flag, ctx: Context) -> bool:
+    """The two details are the same text once each number is masked."""
+    return mask(flag.a) == mask(flag.b)
+
+
+def names_differ_in_numbers(flag: Flag, ctx: Context) -> bool:
+    return flag.other_key is not None and mask(flag.key[1]) == mask(flag.other_key[1]) and flag.key[0] == flag.other_key[0]
+
+
+def gpa04(flag: Flag, ctx: Context) -> bool:
+    """Once the id that holds the time of the run is masked, the two details are the same, or their reachable lists
+    differ only by elements inside #notification-permission-status."""
+    text_a, text_b = re.sub(r"\d{13}", "T", flag.a), re.sub(r"\d{13}", "T", flag.b)
+    if text_a == text_b:
+        return True
+    diff = set(re.findall(r'"([^"]*)"', text_a)) ^ set(re.findall(r'"([^"]*)"', text_b))
+    return bool(diff) and all("#notification-permission-status" in item for item in diff)
+
+
+def h12(flag: Flag, ctx: Context) -> bool:
+    """Both values are milliseconds between the open of the stream and the read of the list, inside the bound that the
+    check sets (-20 to 900 ms)."""
+    first, second = parse(flag.a), parse(flag.b)
+    if not (isinstance(first, dict) and isinstance(second, dict)):
+        return False
+    values = [first.get("rust"), first.get("old"), second.get("rust"), second.get("old")]
+    return all(isinstance(value, (int, float)) and -20 <= value < 900 for value in values) and "readAfterOpen >= -20" in ctx.source
+
+
+def j03(flag: Flag, ctx: Context) -> bool:
+    """Chromium lists the line that it writes for a 404 answer on both pages, Firefox lists none on either, and the
+    two pages agree in each engine once the reason phrase is in lower case (the check does the same: Werkzeug
+    sends `NOT FOUND`, the Rust server `Not Found`)."""
+    pair_a = re.fullmatch(r"\(old (\[.*\]), new (\[.*\])\)", flag.a)
+    pair_b = re.fullmatch(r"\(old (\[.*\]), new (\[.*\])\)", flag.b)
+    if not (pair_a and pair_b):
+        return False
+
+    def phrase(lines):
+        return [re.sub(r"(status of \d+ \()([^)]*)\)", lambda m: f"{m[1]}{m[2].lower()})", line) for line in lines]
+
+    old_a, new_a = json.loads(pair_a[1]), json.loads(pair_a[2])
+    old_b, new_b = json.loads(pair_b[1]), json.loads(pair_b[2])
+    return (
+        phrase(old_a) == phrase(new_a)
+        and old_b == new_b == []
+        and bool(old_a)
+        and all(re.match(r"^error: Failed to load resource: ", line) for line in old_a)
+    )
+
+
+def paints(flag: Flag, ctx: Context) -> bool:
+    """The count in the name is the number of paints that the engine reports, and the log of each engine says which
+    paints those are on its line `both pages report the same paints`."""
+    def reported(logs: Path) -> list[str]:
+        for raw in (logs / "s10_theme.log").read_text(errors="replace").splitlines():
+            if "both pages report the same paints" in raw:
+                found = parse(raw.split("  (", 1)[1].rsplit(")", 1)[0].join(["(", ")"]))
+                if isinstance(found, dict):
+                    return found["new"]
+        return []
+
+    count_a = int(re.search(r"\((\d+)\)", flag.key[1])[1]) if flag.other_key is None else int(re.search(r"\((\d+)\)", flag.key[1])[1])
+    count_b = int(re.search(r"\((\d+)\)", flag.other_key[1])[1]) if flag.other_key else -1
+    return len(reported(ctx.logs_a)) == count_a and len(reported(ctx.logs_b)) == count_b and count_a != count_b
+
+
+def k05_end(flag: Flag, ctx: Context) -> bool:
+    """The walk ends in a different place in each engine (left the page or came back), and the check compares the
+    old page with the Rust page in the same engine, so the line names the place for both pages."""
+    return bool(
+        re.search(r"\((left the page|came back)\)$", flag.key[1])
+        and flag.other_key
+        and re.search(r"\((left the page|came back)\)$", flag.other_key[1])
+        and re.sub(r"\((left the page|came back)\)", "()", flag.key[1]) == re.sub(r"\((left the page|came back)\)", "()", flag.other_key[1])
+    )
+
+
+def k05_stops(flag: Flag, ctx: Context) -> bool:
+    """One more stop in Firefox. The README names it: a scroller is a Tab stop in Firefox. The old page and the Rust
+    page agree on the count in each engine, and both lines pass."""
+    return names_differ_in_numbers(flag, ctx) and "stops)" in flag.key[1]
+
+
+def s1_diff(flag: Flag, ctx: Context) -> bool:
+    """The slots that may differ are the fixed ones of REWRITTEN_LATER and WRITTEN_AT_START of the script. The line lists
+    which of them were rewritten at the moment of the snapshot, and each listed slot is in the fixed set."""
+    allowed = set(re.findall(r'"((?:text|title|aria-label|value):[\w.]+)"', ctx.source))
+    named = []
+    for key in (flag.key, flag.other_key):
+        if key is None:
+            return False
+        named.append(key[1])
+    listed = set()
+    for log in (ctx.logs_a / "s1_foundation.log", ctx.logs_b / "s1_foundation.log"):
+        for raw in log.read_text(errors="replace").splitlines():
+            if "S1-diff" in raw and "switch to" in raw:
+                tail = raw.rsplit("old scripts of other slices: ", 1)
+                if len(tail) == 2:
+                    listed |= {item.strip() for item in tail[1].rstrip(")").split(",") if item.strip()}
+    # A log lists `text:settings.detecting` for each switch, and `title:settings.openConfigInIde` when the snapshot came after
+    # the write of the title. So the count of identical slots is 184 without the title and 183 with it, and both counts are fine.
+    counts = [re.search(r": (\d+) of 186", name) for name in named]
+    if not all(counts) or not all(183 <= int(m[1]) <= 184 for m in counts):
+        return False
+    return names_differ_in_numbers(flag, ctx) and bool(listed) and listed <= allowed
+
+
+def sizes(flag: Flag, ctx: Context) -> bool:
+    """The check names the size of the file that goes up, which is the output of the encoder of the engine. Both
+    sizes in each name are equal, since the two pages encode the same picture in the same engine."""
+    if flag.other_key is not None:
+        return names_differ_in_numbers(flag, ctx) and all(
+            re.search(r"\((\d+) against \1 bytes\)", key[1]) for key in (flag.key, flag.other_key)
+        )
+    return bool(re.search(r"\((\d+) against \1 bytes\)", flag.key[1]))
+
+
+def went_up(flag: Flag, ctx: Context) -> bool:
+    """Whether a file went up as it was picked depends on the size that the encoder gives: a page keeps the original
+    when the new file is not smaller. Both pages agree in each engine (true, true or false, false), and the sizes
+    differ between the engines (see the size lines of the same script)."""
+    first, second = re.fullmatch(r"\(old (true|false), new (true|false)\)", flag.a), re.fullmatch(r"\(old (true|false), new (true|false)\)", flag.b)
+    return bool(first and second and first[1] == first[2] and second[1] == second[2] and first[1] != second[1])
+
+
+def d14(flag: Flag, ctx: Context) -> bool:
+    """The caption of the view holds the size of the file in KB, which the engine's encoder decides. Both pages agree
+    inside each detail, and the details are the same text once the numbers are masked."""
+    return numbers_only(flag, ctx) and "KB" in flag.a and "KB" in flag.b
+
+
+def d30(flag: Flag, ctx: Context) -> bool:
+    """The detail lists the `input` events of the page. Chromium writes more identical events for the same actions than
+    Firefox. Once identical neighbours are folded, the two lists are the same."""
+    first, second = parse(flag.a), parse(flag.b)
+    if not (isinstance(first, dict) and isinstance(second, dict)):
+        return False
+
+    def fold(items):
+        folded = []
+        for item in items:
+            if not folded or folded[-1] != item:
+                folded.append(item)
+        return folded
+
+    keys = set(first) | set(second)
+    for key in keys:
+        left, right = first.get(key), second.get(key)
+        if left == right:
+            continue
+        if isinstance(left, list) and isinstance(right, list) and fold(left) == fold(right):
+            continue
+        return False
+    return True
+
+
+def d25_home(flag: Flag, ctx: Context) -> bool:
+    """In Firefox on a Mac the Home key does not move the caret of a box (probe: home). The detail shows the list open
+    and the caret at the end in Firefox, and the list closed with the caret at the start in Chromium. The check
+    compares the old page with the Rust page in the same engine."""
+    return "caret 0-0" in flag.a and "caret 3-3" in flag.b
+
+
+def chromium_only(needle: str) -> Callable[[Flag, Context], bool]:
+    """The script has the condition that keeps the check in Chromium."""
+
+    def verify(flag: Flag, ctx: Context) -> bool:
+        return needle in ctx.source
+
+    return verify
+
+
+def firefox_only_capture(flag: Flag, ctx: Context) -> bool:
+    """Chromium skips this capture for a file that is backed by the disk, and logs the skip. Firefox runs it."""
+    match = re.match(r"^(\S+): the old page sends the bytes of the file it holds \(the capture of the route\)$", flag.key[1])
+    return bool(match) and any(f"D-12 skip  {match[1]}:" in line for line in ctx.skips_a)
+
+
+def brotli(flag: Flag, ctx: Context) -> bool:
+    return False  # the encoding checks read the same in Chromium and Firefox since the check asks for br in both
+
+
+RULES: list[Rule] = [
+    Rule("g_page_a", ("BOOL",), r"^GPA-04$", r"the view marks nothing inert, and closes",
+         "The reachable lists hold one more element in Firefox, the `path` of the icon in #notification-permission-status, and the ids of the countdown carry the time of the run. The check asks for no inert mark, which both lists lack.", gpa04),
+    Rule("s2_live", ("ZERO",), r"^H-12$", r"a full list read follows the first open after the restart",
+         "The values are the milliseconds between the open of the event stream and the read of the list. 0 is the same millisecond. The check bounds each value between -20 and 900 ms.", h12),
+    Rule("s12_pages", ("EMPTYB",), r"^J-03$", r"not-found page: the Rust page prints no console error",
+         "Chromium writes a console error for each 404 answer, on the old page and on the Rust page alike, and Firefox writes none, so its two lists are empty. The two pages agree in each engine.", j03),
+    Rule("s10_theme", ("ONLY",), r"^A-06$", r"every paint that the engine reports",
+         "The number in the name is the number of paints that the engine reports. Chromium reports first-paint and first-contentful-paint, Firefox first-contentful-paint only. The line `both pages report the same paints` of each log lists them.", paints),
+    Rule("s13_a11y", ("ONLY",), r"^K-05$", r"both walks end the same way",
+         "The Tab walk leaves the page in Chromium and comes back to the page in Firefox. The check compares the old page with the Rust page in the same engine, and both pages end in the same place.", k05_end),
+    Rule("s13_a11y", ("ONLY",), r"^K-05$", r"the open settings dialog: the Tab walk visits",
+         "Firefox makes one more Tab stop in the dialog, a scroller that is named by its text (README of tools/browser, Firefox, smaller things). The old page and the Rust page agree on the count in each engine.", k05_stops),
+    Rule("s1_foundation", ("ONLY",), r"^S1-diff$", r"switch to [\w-]+: \d+ of 186",
+         "The slots that the old scripts rewrite after a switch are the fixed set of the script (REWRITTEN_LATER and WRITTEN_AT_START). Whether the title of the config button is rewritten at the moment of the snapshot depends on when the answer of the editor detection arrives, so the count of identical slots is 183 or 184 in any language, in any engine.", s1_diff),
+    Rule("s6_images", ("ONLY",), r"^D-(09|12)$", r"the size is in the same class",
+         "The name holds the size of the file that goes up. The encoder of the engine decides the size, and both pages encode the same picture in the same engine, so both sizes in a name are equal.", sizes),
+    Rule("s6_images", ("BOOL",), r"^D-12$", r"both pages agree on whether the file went up as it was picked",
+         "A page keeps the original file when the encoded one is not smaller. The encoders of the engines give different sizes, so the original goes up in one engine and the encoded file in the other. Both pages agree in each engine.", went_up),
+    Rule("s6_images", ("BOOL",), r"^D-14$", r"",
+         "The caption of the picture view holds the size of the encoded file in KB, which differs between the engines. Both pages agree in each engine.", d14),
+    Rule("s6_images", ("ONLY",), r"^D-12$", r"the old page sends the bytes of the file it holds \(the capture of the route\)",
+         "Chromium skips the capture for a file that is backed by the disk and logs the skip. Firefox does not get such a file and runs the check.", firefox_only_capture),
+    Rule("s5_composer", ("BOOL",), r"^D-30$", r"Insert with only spaces keeps the dialog open",
+         "The detail lists the `input` events of the page. Chromium writes more identical neighbours for the same actions. Folded, the lists are the same.", d30),
+    Rule("s5_composer", ("ZERO",), r"^D-25$", r"Home with the list open does what it does in the old page",
+         "Home does not move the caret of a box on a Mac in Firefox (probe: home), so the list stays open and the caret stays at the end. The old page and the Rust page agree in each engine.", d25_home),
+    Rule("s5_composer", ("ONLY",), r"^D-(26|29)$", r"",
+         "The scenario needs a Chromium call (Input.imeSetComposition, or a clipboard permission that only Chromium grants), so the script runs it in Chromium only.", chromium_only('E === "chromium"')),
+    Rule("s4_submit", ("ONLY",), r"^(D-19|S4-ime)$", r"",
+         "The IME scenario uses the DevTools protocol, so the script runs it in Chromium only.", chromium_only('if (E !== "chromium") return;')),
+    Rule("s8_notify", ("ONLY",), r"^H-04$", r"the page comes back by itself when the network returns",
+         "The name holds the milliseconds until the page came back, which differ between the engines.", names_differ_in_numbers),
+    Rule("s9_settings", ("ONLY",), r"^F-12$", r"faults-bark: the test gets a JSON null",
+         "The script leaves the JSON null case out in Firefox and WebKit, since the text of the TypeError is the engine's own.", chromium_only('probe.engine !== "chromium" ? BARK_ANSWERS.filter')),
+]
+
+# ---- the comparison -------------------------------------------------------------------------------
+
+
+def scrub(text: str) -> str:
+    text = re.sub(r"\[[\d.,\s-]+\]", "[]", text)
+    text = re.sub(r"\d+(?:\.\d+)? ?ms", "", text)
+    return re.sub(r'"(?:first|at|t|readAfterOpen|delay|after|elapsed|took|start|end|time|ms)":\s*-?\d+(?:\.\d+)?', "", text)
+
+
+def compare(script: str) -> tuple[list[str], int, int]:
+    log_a, log_b = dir_a / f"{script}.log", dir_b / f"{script}.log"
+    a, b = load(log_a), load(log_b)
+    only_a = [k for k in a if k not in b]
+    only_b = [k for k in b if k not in a]
+    ctx = Context(dir_a, dir_b, skips(log_a), skips(log_b), (repo / "tools/browser" / f"{script}.mjs").read_text(encoding="utf-8"))
+    lines = [f"######## {script}", f"keys: a={len(a)} b={len(b)} only_a={len(only_a)} only_b={len(only_b)}"]
+    flags: list[Flag] = []
+    for key in a:
+        if key not in b:
+            continue
+        for (va, da), (vb, db) in zip(a[key], b[key]):
+            if va != vb:
+                flags.append(Flag(script, "VERDICT", key, da, db))
+                continue
+            if not da.startswith("equal:") and not db.startswith("equal:") and da != db:
+                nums_a = re.findall(r"(?<![\w.])\d+(?![\w.])", scrub(da))
+                nums_b = re.findall(r"(?<![\w.])\d+(?![\w.])", scrub(db))
+                if len(nums_a) == len(nums_b) and any((x == "0") != (y == "0") for x, y in zip(nums_a, nums_b)):
+                    flags.append(Flag(script, "ZERO", key, da, db))
+                elif ("true" in da and "false" in db) or ("false" in da and "true" in db):
+                    flags.append(Flag(script, "BOOL", key, da, db))
+                elif ("[]" in db and "[]" not in da) or ("null" in db and "null" not in da):
+                    flags.append(Flag(script, "EMPTYB", key, da, db))
+            if da.startswith("equal:") and db.startswith("equal:"):
+                na, nb = int(da[6:]), int(db[6:])
+                small, big = sorted([na, nb])
+                if big >= 20 and small * 2 < big:
+                    flags.append(Flag(script, "THIN", key, da, db))
+    # keys that exist in one log only: pair a key with the key of the other log that has the same name once the numbers are masked
+    pool_b = list(only_b)
+    for key in only_a:
+        partner = next((k for k in pool_b if k[0] == key[0] and mask(k[1]) == mask(key[1])), None)
+        if partner is None:
+            partner = next((k for k in pool_b if k[0] == key[0] and re.sub(r"\((left the page|came back)\)", "()", k[1]) == re.sub(r"\((left the page|came back)\)", "()", key[1])), None)
+        if partner is not None:
+            pool_b.remove(partner)
+        flags.append(Flag(script, "ONLY-A", key, "", "", partner))
+    for key in pool_b:
+        flags.append(Flag(script, "ONLY-B", key, "", ""))
+    paired_b = {f.other_key for f in flags if f.kind == "ONLY-A" and f.other_key}
+    unexplained = 0
+    explained_count = 0
+    for flag in flags:
+        if flag.kind == "ONLY-B" and flag.key in paired_b:
+            continue
+        kind = "ONLY" if flag.kind.startswith("ONLY") else flag.kind
+        rule = next(
+            (r for r in RULES if r.script == script and kind in r.kinds and re.search(r.cid, flag.key[0]) and re.search(r.name, flag.key[1])),
+            None,
+        )
+        label = f"{flag.kind:<7} {flag.key}"
+        if flag.kind.startswith("ONLY"):
+            if flag.other_key:
+                label += f" <-> {flag.other_key[1]!r}"
+        else:
+            label += f": a=({flag.a[:110]}) | b=({flag.b[:110]})"
+        if rule is None:
+            lines.append(f"{label}\n  UNEXPLAINED: no rule")
+            unexplained += 1
+        elif not rule.verify(flag, ctx):
+            lines.append(f"{label}\n  UNEXPLAINED: the rule's check failed ({rule.why[:60]}...)")
+            unexplained += 1
+        else:
+            lines.append(f"{label}\n  explained: {rule.why}")
+            explained_count += 1
+    lines.append(f"flagged {explained_count + unexplained}, explained {explained_count}, unexplained {unexplained}")
+    return lines, explained_count, unexplained
+
+
+report = [
+    "The check lines of the final log of each script in two engines (a = " + dir_a.name + ", b = " + dir_b.name + "), compared one by one by xdiff.py.",
+    "A line is keyed by its row and name. The tool flags a verdict that differs, a check that exists in one log only, and a detail that differs in a way that could hide an empty comparison.",
+    "Every flagged line has to match a rule of the tool, and the rule checks the facts that its reason relies on in the two logs and in the script. An unexplained line ends the run with status 1.",
+    "The tool cannot see a check that does nothing in all engines.",
+    "",
+]
+total_explained = total_unexplained = 0
+for script in SCRIPTS:
+    if not (dir_a / f"{script}.log").exists() or not (dir_b / f"{script}.log").exists():
+        report.append(f"MISSING LOG for {script}")
+        total_unexplained += 1
+        continue
+    lines, ok, bad = compare(script)
+    report.extend(lines + [""])
+    total_explained += ok
+    total_unexplained += bad
+report.append(f"total: explained {total_explained}, unexplained {total_unexplained}")
+text = "\n".join(report) + "\n"
+if out_file:
+    out_file.write_text(text, encoding="utf-8")
+print(text)
+sys.exit(1 if total_unexplained else 0)

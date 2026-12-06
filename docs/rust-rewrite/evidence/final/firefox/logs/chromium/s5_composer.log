@@ -95,10 +95,10 @@
 [chromium] D-07 pass  nothing is stored and the box has no inline height before a drag  ({"new":{"inline":"","offset":180,"stored":null},"old":{"inline":"","offset":180,"stored":null}})
 [chromium] D-07 pass  a drag of the grip makes the box taller in both pages  ({"start":180,"new":300,"old":300})
 [chromium] D-07 pass  both pages store the same height after the drag  (equal, 98 characters)
-[chromium] D-07 pass  the stored height is the height of the box, between 100 and 800  ({"schema_version":1,"height_px":300,"saved_at":1796468109966})
-[chromium] D-07 pass  after a reload the box has the stored height in both pages  ({"stored":300,"new":{"inline":"300px","offset":300,"stored":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796468109966}"},"old":{"inline":"300px","offset":300,"stored":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796468110732}"}})
-[chromium] D-07 pass  the reload does not save the height again  ({"before":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796468109966}","after":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796468109966}"})
-[chromium] D-07 pass  a narrow window saves nothing  ({"new":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796468109966}","old":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796468110732}"})
+[chromium] D-07 pass  the stored height is the height of the box, between 100 and 800  ({"schema_version":1,"height_px":300,"saved_at":1796525061863})
+[chromium] D-07 pass  after a reload the box has the stored height in both pages  ({"stored":300,"new":{"inline":"300px","offset":300,"stored":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796525061863}"},"old":{"inline":"300px","offset":300,"stored":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796525062735}"}})
+[chromium] D-07 pass  the reload does not save the height again  ({"before":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796525061863}","after":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796525061863}"})
+[chromium] D-07 pass  a narrow window saves nothing  ({"new":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796525061863}","old":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796525062735}"})
 [chromium] D-07 pass  a stored {"schema_version":1,"height_px":5000,"saved_at": gives "800px" in both pages  ({"new":"800px","old":"800px"})
 [chromium] D-07 pass  a stored {"schema_version":1,"height_px":20,"saved_at":1} gives "100px" in both pages  ({"new":"100px","old":"100px"})
 [chromium] D-07 pass  a stored {"schema_version":1,"height_px":312.5,"saved_at" gives "312.5px" in both pages  ({"new":"312.5px","old":"312.5px"})
@@ -106,7 +106,7 @@
 [chromium] D-07 pass  a stored not json gives "" in both pages  ({"new":"","old":""})
 [chromium] D-07 pass  a stored {"schema_version":1,"height_px":"300","saved_at" gives "" in both pages  ({"new":"","old":""})
 [chromium] D-07 pass  a height above 800 is not saved, in both pages  ({"new":{"inline":"1400px","offset":1400,"stored":null},"old":{"inline":"1400px","offset":1400,"stored":null}})
-[chromium] D-07 pass  a change of the inline height inside the limits is saved, in both pages  ({"new":{"inline":"260px","offset":260,"stored":"{\"schema_version\":1,\"height_px\":260,\"saved_at\":1796468123963}"},"old":{"inline":"260px","offset":260,"stored":"{\"schema_version\":1,\"height_px\":260,\"saved_at\":1796468124041}"}})
+[chromium] D-07 pass  a change of the inline height inside the limits is saved, in both pages  ({"new":{"inline":"260px","offset":260,"stored":"{\"schema_version\":1,\"height_px\":260,\"saved_at\":1796525076871}"},"old":{"inline":"260px","offset":260,"stored":"{\"schema_version\":1,\"height_px\":260,\"saved_at\":1796525077063}"}})
 [chromium] D-07 pass  the Rust page logs no error or warning  ([])
 [chromium] D-08 pass  both pages read the limit that the server wrote on the counter  ({"new":"500000","old":"500000"})
 [chromium] D-08 pass  at the start the counter is hidden and empty in both pages  ({"new":{"hidden":true,"text":"","className":"feedback-char-counter","label":""},"old":{"hidden":true,"text":"","className":"feedback-char-counter","label":""}})
@@ -384,5 +384,16 @@
 [chromium] S5-teardown pass  the Rust page logs no error or warning, and raises no exception, in all this  ([[],[]])
 [chromium] S5-teardown pass  a catalogue that arrives after the teardown opens no list and raises no error  ({"requests":1,"popup":null,"noise":[],"errors":[]})
 
-385 of 385 checks pass. Report: /private/tmp/reg-runs-final-chromium/chromium/s5_composer/report.json
+385 of 385 checks pass. Report: /private/tmp/final11-chromium/chromium/s5_composer/report.json
+K-02 allowed x16 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x12 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: NotAllowedError: ClipboardReadTimeout
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: NotAllowedError: denied
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: NotFoundError: denied
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: Error: ClipboardEmpty
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: Error: ClipboardReadTimeout
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: DataError: ClipboardReadTimeout
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: SecurityError: threw
+K-02 allowed x1 (a section reads the real clipboard of the engine, and the engine refuses without permission): error: Clipboard read failed: NotAllowedError: Failed to execute 'readText' on 'Clipboard': Read permission denied.
+K-02 allowed x1 (a section makes the skills route and the submit route answer 500): error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/skills
+K-02 allowed x1 (a section makes the skills route and the submit route answer 500): error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/tasks/s#-box/submit
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages

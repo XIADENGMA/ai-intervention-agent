@@ -1,0 +1,65 @@
+# original first line: #!/usr/bin/env python3
+"""Write row-audiowarn.txt and row-parity.txt, two rows of the probe table of the Firefox README.
+
+usage: mk-rows.py [<probe output dir>]     (default /private/tmp/final11-probes; the rows go to /private/tmp/k02)
+
+Every number in a row is read from the output of the probe. The script stops when the output does not say what the
+row says, so a row never holds a fact that the output does not have.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+PROBES = Path(sys.argv[1] if len(sys.argv) > 1 else "/private/tmp/final11-probes")
+K = Path("/private/tmp/k02")
+
+
+def need(path: Path) -> str:
+    if not path.exists():
+        sys.exit(f"missing: {path}")
+    return path.read_text(encoding="utf-8")
+
+
+# ---- audiowarn ---------------------------------------------------------------------------------------------------
+text = need(PROBES / "audiowarn.out.txt")
+first = {m[1]: (int(m[2]), int(m[3])) for m in re.finditer(r"^(Rust|old), first load: (\d+) AudioContext lines, (\d+) console lines in all$", text, re.M)}
+loads = {(m[1], int(m[2])): int(m[3]) for m in re.finditer(r"^(Rust|old), load (\d): (\d+) AudioContext lines in all$", text, re.M)}
+found = re.findall(r"^  (\d+) ms warning: \[JavaScript Warning: \"An AudioContext was prevented[^\n]*?\{file: \"http://127\.0\.0\.1:\d+/static/js/([^?\"]+)\?v=[^\"]*\" line: (\d+)\}\]$", text, re.M)
+if sorted(first) != ["Rust", "old"] or len(found) != 2 or sorted(loads) != [("Rust", 2), ("Rust", 3), ("old", 2), ("old", 3)]:
+    sys.exit(f"cannot read the output of audiowarn: {first} {found} {loads}")
+(rust_ms, rust_file, rust_line), (old_ms, old_file, old_line) = found
+if first["Rust"][0] != 1 or first["old"][0] != 1 or [loads[("Rust", 2)], loads[("Rust", 3)], loads[("old", 2)], loads[("old", 3)]] != [2, 3, 2, 3]:
+    sys.exit(f"audiowarn does not show one line for each load: {first} {loads}")
+audio = (
+    "| `audiowarn` | Which line makes Firefox write the AudioContext warning, and how many lines a page prints | "
+    f"Each page prints one warning when it loads and one more for each reload: 1, 2 and 3 lines after three loads, in the Rust page and in the old page. "
+    f"The line is `static/js/{rust_file}` line {rust_line} in the Rust page ({rust_ms} ms after the start) and `static/js/{old_file}` line {old_line} in the old page ({old_ms} ms). "
+    f"The first load of the Rust page writes {first['Rust'][1]} console lines in all, the first load of the old page {first['old'][1]}. |"
+)
+(K / "row-audiowarn.txt").write_text(audio + "\n", encoding="utf-8")
+
+# ---- parity ------------------------------------------------------------------------------------------------------
+text = need(PROBES / "parity.out.txt")
+cases = {}
+for block in text.split("$ node parity.mjs ")[1:]:
+    args, _, body = block.partition("\n")
+    k02 = re.search(r"^K-02 Rust-page console: (\d+) errors, (\d+) warnings and (\d+) page errors that no check allowed", body, re.M)
+    bound = re.search(r"a Rust page may print (\d+) on one page$", body, re.M)
+    breach = re.search(r"^K-02 not allowed x(\d+): warning: left out in firefox \(.*?\): a Rust page printed (\d+) lines, and a Rust page may print (\d+)$", body, re.M)
+    if not k02 or not bound:
+        sys.exit(f"cannot read the case {args!r} of parity")
+    cases[args.strip()] = (int(k02[2]), int(bound[1]), breach and (int(breach[2]), int(breach[3])))
+want = {"1 -1": (0, 1, None), "2 -1": (1, 1, (2, 1)), "3 3": (0, 3, None), "3 2": (1, 2, (3, 2)), "1 0": (0, 1, None)}
+if cases != want:
+    sys.exit(f"parity does not show what the row says: {cases}")
+parity = (
+    "| `parity` | Whether K-02 bounds the AudioContext line that it leaves out in Firefox | "
+    "A page that K-02 counts as a Rust page may print as many of these lines as the most that one other page printed, and one line when there is no other page or the other page printed none. "
+    "A Rust page with 1 line and no other page, with 3 lines against 3 on the other page, and with 1 line against none gives a K-02 line of zero. "
+    "A Rust page with 2 lines and no other page, and a Rust page with 3 lines against 2 on the other page, give one warning that no check allowed, and the line says how many were printed and how many were allowed. |"
+)
+(K / "row-parity.txt").write_text(parity + "\n", encoding="utf-8")
+print("wrote row-audiowarn.txt and row-parity.txt")

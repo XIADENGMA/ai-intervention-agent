@@ -1,0 +1,64 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of s6_images.mjs that times the tile of a big picture in both pages.
+
+usage: mk-s6-strip-probe.py <s6_images.mjs> <out copy>
+
+The strip section (D-09) picks `noise-6mb.jpg`, waits 120 ms and reads the strip, and it expects the spinner in the
+tile of both pages. The copy adds nothing to the checks. It installs a MutationObserver on `#image-previews` before the
+pick and a capturing `change` listener on the input, and it prints one line for each page:
+
+    STRIP-PROBE <old|new> {"change":..,"spinner":..,"thumb":..,"origin":..,"pickReturnedAt":..,"sampledAt":..,"spinnerAtSample":..}
+
+`change`, `spinner` and `thumb` are `performance.now()` of the page (the event, the first insertion of a
+`.loading-spinner`, the first insertion of an `.image-preview-thumbnail`), `origin` is `performance.timeOrigin`, and
+`pickReturnedAt` and `sampledAt` are `Date.now()` of the script (after `setInputFiles` returned, and right before the
+strip is read). All of them are in ms, so the analysis can put the read of the check on the time line of the tile.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+old = """    await d.clear();
+    await d.reset();
+    const out = {};
+    await d.pick(["noise-6mb.jpg"]);
+    await sleep(120);
+    out.spinner = await d.tiles();
+    out.spinnerChrome = await d.chrome();
+    await d.idle();
+    out.thumbnail = await d.tiles();
+"""
+new = """    await d.clear();
+    await d.reset();
+    const out = {};
+    await d.page.evaluate(() => {
+      const t = { origin: performance.timeOrigin, change: null, spinner: null, thumb: null };
+      window.__stripProbe = t;
+      document.getElementById("file-upload-input").addEventListener("change", () => { t.change = performance.now(); }, true);
+      const strip = document.getElementById("image-previews");
+      new MutationObserver(() => {
+        const now = performance.now();
+        if (t.spinner === null && strip.querySelector(".loading-spinner")) t.spinner = now;
+        if (t.thumb === null && strip.querySelector(".image-preview-thumbnail")) t.thumb = now;
+      }).observe(strip, { childList: true, subtree: true });
+    });
+    await d.pick(["noise-6mb.jpg"]);
+    const pickReturnedAt = Date.now();
+    await sleep(120);
+    const sampledAt = Date.now();
+    out.spinner = await d.tiles();
+    out.spinnerChrome = await d.chrome();
+    await d.idle();
+    out.thumbnail = await d.tiles();
+    const probe = await d.page.evaluate(() => window.__stripProbe);
+    console.log("STRIP-PROBE " + d.kind + " " + JSON.stringify({ ...probe, pickReturnedAt, sampledAt, spinnerAtSample: out.spinner.includes("loading-spinner") }));
+"""
+assert text.count(old) == 1, "the strip section is not the text that this generator expects"
+target.write_text(text.replace(old, new), encoding="utf-8")
+print("wrote", target)

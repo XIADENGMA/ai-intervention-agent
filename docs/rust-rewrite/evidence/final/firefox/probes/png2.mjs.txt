@@ -1,9 +1,13 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file>
+// (PLAYWRIGHT_DIR, AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says).
 // Does the engine put a random chunk into the PNG of the sprout canvas of the old page and of the Rust page?
 // For each page the probe reads `toDataURL()` twice in one call (so both reads see the same pixels), and
 // once more from a copy of the canvas, then lists the chunk types and the text of a chunk that no PNG needs.
 // usage: node png2.mjs [engine,...]
 import fs from "node:fs";
-import { startSite, openPage, loadPlaywright, sleep } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { startSite, openPage, loadPlaywright, sleep } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
 
 function chunks(url) {
   const bytes = Buffer.from(url.split(",")[1], "base64");
@@ -29,6 +33,7 @@ const READ = () => {
 };
 
 const pw = loadPlaywright();
+fs.mkdirSync("/private/tmp/ff-probe", { recursive: true });
 const work = fs.mkdtempSync("/private/tmp/ff-probe/work-");
 const s = await startSite({ work, lang: "en" });
 try {

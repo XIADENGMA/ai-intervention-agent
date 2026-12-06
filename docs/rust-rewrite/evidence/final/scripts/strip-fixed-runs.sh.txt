@@ -1,0 +1,44 @@
+# original first line: #!/bin/zsh
+# usage: strip-fixed-runs.sh
+# The strip section of s6_images.mjs after the change that records what was added to the strip (D-09).
+#  1. The late frame, certain: the original text and the fixed text, each with mk-s6-strip-late.py. Three runs in each engine.
+#     The original must fail D-09 (spinner) and the fixed text must pass.
+#  2. The control of the check: the fixed text with a selector that finds no spinner (mk-s6-strip-control.py). One run in each
+#     engine; the D-09 spinner check must fail and nothing else.
+#  3. The fixed text with the timing of mk-s6-strip-probe-fixed.py, on the machine as it is and under 32 busy loops at normal
+#     priority, so that natural late frames show next to the result.
+#  4. The real script, strip section, Chromium, quiet and loaded.
+# One browser job at a time. `uptime` before each batch records the load that other programs put on the machine.
+cd /private/tmp/k02 || exit 2
+W=/Users/xiadengma/Downloads/arch/aiia-workers/fix-r10
+I=/private/tmp/k02/instr/tools/browser
+O=/private/tmp/k02/strip-fixed-out
+git -C $W show 720da231:tools/browser/s6_images.mjs > /private/tmp/k02/s6_720da231.mjs || exit 2
+python3 mk-s6-strip-late.py /private/tmp/k02/s6_720da231.mjs $I/s6_strip_late_original.mjs || exit 2
+python3 mk-s6-strip-late.py $W/tools/browser/s6_images.mjs $I/s6_strip_late_fixed.mjs || exit 2
+python3 mk-s6-strip-control.py $W/tools/browser/s6_images.mjs $I/s6_strip_control.mjs || exit 2
+python3 mk-s6-strip-probe-fixed.py $W/tools/browser/s6_images.mjs $I/s6_strip_probe_fixed.mjs || exit 2
+for engine in chromium webkit firefox; do
+  echo "uptime before $engine late: $(uptime)"
+  S5_FILE=s6_strip_late_original.mjs zsh run-instr5.sh $engine strip 3 $O/late-original quiet
+  S5_FILE=s6_strip_late_fixed.mjs zsh run-instr5.sh $engine strip 3 $O/late-fixed quiet
+done
+for engine in chromium webkit firefox; do
+  echo "uptime before $engine control: $(uptime)"
+  S5_FILE=s6_strip_control.mjs zsh run-instr5.sh $engine strip 1 $O/control quiet
+done
+for spec in chromium:12 webkit:6 firefox:6; do
+  engine=${spec%%:*}; n=${spec##*:}
+  echo "uptime before $engine probe-fixed quiet: $(uptime)"
+  S5_FILE=s6_strip_probe_fixed.mjs zsh run-instr5.sh $engine strip $n $O/probe-fixed-quiet quiet
+done
+for spec in chromium:8 webkit:4 firefox:4; do
+  engine=${spec%%:*}; n=${spec##*:}
+  echo "uptime before $engine probe-fixed load32: $(uptime)"
+  LOAD_NICE=0 S5_FILE=s6_strip_probe_fixed.mjs zsh run-instr5.sh $engine strip $n $O/probe-fixed-load32 load 32
+done
+echo "uptime before real chromium quiet: $(uptime)"
+zsh run-real.sh chromium strip 6 $O/real-quiet quiet
+echo "uptime before real chromium load32: $(uptime)"
+LOAD_NICE=0 zsh run-real.sh chromium strip 4 $O/real-load32 load 32
+echo "all strip fixed runs done"

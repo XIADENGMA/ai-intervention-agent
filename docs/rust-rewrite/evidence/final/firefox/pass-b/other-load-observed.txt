@@ -1,0 +1,29 @@
+What the author saw on the machine after the second pass. Nothing of this was recorded during the two failed runs, so it does not
+say what loaded the machine at 15:02 to 15:04 and at 15:41 to 15:43. It says that other jobs were running on the machine in the
+hours after the second pass, and that they were not part of this work. The lines are copied from the output of the commands.
+
+15:46 (3 minutes after the K matrix in Firefox failed), `uptime`:
+15:46  up 8 days, 22:09, 2 users, load averages: 131.97 101.36 56.02
+
+15:47, `top -l 2 -s 2 -o cpu -n 15 -stats pid,ppid,command,cpu,threads,state,user`, second sample, first rows:
+PID    PPID  COMMAND          %CPU #TH    STATE    USER
+619    1     WindowServer     51.1 30/1   running  _windowserver
+31237  1     Dimble           45.6 12     sleeping xiadengma
+0      0     kernel_task      28.2 890/17 running  root
+2552   56049 Cursor Helper    19.2 17     sleeping xiadengma
+2557   53980 Antigravity Help 9.7  22     sleeping xiadengma
+
+15:47, `ps -axo pid,ppid,pcpu,state,etime,command | sort -k3 -nr`, rows that are node processes (the command line goes on, cut here):
+69817 65212  17.9 R          00:01 .../node --experimental-import-meta-resolve --require /Users/xiadengma/Downloads/arch/cursor-mo...
+69703 65212  13.8 R          00:02 .../node --experimental-import-meta-resolve --require /Users/xiadengma/Downloads/arch/cursor-mo...
+69809 65224  11.0 R          00:01 .../node --experimental-import-meta-resolve --require /Users/xiadengma/Downloads/arch/cursor-mo...
+(the process ids were new at every look: short node processes of a project under /Users/xiadengma/Downloads/arch/cursor-mo..., not under aiia-workers)
+
+16:00, `uptime`:
+16:00  up 8 days, 22:24, 2 users, load averages: 21.28 39.38 53.40
+(12 processes in the state R, most of them the same kind of node process)
+
+16:02, `ps -axo pid,ppid,pcpu,etime,command | rg "perl -e alarm"`, and the parent of those processes:
+84755 84753  19.9       00:08 perl -e alarm 480; while (1) {}
+84753 84741   00:08 bash /tmp/cm-hogs.sh 48 480
+49 processes with the command `perl -e alarm 480; while (1) {}`

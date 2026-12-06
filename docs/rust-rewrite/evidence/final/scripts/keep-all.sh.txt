@@ -1,0 +1,20 @@
+# original first line: #!/bin/zsh
+# usage: keep-all.sh <worktree>
+# Keeps the scratch tooling of round 10b as .txt files in docs/rust-rewrite/evidence/final/scripts (keep-scripts.py does the copy).
+W=$1
+cd /private/tmp/k02 || exit 2
+args=()
+for n in freshness-b.py mk-evidence-b2.py decide-r10b.py audit-round10b-edit.py run-probes-b.sh run-instr.sh mk-gb-instr.py patch-gb.py \
+  patch-s1-editor.py mk-s1-editor-unit.py patch-s2-h07.py mk-s2-slow.py mk-s2-slow2.py warn-hunt.sh mk-steadier.py mk-controls.py gb-exp.sh \
+  h07-exp.sh ctl-and-h04.sh rerun-final.sh mutate11.py exposure.py mk-s2-warn.py patch-signin.py hunt5.sh warn-hunt2.sh warn-hunt3.sh \
+  after-signin.sh rerun-final2.sh next-steps.sh mk-s5-lag.py run-instr5.sh mk-s5-short.py mk-gpa-short.py mk-gpa-short2.py mk-gpa-first.py \
+  mk-s6-short.py short-runs.sh short-load-runs.sh short-load-runs2.sh short-open-runs.sh after-load3.sh gpa-short2-runs.sh gpa-short2-runs2.sh \
+  gpa-first-runs.sh s6-short-runs.sh s6-load-runs.sh rerun-lag.sh rerun-final3.sh pass-b.sh mk-s6-strip-probe.py mk-s6-strip-probe-fixed.py \
+  mk-s6-strip-late.py mk-s6-strip-control.py mk-s6-raf-trace.py mk-s6-anim-probe.py mk-s6-swap.py mk-s6-beat.py strip-probe-runs.sh \
+  strip-fixed-runs.sh run-real.sh raf-trace-runs.sh anim-probe-runs.sh swap-runs.sh beat-runs.sh rerun-s6.sh strip-probe-table.py \
+  strip-aggregate.py mk-final-json.py load-window.py pass-b-rerun.sh mk-rows.py controls-run.sh quiet-chain.sh keep-all.sh; do
+  [ -f "$n" ] || { echo "missing: $n"; exit 3; }
+  args+=("/private/tmp/k02/$n=$n.txt")
+done
+args+=("/private/tmp/make-brief-r11.py=make-brief-r11.py.txt" "/private/tmp/reg-run11.sh=firefox-round-reg-run11.sh.txt" "/private/tmp/audit-round10-blocks.py=audit-round10-blocks.py.txt" "/private/tmp/xdiff2/xdiff.py=firefox-round-xdiff2.py.txt" "/private/tmp/k02/mk-firefox-evidence3.py=firefox-round-evidence3.py.txt")
+python3 -B /private/tmp/keep-scripts.py "$W" "${args[@]}"

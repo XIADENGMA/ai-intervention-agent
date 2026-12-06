@@ -1,0 +1,55 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of s6_images.mjs in which the Rust page draws its tiles late. Works on the original and on the fixed text.
+
+usage: mk-s6-strip-late.py <s6_images.mjs> <out copy>
+
+The strip section (D-09) picks `noise-6mb.jpg`, waits 120 ms and then looks for the spinner of the tile in both pages. A page
+draws the tile on the next frame, and in Chromium the Rust page got its frame up to 134 ms after the choice in 1 run of 10.
+The copy makes that late frame certain. Right before the choice it replaces `requestAnimationFrame` of the Rust page (and of
+no other page) by a function that holds every callback that is asked for in the next 450 ms, and runs them all at 450 ms, in
+the order they were asked for, so the page still draws its spinner first and its thumbnail after it. After the section has
+waited for the shrink, the copy puts the original function back. Nothing else changes.
+
+A check that reads the strip at 120 ms must then fail (the old page has its spinner and the Rust page has none). A check
+that records what was added to the strip must pass.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+before_pick = '    await d.pick(["noise-6mb.jpg"]);\n    await sleep(120);\n'
+hold = """    if (d.kind === "new") {
+      await d.page.evaluate(() => {
+        const original = window.requestAnimationFrame;
+        window.__rafOriginal = original;
+        const until = performance.now() + 450;
+        let held = [];
+        window.requestAnimationFrame = function (callback) {
+          if (held.length === 0 && performance.now() >= until) return original.call(window, callback);
+          if (held.length === 0) {
+            setTimeout(() => {
+              const run = held;
+              held = [];
+              for (const waiting of run) original.call(window, waiting);
+            }, Math.max(0, until - performance.now()));
+          }
+          held.push(callback);
+          return 0;
+        };
+      });
+    }
+"""
+after_idle = "    await d.idle();\n    out.thumbnail = await d.tiles();\n"
+restore = """    if (d.kind === "new") await d.page.evaluate(() => { window.requestAnimationFrame = window.__rafOriginal; });
+"""
+assert text.count(before_pick) == 1, "the pick of the strip section is not the text that this generator expects"
+assert text.count(after_idle) == 1, "the read of the thumbnail is not the text that this generator expects"
+text = text.replace(before_pick, hold + before_pick).replace(after_idle, after_idle + restore)
+target.write_text(text, encoding="utf-8")
+print("wrote", target)

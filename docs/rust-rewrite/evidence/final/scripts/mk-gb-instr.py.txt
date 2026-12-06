@@ -1,0 +1,79 @@
+# original first line: #!/usr/bin/env python3
+"""Make an instrumented copy of g_page_b.mjs that counts the calls to the oracle by route and by minute.
+
+The oracle limits each route to 60 calls in a minute and 10 in a second, in windows that start on the
+wall-clock minute and second. The copy hooks every context that `openPair` makes, records each API
+call (time, route, status and the X-RateLimit headers) and prints a table at the end. Nothing else changes.
+"""
+from pathlib import Path
+
+import sys
+
+src = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/g_page_b.mjs")
+dst = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("/private/tmp/k02/instr/tools/browser/g_page_b_instr.mjs")
+text = src.read_text(encoding="utf-8")
+
+hook = '''
+// INSTRUMENT: every API call of every context that openPair makes.
+const CALLS = [];
+let CONTEXTS = 0;
+const routeOf = (url) => new URL(url).pathname.replace(/\\/api\\/tasks\\/[^/]+/, "/api/tasks/:id");
+function hookContext(context, label) {
+  context.on("response", (response) => {
+    const url = response.url();
+    if (!url.includes("/api/")) return;
+    const headers = response.headers();
+    CALLS.push({ t: Date.now(), route: routeOf(url), method: response.request().method(), status: response.status(), limit: headers["x-ratelimit-limit"] ?? null, remaining: headers["x-ratelimit-remaining"] ?? null, label });
+  });
+}
+async function alignToWindow(offsetMs) {
+  const into = Date.now() % 60000;
+  const wait = into <= offsetMs ? offsetMs - into : 60000 - into + offsetMs;
+  console.log(`INSTRUMENT align: waiting ${wait} ms for the start of a window of the oracle`);
+  await sleep(wait);
+}
+function printCalls() {
+  const rows = new Map();
+  for (const call of CALLS) {
+    const key = `${call.method} ${call.route}`;
+    const minute = Math.floor(call.t / 60000);
+    const second = Math.floor(call.t / 1000);
+    const row = rows.get(key) ?? { minutes: new Map(), seconds: new Map(), limited: [] };
+    row.minutes.set(minute, (row.minutes.get(minute) ?? 0) + 1);
+    row.seconds.set(second, (row.seconds.get(second) ?? 0) + 1);
+    if (call.status === 429) row.limited.push(`${new Date(call.t).toISOString().slice(11, 23)} limit=${call.limit}`);
+    rows.set(key, row);
+  }
+  console.log("INSTRUMENT calls by route (count in the busiest wall-clock minute, in the busiest second, total, 429 answers):");
+  for (const [key, row] of [...rows.entries()].sort((a, b) => Math.max(...b[1].minutes.values()) - Math.max(...a[1].minutes.values()))) {
+    const total = [...row.minutes.values()].reduce((a, b) => a + b, 0);
+    const labels = { fresh: 0, old: 0 };
+    for (const call of CALLS) if (`${call.method} ${call.route}` === key && call.label in labels) labels[call.label] += 1;
+    console.log(`INSTRUMENT ${key}: minute ${Math.max(...row.minutes.values())}, second ${Math.max(...row.seconds.values())}, total ${total} (fresh ${labels.fresh}, old ${labels.old}), 429 x${row.limited.length}${row.limited.length ? " " + row.limited.join(" ") : ""}`);
+  }
+  const first = CALLS[0]?.t;
+  const activates = CALLS.filter((call) => call.route === "/api/tasks/:id/activate");
+  console.log("INSTRUMENT activate timeline (s from the first call, status, minute-window):", JSON.stringify(activates.map((call) => `${((call.t - first) / 1000).toFixed(1)}:${call.status}:${Math.floor(call.t / 60000) % 1000}`)));
+}
+'''
+anchor = "// A Rust page and an old page, each in a context of its own so that the caches do not mix."
+assert text.count(anchor) == 1
+text = text.replace(anchor, hook + "\n" + anchor)
+
+old = '''    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", serviceWorkers: "block" });
+    if (browser.browserType().name() === "chromium")'''
+assert text.count(old) == 1
+text = text.replace(old, '''    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", serviceWorkers: "block" });
+    hookContext(context, CONTEXTS++ % 2 === 0 ? "fresh" : "old");
+    if (browser.browserType().name() === "chromium")''')
+
+old_end = "  const failed = results.filter((item) => !item.pass);\n  fs.writeFileSync(OUT"
+assert text.count(old_end) == 1
+text = text.replace(old_end, "  printCalls();\n" + old_end)
+
+# a marker line at the start of each section, so the table can be read against the sections
+old_run = "          if (!wanted(name)) return;\n          try {\n            await body();"
+assert text.count(old_run) == 1
+text = text.replace(old_run, "          if (!wanted(name)) return;\n          if (process.env.GB_ALIGN && name === \"tabs\") await alignToWindow(Number(process.env.GB_ALIGN));\n          CALLS.push({ t: Date.now(), route: `SECTION ${name}`, method: \"-\", status: 0, limit: null, remaining: null, label: name });\n          console.log(`INSTRUMENT section ${name} starts ${new Date().toISOString().slice(11, 23)}`);\n          try {\n            await body();")
+dst.write_text(text, encoding="utf-8")
+print("wrote", dst)

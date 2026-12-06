@@ -1,0 +1,39 @@
+$ node netchange.mjs quiet
+[2.7s] case quiet: page loaded, stream opened, page log ["open","message:hello"]
+[2.8s] network change sent
+[8.1s] stream closed 5.3 s after the event; connections seen by the server: 1
+console lines about the stream: ["[JavaScript Error: \"The connection to http://127.0.0.1:65153/events was interrupted while the page was loading.\" {file: \"http://127.0.0.1:65153/\" line: 3}]"]
+page log after the event: ["open","message:hello","error:readyState=2"]
+exit 0
+
+$ node netchange.mjs busy
+[2.7s] case busy: page loaded, stream opened, page log ["open","message:hello"]
+[2.7s] network change sent
+[17.8s] stream still open 15 s after the event; connections seen by the server: 1
+console lines about the stream: []
+page log after the event: ["open","message:hello"]
+exit 0
+
+$ node netchange.mjs timeout12
+[2.5s] case timeout12: page loaded, stream opened, page log ["open","message:hello"]
+[2.5s] network change sent
+[16.0s] stream closed 13.5 s after the event; connections seen by the server: 1
+console lines about the stream: ["[JavaScript Error: \"The connection to http://127.0.0.1:65266/events was interrupted while the page was loading.\" {file: \"http://127.0.0.1:65266/\" line: 3}]"]
+page log after the event: ["open","message:hello","error:readyState=2"]
+exit 0
+
+$ node netchange.mjs long
+[2.5s] case long: page loaded, stream opened, page log ["open","message:hello"]
+[2.5s] network change sent
+[17.6s] stream still open 15 s after the event; connections seen by the server: 1
+console lines about the stream: []
+page log after the event: ["open","message:hello"]
+exit 0
+
+$ node netchange.mjs control
+[2.3s] case control: page loaded, stream opened, page log ["open","message:hello"]
+[2.3s] no network change sent (control)
+[17.4s] stream still open 15 s after the event; connections seen by the server: 1
+console lines about the stream: []
+page log after the event: ["open","message:hello"]
+exit 0

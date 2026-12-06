@@ -1,0 +1,20 @@
+# original first line: #!/bin/zsh
+# usage: quiet-chain.sh <worktree>
+# Everything of round 10b that needs a machine with spare CPU, one stage after the other (no two browser jobs at once):
+#   1. the two reruns of pass B (pass-b-rerun.sh)
+#   2. the three negative controls (controls-run.sh)
+#   3. the probes (run-probes-b.sh)
+# The load of the machine over the whole chain goes to /private/tmp/final11-chain-load.txt (one sample every 20 s).
+W=$1
+LOADFILE=/private/tmp/final11-chain-load.txt
+top -l 400 -s 20 -n 0 | rg --line-buffered "^(Load Avg|CPU usage)" > "$LOADFILE" &
+LOADPID=$!
+echo "== chain start  $(date +%T)  $(uptime)"
+zsh /private/tmp/k02/pass-b-rerun.sh
+echo "== chain after the reruns  $(date +%T)  $(uptime)"
+zsh /private/tmp/k02/controls-run.sh "$W"
+echo "== chain after the controls  $(date +%T)  $(uptime)"
+zsh /private/tmp/k02/run-probes-b.sh "$W" /private/tmp/final11-probes
+echo "== chain after the probes  $(date +%T)  $(uptime)"
+kill $LOADPID 2>/dev/null
+echo "chain done  $(date +%T)"

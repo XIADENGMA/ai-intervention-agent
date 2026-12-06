@@ -1,4 +1,4 @@
-binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, oracle http://127.0.0.1:50245, Rust server http://127.0.0.1:50248
+binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, oracle http://127.0.0.1:51263, Rust server http://127.0.0.1:51268
 [chromium] J-01 pass  en offline page, stored language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
 [chromium] J-01 pass  en offline page, stored language: same Cache-Control  (public, max-age=600 | public, max-age=600)
 [chromium] J-01 pass  en offline page, stored language: same markup as the server sent it  (16921 characters)
@@ -99,8 +99,8 @@ binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, oracle 
 [chromium] J-02 pass  zh-CN wrong tokens: the same text, class and button state after each answer  (at 1156: "\":\"登录\",\"tokenDisabled\":false}]" against "\":\"登录\",\"tokenDisabled\":false}]")
 [chromium] J-02 pass  zh-CN old: the 429 has a Retry-After of 1 to 60 seconds  (56)
 [chromium] J-02 pass  zh-CN old: the wait text says the seconds of Retry-After  ({"status":"试得太频繁了。请等 56 秒再试。","seconds":56})
-[chromium] J-02 pass  zh-CN new: the 429 has a Retry-After of 1 to 60 seconds  (57)
-[chromium] J-02 pass  zh-CN new: the wait text says the seconds of Retry-After  ({"status":"试得太频繁了。请等 57 秒再试。","seconds":57})
+[chromium] J-02 pass  zh-CN new: the 429 has a Retry-After of 1 to 60 seconds  (56)
+[chromium] J-02 pass  zh-CN new: the wait text says the seconds of Retry-After  ({"status":"试得太频繁了。请等 56 秒再试。","seconds":56})
 [chromium] J-01 pass  zh-TW offline page, stored language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
 [chromium] J-01 pass  zh-TW offline page, stored language: same Cache-Control  (public, max-age=600 | public, max-age=600)
 [chromium] J-01 pass  zh-TW offline page, stored language: same markup as the server sent it  (16921 characters)
@@ -153,4 +153,4 @@ binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, oracle 
 [chromium] J-02 pass  zh-TW new: the 429 has a Retry-After of 1 to 60 seconds  (56)
 [chromium] J-02 pass  zh-TW new: the wait text says the seconds of Retry-After  ({"status":"試得太頻繁了。請等 56 秒再試。","seconds":56})
 
-153 of 153 checks pass. Report: /private/tmp/reg-runs-chromium/chromium/s12_pages/report.json
+153 of 153 checks pass. Report: /private/tmp/final11-chromium/chromium/s12_pages/report.json

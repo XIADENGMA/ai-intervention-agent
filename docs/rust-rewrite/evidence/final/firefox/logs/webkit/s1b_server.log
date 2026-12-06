@@ -1,4 +1,4 @@
-binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d6a14c74a666, oracle http://127.0.0.1:53142, proxy http://127.0.0.1:53145
+binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d6a14c74a666, oracle http://127.0.0.1:64030, proxy http://127.0.0.1:64033
 [webkit] S1b-files pass  boot.js: the identity answer is the file of the build  (status 200, 1698 bytes)
 [webkit] S1b-files pass  boot.js: Content-Type is application/javascript (with the charset of the scripts)  (application/javascript; charset=utf-8)
 [webkit] S1b-files pass  boot.js: nosniff, one year and immutable with ?v=, Vary names Accept-Encoding  (public, max-age=31536000, immutable | Accept-Encoding, Origin)
@@ -44,7 +44,7 @@ binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d
 [webkit] S1b-page pass  en: app.js comes as br or gzip  (gzip)
 [webkit] S1b-page pass  en: app_bg.wasm is 200 with the right type and cache header  (200 application/wasm public, max-age=31536000, immutable)
 [webkit] S1b-page pass  en: app_bg.wasm comes as br or gzip  (gzip)
-[webkit] S1b-page pass  en: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"DiBq_PAxLG2rtEge-1aAQQ"}])
+[webkit] S1b-page pass  en: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"dq-bW_sxioRDmixE3TqJoQ"}])
 [webkit] S1b-page pass  en: none of the old project scripts is requested
 [webkit] S1b-page pass  en: both pages show the waiting card within 10 s  (both did)
 [webkit] S1b-page pass  en: the text of the page equals the page behind the proxy  (124 characters)
@@ -60,7 +60,7 @@ binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d
 [webkit] S1b-page pass  zh-CN: app.js comes as br or gzip  (gzip)
 [webkit] S1b-page pass  zh-CN: app_bg.wasm is 200 with the right type and cache header  (200 application/wasm public, max-age=31536000, immutable)
 [webkit] S1b-page pass  zh-CN: app_bg.wasm comes as br or gzip  (gzip)
-[webkit] S1b-page pass  zh-CN: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"uhEp3WhoBLlIKLpJKsW2JA"}])
+[webkit] S1b-page pass  zh-CN: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"9IqXws7BamKECjbAb7IWVQ"}])
 [webkit] S1b-page pass  zh-CN: none of the old project scripts is requested
 [webkit] S1b-page pass  zh-CN: both pages show the waiting card within 10 s  (both did)
 [webkit] S1b-page pass  zh-CN: the text of the page equals the page behind the proxy  (62 characters)
@@ -76,7 +76,7 @@ binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d
 [webkit] S1b-page pass  zh-TW: app.js comes as br or gzip  (gzip)
 [webkit] S1b-page pass  zh-TW: app_bg.wasm is 200 with the right type and cache header  (200 application/wasm public, max-age=31536000, immutable)
 [webkit] S1b-page pass  zh-TW: app_bg.wasm comes as br or gzip  (gzip)
-[webkit] S1b-page pass  zh-TW: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"SGU3Ku5fOedvaBp_ovTxvQ"}])
+[webkit] S1b-page pass  zh-TW: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"BbBvuuRh293wbLeKg5EHAw"}])
 [webkit] S1b-page pass  zh-TW: none of the old project scripts is requested
 [webkit] S1b-page pass  zh-TW: both pages show the waiting card within 10 s  (both did)
 [webkit] S1b-page pass  zh-TW: the text of the page equals the page behind the proxy  (62 characters)
@@ -85,5 +85,5 @@ binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d
 [webkit] S1b-worker pass  the worker is active and controls the page
 [webkit] S1b-worker pass  the three files are in the cache of the worker  (/static/js/wasm/boot.js?v=d6a14c74a666, /static/js/wasm/app.js?v=d6a14c74a666, /static/js/wasm/app_bg.wasm?v=d6a14c74a666)
 
-85 of 85 checks pass. Report: /private/tmp/reg-runs-webkit/webkit/s1b_server/report.json
-K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 7 Rust pages
+85 of 85 checks pass. Report: /private/tmp/final11-webkit/webkit/s1b_server/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages

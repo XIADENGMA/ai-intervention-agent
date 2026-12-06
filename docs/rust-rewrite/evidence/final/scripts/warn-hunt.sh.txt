@@ -1,0 +1,11 @@
+# original first line: #!/bin/zsh
+# usage: warn-hunt.sh
+# Runs the hunting copy of s2_live.mjs (all sections) in Firefox: quiet, then with busy loops.
+# It prints WARNLINE and REQFAIL lines with the section, the page, and the navigation trail.
+R=/private/tmp/k02/run-instr.sh
+ALL=start,events,gap,tabs,heartbeat,replay,evicted,blocked,seen,polling,sign-in,restart,offline
+echo "== hunt firefox quiet x3  $(date +%T)"
+S2_FILE=s2_live_warn.mjs zsh $R firefox $ALL 3 /private/tmp/k02/warn-out quiet
+echo "== hunt firefox load x3  $(date +%T)"
+S2_FILE=s2_live_warn.mjs zsh $R firefox $ALL 3 /private/tmp/k02/warn-out load 6
+echo "warn-hunt done  $(date +%T)"

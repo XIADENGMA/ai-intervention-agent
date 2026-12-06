@@ -1,0 +1,54 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of the FIXED s6_images.mjs that times the tile of a big picture, as mk-s6-strip-probe.py does for the original.
+
+usage: mk-s6-strip-probe-fixed.py <s6_images.mjs> <out copy>
+
+The fixed strip section watches the strip with a MutationObserver of its own and compares the order of what was added
+(`spinner`, `thumbnail`) in the two pages. This copy adds the timing of mk-s6-strip-probe.py and nothing else, so that a run shows, for
+each page, when the spinner came (`spinner`, ms after the `change` event) and when the check read the strip (`sampledAt`),
+next to the result of the fixed check. It prints one line for each page:
+
+    STRIP-PROBE <old|new> {"change":..,"spinner":..,"thumb":..,"origin":..,"pickReturnedAt":..,"sampledAt":..,"spinnerAtSample":..}
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+old_pick = """    await d.pick(["noise-6mb.jpg"]);
+    await sleep(120);
+    out.spinnerChrome = await d.chrome();
+    await d.idle();
+    out.thumbnail = await d.tiles();
+    out.order = await d.page.evaluate(() => window.__tileOrder.slice());
+"""
+new_pick = """    await d.page.evaluate(() => {
+      const t = { origin: performance.timeOrigin, change: null, spinner: null, thumb: null };
+      window.__stripProbe = t;
+      document.getElementById("file-upload-input").addEventListener("change", () => { t.change = performance.now(); }, true);
+      const strip = document.getElementById("image-previews");
+      new MutationObserver(() => {
+        const now = performance.now();
+        if (t.spinner === null && strip.querySelector(".loading-spinner")) t.spinner = now;
+        if (t.thumb === null && strip.querySelector(".image-preview-thumbnail")) t.thumb = now;
+      }).observe(strip, { childList: true, subtree: true });
+    });
+    await d.pick(["noise-6mb.jpg"]);
+    const pickReturnedAt = Date.now();
+    await sleep(120);
+    const sampledAt = Date.now();
+    out.spinnerChrome = await d.chrome();
+    await d.idle();
+    out.thumbnail = await d.tiles();
+    out.order = await d.page.evaluate(() => window.__tileOrder.slice());
+    const probe = await d.page.evaluate(() => window.__stripProbe);
+    console.log("STRIP-PROBE " + d.kind + " " + JSON.stringify({ ...probe, pickReturnedAt, sampledAt, spinnerAtSample: probe.spinner !== null && probe.spinner - probe.change <= sampledAt - (probe.origin + probe.change), order: out.order }));
+"""
+assert text.count(old_pick) == 1, "the strip section is not the text that this generator expects"
+target.write_text(text.replace(old_pick, new_pick), encoding="utf-8")
+print("wrote", target)

@@ -1,0 +1,17 @@
+# original first line: #!/bin/zsh
+# Reruns the data of the D-30 probe and of the own-wait runs with the final lag copy (mk-s5-lag.py), so that the copy
+# that made the logs is the one that the generator makes. Probe-only runs print one LAGPROBE line and no checks.
+# The busy loops run at normal priority (LOAD_NICE=0).
+cd /private/tmp/k02 || exit 2
+P=/private/tmp/k02/s5-probe-out-r2
+L=/private/tmp/k02/s5-lag-out-r2
+for engine in chromium webkit; do
+  LAGPROBE=40 LAGPROBE_ONLY=1 S5_FILE=s5_composer_lag.mjs zsh run-instr5.sh $engine code 1 $P quiet
+done
+LAGPROBE=200 LAGPROBE_ONLY=1 S5_FILE=s5_composer_lag.mjs zsh run-instr5.sh firefox code 1 $P quiet
+mv $P/firefox-code-quiet-1.log $P/firefox-probe200-quiet.log
+LOAD_NICE=0 LAGPROBE=200 LAGPROBE_ONLY=1 S5_FILE=s5_composer_lag.mjs zsh run-instr5.sh firefox code 1 $P load 48
+mv $P/firefox-code-load-1.log $P/firefox-probe200-load48.log
+S5_FILE=s5_composer_lag.mjs zsh run-instr5.sh firefox code 4 $L quiet
+LOAD_NICE=0 S5_FILE=s5_composer_lag.mjs zsh run-instr5.sh firefox code 4 $L load 32
+echo "all lag reruns done"

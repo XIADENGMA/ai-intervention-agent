@@ -1,0 +1,10 @@
+# original first line: #!/bin/zsh
+# usage: gb-exp.sh
+# Window-aligned runs of the sections tabs and submit of g_page_b: the original script and the patched one.
+# The tabs section starts 2 s after the start of a window of the oracle, so the 60 activations of `tabs` lie in one window.
+R=/private/tmp/k02/run-instr.sh
+echo "== original, WebKit, aligned"
+GB_ALIGN=2000 S2_FILE=g_page_b_instr.mjs zsh $R webkit tabs,submit 1 /private/tmp/k02/gb-out-orig
+echo "== patched, WebKit, aligned"
+GB_ALIGN=2000 S2_FILE=g_page_b_new_instr.mjs zsh $R webkit tabs,submit 1 /private/tmp/k02/gb-out-new
+echo "gb-exp done"

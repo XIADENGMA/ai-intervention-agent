@@ -1,0 +1,23 @@
+# original first line: #!/usr/bin/env python3
+"""Make the long-window slow-replay copy (a second control for H-07, not a product change).
+
+It starts from the slow-replay copy of the instrumented s2_live.mjs (`mk-s2-slow.py`) and makes the check
+count the list reads of each page over 9 s, not 2 s, after the stream opens. The replay of 63 events at
+100 ms each takes about 6.3 s. The shipped check counts over 2 s, so it sees only the first part of it.
+"""
+from pathlib import Path
+
+src = Path("/private/tmp/k02/instr/tools/browser/s2_live_slow.mjs")
+dst = Path("/private/tmp/k02/instr/tools/browser/s2_live_slow2.mjs")
+text = src.read_text(encoding="utf-8")
+
+# The wait before the counts are read: only the one after `cutter.slowMs = 100` and the return of both streams.
+old = "    cutter.slowMs = 100;\n    const back = await waitFor(bothConnected(both.fresh, both.old), { timeoutMs: 25000 });\n    await sleep(2500);\n"
+assert text.count(old) == 1, text.count(old)
+text = text.replace(old, old.replace("await sleep(2500);", "await sleep(9500);"))
+
+windows = text.count("open.t + 2000")
+assert windows == 3, windows  # readsOf, and the two TIMELINE helpers
+text = text.replace("open.t + 2000", "open.t + 9000")
+dst.write_text(text, encoding="utf-8")
+print("wrote", dst, "windows", windows)

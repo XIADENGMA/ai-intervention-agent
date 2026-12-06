@@ -1,0 +1,56 @@
+Load Avg: 7.13, 16.89, 45.21
+CPU usage: 12.75% user, 17.19% sys, 70.5% idle
+Load Avg: 6.91, 16.21, 44.31
+CPU usage: 25.58% user, 11.85% sys, 62.55% idle
+Load Avg: 6.57, 15.54, 43.42
+CPU usage: 27.37% user, 10.18% sys, 62.43% idle
+Load Avg: 6.42, 14.92, 42.55
+CPU usage: 23.21% user, 8.52% sys, 68.26% idle
+Load Avg: 6.48, 14.39, 41.71
+CPU usage: 21.76% user, 7.82% sys, 70.41% idle
+Load Avg: 6.55, 13.89, 40.90
+CPU usage: 20.53% user, 8.35% sys, 71.11% idle
+Load Avg: 6.05, 13.30, 40.06
+CPU usage: 21.2% user, 7.64% sys, 71.33% idle
+Load Avg: 6.78, 13.01, 39.34
+CPU usage: 14.1% user, 6.40% sys, 79.57% idle
+Load Avg: 5.84, 12.40, 38.50
+CPU usage: 16.39% user, 6.86% sys, 76.74% idle
+Load Avg: 6.04, 11.91, 37.57
+CPU usage: 13.88% user, 6.3% sys, 80.8% idle
+Load Avg: 6.17, 11.56, 36.85
+CPU usage: 19.38% user, 6.80% sys, 73.81% idle
+Load Avg: 5.52, 11.07, 36.08
+CPU usage: 26.76% user, 8.34% sys, 64.89% idle
+Load Avg: 5.62, 10.72, 35.38
+CPU usage: 16.57% user, 7.54% sys, 75.88% idle
+Load Avg: 4.89, 10.22, 34.63
+CPU usage: 14.15% user, 6.43% sys, 79.41% idle
+Load Avg: 4.91, 9.88, 33.94
+CPU usage: 13.90% user, 6.38% sys, 79.71% idle
+Load Avg: 4.09, 9.37, 33.19
+CPU usage: 16.50% user, 6.45% sys, 77.3% idle
+Load Avg: 4.78, 9.19, 32.57
+CPU usage: 13.94% user, 6.12% sys, 79.93% idle
+Load Avg: 5.07, 8.98, 31.95
+CPU usage: 17.40% user, 6.82% sys, 75.77% idle
+Load Avg: 5.52, 8.83, 31.37
+CPU usage: 16.6% user, 6.87% sys, 77.5% idle
+Load Avg: 5.38, 8.58, 30.75
+CPU usage: 15.31% user, 6.45% sys, 78.23% idle
+Load Avg: 4.70, 8.22, 30.11
+CPU usage: 13.19% user, 6.25% sys, 80.54% idle
+Load Avg: 4.81, 8.02, 29.53
+CPU usage: 14.87% user, 6.40% sys, 78.72% idle
+Load Avg: 5.04, 7.87, 28.97
+CPU usage: 16.24% user, 6.52% sys, 77.23% idle
+Load Avg: 4.79, 7.64, 28.40
+CPU usage: 20.75% user, 6.30% sys, 72.93% idle
+Load Avg: 4.88, 7.48, 27.86
+CPU usage: 20.61% user, 6.46% sys, 72.92% idle
+Load Avg: 4.91, 7.32, 27.33
+CPU usage: 19.80% user, 6.59% sys, 73.60% idle
+Load Avg: 5.59, 7.33, 26.87
+CPU usage: 19.5% user, 6.14% sys, 74.80% idle
+Load Avg: 4.99, 7.08, 26.32
+CPU usage: 14.12% user, 5.78% sys, 80.9% idle

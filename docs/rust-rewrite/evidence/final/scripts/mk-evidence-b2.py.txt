@@ -1,0 +1,710 @@
+# original first line: #!/usr/bin/env python3
+"""Second step of docs/rust-rewrite/evidence/final/firefox/ for round 10b: probes, controls, freshness, the cross-engine
+diff, the network-change files and the README.
+
+usage: mk-evidence-b2.py --root <worktree> --scripts-commit <commit> [--runs /private/tmp] [--check-only]
+
+Run it after mk-firefox-evidence.py (the summaries, the logs, the matrix files, `files-since-round9.txt`).
+It reads these places (all under --runs unless an absolute path is shown):
+  final11-chromium, final11-webkit, final11-firefox, final11-matrix-cw, final11-matrix-ff   the final runs
+  final11-controls/                                                                         the controls
+  final11-probes/                                                                           the output of the probes
+  k02/sse-multi-*.txt, k02/netchange-harness-after-long.out, k02/host-network-events*.log   the long probes, the host log
+  k02/row-audiowarn.txt, k02/row-parity.txt                                                 two rows of the probe table
+It never deletes anything. It stops with a message when a final log has a K-02 count above zero, when a log is stale,
+when the cross-engine diff has an unexplained line, or when a probe output does not say what the README says.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import importlib.util
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--root", required=True)
+parser.add_argument("--scripts-commit", required=True)
+parser.add_argument("--runs", default="/private/tmp")
+parser.add_argument("--template", default="/private/tmp/k02/firefox-readme-b.tmpl")
+args = parser.parse_args()
+
+ROOT = Path(args.root)
+RUNS = Path(args.runs)
+K02DIR = RUNS / "k02"
+OUT = ROOT / "docs/rust-rewrite/evidence/final/firefox"
+if not OUT.is_dir():
+    sys.exit(f"{OUT} does not exist: run mk-firefox-evidence.py first")
+
+
+def write(name: str, text: str) -> None:
+    path = OUT / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text if text.endswith("\n") else text + "\n")
+
+
+def need(path: Path) -> Path:
+    if not path.exists():
+        sys.exit(f"missing input: {path}")
+    return path
+
+
+def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, text=True, **kwargs)
+
+
+# ---- probes: the output files ---------------------------------------------------------------------------------------
+probes = OUT / "probes"
+probes.mkdir(exist_ok=True)
+for src in sorted(need(RUNS / "final11-probes").iterdir()):
+    if src.is_file() and src.name.endswith(".out.txt"):
+        shutil.copy2(src, probes / src.name)
+# The probes that ran for a long time: the long watch of the harness probe and the many-pages runs.
+(probes / "netchange-harness-long.out.txt").write_text(
+    "$ WATCH_S=630 node netchange-harness.mjs after\n" + need(K02DIR / "netchange-harness-after-long.out").read_text()
+)
+for source, name in (
+    ("sse-multi-ff-1.txt", "streams-many-firefox-default.out.txt"),
+    ("sse-multi-ff-2.txt", "streams-many-firefox.out.txt"),
+    ("sse-multi-cr-2.txt", "streams-many-chromium.out.txt"),
+    ("sse-multi-wk-2.txt", "streams-many-webkit.out.txt"),
+):
+    shutil.copy2(need(K02DIR / source), probes / name)
+control_streams = K02DIR / "streams-many-firefox-control.txt"
+if control_streams.exists():
+    shutil.copy2(control_streams, probes / "streams-many-firefox-control.out.txt")
+names = sorted({p.name.split(".")[0] for p in probes.iterdir()})
+print("probes:", ", ".join(names))
+
+parts = []
+for title, name in (
+    ("csp.mjs: a page with and without 'wasm-unsafe-eval'", "csp"),
+    ("csp-headers.mjs: the headers of the old page and the Rust server", "csp-headers"),
+    ("csp-real.mjs: eval, new Function and WebAssembly on the real pages", "csp-real"),
+):
+    body = (probes / f"{name}.out.txt").read_text(errors="replace").rstrip("\n")
+    parts.append(f"## {title}\n\n{body}\n")
+write("csp-probe.txt", "Output of the CSP probes in Chromium, WebKit and Firefox (one JSON object per engine). The scripts are in probes/.\n\n" + "\n".join(parts))
+
+# ---- controls -------------------------------------------------------------------------------------------------------
+controls = OUT / "controls"
+controls.mkdir(exist_ok=True)
+cdir = need(RUNS / "final11-controls")
+shutil.copy2(need(cdir / "s1-control-chromium.log"), controls / "s1-control-chromium.log")
+shutil.copy2(need(cdir / "s1-control.diff"), controls / "s1-control.diff")
+shutil.copy2(need(cdir / "s10-control-chromium.log"), controls / "s10-control-chromium.log")
+shutil.copy2(need(cdir / "s10-control.diff"), controls / "s10-control.diff")
+shutil.copy2(need(cdir / "k-matrix-control-firefox.txt"), OUT / "k-matrix-control-firefox.txt")
+
+# ---- freshness and the list of final logs ---------------------------------------------------------------------------
+fresh = run(["python3", str(K02DIR / "freshness-b.py"), str(ROOT), str(RUNS), str(OUT / "freshness.txt"), str(OUT / "final-logs.txt")])
+print(fresh.stdout.strip())
+if fresh.returncode != 0:
+    sys.exit("freshness failed:\n" + fresh.stdout + fresh.stderr)
+
+# ---- K-02 in every final log ----------------------------------------------------------------------------------------
+K02 = re.compile(r"^K-02 Rust-page console: (\d+) errors, (\d+) warnings and (\d+) page errors that no check allowed; (\d+) lines allowed; (\d+) Rust pages")
+checked = 0
+no_page = []
+for engine in ("chromium", "webkit", "firefox"):
+    for log in sorted((OUT / "logs" / engine).glob("*.log")):
+        if log.stem == "k_matrix":
+            continue
+        counts = [K02.match(line) for line in log.read_text(errors="replace").splitlines()]
+        counts = [m for m in counts if m]
+        if not counts:
+            if log.stem == "s12_pages":
+                no_page.append(log)
+                continue
+            sys.exit(f"{log} has no K-02 line")
+        for m in counts:
+            if any(int(v) for v in m.groups()[:3]):
+                sys.exit(f"K-02 is not zero in {log}: {m.group(0)}")
+        checked += 1
+print(f"K-02 is zero in {checked} final logs; {len(no_page)} logs of s12_pages have none")
+assert len(no_page) == 3 and checked == 48, (len(no_page), checked)
+
+# ---- the cross-engine diff ------------------------------------------------------------------------------------------
+xdiff = run(
+    ["python3", str(RUNS / "xdiff2/xdiff.py"), str(ROOT), str(OUT / "logs/chromium"), str(OUT / "logs/firefox"), str(OUT / "cross-engine-diff.txt")]
+)
+print(xdiff.stdout.strip()[-400:])
+if xdiff.returncode != 0:
+    sys.exit("the cross-engine diff has an unexplained line:\n" + xdiff.stdout[-3000:])
+diff_text = (OUT / "cross-engine-diff.txt").read_text()
+groups: dict[tuple[str, str], dict] = {}
+script = None
+current = None
+for line in diff_text.splitlines():
+    if line.startswith("######## "):
+        script = line[9:].strip()
+        continue
+    kind = re.match(r"^(ONLY-A|ONLY-B|ZERO|BOOL|EMPTYB|THIN|VERDICT)\s", line)
+    if kind:
+        current = (script, kind.group(1))
+        continue
+    why = re.match(r"^  explained: (.*)$", line)
+    if why and current:
+        key = (current[0], why.group(1))
+        entry = groups.setdefault(key, {"kinds": {}, "n": 0})
+        entry["kinds"][current[1]] = entry["kinds"].get(current[1], 0) + 1
+        entry["n"] += 1
+flagged_total = sum(g["n"] for g in groups.values())
+rows = ["| Script | Lines | Kind | Why both engines are right |", "| --- | --- | --- | --- |"]
+for (script_name, reason), entry in sorted(groups.items()):
+    kinds = ", ".join(f"{k} x{v}" for k, v in sorted(entry["kinds"].items()))
+    rows.append(f"| `{script_name}` | {entry['n']} | {kinds} | {reason} |")
+flagged_text = (
+    f"`cross-engine-diff.txt` compares the check lines of the final Chromium log and the final Firefox log of each script, with `xdiff.py` (`scripts/firefox-round-xdiff2.py.txt`). "
+    f"A line is keyed by its row and name. The tool flags a check that passes in one engine and fails in the other, a check that exists in one log only, and a detail that differs in a way that could hide an empty comparison. "
+    f"It flagged {flagged_total} lines in {len(groups)} groups. Each flagged line has to match a rule of the tool, and the rule reads the facts that its reason relies on in the two logs and in the script. A line without a rule ends the run, so no flagged line is unexplained. "
+    f"The kinds: ONLY-A lines exist in Chromium only, ONLY-B lines in Firefox only, ZERO, BOOL and EMPTYB lines are details that differ between the engines. "
+    f"The tool cannot see a check that does nothing in all three engines.\n\n" + "\n".join(rows)
+)
+
+# ---- the host events and the exposure of the runs -------------------------------------------------------------------
+EV = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)")
+host_files = [need(K02DIR / "host-network-events-before.log"), need(K02DIR / "host-network-events.log")]
+events: list[dt.datetime] = []
+for hf in host_files:
+    for line in hf.read_text(errors="replace").splitlines():
+        m = EV.match(line)
+        if m and "network changed:" in line:
+            events.append(dt.datetime.strptime(m[1], "%Y-%m-%d %H:%M:%S.%f"))
+events.sort()
+merged: list[dt.datetime] = []
+for e in events:
+    if not merged or (e - merged[-1]).total_seconds() > 5:
+        merged.append(e)
+gaps = [round((b - a).total_seconds() / 60, 1) for a, b in zip(merged, merged[1:])]
+host_text = (
+    f"The log holds {len(merged)} such events between {merged[0]:%H:%M} on {merged[0]:%b} {merged[0].day} and {merged[-1]:%H:%M} on {merged[-1]:%b} {merged[-1].day}. "
+    f"{sum(1 for g in gaps if 29 <= g <= 32)} of the {len(gaps)} gaps between two events are 29 to 32 minutes. The shortest gap is {min(gaps)} minutes and the longest {max(gaps)}."
+)
+write(
+    "netchange-host-log.txt",
+    "The lines of `configd` about a network change on the Mac that ran the tests (a Wi-Fi interface, DHCP lease renewed about every half hour).\n"
+    "Part 1 is a `log show --style compact --predicate 'process == \"configd\" AND (eventMessage CONTAINS \"network changed\" OR eventMessage CONTAINS \"link status active\" OR eventMessage CONTAINS \"link ACTIVE\")'` over the evening of Dec 5.\n"
+    "A repeat of that command later no longer returned the four lines of 16:38:11, because the unified log had dropped them, so this file is the record.\n"
+    "Part 2 is a `log stream --style compact` with the same predicate, which ran from 00:48 on Dec 6 to the end of the round.\n"
+    "An event is a group of lines within a few seconds. Times are local (CST).\n\n"
+    "## Part 1\n\n" + host_files[0].read_text(errors="replace") + "\n## Part 2\n\n" + host_files[1].read_text(errors="replace"),
+)
+shutil.copy2(need(K02DIR / "exposure-before-fix.txt"), OUT / "exposure-before-fix.txt")
+exp = run(
+    [
+        "python3", str(K02DIR / "exposure.py"), str(host_files[0]), str(host_files[1]), "--",
+        str(RUNS / "final11-firefox"), str(RUNS / "final11-webkit"), str(RUNS / "final11-chromium"),
+        str(RUNS / "final11-matrix-cw"), str(RUNS / "final11-matrix-ff"),
+    ]
+)
+if exp.returncode != 0:
+    sys.exit("exposure.py failed:\n" + exp.stderr)
+write("exposure-final.txt", exp.stdout)
+totals = {}
+for line in exp.stdout.splitlines():
+    m = re.match(r"^(chromium|webkit|firefox): (\d+) script runs, (\d+) of them had a network change inside \((\d+) changes\), cut lines in all of them: (\d+)", line)
+    if m:
+        totals[m[1]] = tuple(int(v) for v in m.groups()[1:])
+if set(totals) != {"chromium", "webkit", "firefox"}:
+    sys.exit("exposure totals missing: " + repr(totals))
+before = {}
+for line in (OUT / "exposure-before-fix.txt").read_text().splitlines():
+    m = re.match(r"^(chromium|webkit|firefox): (\d+) script runs, (\d+) of them had a network change inside \((\d+) changes\), cut lines in all of them: (\d+)", line)
+    if m:
+        before[m[1]] = tuple(int(v) for v in m.groups()[1:])
+final_cut_lines = sum(v[3] for v in totals.values())
+if final_cut_lines != 0:
+    sys.exit(f"a final log has the interruption line: {totals}")
+exposure_text = (
+    f"Firefox ran {totals['firefox'][0]} scripts (the 17 scripts and the matrix), and {totals['firefox'][1]} of them had {totals['firefox'][2]} network changes of the host inside. "
+    f"WebKit ran {totals['webkit'][0]} with {totals['webkit'][1]} inside, and Chromium {totals['chromium'][0]} with {totals['chromium'][1]} inside. "
+    f"No final log of any engine has the interruption line, and no script printed a K-02 count above zero."
+)
+
+# ---- the probe rows -------------------------------------------------------------------------------------------------
+def blocks(text: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    key = None
+    buf: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("$ node "):
+            if key:
+                out[key] = "\n".join(buf)
+            key, buf = line, []
+        else:
+            buf.append(line)
+    if key:
+        out[key] = "\n".join(buf)
+    return out
+
+
+nc = blocks(need(probes / "netchange.out.txt").read_text())
+
+
+def nc_case(name: str) -> str:
+    for key, body in nc.items():
+        if key.endswith(f" {name}"):
+            return body
+    sys.exit(f"netchange.out.txt has no case {name}")
+
+
+def closed_after(name: str) -> float | None:
+    found = re.search(r"stream closed ([\d.]+) s after the event", nc_case(name))
+    return float(found[1]) if found else None
+
+
+quiet, busy, t12, long_, control = (closed_after(n) for n in ("quiet", "busy", "timeout12", "long", "control"))
+if not (quiet is not None and 4.0 <= quiet <= 8.0):
+    sys.exit(f"netchange quiet: {quiet}")
+if busy is not None or long_ is not None or control is not None:
+    sys.exit(f"netchange: a case that must stay open was closed: busy {busy}, long {long_}, control {control}")
+if not (t12 is not None and 11.0 <= t12 <= 16.0):
+    sys.exit(f"netchange timeout12: {t12}")
+for name in ("quiet", "busy", "timeout12", "long", "control"):
+    if "\nexit 0" not in "\n" + nc_case(name).strip() + "\n" and not nc_case(name).strip().endswith("exit 0"):
+        sys.exit(f"netchange {name} did not exit 0")
+netchange_row = (
+    f"With the default timeout a quiet stream is closed {quiet} s after the notification. A stream that carries a comment every 2 s stays open. "
+    f"With the timeout set to 12 s the quiet stream is closed {t12} s after the notification, and with 600 s it stays open. "
+    f"With no notification nothing closes."
+)
+netchange_evidence = (
+    "five cases in Firefox alone, each with a page that holds an `EventSource` and the notification sent through Marionette "
+    f"(`Services.obs.notifyObservers(null, \"network:link-status-changed\", \"changed\")`). `quiet` (default timeout, no traffic): closed {quiet} s after the notification. "
+    f"`busy` (a comment every 2 s): open after 15 s. `timeout12` (timeout 12 s, no traffic): closed {t12} s after it. `long` (timeout 600 s, no traffic): open after 15 s. "
+    "`control` (no notification): open after 15 s. In each closed case the page logged `error:readyState=2` once and the server saw one connection."
+)
+
+hn = blocks(need(probes / "netchange-harness.out.txt").read_text())
+before_body = next(b for k, b in hn.items() if k.endswith(" before"))
+after_body = next(b for k, b in hn.items() if k.endswith(" after"))
+long_body = (probes / "netchange-harness-long.out.txt").read_text()
+for label, body in (("before", before_body), ("after", after_body), ("long", long_body)):
+    if "FAIL" in body.replace("K-02 not allowed", ""):
+        sys.exit(f"netchange-harness {label} has a FAIL line")
+    if label != "long" and "exit 0" not in body:
+        sys.exit(f"netchange-harness {label} did not exit 0")
+cut_at = re.search(r"stream 1: opened [-\d.]+ s, ended ([\d.]+) s by browser", before_body)
+back_at = re.search(r"pill: connected @[-\d.]+ s -> reconnecting @([\d.]+) s -> connected @([\d.]+) s", before_body)
+k02_before = re.search(r"K-02 Rust-page console: (\d+) errors", before_body)
+shown = re.search(r"a task made after the notification shows on the page  \((\d+) ms\)", before_body)
+if not (cut_at and back_at and k02_before and k02_before[1] == "1" and shown):
+    sys.exit("netchange-harness before does not show the cut that the README describes")
+chunks = re.search(r"\((\d+) chunks, longest quiet time ([\d.]+) s\)", long_body)
+if not chunks or "PASS the stream stayed" not in long_body or "PASS the pill never left connected" not in long_body:
+    sys.exit("netchange-harness long does not show what the README says")
+if "K-02 Rust-page console: 0 errors" not in after_body or "PASS the stream stayed" not in after_body:
+    sys.exit("netchange-harness after does not show what the README says")
+gap = float(back_at[2]) - float(back_at[1])
+harness_row = (
+    f"Before (the call asks for the default 5 s): the browser closes the stream {cut_at[1]} s after the notification, the console has the line once as an error (K-02 counts 1), the pill goes from `connected` to `reconnecting` and back {gap:.1f} s later, and a task made afterwards shows within {shown[1]} ms. "
+    f"After (the harness as it is, 600 s): the stream stays, the console has no such line, the pill never leaves `connected`. "
+    f"`netchange-harness-long.out.txt` watches for 630 s, past the 600 s: the stream stays ({chunks[1]} chunks, the longest quiet time {chunks[2]} s)."
+)
+harness_evidence = (
+    f"`before` and `after` as in the row above, with PASS lines for each expectation. `netchange-harness-long.out.txt` is the `after` case with a watch of 630 s. "
+    f"The server sent {chunks[1]} chunks in that time and the longest quiet time was {chunks[2]} s, so the stream was never quiet for 600 s. The preference that the harness gives Firefox reads 600 through Marionette (`getPref`)."
+)
+
+
+def streams_summary(name: str) -> dict:
+    text = (probes / name).read_text()
+    final = re.search(r"final: streams (\d+), open (\d+), ended (\d+)", text)
+    interrupted = re.search(r"pages with an interruption line: (\d+) of (\d+)", text)
+    if not final or not interrupted:
+        sys.exit(f"{name} has no final lines")
+    return {"streams": int(final[1]), "open": int(final[2]), "ended": int(final[3]), "interrupted": int(interrupted[1]), "pages": int(interrupted[2])}
+
+
+s_ff1 = streams_summary("streams-many-firefox-default.out.txt")
+s_ff2, s_cr, s_wk = (streams_summary(n) for n in ("streams-many-firefox.out.txt", "streams-many-chromium.out.txt", "streams-many-webkit.out.txt"))
+if (s_ff1["interrupted"], s_ff1["pages"]) != (18, 30):
+    sys.exit(f"the first many-pages run is not the one the README describes: {s_ff1}")
+for label, s in (("firefox", s_ff2), ("chromium", s_cr), ("webkit", s_wk)):
+    if (s["open"], s["ended"], s["interrupted"], s["pages"]) != (20, 0, 0, 20):
+        sys.exit(f"the many-pages run of {label} is not clean: {s}")
+
+
+def ended_after(name: str) -> list[float]:
+    """The seconds that each ended stream had lived, read from the lines after the last poll of the run."""
+    lines = (probes / name).read_text().splitlines()
+    last_poll = max(i for i, line in enumerate(lines) if re.match(r"^[\d.]+s streams \d+, open \d+, ended \d+", line))
+    tail = lines[last_poll:]
+    # The run prints the list of the ended streams after each poll, and once more after the line `final:`. Read the last poll only.
+    stop = next((i for i, line in enumerate(tail) if "end of the run" in line), len(tail))
+    return [float(m[1]) for line in tail[:stop] if (m := re.search(r"ended: browser after ([\d.]+)s", line))]
+
+
+ended = ended_after("streams-many-firefox-default.out.txt")
+long_lives = sorted(v for v in ended if v > 1000)
+early = [v for v in ended if v < 1]
+if len(long_lives) != 18 or len(early) != 1 or len(ended) != 19:
+    sys.exit(f"the streams that the browser ended in the first run are not the ones the README describes: {ended}")
+streams_row = (
+    f"Firefox with the default timeout, 30 pages, 30 min: 18 pages wrote the line after the event of 00:33:03, and the proxy saw 18 streams that the browser ended after {long_lives[0]:.0f} to {long_lives[-1]:.0f} s "
+    f"(one more stream ended at the start of the run, after {early[0]:.1f} s). "
+    f"Firefox with the preference of the harness, Chromium and WebKit, 20 pages, 22 min, with the event of 01:04:22 inside: 20 of 20 streams stayed open in each engine, and no page wrote the line."
+)
+streams_control = ""
+if control_streams.exists():
+    s_ctl = streams_summary("streams-many-firefox-control.out.txt")
+    if s_ctl["interrupted"] == 0:
+        sys.exit(f"the control run of Firefox with the default timeout shows no cut: {s_ctl}")
+    streams_control = (
+        f"- `probes/streams-many-firefox-control.out.txt`: the same run in Firefox with `default-prefs` (the call asks for 5 s), made with the final probe. "
+        f"{s_ctl['interrupted']} of {s_ctl['pages']} pages wrote the line, and the proxy saw {s_ctl['ended']} streams that the browser ended. "
+        "So the preference is the difference between this run and the one above.\n"
+    )
+
+# ---- the counts of the allowances (read as the guard test reads them) -----------------------------------------------
+spec = importlib.util.spec_from_file_location("guard", ROOT / "tests/test_browser_scripts_firefox.py")
+guard = importlib.util.module_from_spec(spec)
+sys.modules["guard"] = guard
+spec.loader.exec_module(guard)
+counts = {"allowNoise": [0, 0], "allowNoiseIn": [0, 0], "explainNoise": [0, 0]}
+for path in sorted((ROOT / "tools/browser").glob("*.mjs")) + [ROOT / "tools/ui-dev/lib.mjs"]:
+    text = path.read_text()
+    imports = [(m.start(), m.end()) for m in guard.IMPORT_STATEMENT.finditer(text)]
+    for found in guard.NAMED.finditer(text):
+        name, start = found[1], found.start()
+        line = guard._line_at(text, start)
+        if guard._is_comment(line) or guard._after_a_line_comment(text, start) or any(a <= start < b for a, b in imports) or re.match(r"export\s+function\s", line):
+            continue
+        counts[name][1 if path.name == "lib.mjs" else 0] += 1
+allow_text = (
+    f"{sum(sum(v) for v in counts.values())} calls: {sum(counts['allowNoise'])} `allowNoise` ({counts['allowNoise'][0]} in `tools/browser/`, {counts['allowNoise'][1]} in `tools/ui-dev/lib.mjs`), "
+    f"{sum(counts['allowNoiseIn'])} `allowNoiseIn` and {sum(counts['explainNoise'])} `explainNoise`"
+)
+print("allowances:", allow_text)
+
+# ---- pass B: the second run of every script ---------------------------------------------------------------------------
+SUMMARY_ROW = re.compile(r"^(\w+) (chromium|webkit|firefox) (\d+)/(\d+)$")
+
+
+def parse_summary(path: Path) -> dict[tuple[str, str], tuple[int, int]]:
+    """A later row of a script replaces an earlier one: a rerun appends to the summary."""
+    rows: dict[tuple[str, str], tuple[int, int]] = {}
+    for line in need(path).read_text(errors="replace").splitlines():
+        m = SUMMARY_ROW.match(line)
+        if m:
+            rows[(m[1], m[2])] = (int(m[3]), int(m[4]))
+    return rows
+
+
+pass_b = OUT / "pass-b"
+pass_b_numbers: dict = {"checks": {}, "matrix": {}, "script_runs": 0, "matrix_runs": 0, "k02_logs": 0}
+for engine in ("chromium", "webkit", "firefox"):
+    source = need(RUNS / f"final11b-{engine}")
+    (pass_b / "logs" / engine).mkdir(parents=True, exist_ok=True)
+    shutil.copy2(need(source / "summary.txt"), pass_b / f"{engine}-summary.txt")
+    for log in sorted(need(source / engine).glob("*.log")):
+        shutil.copy2(log, pass_b / "logs" / engine / log.name)
+for name, folder in (("k-matrix-chromium-webkit-summary.txt", "final11b-matrix-cw"), ("k-matrix-firefox-summary.txt", "final11b-matrix-ff")):
+    shutil.copy2(need(RUNS / folder / "summary.txt"), pass_b / name)
+for engine, folder in (("chromium", "final11b-matrix-cw"), ("webkit", "final11b-matrix-cw"), ("firefox", "final11b-matrix-ff")):
+    shutil.copy2(need(RUNS / folder / engine / "k_matrix.log"), pass_b / "logs" / engine / "k_matrix.log")
+fresh_b = subprocess.run(
+    ["python3", str(K02DIR / "freshness-b.py"), str(ROOT), str(RUNS), str(pass_b / "freshness.txt"), str(pass_b / "final-logs.txt")],
+    capture_output=True, text=True, env={**__import__("os").environ, "FRESH_PREFIX": "final11b"},
+)
+print("pass B:", fresh_b.stdout.strip())
+if fresh_b.returncode != 0:
+    sys.exit("freshness of pass B failed:\n" + fresh_b.stdout + fresh_b.stderr)
+for engine in ("chromium", "webkit", "firefox"):
+    first = parse_summary(OUT / f"{engine}-summary.txt")
+    second = parse_summary(pass_b / f"{engine}-summary.txt")
+    first_scripts = {name for (name, _e) in first if name != "k_matrix"}
+    second_scripts = {name for (name, _e) in second if name != "k_matrix"}
+    if first_scripts != second_scripts or len(second_scripts) != 17:
+        sys.exit(f"pass B {engine}: the scripts differ from the first pass: {sorted(first_scripts ^ second_scripts)} ({len(second_scripts)})")
+    total = 0
+    for name in sorted(second_scripts):
+        passed, count = second[(name, engine)]
+        if passed != count:
+            sys.exit(f"pass B {engine} {name}: {passed} of {count} checks pass")
+        if first[(name, engine)] != (passed, count):
+            sys.exit(f"pass B {engine} {name}: {passed} of {count} checks, the first pass has {first[(name, engine)]}")
+        total += count
+        pass_b_numbers["script_runs"] += 1
+    pass_b_numbers["checks"][engine] = total
+for name in ("k-matrix-chromium-webkit-summary.txt", "k-matrix-firefox-summary.txt"):
+    for (script_name, engine), (passed, count) in parse_summary(pass_b / name).items():
+        if passed != count:
+            sys.exit(f"pass B matrix {engine}: {passed} of {count}")
+        pass_b_numbers["matrix"][engine] = count
+        pass_b_numbers["matrix_runs"] += 1
+if pass_b_numbers["script_runs"] != 51 or pass_b_numbers["matrix_runs"] != 3:
+    sys.exit(f"pass B has {pass_b_numbers['script_runs']} script runs and {pass_b_numbers['matrix_runs']} matrix runs")
+INTERRUPTED = "was interrupted while the page was loading"
+for engine in ("chromium", "webkit", "firefox"):
+    for log in sorted((pass_b / "logs" / engine).glob("*.log")):
+        text = log.read_text(errors="replace")
+        if INTERRUPTED in text:
+            sys.exit(f"pass B: {log} has the interruption line")
+        if log.stem == "k_matrix":
+            continue
+        counts_b = [m for m in (K02.match(line) for line in text.splitlines()) if m]
+        if not counts_b:
+            if log.stem == "s12_pages":
+                continue
+            sys.exit(f"pass B: {log} has no K-02 line")
+        for m in counts_b:
+            if any(int(v) for v in m.groups()[:3]):
+                sys.exit(f"pass B: K-02 is not zero in {log}: {m.group(0)}")
+        pass_b_numbers["k02_logs"] += 1
+assert pass_b_numbers["k02_logs"] == 48, pass_b_numbers
+
+# ---- the two results of pass B that failed while other work loaded the machine, and their reruns -----------------------
+FAILED = RUNS / "final11b-failed-under-load"
+RERUNS = [("chromium", "s10_theme"), ("firefox", "k_matrix")]
+pass_b_numbers["reruns"] = len(RERUNS) if FAILED.is_dir() else 0
+rerun_text = ""
+if FAILED.is_dir():
+    target = pass_b / "failed-under-load"
+    target.mkdir(parents=True, exist_ok=True)
+    for source, name in (
+        ("chromium/s10_theme.log", "chromium-s10_theme.log"),
+        ("chromium/summary-before-rerun.txt", "chromium-summary-before-rerun.txt"),
+        ("matrix-firefox/k_matrix.log", "firefox-k_matrix.log"),
+        ("matrix-firefox/summary-before-rerun.txt", "firefox-matrix-summary-before-rerun.txt"),
+    ):
+        shutil.copy2(need(FAILED / source), target / name)
+    notes = sorted((FAILED / "matrix-firefox/k_matrix/cells").glob("*zh-TW-closed*/notes.txt"))
+    (target / "firefox-k_matrix-failed-cell-notes.txt").write_text(
+        "".join(f"== {p.parent.name}\n{p.read_text()}\n" for p in notes)
+    )
+    shutil.copy2(need(RUNS / "final11b-load.txt"), pass_b / "load-record.txt")
+    shutil.copy2(need(RUNS / "final11b-rerun-load.txt"), pass_b / "rerun-load-record.txt")
+    shutil.copy2(need(FAILED / "other-load-observed.txt"), pass_b / "other-load-observed.txt")
+    # The failed logs, their summary rows and the rows of the reruns.
+    for engine, name in RERUNS:
+        failed_row = [l for l in need(FAILED / ("chromium/summary-before-rerun.txt" if name == "s10_theme" else "matrix-firefox/summary-before-rerun.txt")).read_text().splitlines() if SUMMARY_ROW.match(l) and l.startswith(name)]
+        assert failed_row and not all(SUMMARY_ROW.match(l)[3] == SUMMARY_ROW.match(l)[4] for l in failed_row), (name, failed_row)
+    window = {}
+    for label, path, lo, hi in (
+        ("s10", FAILED / "chromium/s10_theme.log", None, None),
+        ("matrix", FAILED / "matrix-firefox/k_matrix.log", None, None),
+    ):
+        born = dt.datetime.fromtimestamp(path.stat().st_birthtime)
+        ended = dt.datetime.fromtimestamp(path.stat().st_mtime)
+        window[label] = (born.strftime("%H:%M:%S"), ended.strftime("%H:%M:%S"))
+    cells = sorted((FAILED / "matrix-firefox/k_matrix/cells").glob("*zh-TW-closed*"))
+    cell_times = [dt.datetime.fromtimestamp(p.stat().st_mtime).strftime("%H:%M:%S") for p in cells]
+    load_lines = run(
+        [
+            "python3", "-B", str(K02DIR / "load-window.py"), str(pass_b / "load-record.txt"), "12:27:52",
+            f"s10_theme in Chromium, first try={window['s10'][0]}-{window['s10'][1]}",
+            f"the K matrix in Firefox, first try={window['matrix'][0]}-{window['matrix'][1]}",
+            f"the failed cell, its three tries={min(cell_times)}-{max(cell_times)}",
+            "the whole second pass=12:27:52-15:43:37",
+        ]
+    ).stdout
+    (pass_b / "load-windows.txt").write_text(
+        "The load of the machine while the second pass ran, from `load-record.txt` (`top -l 600 -s 20`, one sample about every 20 s).\n"
+        "The record has no clock. The time of a sample is rebuilt from the start of the record and the modification time of the file, so it is right to a few seconds.\n\n"
+        + load_lines
+    )
+    # The numbers of the load windows and the results of the reruns go to final-numbers.json, so the rows of the log read them from there.
+    load_numbers: dict[str, dict[str, float]] = {}
+    for line in load_lines.splitlines()[1:]:
+        found = re.match(r"^(.+?): \d+ samples? between \S+ and \S+; load average \(1 min\) lowest ([\d.]+), median ([\d.]+), highest ([\d.]+); lowest idle share of the CPU (\d+)%", line)
+        if not found:
+            sys.exit(f"cannot read a load window line: {line!r}")
+        load_numbers[found[1]] = {"lowest": float(found[2]), "median": float(found[3]), "highest": float(found[4]), "idle": int(found[5])}
+    assert len(load_numbers) == 4, load_numbers
+    pass_b_numbers["load"] = load_numbers
+    pass_b_numbers["rerun_results"] = {
+        "s10_theme": list(parse_summary(pass_b / "chromium-summary.txt")[("s10_theme", "chromium")]),
+        "k_matrix": list(parse_summary(pass_b / "k-matrix-firefox-summary.txt")[("k_matrix", "firefox")]),
+    }
+    # The rerun: the load of the machine in the windows of the two rerun logs, from the record that ran beside them.
+    rerun_record = pass_b / "rerun-load-record.txt"
+    rerun_start = dt.datetime.fromtimestamp((RUNS / "final11b-rerun-load.txt").stat().st_birthtime).strftime("%H:%M:%S")  # the copy has a new creation time
+    rerun_logs = {
+        "s10_theme in Chromium, rerun": need(RUNS / "final11b-chromium/chromium/s10_theme.log"),
+        "the K matrix in Firefox, rerun": need(RUNS / "final11b-matrix-ff/firefox/k_matrix.log"),
+    }
+    rerun_specs = []
+    for label, path in rerun_logs.items():
+        born = dt.datetime.fromtimestamp(path.stat().st_birthtime)
+        ended = dt.datetime.fromtimestamp(path.stat().st_mtime)
+        rerun_specs.append(f"{label}={born:%H:%M:%S}-{ended:%H:%M:%S}")
+    rerun_load_lines = run(["python3", "-B", str(K02DIR / "load-window.py"), str(rerun_record), rerun_start, *rerun_specs]).stdout
+    (pass_b / "rerun-load-windows.txt").write_text(
+        "The load of the machine while the two reruns ran, from `rerun-load-record.txt` (`top -l 120 -s 20`, one sample about every 20 s).\n"
+        "The record has no clock. The time of a sample is rebuilt from the start of the record (the creation time of the file) and its modification time, so it is right to a few seconds.\n\n"
+        + rerun_load_lines
+    )
+    rerun_load: dict[str, dict[str, float]] = {}
+    for line in rerun_load_lines.splitlines()[1:]:
+        found = re.match(r"^(.+?): \d+ samples? between \S+ and \S+; load average \(1 min\) lowest ([\d.]+), median ([\d.]+), highest ([\d.]+); lowest idle share of the CPU (\d+)%", line)
+        if not found:
+            sys.exit(f"cannot read a load window line of the reruns: {line!r}")
+        rerun_load[found[1]] = {"lowest": float(found[2]), "median": float(found[3]), "highest": float(found[4]), "idle": int(found[5])}
+    assert len(rerun_load) == 2, rerun_load
+    pass_b_numbers["rerun_load"] = rerun_load
+    # Facts that the text quotes, read from the files that hold them.
+    failed_s10 = need(FAILED / "chromium/s10_theme.log").read_text(errors="replace")
+    m_dark = re.search(r"I-04 FAIL\s+dark: .*?\((\d+) frames in the Rust page, (\d+) in the old page, (\d+) equal\)", failed_s10)
+    m_light = re.search(r"I-04 pass\s+light: .*?\((\d+) frames in the Rust page, (\d+) in the old page, (\d+) equal\)", failed_s10)
+    if not m_dark or not m_light or not (m_light[1] == m_light[2] == m_light[3]):
+        sys.exit("cannot read the frame counts of the failed I-04 and the light theme beside it")
+    loop_frames = int(m_light[1])
+    other = need(FAILED / "other-load-observed.txt").read_text()
+    m_up = re.search(r"^15:46 .*? load averages: ([\d.]+) ", other, re.M)
+    m_hogs = re.search(r"bash /tmp/cm-hogs\.sh (\d+) (\d+)", other)
+    if not m_up or not m_hogs:
+        sys.exit("cannot read other-load-observed.txt")
+    s10_rerun, matrix_rerun = pass_b_numbers["rerun_results"]["s10_theme"], pass_b_numbers["rerun_results"]["k_matrix"]
+    if s10_rerun[0] != s10_rerun[1] or matrix_rerun[0] != matrix_rerun[1]:
+        sys.exit(f"a rerun does not pass every check: {pass_b_numbers['rerun_results']}")
+    s10_load = rerun_load["s10_theme in Chromium, rerun"]
+    matrix_load = rerun_load["the K matrix in Firefox, rerun"]
+    rerun_text = (
+        "\n\n**Two results of the second pass failed while the machine was loaded, and were run again.**\n\n"
+        f"- `s10_theme` in Chromium ran from {window['s10'][0]} to {window['s10'][1]} and failed `I-04` in the dark theme "
+        f"(`{m_dark[1]} frames in the Rust page, {m_dark[2]} in the old page, {m_dark[3]} equal`; `pass-b/failed-under-load/chromium-s10_theme.log`). "
+        f"The loop has {loop_frames} frames, and the light theme of the same run saw all {loop_frames} in each page, so the sampler missed {loop_frames - int(m_dark[1])} frame in the Rust page and {loop_frames - int(m_dark[2])} in the old page.\n"
+        f"- The K matrix in Firefox ran from {window['matrix'][0]} to {window['matrix'][1]} and failed the cell `desktop dark zh-TW closed` in each of its three tries: "
+        "`the Rust page did not log [aiia] started` within 20 s (`pass-b/failed-under-load/firefox-k_matrix.log`).\n\n"
+        "`pass-b/load-windows.txt` has the load of the machine in those windows, from the record of `top` (`pass-b/load-record.txt`, one sample about every 20 s):\n\n"
+        + "\n".join(f"- {line}" for line in load_lines.splitlines()[1:])
+        + "\n\nThe record does not say which program caused the load, and nothing of the second pass was running besides the script that failed. "
+        f"After the second failure the author looked at the machine (`pass-b/other-load-observed.txt`). Three minutes after it `uptime` read a load average of {m_up[1]} with many short node processes of another project on the machine, "
+        f"and at 16:02 a script of another job (`/tmp/cm-hogs.sh {m_hogs[1]} {m_hogs[2]}`) ran {m_hogs[1]} busy loops. That is what the author saw afterwards. It is not a record of what loaded the machine during the failed runs.\n\n"
+        "Both checks depend on the pace of the browser. `I-04` compares the sets of frames that two pages drew while a sampler read the canvas on each frame, "
+        "and a page that gets fewer than about 24 frames a second can skip a frame in either page (`tools/browser/README.md`, section Frames in Chromium; the comment above `launchOptions` in `s10_theme.mjs`). "
+        "The matrix waits 20 s for the Rust page to start (`openSide` in `tools/browser/k_matrix/harness.mjs`).\n\n"
+        "Both runs passed in the first pass. Both ran again on the same files into the same folders, after the load had gone down, and passed (`pass-b/rerun-load-record.txt`, `pass-b/rerun-load-windows.txt`):\n\n"
+        f"- `s10_theme` in Chromium: {s10_rerun[0]} of {s10_rerun[1]} checks, at a load average (1 min) of {s10_load['lowest']:.1f} to {s10_load['highest']:.1f}.\n"
+        f"- The K matrix in Firefox: {matrix_rerun[0]} of {matrix_rerun[1]} checks, at a load average of {matrix_load['lowest']:.1f} to {matrix_load['highest']:.1f}.\n\n"
+        "A later row of a script replaces an earlier one in the summaries, so the summaries of `pass-b/` hold the rows of the reruns, and the first rows are in `pass-b/failed-under-load/`. "
+        "So not every run of the second pass passed at the first try: 50 of 51 script runs and 2 of 3 matrix runs did."
+    )
+pass_b_text = (
+    "**A second pass.** The scripts passed once, and a check that fails on timing passes in some runs. So the 17 scripts ran once more in each engine, and the K matrix too, "
+    "after the last change to a script. The logs, the summaries, `freshness.txt` and `final-logs.txt` of that pass are in `pass-b/`. The rows above are from the first pass. "
+    f"In the second pass all {pass_b_numbers['script_runs']} script runs and all {pass_b_numbers['matrix_runs']} matrix runs pass every check"
+    + (" after two reruns (below)" if rerun_text else "")
+    + f": {pass_b_numbers['checks']['chromium']:,} checks in Chromium, {pass_b_numbers['checks']['webkit']:,} in WebKit and {pass_b_numbers['checks']['firefox']:,} in Firefox, "
+    f"and the matrix has {pass_b_numbers['matrix']['chromium']}, {pass_b_numbers['matrix']['webkit']} and {pass_b_numbers['matrix']['firefox']} checks. "
+    f"Every script has the same number of checks in both passes. K-02 reads zero in {pass_b_numbers['k02_logs']} logs, and no log has the interruption line. "
+    "`pass-b/freshness.txt` checks the logs against the files that the runs read, as `freshness.txt` does for the first pass."
+    + rerun_text
+)
+
+# ---- README ---------------------------------------------------------------------------------------------------------
+table = (OUT / "_table.tmp").read_text().rstrip("\n")
+d25 = []
+for engine in ("chromium", "webkit", "firefox"):
+    text = (OUT / "logs" / engine / "s5_composer.log").read_text(errors="replace")
+    for line in text.splitlines():
+        if re.search(r"D-25 pass  (Home|End|Meta\+ArrowLeft|Meta\+ArrowRight) with the list open", line):
+            d25.append(re.sub(r"^\[\w+\] D-25 pass  ", f"{engine}: ", line))
+d25_text = "\n".join(f"  - {line}" for line in d25)
+
+
+def a10_read(engine: str) -> str:
+    text = (OUT / "logs" / engine / "s1_foundation.log").read_text(errors="replace")
+    found = re.search(r"A-10 pass .*?\(.*?the style change at (\d+) ms", text)
+    return found[1] if found else "?"
+
+
+a10 = {e: a10_read(e) for e in ("chromium", "webkit", "firefox")}
+
+result = f"""A script took its row from the last run of it, and `final-logs.txt` names the work folder and the time of each. `freshness.txt` shows that no script or shared file changed after the log of its run.
+
+{table}
+
+The K matrix has 108 cells in each engine. Chromium passes 109 of 109 checks (the 108 cells and K-03, the load time, which only Chromium measures), WebKit 108 of 108 and Firefox 108 of 108. The matrix opens no page through `openPage`, so it prints no K-02 line.
+
+K-02 reads `0 errors, 0 warnings and 0 page errors that no check allowed` in the {checked} final logs of 16 scripts (3 engines). The script that wrote this folder stops when a log says otherwise. The 17th script, `s12_pages.mjs`, opens no Rust app page through `openPage`: its pages are the offline page, the sign-in page and the not-found page, which the server sends itself, so its logs have no K-02 line (the summaries say `K-02 no Rust page was opened through openPage`). A check of its own compares the console lines of those pages with the lines of the old page."""
+
+result += "\n\n" + pass_b_text
+
+controls_text = f"""- `A-10` of `s1_foundation.mjs`. A copy of the script that shows the status 300 ms late (`controls/s1-control.diff`) fails A-10 (`controls/s1-control-chromium.log`). The real script reads the style change at {a10['chromium']} ms in Chromium, {a10['webkit']} ms in WebKit and {a10['firefox']} ms in Firefox, against a bound of 150 ms.
+- `I-04` of `s10_theme.mjs`. A run in which the Rust page gets a `sprout.json` with another red channel (`controls/s10-control.diff`) fails I-04 in both themes and three checks of I-06, because they route the same file (`controls/s10-control-chromium.log`).
+- The K matrix in Firefox with `--control`. All 108 cells fail: `0 of 108 checks pass` (`k-matrix-control-firefox.txt`).
+- The guard test `tests/test_browser_scripts_firefox.py`. Each rule turns the test red when the form that it forbids is put back, and each restore is exact (`mutation-proof.txt`).
+- The probes `netchange`, `netchange-harness` and `streams-many`. Each has a case that must show the cut (the default timeout) and a case that must not (the preference, no notification).
+- `D-25` of `s5_composer.mjs`. With the new key the list closes and the caret goes to 0 in all three engines. The plain Home and End leave the caret at 3 in WebKit and Firefox, where the pages do nothing. The final logs say so:
+{d25_text}"""
+
+template = Path(args.template).read_text()
+audio_row = need(K02DIR / "row-audiowarn.txt").read_text().rstrip("\n")
+parity_row = need(K02DIR / "row-parity.txt").read_text().rstrip("\n")
+values = {
+    "{{SCRIPTS_COMMIT}}": args.scripts_commit,
+    "{{RESULT}}": result,
+    "{{CONTROLS}}": controls_text,
+    "{{FLAGGED}}": flagged_text,
+    "{{STEADIER}}": need(K02DIR / "steadier.md").read_text().rstrip("\n"),
+    "{{ALLOW_COUNTS}}": allow_text,
+    "{{HOST_EVENTS}}": host_text,
+    "{{EXPOSURE_FINAL}}": exposure_text,
+    "{{NETCHANGE_ROW}}": netchange_row,
+    "{{NETCHANGE_EVIDENCE}}": netchange_evidence,
+    "{{HARNESS_ROW}}": harness_row,
+    "{{HARNESS_EVIDENCE}}": harness_evidence,
+    "{{STREAMS_ROW}}": streams_row,
+    "{{STREAMS_CONTROL}}": streams_control,
+    "{{AUDIOWARN_ROW}}": audio_row,
+    "{{PARITY_ROW}}": parity_row,
+    "{{LOAD_S10}}": f"{pass_b_numbers['load']['s10_theme in Chromium, first try']['lowest']:.1f} to {pass_b_numbers['load']['s10_theme in Chromium, first try']['highest']:.1f}",
+    "{{LOAD_CELL}}": f"{pass_b_numbers['load']['the failed cell, its three tries']['lowest']:.1f} to {pass_b_numbers['load']['the failed cell, its three tries']['highest']:.1f}",
+}
+for key, value in values.items():
+    assert template.count(key) == 1, (key, template.count(key))
+    template = template.replace(key, value)
+if "{{" in template:
+    sys.exit("a placeholder is left in the README: " + template[template.index("{{") : template.index("{{") + 40])
+write("README.md", template)
+shutil.copy2(args.template, ROOT / "docs/rust-rewrite/evidence/final/scripts/firefox-round-readme.tmpl.txt")
+print("wrote", OUT / "README.md")
+print("exposure before the fix:", before)
+print("exposure of the final runs:", totals)
+
+# ---- the numbers that the records quote ------------------------------------------------------------------------------
+import json
+
+numbers: dict = {"checks": {}, "matrix": {}}
+for engine in ("chromium", "webkit", "firefox"):
+    total = passed = 0
+    for line in (OUT / f"{engine}-summary.txt").read_text().splitlines():
+        m = re.match(r"^(\w+) (chromium|webkit|firefox) (\d+)/(\d+)$", line)
+        if m and m[1] != "k_matrix":
+            passed += int(m[3])
+            total += int(m[4])
+    if passed != total:
+        sys.exit(f"{engine}: {passed} of {total} checks pass")
+    numbers["checks"][engine] = total
+for line in (OUT / "k-matrix-chromium-webkit-summary.txt").read_text().splitlines() + (OUT / "k-matrix-firefox-summary.txt").read_text().splitlines():
+    m = re.match(r"^k_matrix (chromium|webkit|firefox) (\d+)/(\d+)$", line)
+    if m:
+        if m[2] != m[3]:
+            sys.exit(f"matrix {m[1]}: {m[2]} of {m[3]}")
+        numbers["matrix"][m[1]] = int(m[3])
+mut = OUT / "mutation-proof.txt"
+if mut.exists():
+    mut_text = mut.read_text()
+    numbers["mutants"] = len(re.findall(r"^red: ", mut_text, re.M))
+    base = re.search(r"^baseline: exit 0, (\d+) passed", mut_text, re.M)
+    numbers["guard_tests"] = int(base[1]) if base else None
+    numbers["restores_exact"] = len(re.findall(r"restore exact: True", mut_text))
+numbers["allow"] = {k: v for k, v in counts.items()}
+numbers["script_logs"] = sum(1 for e in ("chromium", "webkit", "firefox") for p in (OUT / "logs" / e).glob("*.log") if p.stem != "k_matrix")
+numbers["matrix_logs"] = sum(1 for e in ("chromium", "webkit", "firefox") if (OUT / "logs" / e / "k_matrix.log").exists())
+numbers["exposure_final"] = totals
+numbers["pass_b"] = pass_b_numbers
+numbers["exposure_before"] = before
+numbers["flagged_lines"] = flagged_total
+numbers["flagged_groups"] = len(groups)
+numbers["host_events"] = len(merged)
+numbers["netchange"] = {"quiet": quiet, "timeout12": t12}
+(K02DIR / "final-numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
+print("numbers:", json.dumps(numbers))

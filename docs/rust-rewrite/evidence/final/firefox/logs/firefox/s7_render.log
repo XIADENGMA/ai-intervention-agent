@@ -18,7 +18,7 @@
 [firefox] E-04 pass  the images give the DOM of the oracle  (["   ftp js blob\n","   ftp js blob\n"])
 [firefox] E-04 pass  the zoom attributes of the images are those of the oracle
 [firefox] E-05 pass  the first picture is made ready to open and the linked and the broken one are not  ([{"alt":"an icon","zoom":"1","tab":"0","role":"button","label":"View larger image: an icon"},{"alt":"linked","zoom":null,"tab":null,"role":null,"label":null},{"alt":"gone","zoom":null,"tab":null,"role":null,"label":null}])
-[firefox] E-05 pass  a click on the picture opens the zoom with its address and its alt text  ({"rust":[{"kind":"viewer-open","src":"http://127.0.0.1:62485/icons/icon-96.png","alt":"an icon"}],"old":{"shown":true,"src":"http://127.0.0.1:62481/icons/icon-96.png","alt":"an icon"}})
+[firefox] E-05 pass  a click on the picture opens the zoom with its address and its alt text  ({"rust":[{"kind":"viewer-open","src":"http://127.0.0.1:55158/icons/icon-96.png","alt":"an icon"}],"old":{"shown":true,"src":"http://127.0.0.1:55155/icons/icon-96.png","alt":"an icon"}})
 [firefox] E-05 pass  Enter on the focused picture opens the zoom
 [firefox] E-05 pass  Space on the focused picture opens the zoom
 [firefox] E-05 pass  Shift+Enter opens nothing
@@ -46,10 +46,10 @@
 [firefox] E-08 pass  prism-python.min.js loads once on each page, however many blocks there are  (Rust page 1, old page 1)
 [firefox] E-08 pass  the page asks for the same Prism files in the same order  ([["/static/js/prism-components/prism-python.min.js"],["/static/js/prism-components/prism-python.min.js"]])
 [firefox] E-08 pass  the text handed to the clipboard is the code of the block, on both pages  ([["import os\n\ndef greet(nam"],["import os\n\ndef greet(nam"]])
-[firefox] E-08 pass  the copy button shows copied and goes back to idle, as the oracle's does  ({"rust":[0,63,2074],"old":[0,58,2118]})
-[firefox] E-08 pass  the copied state lasts 2 s  (Rust 2011 ms, old 2060 ms)
+[firefox] E-08 pass  the copy button shows copied and goes back to idle, as the oracle's does  ({"rust":[0,58,2153],"old":[0,64,2109]})
+[firefox] E-08 pass  the copied state lasts 2 s  (Rust 2095 ms, old 2045 ms)
 [firefox] E-08 pass  the clipboard holds the code of the block  (["import os\n\ndef greet","import os\n\ndef greet"])
-[firefox] E-08 pass  a copy that the browser refuses shows the failure state and goes back, as the oracle's does  ({"rust":[0,26,2037],"old":[0,58,2134]})
+[firefox] E-08 pass  a copy that the browser refuses shows the failure state and goes back, as the oracle's does  ({"rust":[0,40,2046],"old":[0,54,2203]})
 [firefox] E-08 pass  with no Clipboard API the code is copied through a selection inside the click, and focus comes back, as the oracle's does  ({"rust":{"sync":1,"calls":[{"command":"copy","tag":"TEXTAREA","value":"import os\n\ndef greet(name):\n    return f\"hello {name}\"\n\nfor i in range(3):\n    print(greet(i))\n","readonly":"","hidden":"true","position":"fixed","offscreen":["-1000px","-1000px"],"attached":true}],"before":0,"after":0,"focused":"focus-probe","state":"copy-button copied"},"old":{"sync":1,"calls":[{"command":"copy","tag)
 [firefox] E-09 pass  a block with an unknown language gives the DOM of the oracle
 [firefox] E-09 pass  an unknown language loads no file on either page
@@ -82,7 +82,7 @@
 [firefox] D-detail pass  the load of the details paints the description as the old page did  (equal; 0 labels of the old page were the key when it painted)
 [firefox] D-detail pass  the load asked for the details of the task once  (["/api/tasks/rich-1"])
 [firefox] D-detail pass  the load hands the options of the task to the option boxes  ({"options":[{"kind":"options","options":["A","B"],"defaults":[true,false]}],"oldOptions":["A","B"]})
-[firefox] D-detail pass  the countdown of the task runs after the load: its ring counts down  ({"ringAtLoad":147,"ringLater":144})
+[firefox] D-detail pass  the countdown of the task runs after the load: its ring counts down  ({"ringAtLoad":146,"ringLater":143})
 [firefox] D-detail pass  a second load of the same task leaves the description as it is
 [firefox] D-detail pass  a task that is not the active one logs no failure on either page
 [firefox] D-detail pass  the active task that the server refuses logs the line of the old page, once  ({"rustLines":["Load task details failed: Task not found"],"oldLines":["Load task details failed: Task not found"]})
@@ -99,5 +99,8 @@
 [firefox] guards pass  after the teardown the plugin is out of Prism  ({"waiting":1,"painted":0,"held":[0,0,0,0,0],"renders":false,"shows":false,"plugin":false})
 [firefox] guards pass  a button left on the page does nothing after the teardown  ([])
 
-98 of 98 checks pass. Report: /private/tmp/reg-runs-firefox/firefox/s7_render/report.json
+98 of 98 checks pass. Report: /private/tmp/final11-firefox/firefox/s7_render/report.json
+K-02 allowed x6 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x2 (the security section tries an image from another origin and the policy blocks it, and each engine words the line its own way): error: [JavaScript Error: "Content-Security-Policy: The page’s settings blocked the loading of a resource (img-src) at http://x/y.png because it violates the following directive: “img-src 'self' data: blob:”"]
+K-02 allowed x1 (a section opens the details of a task that is gone): error: Load task details failed: Task not found
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 6 Rust pages

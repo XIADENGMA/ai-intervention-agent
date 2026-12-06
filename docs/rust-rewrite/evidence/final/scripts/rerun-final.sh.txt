@@ -1,0 +1,11 @@
+# original first line: #!/bin/zsh
+# usage: rerun-final.sh
+# Reruns the three scripts that changed after the final queue, in the engines whose logs are older than the script.
+# s1_foundation: Firefox and WebKit (the Chromium log came after the change). s2_live and g_page_b: all three.
+echo "== firefox s1_foundation,s2_live,g_page_b  $(date +%T)"
+zsh /private/tmp/reg-run11.sh firefox /private/tmp/final11-firefox --only s1_foundation,s2_live,g_page_b
+echo "== webkit s1_foundation,s2_live,g_page_b  $(date +%T)"
+zsh /private/tmp/reg-run11.sh webkit /private/tmp/final11-webkit --only s1_foundation,s2_live,g_page_b
+echo "== chromium s2_live,g_page_b  $(date +%T)"
+zsh /private/tmp/reg-run11.sh chromium /private/tmp/final11-chromium --only s2_live,g_page_b
+echo "rerun-final done  $(date +%T)"

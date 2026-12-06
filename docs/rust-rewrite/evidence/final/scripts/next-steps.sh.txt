@@ -1,0 +1,18 @@
+# original first line: #!/bin/zsh
+# usage: next-steps.sh
+# 1. The real s2_live.mjs on the sign-in section alone, cold, for the record of the final design.
+# 2. Pass B: a second run of all 17 scripts in each engine and of the K matrix, into final11b-*.
+#    The first pass is final11-*. Pass B shows whether the first one was luck.
+echo "== real sign-in cold runs  $(date +%T)"
+zsh /private/tmp/k02/after-signin.sh /private/tmp/k02/final-signin-out 6 6 3
+echo "== pass B firefox  $(date +%T)"
+zsh /private/tmp/reg-run11.sh firefox /private/tmp/final11b-firefox
+echo "== pass B webkit  $(date +%T)"
+zsh /private/tmp/reg-run11.sh webkit /private/tmp/final11b-webkit
+echo "== pass B chromium  $(date +%T)"
+zsh /private/tmp/reg-run11.sh chromium /private/tmp/final11b-chromium
+echo "== pass B matrix chromium,webkit  $(date +%T)"
+zsh /private/tmp/reg-run11.sh chromium,webkit /private/tmp/final11b-matrix-cw --only k_matrix
+echo "== pass B matrix firefox  $(date +%T)"
+zsh /private/tmp/reg-run11.sh firefox /private/tmp/final11b-matrix-ff --only k_matrix
+echo "next-steps done  $(date +%T)"

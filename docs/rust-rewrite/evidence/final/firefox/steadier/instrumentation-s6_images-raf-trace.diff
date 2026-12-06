@@ -1,0 +1,32 @@
+--- s6_720da231.mjs
++++ s6_raf_trace.mjs
+@@ -947,12 +947,29 @@
+     await d.clear();
+     await d.reset();
+     const out = {};
++    await d.page.evaluate(() => {
++      const trace = { change: null, calls: [] };
++      window.__rafTrace = trace;
++      document.getElementById("file-upload-input").addEventListener("change", () => { trace.change = performance.now(); }, true);
++      const original = window.requestAnimationFrame;
++      window.requestAnimationFrame = function (callback) {
++        const asked = performance.now();
++        const entry = trace.change !== null && trace.calls.length < 6 ? { asked, ran: null } : null;
++        if (entry) trace.calls.push(entry);
++        return original.call(window, function (...args) {
++          if (entry) entry.ran = performance.now();
++          return callback.apply(this, args);
++        });
++      };
++    });
+     await d.pick(["noise-6mb.jpg"]);
+     await sleep(120);
+     out.spinner = await d.tiles();
+     out.spinnerChrome = await d.chrome();
+     await d.idle();
+     out.thumbnail = await d.tiles();
++    const trace = await d.page.evaluate(() => window.__rafTrace);
++    console.log("RAF-TRACE " + d.kind + " " + JSON.stringify({ change: Math.round(trace.change * 10) / 10, calls: trace.calls.map((call) => ({ asked: Math.round((call.asked - trace.change) * 10) / 10, ran: call.ran === null ? null : Math.round((call.ran - trace.change) * 10) / 10 })) }));
+     await d.pick(["small.jpg", "alpha.png"]);
+     await d.idle();
+     out.three = { tiles: await d.tiles(), chrome: await d.chrome() };

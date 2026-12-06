@@ -1,0 +1,18 @@
+$ node s1-editor-form-unit.mjs
+ok   the table text: accepted
+ok   the English table text on a zh-CN page: accepted
+ok   the sentence with an editor: accepted
+ok   the sentence, and the old page holds the same: accepted
+ok   the sentence, and the old page holds the table text: accepted
+ok   the sentence, and the old page names another editor: fault
+ok   the template with the name not filled in: fault
+ok   the sentence with an empty name: fault
+ok   a text of another row: fault
+ok   the key: fault
+ok   the English sentence on an en page: accepted
+ok   the zh-TW sentence: accepted
+ok   other words on a zh-TW page: fault
+ok   the zh-TW tail on a zh-CN page: fault
+ok   a slot with no sentence form and a wrong text: fault
+all 15 cases are right
+exit 0

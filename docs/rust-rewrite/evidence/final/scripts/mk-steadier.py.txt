@@ -1,0 +1,1270 @@
+# original first line: #!/usr/bin/env python3
+"""Build steadier.md and the steadier/ evidence folder from the logs of the instrumented runs.
+
+usage: mk-steadier.py <fix-r10 root> <scratch dir> [--dry]
+
+The scratch dir holds, from the experiments of round 10b:
+  h07-out/        evicted section, replay at its own speed (Firefox quiet and loaded, WebKit, Chromium)
+  h07-slow/       slow-replay control, shipped window of 2 s (first two runs)
+  h07-slow-b/     slow-replay control, shipped window of 2 s (four more runs)
+  h07-slow-long/  slow-replay control, window of 9 s
+  h04-out/        offline section (Firefox quiet and loaded, WebKit, Chromium)
+  gb-out-orig/    g_page_b tabs+submit, original script, started at a window of the oracle
+  gb-out-new/     the same, fixed script
+  s1-editor-unit/ unit run of the editor judge of s1_foundation.mjs
+  warn-out2/, warn-out3/   sign-in section alone, Firefox, hunting copies of the script of the final queue (3 has the polls)
+  warn-out4/       sign-in section alone, WebKit, hunting copy of the first change
+  after-out/       sign-in section alone, real script of the first change (Firefox, WebKit, Chromium)
+  warn-out5/       sign-in section alone, hunting copy of the final design (all three engines)
+  final-signin-out/ sign-in section alone, real script of the final design (all three engines)
+It copies the logs (not the work folders) to <root>/docs/rust-rewrite/evidence/final/firefox/steadier/ and writes
+<scratch>/steadier.md, the text for the section "Checks that got steadier" of the README of that folder.
+Every number in the text is computed here from the logs.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(sys.argv[1]).resolve()
+K = Path(sys.argv[2]).resolve()
+DRY = "--dry" in sys.argv
+OUT = ROOT / "docs/rust-rewrite/evidence/final/firefox/steadier"
+
+ORIGINAL_READ_COMMIT = "41bef6d2"  # the commit before the change of snapshots() in s5_composer.mjs
+FEW = lambda n: n is not None and 1 <= n <= 4  # the bound of the shipped check
+NUMBERS: dict = {}  # the numbers of the text, written to <scratch>/steadier-numbers.json for the records
+
+
+def need(path: Path) -> Path:
+    if not path.exists():
+        raise SystemExit(f"missing: {path}")
+    return path
+
+
+def logs(directory: str) -> list[Path]:
+    found = sorted(need(K / directory).glob("*.log"), key=lambda p: (p.name.rsplit("-", 1)[0], int(p.stem.rsplit("-", 1)[1])))
+    if not found:
+        raise SystemExit(f"no logs in {directory}")
+    return found
+
+
+def copy(directory: str, target: str) -> None:
+    if DRY:
+        return
+    folder = OUT / target
+    folder.mkdir(parents=True, exist_ok=True)
+    for log in logs(directory):
+        shutil.copy2(log, folder / log.name)
+
+
+# ---------------------------------------------------------------- H-07
+
+H07 = re.compile(r"H-07 (?:pass|FAIL)  after the warning and the replay each page reads the list a few times, as the old page does  \((\{.*?\})\)")
+
+
+def reads(log: Path) -> dict:
+    for line in log.read_text(encoding="utf-8").splitlines():
+        found = H07.search(line)
+        if found:
+            return json.loads(found.group(1))
+    raise SystemExit(f"no H-07 reads line in {log}")
+
+
+def span(values: list[int]) -> str:
+    low, high = min(values), max(values)
+    return str(low) if low == high else f"{low} to {high}"
+
+
+def group_name(log: Path) -> str:
+    engine, _section, mode, _n = log.stem.split("-")
+    return {"quiet": engine, "load": f"{engine}, busy machine"}[mode] if engine == "firefox" else engine
+
+
+def h07_table() -> tuple[str, dict]:
+    rows = defaultdict(list)
+    for log in logs("h07-out"):
+        rows[group_name(log)].append(reads(log))
+    order = ["firefox", "firefox, busy machine", "webkit", "chromium"]
+    lines = [
+        "| Engine | Runs | Reads of the Rust page | Reads of the old page | Runs that differ by 2 | Failures of the old rule | Failures of the shipped rule |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    totals = {"runs": 0, "two": 0, "old": 0, "new": 0, "low": 99, "high": 0, "both_directions": set()}
+    for name in order:
+        sample = rows.get(name, [])
+        if not sample:
+            continue
+        fresh = [r["fresh"] for r in sample]
+        old = [r["old"] for r in sample]
+        two = sum(1 for r in sample if abs(r["fresh"] - r["old"]) >= 2)
+        failing_old = sum(1 for r in sample if not (FEW(r["fresh"]) and FEW(r["old"]) and abs(r["fresh"] - r["old"]) <= 1))
+        failing_new = sum(1 for r in sample if not (FEW(r["fresh"]) and FEW(r["old"])))
+        lines.append(f"| {name} | {len(sample)} | {span(fresh)} | {span(old)} | {two} | {failing_old} | {failing_new} |")
+        totals["runs"] += len(sample)
+        totals["two"] += two
+        totals["old"] += failing_old
+        totals["new"] += failing_new
+        totals["low"] = min(totals["low"], min(fresh + old))
+        totals["high"] = max(totals["high"], max(fresh + old))
+        for r in sample:
+            if r["fresh"] - r["old"] >= 2:
+                totals["both_directions"].add("rust more")
+            if r["old"] - r["fresh"] >= 2:
+                totals["both_directions"].add("old more")
+    return "\n".join(lines), totals
+
+
+def slow_rows() -> tuple[str, dict]:
+    shipped = []
+    for directory in ("h07-slow", "h07-slow-b"):
+        for log in logs(directory):
+            shipped.append((f"{directory}/{log.name}", reads(log)))
+    long_window = [(f"h07-slow-long/{log.name}", reads(log)) for log in logs("h07-slow-long")]
+    lines = ["| Control | Run | Reads of the Rust page | Reads of the old page | Shipped rule |", "| --- | --- | --- | --- | --- |"]
+    summary = {"shipped_runs": len(shipped), "shipped_fail": 0, "long_runs": len(long_window), "long_fail": 0, "long_low": 999, "shipped_high": 0}
+    for control, items, key in (("window of 2 s (as shipped)", shipped, "shipped"), ("window of 9 s", long_window, "long")):
+        for index, (_name, r) in enumerate(items, 1):
+            ok = FEW(r["fresh"]) and FEW(r["old"])
+            summary[f"{key}_fail"] += 0 if ok else 1
+            if key == "long":
+                summary["long_low"] = min(summary["long_low"], r["fresh"], r["old"])
+            else:
+                summary["shipped_high"] = max(summary["shipped_high"], r["fresh"], r["old"])
+            lines.append(f"| {control} | {index} | {r['fresh']} | {r['old']} | {'passes' if ok else 'fails'} |")
+    return "\n".join(lines), summary
+
+
+# ---------------------------------------------------------------- H-04
+
+H04_BACK = re.compile(r"H-04 (?:pass|FAIL)  the Rust page connects the stream by itself when the server is back  \((\d+) ms after the start\)")
+H04_LIST = re.compile(r"H-04 (?:pass|FAIL)  a good list read follows the return of the server  \((?:(\d+) ms after the start|none)\)")
+
+
+def plural(count: int, word: str) -> str:
+    return f"{count} {word}" if count == 1 else f"{count} {word}s"
+
+
+def h04_rows() -> tuple[str, dict]:
+    rows = defaultdict(list)
+    for log in logs("h04-out"):
+        text = log.read_text(encoding="utf-8")
+        back = H04_BACK.search(text)
+        listed = H04_LIST.search(text)
+        if not back or not listed:
+            raise SystemExit(f"no H-04 lines in {log}")
+        rows[group_name(log)].append((int(back.group(1)), None if listed.group(1) is None else int(listed.group(1))))
+    order = ["firefox", "firefox, busy machine", "webkit", "chromium"]
+    lines = [
+        "| Engine | Runs | Badge seen after (ms) | Answer after (ms) | Answer later than the badge | Failures of the shipped check |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    totals = {"runs": 0, "late": 0, "new_fail": 0, "latest": 0, "groups": [], "ahead": [], "same": 0}
+    for name in order:
+        sample = rows.get(name, [])
+        if not sample:
+            continue
+        backs = [b for b, _ in sample]
+        answers = [a for _, a in sample if a is not None]
+        late = [a - b for b, a in sample if a is not None and a > b]
+        none = sum(1 for _, a in sample if a is None)
+        lines.append(f"| {name} | {len(sample)} | {span(backs)} | {span(answers)} | {plural(len(late), 'run')}{f', by up to {max(late)} ms' if late else ''} | {none} |")
+        totals["runs"] += len(sample)
+        totals["late"] += len(late)
+        totals["new_fail"] += none
+        totals["latest"] = max([totals["latest"], *late])
+        totals["groups"] += [name] if late else []
+        totals["ahead"] += [b - a for b, a in sample if a is not None and a < b]
+        totals["same"] += sum(1 for b, a in sample if a == b)
+    return "\n".join(lines), totals
+
+
+# ---------------------------------------------------------------- g_page_b
+
+
+def gb_numbers(log: Path) -> dict:
+    text = log.read_text(encoding="utf-8")
+    activate = re.search(r"POST /api/tasks/:id/activate: minute (\d+), second (\d+), total (\d+) \(fresh (\d+), old (\d+)\), 429 x(\d+)", text)
+    checks = re.search(r"(\d+) of (\d+) checks pass", text)
+    k02 = re.search(r"K-02 Rust-page console: (\d+) errors, (\d+) warnings and (\d+) page errors", text)
+    if not (activate and checks and k02):
+        raise SystemExit(f"cannot read {log}")
+    return {
+        "minute": int(activate.group(1)),
+        "total": int(activate.group(3)),
+        "refused": int(activate.group(6)),
+        "passed": int(checks.group(1)),
+        "checks": int(checks.group(2)),
+        "errors": int(k02.group(1)),
+    }
+
+
+def one(directory: str) -> Path:
+    found = logs(directory)
+    if len(found) != 1:
+        raise SystemExit(f"expected one log in {directory}")
+    return found[0]
+
+
+# ---------------------------------------------------------------- sign-in
+
+H11_FIRST = re.compile(r"H-11 (pass|FAIL)  a 401 reloads once, keeps the time in sessionStorage and then shows the notice(?:  \((\{.*\})\))?")
+K02_COUNT = re.compile(r"K-02 Rust-page console: (\d+) errors, (\d+) warnings and (\d+) page errors")
+
+# (script, engine, directories in the scratch dir, file prefix)
+SIGN_IN_GROUPS = (
+    ("final queue (sign-in of `HEAD`), hunting copy", "Firefox", ("warn-out2", "warn-out3"), "firefox"),
+    ("first change, hunting copy", "WebKit", ("warn-out4",), "webkit"),
+    ("first change, real script", "Firefox", ("after-out",), "firefox"),
+    ("first change, real script", "WebKit", ("after-out",), "webkit"),
+    ("first change, real script", "Chromium", ("after-out",), "chromium"),
+    ("final design, hunting copy", "Firefox", ("warn-out5",), "firefox"),
+    ("final design, hunting copy", "WebKit", ("warn-out5",), "webkit"),
+    ("final design, hunting copy", "Chromium", ("warn-out5",), "chromium"),
+    ("final design, real script", "Firefox", ("final-signin-out",), "firefox"),
+    ("final design, real script", "WebKit", ("final-signin-out",), "webkit"),
+    ("final design, real script", "Chromium", ("final-signin-out",), "chromium"),
+)
+
+
+def run_number(path: Path) -> int:
+    return int(re.search(r"-(\d+)\.log$", path.name).group(1))
+
+
+def sign_in_logs(directory: str, prefix: str) -> list[Path]:
+    return sorted(need(K / directory).glob(f"{prefix}-sign-in*.log"), key=run_number)
+
+
+def sign_in_run(log: Path) -> dict:
+    text = log.read_text(encoding="utf-8")
+    first = H11_FIRST.search(text)
+    count = K02_COUNT.search(text)
+    if not (first and count):
+        raise SystemExit(f"cannot read {log}")
+    detail = json.loads(first.group(2)) if first.group(2) else {}
+    return {
+        "first_ok": first.group(1) == "pass",
+        "settled": bool(detail.get("settled")),
+        "errors": int(count.group(1)),
+        "warnings": int(count.group(2)),
+        "page_errors": int(count.group(3)),
+        "cancelled": len(re.findall(r"^REQFAIL ", text, re.M)),
+        "cancelled_rust": len(re.findall(r'^REQFAIL \{"section":"[^"]*","site":"fresh"', text, re.M)),
+        "all_checks": bool(re.search(r"^3 of 3 checks pass\.$", text, re.M)),
+    }
+
+
+def sign_in_rows() -> tuple[str, dict]:
+    lines = [
+        "| Script | Engine | Runs | First check of H-11 failed | Runs with K-02 lines that no check allowed | Page errors in these lines |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    data: dict[tuple[str, str], list[dict]] = {}
+    for script, engine, directories, prefix in SIGN_IN_GROUPS:
+        runs = [sign_in_run(log) for directory in directories for log in sign_in_logs(directory, prefix)]
+        if not runs:
+            raise SystemExit(f"no runs of the sign-in section for: {script}, {engine} ({', '.join(directories)})")
+        data[(script, engine)] = runs
+        failed = sum(1 for r in runs if not r["first_ok"])
+        dirty = sum(1 for r in runs if r["errors"] + r["warnings"] + r["page_errors"])
+        page = sum(r["page_errors"] for r in runs)
+        lines.append(f"| {script} | {engine} | {len(runs)} | {failed} | {dirty} | {page} |")
+    return "\n".join(lines), data
+
+
+def sign_in_example() -> dict:
+    """Numbers of one run of the first series: when the page loaded, when the warning came, when the request was cut."""
+    text = need(K / "warn-out2/firefox-sign-in-quiet-4.log").read_text(encoding="utf-8")
+    warn = re.search(r"^WARNLINE (\{.*\})$", text, re.M)
+    fail = re.search(r"^REQFAIL (\{.*\})$", text, re.M)
+    if not (warn and fail):
+        raise SystemExit("no WARNLINE or REQFAIL in the example run")
+    warn_json, fail_json = json.loads(warn.group(1)), json.loads(fail.group(1))
+    loads = [int(m.group(1)) for m in re.finditer(r"load@(\d+)", " ".join(warn_json["trail"]))]
+    assert fail_json["error"] == "NS_BINDING_ABORTED" and fail_json["route"] == "/api/get-feedback-prompts", fail_json
+    return {"loaded": loads[-1], "warned": warn_json["at"], "cut": fail_json["at"], "route": fail_json["route"]}
+
+
+def seconds(ms: int) -> str:
+    return f"{ms / 1000:.1f} s"
+
+
+def sign_in_text() -> str:
+    table, data = sign_in_rows()
+    example = sign_in_example()
+
+    def get(script: str, engine: str) -> list[dict]:
+        return data[(script, engine)]
+
+    def count(runs: list[dict], key: str) -> int:
+        return sum(1 for r in runs if r[key])
+
+    before = get("final queue (sign-in of `HEAD`), hunting copy", "Firefox")
+    first_webkit = get("first change, hunting copy", "WebKit")
+    first_real = {e: get("first change, real script", e) for e in ("Firefox", "WebKit", "Chromium")}
+    final_hunt = {e: get("final design, hunting copy", e) for e in ("Firefox", "WebKit", "Chromium")}
+    final_real = {e: get("final design, real script", e) for e in ("Firefox", "WebKit", "Chromium")}
+    final_all = [r for group in (final_hunt, final_real) for runs in group.values() for r in runs]
+    assert all(r["first_ok"] and r["all_checks"] and r["settled"] for r in final_all), "a run of the final design failed"
+    assert not any(r["errors"] + r["warnings"] + r["page_errors"] for r in final_all), "K-02 counted a line in the final design"
+    first_dirty = [r for runs in first_real.values() for r in runs if r["errors"] + r["warnings"] + r["page_errors"]]
+    assert {e for e, runs in first_real.items() for r in runs if r["errors"] + r["warnings"] + r["page_errors"]} == {"WebKit"}, "the first change failed K-02 in another engine"
+    before_failed = sum(1 for r in before if not r["first_ok"])
+    before_dirty = sum(1 for r in before if r["warnings"] + r["errors"] + r["page_errors"])
+    webkit_hits = sum(1 for r in first_webkit if r["page_errors"])
+    webkit_real_hits = sum(1 for r in first_real["WebKit"] if r["page_errors"])
+    final_hunt_runs = [r for runs in final_hunt.values() for r in runs]
+    cancelled_runs = sum(1 for r in final_hunt_runs if r["cancelled"])
+    cancelled_rust = sum(1 for r in final_hunt_runs if r["cancelled_rust"])
+    first_runs = sum(len(v) for v in first_real.values())
+    NUMBERS["sign_in"] = {
+        "before_firefox_runs": len(before),
+        "before_firefox_first_check_failed": before_failed,
+        "before_firefox_dirty": before_dirty,
+        "first_webkit_hunt_runs": len(first_webkit),
+        "first_webkit_hunt_page_errors": webkit_hits,
+        "first_real_runs": first_runs,
+        "first_real_dirty": len(first_dirty),
+        "final_hunt_runs": len(final_hunt_runs),
+        "final_real_runs": len(final_all) - len(final_hunt_runs),
+        "final_runs": len(final_all),
+        "cancelled_runs": cancelled_runs,
+        "cancelled_rust_runs": cancelled_rust,
+    }
+    return f"""**`H-11` and K-02 in the `sign-in` section of `s2_live.mjs`: the 401 that comes while the pages start.** The first rerun of `s2_live.mjs` in Firefox, made after the changes above, passed 45 of 45 checks. K-02 counted 2 warnings in it: `Load feedback config failed: NetworkError when attempting to fetch resource.` and `Sprout animation data failed to load: the answer of /static/lottie/sprout.json could not be read: The operation was aborted.` (`superseded/s2_live-firefox-K02-sign-in-first-run.log`). The same script had passed K-02 in the earlier queue, so this was a race again, and the hunt below shows where it sits.
+
+The `sign-in` section answers each read of the list with 401 from the first request of the pages on, and a page reloads on its first 401. So the reload comes while the other requests of the start of the page are still in flight: the config, the prompts, the animation data and the two reads of the settings info. The engine cancels them. Firefox reports a cancelled request to the page, and the page logs it from its own `catch`, which is the warning above. The old page does the same, with the error as an object (`Failed to fetch task list: JSHandle@object`), and K-02 does not count its lines. `steadier/h11-signin/before-firefox/` has {len(before)} runs of the section alone with a copy of the script (`s2_live_warn2_base.mjs`) that prints, for each page, the console lines, the requests that fail with the reason of the engine, and the navigations with their times. In run 4 of the first series the page loaded its document {seconds(example['loaded'])} after it began, and the warning came at {seconds(example['warned'])}. The request for `{example['route']}` was still in flight, and Firefox failed it with `NS_BINDING_ABORTED` {example['cut'] - example['warned']} ms after the warning.
+
+The same runs show a second flaw. The first check of H-11 (`a 401 reloads once, keeps the time in sessionStorage and then shows the notice`) counted `load` events, and the notice shows before the `load` event of the new document. A page that had reloaded was then counted once. The check failed in {before_failed} of {len(before)} runs of the section alone in Firefox. In the final queue the browser and the oracle are warm, and the check had passed there. So the check held in the queue and failed in a cold run. The hunts did not measure the order of the two events in a warm run.
+
+**The first change did not hold.** It counted committed documents of the main frame (`framenavigated`) instead of `load` events, and it allowed the two Firefox warnings for the one page that shows them (`allowNoiseIn`). Firefox passed: {len(first_real['Firefox'])} runs of the real script, K-02 zero. WebKit logs the same warnings from the `catch` of the page (`network-base-url-status fetch failed: Load failed`), and the global allowance of the script covers them. It also reports `Fetch API cannot load http://127.0.0.1:<port>/api/tasks due to access control checks.` as a page error, for the Rust page and the old page alike. K-02 never allows a page error. An allowance is for console lines only, and a change to `tools/ui-dev/lib.mjs` would make all 51 final logs stale. WebKit logged such a page error in {webkit_hits} of {len(first_webkit)} cold runs of the hunting copy (`steadier/h11-signin/first-change-hunt-webkit/`) and in {webkit_real_hits} of {len(first_real['WebKit'])} cold runs of the real script (`steadier/h11-signin/first-change-real/`). The WebKit run of the final queue had been clean. A warm browser and a warm oracle answer the requests of the start sooner, so fewer are still in flight when the 401 arrives. The hunts did not measure that. The first change stays in the record as `steadier/h11-signin/s2_live.first-change.mjs.txt`.
+
+**The change that holds.** The section no longer causes the cancelled requests. It opens both pages while the list route answers normally and waits until both are connected and no request except the event stream is in flight for 400 ms. Only then does it end the session: the route starts to answer 401, and a task is created, which makes both pages read the list again. The 401 now answers the one read that is in flight, the page reloads, and no other request is cancelled. The allowance of the first change is gone, and the first check counts committed documents. The check names are the same. The table gives all the runs. Each run starts a cold browser and a cold oracle.
+
+{table}
+
+The final design passed in all {len(final_all)} cold runs, with 3 of 3 checks and zero lines for K-02. That holds for {len(final_hunt_runs)} runs of the hunting copy (`steadier/h11-signin/final-hunt/`) and {len(final_all) - len(final_hunt_runs)} runs of the real script (`steadier/h11-signin/final-real/`). The first change failed K-02 in {len(first_dirty)} of {first_runs} runs of the real script, all of them in WebKit. The hunting copies still list a cancelled read of `/api/tasks` in {cancelled_runs} of {len(final_hunt_runs)} runs, {cancelled_rust} of them on the Rust page. That is the read that the 401 answered, cut by the reload that follows it, and none of them reached the console or a page error. `steadier/instrumentation-s2_live-signin.diff` shows what the final copy adds to the real script, and `steadier/instrumentation-s2_live-signin-first.diff` the same for the first change."""
+
+
+# ---------------------------------------------------------------- D-30 (the focus after a closed dialog)
+
+D30_DIR = "s5-short-out"
+D30_PROBES = (
+    ("Firefox", "200 rounds, quiet machine", "s5-probe-out/firefox-probe200-quiet.log", "firefox-quiet-200.log"),
+    ("Firefox", "200 rounds, 48 busy loops", "s5-probe-out/firefox-probe200-load48.log", "firefox-busy48-200.log"),
+    ("Chromium", "40 rounds, quiet machine", "s5-probe-out/chromium-code-quiet-1.log", "chromium-quiet-40.log"),
+    ("WebKit", "40 rounds, quiet machine", "s5-probe-out/webkit-code-quiet-1.log", "webkit-quiet-40.log"),
+)
+# (path, condition, engine, script, directories, file prefix, folder of the evidence)
+D30_SERIES = (
+    ("close", "quiet machine", "Firefox", "original", "control", "firefox-code-quiet"),
+    ("close", "quiet machine", "Firefox", "first change", "fixed", "firefox-code-quiet"),
+    ("close", "quiet machine", "Firefox", "final", "fixed2", "firefox-code-quiet"),
+    ("close", "quiet machine", "Chromium", "original", "control", "chromium-code-quiet"),
+    ("close", "quiet machine", "Chromium", "first change", "fixed", "chromium-code-quiet"),
+    ("close", "quiet machine", "Chromium", "final", "fixed2", "chromium-code-quiet"),
+    ("close", "quiet machine", "WebKit", "original", "control", "webkit-code-quiet"),
+    ("close", "quiet machine", "WebKit", "first change", "fixed", "webkit-code-quiet"),
+    ("close", "quiet machine", "WebKit", "final", "fixed2", "webkit-code-quiet"),
+    ("close", "48 busy loops", "Firefox", "original", ("load-control", "load2-control-r1", "load2-control-r2", "load2-control-r3"), "firefox-code-load"),
+    ("close", "48 busy loops", "Firefox", "first change", ("load-fixed", "load2-fixed-r1", "load2-fixed-r2", "load2-fixed-r3"), "firefox-code-load"),
+    ("close", "48 busy loops", "Firefox", "final", ("load3-fixed2-r1", "load3-fixed2-r2", "load3-fixed2-r3"), "firefox-code-load"),
+    ("open", "quiet machine", "Firefox", "original", "open-control", "firefox-code-quiet"),
+    ("open", "quiet machine", "Firefox", "final", "open-fixed2", "firefox-code-quiet"),
+    ("open", "quiet machine", "Chromium", "original", "open-control", "chromium-code-quiet"),
+    ("open", "quiet machine", "Chromium", "final", "open-fixed2", "chromium-code-quiet"),
+    ("open", "quiet machine", "WebKit", "original", "open-control", "webkit-code-quiet"),
+    ("open", "quiet machine", "WebKit", "final", "open-fixed2", "webkit-code-quiet"),
+)
+STALE_FOCUS = "#code-paste-textarea"
+CLOSED_CHECKS = re.compile(r"after the dialog closed")
+OPEN_CHECKS = re.compile(r"the dialog opens with|the focus is in the text area of the dialog")
+
+
+def percentile(sorted_values: list[int], fraction: float) -> int:
+    import math
+
+    return sorted_values[max(0, math.ceil(fraction * len(sorted_values)) - 1)]
+
+
+def probe_stats(path: str) -> dict:
+    text = need(K / path).read_text(encoding="utf-8")
+    line = next((l for l in text.splitlines() if l.startswith("LAGPROBE ")), None)
+    if line is None:
+        raise SystemExit(f"no LAGPROBE line in {path}")
+    data = json.loads(line[len("LAGPROBE ") :])
+    assert data["kinds"] == ["function", "function"], data["kinds"]
+    rows = data["rows"]
+    lags = sorted(r["lagMs"] for r in rows)
+    assert all(l is not None for l in lags), "a round never saw the focus leave"
+    flushed = [r for r in rows if r["flushedInSameTurn"]]
+    return {
+        "rounds": len(rows),
+        "stale": sum(1 for r in rows if r["insideInSameTurn"]),
+        "flushed": len(flushed),
+        "flushed_stale": sum(1 for r in flushed if r["insideInSameTurn"]),
+        "median": int(lags[len(lags) // 2]) if len(lags) % 2 else int((lags[len(lags) // 2 - 1] + lags[len(lags) // 2]) / 2),
+        "p90": percentile(lags, 0.90),
+        "p99": percentile(lags, 0.99),
+        "max": lags[-1],
+        "at_least_180": sum(1 for l in lags if l >= 180),
+    }
+
+
+def d30_run(log: Path) -> dict:
+    text = log.read_text(encoding="utf-8")
+    checks = re.search(r"^(\d+) of (\d+) checks pass", text, re.M)
+    if not checks:
+        raise SystemExit(f"cannot read {log}")
+    failed = []
+    for line in text.splitlines():
+        found = re.match(r"^\[\w+\] (\S+) FAIL  (.*?)  \((.*)\)$", line)
+        if not found:
+            continue
+        row, name, detail = found.groups()
+        pieces = re.search(r'at \d+: (".*?") against (".*")$', detail)
+        kind = "closed" if CLOSED_CHECKS.search(name) else "open" if OPEN_CHECKS.search(name) else "other"
+        holder = None
+        if pieces:
+            old, new = (json.loads(p) for p in pieces.groups())
+            if kind == "closed":
+                holder = "old page" if STALE_FOCUS in old else "Rust page" if STALE_FOCUS in new else None
+            elif kind == "open":
+                # The page that has not yet put the focus in the text area of the dialog is the late one.
+                holder = "old page" if STALE_FOCUS not in old and STALE_FOCUS in new else "Rust page" if STALE_FOCUS in old and STALE_FOCUS not in new else None
+        elif kind == "open" and detail != STALE_FOCUS:
+            holder = "Rust page"  # the check of the focus reports the active element of the Rust page only
+        failed.append({"row": row, "name": name, "kind": kind, "holder": holder})
+    return {"passed": int(checks.group(1)), "total": int(checks.group(2)), "failed": failed}
+
+
+def d30_logs(directories, prefix: str) -> list[Path]:
+    found: list[Path] = []
+    for directory in (directories,) if isinstance(directories, str) else directories:
+        found += sorted(need(K / D30_DIR / directory).glob(f"{prefix}-*.log"), key=run_number)
+    return found
+
+
+def d30_tables() -> tuple[str, str, dict]:
+    probe_lines = [
+        "| Engine | Rounds | Focus still in the closed dialog in the turn of the close | The same, with a layout read in that turn | Lag median (ms) | p90 | p99 | Max |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    probes = {}
+    for engine, label, path, _target in D30_PROBES:
+        stats = probe_stats(path)
+        probes[f"{engine}, {label}"] = stats
+        probe_lines.append(
+            f"| {engine}, {label} | {stats['rounds']} | {stats['stale']} of {stats['rounds']} | {stats['flushed_stale']} of {stats['flushed']} | {stats['median']} | {stats['p90']} | {stats['p99']} | {stats['max']} |"
+        )
+    read_lines = [
+        "| Reads at once after | Condition | Engine | Script | Runs | Runs with a failed D-30 check | Failed checks | What differed |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    reads = {}
+    for path, condition, engine, script, directories, prefix in D30_SERIES:
+        runs = [d30_run(log) for log in d30_logs(directories, prefix)]
+        if not runs:
+            raise SystemExit(f"no runs for {path}, {condition}, {engine}, {script}")
+        failing = [r for r in runs if r["failed"]]
+        for run in runs:
+            assert all(f["row"] == "D-30" and f["kind"] != "other" for f in run["failed"]), run["failed"]
+        what = sorted({f"{'closed' if f['kind'] == 'closed' else 'open'} dialog, {f['holder'] or 'not read'}" for r in failing for f in r["failed"]})
+        checks = sum(len(r["failed"]) for r in failing)
+        reads[f"{path}, {condition}, {engine}, {script}"] = {"runs": len(runs), "failing_runs": len(failing), "failed_checks": checks, "what": what}
+        words = {
+            "closed dialog, old page": "the focus of the old page was still in the closed dialog",
+            "closed dialog, Rust page": "the focus of the Rust page was still in the closed dialog",
+            "open dialog, Rust page": "the Rust page had not yet put the focus in the open dialog",
+            "open dialog, old page": "the old page had not yet put the focus in the open dialog",
+        }
+        read_lines.append(
+            f"| {'the close of the dialog' if path == 'close' else 'the open of the dialog'} | {condition} | {engine} | {script} | {len(runs)} | {len(failing)} | {checks} | {'; '.join(words.get(w, w) for w in what) if what else 'none'} |"
+        )
+    return "\n".join(probe_lines), "\n".join(read_lines), {"probes": probes, "reads": reads}
+
+
+def own_wait_runs() -> dict:
+    result = {}
+    for label, pattern in (("quiet", "firefox-code-quiet-*.log"), ("busy32", "firefox-code-load-*.log")):
+        logs_ = sorted(need(K / "s5-lag-out").glob(pattern), key=run_number)
+        assert len(logs_) == 4, (label, len(logs_))
+        runs = [d30_run(log) for log in logs_]
+        snaps = [int(re.search(r"^SNAPSHOTS (\d+)$", log.read_text(encoding="utf-8"), re.M).group(1)) for log in logs_]
+        stale = sum(len(re.findall(r"^LAG ", log.read_text(encoding="utf-8"), re.M)) for log in logs_)
+        result[label] = {"runs": len(runs), "failed": sum(1 for r in runs if r["failed"]), "snapshots": sum(snaps), "stale_snapshots": stale, "checks": runs[0]["total"]}
+    return result
+
+
+def d30_text() -> str:
+    probe_table, reads_table, data = d30_tables()
+    own = own_wait_runs()
+    superseded = need(Path("/private/tmp/final11-superseded/s5_composer-firefox-D30-focus-pass-b-first-run.log"))
+    first = d30_run(superseded)
+    assert [f["name"] for f in first["failed"]] == ["a text that arrives after the dialog closed is dropped"], first
+    assert first["failed"][0]["holder"] == "old page", first
+    quiet, busy = data["probes"]["Firefox, 200 rounds, quiet machine"], data["probes"]["Firefox, 200 rounds, 48 busy loops"]
+    chromium, webkit = data["probes"]["Chromium, 40 rounds, quiet machine"], data["probes"]["WebKit, 40 rounds, quiet machine"]
+    assert chromium["rounds"] == 40 and webkit["rounds"] == 40 and chromium["at_least_180"] == 0 and webkit["at_least_180"] == 0, "the text says that no round of Chromium or WebKit took 180 ms"
+    rounds_all = sum(p["rounds"] for p in data["probes"].values())
+    flushed_all = sum(p["flushed"] for p in data["probes"].values())
+    assert all(p["stale"] == p["rounds"] and p["flushed_stale"] == p["flushed"] for p in data["probes"].values()), "a round did not show the focus in the closed dialog in the turn of the close"
+    r = data["reads"]
+    busy_orig, busy_first, busy_final = r["close, 48 busy loops, Firefox, original"], r["close, 48 busy loops, Firefox, first change"], r["close, 48 busy loops, Firefox, final"]
+    assert busy_final["failing_runs"] == 0, "the final read failed in a loaded run"
+    assert busy_orig["failing_runs"] >= 1, "the original read never failed under load: the control shows nothing"
+    assert busy_first["failing_runs"] >= 1 and busy_first["what"] and all(w.startswith("open dialog") for w in busy_first["what"]), "the first change did not fail on the open path"
+    open_orig = [v for k, v in r.items() if k.startswith("open,") and k.endswith("original")]
+    open_final = [v for k, v in r.items() if k.startswith("open,") and k.endswith("final")]
+    close_quiet = {s: [v for k, v in r.items() if k.startswith("close, quiet machine,") and k.endswith(s)] for s in ("original", "first change", "final")}
+    assert sum(v["failing_runs"] for v in open_final) == 0 and sum(v["failing_runs"] for v in close_quiet["final"]) == 0, "the final read failed on a quiet machine"
+    assert sum(v["failing_runs"] for v in open_orig) >= 1, "the original read never failed on the open path"
+    rust_runs = sum(
+        1
+        for _p, _c, _e, script, directories, prefix in D30_SERIES
+        if script == "original"
+        for log in d30_logs(directories, prefix)
+        if any(f["holder"] == "Rust page" and f["kind"] == "closed" for f in d30_run(log)["failed"])
+    )
+    rust_holder = f", and in {plural(rust_runs, 'run')} of the control below it was the Rust page that held the focus" if rust_runs else ""
+    total = lambda group, key: sum(v[key] for v in group)
+    NUMBERS["d30"] = {
+        **data,
+        "own_waits": own,
+        "pass_b_failed_checks": [f["name"] for f in first["failed"]],
+        "pass_b_holder": first["failed"][0]["holder"],
+        "rounds": rounds_all,
+        "flushed_rounds": flushed_all,
+    }
+    return f"""**`D-30` of `s5_composer.mjs`: the focus of a dialog moves after the call that causes it.** Firefox failed `D-30` (`a text that arrives after the dialog closed is dropped`) in an earlier second pass over the scripts, which ran before the changes below and was stopped after this failure (`superseded/s5_composer-firefox-D30-focus-pass-b-first-run.log`; the second pass on the final files is in `pass-b/`). The old page still had the focus in the textarea of the dialog (`active:#code-paste-textarea`, `inside:true`) with the dialog closed, and the Rust page had `body`. The machine was busy: a reading right after the failure gave a load average of 63 on 16 cores, from programs that are not part of this work. The same script had passed in the final queue (380 of 380).
+
+Both pages close the dialog by giving the focus back to the element that had it when the dialog opened. In this check that element is the page body, and `body.focus()` does nothing. So the focus stays in the textarea of the closed dialog, until the engine moves it on its next frame (the focus fixup of HTML). `steadier/d30-focus/probe/` has {rounds_all} rounds that open and close the dialog of the old page with its own functions. In every round the focus was still in the closed dialog in the turn of the close, in Firefox, Chromium and WebKit, also in the {flushed_all} rounds that made a layout read in that turn. A layout read does not bring the move forward. The Rust page does the same: its `focus_without_scroll(body)` returns true and moves nothing{rust_holder}.
+
+{probe_table}
+
+On a quiet machine the focus left the dialog {quiet['median']} ms after the close at the median and {quiet['max']} ms at the most in Firefox ({chromium['max']} ms in Chromium and {webkit['max']} ms in WebKit, in 40 rounds each). With 48 busy loops on the 16 cores it took {busy['median']} ms at the median and {busy['max']} ms at the most. (A busy loop is `yes > /dev/null` at normal priority. The runs below that name busy loops use the same.) The check read 180 ms or more after the Escape key. The focus took 180 ms or more to leave the dialog in {quiet['at_least_180']} of {quiet['rounds']} rounds on a quiet machine and in {busy['at_least_180']} of {busy['rounds']} rounds with 48 busy loops in Firefox, and in none of the 40 rounds of Chromium or of WebKit. So that margin is no bound, and `tools/browser/README.md` says to run the scripts on a machine that is not busy.
+
+The natural failure did not come back at the waits of the script: {own['quiet']['runs']} runs on a quiet machine and {own['busy32']['runs']} runs with 32 busy loops passed all {own['quiet']['checks']} checks, and the copy that re-reads a stale snapshot found none in {own['quiet']['snapshots'] + own['busy32']['snapshots']} snapshots (`steadier/d30-focus/own-waits/`). So the controls make the read come sooner. In the copies of `steadier/d30-focus/reads-at-once/` the reads that follow the close of the dialog wait 0 ms where the script waits 100 ms and 80 ms, and the reads that follow the open wait 0 ms where the script waits 200 ms. Each copy is made from one script by a generator (`../scripts/mk-s5-short.py.txt`), so that two copies of one kind differ only by the change. The table counts the runs.
+
+{reads_table}
+
+**The first change did not hold.** It re-read a snapshot while a page showed a closed dialog with the focus inside it. That is the cause above, and it held: in the runs that wait 0 ms after the close, the original read failed in {busy_orig['failing_runs']} of {busy_orig['runs']} runs with 48 busy loops, and each failure has the signature of the failure in that earlier second pass (the same check, `active:#code-paste-textarea` and `inside:true` in one page against `body` and `false` in the other). The first change failed in {busy_first['failing_runs']} of {busy_first['runs']} of the same runs, and not on the close. It failed on a check of the open path (`navigator.clipboard has no readText: the dialog opens with status.clipboardDefault` and the check of its focus): the Rust page had not yet run the timer of 0 ms that focuses the text area of an open dialog, 200 ms after the key, because its process had been given no time. That is a second race of the same kind, and a fixed wait does not cover it either. The first change stays in the record as `steadier/s5_composer.first-change.mjs.txt`.
+
+**The change that holds.** `snapshots` of `s5_composer.mjs` waits, after its own wait and before each read, until each page has run the timers that it had set and has made two frames after them (`quiesce`, with a limit of 1.5 s for a page that makes no frames). It then reads again, 25 ms apart and for 3 s at most, while a page shows a closed dialog with the focus inside it. A read that finds the focus out of the dialog waits for nothing more. A page that never moves the focus shows that state for the 3 s, and the compare then reports the difference. The final read passed all {total(close_quiet['final'], 'runs') + total(open_final, 'runs')} runs on a quiet machine (reads at once after the close and after the open, three engines) and all {busy_final['runs']} runs with 48 busy loops. The original read failed in {sum(v['failing_runs'] for v in open_orig)} of {total(open_orig, 'runs')} runs of the open path on a quiet machine. `steadier/instrumentation-s5_composer-reads-at-once.diff` shows what the final change adds to the copy of the original, and `steadier/instrumentation-s5_composer-probe.diff` what the probe copy adds to the script of `HEAD`."""
+
+
+# ---------------------------------------------------------------- the same race in g_page_a.mjs and s6_images.mjs
+
+GPA_DIR = "gpa-short2-out"
+# (script, engine, directory, file prefix)
+GPA_SERIES = (
+    ("original", "Firefox", "control", "firefox-ime,focus,trap-quiet"),
+    ("original", "Chromium", "control", "chromium-ime,focus,trap-quiet"),
+    ("original", "WebKit", "control", "webkit-ime,focus,trap-quiet"),
+    ("first change", "Firefox", "first", "firefox-ime,focus,trap-quiet"),
+    ("first change", "Chromium", "first", "chromium-ime,focus,trap-quiet"),
+    ("first change", "WebKit", "first", "webkit-ime,focus,trap-quiet"),
+    ("final", "Firefox", "fixed2", "firefox-ime,focus,trap-quiet"),
+    ("final", "Chromium", "fixed2", "chromium-ime,focus,trap-quiet"),
+    ("final", "WebKit", "fixed2", "webkit-ime,focus,trap-quiet"),
+)
+S6_DIR = "s6-short-out"
+# (condition, script, engine, directories, file prefix)
+S6_SERIES = (
+    ("quiet machine", "original", "Firefox", ("control", "control-b"), "firefox-modal-quiet"),
+    ("quiet machine", "original", "Chromium", ("control",), "chromium-modal-quiet"),
+    ("quiet machine", "original", "WebKit", ("control",), "webkit-modal-quiet"),
+    ("quiet machine", "final", "Firefox", ("fixed",), "firefox-modal-quiet"),
+    ("quiet machine", "final", "Chromium", ("fixed",), "chromium-modal-quiet"),
+    ("quiet machine", "final", "WebKit", ("fixed",), "webkit-modal-quiet"),
+    ("48 busy loops", "original", "Firefox", ("load-control-r1", "load-control-r2", "load-control-r3"), "firefox-modal-load"),
+    ("48 busy loops", "final", "Firefox", ("load-fixed-r1", "load-fixed-r2", "load-fixed-r3"), "firefox-modal-load"),
+)
+GPA_FIRST_EXPOSURE = ("chromium", "firefox", "webkit")  # one run each of the five reads at once (sections ime and focus)
+
+
+def series_logs(base: str, directories, prefix: str) -> list[Path]:
+    found: list[Path] = []
+    for directory in (directories,) if isinstance(directories, str) else directories:
+        found += sorted(need(K / base / directory).glob(f"{prefix}-*.log"), key=run_number)
+    return found
+
+
+def generic_run(log: Path) -> dict:
+    text = log.read_text(encoding="utf-8")
+    checks = re.search(r"^(\d+) of (\d+) checks pass", text, re.M)
+    if not checks:
+        raise SystemExit(f"cannot read {log}")
+    failed = []
+    for line in text.splitlines():
+        found = re.match(r"^\[\w+\] (\S+) FAIL  (.*?)(?:  \(.*\))?$", line)
+        if found:
+            failed.append((found.group(1), found.group(2)))
+    zero = re.search(r"^K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed", text, re.M) is not None
+    return {"passed": int(checks.group(1)), "total": int(checks.group(2)), "failed": failed, "k02_zero": zero}
+
+
+def series_table(series, base: str, with_condition: bool) -> tuple[str, dict]:
+    head = "| Condition | Script | Engine | Runs | Checks per run | Runs with a failed check | Failed checks per run | Rows |" if with_condition else "| Script | Engine | Runs | Checks per run | Runs with a failed check | Failed checks per run | Rows |"
+    lines = [head, "| " + " | ".join(["---"] * (8 if with_condition else 7)) + " |"]
+    data = {}
+    for entry in series:
+        if with_condition:
+            condition, script, engine, directories, prefix = entry
+        else:
+            script, engine, directories, prefix = entry
+            condition = None
+        runs = [generic_run(log) for log in series_logs(base, directories, prefix)]
+        if not runs:
+            raise SystemExit(f"no runs for {entry}")
+        failing = [r for r in runs if r["failed"]]
+        rows = sorted({row for r in failing for row, _name in r["failed"]})
+        per_run = sorted(len(r["failed"]) for r in runs)
+        key = f"{condition + ', ' if condition else ''}{script}, {engine}"
+        data[key] = {"runs": len(runs), "failing_runs": len(failing), "per_run": per_run, "rows": rows, "names": sorted({name for r in failing for _row, name in r["failed"]}), "total": runs[0]["total"], "k02_zero": all(r["k02_zero"] for r in runs)}
+        cells = [script, engine, str(len(runs)), str(runs[0]["total"]), str(len(failing)), span(per_run) if failing else "0", ", ".join(rows) if rows else "none"]
+        if with_condition:
+            cells.insert(0, condition)
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines), data
+
+
+def focus_reads_text() -> str:
+    gpa_table, gpa = series_table(GPA_SERIES, GPA_DIR, False)
+    s6_table, s6 = series_table(S6_SERIES, S6_DIR, True)
+    # g_page_a: the control fails, the first change fails on the settings dialog, the final passes.
+    for engine in ("Firefox", "Chromium", "WebKit"):
+        assert gpa[f"original, {engine}"]["failing_runs"] == gpa[f"original, {engine}"]["runs"], f"the control passed in {engine}"
+        assert gpa[f"final, {engine}"]["failing_runs"] == 0 and gpa[f"final, {engine}"]["k02_zero"], f"the final script failed in {engine}"
+    first_failing = {e: gpa[f"first change, {e}"] for e in ("Firefox", "Chromium", "WebKit")}
+    assert sum(v["failing_runs"] for v in first_failing.values()) >= 1, "the first change held"
+    for e, entry in first_failing.items():
+        assert set(entry["rows"]) <= {"GPA-02", "GPA-07"}, (e, entry["rows"])
+        assert all("settings" in name for name in entry["names"]), (e, entry["names"])
+    # the exposure run: five reads at once, one run in each engine
+    exposure = {}
+    for engine in GPA_FIRST_EXPOSURE:
+        run = generic_run(need(K / "gpa-short-out" / f"{engine}-ime,focus-quiet-1.log"))
+        exposure[engine] = run
+    exposed = {e: r for e, r in exposure.items() if r["failed"]}
+    assert exposed and all(set(n for _r, n in r["failed"]) == {"image: the opener is gone, so the focus goes where the old page puts it"} for r in exposed.values()), exposure
+    # s6: the control fails now and then, the final never
+    quiet_orig = [v for k, v in s6.items() if k.startswith("quiet machine, original")]
+    busy_orig, busy_final = s6["48 busy loops, original, Firefox"], s6["48 busy loops, final, Firefox"]
+    assert sum(v["failing_runs"] for v in quiet_orig) >= 1, "the s6 control never failed on a quiet machine"
+    assert all(v["failing_runs"] == 0 for k, v in s6.items() if ", final," in k), "the final s6 read failed"
+    for v in s6.values():
+        assert all(name.startswith("modal: after") and name.endswith("is the same") for name in v["names"]), v["names"]
+    NUMBERS["gpa"] = {"series": gpa, "exposure_failed": {e: [list(f) for f in r["failed"]] for e, r in exposure.items()}}
+    NUMBERS["s6"] = s6
+    quiet_orig_runs = sum(v["runs"] for v in quiet_orig)
+    quiet_orig_fail = sum(v["failing_runs"] for v in quiet_orig)
+    exposed_engines = ", ".join(e.capitalize() if e != "webkit" else "WebKit" for e in exposed)
+    orig_failed = {e: gpa[f"original, {e}"]["per_run"] for e in ("Firefox", "Chromium", "WebKit")}
+    orig_row_set = sorted({r for e in ("Firefox", "Chromium", "WebKit") for r in gpa[f"original, {e}"]["rows"]})
+    assert orig_row_set == ["GPA-02", "GPA-07"], orig_row_set
+    orig_rows = ", ".join(orig_row_set)
+    first_runs = sum(v["runs"] for v in first_failing.values())
+    first_runs_failing = sum(v["failing_runs"] for v in first_failing.values())
+    first_by_engine = ", ".join(f"{v['failing_runs']} of {v['runs']} in {e}" for e, v in first_failing.items())
+    return f"""**`g_page_a.mjs` and `s6_images.mjs`: the same race at other reads.** The cause of `D-30` is general. A page that closes a dialog and gives the focus to nothing keeps it in the closed dialog until the next frame, and a page that opens a dialog focuses its control from a timer. Two more scripts read the focus after a fixed wait. To see which of their reads depend on the wait, the experiments take the waits out, as for `D-30`. Each copy is made from one script by a generator (`../scripts/mk-gpa-short.py.txt`, `../scripts/mk-gpa-short2.py.txt`, `../scripts/mk-gpa-first.py.txt`, `../scripts/mk-s6-short.py.txt`), so that two copies differ only by the change.
+
+*`g_page_a.mjs`.* A first run of the five reads of the focus after a close, at once, in the sections `ime` and `focus` (`steadier/d30-focus/g_page_a/five-reads-at-once/`), failed one check in {len(exposed)} of 3 engines ({exposed_engines}): `GPA-03`, `image: the opener is gone, so the focus goes where the old page puts it`. The opener is gone, so the page gives the focus to nothing, and the focus stayed on the close button of the closed image view in one page when the other page had `body`. No other of the five reads failed in these runs.
+
+The fuller experiment takes out seven waits and nothing else: the 350 ms after the open of a dialog (`openDialog` and `openByScript`), and the five waits of 300 ms and 350 ms before the reads of the focus after a close (the control key of `GPA-02` and the four reads of `GPA-03`). It runs the sections `ime`, `focus` and `trap`. The logs are in `steadier/d30-focus/g_page_a/reads-at-once/`.
+
+{gpa_table}
+
+The original script failed in every run: {orig_failed['Firefox'][0]} checks of {gpa['original, Firefox']['total']} in Firefox, {span(orig_failed['Chromium'])} in Chromium and {span(orig_failed['WebKit'])} in WebKit. All the failed checks are on the open of a dialog (rows {orig_rows}): the settings dialog focuses its control from a timer of 50 ms and the code dialog from a timer of 0 ms, and a page that had not yet run its timer showed another element in focus, so the key or the Tab walk of the check started from it. The reads after a close failed only in the run of the five reads at once above.
+
+**The first change did not hold.** It read the focus through `afterFrames` (the timers that the page had set and two frames) and `activeLabel` (that, and then again while a closed dialog holds the focus), and it waited for the frames after each open. That covered the close. It did not cover the open of the settings dialog. That dialog focuses its first control from a timer of 50 ms, in the old page (`setTimeout(..., 50)` in `settings-manager.js`) and in the Rust page (`FOCUS_DELAY_MS` in `crates/aiia-ui/src/settings/manager.rs`), and two frames of a quiet engine can be done in less than 50 ms. The first change failed in {first_runs_failing} of {first_runs} runs ({first_by_engine}), and every failed check belongs to the settings dialog (rows {', '.join(sorted({r for e in first_failing.values() for r in e['rows']}))}): the page that had not yet moved the focus into the dialog showed `body` where the other showed `#settings-close-btn`. The first change stays in the record as `steadier/d30-focus/g_page_a/first-change.mjs.txt`.
+
+**The change that holds.** `dialogTookFocus` waits after each open, for up to 3 s and 25 ms apart, until the dialog holds the focus, and then for the frames. A page that never puts the focus into its dialog costs the 3 s, and the checks that follow report it. The final script passed all runs in all engines with the same seven waits taken out ({sum(gpa[f'final, {e}']['runs'] for e in ('Firefox', 'Chromium', 'WebKit'))} runs, K-02 zero). `steadier/instrumentation-g_page_a-reads-at-once.diff` shows what the final script adds to the copy of the original.
+
+*`s6_images.mjs`.* The modal section (`D-14`) reads the focus of both pages 300 ms after each of three closes of the image view (Escape, a click on the backdrop, a click on the close button). A tile is not a control, so the page body had the focus when the view opened, and the close gives the focus to nothing, the same case as `D-30`. The copies take out those three waits. The logs are in `steadier/d30-focus/s6_images/reads-at-once/`.
+
+{s6_table}
+
+The original read failed in {quiet_orig_fail} of {quiet_orig_runs} runs on a quiet machine, and in {busy_orig['failing_runs']} of {busy_orig['runs']} runs with 48 busy loops. Every failure is a check of the form `modal: after... is the same`, on the focus of the closed view. The final read, which waits for the frames and then while the closed view holds the focus, passed all runs in both conditions. The `state` of the section does it before each of its reads. `steadier/instrumentation-s6_images-reads-at-once.diff` shows the change.
+
+The other scripts that read the focus were read one by one and left as they are. `s9_settings.mjs` and `s10_theme.mjs` put an element in focus themselves before they open a dialog, so the close gives the focus back to that control at once. `s3_tabs.mjs` asserts the focus that the page sets by itself. `s13_a11y.mjs` and `k_matrix.mjs` read the focus after a Tab key. `s7_render.mjs` and `g_page_b.mjs` read it inside the page. The one read that follows a fixed wait which is not much longer than the timer it waits for is in `s9_settings.mjs`: it waits 200 ms for the timer of 50 ms of the settings dialog (`the focus is on the close button after 50 ms`). It held in every run of the queue. A busy machine can break it, as it can the waits that `tools/browser/README.md` names, so the scripts run on a machine that is not busy."""
+
+
+# ---------------------------------------------------------------- D-09, the spinner of a big picture
+
+STRIP_ORIGINAL = "720da231"  # tools/browser/s6_images.mjs before the observer
+STRIP_FIX = "5402a2f0"  # the commit that records what is added to the strip
+STRIP_NATURAL = Path("/private/tmp/final11-superseded/s6_images-chromium-D09-spinner-first-run.log")
+D09_NAME = "while a big picture shrinks its tile shows the spinner, then the thumbnail"
+D09_LINE = re.compile(rf"^\[\w+\] D-09 (pass|FAIL)  {re.escape(D09_NAME)}(?:  \((.*)\))?$", re.M)
+RUN_SUMMARY = re.compile(r"^(\d+) of (\d+) checks pass", re.M)
+RUN_FAILED = re.compile(r"^\[\w+\] (\S+) FAIL  (.*?)(?:  \(.*\))?$", re.M)
+STRIP_LINES = {
+    "probe": re.compile(r"^STRIP-PROBE (old|new) (\{.*\})$", re.M),
+    "trace": re.compile(r"^RAF-TRACE (old|new) (\{.*\})$", re.M),
+    "beat": re.compile(r"^BEAT (old|new) (\[.*\])$", re.M),
+    "anim": re.compile(r"^ANIM-PROBE (old|new) (\{.*\})$", re.M),
+}
+ENGINE_LABEL = {"chromium": "Chromium", "webkit": "WebKit", "firefox": "Firefox"}
+NO_SPINNER = "old spinner true, new false"  # what the original check says when the Rust page has no spinner at the read
+# (label, directory) of the runs that had the original check of the strip section
+ORIGINAL_SETS = (
+    ("the timing probe", "strip-probe-out/quiet"),
+    ("the trace of the first frame", "raf-trace-out"),
+    ("the probe of running animations", "anim-probe-out"),
+    ("the trace with the pages swapped", "swap-out"),
+    ("the chain of tasks", "beat-out"),
+)
+BUSY_SET = ("the timing probe, 32 busy loops", "strip-probe-out/load32")
+FRAME_SETS = (
+    ("quiet machine", ("strip-probe-out/quiet", "strip-fixed-out/probe-fixed-quiet")),
+    ("32 busy loops", ("strip-probe-out/load32", "strip-fixed-out/probe-fixed-load32")),
+)
+STRIP_COPIES = (  # (directory in the scratch dir, folder under steadier/d09-strip/)
+    ("strip-probe-out/quiet", "original-check/quiet"),
+    ("strip-probe-out/load32", "original-check/busy32"),
+    ("raf-trace-out", "first-frame-trace"),
+    ("anim-probe-out", "running-animations"),
+    ("swap-out", "pages-swapped"),
+    ("beat-out", "chain-of-tasks"),
+    ("strip-fixed-out/late-original", "late-frame/original"),
+    ("strip-fixed-out/late-fixed", "late-frame/fixed"),
+    ("strip-fixed-out/control", "late-frame/control"),
+    ("strip-fixed-out/probe-fixed-quiet", "fixed-check/quiet"),
+    ("strip-fixed-out/probe-fixed-load32", "fixed-check/busy32"),
+    ("strip-fixed-out/real-quiet", "real-script/quiet"),
+    ("strip-fixed-out/real-load32", "real-script/busy32"),
+)
+
+
+def span_f(values: list[float]) -> str:
+    low, high = min(values), max(values)
+    return f"{low:g}" if low == high else f"{low:g} to {high:g}"
+
+
+def strip_run(log: Path, engine: str | None = None) -> dict:
+    text = log.read_text(encoding="utf-8")
+    d09 = D09_LINE.search(text)
+    summary = RUN_SUMMARY.search(text)
+    if d09 is None or summary is None:
+        raise SystemExit(f"no D-09 line or summary in {log}")
+    run = {
+        "engine": engine or log.name.split("-")[0],
+        "log": log.name,
+        "d09": d09.group(1),
+        "message": d09.group(2) or "",
+        "passed": int(summary.group(1)),
+        "total": int(summary.group(2)),
+        "failed": [(row, name) for row, name in RUN_FAILED.findall(text)],
+        "k02_zero": re.search(r"^K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed", text, re.M) is not None,
+    }
+    for key, pattern in STRIP_LINES.items():
+        found = {kind: json.loads(body) for kind, body in pattern.findall(text)}
+        if found:
+            run[key] = found
+    return run
+
+
+def strip_runs(directory: str) -> list[dict]:
+    return [strip_run(log) for log in logs(directory)]
+
+
+def frame_times(run: dict) -> dict:
+    """Milliseconds after the `change` event: when each page drew its spinner, and when the probe read the strip."""
+    times = {}
+    for kind, probe in run["probe"].items():
+        assert probe["spinner"] is not None, f"no spinner in {run['log']}"
+        change = probe["origin"] + probe["change"]
+        times[kind] = {"spinner": probe["spinner"] - probe["change"], "sampled": probe["sampledAt"] - change, "at_sample": bool(probe["spinnerAtSample"])}
+    return times
+
+
+def only_d09(run: dict) -> bool:
+    return run["failed"] == [("D-09", D09_NAME)]
+
+
+def failure_table() -> tuple[str, dict]:
+    head = ["| Runs of the original check | Chromium | WebKit | Firefox |", "| --- | --- | --- | --- |"]
+    natural = strip_run(need(STRIP_NATURAL), "chromium")
+    assert natural["d09"] == "FAIL" and natural["message"] == NO_SPINNER and only_d09(natural) and (natural["passed"], natural["total"]) == (182, 183), natural
+    quiet = {engine: [natural] if engine == "chromium" else [] for engine in ENGINE_LABEL}
+    lines = list(head)
+    cell = lambda runs: "none" if not runs else f"{sum(1 for r in runs if r['d09'] == 'FAIL')} of {len(runs)}"
+    for label, directory in ORIGINAL_SETS:
+        runs = strip_runs(directory)
+        for run in runs:
+            assert run["d09"] == "pass" or (run["message"] == NO_SPINNER and only_d09(run)), run
+        grouped = {engine: [r for r in runs if r["engine"] == engine] for engine in ENGINE_LABEL}
+        for engine in ENGINE_LABEL:
+            quiet[engine] += grouped[engine]
+        lines.append(f"| {label} | " + " | ".join(cell(grouped[e]) for e in ENGINE_LABEL) + " |")
+    lines.append("| the rerun of the final queue | 1 of 1 | none | none |")
+    totals = {engine: (sum(1 for r in runs if r["d09"] == "FAIL"), len(runs)) for engine, runs in quiet.items()}
+    lines.append("| **all runs on a quiet machine** | " + " | ".join(f"**{totals[e][0]} of {totals[e][1]}**" for e in ENGINE_LABEL) + " |")
+    label, directory = BUSY_SET
+    busy_runs = strip_runs(directory)
+    busy = {engine: [r for r in busy_runs if r["engine"] == engine] for engine in ENGINE_LABEL}
+    assert all(r["d09"] == "pass" for r in busy_runs), "the original check failed under load: the text says that it did not"
+    lines.append(f"| {label} | " + " | ".join(cell(busy[e]) for e in ENGINE_LABEL) + " |")
+    assert totals["chromium"][0] >= 1 and totals["webkit"][0] == 0 and totals["firefox"][0] == 0, totals
+    data = {"quiet": {e: {"failed": f, "runs": n} for e, (f, n) in totals.items()}, "busy32": {e: {"failed": sum(1 for r in busy[e] if r["d09"] == "FAIL"), "runs": len(busy[e])} for e in ENGINE_LABEL}}
+    return "\n".join(lines), data
+
+
+def frame_table() -> tuple[str, dict]:
+    lines = [
+        "| Engine | Condition | Runs | Old page: first spinner after the choice (ms) | Rust page: first spinner after the choice (ms) | Reads of the probe at about 120 ms that found no spinner (old page / Rust page) |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    data = {}
+    for engine, label in ENGINE_LABEL.items():
+        for condition, directories in FRAME_SETS:
+            runs = [r for d in directories for r in strip_runs(d) if r["engine"] == engine]
+            times = [frame_times(r) for r in runs]
+            old = [round(t["old"]["spinner"]) for t in times]
+            new = [round(t["new"]["spinner"]) for t in times]
+            missed_old = sum(1 for t in times if not t["old"]["at_sample"])
+            missed_new = sum(1 for t in times if not t["new"]["at_sample"])
+            sampled = [round(t[kind]["sampled"]) for t in times for kind in ("old", "new")]
+            data[f"{engine}, {condition}"] = {"runs": len(runs), "old": [min(old), max(old)], "new": [min(new), max(new)], "sampled": [min(sampled), max(sampled)], "missed_old": missed_old, "missed_new": missed_new}
+            lines.append(f"| {label} | {condition} | {len(runs)} | {span(old)} | {span(new)} | {missed_old} / {missed_new} |")
+    return "\n".join(lines), data
+
+
+def trace_table() -> tuple[str, dict]:
+    lines = [
+        "| Engine | Page that ran first | Runs | Old page: asked / ran (ms after the event) | Rust page: asked / ran |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    data = {}
+    for order, directory in (("old page", "raf-trace-out"), ("Rust page", "swap-out")):
+        runs = strip_runs(directory)
+        for engine, label in ENGINE_LABEL.items():
+            chosen = [r for r in runs if r["engine"] == engine]
+            if not chosen:
+                continue
+            first = {kind: [r["trace"][kind]["calls"][0] for r in chosen] for kind in ("old", "new")}
+            asked = {kind: span_f([c["asked"] for c in calls]) for kind, calls in first.items()}
+            ran = {kind: span_f([c["ran"] for c in calls]) for kind, calls in first.items()}
+            data[f"{engine}, {order} first"] = {"runs": len(chosen), "old": {"asked": asked["old"], "ran": ran["old"]}, "new": {"asked": asked["new"], "ran": ran["new"]}}
+            lines.append(f"| {label} | {order} | {len(chosen)} | {asked['old']} / {ran['old']} | {asked['new']} / {ran['new']} |")
+    return "\n".join(lines), data
+
+
+def probe_facts() -> dict:
+    anim = strip_runs("anim-probe-out")
+    for run in anim:
+        for kind in ("old", "new"):
+            probe = run["anim"][kind]
+            assert probe["rafCalls"] == 0 and probe["callers"] == {} and probe["animations"] == [] and probe["hidden"] is False and probe["focus"] is True, (run["log"], kind, probe)
+    beat = strip_runs("beat-out")
+    chromium_gap_start, chromium_ran = [], []
+    for run in beat:
+        first_ran = {kind: run["trace"][kind]["calls"][0]["ran"] for kind in ("old", "new")}
+        if run["engine"] == "chromium":
+            gaps = run["beat"]["new"]
+            assert all(g["from"] >= first_ran["new"] - 1.0 for g in gaps), (run["log"], gaps, first_ran)
+            chromium_gap_start.append(min(g["from"] for g in gaps))
+            chromium_ran.append(first_ran["new"])
+    webkit = [r for r in beat if r["engine"] == "webkit"]
+    web = {
+        "ran": {kind: [r["trace"][kind]["calls"][0]["ran"] for r in webkit] for kind in ("old", "new")},
+        "longest_gap": {kind: [max(g["gap"] for g in r["beat"][kind]) for r in webkit] for kind in ("old", "new")},
+    }
+    swap = [r for r in strip_runs("swap-out") if r["engine"] == "chromium"]
+    swap_webkit = [r["trace"]["new"]["calls"][0]["ran"] for r in strip_runs("swap-out") if r["engine"] == "webkit"]
+    swap_webkit_old = [r["trace"]["old"]["calls"][0]["ran"] for r in strip_runs("swap-out") if r["engine"] == "webkit"]
+    return {
+        "swap_webkit": {"runs": len(swap_webkit), "late": sum(1 for v in swap_webkit if v >= 30), "new": [min(swap_webkit), max(swap_webkit)], "old": [min(swap_webkit_old), max(swap_webkit_old)]},
+        "anim_runs": len(anim),
+        "anim_engines": sorted({r["engine"] for r in anim}),
+        "chromium_beat_runs": len(chromium_ran),
+        "chromium_first_gap_start": [min(chromium_gap_start), max(chromium_gap_start)],
+        "chromium_first_frame": [min(chromium_ran), max(chromium_ran)],
+        "webkit_beat": web,
+        "swap_chromium_runs": len(swap),
+    }
+
+
+def late_table() -> tuple[str, dict]:
+    lines = [
+        "| Check | Engine | Runs | Runs with a failed `D-09` | Other failed checks | Checks that passed per run |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    data = {}
+    for label, directory, key in (
+        ("original", "strip-fixed-out/late-original", "original"),
+        ("fixed", "strip-fixed-out/late-fixed", "fixed"),
+        ("fixed, with a selector that cannot match", "strip-fixed-out/control", "control"),
+    ):
+        runs = strip_runs(directory)
+        for engine, engine_label in ENGINE_LABEL.items():
+            chosen = [r for r in runs if r["engine"] == engine]
+            failing = [r for r in chosen if r["d09"] == "FAIL"]
+            other = sum(1 for r in chosen for f in r["failed"] if f != ("D-09", D09_NAME))
+            passed = sorted({f"{r['passed']} of {r['total']}" for r in chosen})
+            data[f"{key}, {engine}"] = {"runs": len(chosen), "failing": len(failing), "other": other}
+            lines.append(f"| {label} | {engine_label} | {len(chosen)} | {len(failing)} | {other} | {', '.join(passed)} |")
+            if key == "original":
+                assert len(failing) == len(chosen) and other == 0 and all(r["message"] == NO_SPINNER for r in chosen), f"the original check did not fail every late run in {engine}"
+            elif key == "fixed":
+                assert not failing and other == 0 and all(r["passed"] == r["total"] for r in chosen) and all(r["k02_zero"] for r in chosen), f"the fixed check failed a late run in {engine}"
+            else:
+                assert len(failing) == len(chosen) and other == 0, f"the control did not fail on D-09 only in {engine}"
+    return "\n".join(lines), data
+
+
+def fixed_table() -> tuple[str, dict]:
+    lines = [
+        "| Engine | Condition | Runs | Runs that passed every check | Runs in which the spinner of the Rust page came after the read of the probe | Latest first spinner of the Rust page (ms) |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    data = {}
+    for condition, directory in (("quiet machine", "strip-fixed-out/probe-fixed-quiet"), ("32 busy loops", "strip-fixed-out/probe-fixed-load32")):
+        runs = strip_runs(directory)
+        for engine, label in ENGINE_LABEL.items():
+            chosen = [r for r in runs if r["engine"] == engine]
+            times = [frame_times(r) for r in chosen]
+            passing = sum(1 for r in chosen if r["d09"] == "pass" and r["passed"] == r["total"] and r["k02_zero"])
+            late = [t for t in times if not t["new"]["at_sample"]]
+            latest = max(round(t["new"]["spinner"]) for t in times)
+            data[f"{engine}, {condition}"] = {"runs": len(chosen), "passing": passing, "late": len(late), "latest": latest}
+            lines.append(f"| {label} | {condition} | {len(chosen)} | {passing} | {len(late)} | {latest} |")
+            assert passing == len(chosen), f"the fixed check failed a natural run in {engine}, {condition}"
+    return "\n".join(lines), data
+
+
+def strip_text() -> str:
+    failures, failure_data = failure_table()
+    frames, frame_data = frame_table()
+    traces, trace_data = trace_table()
+    facts = probe_facts()
+    late, late_data = late_table()
+    fixed, fixed_data = fixed_table()
+    real_quiet, real_busy = strip_runs("strip-fixed-out/real-quiet"), strip_runs("strip-fixed-out/real-load32")
+    for run in real_quiet + real_busy:
+        assert run["engine"] == "chromium" and run["d09"] == "pass" and run["passed"] == run["total"] == 9 and run["k02_zero"], run
+    chromium_quiet = frame_data["chromium, quiet machine"]
+    chromium_busy = frame_data["chromium, 32 busy loops"]
+    webkit_quiet, webkit_busy = frame_data["webkit, quiet machine"], frame_data["webkit, 32 busy loops"]
+    firefox_quiet, firefox_busy = frame_data["firefox, quiet machine"], frame_data["firefox, 32 busy loops"]
+    assert chromium_quiet["missed_new"] >= 1 and chromium_quiet["missed_old"] == 0, chromium_quiet
+    assert webkit_quiet["missed_new"] == webkit_busy["missed_new"] == firefox_quiet["missed_new"] == firefox_busy["missed_new"] == 0
+    chromium_trace, swapped = trace_data["chromium, old page first"], trace_data["chromium, Rust page first"]
+    webkit_trace = trace_data["webkit, old page first"]
+    firefox_trace = trace_data["firefox, old page first"]
+    web = facts["webkit_beat"]
+    quiet_totals, busy_totals = failure_data["quiet"], failure_data["busy32"]
+    late_quiet_chromium = fixed_data["chromium, quiet machine"]
+    rng = lambda pair: str(pair[0]) if pair[0] == pair[1] else f"{pair[0]} to {pair[1]}"
+    NUMBERS["d09"] = {
+        "failures": failure_data,
+        "frames": frame_data,
+        "traces": trace_data,
+        "facts": facts,
+        "late": late_data,
+        "fixed": fixed_data,
+        "real": {"quiet": len(real_quiet), "busy32": len(real_busy)},
+    }
+    return f"""**`D-09` of `s6_images.mjs`: the spinner of a big picture.** Chromium failed `D-09` (`{D09_NAME}`) in the rerun of the final queue after the focus fix, 182 of 183 checks (`steadier/d09-strip/natural-failure-chromium.log`). The check picks `noise-6mb.jpg`, waits 120 ms, reads the strip, and expects the spinner in the tile of both pages. It found the spinner in the old page and none in the Rust page (`{NO_SPINNER}`). Both pages draw the tile of a picture on the next frame (`requestAnimationFrame`: `renderImagePreview` in the old script, `schedule_draw` in `crates/aiia-ui/src/images/strip.rs`), so a read at a fixed time races with the frame of the engine.
+
+*When the frame comes.* A copy of the script (`../scripts/mk-s6-strip-probe.py.txt`) puts a `MutationObserver` on the strip and prints, for each page, the time of the `change` event, of the first spinner and of the first thumbnail, and the time at which the check read the strip. It leaves the checks as they are. The copy of the fixed script (`../scripts/mk-s6-strip-probe-fixed.py.txt`) prints the same line, so the table counts the runs of both. The logs are in `steadier/d09-strip/original-check/` and `steadier/d09-strip/fixed-check/`.
+
+{frames}
+
+In Chromium the old page had its spinner {rng(chromium_quiet['old'])} ms after the choice on a quiet machine, and the Rust page {rng(chromium_quiet['new'])} ms after it. The read of the check comes about 120 ms after the choice, so it misses the spinner when the frame is later than that, which happened in {chromium_quiet['missed_new']} of {chromium_quiet['runs']} quiet runs of these copies. With 32 busy loops the Rust page drew up to {chromium_busy['new'][1]} ms after the choice, and the read came later too ({rng(chromium_busy['sampled'])} ms after the choice), so none of {chromium_busy['runs']} runs missed. In WebKit the old page had its spinner {rng(webkit_quiet['old'])} ms after the choice and the Rust page {rng(webkit_quiet['new'])} ms after it, and {rng(webkit_busy['old'])} ms and {rng(webkit_busy['new'])} ms with 32 busy loops. In Firefox both pages drew within {max(firefox_quiet['old'][1], firefox_quiet['new'][1], firefox_busy['old'][1], firefox_busy['new'][1])} ms.
+
+*How often the original check failed.* The table counts the runs of the original check in the experiments of this section, and the failure of the final queue. The copies print more and change no check. Every failed run failed `D-09` and nothing else, with the message above.
+
+{failures}
+
+On a quiet machine the original check failed in {quiet_totals['chromium']['failed']} of {quiet_totals['chromium']['runs']} runs in Chromium, in none of {quiet_totals['webkit']['runs']} in WebKit and in none of {quiet_totals['firefox']['runs']} in Firefox. With 32 busy loops it failed in none of {busy_totals['chromium']['runs']} runs: the machine delayed the read as much as it delayed the frame.
+
+*What the late frame is not.* The old page gets its first frame at once in Chromium and the Rust page does not, so the experiments look for the reason. `steadier/d09-strip/first-frame-trace/` and `steadier/d09-strip/pages-swapped/` come from a copy (`../scripts/mk-s6-raf-trace.py.txt`) that wraps `requestAnimationFrame` of each page before the choice and prints, for the first calls after the `change` event, when the page asked for a frame and when the callback ran.
+
+{traces}
+
+In Chromium both pages ask for their first frame {chromium_trace['old']['asked']} ms (old page) and {chromium_trace['new']['asked']} ms (Rust page) after the event. The callback of the old page runs {chromium_trace['old']['ran']} ms after the event, the one of the Rust page {chromium_trace['new']['ran']} ms after it. In WebKit it is {webkit_trace['old']['ran']} ms and {webkit_trace['new']['ran']} ms, and in Firefox {firefox_trace['old']['ran']} ms and {firefox_trace['new']['ran']} ms. Three explanations were tested.
+
+- *The order of the pages.* The script runs the old page first and the Rust page second (`onBoth`). A copy (`../scripts/mk-s6-swap.py.txt`) runs the Rust page first. In Chromium the old page still had its callback {swapped['old']['ran']} ms after the event and the Rust page {swapped['new']['ran']} ms after it ({facts['swap_chromium_runs']} runs). The late frame follows the Rust page, and its size is smaller when it runs first. In WebKit the Rust page ran its callback 30 ms or more after the event in {facts['swap_webkit']['late']} of {facts['swap_webkit']['runs']} runs ({rng(facts['swap_webkit']['new'])} ms), and the old page {rng(facts['swap_webkit']['old'])} ms after it.
+- *A loop or an animation that keeps the engine making frames.* A copy (`../scripts/mk-s6-anim-probe.py.txt`) wraps `requestAnimationFrame` before the choice, waits 700 ms and prints the calls and `document.getAnimations()`. In {facts['anim_runs']} runs in the three engines neither page made a call and neither had an animation, and both pages were visible and had the focus (`steadier/d09-strip/running-animations/`).
+- *A blocked main thread.* A copy (`../scripts/mk-s6-beat.py.txt`) runs a chain of tasks in the page (each `message` of a `MessageChannel` posts the next) and prints each gap of more than 5 ms. In {facts['chromium_beat_runs']} runs in Chromium no gap starts in the Rust page before its first frame (the frame ran {facts['chromium_first_frame'][0]:g} to {facts['chromium_first_frame'][1]:g} ms after the event, and the first gap started {facts['chromium_first_gap_start'][0]:g} to {facts['chromium_first_gap_start'][1]:g} ms after it), so the main thread was free and the frame did not come. In WebKit the chain does not separate the pages: its tasks wait {span_f(web['longest_gap']['old'])} ms (old page) and {span_f(web['longest_gap']['new'])} ms (Rust page) behind other work after the choice, and both pages then got their first callback at {span_f(web['ran']['old'] + web['ran']['new'])} ms (`steadier/d09-strip/chain-of-tasks/`).
+
+So the cause of the late frame is not known. The check must not depend on it, and the change below does not.
+
+**The change that holds.** The strip section keeps a `MutationObserver` on `#image-previews` from before the choice. It records the kind of each node that is added (the spinner or the thumbnail), and `D-09` requires the same order in both pages and the order `spinner,thumbnail` in the Rust page. The observer keeps a node that was added and replaced within one frame, so the check does not depend on the frame. The node itself is tested and not its subtree, because the tile is added first and is filled when the frame comes. `steadier/instrumentation-s6_images-strip-fix.diff` is the change.
+
+A check that cannot fail proves nothing, and a check that passes only by luck proves nothing either. So the late frame is made certain. The copies of `../scripts/mk-s6-strip-late.py.txt` replace `requestAnimationFrame` of the Rust page, and of no other page, right before the choice by a function that holds every callback for 450 ms and then runs them in the order they were asked for, so the page still draws its spinner first and its thumbnail after it. They put the original function back after the section has waited for the shrink. A read at 120 ms must fail, and a check that records what was added must pass. A third copy has a selector that cannot match, to show that the fixed check still fails when the spinner is not there.
+
+{late}
+
+The original check failed in every late run, with the message of the natural failure. The fixed check passed in every late run. The control failed on `D-09` and on nothing else. The copies are in `steadier/d09-strip/late-frame/`, and the diffs of `steadier/instrumentation-s6_images-strip-late*.diff` and `steadier/instrumentation-s6_images-strip-control.diff` show what each adds.
+
+The natural runs of the fixed check, with the probe that prints the timeline (`steadier/d09-strip/fixed-check/`), are in the second table above and in this one:
+
+{fixed}
+
+The fixed check passed in every natural run. In {late_quiet_chromium['late']} quiet run in Chromium the Rust page drew its spinner after the read of the probe (the latest first spinner of the Rust page was {late_quiet_chromium['latest']} ms after the choice), which is a run that the original read fails. The real script of the commit passed {len(real_quiet)} runs of the section on a quiet machine and {len(real_busy)} runs with 32 busy loops in Chromium, 9 of 9 checks each (`steadier/d09-strip/real-script/`).
+
+The other reads of the strip do not depend on the frame. The removal and the clear run at once in both pages (`removeImage` and `clearAllImages` of the old script, `remove_image` and `clear_all_images` in `crates/aiia-ui/src/images/mod.rs`, with no scheduler call). The `sample` of the drop section waits for three frames of the page. `idle` waits 400 ms after the last shrink for the second draw, which comes when the picture of the tile has loaded."""
+
+
+# ---------------------------------------------------------------- text
+
+
+def build() -> str:
+    h07, h07_totals = h07_table()
+    slow, slow_sum = slow_rows()
+    h04, h04_totals = h04_rows()
+    before, after = gb_numbers(one("gb-out-orig")), gb_numbers(one("gb-out-new"))
+    unit = need(K / "s1-editor-unit/s1-editor-form-unit.out.txt").read_text(encoding="utf-8")
+    accepted = len(re.findall(r": accepted$", unit, re.M))
+    faults = len(re.findall(r": fault$", unit, re.M))
+    cases = accepted + faults
+    assert re.search(rf"all {cases} cases are right", unit), unit
+
+    NUMBERS["h04"] = {"runs": h04_totals["runs"], "late": h04_totals["late"], "latest_ms": h04_totals["latest"], "ahead": len(h04_totals["ahead"]), "same": h04_totals["same"], "new_fail": h04_totals["new_fail"]}
+    NUMBERS["h07"] = {"runs": h07_totals["runs"], "low": h07_totals["low"], "high": h07_totals["high"], "two": h07_totals["two"], "old_fail": h07_totals["old"], "new_fail": h07_totals["new"]}
+    NUMBERS["h07_slow"] = {key: slow_sum[key] for key in ("shipped_runs", "shipped_fail", "long_runs", "long_fail", "long_low")}
+    NUMBERS["gb"] = {"before": before, "after": after}
+    NUMBERS["s1_unit"] = {"cases": cases, "accepted": accepted, "faults": faults}
+    failing = reads(need(Path("/private/tmp/final11-superseded/s2_live-firefox-H04-H07-first-run.log")))
+    more_old = sum(1 for log in logs("h07-out") if reads(log)["old"] - reads(log)["fresh"] >= 2)
+    more_rust = sum(1 for log in logs("h07-out") if reads(log)["fresh"] - reads(log)["old"] >= 2)
+    assert failing["fresh"] - failing["old"] >= 2, failing
+    text = f"""Seven checks failed in the final queue and in its reruns, on timing and not on the product. Each has a cause, a change, and runs that were made to show both. The logs are in `steadier/`. The copies of the scripts that printed the timelines are in `../scripts/`, and `steadier/instrumentation-*.diff` shows what each copy adds to the real script. A copy only prints more. It changes no check.
+
+**`S1-diff` of `s1_foundation.mjs`: the editor title in WebKit.** WebKit failed `S1-diff` on `boot auto?lang=zh-CN`. The slot `title:settings.openConfigInIde#0` held `用 cursor 打开`, and the judge expected the plain text of the table (`superseded/s1_foundation-webkit-editor-title-first-run.log`). The Rust page writes the name of the editor into that title when its info request answers. The old page does the same, at its own moment. Which page had finished when the snapshot was taken is a race. The judge now accepts the plain text, the English text, or the sentence of the language (`settings.openConfigInIdeReady`) with a name that is not empty and has no braces. If both pages hold the sentence, the names must be equal. `steadier/s1/s1-editor-form-unit.out.txt` runs the judge on {cases} cases, cut out of the real script: {accepted} forms that it accepts and {faults} faults (a template with the name not filled in, an empty name, another editor in the old page, the text of another row, the key, a sentence of another language). All {cases} are right. `s9_settings.mjs` still compares the sentence of the two pages against answers that the test controls.
+
+**`H-04` of `s2_live.mjs`: a good list read follows the return of the server.** The check looked once for the answer to the list read, right after its poll saw the badge turn to connected. The page asks for the list when the stream opens, so the answer and the badge come within a few tens of milliseconds of each other, and the poll steps by 50 ms. Firefox failed the check once in the final queue (`none` in `superseded/s2_live-firefox-H04-H07-first-run.log`). The check now waits up to 5 s for the answer. `steadier/h04/` has {h04_totals['runs']} runs of the `offline` section. The table gives the time of the check that saw the badge and the time of the answer, both counted from the start of the server.
+
+{h04}
+
+In {len(h04_totals['ahead'])} of {h04_totals['runs']} runs the answer was in before the poll saw the badge, by {min(h04_totals['ahead'])} to {max(h04_totals['ahead'])} ms. In {plural(h04_totals['same'], 'run')} both came in the same millisecond. In {plural(h04_totals['late'], 'run')} the answer came after the badge, by {h04_totals['latest']} ms ({'; '.join(h04_totals['groups'])}). The old check fails in that last case, and it failed once in the final queue. So the margin of the old check was a few milliseconds in some runs and negative in one. The shipped check passed in {h04_totals['runs'] - h04_totals['new_fail']} of {h04_totals['runs']}.
+
+**`H-07` of `s2_live.mjs`: each page reads the list a few times after the replay.** Both pages read the list when the stream opens and when the gap warning comes, and once more after the replay, through one timer of 80 ms that each event starts again. How the 63 replayed events reach a page differs from run to run, so the number of reads of a page differs too. The check also required the two counts to be within 1 of each other. Firefox failed it once in the final queue (`{{"fresh":3,"old":1}}`). A difference of 2 is not a defect, because both pages use the same timer and only the arrival of the events differs. The check now asks only that each page reads 1 to 4 times, which is what it asked before for each page alone. `steadier/h07-normal/` has {h07_totals['runs']} runs of the `evicted` section against the real oracle.
+
+{h07}
+
+Each page read between {h07_totals['low']} and {h07_totals['high']} times. The counts differ by 2 in {h07_totals['two']} of these runs, and in {more_old} of them the old page read more. In the run of the final queue that failed, the Rust page read {failing['fresh']} times and the old page {failing['old']}. So the difference goes both ways. The old rule failed in {h07_totals['old']} of {h07_totals['runs']} runs and the shipped rule in {h07_totals['new']}.
+
+A check that cannot fail proves nothing, so there is a control for the part that stays. The copy of the script in `steadier/h07-slow-replay/` makes the proxy hand out each event of the stream 100 ms after the one before, so that the timer of 80 ms cannot join them and a page reads about once for each event that asks for a read.
+
+{slow}
+
+With the window of the shipped check (2 s) the control fails in {slow_sum['shipped_fail']} of {slow_sum['shipped_runs']} runs. The run that passes read 3 and 4 times. That window holds only the first 2 s of a replay that takes about 6 s, so a count in it is a lower bound. With a window of 9 s the control fails in {slow_sum['long_fail']} of {slow_sum['long_runs']} runs, with at least {slow_sum['long_low']} reads in each page. So the count follows the reads, and a page that reads at each event fails the check.
+
+**`g_page_b.mjs`: the limit of the route that activates a task.** WebKit counted 3 errors in K-02 for `g_page_b.mjs` in the final queue: a 429 on `/api/tasks/gb-sub-rust/activate`, `Activate task failed: rate_limit_exceeded`, and a 500 on `/api/tasks/gb-one/submit` (`superseded/g_page_b-webkit-activation-limit-first-run.log`). Both pages post an activation at each click on a tab, also on the tab that is already active. The `tabs` section clicks 6 times for each page and cell, which makes {before['total'] - 2} clicks for its 5 cells and 2 pages, and the oracle lets that route answer 60 calls in a wall-clock minute. `submit` followed in the same minute. So the calls after the 60th got 429, the Rust page stayed on the task that it had, and its send went to a task of the other section. Whether a run crossed the limit depended on the second at which `tabs` began, so many runs passed. The earlier broad allowances had hidden the lines, and the narrower ones of round 10 showed them.
+
+To show the cause without luck, a copy of the script waits for the start of a window of the oracle and then runs `tabs` and `submit` (`steadier/g_page_b/`). The original script made {before['total']} activations in one minute, {before['refused']} were answered 429, {before['passed']} of {before['checks']} checks passed, and K-02 counted {before['errors']} errors. The fixed script made {after['total']} activations over two windows, {after['refused']} were answered 429, {after['passed']} of {after['checks']} checks passed, and K-02 counted {after['errors']} errors. The change has three parts. `submit` runs on a server of its own, so it has its own counters. `tabs` reads `x-ratelimit-remaining` and `x-ratelimit-reset` from the answers and waits for the next window when the calls left would not cover the next page and cell. A new check (`r734`) states that each page shows a task of its own section before the send, so the section cannot pass on a task that it did not mean to use. `tools/browser/README.md` tells the author of another script to count the clicks the same way."""
+    return text + "\n\n" + sign_in_text() + "\n\n" + d30_text() + "\n\n" + focus_reads_text() + "\n\n" + strip_text()
+
+
+def instrumentation_diffs() -> None:
+    import difflib
+
+    pairs = {
+        "instrumentation-s2_live.diff": (K / "s2_live.before-h07.mjs", K / "instr/tools/browser/s2_live_instr.mjs"),
+        "instrumentation-s2_live-slow.diff": (K / "instr/tools/browser/s2_live_instr.mjs", K / "instr/tools/browser/s2_live_slow.mjs"),
+        "instrumentation-s2_live-slow-long.diff": (K / "instr/tools/browser/s2_live_slow.mjs", K / "instr/tools/browser/s2_live_slow2.mjs"),
+        "instrumentation-g_page_b.diff": (K / "g_page_b.before-patch.mjs", K / "instr/tools/browser/g_page_b_instr.mjs"),
+        "instrumentation-g_page_b-fixed.diff": (K / "instr/tools/browser/g_page_b_new.mjs", K / "instr/tools/browser/g_page_b_new_instr.mjs"),
+        "instrumentation-s2_live-signin.diff": (ROOT / "tools/browser/s2_live.mjs", K / "instr/tools/browser/s2_live_warn.mjs"),
+        "instrumentation-s2_live-signin-first.diff": (K / "s2_live.before-flip.mjs", K / "instr/tools/browser/s2_live_warn_first.mjs"),
+        "instrumentation-s2_live-signin-polls.diff": (K / "instr/tools/browser/s2_live_warn2_base.mjs", K / "instr/tools/browser/s2_live_warn2.mjs"),
+        "instrumentation-s5_composer-probe.diff": (K / "s5-original.mjs", K / "instr/tools/browser/s5_composer_lag.mjs"),
+        "instrumentation-s5_composer-reads-at-once.diff": (K / "instr/tools/browser/s5_short_control.mjs", K / "instr/tools/browser/s5_short_fixed2.mjs"),
+        "instrumentation-g_page_a-reads-at-once.diff": (K / "instr/tools/browser/g_page_a_short_control.mjs", K / "instr/tools/browser/g_page_a_short_fixed.mjs"),
+        "instrumentation-g_page_a-first-to-final.diff": (K / "instr/tools/browser/g_page_a_short_first.mjs", K / "instr/tools/browser/g_page_a_short_fixed.mjs"),
+        "instrumentation-s6_images-reads-at-once.diff": (K / "instr/tools/browser/s6_short_control.mjs", K / "instr/tools/browser/s6_short_fixed.mjs"),
+        "instrumentation-s6_images-strip-fix.diff": (K / "s6_720da231.mjs", K / "s6_5402a2f0.mjs"),
+        "instrumentation-s6_images-strip-probe.diff": (K / "s6_720da231.mjs", K / "instr/tools/browser/s6_strip_probe.mjs"),
+        "instrumentation-s6_images-strip-late.diff": (K / "s6_720da231.mjs", K / "instr/tools/browser/s6_strip_late_original.mjs"),
+        "instrumentation-s6_images-strip-late-fixed.diff": (K / "s6_5402a2f0.mjs", K / "instr/tools/browser/s6_strip_late_fixed.mjs"),
+        "instrumentation-s6_images-strip-control.diff": (K / "s6_5402a2f0.mjs", K / "instr/tools/browser/s6_strip_control.mjs"),
+        "instrumentation-s6_images-strip-probe-fixed.diff": (K / "s6_5402a2f0.mjs", K / "instr/tools/browser/s6_strip_probe_fixed.mjs"),
+        "instrumentation-s6_images-raf-trace.diff": (K / "s6_720da231.mjs", K / "instr/tools/browser/s6_raf_trace.mjs"),
+        "instrumentation-s6_images-anim-probe.diff": (K / "s6_720da231.mjs", K / "instr/tools/browser/s6_anim_probe.mjs"),
+        "instrumentation-s6_images-swap.diff": (K / "swap-base.mjs", K / "instr/tools/browser/s6_swap_trace.mjs"),
+        "instrumentation-s6_images-beat.diff": (K / "beat-base.mjs", K / "instr/tools/browser/s6_beat.mjs"),
+    }
+    # The copy that the hunts of the final design ran must be the one that the generator makes from the shipped script.
+    import subprocess
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as folder:
+        fresh = Path(folder) / "s2_live_warn.mjs"
+        subprocess.run([sys.executable, str(K / "mk-s2-warn.py"), str(ROOT / "tools/browser/s2_live.mjs"), str(fresh)], check=True, capture_output=True)
+        if fresh.read_bytes() != need(K / "instr/tools/browser/s2_live_warn.mjs").read_bytes():
+            raise SystemExit("the hunting copy of the final design is not made from the shipped s2_live.mjs: run the hunts again")
+    # The copies of the D-30 hunt must be the ones that the generators make from the script of HEAD before the change
+    # and from the shipped script, and the script of HEAD must be the one of the commit that the text names.
+    original = subprocess.run(["git", "-C", str(ROOT), "show", f"{ORIGINAL_READ_COMMIT}:tools/browser/s5_composer.mjs"], check=True, capture_output=True).stdout
+    if original != need(K / "s5-original.mjs").read_bytes():
+        raise SystemExit(f"s5-original.mjs is not tools/browser/s5_composer.mjs of {ORIGINAL_READ_COMMIT}")
+    with tempfile.TemporaryDirectory() as folder:
+        for generator, source, expected, extra in (
+            ("mk-s5-lag.py", K / "s5-original.mjs", K / "instr/tools/browser/s5_composer_lag.mjs", []),
+            ("mk-s5-short.py", K / "s5-original.mjs", K / "instr/tools/browser/s5_short_control.mjs", []),
+            ("mk-s5-short.py", K / "s5-v1.mjs", K / "instr/tools/browser/s5_short_fixed.mjs", []),
+            ("mk-s5-short.py", ROOT / "tools/browser/s5_composer.mjs", K / "instr/tools/browser/s5_short_fixed2.mjs", []),
+            ("mk-s5-short.py", K / "s5-original.mjs", K / "instr/tools/browser/s5_open_control.mjs", ["open"]),
+            ("mk-s5-short.py", ROOT / "tools/browser/s5_composer.mjs", K / "instr/tools/browser/s5_open_fixed2.mjs", ["open"]),
+        ):
+            fresh = Path(folder) / expected.name
+            subprocess.run([sys.executable, str(K / generator), str(source), str(fresh), *extra], check=True, capture_output=True)
+            if fresh.read_bytes() != need(expected).read_bytes():
+                raise SystemExit(f"{expected.name} is not made by {generator} from {source}: run the hunts again")
+    # The copies of the g_page_a and s6 hunts, the same way.
+    for relative, copy_name in (("tools/browser/g_page_a.mjs", "g_page_a_head.mjs"), ("tools/browser/s6_images.mjs", "s6_head.mjs")):
+        original = subprocess.run(["git", "-C", str(ROOT), "show", f"{ORIGINAL_READ_COMMIT}:{relative}"], check=True, capture_output=True).stdout
+        if original != need(K / copy_name).read_bytes():
+            raise SystemExit(f"{copy_name} is not {relative} of {ORIGINAL_READ_COMMIT}")
+    with tempfile.TemporaryDirectory() as folder:
+        first_source = Path(folder) / "g_page_a.first-change.mjs"
+        subprocess.run([sys.executable, str(K / "mk-gpa-first.py"), str(ROOT / "tools/browser/g_page_a.mjs"), str(first_source)], check=True, capture_output=True)
+        for generator, source, expected in (
+            ("mk-gpa-short.py", K / "g_page_a_head.mjs", K / "instr/tools/browser/g_page_a_short.mjs"),
+            ("mk-gpa-short2.py", K / "g_page_a_head.mjs", K / "instr/tools/browser/g_page_a_short_control.mjs"),
+            ("mk-gpa-short2.py", first_source, K / "instr/tools/browser/g_page_a_short_first.mjs"),
+            ("mk-gpa-short2.py", ROOT / "tools/browser/g_page_a.mjs", K / "instr/tools/browser/g_page_a_short_fixed.mjs"),
+            ("mk-s6-short.py", K / "s6_head.mjs", K / "instr/tools/browser/s6_short_control.mjs"),
+            # The modal hunt ran on the script of the commit before the observer of the strip section.
+            ("mk-s6-short.py", K / "s6_720da231.mjs", K / "instr/tools/browser/s6_short_fixed.mjs"),
+        ):
+            fresh = Path(folder) / expected.name
+            subprocess.run([sys.executable, str(K / generator), str(source), str(fresh)], check=True, capture_output=True)
+            if fresh.read_bytes() != need(expected).read_bytes():
+                raise SystemExit(f"{expected.name} is not made by {generator} from {source}: run the hunts again")
+    # The hunts of D-09 ran on the script of STRIP_ORIGINAL (the text before the observer) and on the script of STRIP_FIX.
+    for commit, copy_name in ((STRIP_ORIGINAL, "s6_720da231.mjs"), (STRIP_FIX, "s6_5402a2f0.mjs")):
+        shipped = subprocess.run(["git", "-C", str(ROOT), "show", f"{commit}:tools/browser/s6_images.mjs"], check=True, capture_output=True).stdout
+        if not (K / copy_name).exists():
+            (K / copy_name).write_bytes(shipped)
+        if shipped != (K / copy_name).read_bytes():
+            raise SystemExit(f"{copy_name} is not tools/browser/s6_images.mjs of {commit}")
+    with tempfile.TemporaryDirectory() as folder:
+        trace_base = Path(folder) / "trace-base.mjs"
+        subprocess.run([sys.executable, str(K / "mk-s6-raf-trace.py"), str(K / "s6_720da231.mjs"), str(trace_base)], check=True, capture_output=True)
+        if trace_base.read_bytes() != need(K / "swap-base.mjs").read_bytes() or trace_base.read_bytes() != need(K / "beat-base.mjs").read_bytes():
+            raise SystemExit("the base of the swap and beat copies is not made by mk-s6-raf-trace.py from the script of STRIP_ORIGINAL")
+        for generator, source, expected in (
+            ("mk-s6-strip-probe.py", K / "s6_720da231.mjs", K / "instr/tools/browser/s6_strip_probe.mjs"),
+            ("mk-s6-strip-late.py", K / "s6_720da231.mjs", K / "instr/tools/browser/s6_strip_late_original.mjs"),
+            ("mk-s6-raf-trace.py", K / "s6_720da231.mjs", K / "instr/tools/browser/s6_raf_trace.mjs"),
+            ("mk-s6-anim-probe.py", K / "s6_720da231.mjs", K / "instr/tools/browser/s6_anim_probe.mjs"),
+            ("mk-s6-swap.py", trace_base, K / "instr/tools/browser/s6_swap_trace.mjs"),
+            ("mk-s6-beat.py", trace_base, K / "instr/tools/browser/s6_beat.mjs"),
+            ("mk-s6-strip-late.py", K / "s6_5402a2f0.mjs", K / "instr/tools/browser/s6_strip_late_fixed.mjs"),
+            ("mk-s6-strip-control.py", K / "s6_5402a2f0.mjs", K / "instr/tools/browser/s6_strip_control.mjs"),
+            ("mk-s6-strip-probe-fixed.py", K / "s6_5402a2f0.mjs", K / "instr/tools/browser/s6_strip_probe_fixed.mjs"),
+        ):
+            fresh = Path(folder) / expected.name
+            subprocess.run([sys.executable, str(K / generator), str(source), str(fresh)], check=True, capture_output=True)
+            if fresh.read_bytes() != need(expected).read_bytes():
+                raise SystemExit(f"{expected.name} is not made by {generator} from {source}: run the hunts again")
+    for name, (before, after) in pairs.items():
+        diff = "".join(
+            difflib.unified_diff(
+                need(before).read_text(encoding="utf-8").splitlines(keepends=True),
+                need(after).read_text(encoding="utf-8").splitlines(keepends=True),
+                fromfile=before.name,
+                tofile=after.name,
+            )
+        )
+        if not DRY:
+            (OUT / name).write_text(diff, encoding="utf-8")
+
+
+def main() -> None:
+    text = build()
+    if DRY:
+        instrumentation_diffs()  # the provenance checks run in a dry run too
+        print(text)
+        print(json.dumps(NUMBERS, indent=2))
+        return
+    OUT.mkdir(parents=True, exist_ok=True)
+    copy("h07-out", "h07-normal")
+    # The three runs of the slow control share one folder, so that the table above can name it once.
+    slow_folder = OUT / "h07-slow-replay"
+    slow_folder.mkdir(parents=True, exist_ok=True)
+    for directory, tag in (("h07-slow", "a"), ("h07-slow-b", "b"), ("h07-slow-long", "long")):
+        for log in logs(directory):
+            shutil.copy2(log, slow_folder / f"{tag}-{log.name}")
+    copy("h04-out", "h04")
+    (OUT / "g_page_b").mkdir(parents=True, exist_ok=True)
+    for log in logs("gb-out-new"):
+        shutil.copy2(log, OUT / "g_page_b" / ("fixed-" + log.name))
+    for log in logs("gb-out-orig"):
+        shutil.copy2(log, OUT / "g_page_b" / ("original-" + log.name))
+    s1 = OUT / "s1"
+    s1.mkdir(parents=True, exist_ok=True)
+    for name in ("s1-editor-form-unit.mjs", "s1-editor-form-unit.out.txt"):
+        shutil.copy2(need(K / "s1-editor-unit" / name), s1 / name)
+    d30 = OUT / "d30-focus"
+    for _engine, _label, path, target in D30_PROBES:
+        (d30 / "probe").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(need(K / path), d30 / "probe" / target)
+    (d30 / "own-waits").mkdir(parents=True, exist_ok=True)
+    for tag, pattern in (("quiet", "firefox-code-quiet-*.log"), ("busy32", "firefox-code-load-*.log")):
+        for log in sorted(need(K / "s5-lag-out").glob(pattern), key=run_number):
+            shutil.copy2(log, d30 / "own-waits" / f"{tag}-{run_number(log)}.log")
+    numbers: dict[str, int] = {}
+    for path, condition, engine, script, directories, prefix in D30_SERIES:
+        folder = d30 / "reads-at-once" / f"{path}-{'busy48' if 'busy' in condition else 'quiet'}-{engine.lower()}"
+        folder.mkdir(parents=True, exist_ok=True)
+        label = script.replace(" ", "-")
+        for number, log in enumerate(d30_logs(directories, prefix), 1):
+            shutil.copy2(log, folder / f"{label}-{number}.log")
+    shutil.copy2(need(K / "s5-v1.mjs"), OUT / "s5_composer.first-change.mjs.txt")
+    gpa = d30 / "g_page_a"
+    (gpa / "five-reads-at-once").mkdir(parents=True, exist_ok=True)
+    for engine in GPA_FIRST_EXPOSURE:
+        shutil.copy2(need(K / "gpa-short-out" / f"{engine}-ime,focus-quiet-1.log"), gpa / "five-reads-at-once" / f"{engine}-1.log")
+    for script, engine, directories, prefix in GPA_SERIES:
+        folder = gpa / "reads-at-once" / f"{script.replace(' ', '-')}-{engine.lower()}"
+        folder.mkdir(parents=True, exist_ok=True)
+        for number, log in enumerate(series_logs(GPA_DIR, directories, prefix), 1):
+            shutil.copy2(log, folder / f"{number}.log")
+    import subprocess
+
+    subprocess.run([sys.executable, str(K / "mk-gpa-first.py"), str(ROOT / "tools/browser/g_page_a.mjs"), str(gpa / "first-change.mjs.txt")], check=True, capture_output=True)
+    for condition, script, engine, directories, prefix in S6_SERIES:
+        folder = d30 / "s6_images" / "reads-at-once" / f"{'busy48' if 'busy' in condition else 'quiet'}-{script}-{engine.lower()}"
+        folder.mkdir(parents=True, exist_ok=True)
+        for number, log in enumerate(series_logs(S6_DIR, directories, prefix), 1):
+            shutil.copy2(log, folder / f"{number}.log")
+    d09 = OUT / "d09-strip"
+    d09.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(need(STRIP_NATURAL), d09 / "natural-failure-chromium.log")
+    for directory, target in STRIP_COPIES:
+        folder = d09 / target
+        folder.mkdir(parents=True, exist_ok=True)
+        for log in logs(directory):
+            shutil.copy2(log, folder / log.name)
+    signin = OUT / "h11-signin"
+    for directory, target, tag in (
+        ("warn-out2", "before-firefox", "a-"),
+        ("warn-out3", "before-firefox", "b-"),
+        ("warn-out4", "first-change-hunt-webkit", ""),
+        ("after-out", "first-change-real", ""),
+        ("warn-out5", "final-hunt", ""),
+        ("final-signin-out", "final-real", ""),
+    ):
+        folder = signin / target
+        folder.mkdir(parents=True, exist_ok=True)
+        for log in logs(directory):
+            shutil.copy2(log, folder / (tag + log.name))
+    shutil.copy2(need(K / "s2_live.before-flip.mjs"), signin / "s2_live.first-change.mjs.txt")
+    instrumentation_diffs()
+    (K / "steadier.md").write_text(text + "\n", encoding="utf-8")
+    (K / "steadier-numbers.json").write_text(json.dumps(NUMBERS, indent=2) + "\n", encoding="utf-8")
+    print("wrote", K / "steadier.md", "and", OUT)
+
+
+main()

@@ -1,0 +1,29 @@
+0.4s task: 200
+8.2s 20 pages open
+68.2s streams 20, open 20, ended 0, console lines 0
+128.2s streams 20, open 20, ended 0, console lines 0
+188.2s streams 20, open 20, ended 0, console lines 0
+248.2s streams 20, open 20, ended 0, console lines 0
+308.3s streams 20, open 20, ended 0, console lines 0
+368.3s streams 20, open 20, ended 0, console lines 0
+428.3s streams 20, open 20, ended 0, console lines 0
+488.3s streams 20, open 20, ended 0, console lines 0
+548.3s streams 20, open 20, ended 0, console lines 0
+608.3s streams 20, open 20, ended 0, console lines 0
+668.3s streams 20, open 20, ended 0, console lines 0
+728.4s streams 20, open 20, ended 0, console lines 0
+788.4s streams 20, open 20, ended 0, console lines 0
+848.4s streams 20, open 20, ended 0, console lines 0
+908.4s streams 20, open 20, ended 0, console lines 0
+968.4s streams 20, open 20, ended 0, console lines 0
+1028.5s streams 20, open 20, ended 0, console lines 0
+1088.5s streams 20, open 20, ended 0, console lines 0
+1148.5s streams 20, open 20, ended 0, console lines 0
+1208.5s streams 20, open 20, ended 0, console lines 0
+1268.5s streams 20, open 20, ended 0, console lines 0
+1328.5s streams 20, open 20, ended 0, console lines 0
+1328.5s end of the run
+1328.5s final: streams 20, open 20, ended 0
+1328.5s pages with an interruption line: 0 of 20
+1329.4s ORACLE EXITED code 0 signal null
+exit 0

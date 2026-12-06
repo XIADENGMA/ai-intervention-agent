@@ -1,29 +1,29 @@
-oracle on http://127.0.0.1:52884, static copy on http://127.0.0.1:52889, wasm version d6a14c74a666
+oracle on http://127.0.0.1:62047, static copy on http://127.0.0.1:62053, wasm version d6a14c74a666
 [chromium] A-04 pass  no console error or warning at load  ({"problems":[],"errors":[],"failed":[]})
 [chromium] S1-boot pass  the page starts and says which inits ran  ([aiia] started: foundation, live, tabs, submit, composer-widgets, images, description, notifications, settings, theme, tri-state, shortcut-help, animations)
 [chromium] S1-boot pass  no error screen
 [chromium] A-02 pass  Els::bind() finds every id of its table  (137 bound, 0 absent: )
 [chromium] A-02 pass  every id that is not bound has a reason  (masterBg: SVG gradient of the logo, painted through `url(#masterBg)`; no script reads it | aiFluidCore: SVG gradient of the logo, painted through `url(#aiFluidCore)`; no script reads it | interventionControl: SVG gradient of the logo, painted through `url(#interventionControl)`; no script reads it | aiShape: SVG path of the logo, drawn by the SVG itself; no script reads it | option-0: the checkbox of one option of a task; the page makes one for each option, as the old page does | option-1: the checkbox of one option of a task; the page makes one for each option, as the old page does)
 [chromium] S1-loader pass  boot.js, app.js and app_bg.wasm come with the same ?v=  (/static/js/wasm/boot.js?v=d6a14c74a666 /static/js/wasm/app.js?v=d6a14c74a666 /static/js/wasm/app_bg.wasm?v=d6a14c74a666)
-[chromium] S1-net pass  the page calls only the paths of api-usage.md  (30 documented calls, 9 made, strays: none)
+[chromium] S1-net pass  the page calls only the paths of api-usage.md  (30 documented calls, 11 made, strays: none)
 [chromium] S1-net pass  boot fetches the English table once and nothing else  (/static/locales/en.json?v=96319534)
 [chromium] S1-lang pass  boot sets <html lang>, dir and the offline key  ({"lang":"en","dir":"ltr","stored":"en"})
 [chromium] S1-lang pass  boot writes <html lang> and dir into a shell that has none  ({"lang":"en","dir":"ltr"})
-[chromium] A-10 pass  task page, success: a toast shows within a frame  (shown at 49 ms (the style change at 49 ms, the first sample at 52 ms))
-[chromium] A-10 pass  task page, success: the toast hides after 1.8 s  (hidden at 1877 ms)
+[chromium] A-10 pass  task page, success: a toast shows within a frame  (shown at 4 ms (the style change at 4 ms, the first sample at 44 ms))
+[chromium] A-10 pass  task page, success: the toast hides after 1.8 s  (hidden at 1953 ms)
 [chromium] A-09 pass  the pill has role=status, aria-live=polite, one element, in <body>  ({"role":"status","live":"polite","parent":"BODY","count":1,"text":"Saved"})
 [chromium] A-10 pass  task page, success: no inline text
 [chromium] A-10 pass  task page, warning: the same pill shows the new text for 1.8 s
 [chromium] A-10 pass  task page, info: shows nowhere
-[chromium] A-10 pass  task page, error: inline in #status-message, hides after 10 s  (shown 0 hidden 10208 class status-message status-error)
-[chromium] A-11 pass  settings open, success: toast, hides after 1.8 s  (hidden at 1844)
-[chromium] A-11 pass  settings open, error: toast, hides after 6 s  (hidden at 6143)
+[chromium] A-10 pass  task page, error: inline in #status-message, hides after 10 s  (shown 0 hidden 10276 class status-message status-error)
+[chromium] A-11 pass  settings open, success: toast, hides after 1.8 s  (hidden at 1933)
+[chromium] A-11 pass  settings open, error: toast, hides after 6 s  (hidden at 6149)
 [chromium] A-04 pass  no console error or warning while the statuses ran on the task page  ([])
 [chromium] A-10 pass  waiting page, success: inline in #no-content-status-message with the class of the kind  (class status-message status-success)
-[chromium] A-10 pass  waiting page, success: hides after 3000 ms or so  (hidden at 3117)
+[chromium] A-10 pass  waiting page, success: hides after 3000 ms or so  (hidden at 3099)
 [chromium] A-10 pass  waiting page, warning: inline in #no-content-status-message with the class of the kind  (class status-message status-warning)
-[chromium] A-10 pass  waiting page, warning: hides after 5000 ms or so  (hidden at 5100)
-[chromium] A-10 pass  waiting page, error: hides after 10 s  (hidden at 10167)
+[chromium] A-10 pass  waiting page, warning: hides after 5000 ms or so  (hidden at 5107)
+[chromium] A-10 pass  waiting page, error: hides after 10 s  (hidden at 10135)
 [chromium] A-10 pass  waiting page, info: stays
 [chromium] A-11 pass  paste dialog open on the waiting page, warning: toast, not inline
 [chromium] A-04 pass  no console error or warning while the statuses ran on the waiting page  ([])
@@ -69,5 +69,8 @@ oracle on http://127.0.0.1:52884, static copy on http://127.0.0.1:52889, wasm ve
 [chromium] S1-diff pass  switch to en: 183 of 186 translated slots are identical in the old page and the Rust page  (3 are rewritten later by old scripts of other slices: text:settings.detecting, title:settings.openConfigInIde)
 [chromium] S1-diff pass  switch to auto: 184 of 186 translated slots are identical in the old page and the Rust page  (2 are rewritten later by old scripts of other slices: text:settings.detecting)
 
-67 of 67 checks pass. Report: /private/tmp/reg-runs-s1-chromium/chromium/s1_foundation/report.json
+67 of 67 checks pass. Report: /private/tmp/final11-chromium/chromium/s1_foundation/report.json
+K-02 allowed x1 (the broken section serves a page that cannot start, on purpose): error: [aiia] The page could not start, because its HTML does not match the code. # required ids are missing: feedback-text, submit-btn `close-btn` should be HtmlButtonElement and is <div>
+K-02 allowed x1 (the section no-wasm cuts the file of the page code on purpose): error: Failed to load resource: net::ERR_FAILED @ /static/js/wasm/app_bg.wasm?v=d#a#c#a#
+K-02 allowed x1 (the section no-wasm cuts the file of the page code on purpose): error: [aiia] the page code did not load TypeError: Failed to fetch at window.fetch (<anonymous>:#:#) at __wbg_init_once (http://#.#.#.#:#/static/js/wasm/app.js?v=d#a#c#a#:#:#) at Module.__wbg_init (http://#.#.#.#:#/static/js/wasm/app.js?v=d#a#c#a#:#:#) at htt
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 3 lines allowed; 16 Rust pages

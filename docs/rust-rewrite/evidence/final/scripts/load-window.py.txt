@@ -1,0 +1,61 @@
+# original first line: #!/usr/bin/env python3
+"""The load of the machine while a run was going, from the record that `top` wrote during a pass.
+
+usage: load-window.py <record> <start HH:MM:SS> <window label=HH:MM:SS-HH:MM:SS>...
+
+<record> is the file of `top -l N -s 20 -n 0 | rg "^(Load Avg|CPU usage)"`. It has no clock, so the time of each sample is
+rebuilt: the first sample was taken at <start>, the last one was written at the modification time of the file, and the
+samples in between are evenly spaced (about 20.3 s). The error of a time is a few seconds. For each window the script prints
+the number of samples and the lowest, median and highest 1-minute load average, and the lowest idle share of the CPU.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import statistics
+import sys
+from pathlib import Path
+
+
+def parse(record: Path) -> list[tuple[float, float]]:
+    lines = record.read_text().splitlines()
+    samples: list[tuple[float, float]] = []
+    i = 0
+    while i + 1 < len(lines):
+        if lines[i].startswith("CPU usage") and lines[i + 1].startswith("Load Avg"):
+            idle = float(lines[i].split(",")[2].split("%")[0])
+            load = float(lines[i + 1].split(":")[1].split(",")[0])
+            samples.append((load, idle))
+            i += 2
+        else:
+            i += 1
+    return samples
+
+
+def clock(text: str, day: dt.date) -> dt.datetime:
+    return dt.datetime.combine(day, dt.datetime.strptime(text, "%H:%M:%S").time())
+
+
+def main() -> None:
+    record = Path(sys.argv[1])
+    samples = parse(record)
+    mtime = dt.datetime.fromtimestamp(record.stat().st_mtime)
+    start = clock(sys.argv[2], mtime.date())
+    step = (mtime - start).total_seconds() / (len(samples) - 1)
+    print(f"{len(samples)} samples from {start:%H:%M:%S} to {mtime:%H:%M:%S}, one every {step:.1f} s")
+    for spec in sys.argv[3:]:
+        label, span = spec.rsplit("=", 1)
+        a, b = span.split("-")
+        lo, hi = clock(a, mtime.date()), clock(b, mtime.date())
+        inside = [(load, idle) for k, (load, idle) in enumerate(samples) if lo <= start + dt.timedelta(seconds=k * step) <= hi]
+        if not inside:
+            print(f"{label}: no sample between {a} and {b}")
+            continue
+        loads = [load for load, _ in inside]
+        print(
+            f"{label}: {len(inside)} samples between {a} and {b}; load average (1 min) lowest {min(loads):.1f}, median {statistics.median(loads):.1f}, "
+            f"highest {max(loads):.1f}; lowest idle share of the CPU {min(idle for _, idle in inside):.0f}%"
+        )
+
+
+main()

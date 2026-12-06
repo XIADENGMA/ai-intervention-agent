@@ -1,4 +1,4 @@
-binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d6a14c74a666, oracle http://127.0.0.1:63376, proxy http://127.0.0.1:63380
+binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d6a14c74a666, oracle http://127.0.0.1:63244, proxy http://127.0.0.1:63248
 [chromium] S1b-files pass  boot.js: the identity answer is the file of the build  (status 200, 1698 bytes)
 [chromium] S1b-files pass  boot.js: Content-Type is application/javascript (with the charset of the scripts)  (application/javascript; charset=utf-8)
 [chromium] S1b-files pass  boot.js: nosniff, one year and immutable with ?v=, Vary names Accept-Encoding  (public, max-age=31536000, immutable | Accept-Encoding, Origin)
@@ -44,7 +44,7 @@ binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d
 [chromium] S1b-page pass  en: app.js comes as br  (br)
 [chromium] S1b-page pass  en: app_bg.wasm is 200 with the right type and cache header  (200 application/wasm public, max-age=31536000, immutable)
 [chromium] S1b-page pass  en: app_bg.wasm comes as br  (br)
-[chromium] S1b-page pass  en: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"DtznsbDIsmCadLnDOcKZlg"}])
+[chromium] S1b-page pass  en: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"10BSlOrgOypof5s2XHRgAA"}])
 [chromium] S1b-page pass  en: none of the old project scripts is requested
 [chromium] S1b-page pass  en: both pages show the waiting card within 10 s  (both did)
 [chromium] S1b-page pass  en: the text of the page equals the page behind the proxy  (124 characters)
@@ -60,7 +60,7 @@ binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d
 [chromium] S1b-page pass  zh-CN: app.js comes as br  (br)
 [chromium] S1b-page pass  zh-CN: app_bg.wasm is 200 with the right type and cache header  (200 application/wasm public, max-age=31536000, immutable)
 [chromium] S1b-page pass  zh-CN: app_bg.wasm comes as br  (br)
-[chromium] S1b-page pass  zh-CN: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"6kxy-mCuBfUo-Bi8IZMllg"}])
+[chromium] S1b-page pass  zh-CN: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"8F6lyS8w_fXrxf0ENtdBtw"}])
 [chromium] S1b-page pass  zh-CN: none of the old project scripts is requested
 [chromium] S1b-page pass  zh-CN: both pages show the waiting card within 10 s  (both did)
 [chromium] S1b-page pass  zh-CN: the text of the page equals the page behind the proxy  (62 characters)
@@ -76,7 +76,7 @@ binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d
 [chromium] S1b-page pass  zh-TW: app.js comes as br  (br)
 [chromium] S1b-page pass  zh-TW: app_bg.wasm is 200 with the right type and cache header  (200 application/wasm public, max-age=31536000, immutable)
 [chromium] S1b-page pass  zh-TW: app_bg.wasm comes as br  (br)
-[chromium] S1b-page pass  zh-TW: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"Sr-M1H30zIDTGTLlxbClYg"}])
+[chromium] S1b-page pass  zh-TW: the CSP allows the module and the loader has its nonce  ([{"src":"/static/js/wasm/boot.js?v=d6a14c74a666","nonce":"o3GcT7xeGGL248QKDg1qCQ"}])
 [chromium] S1b-page pass  zh-TW: none of the old project scripts is requested
 [chromium] S1b-page pass  zh-TW: both pages show the waiting card within 10 s  (both did)
 [chromium] S1b-page pass  zh-TW: the text of the page equals the page behind the proxy  (62 characters)
@@ -85,5 +85,5 @@ binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, build d
 [chromium] S1b-worker pass  the worker is active and controls the page
 [chromium] S1b-worker pass  the three files are in the cache of the worker  (/static/js/wasm/boot.js?v=d6a14c74a666, /static/js/wasm/app.js?v=d6a14c74a666, /static/js/wasm/app_bg.wasm?v=d6a14c74a666)
 
-85 of 85 checks pass. Report: /private/tmp/reg-runs-chromium/chromium/s1b_server/report.json
-K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 7 Rust pages
+85 of 85 checks pass. Report: /private/tmp/final11-chromium/chromium/s1b_server/report.json
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages

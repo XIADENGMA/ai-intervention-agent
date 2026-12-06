@@ -1,0 +1,41 @@
+0.2s task: 200
+4.4s page 6 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+4.4s page 6 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+4.6s page 7 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+4.6s page 7 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+4.6s page 7 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+5.4s page 11 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+5.4s page 11 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+5.7s page 12 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+5.7s page 12 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+5.7s page 12 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+6.5s page 16 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+6.5s page 16 console error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+7.1s 20 pages open
+67.1s streams 20, open 20, ended 0, console lines 12
+127.1s streams 20, open 20, ended 0, console lines 12
+187.1s streams 20, open 20, ended 0, console lines 12
+247.1s streams 20, open 20, ended 0, console lines 12
+307.2s streams 20, open 20, ended 0, console lines 12
+367.2s streams 20, open 20, ended 0, console lines 12
+427.2s streams 20, open 20, ended 0, console lines 12
+487.2s streams 20, open 20, ended 0, console lines 12
+547.2s streams 20, open 20, ended 0, console lines 12
+607.2s streams 20, open 20, ended 0, console lines 12
+667.2s streams 20, open 20, ended 0, console lines 12
+727.3s streams 20, open 20, ended 0, console lines 12
+787.3s streams 20, open 20, ended 0, console lines 12
+847.3s streams 20, open 20, ended 0, console lines 12
+907.3s streams 20, open 20, ended 0, console lines 12
+967.3s streams 20, open 20, ended 0, console lines 12
+1027.4s streams 20, open 20, ended 0, console lines 12
+1087.4s streams 20, open 20, ended 0, console lines 12
+1147.4s streams 20, open 20, ended 0, console lines 12
+1207.4s streams 20, open 20, ended 0, console lines 12
+1267.5s streams 20, open 20, ended 0, console lines 12
+1327.5s streams 20, open 20, ended 0, console lines 12
+1327.5s end of the run
+1327.5s final: streams 20, open 20, ended 0
+1327.5s pages with an interruption line: 0 of 20
+1327.6s ORACLE EXITED code 0 signal null
+exit 0

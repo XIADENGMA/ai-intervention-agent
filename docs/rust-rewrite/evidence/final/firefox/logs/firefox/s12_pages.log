@@ -1,4 +1,4 @@
-binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, oracle http://127.0.0.1:62949, Rust server http://127.0.0.1:62955
+binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, oracle http://127.0.0.1:56118, Rust server http://127.0.0.1:56137
 [firefox] J-01 pass  en offline page, stored language: same status and content type  (200 text/html; charset=utf-8 | 200 text/html; charset=utf-8)
 [firefox] J-01 pass  en offline page, stored language: same Cache-Control  (public, max-age=600 | public, max-age=600)
 [firefox] J-01 pass  en offline page, stored language: same markup as the server sent it  (16921 characters)
@@ -153,4 +153,4 @@ binary /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent, oracle 
 [firefox] J-02 pass  zh-TW new: the 429 has a Retry-After of 1 to 60 seconds  (58)
 [firefox] J-02 pass  zh-TW new: the wait text says the seconds of Retry-After  ({"status":"試得太頻繁了。請等 58 秒再試。","seconds":58})
 
-153 of 153 checks pass. Report: /private/tmp/reg-runs-firefox/firefox/s12_pages/report.json
+153 of 153 checks pass. Report: /private/tmp/final11-firefox/firefox/s12_pages/report.json

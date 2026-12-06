@@ -1,14 +1,19 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file>
+// (PLAYWRIGHT_DIR, AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says).
 // Firefox clipboard probe for D-30 ("a click on the insert button with the browser's own
 // clipboard, no permission"). It opens the old page and the Rust page with the same task, wraps
 // navigator.clipboard.readText to log how the read ends, clicks #insert-code-btn in the given
 // order and prints the hint of the dialog after 1.9 s.
 // usage: node clip.mjs [engine] [order]   order: old | rust | old-rust | rust-old | both
 import fs from "node:fs";
-import { startSite, openPage, loadPlaywright, sleep, wasmManifest } from "/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/tools/ui-dev/lib.mjs";
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { startSite, openPage, loadPlaywright, sleep, wasmManifest } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
 
 const engineName = process.argv[2] || "firefox";
 const order = process.argv[3] || "old-rust";
 const pw = loadPlaywright();
+fs.mkdirSync("/private/tmp/ff-probe", { recursive: true });
 const work = fs.mkdtempSync("/private/tmp/ff-probe/work-");
 const APP_URL = `/static/js/wasm/app.js?v=${wasmManifest().version}`;
 const TASK = { task_id: "s5-box", prompt: "# The answer box", predefined_options: ["One", "Two"] };

@@ -1,0 +1,29 @@
+--- s2_live_slow.mjs
++++ s2_live_slow2.mjs
+@@ -669,7 +669,7 @@
+     cutter.refuse = false;
+     cutter.slowMs = 100;
+     const back = await waitFor(bothConnected(both.fresh, both.old), { timeoutMs: 25000 });
+-    await sleep(2500);
++    await sleep(9500);
+     const reached = await stats();
+     const asks = { fresh: askedAfter("fresh", cutAt), old: askedAfter("old", cutAt) };
+
+@@ -680,14 +680,14 @@
+
+     const readsOf = (site) => {
+       const open = rec.responses.find((item) => item.site === site && item.path === "/api/events" && item.status === 200 && item.t >= cutAt);
+-      return open ? rec.of(site, "/api/tasks", { from: open.t - 20, method: "GET" }).filter((item) => item.t <= open.t + 2000).length : null;
++      return open ? rec.of(site, "/api/tasks", { from: open.t - 20, method: "GET" }).filter((item) => item.t <= open.t + 9000).length : null;
+     };
+     const reads = { fresh: readsOf("fresh"), old: readsOf("old") };
+     {
+       const openAt = rec.responses.find((item) => item.site === "fresh" && item.path === "/api/events" && item.status === 200 && item.t >= cutAt);
+       const openOld = rec.responses.find((item) => item.site === "old" && item.path === "/api/events" && item.status === 200 && item.t >= cutAt);
+-      const tl = (site, open) => open ? rec.requests.filter((item) => item.site === site && item.path === "/api/tasks" && item.method === "GET" && item.t >= open.t - 20 && item.t <= open.t + 2000).map((item) => item.t - open.t) : null;
+-      const st = (site, open) => open ? rec.responses.filter((item) => item.site === site && item.path === "/api/tasks" && item.t >= open.t - 20 && item.t <= open.t + 2000).map((item) => `${item.status}@${item.t - open.t}`) : null;
++      const tl = (site, open) => open ? rec.requests.filter((item) => item.site === site && item.path === "/api/tasks" && item.method === "GET" && item.t >= open.t - 20 && item.t <= open.t + 9000).map((item) => item.t - open.t) : null;
++      const st = (site, open) => open ? rec.responses.filter((item) => item.site === site && item.path === "/api/tasks" && item.t >= open.t - 20 && item.t <= open.t + 9000).map((item) => `${item.status}@${item.t - open.t}`) : null;
+       console.log("TIMELINE H-07 requests", JSON.stringify({ fresh: tl("fresh", openAt), old: tl("old", openOld), freshResp: st("fresh", openAt), oldResp: st("old", openOld), openGap: openAt && openOld ? openAt.t - openOld.t : null }));
+     }
+     const few = (count) => count !== null && count >= 1 && count <= 4;

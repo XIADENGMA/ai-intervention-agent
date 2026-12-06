@@ -1,0 +1,76 @@
+--- g_page_b.before-patch.mjs
++++ g_page_b_instr.mjs
+@@ -156,11 +156,55 @@
+     { appUrl: APP_URL, name, rest },
+   );
+
++
++// INSTRUMENT: every API call of every context that openPair makes.
++const CALLS = [];
++let CONTEXTS = 0;
++const routeOf = (url) => new URL(url).pathname.replace(/\/api\/tasks\/[^/]+/, "/api/tasks/:id");
++function hookContext(context, label) {
++  context.on("response", (response) => {
++    const url = response.url();
++    if (!url.includes("/api/")) return;
++    const headers = response.headers();
++    CALLS.push({ t: Date.now(), route: routeOf(url), method: response.request().method(), status: response.status(), limit: headers["x-ratelimit-limit"] ?? null, remaining: headers["x-ratelimit-remaining"] ?? null, label });
++  });
++}
++async function alignToWindow(offsetMs) {
++  const into = Date.now() % 60000;
++  const wait = into <= offsetMs ? offsetMs - into : 60000 - into + offsetMs;
++  console.log(`INSTRUMENT align: waiting ${wait} ms for the start of a window of the oracle`);
++  await sleep(wait);
++}
++function printCalls() {
++  const rows = new Map();
++  for (const call of CALLS) {
++    const key = `${call.method} ${call.route}`;
++    const minute = Math.floor(call.t / 60000);
++    const second = Math.floor(call.t / 1000);
++    const row = rows.get(key) ?? { minutes: new Map(), seconds: new Map(), limited: [] };
++    row.minutes.set(minute, (row.minutes.get(minute) ?? 0) + 1);
++    row.seconds.set(second, (row.seconds.get(second) ?? 0) + 1);
++    if (call.status === 429) row.limited.push(`${new Date(call.t).toISOString().slice(11, 23)} limit=${call.limit}`);
++    rows.set(key, row);
++  }
++  console.log("INSTRUMENT calls by route (count in the busiest wall-clock minute, in the busiest second, total, 429 answers):");
++  for (const [key, row] of [...rows.entries()].sort((a, b) => Math.max(...b[1].minutes.values()) - Math.max(...a[1].minutes.values()))) {
++    const total = [...row.minutes.values()].reduce((a, b) => a + b, 0);
++    const labels = { fresh: 0, old: 0 };
++    for (const call of CALLS) if (`${call.method} ${call.route}` === key && call.label in labels) labels[call.label] += 1;
++    console.log(`INSTRUMENT ${key}: minute ${Math.max(...row.minutes.values())}, second ${Math.max(...row.seconds.values())}, total ${total} (fresh ${labels.fresh}, old ${labels.old}), 429 x${row.limited.length}${row.limited.length ? " " + row.limited.join(" ") : ""}`);
++  }
++  const first = CALLS[0]?.t;
++  const activates = CALLS.filter((call) => call.route === "/api/tasks/:id/activate");
++  console.log("INSTRUMENT activate timeline (s from the first call, status, minute-window):", JSON.stringify(activates.map((call) => `${((call.t - first) / 1000).toFixed(1)}:${call.status}:${Math.floor(call.t / 60000) % 1000}`)));
++}
++
+ // A Rust page and an old page, each in a context of its own so that the caches do not mix.
+ // `patch` can change a locale file for both of them.
+ async function openPair(browser, running, { patch = null } = {}) {
+   const make = async () => {
+     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", serviceWorkers: "block" });
++    hookContext(context, CONTEXTS++ % 2 === 0 ? "fresh" : "old");
+     if (browser.browserType().name() === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+     if (patch) {
+       await context.route(/\/static\/locales\/(en|zh-CN)\.json/, async (route) => {
+@@ -872,6 +916,9 @@
+       try {
+         const run = async (name, body) => {
+           if (!wanted(name)) return;
++          if (process.env.GB_ALIGN && name === "tabs") await alignToWindow(Number(process.env.GB_ALIGN));
++          CALLS.push({ t: Date.now(), route: `SECTION ${name}`, method: "-", status: 0, limit: null, remaining: null, label: name });
++          console.log(`INSTRUMENT section ${name} starts ${new Date().toISOString().slice(11, 23)}`);
+           try {
+             await body();
+           } catch (error) {
+@@ -893,6 +940,7 @@
+       running.stop();
+     }
+   }
++  printCalls();
+   const failed = results.filter((item) => !item.pass);
+   fs.writeFileSync(OUT, JSON.stringify({ version: VERSION, results }, null, 2));
+   console.log(`\n${results.length - failed.length} of ${results.length} checks pass. Report: ${OUT}`);

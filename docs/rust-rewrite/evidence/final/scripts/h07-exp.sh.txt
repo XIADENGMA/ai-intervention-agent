@@ -1,0 +1,15 @@
+# original first line: #!/bin/zsh
+# usage: h07-exp.sh
+# Instrumented runs of the `evicted` section of s2_live (H-07, "reads the list a few times").
+R=/private/tmp/k02/run-instr.sh
+echo "== firefox quiet x8"
+zsh $R firefox evicted 8 /private/tmp/k02/h07-out quiet
+echo "== firefox load x8"
+zsh $R firefox evicted 8 /private/tmp/k02/h07-out load 6
+echo "== webkit quiet x4"
+zsh $R webkit evicted 4 /private/tmp/k02/h07-out quiet
+echo "== chromium quiet x4"
+zsh $R chromium evicted 4 /private/tmp/k02/h07-out quiet
+echo "== firefox slow replay x2 (control)"
+S2_FILE=s2_live_slow.mjs zsh $R firefox evicted 2 /private/tmp/k02/h07-slow quiet
+echo "h07-exp done"

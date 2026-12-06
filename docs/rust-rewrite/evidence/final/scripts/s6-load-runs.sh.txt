@@ -1,0 +1,10 @@
+# original first line: #!/bin/zsh
+# s6_images, section modal, the three waits after the close taken out, Firefox, 48 busy loops at nice 0.
+# Control and fixed copies alternate in three rounds of two runs each.
+cd /private/tmp/k02 || exit 2
+for round in 1 2 3; do
+  for v in control fixed; do
+    LOAD_NICE=0 S5_FILE=s6_short_$v.mjs zsh run-instr5.sh firefox modal 2 /private/tmp/k02/s6-short-out/load-$v-r$round load 48
+  done
+done
+echo "all s6 load runs done"

@@ -1,0 +1,91 @@
+--- s5-original.mjs
++++ s5_composer_lag.mjs
+@@ -801,6 +801,58 @@
+       const fresh = await openNew(context, running.site.base, served);
+       const pages = { old: old.page, new: fresh.page };
+       for (const kind of KINDS) await installPasteProbes(pages[kind]);
++      if (process.env.LAGPROBE) {
++        // Open and close the dialog of the old page by its own functions, and watch when the focus leaves the closed dialog.
++        const rounds = Number(process.env.LAGPROBE);
++        const rows = [];
++        const kinds = await pages.old.evaluate(() => [typeof window.openCodePasteModal, typeof window.closeCodePasteModal]);
++        for (let round = 0; round < rounds; round += 1) {
++          const flushed = round % 2 === 1;
++          await pages.old.evaluate(() => { window.openCodePasteModal(new Error("probe")); });
++          await sleep(150);
++          const first = await pages.old.evaluate((flush) => {
++            window.closeCodePasteModal();
++            if (flush) void document.body.offsetHeight;
++            const panel = document.getElementById("code-paste-panel");
++            const at = document.activeElement;
++            return { inside: panel.contains(at), active: at === document.body ? "body" : (at.id || at.tagName) };
++          }, flushed);
++          const began = Date.now();
++          let lag = first.inside ? null : 0;
++          for (let step = 0; step < 400 && lag === null; step += 1) {
++            const now = await pages.old.evaluate(() => document.getElementById("code-paste-panel").contains(document.activeElement));
++            if (!now) lag = Date.now() - began;
++            else await sleep(5);
++          }
++          rows.push({ round, flushedInSameTurn: flushed, insideInSameTurn: first.inside, activeInSameTurn: first.active, lagMs: lag });
++        }
++        console.log("LAGPROBE", JSON.stringify({ kinds, rows }));
++        if (process.env.LAGPROBE_ONLY) return;
++      }
++      if (process.env.RAFPROBE) {
++        // How long a frame callback and a zero timer take on each page, and what the page says about its visibility.
++        const rounds = Number(process.env.RAFPROBE);
++        const out = { old: [], new: [] };
++        const states = {};
++        for (const kind of KINDS) states[kind] = await pages[kind].evaluate(() => ({ visibility: document.visibilityState, hidden: document.hidden, focus: document.hasFocus() }));
++        for (let round = 0; round < rounds; round += 1) {
++          for (const kind of KINDS) {
++            out[kind].push(await pages[kind].evaluate(() => new Promise((resolve) => {
++              const began = performance.now();
++              const guard = setTimeout(() => resolve({ frame: null, timer: null }), 3000);
++              setTimeout(() => {
++                const timer = performance.now() - began;
++                requestAnimationFrame(() => requestAnimationFrame(() => {
++                  clearTimeout(guard);
++                  resolve({ frame: performance.now() - began, timer });
++                }));
++              }, 0);
++            })));
++          }
++        }
++        console.log("RAFPROBE", JSON.stringify({ states, out }));
++        if (process.env.LAGPROBE_ONLY) return;
++      }
+
+       // Alt+C is bound by S4 on the Rust page, and S4 has not landed. The old page gets the key.
+       const press = async (kind) => {
+@@ -817,7 +869,20 @@
+       };
+       const snapshots = async (wait = 150) => {
+         await settle(wait);
+-        return both((kind, page) => codeSnapshot(page));
++        const seen = await both((kind, page) => codeSnapshot(page));
++        globalThis.__snaps = (globalThis.__snaps || 0) + 1;
++        for (const kind of KINDS) {
++          if (seen[kind].show || !seen[kind].inside) continue;
++          const began = Date.now();
++          let lag = null;
++          for (let step = 0; step < 400 && lag === null; step += 1) {
++            await sleep(10);
++            const now = await codeSnapshot(pages[kind]);
++            if (!now.inside) lag = Date.now() - began;
++          }
++          console.log("LAG", JSON.stringify({ n: globalThis.__snaps, kind, waitedBeforeMs: wait, lagAfterSnapshotMs: lag }));
++        }
++        return seen;
+       };
+       const compare = (row, name, seen, extra = true, note = "") => {
+         const equal = same(seen.old, seen.new);
+@@ -2237,6 +2302,7 @@
+       await browser.close();
+     }
+   }
++  console.log("SNAPSHOTS", globalThis.__snaps || 0);
+   const failed = results.filter((item) => !item.pass);
+   fs.writeFileSync(OUT, JSON.stringify({ version: VERSION, results }, null, 2));
+   console.log(`\n${results.length - failed.length} of ${results.length} checks pass. Report: ${OUT}`);

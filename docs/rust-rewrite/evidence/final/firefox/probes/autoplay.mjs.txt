@@ -1,7 +1,11 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file>
+// (PLAYWRIGHT_DIR, AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says).
 // Does the engine itself write a console line when a page that nobody touched plays a sound? A plain page
 // (no code of this project) makes `new Audio(url).play()` and catches the rejection. usage: node autoplay.mjs [engine,...]
 import http from "node:http";
-import { captureConsole, loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { captureConsole, loadPlaywright } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
 
 // A 0.05 s mono 8 kHz WAV of silence, as a data URL.
 function wav() {

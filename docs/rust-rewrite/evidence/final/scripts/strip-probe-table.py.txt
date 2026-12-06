@@ -1,0 +1,39 @@
+# original first line: #!/usr/bin/env python3
+"""Print the timeline of the tile of a big picture for each run of a strip probe folder.
+
+usage: strip-probe-table.py <glob of logs> ...
+"""
+import glob, json, os, re, sys
+
+def analyze(path):
+    rows, fails = {}, []
+    for line in open(path, errors="replace"):
+        m = re.match(r"STRIP-PROBE (old|new) (\{.*\})", line)
+        if m:
+            rows[m.group(1)] = json.loads(m.group(2))
+        if " FAIL " in line:
+            fails.append(line.strip()[:150])
+    return rows, fails
+
+def number(path):
+    return int(re.search(r"-(\d+)\.log$", path).group(1))
+
+for pattern in sys.argv[1:]:
+    paths = sorted(glob.glob(pattern), key=number)
+    failing = 0
+    for path in paths:
+        rows, fails = analyze(path)
+        cells = []
+        for kind in ("old", "new"):
+            r = rows.get(kind)
+            if not r:
+                cells.append(f"{kind}: no probe line")
+                continue
+            ch = r["origin"] + r["change"]
+            spinner = None if r["spinner"] is None else r["spinner"] - r["change"]
+            thumb = None if r["thumb"] is None else r["thumb"] - r["change"]
+            sampled = r["sampledAt"] - ch
+            cells.append(f"{kind}: spinner@{spinner:.0f} thumb@{thumb:.0f} sampled@{sampled:.0f} atSample={'spinner' if r['spinnerAtSample'] else 'none'}")
+        failing += 1 if fails else 0
+        print(os.path.basename(path), " | ".join(cells), "| FAIL" if fails else "")
+    print(f"== {pattern}: {len(paths)} runs, {failing} with a failed check")

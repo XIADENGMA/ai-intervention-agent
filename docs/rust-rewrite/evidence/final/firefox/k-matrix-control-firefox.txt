@@ -200,7 +200,7 @@ firefox phone dark zh-CN closed dom=diff shot=FAIL(4.13%) log=ok tab=same
     dom: 2 differences
 firefox desktop light zh-TW waiting dom=diff shot=FAIL(2.13%) log=ok tab=same
     shot: waiting 2.13%
-    dom: 3 differences
+    dom: 2 differences
 firefox desktop dark zh-TW waiting dom=diff shot=FAIL(1.84%) log=ok tab=same
     shot: waiting 1.84%
     dom: 2 differences
@@ -311,7 +311,7 @@ toast     0/12
 closed    0/12
 all       0/108
 cells 108, pass 0, fail 108, passed only on a second run 0
-pictures and notes of the failed cells: /private/tmp/ff-runs2/work-r10-k_matrix/cells
+pictures and notes of the failed cells: /private/tmp/final11-controls-work/matrix/cells
 [firefox] K-matrix FAIL  desktop light en waiting  (shot: waiting 2.21%)
 [firefox] K-matrix FAIL  desktop dark en waiting  (shot: waiting 1.95%)
 [firefox] K-matrix FAIL  phone light en waiting  (shot: waiting 3.68%)
@@ -421,4 +421,4 @@ pictures and notes of the failed cells: /private/tmp/ff-runs2/work-r10-k_matrix/
 [firefox] K-matrix FAIL  phone light zh-TW closed  (shot: closed 4.15%)
 [firefox] K-matrix FAIL  phone dark zh-TW closed  (shot: closed 4.26%)
 
-0 of 108 checks pass. Report: /private/tmp/ff-runs2/work-r10-k_matrix/report-2026-12-05T10-16-18-783Z.json
+0 of 108 checks pass. Report: /private/tmp/final11-controls-work/matrix/report-2026-12-06T08-56-53-417Z.json

@@ -1,7 +1,7 @@
 [chromium] A-06 pass  the Rust page: the stored dark theme is on <html> at DOMContentLoaded  ({"theme":"dark","rootBackground":"rgba(0, 0, 0, 0)","bodyBackground":"rgb(31, 30, 29)","colorScheme":"normal","meta":"#D97757"})
 [chromium] A-06 pass  the Rust page: data-theme was never light up to the first frame  ({"history":["dark","dark"],"frame":{"theme":"dark","rootBackground":"rgba(0, 0, 0, 0)","bodyBackground":"rgb(31, 30, 29)","colorScheme":"normal","meta":"#D97757"}})
 [chromium] A-06 pass  the Rust page: the page behind the first frame is dark (body luminance below 0.25)  ({"dcl":"rgb(31, 30, 29)","frame":"rgb(31, 30, 29)"})
-[chromium] A-06 pass  the Rust page: every paint that the engine reports (2) was made with the dark theme  ([{"name":"first-paint","theme":"dark","rootBackground":"rgba(0, 0, 0, 0)","bodyBackground":"rgb(31, 30, 29)","colorScheme":"normal","meta":"#1a1a1f"},{"name":"first-contentful-paint","theme":"dark","rootBackground":"rgba(0, 0, 0, 0)","bodyBackground":"rgb(31, 30, 29)","colorScheme":"normal","meta":"#1a1a1f"}])
+[chromium] A-06 pass  the Rust page: every paint that the engine reports (2) was made with the dark theme  ([{"name":"first-paint","theme":"dark","rootBackground":"rgba(0, 0, 0, 0)","bodyBackground":"rgb(31, 30, 29)","colorScheme":"normal","meta":"#D97757"},{"name":"first-contentful-paint","theme":"dark","rootBackground":"rgba(0, 0, 0, 0)","bodyBackground":"rgb(31, 30, 29)","colorScheme":"normal","meta":"#D97757"}])
 [chromium] A-06 pass  the old page: the stored dark theme is on <html> at DOMContentLoaded  ({"theme":"dark","rootBackground":"rgba(0, 0, 0, 0)","bodyBackground":"rgb(31, 30, 29)","colorScheme":"normal","meta":"#D97757"})
 [chromium] A-06 pass  the old page: data-theme was never light up to the first frame  ({"history":["dark","dark"],"frame":{"theme":"dark","rootBackground":"rgba(0, 0, 0, 0)","bodyBackground":"rgb(31, 30, 29)","colorScheme":"normal","meta":"#1a1a1f"}})
 [chromium] A-06 pass  the old page: the page behind the first frame is dark (body luminance below 0.25)  ({"dcl":"rgb(31, 30, 29)","frame":"rgb(31, 30, 29)"})
@@ -122,25 +122,25 @@
 [chromium] I-04 pass  the light frames differ from the dark frames
 [chromium] I-05 pass  new: the loop runs before the pause  (8)
 [chromium] I-05 pass  new: a blur pauses the loop and marks the page  (0 changes, paused class true)
-[chromium] I-05 pass  new: focus resumes the loop from the frame it stopped on  (8 changes, first frame 388144f6 against 388144f6)
+[chromium] I-05 pass  new: focus resumes the loop from the frame it stopped on  (7 changes, first frame 388144f6 against 388144f6)
 [chromium] I-05 pass  new: a hidden page pauses the loop  (0 changes)
-[chromium] I-05 pass  new: a shown page resumes the loop  (9 changes)
-[chromium] I-05 pass  new: a click after a blur resumes the loop  (8 changes)
+[chromium] I-05 pass  new: a shown page resumes the loop  (8 changes)
+[chromium] I-05 pass  new: a click after a blur resumes the loop  (9 changes)
 [chromium] I-05 pass  old: the loop runs before the pause  (7)
 [chromium] I-05 pass  old: a blur pauses the loop and marks the page  (0 changes, paused class true)
-[chromium] I-05 pass  old: focus resumes the loop from the frame it stopped on  (8 changes, first frame 388144f6 against 388144f6)
+[chromium] I-05 pass  old: focus resumes the loop from the frame it stopped on  (7 changes, first frame 388144f6 against 388144f6)
 [chromium] I-05 pass  old: a hidden page pauses the loop  (0 changes)
 [chromium] I-05 pass  old: a shown page resumes the loop  (9 changes)
 [chromium] I-05 pass  old: a click after a blur resumes the loop  (8 changes)
 [chromium] I-06 pass  new: a blocked sprout.json shows the fallback SVG and no canvas  ({"svg":true,"canvas":null})
 [chromium] I-06 pass  new: a blocked sprout.json makes the console say that the data failed to load  (["Sprout animation data failed to load: the request to /static/lottie/sprout.json failed: Failed to fetch"])
 [chromium] I-06 pass  old: a blocked sprout.json shows the fallback SVG and no canvas  ({"svg":true,"canvas":null})
-[chromium] I-06 pass  old: a blocked sprout.json makes the console say that the data failed to load  (["Sprout animation data failed to load: TypeError: Failed to fetch\n    at fetchWithLanguage (http://127.0.0.1:55248/static/js/i18n.js?v=96319534:451:22)\n    at _ensureHourglassData (http://127.0.0.1:55248/static/js/app.js?v=96319534:42:174)\n    at initHourglassAnimation (http://127.0.0.1:55248/static/js/app.js?v=96319534:81:170)\n    at initializeApp (http://127.0.0.1:55248/static/js/app.js?v=96319534:265:26)\n    at http://127.0.0.1:55248/static/js/app.js?v=96319534:266:103"])
+[chromium] I-06 pass  old: a blocked sprout.json makes the console say that the data failed to load  (["Sprout animation data failed to load: TypeError: Failed to fetch\n    at fetchWithLanguage (http://127.0.0.1:64999/static/js/i18n.js?v=96319534:451:22)\n    at _ensureHourglassData (http://127.0.0.1:64999/static/js/app.js?v=96319534:42:174)\n    at initHourglassAnimation (http://127.0.0.1:64999/static/js/app.js?v=96319534:81:170)\n    at initializeApp (http://127.0.0.1:64999/static/js/app.js?v=96319534:265:26)\n    at http://127.0.0.1:64999/static/js/app.js?v=96319534:266:103"])
 [chromium] I-06 pass  a blocked sprout.json: the fallback markup is the same in both pages  (1337 and 1337 chars)
 [chromium] I-06 pass  new: a not-JSON sprout.json shows the fallback SVG and no canvas  ({"svg":true,"canvas":null})
 [chromium] I-06 pass  new: a not-JSON sprout.json makes the console say that the data failed to load  (["Sprout animation data failed to load: the animation file is not JSON: expected value at line 1 column 1"])
 [chromium] I-06 pass  old: a not-JSON sprout.json shows the fallback SVG and no canvas  ({"svg":true,"canvas":null})
-[chromium] I-06 pass  old: a not-JSON sprout.json makes the console say that the data failed to load  (["Sprout animation data failed to load: SyntaxError: Unexpected token '<', \"<!doctype \"... is not valid JSON\n    at JSON.parse (<anonymous>)\n    at http://127.0.0.1:55248/static/js/app.js?v=96319534:42:325\n    at async Promise.all (index 1)"])
+[chromium] I-06 pass  old: a not-JSON sprout.json makes the console say that the data failed to load  (["Sprout animation data failed to load: SyntaxError: Unexpected token '<', \"<!doctype \"... is not valid JSON\n    at JSON.parse (<anonymous>)\n    at http://127.0.0.1:64999/static/js/app.js?v=96319534:42:325\n    at async Promise.all (index 1)"])
 [chromium] I-06 pass  a not-JSON sprout.json: the fallback markup is the same in both pages  (1337 and 1337 chars)
 [chromium] I-07 pass  new: the loop stands on a frame after the first second
 [chromium] I-07 pass  new: the theme change repaints the paused frame with the other palette
@@ -177,5 +177,9 @@
 [chromium] S10-teardown pass  after the teardown ? opens nothing
 [chromium] S10-teardown pass  no console error  ([])
 
-178 of 178 checks pass. Report: /private/tmp/reg-runs-final-chromium/chromium/s10_theme/report.json
-K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 21 lines allowed; 26 Rust pages
+178 of 178 checks pass. Report: /private/tmp/final11-chromium/chromium/s10_theme/report.json
+K-02 allowed x6 (the oracle limits /api/get-feedback-prompts and both pages ask for it three times at the start): error: Failed to load resource: the server responded with a status of # (Too Many Requests) @ /api/get-feedback-prompts
+K-02 allowed x1 (the section aborts the request for the animation): error: Failed to load resource: net::ERR_FAILED @ /static/lottie/sprout.json
+K-02 allowed x1 (the section aborts the request for the animation): warning: Sprout animation data failed to load: the request to /static/lottie/sprout.json failed: Failed to fetch
+K-02 allowed x1 (the section serves a file that is not JSON for the animation): warning: Sprout animation data failed to load: the animation file is not JSON: expected value at line # column #
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 9 lines allowed; 26 Rust pages

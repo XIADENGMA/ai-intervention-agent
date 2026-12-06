@@ -1,0 +1,10 @@
+# original first line: #!/bin/zsh
+# Control (original read) and fixed read, both with the reads at once after the close. Firefox x3, Chromium x2, WebKit x2.
+cd /private/tmp/k02 || exit 2
+for spec in firefox:3 chromium:2 webkit:2; do
+  engine=${spec%%:*}; n=${spec##*:}
+  for v in control fixed; do
+    S5_FILE=s5_short_$v.mjs zsh run-instr5.sh $engine code $n /private/tmp/k02/s5-short-out/$v quiet
+  done
+done
+echo "all short runs done"

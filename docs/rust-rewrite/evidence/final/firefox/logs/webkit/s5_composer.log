@@ -95,10 +95,10 @@
 [webkit] D-07 pass  nothing is stored and the box has no inline height before a drag  ({"new":{"inline":"","offset":180,"stored":null},"old":{"inline":"","offset":180,"stored":null}})
 [webkit] D-07 pass  a drag of the grip makes the box taller in both pages  ({"start":180,"new":300,"old":300})
 [webkit] D-07 pass  both pages store the same height after the drag  (equal, 98 characters)
-[webkit] D-07 pass  the stored height is the height of the box, between 100 and 800  ({"schema_version":1,"height_px":300,"saved_at":1796469145721})
-[webkit] D-07 pass  after a reload the box has the stored height in both pages  ({"stored":300,"new":{"inline":"300px","offset":300,"stored":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796469145721}"},"old":{"inline":"300px","offset":300,"stored":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796469146187}"}})
-[webkit] D-07 pass  the reload does not save the height again  ({"before":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796469145721}","after":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796469145721}"})
-[webkit] D-07 pass  a narrow window saves nothing  ({"new":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796469145721}","old":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796469146187}"})
+[webkit] D-07 pass  the stored height is the height of the box, between 100 and 800  ({"schema_version":1,"height_px":300,"saved_at":1796524463586})
+[webkit] D-07 pass  after a reload the box has the stored height in both pages  ({"stored":300,"new":{"inline":"300px","offset":300,"stored":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796524463586}"},"old":{"inline":"300px","offset":300,"stored":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796524464088}"}})
+[webkit] D-07 pass  the reload does not save the height again  ({"before":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796524463586}","after":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796524463586}"})
+[webkit] D-07 pass  a narrow window saves nothing  ({"new":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796524463586}","old":"{\"schema_version\":1,\"height_px\":300,\"saved_at\":1796524464088}"})
 [webkit] D-07 pass  a stored {"schema_version":1,"height_px":5000,"saved_at": gives "800px" in both pages  ({"new":"800px","old":"800px"})
 [webkit] D-07 pass  a stored {"schema_version":1,"height_px":20,"saved_at":1} gives "100px" in both pages  ({"new":"100px","old":"100px"})
 [webkit] D-07 pass  a stored {"schema_version":1,"height_px":312.5,"saved_at" gives "312.5px" in both pages  ({"new":"312.5px","old":"312.5px"})
@@ -106,7 +106,7 @@
 [webkit] D-07 pass  a stored not json gives "" in both pages  ({"new":"","old":""})
 [webkit] D-07 pass  a stored {"schema_version":1,"height_px":"300","saved_at" gives "" in both pages  ({"new":"","old":""})
 [webkit] D-07 pass  a height above 800 is not saved, in both pages  ({"new":{"inline":"1400px","offset":1400,"stored":null},"old":{"inline":"1400px","offset":1400,"stored":null}})
-[webkit] D-07 pass  a change of the inline height inside the limits is saved, in both pages  ({"new":{"inline":"260px","offset":260,"stored":"{\"schema_version\":1,\"height_px\":260,\"saved_at\":1796469163270}"},"old":{"inline":"260px","offset":260,"stored":"{\"schema_version\":1,\"height_px\":260,\"saved_at\":1796469163270}"}})
+[webkit] D-07 pass  a change of the inline height inside the limits is saved, in both pages  ({"new":{"inline":"260px","offset":260,"stored":"{\"schema_version\":1,\"height_px\":260,\"saved_at\":1796524481486}"},"old":{"inline":"260px","offset":260,"stored":"{\"schema_version\":1,\"height_px\":260,\"saved_at\":1796524481487}"}})
 [webkit] D-07 pass  the Rust page logs no error or warning  ([])
 [webkit] D-08 pass  both pages read the limit that the server wrote on the counter  ({"new":"500000","old":"500000"})
 [webkit] D-08 pass  at the start the counter is hidden and empty in both pages  ({"new":{"hidden":true,"text":"","className":"feedback-char-counter","label":""},"old":{"hidden":true,"text":"","className":"feedback-char-counter","label":""}})
@@ -379,5 +379,16 @@
 [webkit] S5-teardown pass  the Rust page logs no error or warning, and raises no exception, in all this  ([[],[]])
 [webkit] S5-teardown pass  a catalogue that arrives after the teardown opens no list and raises no error  ({"requests":1,"popup":null,"noise":[],"errors":[]})
 
-380 of 380 checks pass. Report: /private/tmp/reg-runs-final-webkit/webkit/s5_composer/report.json
+380 of 380 checks pass. Report: /private/tmp/final11-webkit/webkit/s5_composer/report.json
+K-02 allowed x16 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x12 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: NotAllowedError: ClipboardReadTimeout
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: NotAllowedError: denied
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: NotFoundError: denied
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: Error: ClipboardEmpty
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: Error: ClipboardReadTimeout
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: DataError: ClipboardReadTimeout
+K-02 allowed x1 (the code section makes the stand-in of the clipboard fail in each way that the page names): error: Clipboard read failed: SecurityError: threw
+K-02 allowed x1 (a section reads the real clipboard of the engine, and the engine refuses without permission): error: Clipboard read failed: NotAllowedError: The request is not allowed by the user agent or the platform in the current context, possibly because the user denied permission.
+K-02 allowed x1 (a section makes the skills route and the submit route answer 500): error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/skills
+K-02 allowed x1 (a section makes the skills route and the submit route answer 500): error: Failed to load resource: the server responded with a status of # (Internal Server Error) @ /api/tasks/s#-box/submit
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 37 lines allowed; 33 Rust pages

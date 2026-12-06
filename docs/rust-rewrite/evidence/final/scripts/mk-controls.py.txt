@@ -1,0 +1,98 @@
+# original first line: #!/usr/bin/env python3
+"""Make the negative-control copies of s1_foundation.mjs and s10_theme.mjs from the scripts of a worktree.
+
+usage: mk-controls.py <worktree> <out-root>
+
+For each script it writes, under <out-root>/<name>/:
+  <name>_control.mjs   the script with one hook that must make one check fail
+  <name>-control.diff  the difference to the real script (the import path and the hook, nothing else)
+  run.sh               runs the copy in one engine: run.sh <engine> <work>
+The copies import lib.mjs by an absolute path, because they do not sit in tools/browser.
+"""
+
+from __future__ import annotations
+
+import difflib
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1]).resolve()
+out = Path(sys.argv[2])
+lib = f'"{root}/tools/ui-dev/lib.mjs"'
+
+RUN = """#!/bin/zsh
+# usage: run.sh <engine> <work>   {what}
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export DYLD_FALLBACK_LIBRARY_PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib:$HOME/lib:/usr/local/lib:/usr/lib
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+{extra}if [ "$1" = "firefox" ]; then export PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers; fi
+ENGINE=$1; WORK=$2
+mkdir -p "$WORK"
+export AIIA_BROWSER_WORK=$WORK
+cd {root}/tools/browser || exit 2
+node {copy} --engine "$ENGINE"{only} > "$WORK/control.log" 2>&1
+echo "exit $? $ENGINE"
+"""
+
+JOBS = {
+    "s1": {
+        "script": "s1_foundation.mjs",
+        "edits": [
+            (
+                "      const accepted = glue.show_status(message, kind);\n",
+                "      // Negative control: the status is shown 300 ms after the clock starts.\n"
+                "      const accepted = await new Promise((resolve) => setTimeout(() => resolve(glue.show_status(message, kind)), 300));\n",
+            ),
+        ],
+        "what": "runs the negative control copy of s1_foundation.mjs (section status): the toast comes 300 ms late",
+        "extra": "",
+        "only": " --only status",
+    },
+    "s10": {
+        "script": "s10_theme.mjs",
+        "edits": [
+            (
+                '  if (blockSprout) await context.route("**/static/lottie/sprout.json", (route) => route.abort());\n',
+                '  if (blockSprout) await context.route("**/static/lottie/sprout.json", (route) => route.abort());\n'
+                '  if (kind === "new" && process.env.AIIA_CONTROL === "1") {\n'
+                "    // Negative control: the Rust page gets a sprout.json whose dark color has another red channel.\n"
+                '    await context.route("**/static/lottie/sprout.json", async (route) => {\n'
+                "      const response = await route.fetch();\n"
+                '      const body = (await response.text()).replaceAll("0.078431372549,0.078431372549,0.074509803922,1", "0.5,0.078431372549,0.074509803922,1");\n'
+                "      await route.fulfill({ response, body });\n"
+                "    });\n"
+                "  }\n",
+            ),
+        ],
+        "what": "runs the negative control copy of s10_theme.mjs: the Rust page gets a sprout.json with another red channel",
+        "extra": "export AIIA_CONTROL=1\n",
+        "only": "",
+    },
+}
+
+for name, job in JOBS.items():
+    source = root / "tools/browser" / job["script"]
+    text = source.read_text(encoding="utf-8")
+    assert text.count('from "../ui-dev/lib.mjs";') == 1, (name, text.count('from "../ui-dev/lib.mjs";'))
+    changed = text.replace('from "../ui-dev/lib.mjs";', f"from {lib};")
+    for old, new in job["edits"]:
+        assert changed.count(old) == 1, (name, old[:60], changed.count(old))
+        changed = changed.replace(old, new)
+    folder = out / name
+    folder.mkdir(parents=True, exist_ok=True)
+    copy = folder / f"{name}_control.mjs"
+    copy.write_text(changed, encoding="utf-8")
+    diff = "".join(
+        difflib.unified_diff(
+            text.splitlines(keepends=True),
+            changed.splitlines(keepends=True),
+            fromfile=f"tools/browser/{job['script']}",
+            tofile=str(copy),
+            n=3,
+        )
+    )
+    (folder / f"{name}-control.diff").write_text(diff, encoding="utf-8")
+    (folder / "run.sh").write_text(RUN.format(what=job["what"], extra=job["extra"], root=root, copy=copy, only=job["only"]), encoding="utf-8")
+    print("wrote", copy, "and", folder / f"{name}-control.diff", f"({diff.count(chr(10))} lines of diff)")

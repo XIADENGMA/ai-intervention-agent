@@ -1,0 +1,13 @@
+# original first line: #!/bin/zsh
+# usage: raf-trace-runs.sh
+# The strip section of s6_images.mjs (text of 720da231) with the trace of mk-s6-raf-trace.py: when does a page ask for a frame
+# after the choice of the big picture, and when does the frame run its callback? Chromium, WebKit and Firefox, machine as it is.
+cd /private/tmp/k02 || exit 2
+python3 mk-s6-raf-trace.py /private/tmp/k02/s6_720da231.mjs /private/tmp/k02/instr/tools/browser/s6_raf_trace.mjs || exit 2
+O=/private/tmp/k02/raf-trace-out
+for spec in chromium:6 webkit:4 firefox:3; do
+  engine=${spec%%:*}; n=${spec##*:}
+  echo "uptime before $engine raf trace: $(uptime)"
+  S5_FILE=s6_raf_trace.mjs zsh run-instr5.sh $engine strip $n $O quiet
+done
+echo "all raf trace runs done"

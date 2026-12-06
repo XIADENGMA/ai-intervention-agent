@@ -1,0 +1,95 @@
+What the runs read, and when. Written by freshness-b.py of this round.
+A run is final when no file that it reads is newer than its log. Git does not keep modification times, so this table is the record: each file is listed with its content id, and a reader checks that the committed file has the same one.
+Files of the repository: `git hash-object <path>` gives the blob id below; `git rev-parse <commit>:<path>` gives the one of the commit. Files that are not in the repository (the page build and the Rust binary) have a sha256.
+
+## Files that the runs read
+45851867a4fb7621d646d1f6aae7207c47e05c6a  tools/ui-dev/lib.mjs
+b09a275e44aac9523a761b64258560c0ea0f55a8  tools/browser/run-all.sh
+a48e78228c568a80f00e8678d42292b49b3bd216  tools/browser/k_matrix/dom.mjs
+e51bd45c07bf3e2b9d021b788c060104d24dc965  tools/browser/k_matrix/fixtures.mjs
+50462448bd6eb227534469a787506a0651b034c8  tools/browser/k_matrix/harness.mjs
+0b74a7f094994169de0772d2debba7824a39b5d4  tools/browser/k_matrix/perf.mjs
+14537c711eee3e7a0ecc453b507df0ab1ec70f5b  tools/browser/k_matrix/png.mjs
+e6b924eb1266f4a8d4f19cd57bd185ee819a2b54  tools/browser/k_matrix/selftest.mjs
+5bc6542f0386835a6c6262294b94f241b6247e2e  tools/browser/k_matrix/states.mjs
+cfc2f98446058fccdc83f574cff6ee68027f9a77  tools/browser/k_matrix.mjs
+b5119fce0cd8d6e5b9401e0f232567706b419aa7  tools/browser/s1_foundation.mjs
+bd31467846df1961632e1025488ca7242f35707a  tools/browser/s1b_server.mjs
+b344f27727babdbd967828d7243ca8d84155406e  tools/browser/s2_live.mjs
+81f283cadcb210452f6e6af916f301d553c8b533  tools/browser/s3_tabs.mjs
+95a20ba23bec8e00442dd6ba5712476a3784579c  tools/browser/s4_submit.mjs
+0f292acb850813b2bb4e4e9f16f0e5d33f218aa7  tools/browser/s5_composer.mjs
+8e999766851151ad85700cc7e351cc1b224c90ac  tools/browser/s6_images.mjs
+ec6b97b1949284d4d9c0e08b96d91e5be36995ea  tools/browser/s7_render.mjs
+443a43600224d565e728a55d7708209748441a2f  tools/browser/s8_notify.mjs
+af576c707769ad900205611a432b74df4edb7c5e  tools/browser/s9_settings.mjs
+83c50c4dd1fee43dc5adb5019c8fb9ee8771fcd5  tools/browser/s10_theme.mjs
+d35de82fd6360581dfb27bdfda2e555d2b411993  tools/browser/s11_story.mjs
+a87dae1bf15ba87878140fd4d514b02d1e8a3cb4  tools/browser/s12_pages.mjs
+e40c511fd05bf85aa2fd09a786f8137fd9aa8514  tools/browser/s13_a11y.mjs
+8653565f4cd4adc5f802b7e669fb24379cedbb9d  tools/browser/g_page_a.mjs
+22dc6752cb030a5bb5aa57e015d292f955a732c5  tools/browser/g_page_b.mjs
+a2118f307ee6d283e1765b647b2fdb4bd834e315  tools/browser/g_page_c.mjs
+sha256 3f80f63c7324fb1d08287f671eb8ecb2fdb79432f7ebb05277fc0a367f47de3e  crates/ai-intervention-agent/assets/wasm/manifest.json  (mtime 2026-12-05 02:47:43 UTC)
+sha256 ac530750fb6fcd94a8cee48b6382aadd5e6574cde4f625ee8f7c2e1c19f5a183  crates/ai-intervention-agent/assets/wasm/app.js  (mtime 2026-12-05 02:47:43 UTC)
+sha256 e7c18390f06c4f566349ec02fbcef387aa83c6ee4c644a685bc0747bb061905d  crates/ai-intervention-agent/assets/wasm/app_bg.wasm  (mtime 2026-12-05 02:47:43 UTC)
+sha256 a63f8b6e3507e3424a65526aa5ae52c398e78f49cdda9a07f2e6f028349bdf4f  crates/ai-intervention-agent/assets/wasm/boot.js  (mtime 2026-12-05 02:47:43 UTC)
+sha256 8a5e0e3496db1815668e7928486870ffcfe052fd9f2985cd71dfe7f2d127732b  /private/tmp/aiia-target-lead-1100/release/ai-intervention-agent  (mtime 2026-12-05 04:15:47 UTC)
+
+## Runs
+chromium s1_foundation     log created 2026-12-06 06:19:19 UTC; newest file read: tools/browser/s1_foundation.mjs at 2026-12-05 18:17:44 UTC (43,295 s before)
+chromium s1b_server        log created 2026-12-06 06:20:58 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (49,348 s before)
+chromium s2_live           log created 2026-12-06 06:21:30 UTC; newest file read: tools/browser/s2_live.mjs at 2026-12-05 22:15:57 UTC (29,134 s before)
+chromium s3_tabs           log created 2026-12-06 06:26:39 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (49,688 s before)
+chromium s4_submit         log created 2026-12-06 06:32:11 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (50,021 s before)
+chromium s5_composer       log created 2026-12-06 06:36:38 UTC; newest file read: tools/browser/s5_composer.mjs at 2026-12-06 00:56:55 UTC (20,383 s before)
+chromium s6_images         log created 2026-12-06 06:40:35 UTC; newest file read: tools/browser/s6_images.mjs at 2026-12-06 03:11:31 UTC (12,543 s before)
+chromium s7_render         log created 2026-12-06 06:42:41 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (50,651 s before)
+chromium s8_notify         log created 2026-12-06 06:44:54 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (50,784 s before)
+chromium s9_settings       log created 2026-12-06 06:51:00 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (51,150 s before)
+chromium s10_theme         log created 2026-12-06 08:44:21 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (57,951 s before)
+chromium s11_story         log created 2026-12-06 07:04:41 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (51,971 s before)
+chromium s12_pages         log created 2026-12-06 07:05:33 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (52,023 s before)
+chromium s13_a11y          log created 2026-12-06 07:06:15 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (52,065 s before)
+chromium g_page_a          log created 2026-12-06 07:06:53 UTC; newest file read: tools/browser/g_page_a.mjs at 2026-12-06 01:38:18 UTC (19,715 s before)
+chromium g_page_b          log created 2026-12-06 07:11:32 UTC; newest file read: tools/browser/g_page_b.mjs at 2026-12-05 20:28:49 UTC (38,563 s before)
+chromium g_page_c          log created 2026-12-06 07:13:21 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (52,491 s before)
+webkit s1_foundation       log created 2026-12-06 05:23:02 UTC; newest file read: tools/browser/s1_foundation.mjs at 2026-12-05 18:17:44 UTC (39,917 s before)
+webkit s1b_server          log created 2026-12-06 05:24:49 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (45,979 s before)
+webkit s2_live             log created 2026-12-06 05:25:25 UTC; newest file read: tools/browser/s2_live.mjs at 2026-12-05 22:15:57 UTC (25,768 s before)
+webkit s3_tabs             log created 2026-12-06 05:30:39 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (46,328 s before)
+webkit s4_submit           log created 2026-12-06 05:36:22 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (46,672 s before)
+webkit s5_composer         log created 2026-12-06 05:40:34 UTC; newest file read: tools/browser/s5_composer.mjs at 2026-12-06 00:56:55 UTC (17,020 s before)
+webkit s6_images           log created 2026-12-06 05:44:34 UTC; newest file read: tools/browser/s6_images.mjs at 2026-12-06 03:11:31 UTC (9,183 s before)
+webkit s7_render           log created 2026-12-06 05:46:38 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (47,288 s before)
+webkit s8_notify           log created 2026-12-06 05:48:38 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (47,408 s before)
+webkit s9_settings         log created 2026-12-06 05:55:06 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (47,795 s before)
+webkit s10_theme           log created 2026-12-06 06:06:15 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (48,465 s before)
+webkit s11_story           log created 2026-12-06 06:08:39 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (48,609 s before)
+webkit s12_pages           log created 2026-12-06 06:09:32 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (48,662 s before)
+webkit s13_a11y            log created 2026-12-06 06:10:11 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (48,701 s before)
+webkit g_page_a            log created 2026-12-06 06:10:54 UTC; newest file read: tools/browser/g_page_a.mjs at 2026-12-06 01:38:18 UTC (16,355 s before)
+webkit g_page_b            log created 2026-12-06 06:15:12 UTC; newest file read: tools/browser/g_page_b.mjs at 2026-12-05 20:28:49 UTC (35,184 s before)
+webkit g_page_c            log created 2026-12-06 06:17:01 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (49,111 s before)
+firefox s1_foundation      log created 2026-12-06 04:27:52 UTC; newest file read: tools/browser/s1_foundation.mjs at 2026-12-05 18:17:44 UTC (36,608 s before)
+firefox s1b_server         log created 2026-12-06 04:29:32 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (42,661 s before)
+firefox s2_live            log created 2026-12-06 04:30:10 UTC; newest file read: tools/browser/s2_live.mjs at 2026-12-05 22:15:57 UTC (22,453 s before)
+firefox s3_tabs            log created 2026-12-06 04:35:21 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (43,010 s before)
+firefox s4_submit          log created 2026-12-06 04:41:05 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (43,355 s before)
+firefox s5_composer        log created 2026-12-06 04:45:13 UTC; newest file read: tools/browser/s5_composer.mjs at 2026-12-06 00:56:55 UTC (13,698 s before)
+firefox s6_images          log created 2026-12-06 04:49:00 UTC; newest file read: tools/browser/s6_images.mjs at 2026-12-06 03:11:31 UTC (5,849 s before)
+firefox s7_render          log created 2026-12-06 04:51:02 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (43,952 s before)
+firefox s8_notify          log created 2026-12-06 04:53:00 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (44,069 s before)
+firefox s9_settings        log created 2026-12-06 04:59:20 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (44,450 s before)
+firefox s10_theme          log created 2026-12-06 05:10:24 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (45,113 s before)
+firefox s11_story          log created 2026-12-06 05:12:42 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (45,252 s before)
+firefox s12_pages          log created 2026-12-06 05:13:33 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (45,303 s before)
+firefox s13_a11y           log created 2026-12-06 05:14:05 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (45,335 s before)
+firefox g_page_a           log created 2026-12-06 05:14:45 UTC; newest file read: tools/browser/g_page_a.mjs at 2026-12-06 01:38:18 UTC (12,986 s before)
+firefox g_page_b           log created 2026-12-06 05:18:54 UTC; newest file read: tools/browser/g_page_b.mjs at 2026-12-05 20:28:49 UTC (31,805 s before)
+firefox g_page_c           log created 2026-12-06 05:20:46 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (45,736 s before)
+chromium k_matrix          log created 2026-12-06 07:15:36 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (52,625 s before)
+webkit k_matrix            log created 2026-12-06 07:23:19 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (53,088 s before)
+firefox k_matrix           log created 2026-12-06 08:46:37 UTC; newest file read: tools/ui-dev/lib.mjs at 2026-12-05 16:38:30 UTC (58,087 s before)
+
+checked 51 script runs and 3 matrix runs; none of the files they read changed after the log was created

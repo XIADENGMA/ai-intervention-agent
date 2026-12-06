@@ -1,0 +1,36 @@
+# original first line: #!/bin/zsh
+# usage: controls-run.sh <worktree>
+# Runs the three negative controls of the browser scripts from the final files, one after the other, and leaves
+# the files that mk-evidence-b2.py reads in /private/tmp/final11-controls/:
+#   s1-control-chromium.log, s1-control.diff, s10-control-chromium.log, s10-control.diff, k-matrix-control-firefox.txt
+# The sources of the copies are in /private/tmp/final11-controls-src (mk-controls.py made them from the final scripts and
+# a second run of mk-controls.py gave the same copies). A control must fail, so each log is read after the run.
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export DYLD_FALLBACK_LIBRARY_PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib:$HOME/lib:/usr/local/lib:/usr/lib
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+W=$1
+SRC=/private/tmp/final11-controls-src
+OUT=/private/tmp/final11-controls
+WORK=/private/tmp/final11-controls-work
+mkdir -p "$OUT" "$WORK"
+# An older output of the same name goes to the Trash first, so that a run never mixes with an earlier one.
+setopt null_glob
+for old in "$OUT"/* "$WORK"/*; do [ -e "$old" ] && mv "$old" "$HOME/.Trash/controls11-$(date +%s)-$(basename "$old")"; done
+echo "== control s1 (A-10) chromium  $(date +%T)"
+zsh "$SRC/s1/run.sh" chromium "$WORK/s1"
+cp "$WORK/s1/control.log" "$OUT/s1-control-chromium.log"
+cp "$SRC/s1/s1-control.diff" "$OUT/s1-control.diff"
+echo "== control s10 (I-04) chromium  $(date +%T)"
+zsh "$SRC/s10/run.sh" chromium "$WORK/s10"
+cp "$WORK/s10/control.log" "$OUT/s10-control-chromium.log"
+cp "$SRC/s10/s10-control.diff" "$OUT/s10-control.diff"
+echo "== control K matrix firefox  $(date +%T)"
+export PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers
+export AIIA_BROWSER_WORK=$WORK/matrix
+mkdir -p "$AIIA_BROWSER_WORK"
+cd "$W/tools/browser" || exit 2
+node k_matrix.mjs --engine firefox --control > "$OUT/k-matrix-control-firefox.txt" 2>&1
+echo "matrix control exit $?"
+echo "controls done  $(date +%T)"

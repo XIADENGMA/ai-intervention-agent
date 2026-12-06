@@ -1,0 +1,111 @@
+# original first line: #!/usr/bin/env python3
+"""Check that nothing a browser run reads changed after the run, and write the table that lets a reader recheck it.
+
+usage: freshness-b.py <worktree> <runs-root> <freshness-file> <final-logs-file>
+
+`<runs-root>` holds, for each engine E, `final11-E/E/<script>.log` for the 17 scripts and, for the matrix,
+`final11-matrix-cw/E/k_matrix.log` (Chromium and WebKit) and `final11-matrix-ff/firefox/k_matrix.log`. The environment
+variable FRESH_PREFIX replaces `final11` (`final11b` is the second pass). For each log the tool takes its birth time and compares it with
+the modification time of every file that the run reads: the script, tools/ui-dev/lib.mjs, tools/browser/run-all.sh,
+the files of the matrix for the matrix, the files of the page build (crates/ai-intervention-agent/assets/wasm) and the
+Rust binary. A file that is newer than the log means that the run did not use its final text. Exits 1 if one is.
+
+The out-file lists, for each file the runs read, its git blob id (`git hash-object`; a reader gets the blob id of the
+committed file with `git rev-parse <commit>:<path>` and compares) or, for a file that is not in the repository, its
+sha256, and then one row for each run with the time of the log and the file that is the newest of those it read, so
+that a reader sees the margin. A file's mtime is not kept by git, so the table is the record of the check.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+root = Path(sys.argv[1])
+runs = Path(sys.argv[2])
+out = Path(sys.argv[3])
+final_logs_out = Path(sys.argv[4])
+BINARY = Path("/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent")
+WASM = root / "crates/ai-intervention-agent/assets/wasm"
+SCRIPTS = [
+    "s1_foundation", "s1b_server", "s2_live", "s3_tabs", "s4_submit", "s5_composer", "s6_images", "s7_render",
+    "s8_notify", "s9_settings", "s10_theme", "s11_story", "s12_pages", "s13_a11y", "g_page_a", "g_page_b", "g_page_c",
+]
+ENGINES = ("chromium", "webkit", "firefox")
+PREFIX = os.environ.get("FRESH_PREFIX", "final11")  # final11 is the first pass, final11b the second
+
+shared = [root / "tools/ui-dev/lib.mjs", root / "tools/browser/run-all.sh"]
+build = [WASM / name for name in ("manifest.json", "app.js", "app_bg.wasm", "boot.js")] + [BINARY]
+matrix_files = sorted((root / "tools/browser/k_matrix").glob("*.mjs")) + [root / "tools/browser/k_matrix.mjs"]
+
+
+def stamp(seconds: float) -> str:
+    return datetime.fromtimestamp(seconds, timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def blob(path: Path) -> str:
+    return subprocess.run(["git", "-C", str(root), "hash-object", str(path)], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+lines: list[str] = []
+bad = False
+rows: list[str] = []
+final_rows: list[str] = []
+
+
+def check(label: str, log: Path, files: list[Path]) -> None:
+    global bad
+    if not log.exists():
+        lines.append(f"MISSING LOG {label}: {log}")
+        bad = True
+        return
+    born = os.stat(log).st_birthtime
+    newest = max(files, key=lambda f: f.stat().st_mtime)
+    margin = born - newest.stat().st_mtime
+    rel = newest.relative_to(root) if newest.is_relative_to(root) else newest
+    rows.append(f"{label:<26} log created {stamp(born)} UTC; newest file read: {rel} at {stamp(newest.stat().st_mtime)} UTC ({margin:,.0f} s before)")
+    if margin <= 0:
+        lines.append(f"STALE {label}: the log is older than {rel}")
+        bad = True
+    text = [line for line in log.read_text(errors="replace").splitlines() if line.strip()]
+    tail = next((line for line in reversed(text) if "checks pass" in line or "cells " in line), text[-1] if text else "")
+    final_rows.append(f"{label:<22} {str(log.parent.parent.relative_to('/private')):<26} created {datetime.fromtimestamp(born, timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}  {tail[:110]}")
+
+
+count = 0
+for engine in ENGINES:
+    for script in SCRIPTS:
+        check(f"{engine} {script}", runs / f"{PREFIX}-{engine}" / engine / f"{script}.log", [root / f"tools/browser/{script}.mjs", *shared, *build])
+        count += 1
+for engine in ENGINES:
+    check(f"{engine} k_matrix", runs / (f"{PREFIX}-matrix-ff" if engine == "firefox" else f"{PREFIX}-matrix-cw") / engine / "k_matrix.log", [*matrix_files, *shared, *build])
+
+head = [
+    "What the runs read, and when. Written by freshness-b.py of this round.",
+    "A run is final when no file that it reads is newer than its log. Git does not keep modification times, so this table is the record: each file is listed with its content id, and a reader checks that the committed file has the same one.",
+    "Files of the repository: `git hash-object <path>` gives the blob id below; `git rev-parse <commit>:<path>` gives the one of the commit. Files that are not in the repository (the page build and the Rust binary) have a sha256.",
+    "",
+    "## Files that the runs read",
+]
+for path in [*shared, *matrix_files, *(root / f"tools/browser/{s}.mjs" for s in SCRIPTS)]:
+    head.append(f"{blob(path)}  {path.relative_to(root)}")
+for path in build:
+    head.append(f"sha256 {sha256(path)}  {path.relative_to(root) if path.is_relative_to(root) else path}  (mtime {stamp(path.stat().st_mtime)} UTC)")
+head += ["", "## Runs"]
+lines.append("checked %d script runs and 3 matrix runs; %s" % (count, "some are stale" if bad else "none of the files they read changed after the log was created"))
+out.write_text("\n".join(head + rows + [""] + lines) + "\n", encoding="utf-8")
+final_logs_out.write_text("\n".join(["The final log of each script in each engine: the work folder (under /private/tmp), the time the log was created, its result line.", "", *final_rows]) + "\n", encoding="utf-8")
+print("\n".join(lines))
+sys.exit(1 if bad else 0)

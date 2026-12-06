@@ -1,0 +1,48 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of s5_composer.mjs in which a group of reads of the dialog come at once.
+
+usage: mk-s5-short.py <s5_composer.mjs> <out copy> [open]
+
+Without `open`, the two checks "a text that arrives after the dialog closed is dropped" and "a failure that arrives after
+the dialog closed does not open it" wait 100 ms after the Escape key and 80 ms more before the read. The copy waits 0 ms in
+both places. It shows what the read finds when the engine's next frame comes later than the wait, which is what a busy
+machine does.
+
+With `open`, the ten cases of "the dialog opens when the clipboard cannot be read" wait 200 ms after the key before the read
+of the dialog. The copy waits 0 ms. It shows what the read finds when the focus timer of the dialog (0 ms) has not run yet.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+if len(sys.argv) > 3 and sys.argv[3] == "open":
+    old = "        await both((kind) => press(kind));\n        const seen = await snapshots(200);\n        const good = "
+    assert text.count(old) == 1
+    text = text.replace(old, old.replace("snapshots(200)", "snapshots(0)"))
+    target.write_text(text, encoding="utf-8")
+    print("wrote", target)
+    raise SystemExit(0)
+
+for tail in ('settleRead(page, 2, "resolve", "after the close"));', 'settleRead(page, 3, "reject"));'):
+    old = (
+        '      await both((kind, page) => page.keyboard.press("Escape"));\n'
+        "      await settle(100);\n"
+        f"      await both((kind, page) => {tail}\n"
+        "      seen = await snapshots(80);\n"
+    )
+    new = (
+        '      await both((kind, page) => page.keyboard.press("Escape"));\n'
+        "      await settle(0);\n"
+        f"      await both((kind, page) => {tail}\n"
+        "      seen = await snapshots(0);\n"
+    )
+    assert text.count(old) == 1, tail
+    text = text.replace(old, new)
+target.write_text(text, encoding="utf-8")
+print("wrote", target)

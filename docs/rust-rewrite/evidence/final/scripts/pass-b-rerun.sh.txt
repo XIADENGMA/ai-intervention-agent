@@ -1,0 +1,14 @@
+# original first line: #!/bin/zsh
+# Runs the two results of pass B that failed under the load of other jobs once more, into the same work folders,
+# on the same files, and records the load of the machine while they run (final11b-rerun-load.txt).
+# usage: pass-b-rerun.sh        (one browser run at a time, never beside another browser job of mine)
+LOADFILE=/private/tmp/final11b-rerun-load.txt
+top -l 120 -s 20 -n 0 | rg --line-buffered "^(Load Avg|CPU usage)" > "$LOADFILE" &
+LOADPID=$!
+echo "== rerun load record started  $(date +%T)"
+echo "== rerun s10_theme chromium  $(date +%T)"
+zsh /private/tmp/reg-run11.sh chromium /private/tmp/final11b-chromium --only s10_theme
+echo "== rerun matrix firefox  $(date +%T)"
+zsh /private/tmp/reg-run11.sh firefox /private/tmp/final11b-matrix-ff --only k_matrix
+kill $LOADPID 2>/dev/null
+echo "rerun done  $(date +%T)"

@@ -1,0 +1,114 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 10b (the answer to the review of round 10, and the network-change finding).
+
+usage: decide-r10b.py <worktree> <commit of the scripts> [--final-json FILE]
+
+Run once in the scratch worktree. It refuses to run twice (it looks for its first row). The rows go in through
+tools/decide.sh. With --final-json it also appends the rows whose numbers come from the final runs
+(the file is written by the evidence step).
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+SCRIPTS = sys.argv[2]
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+FINAL = None
+if "--final-json" in sys.argv:
+    FINAL = json.loads(Path(sys.argv[sys.argv.index("--final-json") + 1]).read_text())
+
+FIRST = "Round 10 review of the Firefox round (GLM 5.3 and Muse Wonder 1.0): 15 findings, all accepted"
+
+ROWS = [
+    (
+        "review",
+        FIRST,
+        "Both reviewers checked the facts of the round as claims. GLM found 7 (2 x P2, 5 x P3) and Muse found 8 (2 x P1, 3 x P2, 3 x P3). "
+        "The two P1 findings: the 429 allowance of s10_theme was global and ignored the route, and the guard test never checked how loose an allowNoise pattern is, so /.*/ stayed green. "
+        "The P2 findings: forms of the forbidden code that the guard missed (a console listener split over two lines, route.fetch through an alias, a ClipboardEvent shadow that names another event, allowNoise.call), "
+        "an allowance for the no-wasm section of s1_foundation that covered the whole script, flagged groups of the cross-engine diff that the README did not explain, and lines that LEFT_OUT dropped before any check or counter saw them. "
+        "The P3 findings: a README line that said each script ends with a K-02 line (false for s12_pages), prefix patterns that were too broad, a page that s1b_server opened without K-02, "
+        "a freshness.txt with one line and no recheck, probes that imported lib.mjs by an absolute path, and a theme2 row that said 'static copy'.",
+        f"docs/rust-rewrite/evidence/reviews/round10-firefox-glm.md and round10-firefox-muse.md; commit {SCRIPTS} (scripts, guard test) and the commit of this row (records)",
+        "All 15 were fixed or recorded; none was rejected. Reviewed by GLM 5.3 (Z.ai) and Muse Wonder 1.0 (Meta), vendors other than the writer's (Anthropic). "
+        "DeepSeek and Gemini were not asked in rounds 8 to 11: they timed out in rounds 6 and 7, and I did not ask them again under the owner's delegation.",
+    ),
+    (
+        "finding",
+        "A network change of the host cuts a quiet event stream in Firefox 5 s later. The page recovers by itself. The test bench did not",
+        "One Firefox run of s1_foundation (23:29:59 to 23:31:40 on Dec 5) failed A-04, and K-02 read one error: 'The connection to <url>/api/events was interrupted while the page was loading.' "
+        "The Mac reports 'network changed' about every 31 minutes (configd), and the event at 23:30:25 fell inside the run. "
+        "When the OS reports a change, Firefox marks each active connection that is not HTTP/2 and, after network.http.network-changed.timeout (5 s by default, 600 s at most), closes each one that saw no traffic since, with NS_ERROR_ABORT. Loopback is not exempt. "
+        "EventSource does not reconnect after that status. The stream of a page is quiet for up to 25 s between two heartbeats of the server. "
+        "The Rust page recovers by itself: stream_failed in crates/aiia-ui-core/src/live.rs closes the source, polls and opens a new stream, and the pill goes connected, reconnecting, connected in 1.1 s (probe netchange-harness).",
+        "docs/rust-rewrite/evidence/final/firefox/: probes/netchange.out.txt (five cases), probes/netchange-harness.out.txt, probes/streams-many-firefox-default.out.txt, netchange-host-log.txt, exposure-before-fix.txt, superseded/s1_foundation-firefox-network-change.log",
+        "Before the fix, 30 Rust pages held a stream for 30 minutes in Firefox, and 18 of the 30 were cut after the host event at 00:33:03. Of 89 earlier script runs, Firefox had 37, 6 had an event inside, and 1 was cut. "
+        "The finding is about the test bench (the K-02 count and a check that watches the console) and about Firefox. It is not a defect of the page. No Rust source, lock file or packaging file changed.",
+    ),
+    (
+        "decision",
+        "Every Firefox of the tests starts with network.http.network-changed.timeout 600, set once in loadPlaywright()",
+        "A stream that carries a heartbeat is never quiet for 600 s, so Firefox never prunes it. Rejected: (1) network.notify.changed=false, because the link service also sends up and down, and they reach the same code; "
+        "(2) an allowNoise pattern for the line, because it would hide the same cut on a page that is broken, and the stream would still drop; "
+        "(3) a preference in each script, because a script could forget it and a guard test could not tell; (4) a change of the page, because it already recovers. "
+        "Chromium and WebKit are not known to be exposed: there was no cut in the earlier runs, and none in 20 streams of each engine across a host event at 01:04:22. I did not read their sources.",
+        "tools/ui-dev/lib.mjs (FIREFOX_PREFS, loadPlaywright); tools/ui-dev/marionette.mjs; probes/netchange-harness.out.txt (the preference read back through Marionette: 600); "
+        "probes/streams-many-{firefox,chromium,webkit}.out.txt (20 of 20 streams open after 22 minutes); tests/test_browser_scripts_firefox.py (the preference, the wrapper, no Playwright without the loader, no preference of a script's own)",
+        "Decided by me under the owner's delegation. The preference is a setting of the test bench and says nothing about a Firefox that a person uses. "
+        "The names of the Mozilla functions in the README come from sources that I read and did not keep, and I did not check that they belong to build 157.0. The probes are the evidence, not the sources.",
+    ),
+    (
+        "decision",
+        "K-02 allowances are scoped: allowNoise for every Rust page, allowNoiseIn for one page, explainNoise for counted lines. A failed request is matched with its route. The two lines that no page owns are bound",
+        "Muse F2 and F5 and GLM F2, F3, F4, F5 and F7 showed that a pattern for a whole script let through more than the fault that a section injects. "
+        "Now a failed request is matched as '<text> @ <route>' with the status and the route that the test makes fail. The 429 lines of s10_theme are explained only for the routes that the oracle limits, as many as there were answers (explainNoise). "
+        "The AudioContext warning is left out under a parity bound: a Rust page may print as many on one page as the most that one other page printed in the run, and one when there is no other page. The layout warning of the Juggler is left out under a bound of 3. "
+        "trackPage keeps the pages that a script opens without openPage: the offline page of s1b_server and the ?lang= pages of s9_settings (the sign-in section of s2_live opened a page this way until the change of the steadier checks, and now opens both pages through openPage).",
+        "tools/ui-dev/lib.mjs; docs/rust-rewrite/evidence/final/firefox/probes/parity.out.txt (five cases) and audiowarn.out.txt; tests/test_browser_scripts_firefox.py",
+        "Correction of the count: row 193 and the audit say '46 allowNoise calls (44 in tools/browser, 2 in lib)'. That was the state of round 10. "
+        "The scripts now hold 48 calls: 40 allowNoise (38 in tools/browser, 2 in tools/ui-dev/lib.mjs), 7 allowNoiseIn and 1 explainNoise.",
+    ),
+    (
+        "decision",
+        "H-05 of s8_notify: the upper bound of both pages moves from 2,000 ms to 2,500 ms, and the lower bound stays at 1,400 ms",
+        "Both pages wait 1,500 ms with a timer, and a timer is late on a busy machine. A run at a load average of 10 read 2,057 ms on the Rust page, and the runs of a calm machine read 1,547 to 1,669 ms. "
+        "A timer does not fire early, so the lower bound stays. A wrong constant (3 s) still fails.",
+        "tools/browser/s8_notify.mjs (the comment at H-05); docs/rust-rewrite/evidence/final/firefox/logs/*/s8_notify.log",
+        "Decided by me under the owner's delegation.",
+    ),
+    (
+        "decision",
+        "Smaller decisions of round 10b, taken under the owner's delegation",
+        "(1) The test proxy records who ended each stream (state.streams: browser, backend end, backend close, backend cut), so a probe can tell a cut by the browser from a cut by the server. "
+        "(2) Each probe starts with the line that says how to run it from a checkout (AIIA_REPO=<checkout> node <file>) and imports lib.mjs from there, so it works in any worktree. "
+        "(3) tools/ui-dev/marionette.mjs is a small Marionette client and Firefox starter for the probes that need the notification of the link service or a preference read back. "
+        "(4) The dead allowance in g_page_b is removed. (5) The mutation proof runs its mutants on a copy of the tree, so a failed restore cannot touch the live files.",
+        "tools/ui-dev/lib.mjs (startProxy); docs/rust-rewrite/evidence/final/firefox/probes/*.mjs.txt; tools/ui-dev/marionette.mjs; tools/browser/g_page_b.mjs; docs/rust-rewrite/evidence/final/scripts/firefox-round-mutate.py.txt",
+        "None of these changes touches the page, the WASM, the contract or a route.",
+    ),
+]
+
+if FINAL:
+    ROWS.extend(tuple(row) for row in FINAL["rows"])
+
+
+def main() -> None:
+    text = LOG.read_text(encoding="utf-8")
+    if FIRST in text:
+        sys.exit("decide-r10b: the rows are in the file already")
+    for phase, decision, why, evidence, result in ROWS:
+        for field in (phase, decision, why, evidence, result):
+            if "\t" in field or "\n" in field:
+                sys.exit(f"a field has a tab or a newline: {field[:60]!r}")
+        subprocess.run([str(ROOT / "tools" / "decide.sh"), phase, decision, why, evidence, result], check=True, cwd=ROOT)
+    lines = LOG.read_text(encoding="utf-8").splitlines()
+    first = next(i for i, line in enumerate(lines, 1) if FIRST in line)
+    print(f"appended {len(ROWS)} rows: lines {first} to {first + len(ROWS) - 1} of decisions.tsv")
+
+
+main()

@@ -1,8 +1,12 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file>
+// (PLAYWRIGHT_DIR, AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says).
 // What decides the text of the `deBG` chunk that Firefox writes into the PNG of a canvas of an http page?
 // Three pages from one address, in one browser: each reads the PNG of the same drawing twice, 2 s apart.
 // The probe prints the text of the chunk of each read. usage: node png4.mjs [engine]
 import http from "node:http";
-import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { loadPlaywright } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
 
 const READ = () => {
   const canvas = document.createElement("canvas");

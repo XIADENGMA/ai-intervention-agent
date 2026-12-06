@@ -1,0 +1,94 @@
+# original first line: #!/usr/bin/env python3
+"""Make the S1-diff judge accept the sentence that the Rust page writes for the editor button.
+
+Writes the new file next to the target and swaps it in with os.replace, so that a run that reads the
+file never sees half of it.
+"""
+import os
+import shutil
+import sys
+from pathlib import Path
+
+target = Path(sys.argv[1])
+text = target.read_text(encoding="utf-8")
+
+old_comment = """// Slots that the old scripts write again after the translation pass. Each entry names the old code
+// and the slice that ports it. The slots keep the plain text of the table in the Rust page: this
+// is the part of the check that the later slices have not changed.
+"""
+new_comment = """// Slots that the old scripts write again after the translation pass. Each entry names the old code
+// and the slice that ports it. The Rust page may hold the plain text of the table or, for the slot
+// that has a form in REWRITTEN_FORMS, the sentence that its own port writes.
+"""
+assert text.count(old_comment) == 1
+text = text.replace(old_comment, new_comment)
+
+old_start = """// Slots that a merged slice writes when the page starts."""
+new_forms = """// The sentence that a port writes into a slot once its request is answered. Both pages ask the
+// server which editor can open the config file when the page starts. The two answers come at
+// different times, so at the moment of the snapshot either page can already hold the sentence and
+// the other still the table text. The editor name is whatever the server found. `s9_settings.mjs`
+// compares the sentence of the two pages against answers that the script controls.
+const REWRITTEN_FORMS = {
+  "title:settings.openConfigInIde": "settings.openConfigInIdeReady",
+};
+
+function isWrittenForm(lang, slot, text) {
+  const key = REWRITTEN_FORMS[slot];
+  if (!key || typeof text !== "string") return false;
+  return [lang, "en"].some((code) => {
+    const template = lookupTable(code, key);
+    if (typeof template !== "string" || template.split("{editor}").length !== 2) return false;
+    const [head, tail] = template.split("{editor}");
+    const name = text.slice(head.length, text.length - tail.length);
+    return text.startsWith(head) && text.endsWith(tail) && name.trim() !== "" && !/[{}]/.test(name);
+  });
+}
+
+// The fault of one slot that a later slice owns, or null. The Rust page may hold the table text
+// or the sentence of its port. When the old page holds a sentence too, the two must be the same
+// sentence: two sentences that differ name two different editors.
+function rewrittenFault(key, lang, slot, rust, old) {
+  const tableKey = slot.slice(slot.indexOf(":") + 1);
+  const plain = lookupTable(lang, tableKey);
+  const english = lookupTable("en", tableKey);
+  if (rust === plain || rust === english) return null;
+  if (!isWrittenForm(lang, slot, rust)) return `${key}: Rust wrote ${JSON.stringify(rust)}, the table says ${JSON.stringify(plain)}`;
+  if (old !== undefined && old !== rust && isWrittenForm(lang, slot, old)) return `${key}: Rust wrote ${JSON.stringify(rust)} and the old page ${JSON.stringify(old)}`;
+  return null;
+}
+
+"""
+assert text.count(old_start) == 1
+text = text.replace(old_start, new_forms + old_start)
+
+old_a = """    owned.add(slot);
+    const tableKey = slot.slice(slot.indexOf(":") + 1);
+    const plain = lookupTable(lang, tableKey);
+    const english = lookupTable("en", tableKey);
+    if (rustMap[key] !== plain && rustMap[key] !== english) faults.push(`${key}: Rust wrote ${JSON.stringify(rustMap[key])}, the table says ${JSON.stringify(plain)}`);
+"""
+new_a = """    owned.add(slot);
+    const fault = rewrittenFault(key, lang, slot, rustMap[key]);
+    if (fault) faults.push(fault);
+"""
+assert text.count(old_a) == 1
+text = text.replace(old_a, new_a)
+
+old_b = """    owned.add(slot);
+    const plain = lookupTable(lang, slot.slice(slot.indexOf(":") + 1));
+    const english = lookupTable("en", slot.slice(slot.indexOf(":") + 1));
+    if (item.rust !== plain && item.rust !== english) faults.push(`${item.key}: Rust wrote ${JSON.stringify(item.rust)}, the table says ${JSON.stringify(plain)}`);
+"""
+new_b = """    owned.add(slot);
+    const fault = rewrittenFault(item.key, lang, slot, item.rust, item.old);
+    if (fault) faults.push(fault);
+"""
+assert text.count(old_b) == 1
+text = text.replace(old_b, new_b)
+
+new_path = target.with_name(target.name + ".new")
+new_path.write_text(text, encoding="utf-8")
+shutil.copymode(target, new_path)
+os.replace(new_path, target)
+print("swapped", target)

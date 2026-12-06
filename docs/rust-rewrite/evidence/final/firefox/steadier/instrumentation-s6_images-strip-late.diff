@@ -1,0 +1,36 @@
+--- s6_720da231.mjs
++++ s6_strip_late_original.mjs
+@@ -947,12 +947,33 @@
+     await d.clear();
+     await d.reset();
+     const out = {};
++    if (d.kind === "new") {
++      await d.page.evaluate(() => {
++        const original = window.requestAnimationFrame;
++        window.__rafOriginal = original;
++        const until = performance.now() + 450;
++        let held = [];
++        window.requestAnimationFrame = function (callback) {
++          if (held.length === 0 && performance.now() >= until) return original.call(window, callback);
++          if (held.length === 0) {
++            setTimeout(() => {
++              const run = held;
++              held = [];
++              for (const waiting of run) original.call(window, waiting);
++            }, Math.max(0, until - performance.now()));
++          }
++          held.push(callback);
++          return 0;
++        };
++      });
++    }
+     await d.pick(["noise-6mb.jpg"]);
+     await sleep(120);
+     out.spinner = await d.tiles();
+     out.spinnerChrome = await d.chrome();
+     await d.idle();
+     out.thumbnail = await d.tiles();
++    if (d.kind === "new") await d.page.evaluate(() => { window.requestAnimationFrame = window.__rafOriginal; });
+     await d.pick(["small.jpg", "alpha.png"]);
+     await d.idle();
+     out.three = { tiles: await d.tiles(), chrome: await d.chrome() };

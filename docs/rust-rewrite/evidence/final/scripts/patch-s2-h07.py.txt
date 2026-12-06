@@ -1,0 +1,50 @@
+# original first line: #!/usr/bin/env python3
+"""Change the H-07 check "reads the list a few times" of s2_live.mjs.
+
+usage: patch-s2-h07.py <s2_live.mjs> <out.mjs> --form drop|within N
+
+`drop` removes the clause that compares the counts of the two pages. `within N` keeps it with the bound N.
+Both write the same comment above the check. The output is written next to its target and swapped in with
+os.replace, so that a run never reads half a file.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+form = sys.argv[sys.argv.index("--form") + 1]
+bound = int(sys.argv[sys.argv.index("--form") + 2]) if form == "within" else None
+text = source.read_text(encoding="utf-8")
+
+old = """    const few = (count) => count !== null && count >= 1 && count <= 4;
+    check(engine, "H-07", "after the warning and the replay each page reads the list a few times, as the old page does", few(reads.fresh) && few(reads.old) && Math.abs(reads.fresh - reads.old) <= 1, JSON.stringify(reads));
+"""
+assert text.count(old) == 1
+
+COMMENT = """    // Both pages read the list when the stream opens and when the warning comes, and once more after the
+    // replay, through one timer of 80 ms that each event starts again. How the 63 replayed events reach a
+    // page differs from run to run. So a page counts one to three reads, and the two pages can differ by
+    // two, in either direction. The check does not compare the pages. It asks that each page reads a few
+    // times, and not once for each pause between the events.
+"""
+
+if form == "drop":
+    new = COMMENT + """    const few = (count) => count !== null && count >= 1 && count <= 4;
+    check(engine, "H-07", "after the warning and the replay each page reads the list a few times, as the old page does", few(reads.fresh) && few(reads.old), JSON.stringify(reads));
+"""
+else:
+    new = COMMENT + f"""    // The counts of the two pages may differ by what the replay does to each of them, but not by more than {bound}.
+    const few = (count) => count !== null && count >= 1 && count <= 4;
+    check(engine, "H-07", "after the warning and the replay each page reads the list a few times, as the old page does", few(reads.fresh) && few(reads.old) && Math.abs(reads.fresh - reads.old) <= {bound}, JSON.stringify(reads));
+"""
+text = text.replace(old, new)
+new_path = target.with_name(target.name + ".new")
+new_path.write_text(text, encoding="utf-8")
+shutil.copymode(source, new_path)
+os.replace(new_path, target)
+print("wrote", target, "form", form, bound)

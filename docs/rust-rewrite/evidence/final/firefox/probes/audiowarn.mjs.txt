@@ -1,0 +1,36 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file>
+// (PLAYWRIGHT_DIR, AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says).
+// Which line of each page makes headless Firefox write the AudioContext warning, and how many does a page print?
+// The Rust page of the real server and the old page of the baseline load once and wait 4 s. Then each reloads twice.
+// usage: node audiowarn.mjs
+import fs from "node:fs";
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { loadPlaywright, sleep, startRust, startOracle } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
+
+fs.mkdirSync("/private/tmp/ff-probe", { recursive: true });
+const work = fs.mkdtempSync("/private/tmp/ff-probe/work-");
+const rust = await startRust({ work: `${work}/rust` });
+const oracle = await startOracle({ work: `${work}/oracle` });
+const browser = await loadPlaywright().firefox.launch();
+for (const [name, base] of [["Rust", rust.base], ["old", oracle.base]]) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const lines = [];
+  const t0 = Date.now();
+  page.on("console", (message) => lines.push(`${Date.now() - t0} ms ${message.type()}: ${message.text().slice(0, 240)}`));
+  await page.goto(`${base}/`);
+  await sleep(4000);
+  const audio = () => lines.filter((line) => /AudioContext/.test(line));
+  console.log(`${name}, first load: ${audio().length} AudioContext lines, ${lines.length} console lines in all`);
+  for (const line of audio()) console.log(`  ${line}`);
+  for (const load of [2, 3]) {
+    await page.reload({ waitUntil: "load" });
+    await sleep(2500);
+    console.log(`${name}, load ${load}: ${audio().length} AudioContext lines in all`);
+  }
+  await context.close();
+}
+await browser.close();
+await rust.stop();
+await oracle.stop();
