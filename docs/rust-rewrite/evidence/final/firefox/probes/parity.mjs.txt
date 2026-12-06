@@ -1,0 +1,42 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file> <rust-loads> <other-loads>
+// (PLAYWRIGHT_DIR as `tools/ui-dev/README.md` says. This probe needs no oracle and no Rust binary.)
+// Does K-02 bound the AudioContext line that it leaves out in Firefox? A page that K-02 counts as a Rust page loads a
+// document that makes an AudioContext at load <rust-loads> times (Firefox writes one warning for each load), and another
+// page loads it <other-loads> times (-1: there is no other page). The K-02 lines come out when the process ends:
+//   1 -1  ok: no other page, so one line on one Rust page is the bound
+//   2 -1  breach: 2 lines on one Rust page, the bound is 1
+//   3 3   ok: the other page printed 3
+//   3 2   breach: the other page printed 2
+//   1 0   ok: the other page printed none, so the bound is 1
+import http from "node:http";
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { loadPlaywright, trackPage, captureConsole, sleep } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
+
+const rustLoads = Number(process.argv[2]);
+const otherLoads = Number(process.argv[3]);
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  res.end("<!doctype html><title>t</title><p>x</p><script>new AudioContext();</script>");
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+const browser = await loadPlaywright().firefox.launch();
+const context = await browser.newContext();
+const load = async (page, times) => {
+  for (let i = 0; i < times; i += 1) await page.goto(`${base}?n=${i}`, { waitUntil: "load" });
+  await sleep(300);
+};
+console.log(`--- Rust page loads ${rustLoads} times, the other page ${otherLoads} times`);
+if (otherLoads >= 0) {
+  const other = await context.newPage();
+  captureConsole(other, { console: [], errors: [] });
+  await load(other, otherLoads);
+}
+const rust = await context.newPage();
+const logs = trackPage(rust, { rust: true });
+await load(rust, rustLoads);
+console.log(`the Rust page reached the checks with ${logs.console.length} entries`);
+await browser.close();
+server.close();

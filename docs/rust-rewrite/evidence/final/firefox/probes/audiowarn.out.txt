@@ -1,0 +1,8 @@
+Rust, first load: 1 AudioContext lines, 3 console lines in all
+  317 ms warning: [JavaScript Warning: "An AudioContext was prevented from starting automatically. It must be created or resumed after a user gesture on the page." {file: "http://127.0.0.1:64825/static/js/wasm/app.js?v=d6a14c74a666" line: 1015}]
+Rust, load 2: 2 AudioContext lines in all
+Rust, load 3: 3 AudioContext lines in all
+old, first load: 1 AudioContext lines, 34 console lines in all
+  147 ms warning: [JavaScript Warning: "An AudioContext was prevented from starting automatically. It must be created or resumed after a user gesture on the page." {file: "http://127.0.0.1:64829/static/js/notification-manager.js?v=96319534" line: 112}]
+old, load 2: 2 AudioContext lines in all
+old, load 3: 3 AudioContext lines in all

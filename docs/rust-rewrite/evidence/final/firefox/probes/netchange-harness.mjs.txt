@@ -1,0 +1,167 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file> <before|after>
+// (PLAYWRIGHT_DIR, PLAYWRIGHT_BROWSERS_PATH and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says. No oracle.
+// Marionette listens on port 2828 of the Firefox that Playwright starts, so nothing else may use that port.)
+// The cut that the s1 run of the first Firefox pass showed, made on request, through the harness:
+// the Firefox that `loadPlaywright().firefox.launch()` starts, the Rust page of the real Rust server, and the K-02
+// check of `tools/ui-dev/lib.mjs`. A script with chrome privileges (Marionette) sends the browser the notification
+// that the network link service of macOS sends when the IP configuration of a service is published again.
+//   before  the launch overrides the harness: network.http.network-changed.timeout=5 (the default of Firefox).
+//           Expect: the quiet event stream closes about 5 s after the notification, the console says "The connection
+//           to <url> was interrupted while the page was loading." (K-02 prints it as an error), and the page
+//           opens a new stream by itself, shows `connected` again and shows a task that is made afterwards.
+//   after   the harness as it is (600). Expect: the stream stays, the console has no such line, the page never
+//           leaves `connected`, and it shows the task that is made afterwards. WATCH_S (default 12) is how long the
+//           probe watches. A watch longer than 600 s goes past the moment when Firefox would close a quiet stream:
+//           the heartbeat of the server (every 25 s) is the traffic that keeps the stream.
+// The probe prints PASS or FAIL for each expectation and exits with 1 when one fails.
+import fs from "node:fs";
+import http from "node:http";
+import net from "node:net";
+
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { loadPlaywright, openPage, sleep, startRust } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
+const { connectMarionette } = await import(`${REPO}/tools/ui-dev/marionette.mjs`);
+
+const WHICH = process.argv[2];
+if (WHICH !== "before" && WHICH !== "after") {
+  console.error("usage: node netchange-harness.mjs <before|after>");
+  process.exit(2);
+}
+const MARIONETTE_PORT = 2828;
+if (await new Promise((resolve) => {
+  const probe = net.connect(MARIONETTE_PORT, "127.0.0.1");
+  probe.once("connect", () => { probe.destroy(); resolve(true); });
+  probe.once("error", () => resolve(false));
+})) {
+  console.error(`port ${MARIONETTE_PORT} is in use: another Firefox has Marionette on it`);
+  process.exit(2);
+}
+
+fs.mkdirSync("/private/tmp/ff-probe", { recursive: true });
+const work = fs.mkdtempSync("/private/tmp/ff-probe/work-");
+const rust = await startRust({ work, prompt: "# First", options: "A|||B" });
+
+// A proxy in front of the Rust server that notes how each event stream ended.
+const streams = [];
+const proxy = http.createServer((req, res) => {
+  const upstream = http.request({ host: "127.0.0.1", port: rust.port, method: req.method, path: req.url, headers: req.headers }, (answer) => {
+    res.writeHead(answer.statusCode, answer.headers);
+    if (req.url.startsWith("/api/events")) {
+      const stream = { openedAt: Date.now(), endedAt: null, by: null, chunks: 0, lastAt: Date.now(), maxGap: 0 };
+      streams.push(stream);
+      answer.on("data", () => {
+        const now = Date.now();
+        stream.maxGap = Math.max(stream.maxGap, now - stream.lastAt);
+        stream.lastAt = now;
+        stream.chunks += 1;
+      });
+      const ended = (by) => {
+        if (stream.endedAt === null) Object.assign(stream, { endedAt: Date.now(), by });
+      };
+      res.on("close", () => {
+        ended("browser");
+        upstream.destroy();
+      });
+      answer.on("end", () => ended("server end"));
+    }
+    answer.pipe(res);
+  });
+  upstream.on("error", () => {
+    if (!res.headersSent) res.statusCode = 502;
+    res.end();
+  });
+  req.pipe(upstream);
+});
+await new Promise((resolve) => proxy.listen(0, "127.0.0.1", resolve));
+const base = `http://127.0.0.1:${proxy.address().port}`;
+
+const results = [];
+const expect = (name, ok, detail) => {
+  results.push(ok);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? `  (${detail})` : ""}`);
+};
+
+const playwright = loadPlaywright();
+const browser = await playwright.firefox.launch({
+  args: ["-marionette", "-remote-allow-system-access"],
+  ...(WHICH === "before" ? { firefoxUserPrefs: { "network.http.network-changed.timeout": 5 } } : {}),
+});
+let marionette = null;
+try {
+  const context = await browser.newContext();
+  const { page, logs } = await openPage(context, `${base}/`, { rust: true });
+  marionette = await connectMarionette({ port: MARIONETTE_PORT });
+  const pref = await marionette.getPref("network.http.network-changed.timeout");
+  console.log(`case ${WHICH}: the browser has network.http.network-changed.timeout=${pref}`);
+  expect("the preference of the browser", pref === (WHICH === "before" ? 5 : 600), `${pref}`);
+
+  const pill = () => page.evaluate(() => document.getElementById("sse-status-indicator")?.getAttribute("data-sse-state") ?? null).catch(() => null);
+  for (let i = 0; i < 100 && (await pill()) !== "connected"; i += 1) await sleep(100);
+  await page.evaluate(() => {
+    const element = document.getElementById("sse-status-indicator");
+    window.__pills = [[Date.now(), element.getAttribute("data-sse-state")]];
+    new MutationObserver(() => window.__pills.push([Date.now(), element.getAttribute("data-sse-state")])).observe(element, { attributes: true, attributeFilter: ["data-sse-state"] });
+  });
+  await sleep(1000);
+  expect("the page is connected before the notification", (await pill()) === "connected" && streams.length === 1, `pill ${await pill()}, ${streams.length} stream`);
+
+  await marionette.sendNetworkChange("changed");
+  const notifiedAt = Date.now();
+  const rel = (time) => (time === null ? "-" : `${((time - notifiedAt) / 1000).toFixed(1)} s`);
+  console.log("network change sent");
+
+  // before: wait for the cut and the new stream. after: watch for 12 s.
+  const deadline = Date.now() + (WHICH === "before" ? 25000 : Number(process.env.WATCH_S || 12) * 1000);
+  while (Date.now() < deadline) {
+    if (WHICH === "before" && streams.length >= 2 && (await pill()) === "connected") break;
+    await sleep(100);
+  }
+  await sleep(500);
+  for (const [at, stream] of streams.entries()) console.log(`stream ${at + 1}: opened ${rel(stream.openedAt)}, ended ${rel(stream.endedAt)}${stream.by ? ` by ${stream.by}` : ""}; ${stream.chunks} chunks, the longest quiet time was ${(stream.maxGap / 1000).toFixed(1)} s`);
+  const pills = await page.evaluate(() => window.__pills);
+  console.log(`pill: ${pills.map(([at, state]) => `${state} @${rel(at)}`).join(" -> ")}`);
+  const lines = logs.console.filter((entry) => /interrupted while the page was loading/.test(entry.text));
+  console.log(`console lines about the cut: ${lines.length}${lines[0] ? ` (${lines[0].type}: ${lines[0].text})` : ""}`);
+
+  if (WHICH === "before") {
+    const first = streams[0];
+    const cut = first.endedAt === null ? null : (first.endedAt - notifiedAt) / 1000;
+    expect("the first stream was closed by the browser about 5 s after the notification", first.by === "browser" && cut !== null && cut >= 4 && cut <= 8, `${cut} s`);
+    expect("the console has the line, once", lines.length === 1 && lines[0].type === "error");
+    expect("the page opened a new stream by itself", streams.length >= 2 && streams[1].endedAt === null);
+    expect("the pill left connected and came back", pills.some(([, state]) => state !== "connected") && pills.at(-1)[1] === "connected", pills.map(([, state]) => state).join(","));
+  } else {
+    expect("the stream stayed", streams.length === 1 && streams[0].endedAt === null);
+    if (Number(process.env.WATCH_S || 12) > 60) {
+      expect("the server sent a heartbeat during the watch, so the stream was never quiet for the whole time", streams[0].maxGap < 30000 && streams[0].chunks >= 3, `${streams[0].chunks} chunks, longest quiet time ${(streams[0].maxGap / 1000).toFixed(1)} s`);
+    }
+    expect("the console has no such line", lines.length === 0);
+    expect("the pill never left connected", pills.every(([, state]) => state === "connected"), pills.map(([, state]) => state).join(","));
+  }
+
+  // The page must work after the notification: a task made now shows up.
+  const id = `after-change-${WHICH}`;
+  const made = Date.now();
+  await fetch(`${rust.base}/api/tasks`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ task_id: id, prompt: `# ${id}`, predefined_options: ["A", "B"], predefined_options_defaults: [true, false], auto_resubmit_timeout: 120, header_label: id }),
+  });
+  let shown = null;
+  while (Date.now() - made < 10000 && shown === null) {
+    if (await page.evaluate((text) => document.body.innerText.includes(text), id).catch(() => false)) shown = Date.now() - made;
+    else await sleep(100);
+  }
+  expect("a task made after the notification shows on the page", shown !== null, shown === null ? "not within 10 s" : `${shown} ms`);
+} catch (error) {
+  console.log(`probe failed: ${error.stack || error}`);
+  results.push(false);
+} finally {
+  marionette?.close();
+  await browser.close();
+  proxy.closeAllConnections();
+  proxy.close();
+  rust.stop();
+}
+process.exitCode = results.every(Boolean) ? 0 : 1;

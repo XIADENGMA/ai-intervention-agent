@@ -1,0 +1,13 @@
+# original first line: #!/bin/zsh
+# usage: anim-probe-runs.sh
+# The strip section of s6_images.mjs (text of 720da231) with the probe of mk-s6-anim-probe.py: does a page have a loop of
+# requestAnimationFrame or a running animation before the choice of the big picture? Chromium, WebKit and Firefox, machine as it is.
+cd /private/tmp/k02 || exit 2
+python3 mk-s6-anim-probe.py /private/tmp/k02/s6_720da231.mjs /private/tmp/k02/instr/tools/browser/s6_anim_probe.mjs || exit 2
+O=/private/tmp/k02/anim-probe-out
+for spec in chromium:3 webkit:2 firefox:2; do
+  engine=${spec%%:*}; n=${spec##*:}
+  echo "uptime before $engine anim probe: $(uptime)"
+  S5_FILE=s6_anim_probe.mjs zsh run-instr5.sh $engine strip $n $O quiet
+done
+echo "all anim probe runs done"

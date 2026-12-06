@@ -1,0 +1,59 @@
+25 network changes, from 2026-12-05 16:38:11.598000 to 2026-12-06 04:38:04.012000
+final11-firefox    firefox  s1b_server     12-06 01:17:19 .. 01:17:56  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  s3_tabs        12-06 01:23:07 .. 01:28:47  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  s4_submit      12-06 01:28:47 .. 01:32:58  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  s7_render      12-06 01:38:55 .. 01:40:56  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  s8_notify      12-06 01:40:56 .. 01:47:25  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  s9_settings    12-06 01:47:25 .. 01:58:33  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  s10_theme      12-06 01:58:33 .. 02:00:50  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  s11_story      12-06 02:00:50 .. 02:01:42  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  s12_pages      12-06 02:01:42 .. 02:02:16  changes inside: -                    cut lines: 0  K-02: no K-02 line
+final11-firefox    firefox  s13_a11y       12-06 02:02:16 .. 02:02:55  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  g_page_c       12-06 02:08:41 .. 02:10:57  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s1b_server     12-06 02:12:39 .. 02:13:14  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s3_tabs        12-06 02:18:25 .. 02:24:09  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s4_submit      12-06 02:24:09 .. 02:28:22  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s7_render      12-06 02:34:27 .. 02:36:27  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s8_notify      12-06 02:36:27 .. 02:42:57  changes inside: 02:37:53             cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s9_settings    12-06 02:42:57 .. 02:54:09  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s10_theme      12-06 02:54:09 .. 02:56:33  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s11_story      12-06 02:56:33 .. 02:57:25  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s12_pages      12-06 02:57:25 .. 02:58:04  changes inside: -                    cut lines: 0  K-02: no K-02 line
+final11-webkit     webkit   s13_a11y       12-06 02:58:04 .. 02:58:44  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   g_page_c       12-06 03:04:35 .. 03:06:54  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s1_foundation  12-06 03:06:54 .. 03:08:32  changes inside: 03:08:07             cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s1b_server     12-06 03:08:32 .. 03:09:05  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s3_tabs        12-06 03:14:09 .. 03:19:44  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s4_submit      12-06 03:19:44 .. 03:24:08  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s7_render      12-06 03:29:56 .. 03:32:13  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s8_notify      12-06 03:32:13 .. 03:38:21  changes inside: 03:38:16             cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s9_settings    12-06 03:38:21 .. 03:49:34  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s10_theme      12-06 03:49:34 .. 03:51:50  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s11_story      12-06 03:51:50 .. 03:52:40  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s12_pages      12-06 03:52:40 .. 03:53:22  changes inside: -                    cut lines: 0  K-02: no K-02 line
+final11-chromium   chromium s13_a11y       12-06 03:53:22 .. 03:54:00  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium g_page_c       12-06 03:59:50 .. 04:02:05  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-matrix-cw  chromium k_matrix       12-06 04:02:05 .. 04:09:39  changes inside: 04:08:24             cut lines: 0  K-02: no K-02 line
+final11-matrix-cw  webkit   k_matrix       12-06 04:09:39 .. 04:16:48  changes inside: -                    cut lines: 0  K-02: no K-02 line
+final11-matrix-ff  firefox  k_matrix       12-06 04:16:48 .. 04:24:00  changes inside: -                    cut lines: 0  K-02: no K-02 line
+final11-firefox    firefox  s1_foundation  12-06 06:37:48 .. 06:40:25  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  s2_live        12-06 06:40:25 .. 06:46:23  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  g_page_b       12-06 06:46:23 .. 06:49:05  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s1_foundation  12-06 06:49:05 .. 06:50:58  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s2_live        12-06 06:50:59 .. 06:56:20  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   g_page_b       12-06 06:56:20 .. 06:58:14  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s2_live        12-06 06:58:14 .. 07:03:30  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium g_page_b       12-06 07:03:30 .. 07:05:24  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  s5_composer    12-06 10:23:57 .. 10:27:35  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  g_page_a       12-06 10:29:37 .. 10:33:47  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s5_composer    12-06 10:33:47 .. 10:37:23  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   g_page_a       12-06 10:39:28 .. 10:43:40  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s5_composer    12-06 10:43:41 .. 10:47:28  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium g_page_a       12-06 10:49:32 .. 10:54:09  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-chromium   chromium s6_images      12-06 12:21:29 .. 12:23:34  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-webkit     webkit   s6_images      12-06 12:23:34 .. 12:25:35  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+final11-firefox    firefox  s6_images      12-06 12:25:35 .. 12:27:35  changes inside: -                    cut lines: 0  K-02: 0 not allowed in 1 K-02 line(s)
+
+chromium: 18 script runs, 3 of them had a network change inside (3 changes), cut lines in all of them: 0
+firefox: 18 script runs, 0 of them had a network change inside (0 changes), cut lines in all of them: 0
+webkit: 18 script runs, 1 of them had a network change inside (1 changes), cut lines in all of them: 0

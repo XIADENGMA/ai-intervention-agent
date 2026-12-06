@@ -1,0 +1,39 @@
+--- s6_720da231.mjs
++++ s6_anim_probe.mjs
+@@ -947,6 +947,36 @@
+     await d.clear();
+     await d.reset();
+     const out = {};
++    await d.page.evaluate(() => {
++      const counts = {};
++      let total = 0;
++      window.__animProbe = { counts, get total() { return total; } };
++      const original = window.requestAnimationFrame;
++      window.requestAnimationFrame = function (callback) {
++        total += 1;
++        const lines = (new Error().stack || "").split("\n").map((line) => line.trim()).filter((line) => line && !line.startsWith("Error") && !line.includes("requestAnimationFrame"));
++        const who = (lines[0] || "?").replace(/^at /, "").replace(/https?:\/\/[^/]+/, "").slice(0, 120);
++        counts[who] = (counts[who] || 0) + 1;
++        return original.call(window, callback);
++      };
++    });
++    await sleep(700);
++    const probe = await d.page.evaluate(() => {
++      const describe = (node) => (node && node.tagName ? node.tagName.toLowerCase() + (node.id ? "#" + node.id : "") + (node.className && typeof node.className === "string" ? "." + node.className.trim().split(/\s+/).join(".") : "") : String(node));
++      return {
++        rafCalls: window.__animProbe.total,
++        callers: window.__animProbe.counts,
++        animations: document.getAnimations().map((a) => ({
++          type: a.constructor.name,
++          name: a.animationName || a.transitionProperty || "",
++          target: describe(a.effect && a.effect.target),
++          state: a.playState,
++        })),
++        hidden: document.hidden,
++        focus: document.hasFocus(),
++      };
++    });
++    console.log("ANIM-PROBE " + d.kind + " " + JSON.stringify(probe));
+     await d.pick(["noise-6mb.jpg"]);
+     await sleep(120);
+     out.spinner = await d.tiles();

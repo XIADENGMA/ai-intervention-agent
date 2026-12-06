@@ -1,9 +1,9 @@
 s1_foundation firefox 67/67
   K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages
 s1b_server firefox 85/85
-  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 7 Rust pages
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 8 Rust pages
 s2_live firefox 45/45
-  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 53 lines allowed; 17 Rust pages
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 53 lines allowed; 18 Rust pages
 s3_tabs firefox 32/32
   K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 57 lines allowed; 41 Rust pages
 s4_submit firefox 164/164
@@ -17,7 +17,7 @@ s7_render firefox 98/98
 s8_notify firefox 372/372
   K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 32 lines allowed; 46 Rust pages
 s9_settings firefox 344/344
-  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 23 Rust pages
+  K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 28 Rust pages
 s10_theme firefox 178/178
   K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 26 Rust pages
 s11_story firefox 77/77
@@ -28,7 +28,7 @@ s13_a11y firefox 24/24
   K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages
 g_page_a firefox 231/231
   K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 44 lines allowed; 12 Rust pages
-g_page_b firefox 103/103
+g_page_b firefox 104/104
   K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 8 lines allowed; 8 Rust pages
 g_page_c firefox 66/66
   K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages

@@ -1,11 +1,11 @@
---- tools/browser/s1_foundation.mjs	2026-12-05 17:10:46
-+++ /private/tmp/s1-control/s1_control.mjs	2026-12-05 17:11:02
+--- tools/browser/s1_foundation.mjs
++++ /private/tmp/final11-controls-src/s1/s1_control.mjs
 @@ -43,7 +43,7 @@
    startOracle as startOracleIn,
    startProxy,
    wasmManifest,
 -} from "../ui-dev/lib.mjs";
-+} from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
++} from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/ui-dev/lib.mjs";
 
  // The Python oracle is the backend of this script or its reference. Without it the script says so
  // and exits with status 0.

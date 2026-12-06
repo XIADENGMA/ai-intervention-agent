@@ -1,0 +1,29 @@
+--- beat-base.mjs
++++ s6_beat.mjs
+@@ -950,6 +950,18 @@
+     await d.page.evaluate(() => {
+       const trace = { change: null, calls: [] };
+       window.__rafTrace = trace;
++      const gaps = [];
++      window.__beatGaps = gaps;
++      const channel = new MessageChannel();
++      let last = performance.now();
++      const stopAt = last + 1000;
++      channel.port1.onmessage = () => {
++        const now = performance.now();
++        if (trace.change !== null && now - last > 5) gaps.push({ from: Math.round((last - trace.change) * 10) / 10, gap: Math.round((now - last) * 10) / 10 });
++        last = now;
++        if (now < stopAt) channel.port2.postMessage(0);
++      };
++      channel.port2.postMessage(0);
+       document.getElementById("file-upload-input").addEventListener("change", () => { trace.change = performance.now(); }, true);
+       const original = window.requestAnimationFrame;
+       window.requestAnimationFrame = function (callback) {
+@@ -969,6 +981,7 @@
+     await d.idle();
+     out.thumbnail = await d.tiles();
+     const trace = await d.page.evaluate(() => window.__rafTrace);
++    console.log("BEAT " + d.kind + " " + JSON.stringify(await d.page.evaluate(() => window.__beatGaps)));
+     console.log("RAF-TRACE " + d.kind + " " + JSON.stringify({ change: Math.round(trace.change * 10) / 10, calls: trace.calls.map((call) => ({ asked: Math.round((call.asked - trace.change) * 10) / 10, ran: call.ran === null ? null : Math.round((call.ran - trace.change) * 10) / 10 })) }));
+     await d.pick(["small.jpg", "alpha.png"]);
+     await d.idle();

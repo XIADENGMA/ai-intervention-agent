@@ -107,9 +107,9 @@ chromium desktop dark zh-TW closed dom=same shot=0.00% log=ok tab=same
 chromium phone light zh-TW closed dom=same shot=0.00% log=ok tab=same
 chromium phone dark zh-TW closed dom=same shot=0.00% log=ok tab=same
 K-03
-old  dcl median 75 ms, worst 79 ms, load median 76 ms, wire 318109 bytes (worst 318114), body 304609 bytes (worst 304614), decoded 1461281 bytes, 45 requests
-new  dcl median 57 ms, worst 65 ms, load median 57 ms, wire 586039 bytes (worst 586041), body 578839 bytes (worst 578841), decoded 2172777 bytes, 24 requests
-rule: new DOMContentLoaded <= 434 ms (2 x 217): median ok, worst ok; median is 0.26 x the baseline of 217 ms and 0.76 x the old page of this run
+old  dcl median 74 ms, worst 75 ms, load median 75 ms, wire 318114 bytes (worst 318120), body 304614 bytes (worst 304620), decoded 1461291 bytes, 45 requests
+new  dcl median 57 ms, worst 62 ms, load median 57 ms, wire 586048 bytes (worst 586054), body 578848 bytes (worst 578854), decoded 2172787 bytes, 24 requests
+rule: new DOMContentLoaded <= 434 ms (2 x 217): median ok, worst ok; median is 0.26 x the baseline of 217 ms and 0.77 x the old page of this run
 
 state     chromium pass/total
 waiting   12/12
@@ -124,4 +124,4 @@ closed    12/12
 all       108/108
 cells 108, pass 108, fail 0, passed only on a second run 0
 
-109 of 109 checks pass. Report: /private/tmp/reg-runs-matrix/chromium/k_matrix/report-2026-12-05T08-49-22-202Z.json
+109 of 109 checks pass. Report: /private/tmp/final11-matrix-cw/chromium/k_matrix/report-2026-12-05T20-02-05-334Z.json

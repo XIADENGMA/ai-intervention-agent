@@ -1,0 +1,42 @@
+--- s2_live.before-flip.mjs
++++ s2_live_warn_first.mjs
+@@ -189,6 +189,31 @@
+ async function newContext(env, extra = {}) {
+   const context = await env.browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", serviceWorkers: "block", ...extra });
+   await context.addInitScript(watchScript);
++  context.on("page", (page) => {
++    const born = Date.now();
++    const trail = [];
++    const mark = (kind) => trail.push(`${kind}@${Date.now() - born}`);
++    page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) mark("nav"); });
++    page.on("domcontentloaded", () => mark("dcl"));
++    page.on("load", () => mark("load"));
++    page.on("close", () => mark("close"));
++    const siteOf = () => (page.url().startsWith(env.pair.fresh.base) ? "fresh" : page.url().startsWith(env.pair.old.base) ? "old" : "other");
++    page.on("pageerror", (error) => {
++      console.log("PAGEERROR", JSON.stringify({ section: globalThis.__SECTION, site: siteOf(), text: String(error).slice(0, 300), stack: String(error.stack || "").slice(0, 700), at: Date.now() - born, trail: trail.slice(-8) }));
++    });
++    page.on("requestfailed", (request) => {
++      const route = request.url().replace(/^http:\/\/127\.0\.0\.1:\d+/, "");
++      if (route.startsWith("/api/events")) return;
++      console.log("REQFAIL", JSON.stringify({ section: globalThis.__SECTION, site: siteOf(), url: page.url().replace(/^http:\/\/127\.0\.0\.1:\d+/, ""), route, error: request.failure()?.errorText, at: Date.now() - born, trail: trail.slice(-8) }));
++    });
++    page.on("console", (msg) => {
++      const type = msg.type();
++      if (type !== "warning" && type !== "error") return;
++      const line = msg.text();
++      if (/Service Worker registration blocked|Audio context not initialized|Autoplay is only allowed|Firefox can.t establish a connection|Failed to load resource/.test(line)) return;
++      console.log("WARNLINE", JSON.stringify({ section: globalThis.__SECTION, site: siteOf(), url: page.url().replace(/^http:\/\/127\.0\.0\.1:\d+/, ""), text: line.slice(0, 200), at: Date.now() - born, trail: trail.slice(-8) }));
++    });
++  });
+   return context;
+ }
+
+@@ -1066,6 +1091,7 @@
+       for (const [name, body] of Object.entries(SECTIONS)) {
+         if (only.length && !only.includes(name)) continue;
+         console.log(`[${engine}] -- ${name}`);
++        globalThis.__SECTION = name;
+         try {
+           await body({ engine, browser, pair });
+         } catch (error) {

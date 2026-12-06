@@ -1,0 +1,57 @@
+--- g_page_a_short_first.mjs
++++ g_page_a_short_fixed.mjs
+@@ -265,12 +265,13 @@
+ }
+
+ // Two things of a dialog happen after the call that causes them, and a fixed wait does not cover them on a busy
+-// machine. A dialog that opens focuses its control from a timer of 0 ms. A dialog that closes and gives the focus
+-// to nothing (the opener is gone, or the page body had it) keeps the focus on its own hidden control until the
+-// next frame of the engine: the rules of HTML move the focus out of a hidden element when the engine updates the
+-// rendering, not when the class changes. The timer and the frame are a few ms away on a quiet machine and several
+-// hundred ms on a busy one (`tools/browser/README.md`). This waits until the page has run the timers that it had
+-// set and has made two frames after them. It gives up after 1.5 s for a page that makes no frames.
++// machine. A dialog that opens focuses its control from a timer: 0 ms for the code dialog, 50 ms for the settings
++// dialog. A dialog that closes and gives the focus to nothing (the opener is gone, or the page body had it) keeps
++// the focus on its own hidden control until the next frame of the engine: the rules of HTML move the focus out of
++// a hidden element when the engine updates the rendering, not when the class changes. The timer and the frame are
++// a few ms away on a quiet machine and several hundred ms on a busy one (`tools/browser/README.md`).
++// `afterFrames` waits until the page has run the timers that it had set and has made two frames after them. It
++// gives up after 1.5 s for a page that makes no frames.
+ const afterFrames = (page) =>
+   page.evaluate(
+     () =>
+@@ -287,6 +288,16 @@
+       }),
+   );
+
++// Wait until the dialog that has just opened holds the focus, and then until the frames are done. The timer of the
++// settings dialog is longer than the frames of a quiet engine, so the frames alone do not cover it. A dialog that
++// never takes the focus costs the 3 s here, and the checks that follow report it.
++async function dialogTookFocus(page, name) {
++  const id = DIALOGS[name].id;
++  const holds = () => page.evaluate((id) => document.getElementById(id) !== null && document.getElementById(id).contains(document.activeElement), id);
++  for (let again = 0; again < 120 && !(await holds()); again += 1) await sleep(25);
++  await afterFrames(page);
++}
++
+ // Whether a closed dialog still holds the focus. `isOpen` says what a closed dialog is.
+ const closedDialogHasFocus = (page) =>
+   page.evaluate((ids) => {
+@@ -330,7 +341,7 @@
+   if (dialog.press) await page.keyboard.press(dialog.press);
+   else await page.click(dialog.opener);
+   await sleep(0);
+-  await afterFrames(page);
++  await dialogTookFocus(page, name);
+   return isOpen(page, dialog.id);
+ }
+
+@@ -537,7 +548,7 @@
+ const openByScript = async (page, name) => {
+   await page.evaluate((selector) => document.querySelector(selector).click(), DIALOGS[name].opener);
+   await sleep(0);
+-  await afterFrames(page);
++  await dialogTookFocus(page, name);
+ };
+
+ const CLOSERS = {

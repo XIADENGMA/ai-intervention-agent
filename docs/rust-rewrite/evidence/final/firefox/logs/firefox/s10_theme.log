@@ -120,18 +120,18 @@
 [firefox] I-03 pass  old dark: no console error or warning  ([])
 [firefox] I-04 pass  dark: the Rust page draws the frames that lottie-web draws, pixel for pixel  (59 frames in the Rust page, 59 in the old page, 59 equal)
 [firefox] I-04 pass  the light frames differ from the dark frames
-[firefox] I-05 pass  new: the loop runs before the pause  (8)
+[firefox] I-05 pass  new: the loop runs before the pause  (7)
 [firefox] I-05 pass  new: a blur pauses the loop and marks the page  (0 changes, paused class true)
-[firefox] I-05 pass  new: focus resumes the loop from the frame it stopped on  (8 changes, first frame e8ea450a against e8ea450a)
+[firefox] I-05 pass  new: focus resumes the loop from the frame it stopped on  (9 changes, first frame e8ea450a against e8ea450a)
 [firefox] I-05 pass  new: a hidden page pauses the loop  (0 changes)
 [firefox] I-05 pass  new: a shown page resumes the loop  (9 changes)
 [firefox] I-05 pass  new: a click after a blur resumes the loop  (9 changes)
 [firefox] I-05 pass  old: the loop runs before the pause  (7)
 [firefox] I-05 pass  old: a blur pauses the loop and marks the page  (0 changes, paused class true)
-[firefox] I-05 pass  old: focus resumes the loop from the frame it stopped on  (8 changes, first frame e8ea450a against e8ea450a)
+[firefox] I-05 pass  old: focus resumes the loop from the frame it stopped on  (9 changes, first frame e8ea450a against e8ea450a)
 [firefox] I-05 pass  old: a hidden page pauses the loop  (0 changes)
-[firefox] I-05 pass  old: a shown page resumes the loop  (8 changes)
-[firefox] I-05 pass  old: a click after a blur resumes the loop  (8 changes)
+[firefox] I-05 pass  old: a shown page resumes the loop  (9 changes)
+[firefox] I-05 pass  old: a click after a blur resumes the loop  (9 changes)
 [firefox] I-06 pass  new: a blocked sprout.json shows the fallback SVG and no canvas  ({"svg":true,"canvas":null})
 [firefox] I-06 pass  new: a blocked sprout.json makes the console say that the data failed to load  (["Sprout animation data failed to load: the request to /static/lottie/sprout.json failed: NetworkError when attempting to fetch resource."])
 [firefox] I-06 pass  old: a blocked sprout.json shows the fallback SVG and no canvas  ({"svg":true,"canvas":null})
@@ -177,6 +177,8 @@
 [firefox] S10-teardown pass  after the teardown ? opens nothing
 [firefox] S10-teardown pass  no console error  ([])
 
-178 of 178 checks pass. Report: /private/tmp/reg-runs-final-firefox/firefox/s10_theme/report.json
-K-02 left out in firefox x51: the AudioContext that both pages make at the start
+178 of 178 checks pass. Report: /private/tmp/final11-firefox/firefox/s10_theme/report.json
+K-02 left out in firefox x51 (the AudioContext that both pages make when they load): Rust pages: 26 pages, 26 lines, at most 1 on one page; other pages: 25 pages, 25 lines, at most 1 on one page; a Rust page may print 1 on one page
+K-02 allowed x1 (the section aborts the request for the animation): warning: Sprout animation data failed to load: the request to /static/lottie/sprout.json failed: NetworkError when attempting to fetch resource.
+K-02 allowed x1 (the section serves a file that is not JSON for the animation): warning: Sprout animation data failed to load: the animation file is not JSON: expected value at line # column #
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 26 Rust pages

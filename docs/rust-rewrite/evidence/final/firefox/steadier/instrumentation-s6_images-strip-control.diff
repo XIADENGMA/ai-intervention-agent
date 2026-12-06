@@ -1,0 +1,11 @@
+--- s6_5402a2f0.mjs
++++ s6_strip_control.mjs
+@@ -958,7 +958,7 @@
+         for (const record of records) {
+           for (const node of record.addedNodes) {
+             if (node.nodeType !== 1) continue;
+-            const what = node.matches(".image-loading, .loading-spinner") ? "spinner" : node.matches(".image-preview-thumbnail") ? "thumbnail" : null;
++            const what = node.matches(".no-such-spinner-class") ? "spinner" : node.matches(".image-preview-thumbnail") ? "thumbnail" : null;
+             if (what && order[order.length - 1] !== what) order.push(what);
+           }
+         }

@@ -1,4 +1,4 @@
-oracle on http://127.0.0.1:54099, static copy on http://127.0.0.1:54102, wasm version d6a14c74a666
+oracle on http://127.0.0.1:56657, static copy on http://127.0.0.1:56679, wasm version d6a14c74a666
 [webkit] A-04 pass  no console error or warning at load  ({"problems":[],"errors":[],"failed":[]})
 [webkit] S1-boot pass  the page starts and says which inits ran  ([aiia] started: foundation, live, tabs, submit, composer-widgets, images, description, notifications, settings, theme, tri-state, shortcut-help, animations)
 [webkit] S1-boot pass  no error screen
@@ -9,21 +9,21 @@ oracle on http://127.0.0.1:54099, static copy on http://127.0.0.1:54102, wasm ve
 [webkit] S1-net pass  boot fetches the English table once and nothing else  (/static/locales/en.json?v=96319534)
 [webkit] S1-lang pass  boot sets <html lang>, dir and the offline key  ({"lang":"en","dir":"ltr","stored":"en"})
 [webkit] S1-lang pass  boot writes <html lang> and dir into a shell that has none  ({"lang":"en","dir":"ltr"})
-[webkit] A-10 pass  task page, success: a toast shows within a frame  (shown at 6 ms (the style change at 6 ms, the first sample at 42 ms))
-[webkit] A-10 pass  task page, success: the toast hides after 1.8 s  (hidden at 1817 ms)
+[webkit] A-10 pass  task page, success: a toast shows within a frame  (shown at 4 ms (the style change at 4 ms, the first sample at 41 ms))
+[webkit] A-10 pass  task page, success: the toast hides after 1.8 s  (hidden at 1820 ms)
 [webkit] A-09 pass  the pill has role=status, aria-live=polite, one element, in <body>  ({"role":"status","live":"polite","parent":"BODY","count":1,"text":"Saved"})
 [webkit] A-10 pass  task page, success: no inline text
 [webkit] A-10 pass  task page, warning: the same pill shows the new text for 1.8 s
 [webkit] A-10 pass  task page, info: shows nowhere
-[webkit] A-10 pass  task page, error: inline in #status-message, hides after 10 s  (shown 0 hidden 10057 class status-message status-error)
-[webkit] A-11 pass  settings open, success: toast, hides after 1.8 s  (hidden at 1816)
-[webkit] A-11 pass  settings open, error: toast, hides after 6 s  (hidden at 6105)
+[webkit] A-10 pass  task page, error: inline in #status-message, hides after 10 s  (shown 0 hidden 10066 class status-message status-error)
+[webkit] A-11 pass  settings open, success: toast, hides after 1.8 s  (hidden at 1818)
+[webkit] A-11 pass  settings open, error: toast, hides after 6 s  (hidden at 6008)
 [webkit] A-04 pass  no console error or warning while the statuses ran on the task page  ([])
 [webkit] A-10 pass  waiting page, success: inline in #no-content-status-message with the class of the kind  (class status-message status-success)
-[webkit] A-10 pass  waiting page, success: hides after 3000 ms or so  (hidden at 3086)
+[webkit] A-10 pass  waiting page, success: hides after 3000 ms or so  (hidden at 3087)
 [webkit] A-10 pass  waiting page, warning: inline in #no-content-status-message with the class of the kind  (class status-message status-warning)
-[webkit] A-10 pass  waiting page, warning: hides after 5000 ms or so  (hidden at 5063)
-[webkit] A-10 pass  waiting page, error: hides after 10 s  (hidden at 10054)
+[webkit] A-10 pass  waiting page, warning: hides after 5000 ms or so  (hidden at 5066)
+[webkit] A-10 pass  waiting page, error: hides after 10 s  (hidden at 10060)
 [webkit] A-10 pass  waiting page, info: stays
 [webkit] A-11 pass  paste dialog open on the waiting page, warning: toast, not inline
 [webkit] A-04 pass  no console error or warning while the statuses ran on the waiting page  ([])
@@ -47,7 +47,7 @@ oracle on http://127.0.0.1:54099, static copy on http://127.0.0.1:54102, wasm ve
 [webkit] S1-teardown pass  after the teardown a status is refused and a language change does nothing  ({"accepted":true,"refused":false,"lang":"en"})
 [webkit] S1-teardown pass  no console error  ([])
 [webkit] S1-teardown pass  the teardown says how many guards it dropped  ([aiia] torn down: 73 guards dropped)
-[webkit] S1-teardown pass  a read in flight at the teardown leaves no listener and at most its abort timer  ({"listeners":{"total":14,"glue":0,"byType":{}},"timers":{"total":0,"glue":0,"byName":{},"delays":[]},"inflight":["/api/get-feedback-prompts","/api/tasks","/api/system/open-config-file/info","/api/system/network-base-url-status"]})
+[webkit] S1-teardown pass  a read in flight at the teardown leaves no listener and at most its abort timer  ({"listeners":{"total":14,"glue":0,"byType":{}},"timers":{"total":0,"glue":0,"byName":{},"delays":[]},"inflight":["/api/tasks","/api/system/open-config-file/info","/api/system/network-base-url-status"]})
 [webkit] S1-teardown pass  the late answer of that read ends its timer and writes nothing into the page  ({"quiet":true,"timers":{"total":0,"glue":0,"byName":{},"delays":[]},"sameBody":true})
 [webkit] S1-teardown pass  the late answer logs no error and no warning  ({"errors":[],"console":[]})
 [webkit] S1-teardown pass  a switch that waits for its file when the page is torn down writes nothing  ({"waiting":1,"lang":"en","stored":"en"})
@@ -57,7 +57,7 @@ oracle on http://127.0.0.1:54099, static copy on http://127.0.0.1:54102, wasm ve
 `close-btn` should be HtmlButtonElement and is <div>)
 [webkit] S1-error pass  the console has the same text and the page did not start
 [webkit] S1-no-wasm pass  a page whose code does not load shows the error screen with a Reload button  ({"role":"alert","text":"The page code did not load. Reload the page. If it fails again, check that the browser allows WebAssembly.Reload","button":"Reload"})
-[webkit] S1-no-wasm pass  the console says so once and the app did not start  (["Web Inspector blocked http://127.0.0.1:54102/static/js/wasm/app_bg.wasm?v=d6a14c","[aiia] the page code did not load TypeError: Load failed"])
+[webkit] S1-no-wasm pass  the console says so once and the app did not start  (["Web Inspector blocked http://127.0.0.1:56679/static/js/wasm/app_bg.wasm?v=d6a14c","[aiia] the page code did not load TypeError: Load failed"])
 [webkit] S1-no-wasm pass  the Reload button loads the page again  (12 loads of / before, 13 after)
 [webkit] S1-diff pass  boot auto: 186 of 186 translated slots are identical in the old page and the Rust page  (0 are rewritten later by old scripts of other slices: )
 [webkit] S1-diff pass  boot auto?lang=zh-CN: 186 of 186 translated slots are identical in the old page and the Rust page  (0 are rewritten later by old scripts of other slices: )
@@ -67,7 +67,9 @@ oracle on http://127.0.0.1:54099, static copy on http://127.0.0.1:54102, wasm ve
 [webkit] S1-diff pass  switch to zh-CN: 184 of 186 translated slots are identical in the old page and the Rust page  (2 are rewritten later by old scripts of other slices: text:settings.detecting)
 [webkit] S1-diff pass  switch to zh-TW: 184 of 186 translated slots are identical in the old page and the Rust page  (2 are rewritten later by old scripts of other slices: text:settings.detecting)
 [webkit] S1-diff pass  switch to en: 183 of 186 translated slots are identical in the old page and the Rust page  (3 are rewritten later by old scripts of other slices: text:settings.detecting, title:settings.openConfigInIde)
-[webkit] S1-diff pass  switch to auto: 184 of 186 translated slots are identical in the old page and the Rust page  (2 are rewritten later by old scripts of other slices: text:settings.detecting)
+[webkit] S1-diff pass  switch to auto: 183 of 186 translated slots are identical in the old page and the Rust page  (3 are rewritten later by old scripts of other slices: text:settings.detecting, title:settings.openConfigInIde)
 
-67 of 67 checks pass. Report: /private/tmp/reg-runs-s1-webkit/webkit/s1_foundation/report.json
+67 of 67 checks pass. Report: /private/tmp/final11-webkit/webkit/s1_foundation/report.json
+K-02 allowed x1 (the broken section serves a page that cannot start, on purpose): error: [aiia] The page could not start, because its HTML does not match the code. # required ids are missing: feedback-text, submit-btn `close-btn` should be HtmlButtonElement and is <div>
+K-02 allowed x1 (the section no-wasm cuts the file of the page code on purpose): error: [aiia] the page code did not load TypeError: Load failed
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 2 lines allowed; 16 Rust pages

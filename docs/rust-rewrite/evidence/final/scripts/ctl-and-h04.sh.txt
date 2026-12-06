@@ -1,0 +1,18 @@
+# original first line: #!/bin/zsh
+# usage: ctl-and-h04.sh
+# 1. H-07 slow-replay controls (shipped window of 2 s, and a long window of 9 s), Firefox.
+# 2. H-04 instrumented runs of the `offline` section (the race of the list answer and the badge).
+R=/private/tmp/k02/run-instr.sh
+echo "== H-07 slow replay, shipped window x4"
+S2_FILE=s2_live_slow.mjs zsh $R firefox evicted 4 /private/tmp/k02/h07-slow-b quiet
+echo "== H-07 slow replay, long window x2"
+S2_FILE=s2_live_slow2.mjs zsh $R firefox evicted 2 /private/tmp/k02/h07-slow-long quiet
+echo "== H-04 firefox quiet x5"
+zsh $R firefox offline 5 /private/tmp/k02/h04-out quiet
+echo "== H-04 firefox load x5"
+zsh $R firefox offline 5 /private/tmp/k02/h04-out load 6
+echo "== H-04 webkit quiet x2"
+zsh $R webkit offline 2 /private/tmp/k02/h04-out quiet
+echo "== H-04 chromium quiet x2"
+zsh $R chromium offline 2 /private/tmp/k02/h04-out quiet
+echo "ctl-and-h04 done"

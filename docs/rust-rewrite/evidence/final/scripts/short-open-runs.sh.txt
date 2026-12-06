@@ -1,0 +1,14 @@
+# original first line: #!/bin/zsh
+# Open path: the reads come at once after the key. Original script and fixed script (V2). Firefox x3, Chromium x2, WebKit x2, quiet.
+# Then close path under 48 busy loops: the fixed script (V2), Firefox, nine runs (three blocks of three).
+cd /private/tmp/k02 || exit 2
+for spec in firefox:3 chromium:2 webkit:2; do
+  engine=${spec%%:*}; n=${spec##*:}
+  for v in control fixed2; do
+    S5_FILE=s5_open_$v.mjs zsh run-instr5.sh $engine code $n /private/tmp/k02/s5-short-out/open-$v quiet
+  done
+done
+for round in 1 2 3; do
+  LOAD_NICE=0 S5_FILE=s5_short_fixed2.mjs zsh run-instr5.sh firefox code 3 /private/tmp/k02/s5-short-out/load3-fixed2-r$round load 48
+done
+echo "all open and load3 runs done"

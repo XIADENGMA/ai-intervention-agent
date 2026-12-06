@@ -1,0 +1,24 @@
+# original first line: #!/bin/zsh
+# usage: [LOAD_NICE=19] run-real.sh <engine> <section> <n> <out-dir> [load <procs>]
+# Runs the real tools/browser/s6_images.mjs of the fix worktree n times in one engine and one section, one log for each run.
+# With `load N` it keeps N busy loops (nice LOAD_NICE, 19 by default) running during the runs and kills them at the end.
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export DYLD_FALLBACK_LIBRARY_PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib:$HOME/lib:/usr/local/lib:/usr/lib
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+ENGINE=$1; SECTION=$2; N=$3; OUT=$4; MODE=${5:-quiet}; PROCS=${6:-0}
+if [ "$ENGINE" = "firefox" ]; then export PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers; fi
+mkdir -p "$OUT"
+pids=()
+if [ "$MODE" = "load" ]; then
+  for i in $(seq 1 $PROCS); do nice -n ${LOAD_NICE:-19} yes > /dev/null & pids+=($!); done
+  echo "load: $PROCS busy loops at nice ${LOAD_NICE:-19}: ${pids[*]}"
+fi
+cd /Users/xiadengma/Downloads/arch/aiia-workers/fix-r10 || exit 2
+for i in $(seq 1 $N); do
+  AIIA_BROWSER_WORK=$OUT/work-$ENGINE-$SECTION-$MODE-$i node tools/browser/s6_images.mjs --engine $ENGINE --only $SECTION > "$OUT/$ENGINE-$SECTION-$MODE-$i.log" 2>&1
+  echo "run $i exit $?"
+done
+for p in $pids; do kill $p 2>/dev/null; done
+echo "done $ENGINE $SECTION $N $MODE"

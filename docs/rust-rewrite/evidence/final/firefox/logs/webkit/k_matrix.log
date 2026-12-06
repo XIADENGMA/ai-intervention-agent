@@ -2,10 +2,10 @@ webkit desktop light en waiting dom=same shot=0.00% log=ok tab=same
 webkit desktop dark en waiting dom=same shot=0.00% log=ok tab=same
 webkit phone light en waiting dom=same shot=0.00% log=ok tab=same
 webkit phone dark en waiting dom=same shot=0.00% log=ok tab=same
-webkit desktop light en task dom=same shot=0.00% log=ok tab=same retried
-    first run: dom: 1 differences
+webkit desktop light en task dom=same shot=0.00% log=ok tab=same
 webkit desktop dark en task dom=same shot=0.00% log=ok tab=same
-webkit phone light en task dom=same shot=0.00% log=ok tab=same
+webkit phone light en task dom=same shot=0.00% log=ok tab=same retried
+    first run: dom: 1 differences
 webkit phone dark en task dom=same shot=0.00% log=ok tab=same
 webkit desktop light en tabs dom=same shot=0.00% log=ok tab=same
 webkit desktop dark en tabs dom=same shot=0.00% log=ok tab=same
@@ -40,8 +40,10 @@ webkit desktop dark zh-CN waiting dom=same shot=0.00% log=ok tab=same
 webkit phone light zh-CN waiting dom=same shot=0.00% log=ok tab=same
 webkit phone dark zh-CN waiting dom=same shot=0.00% log=ok tab=same
 webkit desktop light zh-CN task dom=same shot=0.00% log=ok tab=same
-webkit desktop dark zh-CN task dom=same shot=0.00% log=ok tab=same
-webkit phone light zh-CN task dom=same shot=0.00% log=ok tab=same
+webkit desktop dark zh-CN task dom=same shot=0.00% log=ok tab=same retried
+    first run: dom: 1 differences
+webkit phone light zh-CN task dom=same shot=0.00% log=ok tab=same retried
+    first run: dom: 1 differences
 webkit phone dark zh-CN task dom=same shot=0.00% log=ok tab=same
 webkit desktop light zh-CN tabs dom=same shot=0.00% log=ok tab=same
 webkit desktop dark zh-CN tabs dom=same shot=0.00% log=ok tab=same
@@ -61,8 +63,7 @@ webkit phone light zh-CN help dom=same shot=0.00% log=ok tab=same
 webkit phone dark zh-CN help dom=same shot=0.00% log=ok tab=same
 webkit desktop light zh-CN viewer dom=same shot=0.00% log=ok tab=same
 webkit desktop dark zh-CN viewer dom=same shot=0.00% log=ok tab=same
-webkit phone light zh-CN viewer dom=same shot=0.00% log=ok tab=same retried
-    first run: dom: 1 differences
+webkit phone light zh-CN viewer dom=same shot=0.00% log=ok tab=same
 webkit phone dark zh-CN viewer dom=same shot=0.00% log=ok tab=same
 webkit desktop light zh-CN toast dom=same shot=0.00% log=ok tab=same
 webkit desktop dark zh-CN toast dom=same shot=0.00% log=ok tab=same
@@ -94,13 +95,11 @@ webkit phone light zh-TW settings dom=same shot=0.00% log=ok tab=same
 webkit phone dark zh-TW settings dom=same shot=0.00% log=ok tab=same
 webkit desktop light zh-TW help dom=same shot=0.00% log=ok tab=same
 webkit desktop dark zh-TW help dom=same shot=0.00% log=ok tab=same
-webkit phone light zh-TW help dom=same shot=0.00% log=ok tab=same retried
-    first run: dom: 1 differences
+webkit phone light zh-TW help dom=same shot=0.00% log=ok tab=same
 webkit phone dark zh-TW help dom=same shot=0.00% log=ok tab=same
 webkit desktop light zh-TW viewer dom=same shot=0.00% log=ok tab=same
 webkit desktop dark zh-TW viewer dom=same shot=0.00% log=ok tab=same
-webkit phone light zh-TW viewer dom=same shot=0.00% log=ok tab=same retried
-    first run: dom: 1 differences
+webkit phone light zh-TW viewer dom=same shot=0.00% log=ok tab=same
 webkit phone dark zh-TW viewer dom=same shot=0.00% log=ok tab=same
 webkit desktop light zh-TW toast dom=same shot=0.00% log=ok tab=same
 webkit desktop dark zh-TW toast dom=same shot=0.00% log=ok tab=same
@@ -122,6 +121,6 @@ viewer    12/12
 toast     12/12
 closed    12/12
 all       108/108
-cells 108, pass 108, fail 0, passed only on a second run 4
+cells 108, pass 108, fail 0, passed only on a second run 3
 
-108 of 108 checks pass. Report: /private/tmp/reg-runs-matrix/webkit/k_matrix/report-2026-12-05T08-56-29-932Z.json
+108 of 108 checks pass. Report: /private/tmp/final11-matrix-cw/webkit/k_matrix/report-2026-12-05T20-09-39-687Z.json

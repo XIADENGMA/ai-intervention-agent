@@ -124,14 +124,14 @@
 [webkit] I-05 pass  new: a blur pauses the loop and marks the page  (0 changes, paused class true)
 [webkit] I-05 pass  new: focus resumes the loop from the frame it stopped on  (8 changes, first frame e32cf46c against e32cf46c)
 [webkit] I-05 pass  new: a hidden page pauses the loop  (0 changes)
-[webkit] I-05 pass  new: a shown page resumes the loop  (9 changes)
-[webkit] I-05 pass  new: a click after a blur resumes the loop  (9 changes)
+[webkit] I-05 pass  new: a shown page resumes the loop  (8 changes)
+[webkit] I-05 pass  new: a click after a blur resumes the loop  (8 changes)
 [webkit] I-05 pass  old: the loop runs before the pause  (7)
 [webkit] I-05 pass  old: a blur pauses the loop and marks the page  (0 changes, paused class true)
 [webkit] I-05 pass  old: focus resumes the loop from the frame it stopped on  (9 changes, first frame e32cf46c against e32cf46c)
 [webkit] I-05 pass  old: a hidden page pauses the loop  (0 changes)
-[webkit] I-05 pass  old: a shown page resumes the loop  (8 changes)
-[webkit] I-05 pass  old: a click after a blur resumes the loop  (8 changes)
+[webkit] I-05 pass  old: a shown page resumes the loop  (9 changes)
+[webkit] I-05 pass  old: a click after a blur resumes the loop  (9 changes)
 [webkit] I-06 pass  new: a blocked sprout.json shows the fallback SVG and no canvas  ({"svg":true,"canvas":null})
 [webkit] I-06 pass  new: a blocked sprout.json makes the console say that the data failed to load  (["Sprout animation data failed to load: the request to /static/lottie/sprout.json failed: Load failed"])
 [webkit] I-06 pass  old: a blocked sprout.json shows the fallback SVG and no canvas  ({"svg":true,"canvas":null})
@@ -177,5 +177,8 @@
 [webkit] S10-teardown pass  after the teardown ? opens nothing
 [webkit] S10-teardown pass  no console error  ([])
 
-178 of 178 checks pass. Report: /private/tmp/reg-runs-final-webkit/webkit/s10_theme/report.json
-K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 29 lines allowed; 26 Rust pages
+178 of 178 checks pass. Report: /private/tmp/final11-webkit/webkit/s10_theme/report.json
+K-02 allowed x24 (the oracle limits /api/get-feedback-prompts and both pages ask for it three times at the start): error: Failed to load resource: the server responded with a status of # (Too Many Requests) @ /api/get-feedback-prompts
+K-02 allowed x1 (the section aborts the request for the animation): warning: Sprout animation data failed to load: the request to /static/lottie/sprout.json failed: Load failed
+K-02 allowed x1 (the section serves a file that is not JSON for the animation): warning: Sprout animation data failed to load: the animation file is not JSON: expected value at line # column #
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 26 lines allowed; 26 Rust pages

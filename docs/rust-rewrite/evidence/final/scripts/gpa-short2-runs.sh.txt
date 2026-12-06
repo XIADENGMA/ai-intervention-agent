@@ -1,0 +1,13 @@
+# original first line: #!/bin/zsh
+# g_page_a with the seven waits that cover the lag of the focus taken out (mk-gpa-short2.py), sections ime, focus and trap.
+# Control: the script before the change. Fixed: the script after the change. Quiet machine, one browser job at a time.
+cd /private/tmp/k02 || exit 2
+for spec in firefox:1 chromium:2 webkit:1; do
+  engine=${spec%%:*}; n=${spec##*:}
+  S5_FILE=g_page_a_short_control.mjs zsh run-instr5.sh $engine ime,focus,trap $n /private/tmp/k02/gpa-short2-out/control quiet
+done
+for spec in firefox:2 chromium:2 webkit:2; do
+  engine=${spec%%:*}; n=${spec##*:}
+  S5_FILE=g_page_a_short_fixed.mjs zsh run-instr5.sh $engine ime,focus,trap $n /private/tmp/k02/gpa-short2-out/fixed quiet
+done
+echo "all gpa-short2 runs done"

@@ -79,6 +79,7 @@
 [firefox] link pass  a Shift double click copies the link to the task: without a clipboard a refused command shows the failure
 [firefox] link pass  a Shift double click on a label does not reach the document, and the page cancels the default action: without a clipboard a refused command shows the failure
 [firefox] taskid pass  a single click on a label copies nothing and only switches the tab: without a clipboard a refused command shows the failure
+[firefox] r734 pass  each page shows a task of this section before the send
 [firefox] r734 pass  a failed send keeps the text and the byte counter, and sends no input event
 [firefox] r734 pass  a send that works clears the box with no input event, and the byte counter follows the clear
 [firefox] r773 pass  a button built in English names its label and its name in English and is marked for the translation pass
@@ -102,5 +103,6 @@
 [firefox] r773 pass  zh-CN: a click on a button that was built too early says Copied in words and never as a key
 [firefox] r773 pass  zh-CN: the label of a button that was built too early comes back in words and never as a key
 
-103 of 103 checks pass. Report: /private/tmp/reg-runs-firefox/firefox/g_page_b/report.json
+104 of 104 checks pass. Report: /private/tmp/final11-firefox/firefox/g_page_b/report.json
+K-02 allowed x8 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 8 lines allowed; 8 Rust pages

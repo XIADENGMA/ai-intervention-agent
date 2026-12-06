@@ -1,0 +1,106 @@
+# original first line: #!/usr/bin/env python3
+"""Make the hunting copy of s5_composer.mjs that measures how long an engine takes to move the focus out of a closed dialog.
+
+usage: mk-s5-lag.py <real s5_composer.mjs> <out copy>
+
+The copy reads the pages one more time after each snapshot in which the dialog is closed and the focus is still inside it.
+It prints one LAG line for each such snapshot and the number of snapshots at the end. It changes no check and no wait of the
+snapshot itself: the snapshot that the checks use is the first one.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+old = """      const snapshots = async (wait = 150) => {
+        await settle(wait);
+        return both((kind, page) => codeSnapshot(page));
+      };
+"""
+assert text.count(old) == 1
+new = """      const snapshots = async (wait = 150) => {
+        await settle(wait);
+        const seen = await both((kind, page) => codeSnapshot(page));
+        globalThis.__snaps = (globalThis.__snaps || 0) + 1;
+        for (const kind of KINDS) {
+          if (seen[kind].show || !seen[kind].inside) continue;
+          const began = Date.now();
+          let lag = null;
+          for (let step = 0; step < 400 && lag === null; step += 1) {
+            await sleep(10);
+            const now = await codeSnapshot(pages[kind]);
+            if (!now.inside) lag = Date.now() - began;
+          }
+          console.log("LAG", JSON.stringify({ n: globalThis.__snaps, kind, waitedBeforeMs: wait, lagAfterSnapshotMs: lag }));
+        }
+        return seen;
+      };
+"""
+text = text.replace(old, new)
+
+old2 = "  const failed = results.filter((item) => !item.pass);\n  fs.writeFileSync(OUT"
+assert text.count(old2) == 1
+text = text.replace(old2, '  console.log("SNAPSHOTS", globalThis.__snaps || 0);\n' + old2)
+anchor = "      for (const kind of KINDS) await installPasteProbes(pages[kind]);\n"
+assert text.count(anchor) == 1
+probe = anchor + """      if (process.env.LAGPROBE) {
+        // Open and close the dialog of the old page by its own functions, and watch when the focus leaves the closed dialog.
+        const rounds = Number(process.env.LAGPROBE);
+        const rows = [];
+        const kinds = await pages.old.evaluate(() => [typeof window.openCodePasteModal, typeof window.closeCodePasteModal]);
+        for (let round = 0; round < rounds; round += 1) {
+          const flushed = round % 2 === 1;
+          await pages.old.evaluate(() => { window.openCodePasteModal(new Error("probe")); });
+          await sleep(150);
+          const first = await pages.old.evaluate((flush) => {
+            window.closeCodePasteModal();
+            if (flush) void document.body.offsetHeight;
+            const panel = document.getElementById("code-paste-panel");
+            const at = document.activeElement;
+            return { inside: panel.contains(at), active: at === document.body ? "body" : (at.id || at.tagName) };
+          }, flushed);
+          const began = Date.now();
+          let lag = first.inside ? null : 0;
+          for (let step = 0; step < 400 && lag === null; step += 1) {
+            const now = await pages.old.evaluate(() => document.getElementById("code-paste-panel").contains(document.activeElement));
+            if (!now) lag = Date.now() - began;
+            else await sleep(5);
+          }
+          rows.push({ round, flushedInSameTurn: flushed, insideInSameTurn: first.inside, activeInSameTurn: first.active, lagMs: lag });
+        }
+        console.log("LAGPROBE", JSON.stringify({ kinds, rows }));
+        if (process.env.LAGPROBE_ONLY) return;
+      }
+      if (process.env.RAFPROBE) {
+        // How long a frame callback and a zero timer take on each page, and what the page says about its visibility.
+        const rounds = Number(process.env.RAFPROBE);
+        const out = { old: [], new: [] };
+        const states = {};
+        for (const kind of KINDS) states[kind] = await pages[kind].evaluate(() => ({ visibility: document.visibilityState, hidden: document.hidden, focus: document.hasFocus() }));
+        for (let round = 0; round < rounds; round += 1) {
+          for (const kind of KINDS) {
+            out[kind].push(await pages[kind].evaluate(() => new Promise((resolve) => {
+              const began = performance.now();
+              const guard = setTimeout(() => resolve({ frame: null, timer: null }), 3000);
+              setTimeout(() => {
+                const timer = performance.now() - began;
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                  clearTimeout(guard);
+                  resolve({ frame: performance.now() - began, timer });
+                }));
+              }, 0);
+            })));
+          }
+        }
+        console.log("RAFPROBE", JSON.stringify({ states, out }));
+        if (process.env.LAGPROBE_ONLY) return;
+      }
+"""
+text = text.replace(anchor, probe)
+target.write_text(text, encoding="utf-8")
+print("wrote", target)

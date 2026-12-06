@@ -1,0 +1,25 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of the FIXED s6_images.mjs whose record of the strip cannot see the spinner.
+
+usage: mk-s6-strip-control.py <s6_images.mjs> <out copy>
+
+The fixed strip section passes when both pages added a spinner and then a thumbnail. In the copy the selector of the spinner
+names a class that no page has, and nothing else changes. The check "while a big picture shrinks its tile shows the spinner,
+then the thumbnail" must then fail in every engine and every other check of the section must still pass. A copy that passes
+would show that the check says nothing.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+old = 'node.matches(".image-loading, .loading-spinner") ? "spinner"'
+new = 'node.matches(".no-such-spinner-class") ? "spinner"'
+assert text.count(old) == 1, "the observer of the strip section is not the text that this generator expects"
+target.write_text(text.replace(old, new), encoding="utf-8")
+print("wrote", target)

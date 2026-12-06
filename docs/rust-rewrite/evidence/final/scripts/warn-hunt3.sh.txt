@@ -1,0 +1,7 @@
+# original first line: #!/bin/zsh
+# usage: warn-hunt3.sh
+# Runs the second hunting copy (poll prints) on the sign-in section, in Firefox, six times.
+R=/private/tmp/k02/run-instr.sh
+echo "== hunt3 sign-in firefox quiet x6  $(date +%T)"
+S2_FILE=s2_live_warn2.mjs zsh $R firefox sign-in 6 /private/tmp/k02/warn-out3 quiet
+echo "warn-hunt3 done  $(date +%T)"

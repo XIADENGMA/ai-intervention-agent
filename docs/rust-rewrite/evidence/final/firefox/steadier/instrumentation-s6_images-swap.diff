@@ -1,0 +1,14 @@
+--- swap-base.mjs
++++ s6_swap_trace.mjs
+@@ -552,10 +552,10 @@
+
+ // Run `step(d)` on the old page and then on the new one and give both answers.
+ async function onBoth(pages, step) {
++  await pages.fresh.page.bringToFront();
++  const fresh = await step(pages.fresh);
+   await pages.old.page.bringToFront();
+   const old = await step(pages.old);
+-  await pages.fresh.page.bringToFront();
+-  const fresh = await step(pages.fresh);
+   return { old, fresh };
+ }

@@ -1,0 +1,9 @@
+# original first line: #!/bin/zsh
+# usage: warn-hunt2.sh
+# Runs the hunting copy of s2_live.mjs on the sign-in section only, in Firefox, six times.
+# The first 401 reloads the page while its boot requests are in flight. The hunt asks whether the two
+# warnings of the final queue come from that reload.
+R=/private/tmp/k02/run-instr.sh
+echo "== hunt sign-in firefox quiet x6  $(date +%T)"
+S2_FILE=s2_live_warn.mjs zsh $R firefox sign-in 6 /private/tmp/k02/warn-out2 quiet
+echo "warn-hunt2 done  $(date +%T)"

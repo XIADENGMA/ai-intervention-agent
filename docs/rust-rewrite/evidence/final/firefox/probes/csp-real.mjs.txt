@@ -1,4 +1,8 @@
-import { loadPlaywright, startOracle, startRust } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file>
+// (PLAYWRIGHT_DIR, AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says).
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { loadPlaywright, startOracle, startRust } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
 import fs from "node:fs";
 const pw = loadPlaywright();
 fs.mkdirSync("/private/tmp/ff-probe/csp-real-work", { recursive: true });

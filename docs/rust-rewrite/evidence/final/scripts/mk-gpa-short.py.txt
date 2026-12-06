@@ -1,0 +1,47 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of g_page_a.mjs in which the reads of the focused element after a close come at once.
+
+usage: mk-gpa-short.py <g_page_a.mjs> <out copy>
+
+Five reads of `document.activeElement` follow a close of a dialog after a fixed wait of 300 or 350 ms: the
+control key of GPA-02, and the four reads of GPA-03 (the closers, the opener that is gone, and the second
+opening). The copy waits 0 ms in these five places and nowhere else. It shows which of the reads depend on the
+frame that the engine needs to move the focus out of a closed dialog.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+anchors = (
+    (
+        "            const control = await fire(page, { key: spec.key, keyCode: PLAIN[spec.key], isComposing: false, meta: spec.meta });\n            await sleep(300);\n",
+        "            const control = await fire(page, { key: spec.key, keyCode: PLAIN[spec.key], isComposing: false, meta: spec.meta });\n            await sleep(0);\n",
+    ),
+    (
+        "          await CLOSERS[closer](page, dialog);\n          await sleep(350);\n",
+        "          await CLOSERS[closer](page, dialog);\n          await sleep(0);\n",
+    ),
+    (
+        '        await page.keyboard.press("Escape");\n        await sleep(350);\n        const active = await page.evaluate(',
+        '        await page.keyboard.press("Escape");\n        await sleep(0);\n        const active = await page.evaluate(',
+    ),
+    (
+        '        await page.keyboard.press("Escape");\n        await sleep(350);\n        const back = await page.evaluate(',
+        '        await page.keyboard.press("Escape");\n        await sleep(0);\n        const back = await page.evaluate(',
+    ),
+    (
+        '        await page.keyboard.press("Escape");\n        await sleep(350);\n        const again = await page.evaluate(',
+        '        await page.keyboard.press("Escape");\n        await sleep(0);\n        const again = await page.evaluate(',
+    ),
+)
+for old, new in anchors:
+    assert text.count(old) == 1, old
+    text = text.replace(old, new)
+target.write_text(text, encoding="utf-8")
+print("wrote", target)

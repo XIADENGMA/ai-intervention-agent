@@ -32,4 +32,7 @@
 [firefox] D-03 pass  typing and hiding the page at once flushes the draft
 
 32 of 32 checks pass.
+K-02 allowed x43 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x13 (no gesture has unlocked audio in a headless page, and the old page prints the same line): warning: Audio context not initialized; trying fallback
+K-02 allowed x1 (a section makes the activation fail with the message boom): error: Activate task failed: boom
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 57 lines allowed; 41 Rust pages

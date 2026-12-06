@@ -24,4 +24,5 @@
 [chromium] K-05 pass  the open settings dialog: the Rust page printed no error while it was walked  ([])
 
 24 of 24 checks pass.
+K-02 allowed x4 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 4 lines allowed; 4 Rust pages

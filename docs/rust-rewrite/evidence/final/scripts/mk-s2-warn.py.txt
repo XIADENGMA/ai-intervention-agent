@@ -1,0 +1,56 @@
+# original first line: #!/usr/bin/env python3
+"""Make the hunting copy of s2_live.mjs: it prints, for each console warning or error that is not one of the known
+allowed lines, the section, the page, the time since the page began, and the last navigation events of the page.
+
+usage: mk-s2-warn.py <real s2_live.mjs> <out copy>
+
+The copy only listens and prints. It changes no check and no wait.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+old = "  await context.addInitScript(watchScript);\n  return context;\n}\n"
+assert text.count(old) == 1
+hook = """  await context.addInitScript(watchScript);
+  context.on("page", (page) => {
+    const born = Date.now();
+    const trail = [];
+    const mark = (kind) => trail.push(`${kind}@${Date.now() - born}`);
+    page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) mark("nav"); });
+    page.on("domcontentloaded", () => mark("dcl"));
+    page.on("load", () => mark("load"));
+    page.on("close", () => mark("close"));
+    const siteOf = () => (page.url().startsWith(env.pair.fresh.base) ? "fresh" : page.url().startsWith(env.pair.old.base) ? "old" : "other");
+    page.on("pageerror", (error) => {
+      console.log("PAGEERROR", JSON.stringify({ section: globalThis.__SECTION, site: siteOf(), text: String(error).slice(0, 300), stack: String(error.stack || "").slice(0, 700), at: Date.now() - born, trail: trail.slice(-8) }));
+    });
+    page.on("requestfailed", (request) => {
+      const route = request.url().replace(/^http:\\/\\/127\\.0\\.0\\.1:\\d+/, "");
+      if (route.startsWith("/api/events")) return;
+      console.log("REQFAIL", JSON.stringify({ section: globalThis.__SECTION, site: siteOf(), url: page.url().replace(/^http:\\/\\/127\\.0\\.0\\.1:\\d+/, ""), route, error: request.failure()?.errorText, at: Date.now() - born, trail: trail.slice(-8) }));
+    });
+    page.on("console", (msg) => {
+      const type = msg.type();
+      if (type !== "warning" && type !== "error") return;
+      const line = msg.text();
+      if (/Service Worker registration blocked|Audio context not initialized|Autoplay is only allowed|Firefox can.t establish a connection|Failed to load resource/.test(line)) return;
+      console.log("WARNLINE", JSON.stringify({ section: globalThis.__SECTION, site: siteOf(), url: page.url().replace(/^http:\\/\\/127\\.0\\.0\\.1:\\d+/, ""), text: line.slice(0, 200), at: Date.now() - born, trail: trail.slice(-8) }));
+    });
+  });
+  return context;
+}
+"""
+text = text.replace(old, hook)
+
+old2 = "        console.log(`[${engine}] -- ${name}`);\n"
+assert text.count(old2) == 1
+text = text.replace(old2, old2 + "        globalThis.__SECTION = name;\n")
+target.write_text(text, encoding="utf-8")
+print("wrote", target)

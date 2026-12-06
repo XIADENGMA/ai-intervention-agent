@@ -1,0 +1,30 @@
+--- s2_live_instr.mjs
++++ s2_live_slow.mjs
+@@ -498,7 +498,18 @@
+       { host: "127.0.0.1", port: target.port, method: req.method, path: req.url, headers: { ...req.headers, host: `127.0.0.1:${target.port}` } },
+       (answer) => {
+         res.writeHead(answer.statusCode, answer.headers);
+-        answer.pipe(res);
++        if (stream && control.slowMs > 0) {
++          // CONTROL: each event of the stream goes out slowMs after the one before.
++          let chain = Promise.resolve();
++          answer.on("data", (chunk) => {
++            for (const piece of chunk.toString("utf8").split(/(?<=\n\n)/)) {
++              chain = chain.then(() => new Promise((done) => setTimeout(() => { if (!res.destroyed) res.write(piece); done(); }, control.slowMs)));
++            }
++          });
++          answer.on("end", () => { chain = chain.then(() => { if (!res.destroyed) res.end(); }); });
++        } else {
++          answer.pipe(res);
++        }
+         if (stream) {
+           const entry = { res, answer };
+           control.open.add(entry);
+@@ -656,6 +667,7 @@
+     }
+     const sent = await stats();
+     cutter.refuse = false;
++    cutter.slowMs = 100;
+     const back = await waitFor(bothConnected(both.fresh, both.old), { timeoutMs: 25000 });
+     await sleep(2500);
+     const reached = await stats();

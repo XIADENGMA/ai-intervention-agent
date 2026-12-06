@@ -1,0 +1,48 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of the trace copy of s6_images.mjs that also measures how long the main thread of each page is blocked after the choice.
+
+usage: mk-s6-beat.py <trace copy made by mk-s6-raf-trace.py> <out copy>
+
+The trace and the swap of the page order showed that the Rust page gets its first frame after the choice of the big picture later
+than the old page, in Chromium and in WebKit, whichever page runs first. One reading is that the Rust page runs a long piece of
+code in the same task or right after it, so that the engine cannot make the frame. The copy tests that reading. Right before
+the choice it starts a chain of tasks (each `message` of a `MessageChannel` posts the next one) that runs for one second. From
+the `change` event on it records every gap of more than 5 ms between two tasks of the chain, and it prints
+
+    BEAT <old|new> [{"from": ms after the change, "gap": ms}, ...]
+
+A gap is a time in which the main thread ran something else. The line comes next to the RAF-TRACE line of the same page.
+The chain is the same in both pages. Nothing else changes, and the checks stay as they are.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+anchor = "      window.__rafTrace = trace;\n"
+beat = """      window.__rafTrace = trace;
+      const gaps = [];
+      window.__beatGaps = gaps;
+      const channel = new MessageChannel();
+      let last = performance.now();
+      const stopAt = last + 1000;
+      channel.port1.onmessage = () => {
+        const now = performance.now();
+        if (trace.change !== null && now - last > 5) gaps.push({ from: Math.round((last - trace.change) * 10) / 10, gap: Math.round((now - last) * 10) / 10 });
+        last = now;
+        if (now < stopAt) channel.port2.postMessage(0);
+      };
+      channel.port2.postMessage(0);
+"""
+report_anchor = '    console.log("RAF-TRACE " + d.kind'
+report = '    console.log("BEAT " + d.kind + " " + JSON.stringify(await d.page.evaluate(() => window.__beatGaps)));\n'
+assert text.count(anchor) == 1, "the trace copy is not the text that this generator expects"
+assert text.count(report_anchor) == 1, "the trace copy has no RAF-TRACE line"
+text = text.replace(anchor, beat).replace(report_anchor, report + report_anchor)
+target.write_text(text, encoding="utf-8")
+print("wrote", target)

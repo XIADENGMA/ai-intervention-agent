@@ -1,0 +1,80 @@
+# original first line: #!/usr/bin/env python3
+"""Make the first change of g_page_a.mjs from the final script.
+
+usage: mk-gpa-first.py <final g_page_a.mjs> <out>
+
+The first change read the focus through `afterFrames` and `activeLabel` and waited for the frames after the open of a
+dialog. It did not wait for the dialog to hold the focus: the settings dialog focuses its control from a timer of 50 ms,
+and the frames of a quiet engine can be done before that. The final script adds `dialogTookFocus`. This generator takes
+that part out again, so that the first change is kept in the record and can be run.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+PAIRS = (
+    # (final text, first change)
+    (
+        """// Two things of a dialog happen after the call that causes them, and a fixed wait does not cover them on a busy
+// machine. A dialog that opens focuses its control from a timer: 0 ms for the code dialog, 50 ms for the settings
+// dialog. A dialog that closes and gives the focus to nothing (the opener is gone, or the page body had it) keeps
+// the focus on its own hidden control until the next frame of the engine: the rules of HTML move the focus out of
+// a hidden element when the engine updates the rendering, not when the class changes. The timer and the frame are
+// a few ms away on a quiet machine and several hundred ms on a busy one (`tools/browser/README.md`).
+// `afterFrames` waits until the page has run the timers that it had set and has made two frames after them. It
+// gives up after 1.5 s for a page that makes no frames.""",
+        """// Two things of a dialog happen after the call that causes them, and a fixed wait does not cover them on a busy
+// machine. A dialog that opens focuses its control from a timer of 0 ms. A dialog that closes and gives the focus
+// to nothing (the opener is gone, or the page body had it) keeps the focus on its own hidden control until the
+// next frame of the engine: the rules of HTML move the focus out of a hidden element when the engine updates the
+// rendering, not when the class changes. The timer and the frame are a few ms away on a quiet machine and several
+// hundred ms on a busy one (`tools/browser/README.md`). This waits until the page has run the timers that it had
+// set and has made two frames after them. It gives up after 1.5 s for a page that makes no frames.""",
+    ),
+    (
+        """// Wait until the dialog that has just opened holds the focus, and then until the frames are done. The timer of the
+// settings dialog is longer than the frames of a quiet engine, so the frames alone do not cover it. A dialog that
+// never takes the focus costs the 3 s here, and the checks that follow report it.
+async function dialogTookFocus(page, name) {
+  const id = DIALOGS[name].id;
+  const holds = () => page.evaluate((id) => document.getElementById(id) !== null && document.getElementById(id).contains(document.activeElement), id);
+  for (let again = 0; again < 120 && !(await holds()); again += 1) await sleep(25);
+  await afterFrames(page);
+}
+
+""",
+        "",
+    ),
+    (
+        """  else await page.click(dialog.opener);
+  await sleep(350);
+  await dialogTookFocus(page, name);
+  return isOpen(page, dialog.id);""",
+        """  else await page.click(dialog.opener);
+  await sleep(350);
+  await afterFrames(page);
+  return isOpen(page, dialog.id);""",
+    ),
+    (
+        """DIALOGS[name].opener);
+  await sleep(350);
+  await dialogTookFocus(page, name);
+};""",
+        """DIALOGS[name].opener);
+  await sleep(350);
+  await afterFrames(page);
+};""",
+    ),
+)
+for final, first in PAIRS:
+    assert text.count(final) == 1, final[:80]
+    text = text.replace(final, first)
+assert "dialogTookFocus" not in text
+target.write_text(text, encoding="utf-8")
+print("wrote", target)

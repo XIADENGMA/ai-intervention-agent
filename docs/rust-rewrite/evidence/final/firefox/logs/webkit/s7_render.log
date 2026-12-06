@@ -18,7 +18,7 @@
 [webkit] E-04 pass  the images give the DOM of the oracle  (["   ftp js blob\n","   ftp js blob\n"])
 [webkit] E-04 pass  the zoom attributes of the images are those of the oracle
 [webkit] E-05 pass  the first picture is made ready to open and the linked and the broken one are not  ([{"alt":"an icon","zoom":"1","tab":"0","role":"button","label":"View larger image: an icon"},{"alt":"linked","zoom":null,"tab":null,"role":null,"label":null},{"alt":"gone","zoom":null,"tab":null,"role":null,"label":null}])
-[webkit] E-05 pass  a click on the picture opens the zoom with its address and its alt text  ({"rust":[{"kind":"viewer-open","src":"http://127.0.0.1:62522/icons/icon-96.png","alt":"an icon"}],"old":{"shown":true,"src":"http://127.0.0.1:62518/icons/icon-96.png","alt":"an icon"}})
+[webkit] E-05 pass  a click on the picture opens the zoom with its address and its alt text  ({"rust":[{"kind":"viewer-open","src":"http://127.0.0.1:53727/icons/icon-96.png","alt":"an icon"}],"old":{"shown":true,"src":"http://127.0.0.1:53724/icons/icon-96.png","alt":"an icon"}})
 [webkit] E-05 pass  Enter on the focused picture opens the zoom
 [webkit] E-05 pass  Space on the focused picture opens the zoom
 [webkit] E-05 pass  Shift+Enter opens nothing
@@ -46,10 +46,10 @@
 [webkit] E-08 pass  prism-python.min.js loads once on each page, however many blocks there are  (Rust page 1, old page 1)
 [webkit] E-08 pass  the page asks for the same Prism files in the same order  ([["/static/js/prism-components/prism-python.min.js"],["/static/js/prism-components/prism-python.min.js"]])
 [webkit] E-08 pass  the text handed to the clipboard is the code of the block, on both pages  ([["import os\n\ndef greet(nam"],["import os\n\ndef greet(nam"]])
-[webkit] E-08 pass  the copy button shows copied and goes back to idle, as the oracle's does  ({"rust":[0,52,2054],"old":[0,71,2072]})
-[webkit] E-08 pass  the copied state lasts 2 s  (Rust 2002 ms, old 2001 ms)
+[webkit] E-08 pass  the copy button shows copied and goes back to idle, as the oracle's does  ({"rust":[0,51,2052],"old":[0,64,2065]})
+[webkit] E-08 pass  the copied state lasts 2 s  (Rust 2001 ms, old 2001 ms)
 [webkit] E-08 pass  the clipboard holds the code of the block  ([null,null])
-[webkit] E-08 pass  a copy that the browser refuses shows the failure state and goes back, as the oracle's does  ({"rust":[0,23,2024],"old":[0,41,2041]})
+[webkit] E-08 pass  a copy that the browser refuses shows the failure state and goes back, as the oracle's does  ({"rust":[0,37,2039],"old":[0,32,2034]})
 [webkit] E-08 pass  with no Clipboard API the code is copied through a selection inside the click, and focus comes back, as the oracle's does  ({"rust":{"sync":1,"calls":[{"command":"copy","tag":"TEXTAREA","value":"import os\n\ndef greet(name):\n    return f\"hello {name}\"\n\nfor i in range(3):\n    print(greet(i))\n","readonly":"","hidden":"true","position":"fixed","offscreen":["-1000px","-1000px"],"attached":true}],"before":0,"after":0,"focused":"focus-probe","state":"copy-button copied"},"old":{"sync":1,"calls":[{"command":"copy","tag)
 [webkit] E-09 pass  a block with an unknown language gives the DOM of the oracle
 [webkit] E-09 pass  an unknown language loads no file on either page
@@ -79,7 +79,7 @@
 [webkit] E-10 pass  the console lines about MathJax are the same on both pages (whole loader)  ([["debug:MathJax: math content detected, loading MathJax (~1.17MB)…","debug:MathJax loaded","debug:MathJax script loaded"],["debug:MathJax: math content detected, loading MathJax (~1.17MB)…","debug:MathJax loaded","debug:MathJax script loaded"]])
 [webkit] D-detail pass  the old page painted the task at its start  (139 tokens)
 [webkit] D-detail pass  the list of tasks and the active task reach the Rust page  ({"listed":true,"activated":true,"tasks":1})
-[webkit] D-detail pass  the load of the details paints the description as the old page did  (equal; 1 labels of the old page were the key when it painted)
+[webkit] D-detail pass  the load of the details paints the description as the old page did  (equal; 0 labels of the old page were the key when it painted)
 [webkit] D-detail pass  the load asked for the details of the task once  (["/api/tasks/rich-1"])
 [webkit] D-detail pass  the load hands the options of the task to the option boxes  ({"options":[{"kind":"options","options":["A","B"],"defaults":[true,false]}],"oldOptions":["A","B"]})
 [webkit] D-detail pass  the countdown of the task runs after the load: its ring counts down  ({"ringAtLoad":148,"ringLater":145})
@@ -99,5 +99,12 @@
 [webkit] guards pass  after the teardown the plugin is out of Prism  ({"waiting":1,"painted":0,"held":[0,0,0,0,0],"renders":false,"shows":false,"plugin":false})
 [webkit] guards pass  a button left on the page does nothing after the teardown  ([])
 
-98 of 98 checks pass. Report: /private/tmp/reg-runs-webkit/webkit/s7_render/report.json
+98 of 98 checks pass. Report: /private/tmp/final11-webkit/webkit/s7_render/report.json
+K-02 allowed x6 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x2 (the security section tries an image from another origin and the policy blocks it, and each engine words the line its own way): error: Refused to load http://x/y.png because it does not appear in the img-src directive of the Content Security Policy.
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /api/tasks/#/images/#
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /icons/no-such-image.png
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /api/tasks/no-such-task
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /api/tasks/rich-#
+K-02 allowed x1 (a section opens the details of a task that is gone): error: Load task details failed: Task not found
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages

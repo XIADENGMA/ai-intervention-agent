@@ -65,5 +65,5 @@
 [chromium] PC-r709 pass  the task text no longer carries a key for the translation pass  ({"text":"Hello","attrs":{}})
 [chromium] PC-r709 pass  the connection light names its state in a title and a label key  ({"text":"Live","attrs":{"data-i18n-title":"page.sseStatus.connected","data-i18n-aria-label":"page.sseStatus.connected","title":"Connected. Live updates are on.","aria-label":"Connected. Live updates are on."}})
 
-66 of 66 checks pass. Report: /private/tmp/reg-runs-chromium/chromium/g_page_c/report.json
+66 of 66 checks pass. Report: /private/tmp/final11-chromium/chromium/g_page_c/report.json
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 5 Rust pages

@@ -1,0 +1,40 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of s6_images.mjs in which the reads of the focus after a close of the image view come at once.
+
+usage: mk-s6-short.py <s6_images.mjs> <out copy>
+
+The modal section of s6_images.mjs (D-14) reads the focused element of both pages 300 ms after each of three closes:
+Escape, a click on the backdrop and a click on the close button. The copy waits 0 ms in these three places and nowhere
+else. The thumbnail that opens the view is not a control, so the page body had the focus when the view opened, and the
+close gives the focus back to nothing: the engine moves it out of the hidden view when it updates the rendering. The
+copy shows whether the three reads depend on that frame.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+anchors = (
+    (
+        '    await d.page.keyboard.press("Escape");\n    await sleep(300);\n    out.afterEscape = await state(d);\n',
+        '    await d.page.keyboard.press("Escape");\n    await sleep(0);\n    out.afterEscape = await state(d);\n',
+    ),
+    (
+        "    await d.page.mouse.click(4, 4);\n    await sleep(300);\n    out.afterBackground = await state(d);\n",
+        "    await d.page.mouse.click(4, 4);\n    await sleep(0);\n    out.afterBackground = await state(d);\n",
+    ),
+    (
+        '    await d.page.click("#image-modal .image-modal-close");\n    await sleep(300);\n    out.afterClose = await state(d);\n',
+        '    await d.page.click("#image-modal .image-modal-close");\n    await sleep(0);\n    out.afterClose = await state(d);\n',
+    ),
+)
+for old, new in anchors:
+    assert text.count(old) == 1, old
+    text = text.replace(old, new)
+target.write_text(text, encoding="utf-8")
+print("wrote", target)

@@ -1,7 +1,11 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file>
+// (PLAYWRIGHT_DIR, AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says).
 // Measures what a Content-Security-Policy of `script-src 'self' 'nonce-…'` does to WebAssembly and
 // eval in one engine, with and without `'wasm-unsafe-eval'`. Usage: node csp.mjs [engine,...]
 import http from "node:http";
-import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { loadPlaywright } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
 
 // The smallest module: (module), 8 bytes.
 const WASM = [0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00];

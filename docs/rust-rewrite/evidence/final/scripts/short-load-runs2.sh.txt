@@ -1,0 +1,9 @@
+# original first line: #!/bin/zsh
+# Second batch: control and fixed copies, Firefox, 48 busy loops at nice 0, six runs each, alternating in blocks of two.
+cd /private/tmp/k02 || exit 2
+for round in 1 2 3; do
+  for v in control fixed; do
+    LOAD_NICE=0 S5_FILE=s5_short_$v.mjs zsh run-instr5.sh firefox code 2 /private/tmp/k02/s5-short-out/load2-$v-r$round load 48
+  done
+done
+echo "all short load runs 2 done"

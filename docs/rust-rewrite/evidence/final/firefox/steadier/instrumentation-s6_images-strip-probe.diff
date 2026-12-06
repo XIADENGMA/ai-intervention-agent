@@ -1,0 +1,30 @@
+--- s6_720da231.mjs
++++ s6_strip_probe.mjs
+@@ -947,12 +947,27 @@
+     await d.clear();
+     await d.reset();
+     const out = {};
++    await d.page.evaluate(() => {
++      const t = { origin: performance.timeOrigin, change: null, spinner: null, thumb: null };
++      window.__stripProbe = t;
++      document.getElementById("file-upload-input").addEventListener("change", () => { t.change = performance.now(); }, true);
++      const strip = document.getElementById("image-previews");
++      new MutationObserver(() => {
++        const now = performance.now();
++        if (t.spinner === null && strip.querySelector(".loading-spinner")) t.spinner = now;
++        if (t.thumb === null && strip.querySelector(".image-preview-thumbnail")) t.thumb = now;
++      }).observe(strip, { childList: true, subtree: true });
++    });
+     await d.pick(["noise-6mb.jpg"]);
++    const pickReturnedAt = Date.now();
+     await sleep(120);
++    const sampledAt = Date.now();
+     out.spinner = await d.tiles();
+     out.spinnerChrome = await d.chrome();
+     await d.idle();
+     out.thumbnail = await d.tiles();
++    const probe = await d.page.evaluate(() => window.__stripProbe);
++    console.log("STRIP-PROBE " + d.kind + " " + JSON.stringify({ ...probe, pickReturnedAt, sampledAt, spinnerAtSample: out.spinner.includes("loading-spinner") }));
+     await d.pick(["small.jpg", "alpha.png"]);
+     await d.idle();
+     out.three = { tiles: await d.tiles(), chrome: await d.chrome() };

@@ -1,0 +1,179 @@
+# original first line: #!/usr/bin/env python3
+"""Make g_page_b.mjs stay inside the limit of the route that activates a task.
+
+usage: patch-gb.py <g_page_b.mjs> <out.mjs> [--no-guard]
+
+The oracle lets the route that activates a task answer 60 calls in a window that starts on the wall-clock minute. Each click on a
+label of a tab makes both pages post `/api/tasks/<id>/activate`, also a click on the tab that is already
+active. The `tabs` section clicks 6 times for each page and cell (a click, a double click, a Shift double
+click, a click), 10 times in all: 60 calls. The `submit` section follows at once, and when the `tabs`
+section lay inside one window, its first click was the 61st call and the oracle answered 429. The Rust
+page then stayed on the task that it had, and the send went to `gb-one`.
+
+The change has three parts:
+  1. `submit` runs on a server of its own, as `held` does, so that the counter starts at zero.
+  2. `tabs` reads `X-RateLimit-Remaining` and `X-RateLimit-Reset` from the answers of the oracle and
+     waits for the next window before a page and cell that would not fit (`--no-guard` leaves this out).
+  3. `submit` checks that each page shows a task of its own section before it sends.
+The output is written next to its target and swapped in with os.replace.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+guard = "--no-guard" not in sys.argv
+text = source.read_text(encoding="utf-8")
+
+
+def once(old: str, new: str) -> None:
+    global text
+    assert text.count(old) == 1, old[:80]
+    text = text.replace(old, new)
+
+
+# --- the header comment ----------------------------------------------------------------------
+once(
+    """//      pages talk to the same oracle, so a task that the script makes shows on both. The engines
+//      do not share a site, because the tasks keep their ids and the old page keeps the language
+//      that a section gave it.""",
+    """//      pages talk to the same oracle, so a task that the script makes shows on both. The engines
+//      do not share a site, because the tasks keep their ids and the old page keeps the language
+//      that a section gave it. Section `submit` has a site of its own too (see "The limit of the oracle").""",
+)
+once(
+    """//   4. Section `held` runs on a server whose language is `auto`, so that the page has no table of
+//      its own. It holds the request for the locale file back while the code block of a task is
+//      drawn, reads the button, and lets the file through. It starts a server of its own.""",
+    """//   4. Section `held` runs on a server whose language is `auto`, so that the page has no table of
+//      its own. It holds the request for the locale file back while the code block of a task is
+//      drawn, reads the button, and lets the file through. It starts a server of its own.
+//
+// The limit of the oracle: the route that activates a task answers 60 calls in a window that starts on
+// the wall-clock minute. A click on a label of a tab makes each page post `/api/tasks/<id>/activate`,
+// also when the tab is already the active one. Section `tabs` clicks 6 times for each page and cell
+// (a click, a double click, a Shift double click and a click), so its 5 cells and 2 pages make exactly
+// 60 calls. Section `submit` used to follow on the same oracle. When `tabs` had lain inside one window,
+// the click of `submit` was the 61st call, the oracle answered 429 (`rate_limit_exceeded`), the Rust
+// page stayed on `gb-one`, and its send went to the wrong task. So `submit` starts a server of its own,
+// and `tabs` waits for a new window when the calls that are left in this one would not cover a cell.""",
+)
+
+# --- the quota helper ------------------------------------------------------------------------
+once(
+    """const tabLabel = (id) => `#task-tabs .task-tab[data-task-id="${id}"] .task-tab-text`;
+""",
+    """const tabLabel = (id) => `#task-tabs .task-tab[data-task-id="${id}"] .task-tab-text`;
+
+// Calls to `/api/tasks/<id>/activate` that the oracle still allows in its window, read from the answers
+// of both pages (they count against one oracle). `spend(n)` returns when n more calls fit.
+const ACTIVATE = /\\/api\\/tasks\\/[^/]+\\/activate$/;
+function watchActivations(...pages) {
+  const last = { remaining: null, resetAt: 0 };
+  for (const page of pages) {
+    page.context().on("response", (response) => {
+      if (!ACTIVATE.test(new URL(response.url()).pathname)) return;
+      const headers = response.headers();
+      const remaining = Number(headers["x-ratelimit-remaining"]);
+      const reset = Number(headers["x-ratelimit-reset"]);
+      if (Number.isFinite(remaining) && Number.isFinite(reset)) {
+        last.remaining = remaining;
+        last.resetAt = reset * 1000;
+      }
+    });
+  }
+  return {
+    last,
+    async spend(needed) {
+      const waitMs = last.resetAt - Date.now();
+      if (last.remaining === null || waitMs <= 0 || last.remaining >= needed) return 0;
+      await sleep(waitMs + 300);
+      return waitMs + 300;
+    },
+  };
+}
+""",
+)
+
+# --- the tabs section ------------------------------------------------------------------------
+if guard:
+    once(
+        """    const sides = { rust: pair.fresh.page, old: pair.old.page };
+    for (const page of Object.values(sides)) await page.waitForSelector(tabLabel("gb-two"), { timeout: 15000 });
+    await sleep(600);
+""",
+        """    const sides = { rust: pair.fresh.page, old: pair.old.page };
+    for (const page of Object.values(sides)) await page.waitForSelector(tabLabel("gb-two"), { timeout: 15000 });
+    await sleep(600);
+    const activations = watchActivations(sides.rust, sides.old);
+""",
+    )
+    once(
+        """      for (const [name, page] of Object.entries(sides)) {
+        await page.click(tabLabel("gb-two"));
+        await sleep(900);
+        await page.evaluate(tabInstall, { api: cell.api, exec: cell.exec });""",
+        """      for (const [name, page] of Object.entries(sides)) {
+        // One page and cell post 6 activations (see "The limit of the oracle" at the top), and the guard keeps 4 more in hand.
+        await activations.spend(TAB_ACTIVATIONS + TAB_ACTIVATION_MARGIN);
+        await page.click(tabLabel("gb-two"));
+        await sleep(900);
+        await page.evaluate(tabInstall, { api: cell.api, exec: cell.exec });""",
+    )
+    once(
+        """const TAB_CELLS = [""",
+        """// A page and cell: a click on gb-two, a double click and a Shift double click on gb-two, a click on gb-one.
+const TAB_ACTIVATIONS = 1 + 2 + 2 + 1;
+// Calls that stay in hand, so that a call that a page makes on its own does not meet the limit.
+const TAB_ACTIVATION_MARGIN = 4;
+
+const TAB_CELLS = [""",
+    )
+
+# --- the submit section ----------------------------------------------------------------------
+once(
+    """    for (const [side, id] of Object.values(sides)) {
+      await side.page.waitForSelector(tabLabel(id), { timeout: 15000 });
+      await side.page.click(tabLabel(id));
+    }
+    await sleep(1200);
+""",
+    """    for (const [side, id] of Object.values(sides)) {
+      await side.page.waitForSelector(tabLabel(id), { timeout: 15000 });
+      await side.page.click(tabLabel(id));
+    }
+    await sleep(1200);
+    // Both pages share the one active task of the oracle, so either page may end on either task of this
+    // section. A page that shows any other task would send to a task that this section did not make.
+    const own = new Set(Object.values(sides).map(([, id]) => id));
+    const shown = {};
+    for (const [name, [side]] of Object.entries(sides)) {
+      shown[name] = await side.page.evaluate(() => document.querySelector("#task-tabs .task-tab.active:not(.task-tab-exit)")?.getAttribute("data-task-id") ?? null);
+    }
+    check(E, "r734", "each page shows a task of this section before the send", Object.values(shown).every((id) => own.has(id)), show(shown));
+""",
+)
+
+# --- main: a server of its own for submit ------------------------------------------------------
+once(
+    """        await run("submit", () => submitSection(E, browser, running));""",
+    """        await run("submit", async () => {
+          const own = await startSite(path.join(WORK, `submit-${E}`));
+          try {
+            await submitSection(E, browser, own);
+          } finally {
+            own.stop();
+          }
+        });""",
+)
+
+new_path = target.with_name(target.name + ".new")
+new_path.write_text(text, encoding="utf-8")
+shutil.copymode(source, new_path)
+os.replace(new_path, target)
+print("wrote", target)

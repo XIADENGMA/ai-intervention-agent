@@ -9,13 +9,13 @@ Output of the CSP probes in Chromium, WebKit and Firefox (one JSON object per en
 ## csp-headers.mjs: the headers of the old page and the Rust server
 
 oracle 200
-   content-security-policy : default-src 'self'; script-src 'self' 'nonce-7fVXf7rrfAryRbNXXOnMfg'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+   content-security-policy : default-src 'self'; script-src 'self' 'nonce-lryce9_YUOOjYSmcOB30BQ'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
    cross-origin-opener-policy : same-origin
    permissions-policy : geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=()
    referrer-policy : strict-origin-when-cross-origin
   meta csp: none
 rust 200
-   content-security-policy : default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-EEab6IQtiIUFzX8F0UHh8A'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+   content-security-policy : default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'nonce-GovWNNODfTmCZEo9Czbsuw'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'
    cross-origin-opener-policy : same-origin
    permissions-policy : geolocation=(), microphone=(), camera=(), payment=(), usb=(), magnetometer=(), gyroscope=()
    referrer-policy : strict-origin-when-cross-origin
@@ -23,6 +23,6 @@ rust 200
 
 ## csp-real.mjs: eval, new Function and WebAssembly on the real pages
 
-{"engine":"chromium 156.0.8078.4","oracle":{"csp":"script-src 'self' 'nonce-kVoBtoMKgsdIclMJaWb5aQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"blocked: CompileError"}},"rust":{"csp":"script-src 'self' 'wasm-unsafe-eval' 'nonce-upiRvyQd_0-c0BPQ3bauOQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"allowed"}}}
-{"engine":"webkit 27.2","oracle":{"csp":"script-src 'self' 'nonce-2zJutIQa8QJFrA_HCloRqQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"blocked: CompileError"}},"rust":{"csp":"script-src 'self' 'wasm-unsafe-eval' 'nonce-qtqFFHiA47M_HQaM1Qi9BQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"allowed"}}}
-{"engine":"firefox 157.0","oracle":{"csp":"script-src 'self' 'nonce-mNGs312mL6YvwPm2E0yDLQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"blocked: CompileError"}},"rust":{"csp":"script-src 'self' 'wasm-unsafe-eval' 'nonce-mroyY11N1GuLhx4lg_uD2Q'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"allowed"}}}
+{"engine":"chromium 156.0.8078.4","oracle":{"csp":"script-src 'self' 'nonce-3k_c4lQbp9eW9Ia6vlqzZQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"blocked: CompileError"}},"rust":{"csp":"script-src 'self' 'wasm-unsafe-eval' 'nonce-UY5yM3SnNSXO7gX9_pka4A'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"allowed"}}}
+{"engine":"webkit 27.2","oracle":{"csp":"script-src 'self' 'nonce-K6Q3o37T7bZhjYmgQ2SHBA'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"blocked: CompileError"}},"rust":{"csp":"script-src 'self' 'wasm-unsafe-eval' 'nonce-lwriNimOaR5dysSV-Attrw'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"allowed"}}}
+{"engine":"firefox 157.0","oracle":{"csp":"script-src 'self' 'nonce-Cgk7IFINwLeCT576F8GcFw'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"blocked: CompileError"}},"rust":{"csp":"script-src 'self' 'wasm-unsafe-eval' 'nonce-5985DvePkJZ-eM6HAaLJfQ'","hadNonce":true,"result":{"eval":"blocked: EvalError","new Function":"blocked: EvalError","wasm":"allowed"}}}

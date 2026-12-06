@@ -1,0 +1,17 @@
+# original first line: #!/bin/zsh
+# usage: rerun-s6.sh
+# After 5402a2f0 (the observer of the strip section of s6_images.mjs) the s6_images logs of the final queue are stale by birth time,
+# and the one of Chromium holds the D-09 failure. This moves the three logs into /private/tmp/final11-superseded/stale-by-birth,
+# so that the new runs create new files (a log that is written over keeps the birth time of the old file), and then reruns
+# s6_images in each engine, one browser job at a time.
+S=/private/tmp/final11-superseded/stale-by-birth
+mkdir -p "$S"
+for engine in chromium webkit firefox; do
+  log=/private/tmp/final11-$engine/$engine/s6_images.log
+  if [ -f "$log" ]; then mv "$log" "$S/$engine-s6_images-$(date +%H%M%S)-before-D09-fix.log"; fi
+done
+for engine in chromium webkit firefox; do
+  echo "== $engine s6_images  $(date +%T)  load: $(uptime | sed 's/.*load averages*: //')"
+  zsh /private/tmp/reg-run11.sh $engine /private/tmp/final11-$engine --only s6_images
+done
+echo "rerun-s6 done  $(date +%T)"

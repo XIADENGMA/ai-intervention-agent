@@ -1,0 +1,18 @@
+# original first line: #!/bin/zsh
+# usage: rerun-final3.sh
+# After 720da231 (the focus waits of s5_composer, g_page_a and s6_images) the logs of these three scripts are stale by
+# birth time. This moves them into /private/tmp/final11-superseded/stale-by-birth, so that the new runs create new files
+# (a log that is written over keeps the birth time of the old file), and then reruns the three scripts in each engine.
+S=/private/tmp/final11-superseded/stale-by-birth
+mkdir -p "$S"
+for engine in firefox webkit chromium; do
+  for script in s5_composer g_page_a s6_images; do
+    log=/private/tmp/final11-$engine/$engine/$script.log
+    if [ -f "$log" ]; then mv "$log" "$S/$engine-$script-$(date +%H%M%S).log"; fi
+  done
+done
+for engine in firefox webkit chromium; do
+  echo "== $engine s5_composer,g_page_a,s6_images  $(date +%T)"
+  zsh /private/tmp/reg-run11.sh $engine /private/tmp/final11-$engine --only s5_composer,g_page_a,s6_images
+done
+echo "rerun-final3 done  $(date +%T)"

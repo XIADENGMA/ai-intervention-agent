@@ -1,0 +1,24 @@
+# original first line: #!/bin/zsh
+# usage: [S2_FILE=s2_live_slow.mjs] run-instr.sh <engine> <section> <n> <out-dir> [load <procs>]
+# Runs the instrumented copy of s2_live.mjs n times in one engine, one section, and keeps one log per run.
+# With `load N` it keeps N busy loops at the lowest priority running during the runs (they are killed at the end).
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export DYLD_FALLBACK_LIBRARY_PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib:$HOME/lib:/usr/local/lib:/usr/lib
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+ENGINE=$1; SECTION=$2; N=$3; OUT=$4; MODE=${5:-quiet}; PROCS=${6:-0}
+if [ "$ENGINE" = "firefox" ]; then export PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers; fi
+mkdir -p "$OUT"
+pids=()
+if [ "$MODE" = "load" ]; then
+  for i in $(seq 1 $PROCS); do nice -n 19 yes > /dev/null & pids+=($!); done
+  echo "load: $PROCS busy loops: ${pids[*]}"
+fi
+cd /private/tmp/k02/instr || exit 2
+for i in $(seq 1 $N); do
+  AIIA_BROWSER_WORK=$OUT/work-$ENGINE-$SECTION-$i node tools/browser/${S2_FILE:-s2_live_instr.mjs} --engine $ENGINE --only $SECTION > "$OUT/$ENGINE-$SECTION-$MODE-$i.log" 2>&1
+  echo "run $i exit $?"
+done
+for p in $pids; do kill $p 2>/dev/null; done
+echo "done $ENGINE $SECTION $N $MODE"

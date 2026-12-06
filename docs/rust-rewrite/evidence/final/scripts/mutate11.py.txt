@@ -1,0 +1,247 @@
+# original first line: #!/usr/bin/env python3
+"""Mutation proof of tests/test_browser_scripts_firefox.py, round 10b (the route rule, the scoped allowances, the bounds
+of the left-out lines, and the preference of the network change).
+
+usage: mutate11.py <worktree> <out-file>
+
+It works on a COPY of what the test reads (`tools/`, the test file, and the README of the Firefox evidence), so it
+never touches a file that a browser run reads and can run beside one. For each mutation: change one file of the
+copy, run the test file, record which tests fail, put the original text back, and check that the restore is exact.
+A mutation must turn red, and the test that is named for it must be among the failed ones.
+Writes the report to <out-file> and exits 1 if a mutation stays green, the wrong test fails, or a restore differs.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+source = Path(sys.argv[1])
+out = Path(sys.argv[2])
+root = Path("/private/tmp/mut-tree-11")
+PY = "/private/tmp/aiia-tools-venv/bin/python"
+TEST = "tests/test_browser_scripts_firefox.py"
+EVIDENCE_README = "docs/rust-rewrite/evidence/final/firefox/README.md"
+
+if root.exists():
+    shutil.move(str(root), str(Path.home() / ".Trash" / f"mut-tree-11-{int(time.time())}"))
+shutil.copytree(source / "tools", root / "tools")
+(root / "tests").mkdir(parents=True)
+shutil.copy2(source / TEST, root / TEST)
+(root / EVIDENCE_README).parent.mkdir(parents=True)
+shutil.copy2(source / EVIDENCE_README, root / EVIDENCE_README)
+
+LISTENER = "test_no_script_registers_a_console_listener_of_its_own"
+LIB_LISTENER = "test_lib_has_one_console_listener_and_it_is_the_one_that_cuts_the_place"
+FETCH = "test_no_script_reaches_a_fetch_as_a_member_and_the_helper_asks_for_gzip"
+PASTE = "test_every_synthetic_paste_gives_the_event_the_data_that_the_test_made"
+ALLOW = "test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose"
+ENGINE = "test_firefox_is_on_request_and_not_in_the_default_set"
+PAGES = "test_every_page_that_a_script_opens_directly_is_listed"
+TRACKED = "test_a_page_of_the_rust_server_that_a_script_opens_directly_is_tracked"
+README = "test_the_readme_has_a_firefox_section_with_the_commands_and_the_table"
+HELPERS = "test_the_helpers_that_the_ui_dev_readme_lists_exist_in_lib"
+FAILED_LOAD = "test_the_failed_load_pattern_names_the_line_of_the_engine"
+ROUTE = "test_k02_matches_a_failed_request_with_its_route"
+S9 = "test_s9_allows_the_lines_of_the_fault_flows_on_the_page_of_a_fault_flow_only"
+S10 = "test_s10_explains_a_429_line_only_for_the_route_that_the_oracle_limits"
+REQUEST_RULE = "test_the_request_rule_wants_the_line_start_one_route_and_the_end"
+BOUNDS = "test_k02_bounds_each_line_that_it_leaves_out"
+PREFS = "test_every_firefox_of_the_tests_gets_the_network_change_preference"
+LOADER = "test_no_script_gets_playwright_without_the_loader"
+OWN_PREFS = "test_no_script_sets_a_firefox_preference_of_its_own"
+LOADER_RULE = "test_the_loader_rule_finds_each_form_and_lets_a_comment_pass"
+PREF_RULE = "test_the_preference_rule_finds_each_form_and_lets_a_comment_pass"
+
+
+def run_tests() -> tuple[int, list[str], str]:
+    proc = subprocess.run(
+        [PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--noconftest", TEST, "-o", "log_cli=false"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        env={"PATH": "/usr/bin:/bin", "HOME": str(Path.home())},
+    )
+    failed = [line.split("::")[1].split(" ")[0] for line in proc.stdout.splitlines() if line.startswith("FAILED ")]
+    tail = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""
+    return proc.returncode, failed, tail
+
+
+def append(text: str):
+    return lambda t: t + text
+
+
+def swap(old: str, new: str):
+    def change(t: str) -> str:
+        if t.count(old) < 1:
+            raise SystemExit(f"the text to swap is not there: {old[:100]}")
+        return t.replace(old, new, 1)
+
+    return change
+
+
+S3 = "tools/browser/s3_tabs.mjs"
+S4 = "tools/browser/s4_submit.mjs"
+S5 = "tools/browser/s5_composer.mjs"
+S6 = "tools/browser/s6_images.mjs"
+S7 = "tools/browser/s7_render.mjs"
+S9F = "tools/browser/s9_settings.mjs"
+S10F = "tools/browser/s10_theme.mjs"
+GB = "tools/browser/g_page_b.mjs"
+S1B = "tools/browser/s1b_server.mjs"
+S2L = "tools/browser/s2_live.mjs"
+S1 = "tools/browser/s1_foundation.mjs"
+TESTFILE = "tests/test_browser_scripts_firefox.py"
+LIB = "tools/ui-dev/lib.mjs"
+UI_README = "tools/ui-dev/README.md"
+LONG_REASON = "this reason has more than twenty characters"
+FAILED_500 = r"^Failed to load resource: the server responded with a status of 500 \(Internal Server Error\)"
+
+# (name, file, change, the test that must fail)
+MUTATIONS = [
+    # console listeners
+    ("a console listener of its own", S3, append('\nconst __m = (page) => page.on("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener split over lines", S3, append('\nconst __m = (page) =>\n  page\n    .on(\n      "console",\n      (m) => m.text(),\n    );\n'), LISTENER),
+    ("a console listener with once", S3, append('\nconst __m = (page) => page.once("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener with addListener", S3, append('\nconst __m = (page) => page.addListener("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener by bracket", S3, append('\nconst __m = (page) => page["on"]("console", (m) => m.text());\n'), LISTENER),
+    ("a console listener with backquotes", S3, append("\nconst __m = (page) => page.on(`console`, (m) => m.text());\n"), LISTENER),
+    ("a second console listener in lib.mjs", LIB, append('\nexport const __m = (page) => page.on("console", () => {});\n'), LIB_LISTENER),
+    # fetch
+    ("a route.fetch()", S7, append("\nconst __m = async (route) => route.fetch();\n"), FETCH),
+    ("a route.fetch() through an alias", S7, append("\nconst __m = async (route) => {\n  const r = route;\n  return r.fetch();\n};\n"), FETCH),
+    ("a route.fetch call split over lines", S7, append("\nconst __m = async (route) => route\n  .fetch();\n"), FETCH),
+    ("a route.fetch taken as a value and called with call()", S7, append("\nconst __m = async (route) => {\n  const f = route.fetch;\n  return f.call(route);\n};\n"), FETCH),
+    ("a route[\"fetch\"]()", S7, append('\nconst __m = async (route) => route["fetch"]();\n'), FETCH),
+    ("the gzip header of fetchReadable removed", LIB, swap('"accept-encoding": "gzip"', '"accept-encoding": "identity"'), FETCH),
+    # ClipboardEvent
+    ("the shadow of clipboardData removed", S6, swap('Object.defineProperty(event, "clipboardData"', 'Object.defineProperty(event, "clipboardDataX"'), PASTE),
+    ("the shadow of clipboardData put on another variable", S6, swap('Object.defineProperty(event, "clipboardData"', 'Object.defineProperty(other, "clipboardData"'), PASTE),
+    ("a ClipboardEvent whose only shadow is a comment", S6, append('\nconst __e = new ClipboardEvent("paste", { clipboardData: null });\n// Object.defineProperty(__e, "clipboardData", { value: null });\n'), PASTE),
+    ("a ClipboardEvent whose shadow is six lines away", S6, append('\nconst __e = new ClipboardEvent("paste", { clipboardData: null });\n\n\n\n\n\n\nObject.defineProperty(__e, "clipboardData", { value: null });\n'), PASTE),
+    ("a ClipboardEvent made through window", S3, append('\nconst __e = new window.ClipboardEvent("paste", { clipboardData: null });\n'), PASTE),
+    # allowances
+    ("an allowNoise call without a reason", S4, append("\nallowNoise(/^anything/);\n"), ALLOW),
+    ("an allowNoise call with a short reason", S5, append('\nallowNoise(/^anything/, "short");\n'), ALLOW),
+    ("an allowNoise call with a pattern that matches everything", S7, append(f'\nallowNoise(/.*/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowNoise call with a pattern of three characters", S7, append(f'\nallowNoise(/^err/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowNoise call through call()", S7, append(f'\nallowNoise.call(null, /^some line of text here$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowNoise call through an alias", S7, append(f'\nconst __q = allowNoise;\n__q(/^some line of text here$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowNoise call whose pattern is a variable that cannot be read", S7, append(f'\nallowNoise(__unknown, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowNoiseIn call with a loose pattern", S7, append(f'\nallowNoiseIn(__logs, /x/, "{LONG_REASON}");\n'), ALLOW),
+    ("an explainNoise call with a short reason", S7, append('\nexplainNoise("short", __explain);\n'), ALLOW),
+    # failed requests: the pattern names the status, the route and the end of the line
+    ("an allowance for a failed request without a route", S7, append(f'\nallowNoise(/{FAILED_500}$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a failed request with a route of two characters", S7, append(f'\nallowNoise(/{FAILED_500} @ \\/a$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a failed request that does not end at the route", S7, append(f'\nallowNoise(/{FAILED_500} @ \\/api\\/tasks\\/x/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a failed request that does not start the line", S7, append(f'\nallowNoise(/Failed to load resource: the server responded with a status of 500 @ \\/api\\/tasks\\/x$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a status line without the start and the route", S10F, append(f'\nallowNoise(/status of 429 \\(Too Many Requests\\)/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a network error without the route", S7, append(f'\nallowNoise(/^Failed to load resource: net::ERR_FAILED$/, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance made with FAILED_LOAD", GB, append(f'\nallowNoise(FAILED_LOAD, "{LONG_REASON}");\n'), ALLOW),
+    ("an allowance for a failed request with two routes", S7, append(f'\nallowNoise(/{FAILED_500} @ \\/api\\/tasks @ \\/api\\/other$/, "{LONG_REASON}");\n'), ALLOW),
+    ("FAILED_LOAD widened", LIB, swap("export const FAILED_LOAD = /^Failed to load resource: /;", "export const FAILED_LOAD = /^Failed/;"), FAILED_LOAD),
+    # the lib builds the text that the patterns see
+    ("the route dropped from the text that K-02 matches", LIB, swap("return route === undefined ? entry.text : `${entry.text} @ ${route}`;", "return entry.text;"), ROUTE),
+    ("the route of a failed request no longer recorded", LIB, swap("if (address && FAILED_LOAD.test(text)) ROUTES.set(entry, routeOf(address));", ""), ROUTE),
+    ("an allowance matched against the bare text", LIB, swap("const text = noiseText(entry);", "const text = entry.text;"), ROUTE),
+    ("the log line of a refused entry without the route", LIB, swap("bump(groups, fold(`${entry.type}: ${noiseText(entry)}`));", "bump(groups, fold(`${entry.type}: ${entry.text}`));"), ROUTE),
+    ("the log line of an allowed entry without the route", LIB, swap("bump(covered, `${reason}\\u0000${fold(`${entry.type}: ${noiseText(entry)}`)}`);", "bump(covered, `${reason}\\u0000${fold(`${entry.type}: ${entry.text}`)}`);"), ROUTE),
+    ("the entry carrying the route in its text", LIB, swap("const entry = { type: message.type(), text };", "const entry = { type: message.type(), text: text + ' @ ' + (message.location().url || '') };"), ROUTE),
+    # s9 and s10
+    ("the fault lines of s9 allowed for the whole script", S9F, swap("allowNoiseIn(opened.logs, pattern, ", "allowNoise(pattern, "), S9),
+    ("one fault line of s9 allowed for the whole script", S9F, append(f'\nallowNoise(/^Load settings failed; using defaults: /, "{LONG_REASON}");\n'), S9),
+    ("the fault lines of s9 allowed on every new page", S9F, swap('if (kind === "new" && setup.canned) for', 'if (kind === "new") for'), S9),
+    ("s10 explaining a 429 line of any route", S10F, swap("/status of 429/i.test(entry.text) && onLimitedRoute(entry)", "/status of 429/i.test(entry.text)"), S10),
+    ("s10 limited route changed", S10F, swap('const LIMITED_ROUTE = "/api/get-feedback-prompts";', 'const LIMITED_ROUTE = "/api/";'), S10),
+    # pages
+    ("a page that a script opens directly and nobody lists", S3, append("\nconst __p = async (context) => context.newPage();\n"), PAGES),
+    ("a third page that s2_live opens directly (the table says two observers)", S2L, append("\nconst __q = async (context) => context.newPage();\n"), PAGES),
+    ("the tracking of the offline page of s1b removed", S1B, swap("trackPage(page, { rust: true });", ""), TRACKED),
+    # engine set
+    ("Firefox added to the default set of run-all.sh", "tools/browser/run-all.sh", swap('engines="chromium,webkit"', 'engines="chromium,webkit,firefox"'), ENGINE),
+    ("Firefox added to the default engines of one script", S7, swap('"chromium,webkit"', '"chromium,webkit,firefox"'), ENGINE),
+    # README
+    ("the test file named no more in the Firefox section of the README", "tools/browser/README.md", swap("`tests/test_browser_scripts_firefox.py`", "`tests/test_browser_scripts_gone.py`"), README),
+    ("a helper removed from the README of the dev tools", UI_README, swap("`holdColorScheme(", "`holdColourScheme("), HELPERS),
+    ("trackPage removed from the README of the dev tools", UI_README, swap("`trackPage(", "`trackPageX("), HELPERS),
+    ("noiseText removed from the README of the dev tools", UI_README, swap("`noiseText(", "`noiseTextX("), HELPERS),
+    # the bounds of the lines that K-02 leaves out
+    ("the AudioContext line loses its parity bound", LIB, swap("    max: Infinity,\n    parity: true,\n", "    max: Infinity,\n"), BOUNDS),
+    ("the layout line loses its count", LIB, swap("    max: 3,\n  },", "    max: Infinity,\n  },"), BOUNDS),
+    ("the layout line given a parity bound", LIB, swap("    max: 3,\n  },", "    max: 3,\n    parity: true,\n  },"), BOUNDS),
+    ("the parity bound without the floor of one page line", LIB, swap("Math.max(1, ...kinds.other)", "Math.max(0, ...kinds.other)"), BOUNDS),
+    ("a breach of the parity bound no longer counted", LIB, swap("if (bound !== null && most > bound) {\n      warnings += 1;", "if (bound !== null && most > bound) {\n      warnings += 0;"), BOUNDS),
+    ("a breach of the parity bound no longer listed", LIB, swap("      bump(groups, `warning: left out in", "      void (`warning: left out in"), BOUNDS),
+    ("the left-out lines looked at after the lines are printed", LIB, swap("leftOut.push({ item, kinds, bound });", "/* moved */"), BOUNDS),
+    ("the layout line counted without its bound", LIB, swap("left && left.count < left.max", "left"), BOUNDS),
+    # the preference of the network change
+    ("the preference of the network change removed", LIB, swap('  "network.http.network-changed.timeout": 600,\n', ""), PREFS),
+    ("the preference lowered to 300 s", LIB, swap('"network.http.network-changed.timeout": 600', '"network.http.network-changed.timeout": 300'), PREFS),
+    ("the preference back at the default of 5 s", LIB, swap('"network.http.network-changed.timeout": 600', '"network.http.network-changed.timeout": 5'), PREFS),
+    ("a second preference in FIREFOX_PREFS", LIB, swap('  "network.http.network-changed.timeout": 600,\n', '  "network.http.network-changed.timeout": 600,\n  "network.notify.changed": false,\n'), PREFS),
+    ("FIREFOX_PREFS no longer frozen", LIB, swap("export const FIREFOX_PREFS = Object.freeze({", "export const FIREFOX_PREFS = Object.assign({"), PREFS),
+    ("the launcher passes the call through without the preferences", LIB, swap("launch({ ...options, firefoxUserPrefs: { ...FIREFOX_PREFS, ...options.firefoxUserPrefs } })", "launch(options)"), PREFS),
+    ("the preferences of the call can no longer win", LIB, swap("{ ...FIREFOX_PREFS, ...options.firefoxUserPrefs }", "{ ...options.firefoxUserPrefs, ...FIREFOX_PREFS }"), PREFS),
+    ("the launcher wrapped on every call of loadPlaywright", LIB, swap("if (!firefox.launch.addsFirefoxPrefs) {", "if (true) {"), PREFS),
+    ("the flag of the wrapper never set", LIB, swap("    firefox.launch.addsFirefoxPrefs = true;\n", ""), PREFS),
+    ("loadPlaywright hands out the package without the wrapper", LIB, swap("  return playwright;\n}", '  return createRequire(path.join(dir, "package.json"))("playwright");\n}'), PREFS),
+    ("a script that requires playwright", S3, append('\nconst __pw = require("playwright");\n'), LOADER),
+    ("a script that imports playwright-core", S3, append("\nimport { firefox as __f } from 'playwright-core';\n"), LOADER),
+    ("a script that imports @playwright/test", S4, append('\nimport { test as __t } from "@playwright/test";\n'), LOADER),
+    ("a script that imports playwright dynamically", S7, append('\nconst __pw = await import("playwright");\n'), LOADER),
+    ("a script that imports playwright dynamically over lines", S7, append('\nconst __pw = await import(\n  "playwright",\n);\n'), LOADER),
+    ("a script with a createRequire of its own", S5, append("\nconst __r = createRequire(import.meta.url);\n"), LOADER),
+    ("the marionette module that requires playwright", "tools/ui-dev/marionette.mjs", append('\nconst __pw = require("playwright");\n'), LOADER),
+    ("a launch with a preference of its own", S5, swap("const browser = await playwright[engine].launch();", 'const browser = await playwright[engine].launch({ firefoxUserPrefs: { "network.http.network-changed.timeout": 5 } });'), OWN_PREFS),
+    ("a firefoxUserPrefs object in a script", S9F, append("\nconst __o = { firefoxUserPrefs: {} };\n"), OWN_PREFS),
+    ("the name of the preference in a script", S1, append('\nconst __k = "network.http.network-changed.timeout";\n'), OWN_PREFS),
+    ("the name of the preference in a matrix file", "tools/browser/k_matrix/harness.mjs", append("\nconst __k = `network.http.network-changed.timeout`;\n"), OWN_PREFS),
+    ("loadPlaywright no longer listed in the README of the dev tools", UI_README, swap("`loadPlaywright()`, `FIREFOX_PREFS`", "`loadPlaywrightX`, `FIREFOX_PREFS`"), HELPERS),
+    # the rules of the test find what they are for
+    ("the loader rule no longer reads playwright-core", TESTFILE, swap("playwright|playwright-core|@playwright/test", "playwright|@playwright/test"), LOADER_RULE),
+    ("the loader rule no longer reads a dynamic import", TESTFILE, swap(r"(?:\b(?:require|import)\s*\(\s*|\bfrom\s+|\bimport\s+)", r"(?:\brequire\s*\(\s*|\bfrom\s+|\bimport\s+)"), LOADER_RULE),
+    ("the loader rule no longer reads createRequire", TESTFILE, swap('CREATE_REQUIRE = re.compile(r"\\bcreateRequire\\b")', 'CREATE_REQUIRE = re.compile(r"\\bcreateRequireX\\b")'), LOADER_RULE),
+    ("the preference rule no longer reads firefoxUserPrefs", TESTFILE, swap('r"firefoxUserPrefs|network-changed"', 'r"firefoxUserPrefsX|network-changed"'), PREF_RULE),
+    ("the preference rule no longer reads the preference name", TESTFILE, swap('r"firefoxUserPrefs|network-changed"', 'r"firefoxUserPrefs"'), PREF_RULE),
+    ("the code matcher no longer skips a comment line", TESTFILE, swap("        if not _is_comment(_line_at(text, found.start()))\n        and not _after_a_line_comment(text, found.start())\n    ]\n\n\ndef playwright_without_the_loader", "        if not _after_a_line_comment(text, found.start())\n    ]\n\n\ndef playwright_without_the_loader"), LOADER_RULE),
+    ("the code matcher no longer skips a trailing comment", TESTFILE, swap("        if not _is_comment(_line_at(text, found.start()))\n        and not _after_a_line_comment(text, found.start())\n    ]\n\n\ndef playwright_without_the_loader", "        if not _is_comment(_line_at(text, found.start()))\n    ]\n\n\ndef playwright_without_the_loader"), PREF_RULE),
+]
+
+lines: list[str] = []
+code, failed, tail = run_tests()
+lines.append(f"baseline: exit {code}, {tail}")
+bad = code != 0
+for name, rel, change, expect in MUTATIONS:
+    path = root / rel
+    original = path.read_bytes()
+    original_text = original.decode("utf-8")
+    mutated = change(original_text)
+    if mutated == original_text:
+        lines.append(f"MUTATION DID NOT CHANGE THE FILE: {name}")
+        bad = True
+        continue
+    path.write_text(mutated, encoding="utf-8")
+    try:
+        code, failed, tail = run_tests()
+    finally:
+        path.write_bytes(original)
+    same = path.read_bytes() == original
+    if code == 0:
+        status = "STAYS GREEN"
+    elif expect not in failed:
+        status = "WRONG TEST"
+    else:
+        status = "red"
+    lines.append(f"{status}: {name} ({rel}); failed tests: {', '.join(failed) or 'none'}; restore exact: {same}")
+    if status != "red" or not same:
+        bad = True
+
+code, failed, tail = run_tests()
+lines.append(f"after all restores: exit {code}, {tail}")
+bad = bad or code != 0
+out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+print("\n".join(lines))
+sys.exit(1 if bad else 0)

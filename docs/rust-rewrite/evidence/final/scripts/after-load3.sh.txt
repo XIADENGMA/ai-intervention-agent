@@ -1,0 +1,12 @@
+# original first line: #!/bin/zsh
+# 1. The final read (V2), reads at once after the close, quiet machine: Firefox x3, Chromium x2, WebKit x2.
+# 2. Exposure of g_page_a: the five reads of the focus after a close come at once (sections ime and focus), three engines.
+cd /private/tmp/k02 || exit 2
+for spec in firefox:3 chromium:2 webkit:2; do
+  engine=${spec%%:*}; n=${spec##*:}
+  S5_FILE=s5_short_fixed2.mjs zsh run-instr5.sh $engine code $n /private/tmp/k02/s5-short-out/fixed2 quiet
+done
+for engine in firefox chromium webkit; do
+  S5_FILE=g_page_a_short.mjs zsh run-instr5.sh $engine ime,focus 1 /private/tmp/k02/gpa-short-out quiet
+done
+echo "all after-load3 runs done"

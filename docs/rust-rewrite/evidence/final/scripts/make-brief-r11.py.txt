@@ -1,0 +1,163 @@
+# original first line: #!/usr/bin/env python3
+"""Write the briefs and run.sh files of review round 11 (GLM and Muse). Prints the job directories.
+
+usage: make-brief-r11.py <commit>
+
+Round 11 reviews round 10b: the commits after 95149e7f, which answer the review of round 10 and add the
+network-change finding and its fix. The worktrees are made before this script runs
+(git worktree add --detach <path> <commit>). The numbers come from /private/tmp/k02/final-numbers.json,
+which the evidence builder wrote from the final runs.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+COMMIT = sys.argv[1]
+N = json.loads(Path("/private/tmp/k02/final-numbers.json").read_text())
+CH, MX, AL, PB = N["checks"], N["matrix"], N["allow"], N["pass_b"]
+ALLOW_TOTAL = sum(sum(v) for v in AL.values())
+
+COMMON = f"""# Review brief (common part, round 11: the answer to the review of round 10)
+
+You are an independent reviewer. You come from a different model vendor than the model that wrote this code. Your job is to find real defects before the owner signs off. You do not fix anything. You report.
+
+## What is under review
+
+AI Intervention Agent was a Python program. On the branch `rust-rewrite` it was rewritten as pure Rust: one binary `ai-intervention-agent` and a WebAssembly page written in Rust. The browser test bench (`tools/browser/*.mjs`, `tools/ui-dev/lib.mjs`) opens the old Python page and the new Rust page in Chromium, WebKit and Firefox and compares them.
+
+Round 10 ran the bench in Firefox and made K-02 read zero. K-02 is the count of console errors, console warnings and page errors of the Rust page that no check named. Two reviewers (you and another vendor) read that round and found 15 problems (`docs/rust-rewrite/evidence/reviews/round10-firefox-glm.md` and `round10-firefox-muse.md`). Round 10b closed them, and one more finding came up on the way. This is the round that you review:
+
+```
+git log --oneline 95149e7f..HEAD
+git diff 95149e7f..HEAD --stat -- . ':!docs/rust-rewrite/evidence'
+git diff 95149e7f..HEAD -- tools tests          # the test bench and the guard test
+```
+
+What round 10b did:
+
+1. It answered the 15 findings of round 10: narrower allowances (`allowNoise` for every Rust page, `allowNoiseIn` for one page, `explainNoise` for counted lines), a failed request matched with its route (`<text> @ <route>`), bounds for the two lines that Firefox writes and no page owns (`LEFT_OUT` in `tools/ui-dev/lib.mjs`), `trackPage` for pages that a script opens without `openPage`, a guard test that reads code and not comments and refuses a loose pattern (`tests/test_browser_scripts_firefox.py`, {N.get("guard_tests")} tests), and a mutation proof that runs on a copy of the tree ({N.get("mutants")} mutants, `evidence/final/firefox/mutation-proof.txt`).
+2. It found and fixed a cut event stream. One Firefox run showed `The connection to <url>/api/events was interrupted while the page was loading.` The cause is the host: macOS reports a network change about every 31 minutes, and Firefox closes each quiet HTTP/1 connection 5 s later, loopback included (`network.http.network-changed.timeout`). `EventSource` does not reconnect after that. The Rust page recovers by itself (`stream_failed` in `crates/aiia-ui-core/src/live.rs`). The fix is in the test bench: `loadPlaywright()` makes every Firefox of the tests start with that preference at 600 (`FIREFOX_PREFS` in `tools/ui-dev/lib.mjs`). The evidence is in `evidence/final/firefox/` (`README.md`, section "Network change", then `probes/netchange*.out.txt`, `probes/streams-many-*.out.txt`, `netchange-host-log.txt`, `exposure-*.txt`).
+3. The final queue and its first rerun showed five timing races in the checks, the second pass showed a sixth, and the rerun after the focus fix showed a seventh. Round 10b made those checks steadier (README, section "Checks that got steadier"): the editor button in `s1_foundation.mjs` (WebKit), H-04 and H-07 in `s2_live.mjs` (Firefox), the limit of the activation route in `g_page_b.mjs` (WebKit), and the 401 at the start of the pages in the `sign-in` section of `s2_live.mjs` (Firefox warnings, WebKit page errors, and a first check of H-11 that failed in 7 of 12 cold Firefox runs), the focus of a dialog in `s5_composer.mjs` (`D-30`, which failed once in the second pass in Firefox on a heavily loaded machine; the same race is fixed at other reads of the focus in `g_page_a.mjs` and `s6_images.mjs`), and the spinner of a big picture in `s6_images.mjs` (`D-09`: the read of the strip at 120 ms missed the spinner of the Rust page in 4 of 32 quiet Chromium runs, because the Rust page gets its first frame after a choice later than the old page; the check now records the nodes that are added with a `MutationObserver`; the cause of the later frame is not known and the records say so).
+4. Every script ran again in each engine on the final files, and then a second time (`pass-b/`). `freshness.txt` and `pass-b/freshness.txt` check that no log is older than a file it reads.
+5. It recorded everything in `docs/rust-rewrite/evidence/final/firefox/` (start with `README.md`), in the audit (`docs/rust-rewrite/audit.md`: search for `第 10 轮：Firefox 与 K-02 清零` and for the block `round10-blocks`), and in the decision rows 198 and after of `docs/rust-rewrite/decisions.tsv`.
+
+Facts the owner states (check them, do not take them as given):
+- Final logs of the 17 scripts: Chromium {CH["chromium"]:,} checks, WebKit {CH["webkit"]:,}, Firefox {CH["firefox"]:,}, all passing. K matrix: {MX["chromium"]} (Chromium), {MX["webkit"]} (WebKit), {MX["firefox"]} (Firefox).
+- K-02 reads zero in the 48 final logs of the 16 scripts that open a Rust app page, and in the 48 logs of the second pass (`pass-b/`). The 17th script (`s12_pages`) opens none through `openPage`, so its logs have no K-02 line.
+- The second pass (`pass-b/`) has {PB["script_runs"]} script runs and {PB["matrix_runs"]} matrix runs, and every one of them passes in the summaries: Chromium {PB["checks"]["chromium"]:,} checks, WebKit {PB["checks"]["webkit"]:,}, Firefox {PB["checks"]["firefox"]:,}, the same numbers as the first pass. {PB["reruns"]} of those runs did not pass at the first try: `s10_theme` in Chromium (`I-04`, a frame sampler that missed frames) and the K matrix in Firefox (one cell, the Rust page did not log `[aiia] started` within 20 s). Both failed while other jobs loaded the machine (`pass-b/load-windows.txt`), and both passed when they were run again on the same files (`pass-b/failed-under-load/` keeps the failed logs, the summaries of `pass-b/` hold the rows of the reruns). Check whether that explanation holds and whether the text claims more than the files show.
+- `evidence/final/firefox/freshness.txt`: no final log is older than a file it reads ({N["script_logs"]} script logs, {N["matrix_logs"]} matrix logs).
+- The scripts hold {ALLOW_TOTAL} allowance calls: {sum(AL["allowNoise"])} `allowNoise` ({AL["allowNoise"][0]} in `tools/browser/`, {AL["allowNoise"][1]} in `tools/ui-dev/lib.mjs`), {sum(AL["allowNoiseIn"])} `allowNoiseIn` and {sum(AL["explainNoise"])} `explainNoise`.
+- No Rust source, lock file or packaging file changed since Mac round 8: `git diff --name-only 35fcc9bb HEAD -- crates src contract xtask Cargo.toml Cargo.lock rust-toolchain.toml packaging` prints nothing. The page and the server that the runs used are the release build of Mac round 9 (`3772a2e8`, 20,378,816 bytes).
+- The fix of the cut stream is proven in three ways: a probe that shows the cut with the default timeout and no cut with 600 s (`netchange*.out.txt`), a 30-page run that was cut at a real host event (18 of 30 pages), and 20-page runs in each of the three engines across a later host event (20 of 20 streams stayed open).
+
+Out of scope on purpose (the owner decided; do not report these as defects):
+- GitHub Actions cannot run here. Windows and a real phone were not tested. Firefox is not a CI leg on purpose (item 13 of "需要用户决定的事" in the audit).
+- Chromium's changing frame rate on this Mac is known and recorded (`tools/browser/README.md`, "Frames in Chromium").
+- The earlier rounds (1 to 9) and their text, except where round 10 or 10b changed them.
+- Reviewers DeepSeek and Gemini are not asked in this round (they timed out in rounds 6 and 7).
+
+## Where you work
+
+- Your own git worktree is named in "Your assignment". It is a detached checkout of the last commit. You may edit files inside it to run experiments (for example, to break a rule on purpose and see whether a test fails). Never commit, never push, never switch branches.
+- Temporary files go in `/private/tmp`, in your own output folder. Do not delete files outside your worktree and your own folder.
+- Python for the guard tests: `/private/tmp/aiia-tools-venv/bin/python`. Run a test with `cd <your worktree> && /private/tmp/aiia-tools-venv/bin/python -m pytest -q -p no:cacheprovider --noconftest tests/test_browser_scripts_firefox.py`. Never run `uv sync`, `uv lock` or `pip install`.
+- **Do not run `cargo`, `rustc`, a browser, `npx playwright`, or `node` with Playwright, and no Docker command.** The machine is busy with other work. You can read every log of the browser runs under `evidence/final/firefox/logs/`. `node --check <file>` is fine.
+- Network: you may read. Never write to any service.
+- Every command you run must end within 2 minutes. Kill what runs longer.
+
+## How to review
+
+Find what is wrong by running code or by reading the exact lines, not by guessing. A claim without a command or a quoted line is a guess, and guesses go in the separate section.
+
+Check, in this order of the numbering (your assignment says which items come first):
+
+1. The fix of the cut stream. Read `FIREFOX_PREFS` and `loadPlaywright()` in `tools/ui-dev/lib.mjs`, `tools/ui-dev/marionette.mjs`, the probes `netchange.mjs.txt`, `netchange-harness.mjs.txt` and `streams-many.mjs.txt`, and their outputs. Is there a way for a Firefox of the tests to start without the preference (`launchPersistentContext`, `launchServer`, a second import of Playwright, a script that builds its own launch)? Do the outputs show what the README and the decision rows say? Is a number in the README the number in the output? Does the README claim more than the probes show (for example about Chromium and WebKit, or about the sources of Mozilla)?
+2. The breadth of the allowances. Read all {ALLOW_TOTAL} calls (`rg -n "allowNoise(In)?\\(|explainNoise\\(" tools --glob '*.mjs'`) and the K-02 machinery in `tools/ui-dev/lib.mjs` (`allowNoise`, `allowNoiseIn`, `explainNoise`, `noiseText`, `LEFT_OUT`, `trackPage`, the exit handler). For each call: does the pattern let through more lines than the fault that the section injects, in any engine? Can a real regression print a line that a pattern covers? Does every page that a script opens count in K-02?
+3. The guard test and the mutation proof. Read `tests/test_browser_scripts_firefox.py` and `mutation-proof.txt`. For each rule: can you write a form of the forbidden code that stays green? Does each mutant name a rule that exists? Does a rule check something that no script does (an empty rule)? Try your bypasses on a copy of a script inside your worktree and run the guard (restore the file afterwards).
+4. The records. Check every number and claim of the new audit paragraphs, of `evidence/final/firefox/README.md` and of the decision rows against the raw files (logs, summaries, probes, controls, `mutation-proof.txt`, `freshness.txt`, `final-logs.txt`, `exposure-*.txt`, `netchange-host-log.txt`, `files-since-round9.txt`). Check the flagged groups of `cross-engine-diff.txt` and the reason of each.
+5. The changed checks of the final round: `s1_foundation.mjs` (S1-diff: the editor button may hold the sentence that the Rust page writes), `s2_live.mjs` (H-04: the check waits up to 5 s for the list read; H-07: the bound between the two pages; H-11: the `sign-in` section waits until nothing but the event stream is in flight before it ends the session, and counts committed documents with `framenavigated`), `g_page_b.mjs` (the activation counter, `watchActivations`, the own server of `submit` and the new check `r734`), `s8_notify.mjs` (H-05 bounds), `s6_images.mjs` (D-09, the observer of the strip section, and the modal reads of D-14: do the controls in `steadier/d09-strip/` show that the old read fails and the new one holds? Do the generated copies match what the text says?), and whatever else `git diff 95149e7f..HEAD -- tools/browser` shows. The README section "Checks that got steadier" says why each changed. Does each check still fail when the behavior is wrong? Is a bound wider than the reason that the comment gives? Could a real regression hide behind the wider check?
+6. Prose. The owner asked for short declarative sentences, no em dashes, sentence-case headings, no claim without evidence, and no promise that the facts do not support. Report prose in the new text that breaks these rules or claims more than the evidence shows.
+
+Report every issue you find, with a confidence and a severity, even small ones. Do not invent issues to look busy.
+
+## What to write
+
+Write the answer as your final message (it is saved as `out.md`). Use this shape and no other:
+
+```
+## Verdict
+One paragraph. Would you sign off on this round? What blocks it?
+
+## Findings
+| ID | Severity | Confidence | Where | What is wrong | How I know | Suggested fix |
+```
+Severity: P0 a broken or unsafe release, data loss or a security hole; P1 a test that passes while the product is wrong, or a false claim of the records; P2 wrong behavior in a corner; P3 style or doc. Confidence: a percent, honest. "How I know" holds the command or the quoted line.
+
+```
+## Verified fine
+What you checked and found correct, with the command.
+
+## Guesses
+Things that look wrong that you could not prove.
+
+## Not reviewed
+What you did not get to.
+```
+
+Keep prose short and plain. Short declarative sentences. No praise, no filler. If you found nothing in an area, say so in "Verified fine" with the evidence.
+
+## Time budget (strict)
+
+You have 25 minutes in total. Earlier reviewers of this project lost their whole report when a timer ended, so keep a findings file.
+
+- Run `date` first and write the time to `<your folder>/start.txt`.
+- Keep the file `<your folder>/findings.md`. As soon as a command or a quoted line has confirmed a finding, append one row to it in the table shape of the report. If your run is cut off, this file is the report.
+- At minute 18, stop investigating. Write your final message by minute 22. A short report that arrives is worth more than a long one that does not.
+- Run only commands that end within 2 minutes. Do not wait for anything.
+"""
+
+ASSIGN = {
+    "glm": (
+        "glm-5p3",
+        "Primary: items 1 and 2 (the fix of the cut stream, and the breadth of the allowances). Secondary: item 5. Then items 3, 4 and 6 if time is left.",
+    ),
+    "muse": (
+        "muse-wonder-1.0",
+        "Primary: items 3 and 4 (the guard test and the mutation proof, and the records against the raw files). Secondary: item 1. Then items 2, 5 and 6 if time is left.",
+    ),
+}
+
+
+def main() -> None:
+    for name, (model, assignment) in ASSIGN.items():
+        job = Path(subprocess.check_output(["mktemp", "-d", "/tmp/mr-job.XXXXXX"], text=True).strip())
+        worktree = f"/Users/xiadengma/Downloads/arch/aiia-workers/review11-{name}"
+        folder = f"/private/tmp/review-out/review11-{name}"
+        Path(folder).mkdir(parents=True, exist_ok=True)
+        head = (
+            f"Your job name: review11-{name}\n"
+            f"Your worktree (work only here): {worktree}\n"
+            f"Your commit: {COMMIT} (detached)\n"
+            f"Your temp and output folder (<your folder> below): {folder}\n\n"
+        )
+        tail = (
+            "\n## Your assignment\n\n"
+            f"{assignment}\n"
+            "Another reviewer (from another vendor) covers the same items with a different order. Do not wait for them and do not skip an item because someone else may cover it. Write what you find.\n"
+        )
+        (job / "brief.md").write_text(head + COMMON + tail, encoding="utf-8")
+        run = (
+            "#!/bin/bash\n"
+            f"/Users/xiadengma/.cursor/tools/model-relay/model-relay --model {model} --cwd {worktree} --isolated --no-subagents --timeout-min 30 --prompt-file {job}/brief.md > {job}/out.md 2> {job}/log.txt\n"
+            f"echo $? > {job}/exit.txt\n"
+        )
+        (job / "run.sh").write_text(run, encoding="utf-8")
+        print(name, job)
+
+
+if __name__ == "__main__":
+    main()

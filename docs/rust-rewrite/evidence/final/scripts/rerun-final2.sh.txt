@@ -1,0 +1,19 @@
+# original first line: #!/bin/zsh
+# usage: rerun-final2.sh
+# Moves the logs that the freshness check calls stale into /private/tmp/final11-superseded/stale-by-birth, so that the new
+# runs create new files (a log that is written over keeps the birth time of the old file), and then reruns the scripts.
+# s1_foundation: Firefox and WebKit. s2_live and g_page_b: all three engines.
+S=/private/tmp/final11-superseded/stale-by-birth
+mkdir -p "$S"
+for spec in "firefox s1_foundation" "firefox s2_live" "firefox g_page_b" "webkit s1_foundation" "webkit s2_live" "webkit g_page_b" "chromium s2_live" "chromium g_page_b"; do
+  set -- ${=spec}
+  log=/private/tmp/final11-$1/$1/$2.log
+  if [ -f "$log" ]; then mv "$log" "$S/$1-$2-$(date +%H%M%S).log"; fi
+done
+echo "== firefox s1_foundation,s2_live,g_page_b  $(date +%T)"
+zsh /private/tmp/reg-run11.sh firefox /private/tmp/final11-firefox --only s1_foundation,s2_live,g_page_b
+echo "== webkit s1_foundation,s2_live,g_page_b  $(date +%T)"
+zsh /private/tmp/reg-run11.sh webkit /private/tmp/final11-webkit --only s1_foundation,s2_live,g_page_b
+echo "== chromium s2_live,g_page_b  $(date +%T)"
+zsh /private/tmp/reg-run11.sh chromium /private/tmp/final11-chromium --only s2_live,g_page_b
+echo "rerun-final2 done  $(date +%T)"

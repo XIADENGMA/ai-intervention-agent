@@ -1,0 +1,14 @@
+# original first line: #!/bin/zsh
+# usage: swap-runs.sh
+# The strip section of s6_images.mjs (text of 720da231) with the trace of mk-s6-raf-trace.py and the order of the pages swapped by
+# mk-s6-swap.py: does the late first frame follow the Rust page or the page that runs second? Chromium and WebKit, machine as it is.
+cd /private/tmp/k02 || exit 2
+python3 mk-s6-raf-trace.py /private/tmp/k02/s6_720da231.mjs /private/tmp/k02/swap-base.mjs || exit 2
+python3 mk-s6-swap.py /private/tmp/k02/swap-base.mjs /private/tmp/k02/instr/tools/browser/s6_swap_trace.mjs || exit 2
+O=/private/tmp/k02/swap-out
+for spec in chromium:6 webkit:3; do
+  engine=${spec%%:*}; n=${spec##*:}
+  echo "uptime before $engine swap trace: $(uptime)"
+  S5_FILE=s6_swap_trace.mjs zsh run-instr5.sh $engine strip $n $O quiet
+done
+echo "all swap runs done"

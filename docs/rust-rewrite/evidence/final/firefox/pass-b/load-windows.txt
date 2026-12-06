@@ -1,0 +1,8 @@
+The load of the machine while the second pass ran, from `load-record.txt` (`top -l 600 -s 20`, one sample about every 20 s).
+The record has no clock. The time of a sample is rebuilt from the start of the record and the modification time of the file, so it is right to a few seconds.
+
+580 samples from 12:27:52 to 15:43:37, one every 20.3 s
+s10_theme in Chromium, first try: 7 samples between 15:02:20 and 15:04:41; load average (1 min) lowest 8.6, median 9.7, highest 24.1; lowest idle share of the CPU 39%
+the K matrix in Firefox, first try: 38 samples between 15:30:54 and 15:43:55; load average (1 min) lowest 10.6, median 20.8, highest 138.3; lowest idle share of the CPU 22%
+the failed cell, its three tries: 4 samples between 15:41:43 and 15:43:12; load average (1 min) lowest 128.9, median 136.4, highest 138.3; lowest idle share of the CPU 22%
+the whole second pass: 579 samples between 12:27:52 and 15:43:37; load average (1 min) lowest 2.9, median 7.2, highest 138.3; lowest idle share of the CPU 22%

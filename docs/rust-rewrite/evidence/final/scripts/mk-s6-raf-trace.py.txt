@@ -1,0 +1,64 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of s6_images.mjs that traces `requestAnimationFrame` in both pages from the choice of the big picture on.
+
+usage: mk-s6-raf-trace.py <s6_images.mjs> <out copy>
+
+In the strip section (D-09) both pages draw the spinner of the tile on the next frame, and the probe of mk-s6-strip-probe.py
+showed the Rust page drawing it later than the old page (WebKit: about 38 ms against 9 ms, Chromium: 21 to 134 ms against 1 to 2 ms).
+The copy asks where the time goes. Before the choice it wraps `requestAnimationFrame` of the page. For the first calls after
+the `change` event it records when the page asked and when the frame ran its callback, relative to the event, and it prints
+
+    RAF-TRACE <old|new> {"change":..,"calls":[{"asked":..,"ran":..}, ...]}
+
+Nothing else changes, and the checks stay as they are.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+old = """    await d.clear();
+    await d.reset();
+    const out = {};
+    await d.pick(["noise-6mb.jpg"]);
+    await sleep(120);
+    out.spinner = await d.tiles();
+    out.spinnerChrome = await d.chrome();
+    await d.idle();
+    out.thumbnail = await d.tiles();
+"""
+new = """    await d.clear();
+    await d.reset();
+    const out = {};
+    await d.page.evaluate(() => {
+      const trace = { change: null, calls: [] };
+      window.__rafTrace = trace;
+      document.getElementById("file-upload-input").addEventListener("change", () => { trace.change = performance.now(); }, true);
+      const original = window.requestAnimationFrame;
+      window.requestAnimationFrame = function (callback) {
+        const asked = performance.now();
+        const entry = trace.change !== null && trace.calls.length < 6 ? { asked, ran: null } : null;
+        if (entry) trace.calls.push(entry);
+        return original.call(window, function (...args) {
+          if (entry) entry.ran = performance.now();
+          return callback.apply(this, args);
+        });
+      };
+    });
+    await d.pick(["noise-6mb.jpg"]);
+    await sleep(120);
+    out.spinner = await d.tiles();
+    out.spinnerChrome = await d.chrome();
+    await d.idle();
+    out.thumbnail = await d.tiles();
+    const trace = await d.page.evaluate(() => window.__rafTrace);
+    console.log("RAF-TRACE " + d.kind + " " + JSON.stringify({ change: Math.round(trace.change * 10) / 10, calls: trace.calls.map((call) => ({ asked: Math.round((call.asked - trace.change) * 10) / 10, ran: call.ran === null ? null : Math.round((call.ran - trace.change) * 10) / 10 })) }));
+"""
+assert text.count(old) == 1, "the strip section is not the text that this generator expects"
+target.write_text(text.replace(old, new), encoding="utf-8")
+print("wrote", target)

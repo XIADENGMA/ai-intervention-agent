@@ -1,0 +1,16 @@
+$ WATCH_S=630 node netchange-harness.mjs after
+case after: the browser has network.http.network-changed.timeout=600
+PASS the preference of the browser  (600)
+PASS the page is connected before the notification  (pill connected, 1 stream)
+network change sent
+stream 1: opened -1.0 s, ended -; 26 chunks, the longest quiet time was 25.0 s
+pill: connected @-1.0 s
+console lines about the cut: 0
+PASS the stream stayed
+PASS the server sent a heartbeat during the watch, so the stream was never quiet for the whole time  (26 chunks, longest quiet time 25.0 s)
+PASS the console has no such line
+PASS the pill never left connected  (connected)
+PASS a task made after the notification shows on the page  (217 ms)
+K-02 left out in firefox x1 (the AudioContext that both pages make when they load): Rust pages: 1 pages, 1 lines, at most 1 on one page; other pages: 0 pages, 0 lines, at most 0 on one page; a Rust page may print 1 on one page
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 1 Rust pages
+exit 0

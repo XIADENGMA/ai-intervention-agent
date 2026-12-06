@@ -18,7 +18,7 @@
 [chromium] E-04 pass  the images give the DOM of the oracle  (["   ftp js blob\n","   ftp js blob\n"])
 [chromium] E-04 pass  the zoom attributes of the images are those of the oracle
 [chromium] E-05 pass  the first picture is made ready to open and the linked and the broken one are not  ([{"alt":"an icon","zoom":"1","tab":"0","role":"button","label":"View larger image: an icon"},{"alt":"linked","zoom":null,"tab":null,"role":null,"label":null},{"alt":"gone","zoom":null,"tab":null,"role":null,"label":null}])
-[chromium] E-05 pass  a click on the picture opens the zoom with its address and its alt text  ({"rust":[{"kind":"viewer-open","src":"http://127.0.0.1:50807/icons/icon-96.png","alt":"an icon"}],"old":{"shown":true,"src":"http://127.0.0.1:50804/icons/icon-96.png","alt":"an icon"}})
+[chromium] E-05 pass  a click on the picture opens the zoom with its address and its alt text  ({"rust":[{"kind":"viewer-open","src":"http://127.0.0.1:51563/icons/icon-96.png","alt":"an icon"}],"old":{"shown":true,"src":"http://127.0.0.1:51560/icons/icon-96.png","alt":"an icon"}})
 [chromium] E-05 pass  Enter on the focused picture opens the zoom
 [chromium] E-05 pass  Space on the focused picture opens the zoom
 [chromium] E-05 pass  Shift+Enter opens nothing
@@ -46,10 +46,10 @@
 [chromium] E-08 pass  prism-python.min.js loads once on each page, however many blocks there are  (Rust page 1, old page 1)
 [chromium] E-08 pass  the page asks for the same Prism files in the same order  ([["/static/js/prism-components/prism-python.min.js"],["/static/js/prism-components/prism-python.min.js"]])
 [chromium] E-08 pass  the text handed to the clipboard is the code of the block, on both pages  ([["import os\n\ndef greet(nam"],["import os\n\ndef greet(nam"]])
-[chromium] E-08 pass  the copy button shows copied and goes back to idle, as the oracle's does  ({"rust":[0,142,2175],"old":[0,99,2155]})
-[chromium] E-08 pass  the copied state lasts 2 s  (Rust 2033 ms, old 2056 ms)
+[chromium] E-08 pass  the copy button shows copied and goes back to idle, as the oracle's does  ({"rust":[0,143,2156],"old":[0,109,2111]})
+[chromium] E-08 pass  the copied state lasts 2 s  (Rust 2013 ms, old 2002 ms)
 [chromium] E-08 pass  the clipboard holds the code of the block  (["import os\n\ndef greet","import os\n\ndef greet"])
-[chromium] E-08 pass  a copy that the browser refuses shows the failure state and goes back, as the oracle's does  ({"rust":[0,133,2169],"old":[0,71,2119]})
+[chromium] E-08 pass  a copy that the browser refuses shows the failure state and goes back, as the oracle's does  ({"rust":[0,130,2133],"old":[0,20,2027]})
 [chromium] E-08 pass  with no Clipboard API the code is copied through a selection inside the click, and focus comes back, as the oracle's does  ({"rust":{"sync":1,"calls":[{"command":"copy","tag":"TEXTAREA","value":"import os\n\ndef greet(name):\n    return f\"hello {name}\"\n\nfor i in range(3):\n    print(greet(i))\n","readonly":"","hidden":"true","position":"fixed","offscreen":["-1000px","-1000px"],"attached":true}],"before":0,"after":0,"focused":"focus-probe","state":"copy-button copied"},"old":{"sync":1,"calls":[{"command":"copy","tag)
 [chromium] E-09 pass  a block with an unknown language gives the DOM of the oracle
 [chromium] E-09 pass  an unknown language loads no file on either page
@@ -82,7 +82,7 @@
 [chromium] D-detail pass  the load of the details paints the description as the old page did  (equal; 0 labels of the old page were the key when it painted)
 [chromium] D-detail pass  the load asked for the details of the task once  (["/api/tasks/rich-1"])
 [chromium] D-detail pass  the load hands the options of the task to the option boxes  ({"options":[{"kind":"options","options":["A","B"],"defaults":[true,false]}],"oldOptions":["A","B"]})
-[chromium] D-detail pass  the countdown of the task runs after the load: its ring counts down  ({"ringAtLoad":132,"ringLater":130})
+[chromium] D-detail pass  the countdown of the task runs after the load: its ring counts down  ({"ringAtLoad":131,"ringLater":129})
 [chromium] D-detail pass  a second load of the same task leaves the description as it is
 [chromium] D-detail pass  a task that is not the active one logs no failure on either page
 [chromium] D-detail pass  the active task that the server refuses logs the line of the old page, once  ({"rustLines":["Load task details failed: Task not found"],"oldLines":["Load task details failed: Task not found"]})
@@ -99,5 +99,12 @@
 [chromium] guards pass  after the teardown the plugin is out of Prism  ({"waiting":1,"painted":0,"held":[0,0,0,0,0],"renders":false,"shows":false,"plugin":false})
 [chromium] guards pass  a button left on the page does nothing after the teardown  ([])
 
-98 of 98 checks pass. Report: /private/tmp/reg-runs-chromium/chromium/s7_render/report.json
+98 of 98 checks pass. Report: /private/tmp/final11-chromium/chromium/s7_render/report.json
+K-02 allowed x6 (the contexts of the harness block service workers): warning: Service Worker registration blocked by Playwright
+K-02 allowed x2 (the security section tries an image from another origin and the policy blocks it, and each engine words the line its own way): error: Loading the image 'http://x/y.png' violates the following Content Security Policy directive: "img-src 'self' data: blob:". The action has been blocked.
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /api/tasks/#/images/#
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /icons/no-such-image.png
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /api/tasks/no-such-task
+K-02 allowed x1 (a section asks for a task, a picture of a task and an icon that do not exist): error: Failed to load resource: the server responded with a status of # (Not Found) @ /api/tasks/rich-#
+K-02 allowed x1 (a section opens the details of a task that is gone): error: Load task details failed: Task not found
 K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 13 lines allowed; 6 Rust pages

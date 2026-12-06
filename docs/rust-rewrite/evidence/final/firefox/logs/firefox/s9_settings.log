@@ -21,8 +21,8 @@
 [firefox] G-01 pass  the panel is a modal dialog  ({"role":"dialog","modal":"true"})
 [firefox] G-01 pass  Tab leaves the dialog at the same steps as in the old page, and never in Chromium or Firefox  ({"old":[],"new":[]})
 [firefox] G-01 pass  the focus is on the close button  (button#settings-close-btn.settings-close-btn)
-[firefox] A-11 pass  a success toast stays about 1.8 s in both pages  ({"old":[1868,"Reply settings reset"],"new":[1765,"Reply settings reset"]})
-[firefox] A-11 pass  a warning toast stays about 1.8 s in both pages  ({"old":[1816,"Enter the Device Key first"],"new":[1883,"Enter the Device Key first"]})
+[firefox] A-11 pass  a success toast stays about 1.8 s in both pages  ({"old":[1801,"Reply settings reset"],"new":[1821,"Reply settings reset"]})
+[firefox] A-11 pass  a warning toast stays about 1.8 s in both pages  ({"old":[1843,"Enter the Device Key first"],"new":[1891,"Enter the Device Key first"]})
 [firefox] G-02 pass  opening reads both settings
 [firefox] G-02 pass  notification-enabled = false
 [firefox] G-02 pass  notification-enabled = true
@@ -87,8 +87,8 @@
 [firefox] G-03 pass  a reset sends the defaults with the Bark address and key kept
 [firefox] G-03 pass  after a reload the defaults are still there
 [firefox] F-12 pass  the console holds the same warnings and errors in both pages
-[firefox] A-11 pass  an error toast stays about 6 s in both pages  ({"old":[6137,"Could not send the Bark push. Check your Bark settings."],"new":[5993,"Could not send the Bark push. Check your Bark settings."]})
-[firefox] A-11 pass  a warning toast stays about 1.8 s in both pages  ({"old":[1825,"Enter the Device Key first"],"new":[1891,"Enter the Device Key first"]})
+[firefox] A-11 pass  an error toast stays about 6 s in both pages  ({"old":[5995,"Could not send the Bark push. Check your Bark settings."],"new":[6120,"Could not send the Bark push. Check your Bark settings."]})
+[firefox] A-11 pass  a warning toast stays about 1.8 s in both pages  ({"old":[1859,"Enter the Device Key first"],"new":[1782,"Enter the Device Key first"]})
 [firefox] F-12 pass  the test sent one request to /api/test-bark  (["{\"bark_url\":\"http://127.0.0.1:9/push\",\"bark_device_key\":\"fakekey123\",\"bark_icon\":\"\",\"bark_action\":\"none\",\"bark_url_template\":\"{base_url}/?task_id={task_id}\",\"bark_level\":\"passive\",\"bark_volume\":5,\"bark_sound\":\"\",\"bark_call\":false,\"bark_group\":\"\",\"bark_is_archive\":\"default\",\"bark_ttl\":0,\"bark_subtitle\":\"\",\"bark_image\":\"\",\"bark_markdown\":false}"])
 [firefox] G-03 pass  the reset sent the notification settings once  (["/api/update-notification-config"])
 [firefox] G-03 pass  the reset kept the Bark address and key and gave back the other defaults  ({"enabled":true,"webEnabled":true,"autoRequestPermission":true,"soundEnabled":true,"soundMute":false,"soundVolume":80,"mobileOptimized":true,"mobileVibrate":true,"barkEnabled":false,"barkUrl":"http://127.0.0.1:9/push","barkDeviceKey":"fakekey123","barkIcon":"","barkAction":"none","barkUrlTemplate":"{base_url}/?task_id={task_id}","barkLevel":"default","barkVolume":5,"barkSound":"","barkCall":false,"barkGroup":"","barkIsArchive":"default","barkTtl":0,"barkSubtitle":"","barkImage":"","barkMarkdown":false,"barkRetract":false})
@@ -118,8 +118,8 @@
 [firefox] G-04 pass  the console holds the same warnings and errors in both pages
 [firefox] G-04 pass  the first save is the countdown alone  ([{"method":"POST","path":"/api/update-feedback-config","body":"{\"frontend_countdown\":90}"}])
 [firefox] G-04 pass  5000 is clamped to 3600 in the field and in the body  ({"countdown":"3600","requests":[{"method":"POST","path":"/api/update-feedback-config","body":"{\"frontend_countdown\":3600}"}]})
-[firefox] G-04 pass  old: a save goes out about 800 ms after the last edit  ([848,886,828,909,951,886,871,843,864,834,819,823,843,810])
-[firefox] G-04 pass  new: a save goes out about 800 ms after the last edit  ([823,833,855,806,801,883,817,946,815,840,804,822,804,824])
+[firefox] G-04 pass  old: a save goes out about 800 ms after the last edit  ([869,828,869,949,800,964,877,806,896,822,903,813,823,822])
+[firefox] G-04 pass  new: a save goes out about 800 ms after the last edit  ([889,800,807,801,802,850,857,827,852,831,809,834,859,811])
 [firefox] G-04 pass  the reply settings are the same after a reload in the new page when they are in the old page  ({"old":false,"new":false})
 [firefox] G-04 pass  the config file of the server holds the same reply keys
 [firefox] G-05 pass  the reset is one POST to reset-feedback-config, and a new read if the answer has no defaults  (["POST /api/reset-feedback-config"])
@@ -343,6 +343,42 @@
 [firefox] K-01 pass  mobile dark, folds open and Bark on, view 9 of 9: the screenshots match, at most 0.1% of the pixels differ by more than 48  ({"sameSize":true,"pixels":329160,"over":0,"box":null})
 [firefox] K-01 pass  mobile dark, folds open and Bark on: the console holds the same warnings and errors in both pages
 
-344 of 344 checks pass. Report: /private/tmp/reg-runs-final2-firefox/firefox/s9_settings/report.json
-K-02 left out in firefox x76: the AudioContext that both pages make at the start
-K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 23 Rust pages
+344 of 344 checks pass. Report: /private/tmp/final11-firefox/firefox/s9_settings/report.json
+K-02 left out in firefox x86 (the AudioContext that both pages make when they load): Rust pages: 28 pages, 43 lines, at most 13 on one page; other pages: 28 pages, 43 lines, at most 13 on one page; a Rust page may print 13 on one page
+K-02 allowed x2 (a fault flow makes a request fail in each way that the page names): warning: Load settings failed; using defaults: JSON.parse: expected property name or '}' at line # column # of the JSON data
+K-02 allowed x2 (a fault flow makes a request fail in each way that the page names): error: Sync notification config to server failed: JSON.parse: unexpected character at line # column # of the JSON data
+K-02 allowed x1 (the bark section pushes to an address that nobody serves, and the server answers that it could not send): error: Bark notification send failed: {"message":"Could not send the Bark push. Check your Bark settings.","status":"error"}
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load settings from server failed; falling back to localStorage: Cannot read properties of undefined (reading 'enabled')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load settings from server failed; falling back to localStorage: JSON.parse: unexpected character at line # column # of the JSON data
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load settings from server failed; falling back to localStorage: Cannot read properties of null (reading 'status')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load settings from server failed; falling back to localStorage: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load feedback config failed: JSON.parse: unexpected character at line # column # of the JSON data
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load feedback config failed: Cannot read properties of null (reading 'status')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Load feedback config failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Sync notification config to server failed: nope
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Sync notification config to server failed: broken
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Sync notification config to server failed: JSON.parse: unexpected end of data at line # column # of the JSON data
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Sync notification config to server failed: Cannot read properties of null (reading 'status')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Sync notification config to server failed: undefined
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Sync notification config to server failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Sync notification config to server failed: first
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Sync notification config to server failed: second
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Save feedback config failed: Cannot read properties of null (reading 'status')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Save feedback config failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Reset feedback config failed: Cannot read properties of null (reading 'status')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Reset feedback config failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Persist language preference failed: #
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: Persist language preference failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark notification send failed: {"status":"error","message":"bad key"}
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark notification send failed: {"status":"error"}
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark notification send failed: {"status":"error","message":"refused"}
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark test notification failed: JSON.parse: unexpected character at line # column # of the JSON data
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark test notification failed: JSON.parse: unexpected keyword at line # column # of the JSON data
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Bark test notification failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: open-config-file info fetch failed: JSON.parse: unexpected character at line # column # of the JSON data
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: open-config-file info fetch failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Open config file failed: Cannot read properties of null (reading 'success')
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): error: Open config file failed: offline
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: network-base-url-status fetch failed: JSON.parse: unexpected character at line # column # of the JSON data
+K-02 allowed x1 (a fault flow makes a request fail in each way that the page names): warning: network-base-url-status fetch failed: offline
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 38 lines allowed; 28 Rust pages

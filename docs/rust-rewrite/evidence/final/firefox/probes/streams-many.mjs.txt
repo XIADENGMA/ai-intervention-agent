@@ -1,0 +1,125 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file> <engine> <pages> <minutes> [default-prefs]
+// (PLAYWRIGHT_DIR, PLAYWRIGHT_BROWSERS_PATH, AIIA_ORACLE_ROOT and AIIA_ORACLE_PYTHON as `tools/ui-dev/README.md` says.)
+// Many Rust pages hold an event stream through the test proxy for some minutes. Does any stream end, and who ends it?
+// The host (macOS) reports a network change about every half hour. In Firefox with the default preference
+// (`network.http.network-changed.timeout` 5 s), each stream that has been quiet for 5 s after the change is closed by the
+// browser, and its page writes "The connection to <url> was interrupted while the page was loading." With the preference of
+// `loadPlaywright()` (600 s) the streams stay, and so they do in Chromium and WebKit. The proxy of the lib records who
+// ended each stream (`state.streams`).
+// usage: node streams-many.mjs <engine> <pages> <minutes> [default-prefs]
+//   default-prefs (Firefox only): the call asks for the default timeout of 5 s, which wins over the preference of the lib.
+//   That is the control. Without it the streams stay.
+import fs from "node:fs";
+import path from "node:path";
+import { spawn } from "node:child_process";
+
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { loadPlaywright, startProxy, makeShell, wasmManifest, sleep, oracleRoot, oraclePython, freePort, fetchText } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
+
+const engineName = process.argv[2] || "firefox";
+const DEFAULT_PREFS = process.argv[5] === "default-prefs";
+const PAGES = Number(process.argv[3] || 24);
+const MINUTES = Number(process.argv[4] || 20);
+fs.mkdirSync("/private/tmp/ff-probe", { recursive: true });
+const work = fs.mkdtempSync("/private/tmp/ff-probe/streams-many-");
+const T0 = Date.now();
+const at = () => `${((Date.now() - T0) / 1000).toFixed(1)}s`;
+const say = (text) => console.log(`${at()} ${text}`);
+
+const root = oracleRoot();
+const python = oraclePython(root);
+const port = await freePort();
+const state = path.join(work, "oracle-state");
+const home = path.join(work, "oracle-home");
+fs.mkdirSync(home, { recursive: true });
+fs.mkdirSync(state, { recursive: true });
+const logFd = fs.openSync(path.join(work, "oracle.log"), "a");
+const child = spawn(python, ["tools/golden/serve.py", state, "--prompt", "# Hello", "--predefined-options", "A|||B", "--port", String(port)], {
+  cwd: root,
+  env: { ...process.env, HOME: home, PYTHONPATH: path.join(root, "src"), PYTHONDONTWRITEBYTECODE: "1" },
+  stdio: ["ignore", logFd, logFd],
+});
+let oracleGone = false;
+child.on("exit", (code, signal) => {
+  oracleGone = true;
+  say(`ORACLE EXITED code ${code} signal ${signal}`);
+});
+const base = `http://127.0.0.1:${port}`;
+for (let attempt = 0; ; attempt += 1) {
+  try {
+    if ((await fetch(`${base}/api/health`)).status === 200) break;
+  } catch {
+    // not up yet
+  }
+  if (attempt > 100) throw new Error("the oracle did not start");
+  await sleep(200);
+}
+const answer = await fetch(`${base}/api/tasks`, {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ task_id: "probe-task", prompt: "# probe", predefined_options: ["A", "B"], predefined_options_defaults: [true, false], auto_resubmit_timeout: 3000, header_label: "probe" }),
+});
+say(`task: ${answer.status}`);
+const site = await startProxy({ port });
+const configPath = path.join(state, "config.toml");
+{
+  const text = fs.readFileSync(configPath, "utf8");
+  fs.writeFileSync(configPath, text.replace(/^language = ".*"$/m, 'language = "auto"'));
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    await sleep(attempt === 0 ? 1500 : 1000);
+    const { status, headers, text: body } = await fetchText(`${base}/`);
+    if (status === 200 && body.includes('window.AIIA_CONFIG_LANG = "auto";')) {
+      site.state.shells.set("auto", makeShell(body, headers.get("content-security-policy"), wasmManifest().version));
+      break;
+    }
+  }
+}
+if (!site.state.shells.get("auto")) throw new Error("no shell");
+
+const browser = await loadPlaywright()[engineName].launch(
+  DEFAULT_PREFS && engineName === "firefox" ? { firefoxUserPrefs: { "network.http.network-changed.timeout": 5 } } : {},
+);
+say(`${engineName} started${DEFAULT_PREFS ? " with the default timeout of 5 s for a network change" : ""}`);
+const pages = [];
+for (let n = 0; n < PAGES; n += 1) {
+  const context = await browser.newContext({ viewport: { width: 800, height: 600 }, locale: "en-US", serviceWorkers: "block" });
+  const page = await context.newPage();
+  const record = { n, lines: [] };
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning") {
+      const text = message.text();
+      if (!/Service Worker registration blocked/.test(text)) {
+        record.lines.push(`${at()} ${message.type()}: ${text.slice(0, 160)}`);
+        say(`page ${n} console ${message.type()}: ${text.slice(0, 160)}`);
+      }
+    }
+  });
+  await page.goto(`${site.base}/`, { waitUntil: "load" });
+  pages.push({ context, page, record });
+}
+say(`${PAGES} pages open`);
+const end = Date.now() + MINUTES * 60 * 1000;
+let nextReport = Date.now() + 60 * 1000;
+while (Date.now() < end) {
+  await sleep(5000);
+  if (Date.now() >= nextReport) {
+    nextReport += 60 * 1000;
+    const open = site.state.streams.filter((stream) => stream.by === null).length;
+    const ended = site.state.streams.filter((stream) => stream.by !== null);
+    const lines = pages.reduce((sum, item) => sum + item.record.lines.length, 0);
+    say(`streams ${site.state.streams.length}, open ${open}, ended ${ended.length}, console lines ${lines}`);
+    for (const stream of ended) say(`  ended: ${stream.by} after ${((stream.endedAt - stream.openedAt) / 1000).toFixed(1)}s (${stream.path})`);
+  }
+}
+say("end of the run");
+const open = site.state.streams.filter((stream) => stream.by === null).length;
+const ended = site.state.streams.filter((stream) => stream.by !== null);
+say(`final: streams ${site.state.streams.length}, open ${open}, ended ${ended.length}`);
+for (const stream of ended) say(`  ended: ${stream.by} after ${((stream.endedAt - stream.openedAt) / 1000).toFixed(1)}s (${stream.path})`);
+const interrupted = pages.filter((item) => item.record.lines.some((line) => /interrupted/.test(line)));
+say(`pages with an interruption line: ${interrupted.length} of ${PAGES}`);
+say(`streams that the browser ended: ${ended.filter((stream) => stream.by === "browser").length} of ${site.state.streams.length}`);
+await browser.close();
+site.close();
+if (!oracleGone) child.kill("SIGTERM");

@@ -1,0 +1,36 @@
+$ node parity.mjs 1 -1
+--- Rust page loads 1 times, the other page -1 times
+the Rust page reached the checks with 0 entries
+K-02 left out in firefox x1 (the AudioContext that both pages make when they load): Rust pages: 1 pages, 1 lines, at most 1 on one page; other pages: 0 pages, 0 lines, at most 0 on one page; a Rust page may print 1 on one page
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 1 Rust pages
+exit 0
+
+$ node parity.mjs 2 -1
+--- Rust page loads 2 times, the other page -1 times
+the Rust page reached the checks with 0 entries
+K-02 not allowed x1: warning: left out in firefox (the AudioContext that both pages make when they load): a Rust page printed 2 lines, and a Rust page may print 1
+K-02 left out in firefox x2 (the AudioContext that both pages make when they load): Rust pages: 1 pages, 2 lines, at most 2 on one page; other pages: 0 pages, 0 lines, at most 0 on one page; a Rust page may print 1 on one page
+K-02 Rust-page console: 0 errors, 1 warnings and 0 page errors that no check allowed; 0 lines allowed; 1 Rust pages
+exit 0
+
+$ node parity.mjs 3 3
+--- Rust page loads 3 times, the other page 3 times
+the Rust page reached the checks with 0 entries
+K-02 left out in firefox x6 (the AudioContext that both pages make when they load): Rust pages: 1 pages, 3 lines, at most 3 on one page; other pages: 1 pages, 3 lines, at most 3 on one page; a Rust page may print 3 on one page
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 1 Rust pages
+exit 0
+
+$ node parity.mjs 3 2
+--- Rust page loads 3 times, the other page 2 times
+the Rust page reached the checks with 0 entries
+K-02 not allowed x1: warning: left out in firefox (the AudioContext that both pages make when they load): a Rust page printed 3 lines, and a Rust page may print 2
+K-02 left out in firefox x5 (the AudioContext that both pages make when they load): Rust pages: 1 pages, 3 lines, at most 3 on one page; other pages: 1 pages, 2 lines, at most 2 on one page; a Rust page may print 2 on one page
+K-02 Rust-page console: 0 errors, 1 warnings and 0 page errors that no check allowed; 0 lines allowed; 1 Rust pages
+exit 0
+
+$ node parity.mjs 1 0
+--- Rust page loads 1 times, the other page 0 times
+the Rust page reached the checks with 0 entries
+K-02 left out in firefox x1 (the AudioContext that both pages make when they load): Rust pages: 1 pages, 1 lines, at most 1 on one page; other pages: 0 pages, 0 lines, at most 0 on one page; a Rust page may print 1 on one page
+K-02 Rust-page console: 0 errors, 0 warnings and 0 page errors that no check allowed; 0 lines allowed; 1 Rust pages
+exit 0

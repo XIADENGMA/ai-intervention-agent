@@ -1,0 +1,197 @@
+# original first line: #!/usr/bin/env python3
+"""Write final-rows.json and extra.json for decide-r10b.py and audit-round10b-edit.py.
+
+usage: mk-final-json.py <worktree> --scripts-commits a,b,c [--first-row N]
+
+Run it after mk-steadier.py (steadier-numbers.json) and mk-evidence-b2.py (final-numbers.json, the controls in the
+evidence folder), and right before decide-r10b.py. <first-row> is the line of decisions.tsv where the first row of
+round 10b goes (the line count plus one when it is not given). The two rows of this file come after the six rows of
+decide-r10b.py: steadier is first-row + 6 and verify is first-row + 7. Every number comes from a file. A number that
+cannot be read stops the script, so a row never holds a number that no file has.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("root")
+parser.add_argument("--scripts-commits", required=True)
+parser.add_argument("--first-row", type=int)
+args = parser.parse_args()
+
+ROOT = Path(args.root)
+K = Path("/private/tmp/k02")
+OUT = ROOT / "docs/rust-rewrite/evidence/final/firefox"
+S = json.loads((K / "steadier-numbers.json").read_text())
+N = json.loads((K / "final-numbers.json").read_text())
+CH, MX, PB = N["checks"], N["matrix"], N["pass_b"]
+COMMITS = args.scripts_commits.split(",")
+# The two results of the second pass that failed under load and were run again (mk-evidence-b2.py wrote the numbers).
+RR = PB["rerun_results"]
+if PB["reruns"] != 2 or any(passed != count for passed, count in RR.values()):
+    sys.exit(f"the reruns of the second pass are not both green: {RR}")
+LOADS = PB["load"]
+S10_LOAD = f"{LOADS['s10_theme in Chromium, first try']['lowest']:.1f} to {LOADS['s10_theme in Chromium, first try']['highest']:.1f}"
+CELL_LOAD = f"{LOADS['the failed cell, its three tries']['lowest']:.1f} to {LOADS['the failed cell, its three tries']['highest']:.1f}"
+S10_LOAD_ZH = S10_LOAD.replace(" to ", " 到 ")
+CELL_LOAD_ZH = CELL_LOAD.replace(" to ", " 到 ")
+LOG = ROOT / "docs/rust-rewrite/decisions.tsv"
+FIRST = args.first_row or (len(LOG.read_text(encoding="utf-8").splitlines()) + 1)
+STEADIER_ROW, VERIFY_ROW = FIRST + 6, FIRST + 7
+
+h04, h07, slow, gb, unit, sign = S["h04"], S["h07"], S["h07_slow"], S["gb"], S["s1_unit"], S["sign_in"]
+d30, d09 = S["d30"], S["d09"]
+quiet_ff = d30["probes"]["Firefox, 200 rounds, quiet machine"]
+busy_ff = d30["probes"]["Firefox, 200 rounds, 48 busy loops"]
+fail = d09["failures"]["quiet"]
+late = d09["late"]
+orig_runs = sum(late[f"original, {e}"]["runs"] for e in ("chromium", "webkit", "firefox"))
+orig_fail = sum(late[f"original, {e}"]["failing"] for e in ("chromium", "webkit", "firefox"))
+fixed_runs = sum(late[f"fixed, {e}"]["runs"] for e in ("chromium", "webkit", "firefox"))
+fixed_fail = sum(late[f"fixed, {e}"]["failing"] for e in ("chromium", "webkit", "firefox"))
+assert (orig_runs, orig_fail, fixed_runs, fixed_fail) == (9, 9, 9, 0), (orig_runs, orig_fail, fixed_runs, fixed_fail)
+for engine in ("chromium", "webkit", "firefox"):
+    assert late[f"control, {engine}"]["failing"] == late[f"control, {engine}"]["runs"] == 1 and late[f"control, {engine}"]["other"] == 0, late[f"control, {engine}"]
+
+
+def need(path: Path) -> str:
+    if not path.exists():
+        sys.exit(f"missing: {path}")
+    return path.read_text(encoding="utf-8")
+
+
+# ---- the controls: the numbers come from the files that the evidence builder copied --------------------------------
+s1_text = need(OUT / "controls/s1-control-chromium.log")
+m = re.search(r"A-10[^\n]*?(\d+) ?ms", s1_text)
+if not m:
+    sys.exit("cannot read the A-10 control time")
+a10_ms = m[1]
+s10_text = need(OUT / "controls/s10-control-chromium.log")
+m = re.search(r"(\d+)/(\d+)\b[^\n]*\n?[^\n]*$", s10_text.strip()) or re.search(r"(\d+) of (\d+)", s10_text)
+if not m:
+    sys.exit("cannot read the I-04 control totals")
+i04_pass, i04_total = m[1], m[2]
+mc_text = need(OUT / "k-matrix-control-firefox.txt")
+m = re.search(r"(\d+) of (\d+) checks pass", mc_text)
+if not m:
+    sys.exit("cannot read the matrix control")
+mc_pass, mc_total = m[1], m[2]
+failed_s10 = need(OUT / "pass-b/failed-under-load/chromium-s10_theme.log")
+m = re.search(r"I-04 FAIL\s+dark: .*?\((\d+) frames in the Rust page, (\d+) in the old page, (\d+) equal\)", failed_s10)
+if not m:
+    sys.exit("cannot read the frame counts of the failed I-04 (the dark theme)")
+f_rust, f_old, f_equal = m[1], m[2], m[3]
+m = re.search(r"I-04 pass\s+light: .*?\((\d+) frames in the Rust page, (\d+) in the old page, (\d+) equal\)", failed_s10)
+if not m or not (m[1] == m[2] == m[3]):
+    sys.exit("cannot read the frame counts of the light theme beside the failed I-04")
+LOOP_FRAMES = m[1]
+
+# ---- the rows -------------------------------------------------------------------------------------------------------
+why_steadier = (
+    "Each of the seven failures had a cause that a run could show, and each change was shown with the same conditions before and after. "
+    f"(1) S1-diff in s1_foundation (WebKit): both pages write the editor name into a title when an info request answers, so the snapshot raced with the write; the judge now accepts the plain text, the English text or the sentence with a name that is not empty ({unit['cases']} unit cases cut from the script: {unit['accepted']} accepted, {unit['faults']} refused). "
+    f"(2) H-04 in s2_live (Firefox): the check read the answer to the list once, right after the badge, and the answer came up to {h04['latest_ms']} ms after it in {h04['late']} of {h04['runs']} runs; the check waits up to 5 s ({h04['new_fail']} failures). "
+    f"(3) H-07 in s2_live (Firefox): the two pages read the list a different number of times after a replay ({h07['two']} of {h07['runs']} runs differ by 2, and the old rule failed {h07['old_fail']}); each page must now read 1 to 4 times ({h07['new_fail']} failures), and a slow-replay control still fails {slow['shipped_fail']} of {slow['shipped_runs']} runs in the window of 2 s and {slow['long_fail']} of {slow['long_runs']} in a window of 9 s. "
+    f"(4) g_page_b (WebKit): tabs and submit made {gb['before']['total']} calls to a route that the oracle limits to 60 in a minute; the original script got {gb['before']['refused']} answers of 429 and {gb['before']['errors']} K-02 errors, the fixed script {gb['after']['refused']} and {gb['after']['errors']} ({gb['after']['passed']} of {gb['after']['checks']} checks). "
+    f"(5) The sign-in section of s2_live (Firefox, WebKit): a 401 reloads a page while its start requests are in flight, and H-11 counted load events and failed in {sign['before_firefox_first_check_failed']} of {sign['before_firefox_runs']} cold Firefox runs; the section now waits until nothing but the event stream is in flight before it ends the session ({sign['final_runs']} cold runs in three engines, no failure, K-02 zero). "
+    f"(6) D-30 in s5_composer, GPA-02, GPA-03 and GPA-07 in g_page_a, and D-14 in s6_images: a page that closes a dialog gives the focus to nothing, which keeps it in the closed dialog until the next frame (up to {quiet_ff['max']} ms in {quiet_ff['rounds']} quiet Firefox rounds and {busy_ff['max']} ms with 48 busy loops), and a dialog focuses its control from a timer; the reads now wait for the timers, two frames and the focus. "
+    f"(7) D-09 in s6_images: the Rust page draws the tile of a picture on a frame that comes later than the frame of the old page in Chromium and WebKit, so a read at 120 ms missed the spinner; the original read failed in {fail['chromium']['failed']} of {fail['chromium']['runs']} quiet Chromium runs, {fail['webkit']['failed']} of {fail['webkit']['runs']} in WebKit and {fail['firefox']['failed']} of {fail['firefox']['runs']} in Firefox; "
+    f"the check now records the nodes that are added with a MutationObserver, and with the frame held back for 450 ms the original read failed in {orig_fail} of {orig_runs} runs and the new one in {fixed_fail} of {fixed_runs}."
+)
+rows = [
+    [
+        "harness",
+        "Seven checks of the browser scripts got steadier: each failed on a timing race in the check and not on the product",
+        why_steadier,
+        "docs/rust-rewrite/evidence/final/firefox/README.md (section Checks that got steadier) and steadier/ (logs, diffs of the copies); docs/rust-rewrite/evidence/final/scripts/ (generators and runners); "
+        f"tools/browser/README.md; commits {', '.join(COMMITS)}",
+        "All seven checks pass in the final queue and in the second pass. Three first changes did not hold (the sign-in section in WebKit, the focus in s5_composer on the open path, the focus in g_page_a on the settings dialog), and the record keeps them. "
+        "Not known: why the Rust page gets its first frame after a file choice later than the old page in Chromium and WebKit (ruled out in Chromium: the order of the pages, a running animation or loop, a blocked main thread), and why the frame rate of Chromium on this Mac changes. "
+        "The other fixed waits that follow a timer were read and left: s9_settings.mjs waits 200 ms for a timer of 50 ms, so a busy machine can break it. Decided by me under the owner's delegation.",
+    ],
+    [
+        "final verification",
+        f"Mac round 10b (the scripts of {COMMITS[-1]}): the 17 browser scripts and the K matrix pass in both passes in Chromium, WebKit and Firefox on the final files (two runs of the second pass passed only when they were run again, after a load of other jobs), and K-02 reads zero",
+        "The scripts changed after round 10 (the answers to the review, the network-change preference, seven steadier checks), so every script ran again in each engine after its last edit, and then a second time; the two runs of the second pass that failed under the load of other jobs ran once more on a quieter machine, and the failed logs are kept. "
+        "No Rust source, lock file or packaging file changed since Mac round 8, so the stages of the earlier rounds hold.",
+        "docs/rust-rewrite/evidence/final/firefox/ (chromium-summary.txt, webkit-summary.txt, firefox-summary.txt, k-matrix-*.txt, freshness.txt, final-logs.txt, pass-b/, controls/, probes/, mutation-proof.txt, steadier/)",
+        f"First pass: Chromium {CH['chromium']:,} of {CH['chromium']:,} checks, WebKit {CH['webkit']:,} of {CH['webkit']:,}, Firefox {CH['firefox']:,} of {CH['firefox']:,}; K matrix {MX['chromium']}, {MX['webkit']} and {MX['firefox']} checks. "
+        f"Second pass: {PB['script_runs']} script runs and {PB['matrix_runs']} matrix runs, the same count of checks in every script (Chromium {PB['checks']['chromium']:,}, WebKit {PB['checks']['webkit']:,}, Firefox {PB['checks']['firefox']:,}). "
+        f"Two runs of the second pass did not pass at the first try: s10_theme in Chromium (I-04 saw {f_rust} frames in the Rust page, {f_old} in the old page and {f_equal} equal, at a load average of {S10_LOAD}) and the K matrix in Firefox (one cell did not start in 20 s, at {CELL_LOAD}). "
+        f"Both passed when they were run again on the same files ({RR['s10_theme'][0]} of {RR['s10_theme'][1]} and {RR['k_matrix'][0]} of {RR['k_matrix'][1]} checks), and the failed logs are kept in pass-b/failed-under-load/. "
+        f"K-02 reads zero in {PB['k02_logs']} logs of each pass. No log is older than a file it reads, in both passes ({N['script_logs']} script logs and {N['matrix_logs']} matrix logs each). "
+        f"The matrix control fails {mc_total} of {mc_total} cells in Firefox ({mc_pass} pass). The A-10 control is red at {a10_ms} ms. The I-04 control passes {i04_pass} of {i04_total} checks. "
+        f"The {N['mutants']} mutations of the guard test are all red, each restore is exact, and the baseline has {N['guard_tests']} tests. Not run: Windows, a real phone, and the stages of Mac round 9 whose inputs did not change.",
+    ],
+]
+for row in rows:
+    for field in row:
+        if "\t" in field or "\n" in field:
+            sys.exit(f"a field has a tab or a newline: {field[:60]!r}")
+
+# ---- the audit: the paragraph and the rows of the table of unstable tests ---------------------------------------------
+paragraph = (
+    "终版队列和它的几次重跑暴露了七个靠时序才红的检查，原因都在检查里，不在页面："
+    "`s1_foundation` 的 `S1-diff`（WebKit，两个页面各在自己的时刻把编辑器名写进标题）、"
+    f"`s2_live` 的 `H-04` 与 `H-07`（Firefox，列表的答复比徽标晚到 {h04['latest_ms']} 毫秒；两页读取次数差 2）、"
+    "`g_page_b` 对激活路由的限流（WebKit，`tabs` 与 `submit` 用完每分钟 60 次）、"
+    "`s2_live` 的 `sign-in` 一节（Firefox 与 WebKit，401 让页面重载，打断启动时还在途中的请求）、"
+    "`s5_composer` 的 `D-30`（Firefox，对话框关闭后焦点要到下一帧才离开；同一个竞争还在 `g_page_a` 与 `s6_images` 的 `D-14`），"
+    "以及 `s6_images` 的 `D-09`（Chromium，选了大图之后 120 毫秒读图片条，Rust 页面的第一帧比旧页面晚）。"
+    f"每个检查都在同样的条件下做了改前改后的对照，日志、副本的差异和生成器都在 `evidence/final/firefox/steadier/` 与 `evidence/final/scripts/`（决定行 `decisions.tsv:{STEADIER_ROW}`）。"
+    "有三次第一个改法没有撑住：`sign-in` 一节在 WebKit 里仍有页面错误，`D-30` 的第一次改动没有覆盖打开路径，`g_page_a` 的第一次改动没有覆盖设置对话框的 50 毫秒定时器；记录里保留了它们和失败的运行。"
+    f"`D-09` 的根因（Rust 页面的第一帧为什么比旧页面晚）没有查到：在 Chromium 里排除了页面顺序、运行中的动画或循环、被占住的主线程，WebKit 里主线程的实验分不开两个页面。"
+    f"检查改成用 `MutationObserver` 记下加进图片条的节点，不再依赖那一帧什么时候来；把 Rust 页面的 `requestAnimationFrame` 压住 450 毫秒时，原检查在三个引擎里 {orig_fail} 次运行全红，新检查 {fixed_runs} 次全过，选择器写错的对照只红 `D-09`。"
+    f"第二遍在同一批最终文件上把 {PB['script_runs']} 次脚本运行和 {PB['matrix_runs']} 次矩阵运行全部重跑，每个脚本的检查数与第一遍相同"
+    f"（Chromium {PB['checks']['chromium']:,} 项，WebKit {PB['checks']['webkit']:,} 项，Firefox {PB['checks']['firefox']:,} 项；矩阵 {PB['matrix']['chromium']}、{PB['matrix']['webkit']}、{PB['matrix']['firefox']} 项），"
+    f"`K-02` 在 {PB['k02_logs']} 份日志里为零（`evidence/final/firefox/pass-b/`，决定行 `decisions.tsv:{VERIFY_ROW}`）。"
+    f"其中两次运行第一次没过：Chromium 的 `s10_theme`（`I-04`：Rust 页面 {f_rust} 帧、旧页面 {f_old} 帧、相同 {f_equal} 帧，1 分钟负载 {S10_LOAD_ZH}）和 Firefox 的 K 矩阵（一个格子里 Rust 页面 20 秒内没打出 `[aiia] started`，负载 {CELL_LOAD_ZH}）；"
+    f"两次都发生在机器被别的任务占满的时候，在同一批文件上重跑后通过（{RR['s10_theme'][0]}/{RR['s10_theme'][1]} 与 {RR['k_matrix'][0]}/{RR['k_matrix'][1]} 项），失败的日志留在 `evidence/final/firefox/pass-b/failed-under-load/`。"
+)
+flaky = [
+    "| 浏览器脚本里 `s1_foundation` 的 `S1-diff`（WebKit，编辑器按钮的标题） | 终版整套运行里 WebKit 红一次：`title:settings.openConfigInIde#0` 里是 `用 cursor 打开`，判定期望表里的纯文本（`evidence/final/firefox/superseded/`） | "
+    "已修（第 10b 轮）：两个页面都在信息请求回来时才把编辑器名写进标题，各在自己的时刻，快照取在哪一边之前是竞争。判定现在接受纯文本、英文文本，或带非空名字的那句话；两页都写了句子时名字必须相同。"
+    f"从脚本里切出的 {unit['cases']} 个用例（{unit['accepted']} 个接受、{unit['faults']} 个拒绝）都对（`evidence/final/firefox/steadier/s1/`，决定行 `decisions.tsv:{STEADIER_ROW}`） |",
+    "| 浏览器脚本里 `s2_live` 的 `H-04`（Firefox，好的列表读取跟在服务器恢复之后） | 终版整套运行里 Firefox 红一次：检查只看一次答复，答复与「已连接」徽标相差几十毫秒，轮询每 50 毫秒一步；"
+    f"{h04['runs']} 次运行里有 {h04['late']} 次答复比徽标晚到 {h04['latest_ms']} 毫秒 | "
+    f"已修：最多等 5 秒；{h04['runs']} 次运行 {h04['new_fail']} 次失败（`evidence/final/firefox/steadier/h04/`，决定行 `decisions.tsv:{STEADIER_ROW}`） |",
+    "| 浏览器脚本里 `s2_live` 的 `H-07`（Firefox，重放之后两个页面读列表的次数） | 终版整套运行里 Firefox 红一次（`{\"fresh\":3,\"old\":1}`）："
+    f"两页用同一个 80 毫秒定时器，只是事件到达的方式不同；{h07['runs']} 次运行里两页相差 2 的有 {h07['two']} 次，旧规则红了 {h07['old_fail']} 次 | "
+    f"已修：每个页面读 1 到 4 次即可，不再要求两页相差不超过 1；{h07['runs']} 次运行 {h07['new_fail']} 次失败。慢重放对照（每个事件隔 100 毫秒）在 2 秒窗口里 {slow['shipped_runs']} 次红 {slow['shipped_fail']} 次，9 秒窗口 {slow['long_runs']} 次都红，"
+    f"所以每个事件都读一次的页面仍会被抓住（`evidence/final/firefox/steadier/h07-normal/`、`evidence/final/firefox/steadier/h07-slow-replay/`，决定行 `decisions.tsv:{STEADIER_ROW}`） |",
+    "| 浏览器脚本里 `g_page_b` 对激活路由的限流（WebKit，`K-02` 三个错误） | 终版整套运行里 WebKit 的 `K-02` 数到 3 个错误：激活路由的 429、`Activate task failed: rate_limit_exceeded` 和 `submit` 的 500；老页面的限流器每分钟放 60 次，`tabs` 与 `submit` 在同一分钟里用完它 | "
+    f"已修：对齐限流窗口的副本里，原脚本一分钟内 {gb['before']['total']} 次激活、{gb['before']['refused']} 次 429、`K-02` {gb['before']['errors']} 个错误；改后的脚本 {gb['after']['total']} 次激活分在两个窗口、{gb['after']['refused']} 次 429、{gb['after']['passed']} 项全过、`K-02` 为 0。"
+    f"`submit` 用自己的服务器，`tabs` 读 `x-ratelimit-*` 并在额度不够下一页时等下一个窗口，新检查 `r734`（`evidence/final/firefox/steadier/g_page_b/`，决定行 `decisions.tsv:{STEADIER_ROW}`） |",
+    "| 浏览器脚本里 `s2_live` 的 `sign-in` 一节（`H-11` 与 `K-02`，Firefox 与 WebKit） | 终版队列后的第一次重跑里 Firefox 的 `K-02` 数到 2 个警告（`Load feedback config failed` 与 `Sprout animation data failed to load`）；单独冷跑这一节，`H-11` 的第一个检查 "
+    f"{sign['before_firefox_runs']} 次里红 {sign['before_firefox_first_check_failed']} 次；第一次改动之后 WebKit 又出现页面错误 | "
+    f"已修：401 让页面重载，打断了启动时还在途中的请求，页面从自己的 `catch` 里写出警告。这一节现在先在正常应答下打开两个页面，等到只剩事件流在途中，再让会话结束；第一个检查数提交的文档，不再数 `load` 事件。"
+    f"{sign['final_runs']} 次冷运行（三个引擎）0 次失败，`K-02` 为零（`evidence/final/firefox/steadier/h11-signin/`，决定行 `decisions.tsv:{STEADIER_ROW}`） |",
+    "| 浏览器脚本里 `s5_composer` 的 `D-30`、`g_page_a` 的 `GPA-02`、`GPA-03`、`GPA-07`、`s6_images` 的 `D-14`（对话框关闭或打开之后读焦点） | 较早的一次第二遍（脚本改动之前，失败后即停）里 Firefox 的 `D-30` 红一次，当时机器很忙（读到负载 63）；对话框关闭后焦点留在已关闭的对话框里，要到下一帧才离开 | "
+    f"已修：读焦点之前先等页面跑完它设的定时器、再过两帧，并在已关闭的对话框还占着焦点时重读（`quiesce`、`dialogTookFocus`、`activeLabel`）。焦点离开对话框，安静机器上 Firefox 中位数 {quiet_ff['median']} 毫秒、最长 {quiet_ff['max']} 毫秒，48 个空转循环下中位数 {busy_ff['median']} 毫秒、最长 {busy_ff['max']} 毫秒，所以原来的等待不是界限。"
+    "把等待拿掉之后，原脚本在三个引擎里都有红的运行，改后的脚本在所有这些运行里全过；其中两次第一个改法没有撑住，记录保留（`evidence/final/firefox/steadier/d30-focus/`，决定行 "
+    f"`decisions.tsv:{STEADIER_ROW}`）。`s9_settings.mjs` 里等 200 毫秒读 50 毫秒定时器的那一处没有改，机器很忙时可能红，`tools/browser/README.md` 要求在不忙的机器上跑 |",
+    "| 浏览器脚本里 `s6_images` 的 `D-09`（大图缩小时图片块先是转圈再是缩略图，Chromium） | 终版队列后的第一次重跑里 Chromium 红一次（182/183）：读图片条的时刻是选图之后 120 毫秒，Rust 页面的转圈当时还没画出来 | "
+    f"已修：脚本改用 `MutationObserver` 记下加进图片条的节点，不再依赖那一帧什么时候来。原读法在安静的机器上 Chromium {fail['chromium']['runs']} 次红 {fail['chromium']['failed']} 次，WebKit {fail['webkit']['runs']} 次红 {fail['webkit']['failed']} 次，Firefox {fail['firefox']['runs']} 次红 {fail['firefox']['failed']} 次；"
+    f"把 Rust 页面的帧压住 450 毫秒时原读法 {orig_runs} 次全红，新读法 {fixed_runs} 次全过。Rust 页面的第一帧比旧页面晚的原因没有查到，记为未验证（`evidence/final/firefox/steadier/d09-strip/`，决定行 `decisions.tsv:{STEADIER_ROW}`） |",
+]
+flaky.append(
+    "| 浏览器脚本里 `s10_theme` 的 `I-04`（Chromium，画布帧采样）与 K 矩阵的启动等待（Firefox，Rust 页面 20 秒内要打出 `[aiia] started`） | 第二遍里各红一次，都在机器被别的任务占满时：`I-04` 在深色主题里红"
+    f"（Rust 页面 {f_rust} 帧、旧页面 {f_old} 帧、相同 {f_equal} 帧；循环有 {LOOP_FRAMES} 帧；1 分钟负载 {S10_LOAD_ZH}）；矩阵里 `desktop dark zh-TW closed` 一格三次都没在 20 秒内启动（负载 {CELL_LOAD_ZH}）。第一遍里两处都通过 | "
+    f"没改脚本：同一批文件、在较空的机器上重跑后通过（{RR['s10_theme'][0]}/{RR['s10_theme'][1]} 与 {RR['k_matrix'][0]}/{RR['k_matrix'][1]} 项），失败的日志留在 `evidence/final/firefox/pass-b/failed-under-load/`。"
+    "`tools/browser/README.md`（Frames in Chromium 一节）早已写明帧采样的界限（每秒要有约 24 帧，很忙的机器上仍会漏帧），证据 README 的界限一节写明这两处都需要不忙的机器；负载来源没有在失败的那一刻记录下来，证据里只写了事后看到的（`pass-b/other-load-observed.txt`），"
+    f"不据此断言是哪个任务造成的（决定行 `decisions.tsv:{VERIFY_ROW}`） |"
+)
+for row in flaky:
+    if "\n" in row:
+        sys.exit("a table row has a newline")
+(K / "final-rows.json").write_text(json.dumps({"rows": rows}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+(K / "extra.json").write_text(
+    json.dumps({"row_names": ["steadier", "verify"], "extra_paragraph": paragraph, "flaky_rows": flaky}, ensure_ascii=False, indent=2) + "\n",
+    encoding="utf-8",
+)
+print(f"first row {FIRST}; steadier row {STEADIER_ROW}; verify row {VERIFY_ROW}; wrote final-rows.json and extra.json")

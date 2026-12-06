@@ -1,0 +1,98 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file> <case>
+// (PLAYWRIGHT_BROWSERS_PATH as `tools/ui-dev/README.md` says. It needs no Playwright package and no oracle.)
+// What does Firefox do to a quiet EventSource when the operating system reports a network change?
+// Firefox runs on its own with Marionette. A script with chrome privileges sends the notification that the
+// network link service of macOS sends when the IP configuration changes:
+//   Services.obs.notifyObservers(null, "network:link-status-changed", "changed")
+// Necko (the network code of Firefox) then marks each active HTTP/1 connection (`VerifyTraffic`). When
+// `network.http.network-changed.timeout` (5 s by default, at most 600) has passed, it closes each one that saw
+// no traffic since (`PruneNoTraffic`, `conn->Close(NS_ERROR_ABORT)`). EventSource does not reconnect after that
+// status. It logs "The connection to <url> was interrupted while the page was loading." and the page gets an
+// `error` event with `readyState` 2.
+//
+// usage: node netchange.mjs <case>
+//   quiet      default prefs, a stream with no traffic, notification sent       -> closed after about 5 s
+//   busy       default prefs, a stream with a comment every 2 s, notification   -> stays open
+//   timeout12  network.http.network-changed.timeout=12, quiet stream, notified  -> closed after about 12 s
+//   long       network.http.network-changed.timeout=600, quiet stream, notified -> stays open
+//   control    default prefs, quiet stream, no notification                     -> stays open
+// WATCH_MS (default 15000) is how long the probe watches after the notification.
+import http from "node:http";
+
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { startFirefox } = await import(`${REPO}/tools/ui-dev/marionette.mjs`);
+
+const CASES = {
+  quiet: { prefs: {}, heartbeatMs: 0, notify: true },
+  busy: { prefs: {}, heartbeatMs: 2000, notify: true },
+  timeout12: { prefs: { "network.http.network-changed.timeout": 12 }, heartbeatMs: 0, notify: true },
+  long: { prefs: { "network.http.network-changed.timeout": 600 }, heartbeatMs: 0, notify: true },
+  control: { prefs: {}, heartbeatMs: 0, notify: false },
+};
+const WHICH = process.argv[2];
+const CASE = CASES[WHICH];
+if (!CASE) {
+  console.error(`usage: node netchange.mjs <${Object.keys(CASES).join("|")}>`);
+  process.exit(2);
+}
+const WATCH_MS = Number(process.env.WATCH_MS || 15000);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const t0 = Date.now();
+const seconds = () => ((Date.now() - t0) / 1000).toFixed(1);
+
+// The test site: a page with an EventSource, and the stream.
+const streams = [];
+const site = http.createServer((req, res) => {
+  if (req.url === "/events") {
+    const stream = { endedAt: null };
+    streams.push(stream);
+    res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
+    res.write("retry: 500\n\ndata: hello\n\n");
+    const beat = CASE.heartbeatMs ? setInterval(() => res.write(": beat\n\n"), CASE.heartbeatMs) : null;
+    res.on("close", () => {
+      stream.endedAt = Date.now();
+      if (beat) clearInterval(beat);
+    });
+    return;
+  }
+  res.writeHead(200, { "content-type": "text/html" });
+  res.end(`<!doctype html><title>probe</title><script>
+    window.__log = [];
+    const es = new EventSource("/events");
+    es.onopen = () => __log.push("open");
+    es.onmessage = (e) => __log.push("message:" + e.data);
+    es.onerror = () => __log.push("error:readyState=" + es.readyState);
+  </script>`);
+});
+await new Promise((resolve) => site.listen(0, "127.0.0.1", resolve));
+
+const firefox = await startFirefox({ prefs: CASE.prefs });
+let ok = false;
+try {
+  await firefox.navigate(`http://127.0.0.1:${site.address().port}/`);
+  for (let i = 0; i < 50 && streams.length === 0; i += 1) await sleep(100);
+  await sleep(1000);
+  const log = () => firefox.content("return window.__log.slice();");
+  console.log(`[${seconds()}s] case ${WHICH}: page loaded, stream opened, page log ${JSON.stringify(await log())}`);
+
+  if (CASE.notify) await firefox.sendNetworkChange("changed");
+  const notifiedAt = Date.now();
+  console.log(`[${seconds()}s] ${CASE.notify ? "network change sent" : "no network change sent (control)"}`);
+
+  const first = streams[0];
+  while (Date.now() - notifiedAt < WATCH_MS && first.endedAt === null) await sleep(100);
+  console.log(
+    `[${seconds()}s] stream ${first.endedAt === null ? `still open ${WATCH_MS / 1000} s after the event` : `closed ${((first.endedAt - notifiedAt) / 1000).toFixed(1)} s after the event`}; connections seen by the server: ${streams.length}`,
+  );
+  console.log(`console lines about the stream: ${JSON.stringify(await firefox.consoleLines(/EventSource|interrupted|connection to/i))}`);
+  console.log(`page log after the event: ${JSON.stringify(await log())}`);
+  ok = true;
+} catch (error) {
+  console.log(`probe failed: ${error.stack || error}`);
+} finally {
+  await firefox.stop();
+  site.closeAllConnections();
+  site.close();
+}
+process.exit(ok ? 0 : 1);

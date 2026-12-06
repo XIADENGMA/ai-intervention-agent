@@ -1,0 +1,67 @@
+# original first line: #!/bin/zsh
+# usage: run-probes11.sh <checkout> <out-dir>
+# Runs the Firefox-round probes of <checkout> one after the other (never beside a browser run).
+# Each probe is copied from the evidence folder of <checkout> to /private/tmp/ff-probe2/<name>.mjs, so that the file
+# that ran is the file that the evidence keeps. Output goes to <out-dir>/<name>.out.txt.
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export DYLD_FALLBACK_LIBRARY_PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib:$HOME/lib:/usr/local/lib:/usr/lib
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+export PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers
+export AIIA_REPO=$1
+OUT=$2
+SRC=$1/docs/rust-rewrite/evidence/final/firefox/probes
+mkdir -p "$OUT" /private/tmp/ff-probe /private/tmp/ff-probe2
+setopt null_glob
+for old in "$OUT"/*.out.txt; do [ -e "$old" ] && mv "$old" "$HOME/.Trash/probe11-$(date +%s)-$(basename "$old")"; done
+cd /private/tmp/ff-probe2 || exit 2
+run() {
+  name=$1; shift
+  cp "$SRC/$name.mjs.txt" "$name.mjs"
+  node "$name.mjs" "$@" >> "$OUT/$name.out.txt" 2>&1
+  echo "$name $* exit $?"
+}
+# A probe that runs once for each case writes a line before each case, so that the output says which case it is.
+runh() {
+  name=$1; shift
+  cp "$SRC/$name.mjs.txt" "$name.mjs"
+  echo "\$ node $name.mjs $*" >> "$OUT/$name.out.txt"
+  node "$name.mjs" "$@" >> "$OUT/$name.out.txt" 2>&1
+  echo "exit $?" >> "$OUT/$name.out.txt"
+  echo "" >> "$OUT/$name.out.txt"
+  echo "$name $* done"
+}
+run errtext
+run coop
+run theme2 firefox
+run paste
+run drag
+run revoke2
+run offline2
+run png
+run png2
+run png3 firefox,chromium,webkit
+run png4 firefox
+run home
+run tabs
+run autoplay
+run csp
+run csp-headers
+run csp-real
+run clip firefox old-rust
+run zstd
+run audiowarn
+runh parity 1 -1
+runh parity 2 -1
+runh parity 3 3
+runh parity 3 2
+runh parity 1 0
+runh netchange quiet
+runh netchange busy
+runh netchange timeout12
+runh netchange long
+runh netchange control
+runh netchange-harness before
+runh netchange-harness after
+echo "all probes done"

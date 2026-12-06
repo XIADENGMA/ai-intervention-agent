@@ -1,0 +1,6 @@
+The load of the machine while the two reruns ran, from `rerun-load-record.txt` (`top -l 120 -s 20`, one sample about every 20 s).
+The record has no clock. The time of a sample is rebuilt from the start of the record (the creation time of the file) and its modification time, so it is right to a few seconds.
+
+27 samples from 16:44:21 to 16:53:28, one every 21.1 s
+s10_theme in Chromium, rerun: 7 samples between 16:44:21 and 16:46:37; load average (1 min) lowest 6.0, median 6.5, highest 6.9; lowest idle share of the CPU 62%
+the K matrix in Firefox, rerun: 20 samples between 16:46:37 and 16:53:30; load average (1 min) lowest 4.1, median 5.0, highest 6.2; lowest idle share of the CPU 65%

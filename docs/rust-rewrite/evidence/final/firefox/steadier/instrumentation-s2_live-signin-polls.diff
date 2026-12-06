@@ -1,0 +1,25 @@
+--- s2_live_warn2_base.mjs
++++ s2_live_warn2.mjs
+@@ -192,6 +192,7 @@
+   context.on("page", (page) => {
+     const born = Date.now();
+     const trail = [];
++    (globalThis.__TRAILS = globalThis.__TRAILS || new Map()).set(page, trail);
+     const mark = (kind) => trail.push(`${kind}@${Date.now() - born}`);
+     page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) mark("nav"); });
+     page.on("domcontentloaded", () => mark("dcl"));
+@@ -887,6 +888,7 @@
+             };
+           })
+           .catch(() => null);
++        console.log("POLL", JSON.stringify({ site, t: Date.now() - origin, seen, loads: outcome[site].counter.loads, trail: (globalThis.__TRAILS.get(outcome[site].page) || []).slice(-6) }));
+         if (seen && seen.reloaded && seen.notice) shown[site] = { at: seen.at, loads: outcome[site].counter.loads, when: Date.now() };
+         else await sleep(200);
+       }
+@@ -927,6 +929,7 @@
+     }
+     const fresh = outcome.fresh;
+     const old = outcome.old;
++    console.log("SIGNIN-END", JSON.stringify({ fresh: { loads: fresh.loads, trail: (globalThis.__TRAILS.get(fresh.page) || []).slice() }, old: { loads: old.loads, trail: (globalThis.__TRAILS.get(old.page) || []).slice() } }));
+     const shownAt = { fresh: shown.fresh ? shown.fresh.when - origin : null, old: shown.old ? shown.old.when - origin : null };
+     check(engine, "H-11", "a 401 reloads once, keeps the time in sessionStorage and then shows the notice", fresh.loads === 2 && old.loads === 2 && fresh.mark && old.mark && fresh.notice && old.notice, JSON.stringify({ fresh: [fresh.loads, fresh.mark, fresh.notice], old: [old.loads, old.mark, old.notice], shownAt, reads: { fresh: rec.of("fresh", "/api/tasks").map((item) => item.t - origin), old: rec.of("old", "/api/tasks").map((item) => item.t - origin) }, state }));

@@ -1,0 +1,14 @@
+== firefox-desktop-dark-zh-TW-closed
+failures: new page: Error: the Rust page did not log [aiia] started |     at openSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix/harness.mjs:207:45) |     at async runSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix.mjs:125:20) | the pages took different pictures: old [closed] new []
+log old: []
+log new: []
+
+== firefox-desktop-dark-zh-TW-closed-run1
+failures: new page: Error: the Rust page did not log [aiia] started |     at openSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix/harness.mjs:207:45) |     at async runSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix.mjs:125:20) | the pages took different pictures: old [closed] new []
+log old: []
+log new: []
+
+== firefox-desktop-dark-zh-TW-closed-run2
+failures: new page: Error: the Rust page did not log [aiia] started |     at openSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix/harness.mjs:207:45) |     at async runSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix.mjs:125:20) | the pages took different pictures: old [closed] new []
+log old: []
+log new: []

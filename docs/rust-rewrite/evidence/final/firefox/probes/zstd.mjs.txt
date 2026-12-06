@@ -1,8 +1,12 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file>
+// (PLAYWRIGHT_DIR, AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says).
 // What does `route.fetch()` do with the Accept-Encoding of the browser? The probe routes two addresses of the old
 // page, calls `route.fetch()` as it is, and prints the header the browser sent, the encoding of the answer, and
 // whether the body reads as text. Then it calls it the way `fetchReadable` of lib.mjs does (gzip).
 // usage: node zstd.mjs [engine,...]
-import { loadPlaywright, startOracle, fetchReadable } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { loadPlaywright, startOracle, fetchReadable } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
 
 const oracle = await startOracle({ work: "/private/tmp/ff-probe/oracle-work" });
 const pw = loadPlaywright();

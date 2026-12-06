@@ -1,0 +1,161 @@
+--- g_page_a_short_control.mjs
++++ g_page_a_short_fixed.mjs
+@@ -264,6 +264,65 @@
+   return out;
+ }
+
++// Two things of a dialog happen after the call that causes them, and a fixed wait does not cover them on a busy
++// machine. A dialog that opens focuses its control from a timer: 0 ms for the code dialog, 50 ms for the settings
++// dialog. A dialog that closes and gives the focus to nothing (the opener is gone, or the page body had it) keeps
++// the focus on its own hidden control until the next frame of the engine: the rules of HTML move the focus out of
++// a hidden element when the engine updates the rendering, not when the class changes. The timer and the frame are
++// a few ms away on a quiet machine and several hundred ms on a busy one (`tools/browser/README.md`).
++// `afterFrames` waits until the page has run the timers that it had set and has made two frames after them. It
++// gives up after 1.5 s for a page that makes no frames.
++const afterFrames = (page) =>
++  page.evaluate(
++    () =>
++      new Promise((resolve) => {
++        const giveUp = setTimeout(resolve, 1500);
++        setTimeout(() => {
++          requestAnimationFrame(() =>
++            requestAnimationFrame(() => {
++              clearTimeout(giveUp);
++              setTimeout(resolve, 0);
++            }),
++          );
++        }, 0);
++      }),
++  );
++
++// Wait until the dialog that has just opened holds the focus, and then until the frames are done. The timer of the
++// settings dialog is longer than the frames of a quiet engine, so the frames alone do not cover it. A dialog that
++// never takes the focus costs the 3 s here, and the checks that follow report it.
++async function dialogTookFocus(page, name) {
++  const id = DIALOGS[name].id;
++  const holds = () => page.evaluate((id) => document.getElementById(id) !== null && document.getElementById(id).contains(document.activeElement), id);
++  for (let again = 0; again < 120 && !(await holds()); again += 1) await sleep(25);
++  await afterFrames(page);
++}
++
++// Whether a closed dialog still holds the focus. `isOpen` says what a closed dialog is.
++const closedDialogHasFocus = (page) =>
++  page.evaluate((ids) => {
++    const active = document.activeElement;
++    return ids.some((id) => {
++      const el = document.getElementById(id);
++      if (!el || !el.contains(active)) return false;
++      const style = getComputedStyle(el);
++      return style.display === "none" || style.visibility === "hidden" || el.hidden;
++    });
++  }, Object.values(DIALOGS).map((dialog) => dialog.id));
++
++// Wait until the focus has settled: the frames are done, and no closed dialog holds it. A page that never moves the
++// focus out of its closed dialog shows that state for the 3 s, and the read that follows reports it.
++async function focusSettled(page) {
++  await afterFrames(page);
++  for (let again = 0; again < 120 && (await closedDialogHasFocus(page)); again += 1) await sleep(25);
++}
++
++// The label of the focused element, read once the focus has settled.
++async function activeLabel(page) {
++  await focusSettled(page);
++  return page.evaluate(() => window.__label(document.activeElement));
++}
++
+ const imageCount = (page) => page.evaluate(() => document.querySelectorAll("#image-previews .image-preview-item").length);
+
+ async function ensureImage(page, png) {
+@@ -282,6 +341,7 @@
+   if (dialog.press) await page.keyboard.press(dialog.press);
+   else await page.click(dialog.opener);
+   await sleep(0);
++  await dialogTookFocus(page, name);
+   return isOpen(page, dialog.id);
+ }
+
+@@ -313,8 +373,9 @@
+   rec.chooser = 0;
+ }
+
+-const observe = (page, rec) =>
+-  page.evaluate(
++const observe = async (page, rec) => {
++  await focusSettled(page);
++  return page.evaluate(
+     (rec) => ({
+       submits: rec.submits,
+       chooser: rec.chooser,
+@@ -325,6 +386,7 @@
+     }),
+     { submits: rec.submits, chooser: rec.chooser },
+   );
++};
+
+ // ---- GPA-01: the keys behind a dialog ---------------------------------------------------------
+
+@@ -438,12 +500,12 @@
+             const spec = { key: keyName === "Mod+Enter" ? "Enter" : keyName, keyCode: mark.keyCode, isComposing: mark.isComposing, meta: keyName === "Mod+Enter" };
+             const marked = await fire(page, spec);
+             await sleep(250);
+-            const state = { open: await isOpen(page, DIALOGS[dialog].id), box: await answerBox(page), active: await page.evaluate(() => window.__label(document.activeElement)) };
++            const state = { open: await isOpen(page, DIALOGS[dialog].id), box: await answerBox(page), active: await activeLabel(page) };
+             const text = dialog === "code" ? await page.inputValue("#code-paste-textarea") : null;
+             // The same key with no mark does the work of the key, so the mark is what held it back.
+             const control = await fire(page, { key: spec.key, keyCode: PLAIN[spec.key], isComposing: false, meta: spec.meta });
+             await sleep(0);
+-            const after = { open: await isOpen(page, DIALOGS[dialog].id), box: await answerBox(page), active: await page.evaluate(() => window.__label(document.activeElement)) };
++            const after = { open: await isOpen(page, DIALOGS[dialog].id), box: await answerBox(page), active: await activeLabel(page) };
+             await closeAll(page);
+             return { marked, state, text, control, after };
+           });
+@@ -486,6 +548,7 @@
+ const openByScript = async (page, name) => {
+   await page.evaluate((selector) => document.querySelector(selector).click(), DIALOGS[name].opener);
+   await sleep(0);
++  await dialogTookFocus(page, name);
+ };
+
+ const CLOSERS = {
+@@ -511,7 +574,7 @@
+           const during = await isOpen(page, DIALOGS[dialog].id);
+           await CLOSERS[closer](page, dialog);
+           await sleep(0);
+-          const state = { opener, during, closed: !(await isOpen(page, DIALOGS[dialog].id)), active: await page.evaluate(() => window.__label(document.activeElement)) };
++          const state = { opener, during, closed: !(await isOpen(page, DIALOGS[dialog].id)), active: await activeLabel(page) };
+           await removeOpener(page, "gpa-opener");
+           await closeAll(page);
+           return state;
+@@ -532,7 +595,7 @@
+         await removeOpener(page, "gpa-opener");
+         await page.keyboard.press("Escape");
+         await sleep(0);
+-        const active = await page.evaluate(() => window.__label(document.activeElement));
++        const active = await activeLabel(page);
+         await closeAll(page);
+         return { active };
+       });
+@@ -549,13 +612,13 @@
+         await openByScript(page, dialog);
+         await page.keyboard.press("Escape");
+         await sleep(0);
+-        const back = await page.evaluate(() => window.__label(document.activeElement));
++        const back = await activeLabel(page);
+         await removeOpener(page, "gpa-first");
+         const second = await addOpener(page, "gpa-second");
+         await openByScript(page, dialog);
+         await page.keyboard.press("Escape");
+         await sleep(0);
+-        const again = await page.evaluate(() => window.__label(document.activeElement));
++        const again = await activeLabel(page);
+         await removeOpener(page, "gpa-second");
+         await closeAll(page);
+         return { first, back, second, again };
+@@ -873,7 +936,6 @@
+ // ---- GPA-08: the help sheet -----------------------------------------------------------------------
+
+ const helpOpen = (page) => page.evaluate((id) => document.getElementById(id) !== null, OVERLAY);
+-const activeLabel = (page) => page.evaluate(() => window.__label(document.activeElement));
+
+ async function helpSection(E, browser, running) {
+   const open = await openBoth(browser, running, { variant: "mac" });

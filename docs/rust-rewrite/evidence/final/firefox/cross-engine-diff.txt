@@ -1,158 +1,174 @@
-The check lines of the final Chromium log and the final Firefox log of each script, compared one by one with tools of this round (xdiff.py:
-a line is keyed by its row and name, and a check that compared far less in one engine is flagged).
-'keys' counts the distinct checks of each log; ONLY-A lines exist in Chromium only, ONLY-B lines in Firefox only; VERDICT lines pass in one engine
-and fail in the other; ZERO, BOOL and EMPTYB lines are details that differ between the engines. Every flagged line is explained in the README
-of tools/browser/ (the Firefox section) or is a check that runs in one engine only. The tool cannot see a check that does nothing in all three engines.
-
-######## g_page_a
-keys: a=231 b=231 only_a=0 only_b=0
-BOOL    ('GPA-04', 'template page, image: the view marks nothing inert, and closes'): a=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1" | b=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1"
-BOOL    ('GPA-04', 'synthetic page, image: the view marks nothing inert, and closes'): a=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1" | b=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1"
-BOOL    ('GPA-04', 'outside page, image: the view marks nothing inert, and closes'): a=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1" | b=({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.container > div.header","div.container > div.header > h1"
-flagged 3
-
-######## g_page_b
-keys: a=103 b=103 only_a=0 only_b=0
-flagged 0
-
-######## g_page_c
-keys: a=65 b=65 only_a=0 only_b=0
-flagged 0
-
-######## s10_theme
-keys: a=178 b=178 only_a=2 only_b=2
-flagged 0
-ONLY-A ('A-06', 'the Rust page: every paint that the engine reports (2) was made with the dark theme')
-ONLY-A ('A-06', 'the old page: every paint that the engine reports (2) was made with the dark theme')
-ONLY-B ('A-06', 'the Rust page: every paint that the engine reports (1) was made with the dark theme')
-ONLY-B ('A-06', 'the old page: every paint that the engine reports (1) was made with the dark theme')
-
-######## s11_story
-keys: a=77 b=77 only_a=0 only_b=0
-flagged 0
-
-######## s12_pages
-keys: a=153 b=153 only_a=0 only_b=0
-EMPTYB  ('J-03', 'en not-found page: the Rust page prints no console error, warning or page error that the old page does not'): a=(old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new ["error: Failed to load resource: the server responded with  | b=(old [], new [])
-EMPTYB  ('J-03', 'zh-CN not-found page: the Rust page prints no console error, warning or page error that the old page does not'): a=(old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new ["error: Failed to load resource: the server responded with  | b=(old [], new [])
-EMPTYB  ('J-03', 'zh-TW not-found page: the Rust page prints no console error, warning or page error that the old page does not'): a=(old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new ["error: Failed to load resource: the server responded with  | b=(old [], new [])
-flagged 3
-
-######## s13_a11y
-keys: a=24 b=24 only_a=4 only_b=4
-flagged 0
-ONLY-A ('K-05', 'the waiting page: both walks end the same way (left the page)')
-ONLY-A ('K-05', 'one task: both walks end the same way (left the page)')
-ONLY-A ('K-05', 'three tasks: both walks end the same way (left the page)')
-ONLY-A ('K-05', 'the open settings dialog: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (25 stops)')
-ONLY-B ('K-05', 'the waiting page: both walks end the same way (came back)')
-ONLY-B ('K-05', 'one task: both walks end the same way (came back)')
-ONLY-B ('K-05', 'three tasks: both walks end the same way (came back)')
-ONLY-B ('K-05', 'the open settings dialog: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (26 stops)')
+The check lines of the final log of each script in two engines (a = chromium, b = firefox), compared one by one by xdiff.py.
+A line is keyed by its row and name. The tool flags a verdict that differs, a check that exists in one log only, and a detail that differs in a way that could hide an empty comparison.
+Every flagged line has to match a rule of the tool, and the rule checks the facts that its reason relies on in the two logs and in the script. An unexplained line ends the run with status 1.
+The tool cannot see a check that does nothing in all engines.
 
 ######## s1_foundation
-keys: a=67 b=67 only_a=1 only_b=1
-flagged 0
-ONLY-A ('S1-diff', 'switch to zh-CN: 184 of 186 translated slots are identical in the old page and the Rust page')
-ONLY-B ('S1-diff', 'switch to zh-CN: 183 of 186 translated slots are identical in the old page and the Rust page')
+keys: a=67 b=67 only_a=3 only_b=3
+ONLY-A  ('S1-diff', 'switch to zh-CN: 184 of 186 translated slots are identical in the old page and the Rust page') <-> 'switch to zh-CN: 183 of 186 translated slots are identical in the old page and the Rust page'
+  explained: The slots that the old scripts rewrite after a switch are the fixed set of the script (REWRITTEN_LATER and WRITTEN_AT_START). Whether the title of the config button is rewritten at the moment of the snapshot depends on when the answer of the editor detection arrives, so the count of identical slots is 183 or 184 in any language, in any engine.
+ONLY-A  ('S1-diff', 'switch to zh-TW: 184 of 186 translated slots are identical in the old page and the Rust page') <-> 'switch to zh-TW: 183 of 186 translated slots are identical in the old page and the Rust page'
+  explained: The slots that the old scripts rewrite after a switch are the fixed set of the script (REWRITTEN_LATER and WRITTEN_AT_START). Whether the title of the config button is rewritten at the moment of the snapshot depends on when the answer of the editor detection arrives, so the count of identical slots is 183 or 184 in any language, in any engine.
+ONLY-A  ('S1-diff', 'switch to en: 183 of 186 translated slots are identical in the old page and the Rust page') <-> 'switch to en: 184 of 186 translated slots are identical in the old page and the Rust page'
+  explained: The slots that the old scripts rewrite after a switch are the fixed set of the script (REWRITTEN_LATER and WRITTEN_AT_START). Whether the title of the config button is rewritten at the moment of the snapshot depends on when the answer of the editor detection arrives, so the count of identical slots is 183 or 184 in any language, in any engine.
+flagged 3, explained 3, unexplained 0
 
 ######## s1b_server
-keys: a=85 b=85 only_a=9 only_b=9
-flagged 0
-ONLY-A ('S1b-page', 'en: boot.js comes as br')
-ONLY-A ('S1b-page', 'en: app.js comes as br')
-ONLY-A ('S1b-page', 'en: app_bg.wasm comes as br')
-ONLY-A ('S1b-page', 'zh-CN: boot.js comes as br')
-ONLY-A ('S1b-page', 'zh-CN: app.js comes as br')
-ONLY-A ('S1b-page', 'zh-CN: app_bg.wasm comes as br')
-ONLY-A ('S1b-page', 'zh-TW: boot.js comes as br')
-ONLY-A ('S1b-page', 'zh-TW: app.js comes as br')
-ONLY-A ('S1b-page', 'zh-TW: app_bg.wasm comes as br')
-ONLY-B ('S1b-page', 'en: boot.js comes as br or gzip')
-ONLY-B ('S1b-page', 'en: app.js comes as br or gzip')
-ONLY-B ('S1b-page', 'en: app_bg.wasm comes as br or gzip')
-ONLY-B ('S1b-page', 'zh-CN: boot.js comes as br or gzip')
-ONLY-B ('S1b-page', 'zh-CN: app.js comes as br or gzip')
-ONLY-B ('S1b-page', 'zh-CN: app_bg.wasm comes as br or gzip')
-ONLY-B ('S1b-page', 'zh-TW: boot.js comes as br or gzip')
-ONLY-B ('S1b-page', 'zh-TW: app.js comes as br or gzip')
-ONLY-B ('S1b-page', 'zh-TW: app_bg.wasm comes as br or gzip')
+keys: a=85 b=85 only_a=0 only_b=0
+flagged 0, explained 0, unexplained 0
 
 ######## s2_live
 keys: a=45 b=45 only_a=0 only_b=0
-ZERO    ('H-12', 'a full list read follows the first open after the restart'): a=({"rust":0,"old":1}) | b=({"rust":1,"old":1})
-flagged 1
+ZERO    ('H-12', 'a full list read follows the first open after the restart'): a=(({"rust":2,"old":0})) | b=(({"rust":5,"old":25}))
+  explained: The values are the milliseconds between the open of the event stream and the read of the list. 0 is the same millisecond. The check bounds each value between -20 and 900 ms.
+flagged 1, explained 1, unexplained 0
 
 ######## s3_tabs
 keys: a=31 b=31 only_a=0 only_b=0
-flagged 0
+flagged 0, explained 0, unexplained 0
 
 ######## s4_submit
 keys: a=168 b=164 only_a=4 only_b=0
-flagged 0
-ONLY-A ('D-19', 'an Enter during a composition sends nothing, and after the commit it sends once')
-ONLY-A ('D-19', 'the Enter of the open composition has isComposing true and sends nothing')
-ONLY-A ('D-19', 'after the commit Enter sends the text once and clears the box')
-ONLY-A ('S4-ime', 'no page error on the Rust page')
+ONLY-A  ('D-19', 'an Enter during a composition sends nothing, and after the commit it sends once')
+  explained: The IME scenario uses the DevTools protocol, so the script runs it in Chromium only.
+ONLY-A  ('D-19', 'the Enter of the open composition has isComposing true and sends nothing')
+  explained: The IME scenario uses the DevTools protocol, so the script runs it in Chromium only.
+ONLY-A  ('D-19', 'after the commit Enter sends the text once and clears the box')
+  explained: The IME scenario uses the DevTools protocol, so the script runs it in Chromium only.
+ONLY-A  ('S4-ime', 'no page error on the Rust page')
+  explained: The IME scenario uses the DevTools protocol, so the script runs it in Chromium only.
+flagged 4, explained 4, unexplained 0
 
 ######## s5_composer
 keys: a=379 b=374 only_a=5 only_b=0
-BOOL    ('D-30', 'Insert with only spaces keeps the dialog open'): a=({"toast":"Type some code first","show":true,"hidden":false,"hintKey":"status.clipboardDenied","hintText":"The browser blocked clipboard access. Paste your code | b=({"toast":"Type some code first","show":true,"hidden":false,"hintKey":"status.clipboardDenied","hintText":"The browser blocked clipboard access. Paste your code
-ZERO    ('D-25', 'Home with the list open does what it does in the old page'): a=(closed, 0 rows, selected -1, "/re" caret 0-0) | b=(open, 2 rows, selected 0, "/re" caret 3-3)
-flagged 2
-ONLY-A ('D-29', 'Alt+C with permission reads the real clipboard')
-ONLY-A ('D-26', '(Chromium, Input.imeSetComposition) a composition of /de opens and filters the list')
-ONLY-A ('D-26', '(Chromium) Enter during a real composition inserts no item')
-ONLY-A ('D-26', '(Chromium) the list filters again as the composition changes')
-ONLY-A ('D-26', '(Chromium) committing the composition')
+BOOL    ('D-30', 'Insert with only spaces keeps the dialog open'): a=(({"toast":"Type some code first","show":true,"hidden":false,"hintKey":"status.clipboardDenied","hintText":"The) | b=(({"toast":"Type some code first","show":true,"hidden":false,"hintKey":"status.clipboardDenied","hintText":"The)
+  explained: The detail lists the `input` events of the page. Chromium writes more identical neighbours for the same actions. Folded, the lists are the same.
+ZERO    ('D-25', 'Home with the list open does what it does in the old page'): a=((closed, 0 rows, selected -1, "/re" caret 0-0)) | b=((open, 2 rows, selected 0, "/re" caret 3-3))
+  explained: Home does not move the caret of a box on a Mac in Firefox (probe: home), so the list stays open and the caret stays at the end. The old page and the Rust page agree in each engine.
+ONLY-A  ('D-29', 'Alt+C with permission reads the real clipboard')
+  explained: The scenario needs a Chromium call (Input.imeSetComposition, or a clipboard permission that only Chromium grants), so the script runs it in Chromium only.
+ONLY-A  ('D-26', '(Chromium, Input.imeSetComposition) a composition of /de opens and filters the list')
+  explained: The scenario needs a Chromium call (Input.imeSetComposition, or a clipboard permission that only Chromium grants), so the script runs it in Chromium only.
+ONLY-A  ('D-26', '(Chromium) Enter during a real composition inserts no item')
+  explained: The scenario needs a Chromium call (Input.imeSetComposition, or a clipboard permission that only Chromium grants), so the script runs it in Chromium only.
+ONLY-A  ('D-26', '(Chromium) the list filters again as the composition changes')
+  explained: The scenario needs a Chromium call (Input.imeSetComposition, or a clipboard permission that only Chromium grants), so the script runs it in Chromium only.
+ONLY-A  ('D-26', '(Chromium) committing the composition')
+  explained: The scenario needs a Chromium call (Input.imeSetComposition, or a clipboard permission that only Chromium grants), so the script runs it in Chromium only.
+flagged 7, explained 7, unexplained 0
 
 ######## s6_images
 keys: a=178 b=181 only_a=10 only_b=13
-BOOL    ('D-12', 'alpha-png: both pages agree on whether the file went up as it was picked'): a=(old true, new true) | b=(old false, new false)
-BOOL    ('D-14', 'modal: opened is the same'): a=({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":"small.jpg (7.84 KB)","focus":"button.image-modal-c | b=({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":"small.jpg (10.33 KB)","focus":"button.image-modal-
-BOOL    ('D-14', 'modal: afterEscape is the same'): a=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"small.jpg (7.84 KB)","focus":"body"},"new":{"cls":"ima | b=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"small.jpg (10.33 KB)","focus":"body"},"new":{"cls":"im
-BOOL    ('D-14', 'modal: second is the same'): a=({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"alpha.png","caption":"alpha.png (1,186.38 KB)","focus":"button.image-mod | b=({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"alpha.png","caption":"alpha.png (640.97 KB)","focus":"button.image-modal
-BOOL    ('D-14', 'modal: afterBackground is the same'): a=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"alpha.png","caption":"alpha.png (1,186.38 KB)","focus":"body"},"new":{"cls": | b=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"alpha.png","caption":"alpha.png (640.97 KB)","focus":"body"},"new":{"cls":"i
-BOOL    ('D-14', 'modal: afterClose is the same'): a=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"small.jpg (7.84 KB)","focus":"body"},"new":{"cls":"ima | b=({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"small.jpg (10.33 KB)","focus":"body"},"new":{"cls":"im
-BOOL    ('D-14', 'a click on a thumbnail opens the view with a picture and a caption'): a=({"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":"small.jpg (7.84 KB)","focus":"button.image-modal-close"}) | b=({"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":"small.jpg (10.33 KB)","focus":"button.image-modal-close"}
-flagged 7
-ONLY-A ('D-09', 'photo-small: the size is in the same class (8026 against 8026 bytes)')
-ONLY-A ('D-12', 'photo-wide: the size is in the same class (15586 against 15586 bytes)')
-ONLY-A ('D-12', 'noise-3mb: the size is in the same class (836604 against 836604 bytes)')
-ONLY-A ('D-12', 'noise-6mb: the size is in the same class (449346 against 449346 bytes)')
-ONLY-A ('D-12', 'alpha-png: the size is in the same class (1214854 against 1214854 bytes)')
-ONLY-A ('D-12', 'opaque-png: the size is in the same class (7564 against 7564 bytes)')
-ONLY-A ('D-12', 'webp: the size is in the same class (19924 against 19924 bytes)')
-ONLY-A ('D-12', 'tiny-png: the size is in the same class (640 against 640 bytes)')
-ONLY-A ('D-12', 'bmp: the size is in the same class (873 against 873 bytes)')
-ONLY-A ('D-12', 'rotated-jpeg: the size is in the same class (16234 against 16234 bytes)')
-ONLY-B ('D-09', 'photo-small: the size is in the same class (10574 against 10574 bytes)')
-ONLY-B ('D-12', 'photo-wide: the size is in the same class (24167 against 24167 bytes)')
-ONLY-B ('D-12', 'noise-3mb: the size is in the same class (870588 against 870588 bytes)')
-ONLY-B ('D-12', 'noise-6mb: the size is in the same class (449314 against 449314 bytes)')
-ONLY-B ('D-12', 'alpha-png: the size is in the same class (656355 against 656355 bytes)')
-ONLY-B ('D-12', 'alpha-png: the old page sends the bytes of the file it holds (the capture of the route)')
-ONLY-B ('D-12', 'opaque-png: the size is in the same class (7092 against 7092 bytes)')
-ONLY-B ('D-12', 'webp: the size is in the same class (19444 against 19444 bytes)')
-ONLY-B ('D-12', 'gif: the old page sends the bytes of the file it holds (the capture of the route)')
-ONLY-B ('D-12', 'tiny-png: the size is in the same class (638 against 638 bytes)')
-ONLY-B ('D-12', 'tiny-png: the old page sends the bytes of the file it holds (the capture of the route)')
-ONLY-B ('D-12', 'bmp: the size is in the same class (748 against 748 bytes)')
-ONLY-B ('D-12', 'rotated-jpeg: the size is in the same class (24753 against 24753 bytes)')
+BOOL    ('D-12', 'alpha-png: both pages agree on whether the file went up as it was picked'): a=((old true, new true)) | b=((old false, new false))
+  explained: A page keeps the original file when the encoded one is not smaller. The encoders of the engines give different sizes, so the original goes up in one engine and the encoded file in the other. Both pages agree in each engine.
+BOOL    ('D-14', 'modal: opened is the same'): a=(({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":") | b=(({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":")
+  explained: The caption of the picture view holds the size of the encoded file in KB, which differs between the engines. Both pages agree in each engine.
+BOOL    ('D-14', 'modal: afterEscape is the same'): a=(({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"smal) | b=(({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"smal)
+  explained: The caption of the picture view holds the size of the encoded file in KB, which differs between the engines. Both pages agree in each engine.
+BOOL    ('D-14', 'modal: second is the same'): a=(({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"alpha.png","caption":") | b=(({"old":{"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"alpha.png","caption":")
+  explained: The caption of the picture view holds the size of the encoded file in KB, which differs between the engines. Both pages agree in each engine.
+BOOL    ('D-14', 'modal: afterBackground is the same'): a=(({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"alpha.png","caption":"alph) | b=(({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"alpha.png","caption":"alph)
+  explained: The caption of the picture view holds the size of the encoded file in KB, which differs between the engines. Both pages agree in each engine.
+BOOL    ('D-14', 'modal: afterClose is the same'): a=(({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"smal) | b=(({"old":{"cls":"image-modal","shown":false,"hidden":true,"imageIsBlob":false,"alt":"small.jpg","caption":"smal)
+  explained: The caption of the picture view holds the size of the encoded file in KB, which differs between the engines. Both pages agree in each engine.
+BOOL    ('D-14', 'a click on a thumbnail opens the view with a picture and a caption'): a=(({"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":"small.j) | b=(({"cls":"image-modal show","shown":true,"hidden":false,"imageIsBlob":true,"alt":"small.jpg","caption":"small.j)
+  explained: The caption of the picture view holds the size of the encoded file in KB, which differs between the engines. Both pages agree in each engine.
+ONLY-A  ('D-09', 'photo-small: the size is in the same class (8026 against 8026 bytes)') <-> 'photo-small: the size is in the same class (10574 against 10574 bytes)'
+  explained: The name holds the size of the file that goes up. The encoder of the engine decides the size, and both pages encode the same picture in the same engine, so both sizes in a name are equal.
+ONLY-A  ('D-12', 'photo-wide: the size is in the same class (15586 against 15586 bytes)') <-> 'photo-wide: the size is in the same class (24167 against 24167 bytes)'
+  explained: The name holds the size of the file that goes up. The encoder of the engine decides the size, and both pages encode the same picture in the same engine, so both sizes in a name are equal.
+ONLY-A  ('D-12', 'noise-3mb: the size is in the same class (836883 against 836883 bytes)') <-> 'noise-3mb: the size is in the same class (870843 against 870843 bytes)'
+  explained: The name holds the size of the file that goes up. The encoder of the engine decides the size, and both pages encode the same picture in the same engine, so both sizes in a name are equal.
+ONLY-A  ('D-12', 'noise-6mb: the size is in the same class (449112 against 449112 bytes)') <-> 'noise-6mb: the size is in the same class (449360 against 449360 bytes)'
+  explained: The name holds the size of the file that goes up. The encoder of the engine decides the size, and both pages encode the same picture in the same engine, so both sizes in a name are equal.
+ONLY-A  ('D-12', 'alpha-png: the size is in the same class (1214854 against 1214854 bytes)') <-> 'alpha-png: the size is in the same class (656355 against 656355 bytes)'
+  explained: The name holds the size of the file that goes up. The encoder of the engine decides the size, and both pages encode the same picture in the same engine, so both sizes in a name are equal.
+ONLY-A  ('D-12', 'opaque-png: the size is in the same class (7564 against 7564 bytes)') <-> 'opaque-png: the size is in the same class (7092 against 7092 bytes)'
+  explained: The name holds the size of the file that goes up. The encoder of the engine decides the size, and both pages encode the same picture in the same engine, so both sizes in a name are equal.
+ONLY-A  ('D-12', 'webp: the size is in the same class (19924 against 19924 bytes)') <-> 'webp: the size is in the same class (19444 against 19444 bytes)'
+  explained: The name holds the size of the file that goes up. The encoder of the engine decides the size, and both pages encode the same picture in the same engine, so both sizes in a name are equal.
+ONLY-A  ('D-12', 'tiny-png: the size is in the same class (641 against 641 bytes)') <-> 'tiny-png: the size is in the same class (636 against 636 bytes)'
+  explained: The name holds the size of the file that goes up. The encoder of the engine decides the size, and both pages encode the same picture in the same engine, so both sizes in a name are equal.
+ONLY-A  ('D-12', 'bmp: the size is in the same class (873 against 873 bytes)') <-> 'bmp: the size is in the same class (748 against 748 bytes)'
+  explained: The name holds the size of the file that goes up. The encoder of the engine decides the size, and both pages encode the same picture in the same engine, so both sizes in a name are equal.
+ONLY-A  ('D-12', 'rotated-jpeg: the size is in the same class (16234 against 16234 bytes)') <-> 'rotated-jpeg: the size is in the same class (24753 against 24753 bytes)'
+  explained: The name holds the size of the file that goes up. The encoder of the engine decides the size, and both pages encode the same picture in the same engine, so both sizes in a name are equal.
+ONLY-B  ('D-12', 'alpha-png: the old page sends the bytes of the file it holds (the capture of the route)')
+  explained: Chromium skips the capture for a file that is backed by the disk and logs the skip. Firefox does not get such a file and runs the check.
+ONLY-B  ('D-12', 'gif: the old page sends the bytes of the file it holds (the capture of the route)')
+  explained: Chromium skips the capture for a file that is backed by the disk and logs the skip. Firefox does not get such a file and runs the check.
+ONLY-B  ('D-12', 'tiny-png: the old page sends the bytes of the file it holds (the capture of the route)')
+  explained: Chromium skips the capture for a file that is backed by the disk and logs the skip. Firefox does not get such a file and runs the check.
+flagged 20, explained 20, unexplained 0
 
 ######## s7_render
 keys: a=98 b=98 only_a=0 only_b=0
-flagged 0
+flagged 0, explained 0, unexplained 0
 
 ######## s8_notify
 keys: a=372 b=372 only_a=2 only_b=2
-flagged 0
-ONLY-A ('H-04', 'old page: the page comes back by itself when the network returns (811 ms)')
-ONLY-A ('H-04', 'Rust page: the page comes back by itself when the network returns (812 ms)')
-ONLY-B ('H-04', 'old page: the page comes back by itself when the network returns (2845 ms)')
-ONLY-B ('H-04', 'Rust page: the page comes back by itself when the network returns (2836 ms)')
+ONLY-A  ('H-04', 'old page: the page comes back by itself when the network returns (824 ms)') <-> 'old page: the page comes back by itself when the network returns (2899 ms)'
+  explained: The name holds the milliseconds until the page came back, which differ between the engines.
+ONLY-A  ('H-04', 'Rust page: the page comes back by itself when the network returns (821 ms)') <-> 'Rust page: the page comes back by itself when the network returns (2889 ms)'
+  explained: The name holds the milliseconds until the page came back, which differ between the engines.
+flagged 2, explained 2, unexplained 0
 
 ######## s9_settings
 keys: a=342 b=341 only_a=1 only_b=0
-flagged 0
-ONLY-A ('F-12', 'faults-bark: the test gets a JSON null')
+ONLY-A  ('F-12', 'faults-bark: the test gets a JSON null')
+  explained: The script leaves the JSON null case out in Firefox and WebKit, since the text of the TypeError is the engine's own.
+flagged 1, explained 1, unexplained 0
+
+######## s10_theme
+keys: a=178 b=178 only_a=2 only_b=2
+ONLY-A  ('A-06', 'the Rust page: every paint that the engine reports (2) was made with the dark theme') <-> 'the Rust page: every paint that the engine reports (1) was made with the dark theme'
+  explained: The number in the name is the number of paints that the engine reports. Chromium reports first-paint and first-contentful-paint, Firefox first-contentful-paint only. The line `both pages report the same paints` of each log lists them.
+ONLY-A  ('A-06', 'the old page: every paint that the engine reports (2) was made with the dark theme') <-> 'the old page: every paint that the engine reports (1) was made with the dark theme'
+  explained: The number in the name is the number of paints that the engine reports. Chromium reports first-paint and first-contentful-paint, Firefox first-contentful-paint only. The line `both pages report the same paints` of each log lists them.
+flagged 2, explained 2, unexplained 0
+
+######## s11_story
+keys: a=77 b=77 only_a=0 only_b=0
+flagged 0, explained 0, unexplained 0
+
+######## s12_pages
+keys: a=153 b=153 only_a=0 only_b=0
+EMPTYB  ('J-03', 'en not-found page: the Rust page prints no console error, warning or page error that the old page does not'): a=((old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new ["error: F) | b=((old [], new []))
+  explained: Chromium writes a console error for each 404 answer, on the old page and on the Rust page alike, and Firefox writes none, so its two lists are empty. The two pages agree in each engine.
+EMPTYB  ('J-03', 'zh-CN not-found page: the Rust page prints no console error, warning or page error that the old page does not'): a=((old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new ["error: F) | b=((old [], new []))
+  explained: Chromium writes a console error for each 404 answer, on the old page and on the Rust page alike, and Firefox writes none, so its two lists are empty. The two pages agree in each engine.
+EMPTYB  ('J-03', 'zh-TW not-found page: the Rust page prints no console error, warning or page error that the old page does not'): a=((old ["error: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"], new ["error: F) | b=((old [], new []))
+  explained: Chromium writes a console error for each 404 answer, on the old page and on the Rust page alike, and Firefox writes none, so its two lists are empty. The two pages agree in each engine.
+flagged 3, explained 3, unexplained 0
+
+######## s13_a11y
+keys: a=24 b=24 only_a=4 only_b=4
+ONLY-A  ('K-05', 'the waiting page: both walks end the same way (left the page)') <-> 'the waiting page: both walks end the same way (came back)'
+  explained: The Tab walk leaves the page in Chromium and comes back to the page in Firefox. The check compares the old page with the Rust page in the same engine, and both pages end in the same place.
+ONLY-A  ('K-05', 'one task: both walks end the same way (left the page)') <-> 'one task: both walks end the same way (came back)'
+  explained: The Tab walk leaves the page in Chromium and comes back to the page in Firefox. The check compares the old page with the Rust page in the same engine, and both pages end in the same place.
+ONLY-A  ('K-05', 'three tasks: both walks end the same way (left the page)') <-> 'three tasks: both walks end the same way (came back)'
+  explained: The Tab walk leaves the page in Chromium and comes back to the page in Firefox. The check compares the old page with the Rust page in the same engine, and both pages end in the same place.
+ONLY-A  ('K-05', 'the open settings dialog: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (25 stops)') <-> 'the open settings dialog: the Tab walk visits the same elements in the same order, with the same role, name and aria-* (26 stops)'
+  explained: Firefox makes one more Tab stop in the dialog, a scroller that is named by its text (README of tools/browser, Firefox, smaller things). The old page and the Rust page agree on the count in each engine.
+flagged 4, explained 4, unexplained 0
+
+######## g_page_a
+keys: a=231 b=231 only_a=0 only_b=0
+BOOL    ('GPA-04', 'template page, image: the view marks nothing inert, and closes'): a=(({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.contain) | b=(({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.contain)
+  explained: The reachable lists hold one more element in Firefox, the `path` of the icon in #notification-permission-status, and the ids of the countdown carry the time of the run. The check asks for no inert mark, which both lists lack.
+BOOL    ('GPA-04', 'synthetic page, image: the view marks nothing inert, and closes'): a=(({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.contain) | b=(({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.contain)
+  explained: The reachable lists hold one more element in Firefox, the `path` of the icon in #notification-permission-status, and the ids of the countdown carry the time of the run. The check asks for no inert mark, which both lists lack.
+BOOL    ('GPA-04', 'outside page, image: the view marks nothing inert, and closes'): a=(({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.contain) | b=(({"shown":true,"report":{"dialogInert":false,"blockedPath":[],"insideDialogInert":[],"reachable":["div.contain)
+  explained: The reachable lists hold one more element in Firefox, the `path` of the icon in #notification-permission-status, and the ids of the countdown carry the time of the run. The check asks for no inert mark, which both lists lack.
+flagged 3, explained 3, unexplained 0
+
+######## g_page_b
+keys: a=104 b=104 only_a=0 only_b=0
+flagged 0, explained 0, unexplained 0
+
+######## g_page_c
+keys: a=65 b=65 only_a=0 only_b=0
+flagged 0, explained 0, unexplained 0
+
+total: explained 50, unexplained 0

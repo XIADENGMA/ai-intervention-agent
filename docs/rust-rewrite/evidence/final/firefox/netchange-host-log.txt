@@ -1,0 +1,114 @@
+The lines of `configd` about a network change on the Mac that ran the tests (a Wi-Fi interface, DHCP lease renewed about every half hour).
+Part 1 is a `log show --style compact --predicate 'process == "configd" AND (eventMessage CONTAINS "network changed" OR eventMessage CONTAINS "link status active" OR eventMessage CONTAINS "link ACTIVE")'` over the evening of Dec 5.
+A repeat of that command later no longer returned the four lines of 16:38:11, because the unified log had dropped them, so this file is the record.
+Part 2 is a `log stream --style compact` with the same predicate, which ran from 00:48 on Dec 6 to the end of the round.
+An event is a group of lines within a few seconds. Times are local (CST).
+
+## Part 1
+
+Timestamp               Ty Process[PID:TID]
+2026-12-05 16:38:11.452 Df configd[559:59692b9] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 16:38:11.531 Df configd[559:59692bb] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 16:38:11.598 Df configd[559:596d772] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 16:38:11.865 Df configd[559:59692b9] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 17:08:18.448 Df configd[559:5a4dd34] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 17:08:18.544 Df configd[559:5a4dd34] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 17:08:18.568 Df configd[559:5a4dd33] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 17:08:19.027 Df configd[559:5a4dd33] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 17:38:28.461 Df configd[559:5a6c403] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 17:38:28.547 Df configd[559:5a6c403] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 17:38:28.601 Df configd[559:5a6c616] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 17:38:29.133 Df configd[559:5a6c403] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 18:08:30.254 Df configd[559:5a845a9] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 18:08:30.336 Df configd[559:5a845a9] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 18:08:30.413 Df configd[559:5a842e4] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 18:08:30.778 Df configd[559:5a842e4] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 18:38:27.300 Df configd[559:5ade9a9] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 18:38:27.378 Df configd[559:5adfb24] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 18:38:27.477 Df configd[559:5ade9a9] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 18:38:27.841 Df configd[559:5ae06ad] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 19:08:03.961 Df configd[559:5b97303] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 19:08:04.045 Df configd[559:5b97303] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 19:08:04.106 Df configd[559:5b9559e] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 19:08:04.310 Df configd[559:5b97303] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 19:38:10.970 Df configd[559:5bf0847] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 19:38:11.048 Df configd[559:5bf0848] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 19:38:11.096 Df configd[559:5bf0636] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 19:38:11.214 Df configd[559:5bf0a8e] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 19:56:47.353 Df configd[559:5c38f89] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 19:56:47.442 Df configd[559:5c38f8b] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 19:56:47.502 Df configd[559:5c38f8a] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 19:56:47.870 Df configd[559:5c38f89] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 20:23:06.877 Df configd[559:5cba140] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 20:23:06.961 Df configd[559:5cba140] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 20:23:07.024 Df configd[559:5cba862] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 20:23:07.260 Df configd[559:5cba862] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 20:54:24.744 Df configd[559:5d5e35e] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 20:54:24.835 Df configd[559:5d5e35f] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 20:54:24.914 Df configd[559:5d5e35e] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 20:54:24.981 Df configd[559:5d5e35f] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 21:25:26.795 Df configd[559:5e1b027] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 21:25:26.878 Df configd[559:5e1b027] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 21:25:26.925 Df configd[559:5e1b028] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 21:25:27.025 Df configd[559:5e1e234] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 21:56:47.126 Df configd[559:5efb3b3] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 21:56:47.203 Df configd[559:5efb9ab] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 21:56:47.248 Df configd[559:5efb3b3] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 21:56:47.443 Df configd[559:5efb3b3] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 22:28:06.174 Df configd[559:5fa26b4] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 22:28:06.275 Df configd[559:5fa2b38] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 22:28:06.332 Df configd[559:5fa26b4] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 22:28:06.866 Df configd[559:5fa26b4] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 22:59:23.556 Df configd[559:6022927] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 22:59:23.661 Df configd[559:6022929] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 22:59:23.708 Df configd[559:6022927] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 22:59:23.880 Df configd[559:602317f] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-05 23:30:25.295 Df configd[559:6042d3e] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-05 23:30:25.378 Df configd[559:6042d3d] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-05 23:30:25.449 Df configd[559:6042d3e] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-05 23:30:25.874 Df configd[559:6042d3e] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-06 00:01:43.886 Df configd[559:608bc15] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-06 00:01:43.961 Df configd[559:608bdd0] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-06 00:01:44.001 Df configd[559:608bc15] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-06 00:01:48.595 Df configd[559:608bdd6] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-06 00:33:03.721 Df configd[559:609f158] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-06 00:33:03.851 Df configd[559:609f158] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-06 00:33:03.898 Df configd[559:609f157] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-06 00:33:04.475 Df configd[559:609f326] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+
+## Part 2
+
+Filtering the log data using "process == "configd" AND (composedMessage CONTAINS "network changed" OR composedMessage CONTAINS "link status active" OR composedMessage CONTAINS "link ACTIVE")"
+Timestamp               Ty Process[PID:TID]
+2026-12-06 01:04:22.468 Df configd[559:60f55a3] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-06 01:04:22.571 Df configd[559:60f55a3] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-06 01:04:22.635 Df configd[559:60f59ea] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-06 01:04:22.845 Df configd[559:60f55a3] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-06 01:35:26.184 Df configd[559:610c652] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-06 01:35:26.277 Df configd[559:610c822] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-06 01:35:26.308 Df configd[559:610c821] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-06 01:35:26.484 Df configd[559:610caac] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-06 02:06:32.409 Df configd[559:611ca35] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-06 02:06:32.501 Df configd[559:611ca34] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-06 02:06:32.571 Df configd[559:611ca35] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-06 02:06:33.007 Df configd[559:611ca34] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-06 02:37:52.811 Df configd[559:612e143] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-06 02:37:52.912 Df configd[559:612e143] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-06 02:37:53.000 Df configd[559:612dfa8] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-06 02:37:53.578 Df configd[559:612e210] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-06 03:08:07.232 Df configd[559:613d494] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-06 03:08:07.401 Df configd[559:613d615] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-06 03:08:07.443 Df configd[559:613d616] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-06 03:08:07.630 Df configd[559:613d494] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-06 03:38:16.232 Df configd[559:614c536] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-06 03:38:16.339 Df configd[559:614c42c] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-06 03:38:16.370 Df configd[559:614c536] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-06 03:38:16.824 Df configd[559:614c661] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-06 04:08:24.126 Df configd[559:615b1e1] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-06 04:08:24.243 Df configd[559:615b1e2] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-06 04:08:24.301 Df configd[559:615b1e3] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-06 04:08:29.108 Df configd[559:615b1e1] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB
+2026-12-06 04:38:03.839 Df configd[559:6171a76] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-06 04:38:03.954 Df configd[559:6171c1a] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-06 04:38:04.012 Df configd[559:6171a76] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-06 04:38:04.584 Df configd[559:6171c1a] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB

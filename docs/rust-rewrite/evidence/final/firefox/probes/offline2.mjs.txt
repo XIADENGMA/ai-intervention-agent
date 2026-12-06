@@ -1,10 +1,14 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file>
+// (PLAYWRIGHT_DIR, AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says).
 // A service worker that answers a navigation with an offline page when its own fetch fails, as the worker of the
 // app does. Does a reload of a controlled page, with the context offline, reach that offline page?
 // Two ways to go offline: `context.setOffline(true)` and a closed door of a relay in front of the server.
 // usage: node offline2.mjs [engine,...]
 import http from "node:http";
 import net from "node:net";
-import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { loadPlaywright } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
 
 const WORKER = `
 self.addEventListener("install", (event) => event.waitUntil(self.skipWaiting()));

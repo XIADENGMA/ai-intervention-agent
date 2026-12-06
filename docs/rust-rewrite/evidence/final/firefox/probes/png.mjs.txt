@@ -1,7 +1,11 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file>
+// (PLAYWRIGHT_DIR, AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says).
 // Does the engine write a random chunk into the PNG of a canvas? The probe draws the same picture on
 // two canvases of one page and on a canvas of a second page, reads `toDataURL()` of each, and lists the
 // chunk types of the PNG. usage: node png.mjs [engine,...]
-import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { loadPlaywright } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
 
 const DRAW = () => {
   const canvas = document.createElement("canvas");

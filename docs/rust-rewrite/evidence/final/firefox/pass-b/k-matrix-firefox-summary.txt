@@ -1,0 +1,5 @@
+k_matrix firefox 107/108
+  K-02 no Rust page was opened through openPage
+  [firefox] K-matrix FAIL  desktop dark zh-TW closed  (new page: Error: the Rust page did not log [aiia] started |     at openSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix/harness.mjs:207:45) |     at async runSide (file:///Users/xiadengma/Downloads/arch/aiia-workers/fix-r10/tools/browser/k_matrix.mjs:125:20))
+k_matrix firefox 108/108
+  K-02 no Rust page was opened through openPage

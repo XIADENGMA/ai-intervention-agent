@@ -1,0 +1,48 @@
+# original first line: #!/usr/bin/env python3
+"""Aggregate the STRIP-PROBE lines of the strip probe batches: first frame of each page after the choice, per engine and condition.
+
+usage: strip-aggregate.py <batch-root> [<batch-root> ...]
+
+A batch root holds `quiet/` and `load32/` folders (or the probe-fixed layout `probe-fixed-quiet/`, `probe-fixed-load32/`).
+Each log has one `STRIP-PROBE old {...}` and one `STRIP-PROBE new {...}` line.
+"""
+import glob, json, os, re, sys
+
+
+def parse(path):
+    rows = {}
+    for line in open(path, errors="replace"):
+        m = re.match(r"STRIP-PROBE (old|new) (\{.*\})", line)
+        if m:
+            rows[m.group(1)] = json.loads(m.group(2))
+    return rows
+
+
+def cell(row):
+    change = row["origin"] + row["change"]
+    spinner = None if row["spinner"] is None else row["spinner"] - row["change"]
+    sampled = row["sampledAt"] - change
+    return spinner, sampled, bool(row["spinnerAtSample"])
+
+
+groups = {}
+for pattern in sys.argv[1:]:
+    for path in sorted(glob.glob(pattern)):
+        name = os.path.basename(path)
+        m = re.match(r"(chromium|webkit|firefox)-strip-(quiet|load)-(\d+)\.log$", name)
+        if not m:
+            continue
+        engine, condition = m.group(1), m.group(2)
+        rows = parse(path)
+        if "old" not in rows or "new" not in rows:
+            print("no probe lines in", path)
+            continue
+        groups.setdefault((engine, condition), []).append((path, cell(rows["old"]), cell(rows["new"])))
+
+for (engine, condition), runs in sorted(groups.items()):
+    old = [r[1][0] for r in runs]
+    new = [r[2][0] for r in runs]
+    missed_old = sum(1 for r in runs if not r[1][2])
+    missed_new = sum(1 for r in runs if not r[2][2])
+    print(f"{engine:9s} {condition:5s} runs={len(runs):3d}  old first frame {min(old):.0f}..{max(old):.0f} ms  new first frame {min(new):.0f}..{max(new):.0f} ms  "
+          f"read at ~120 ms missed the spinner: old {missed_old}, new {missed_new}")

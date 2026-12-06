@@ -1,0 +1,90 @@
+# original first line: #!/usr/bin/env python3
+"""Which script runs overlapped a network change that the host reported, and what did their K-02 line say?
+
+usage: exposure.py <events-file>... -- <run-dir>... [--min-start 'YYYY-MM-DD HH:MM:SS']
+
+An events file holds lines of `log show` / `log stream` (style compact) of configd. A line with `network changed:` is an
+event. Events within 5 s of each other count once.
+A run dir holds `<engine>/<script>.log` (the layout of tools/browser/run-all.sh). The window of a run is the birth time
+of its log to its last write. Prints one line for each log, then totals for each engine.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import os
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+args = sys.argv[1:]
+min_start = None
+if "--min-start" in args:
+    at = args.index("--min-start")
+    min_start = dt.datetime.strptime(args[at + 1], "%Y-%m-%d %H:%M:%S")
+    del args[at : at + 2]
+split = args.index("--")
+event_files = [Path(a) for a in args[:split]]
+run_dirs = [Path(a) for a in args[split + 1 :]]
+
+TS = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+)")
+events: list[dt.datetime] = []
+for file in event_files:
+    for line in file.read_text(errors="replace").splitlines():
+        found = TS.match(line)
+        if found and "network changed:" in line:
+            events.append(dt.datetime.strptime(found[1], "%Y-%m-%d %H:%M:%S.%f"))
+events.sort()
+merged: list[dt.datetime] = []
+for event in events:
+    if not merged or (event - merged[-1]).total_seconds() > 5:
+        merged.append(event)
+print(f"{len(merged)} network changes, from {merged[0]} to {merged[-1]}" if merged else "no network changes")
+
+INTERRUPTED = "interrupted while the page was loading"
+K02 = re.compile(r"K-02 Rust-page console: (\d+) errors, (\d+) warnings and (\d+) page errors")
+rows = []
+for run_dir in run_dirs:
+    for engine_dir in sorted(p for p in run_dir.iterdir() if p.is_dir()):
+        for log in sorted(engine_dir.glob("*.log")):
+            stat = log.stat()
+            start = dt.datetime.fromtimestamp(stat.st_birthtime)
+            end = dt.datetime.fromtimestamp(stat.st_mtime)
+            if min_start and start < min_start:
+                continue
+            inside = [e for e in merged if start <= e <= end]
+            text = log.read_text(errors="replace")
+            k02 = K02.findall(text)
+            problems = sum(int(a) + int(b) + int(c) for a, b, c in k02)
+            rows.append(
+                {
+                    "engine": engine_dir.name,
+                    "script": log.stem,
+                    "start": start,
+                    "end": end,
+                    "events": inside,
+                    "interrupted": text.count(INTERRUPTED),
+                    "k02": f"{problems} not allowed in {len(k02)} K-02 line(s)" if k02 else "no K-02 line",
+                    "run": run_dir.name,
+                }
+            )
+
+rows.sort(key=lambda r: r["start"])
+for r in rows:
+    marks = ", ".join(e.strftime("%H:%M:%S") for e in r["events"]) or "-"
+    print(
+        f"{r['run']:<18} {r['engine']:<8} {r['script']:<14} {r['start']:%m-%d %H:%M:%S} .. {r['end']:%H:%M:%S}  "
+        f"changes inside: {marks:<20} cut lines: {r['interrupted']}  K-02: {r['k02']}"
+    )
+
+print()
+totals: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0, 0])  # runs, runs with a change, changes, cut lines
+for r in rows:
+    t = totals[r["engine"]]
+    t[0] += 1
+    t[1] += 1 if r["events"] else 0
+    t[2] += len(r["events"])
+    t[3] += r["interrupted"]
+for engine, (runs, hit, changes, cuts) in sorted(totals.items()):
+    print(f"{engine}: {runs} script runs, {hit} of them had a network change inside ({changes} changes), cut lines in all of them: {cuts}")

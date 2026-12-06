@@ -1,0 +1,63 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of g_page_a.mjs in which the waits that cover the lag of the focus come at once.
+
+usage: mk-gpa-short2.py <g_page_a.mjs> <out copy>
+
+Run it on the script before the change (the control) and on the script after the change (the fixed copy). The two
+copies lose the same seven waits and nothing else:
+
+- the 350 ms after the opening of a dialog (`openDialog` and `openByScript`), in which the timer of the dialog
+  focuses its control (0 ms for the code dialog, 50 ms for the settings dialog);
+- the wait after the control key of GPA-02, and the four waits of GPA-03 (the closers, the opener that is gone, and
+  the second opening), in which the engine moves the focus out of a closed dialog.
+
+The changed script waits for the state instead (`dialogTookFocus`, `afterFrames` and `activeLabel`), so it has no
+need of these waits. The control copy reads at once and shows which reads depend on them.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+anchors = (
+    # the opens
+    (
+        "  else await page.click(dialog.opener);\n  await sleep(350);\n",
+        "  else await page.click(dialog.opener);\n  await sleep(0);\n",
+    ),
+    (
+        "DIALOGS[name].opener);\n  await sleep(350);\n",
+        "DIALOGS[name].opener);\n  await sleep(0);\n",
+    ),
+    # the closes
+    (
+        "            const control = await fire(page, { key: spec.key, keyCode: PLAIN[spec.key], isComposing: false, meta: spec.meta });\n            await sleep(300);\n",
+        "            const control = await fire(page, { key: spec.key, keyCode: PLAIN[spec.key], isComposing: false, meta: spec.meta });\n            await sleep(0);\n",
+    ),
+    (
+        "          await CLOSERS[closer](page, dialog);\n          await sleep(350);\n",
+        "          await CLOSERS[closer](page, dialog);\n          await sleep(0);\n",
+    ),
+    (
+        '        await page.keyboard.press("Escape");\n        await sleep(350);\n        const active = await ',
+        '        await page.keyboard.press("Escape");\n        await sleep(0);\n        const active = await ',
+    ),
+    (
+        '        await page.keyboard.press("Escape");\n        await sleep(350);\n        const back = await ',
+        '        await page.keyboard.press("Escape");\n        await sleep(0);\n        const back = await ',
+    ),
+    (
+        '        await page.keyboard.press("Escape");\n        await sleep(350);\n        const again = await ',
+        '        await page.keyboard.press("Escape");\n        await sleep(0);\n        const again = await ',
+    ),
+)
+for old, new in anchors:
+    assert text.count(old) == 1, old
+    text = text.replace(old, new)
+target.write_text(text, encoding="utf-8")
+print("wrote", target)

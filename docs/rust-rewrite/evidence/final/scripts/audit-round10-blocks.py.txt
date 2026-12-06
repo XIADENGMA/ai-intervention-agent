@@ -25,13 +25,15 @@ PREVIOUS_END = "<!-- round8-blocks:end -->"
 BEGIN = "<!-- round10-blocks:begin -->"
 END = "<!-- round10-blocks:end -->"
 
+CONTROL_LINES = len((FOLDER / "k-matrix-control-firefox.txt").read_text(errors="replace").splitlines()) if (FOLDER / "k-matrix-control-firefox.txt").exists() else 0
+
 FILES = [
     ("chromium-summary.txt", "all 17 scripts in Chromium (run-all.sh --engines chromium; each row comes from the last run of that script, after the last change of any file it reads: final-logs.txt names the folder and the time, freshness.txt checks the order)"),
     ("webkit-summary.txt", "all 17 scripts in WebKit (run-all.sh --engines webkit; each row comes from the last run of that script, see final-logs.txt)"),
     ("firefox-summary.txt", "all 17 scripts in Firefox 157.0 (run-all.sh --engines firefox; each row comes from the last run of that script, see final-logs.txt)"),
     ("k-matrix-chromium-webkit-summary.txt", "the K matrix in Chromium and WebKit (run-all.sh --only k_matrix)"),
     ("k-matrix-firefox-summary.txt", "the K matrix in Firefox (run-all.sh --engines firefox --only k_matrix)"),
-    ("k-matrix-control-firefox.txt", "the negative control of the matrix in Firefox (k_matrix.mjs --control --engine firefox): every cell must fail (the first 6 and the last 4 of 424 lines; the whole file is evidence/final/firefox/k-matrix-control-firefox.txt)"),
+    ("k-matrix-control-firefox.txt", f"the negative control of the matrix in Firefox (k_matrix.mjs --control --engine firefox): every cell must fail (the first 6 and the last 4 of {CONTROL_LINES} lines; the whole file is evidence/final/firefox/k-matrix-control-firefox.txt)"),
 ]
 
 

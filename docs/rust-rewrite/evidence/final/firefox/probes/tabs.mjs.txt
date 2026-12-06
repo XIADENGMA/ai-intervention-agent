@@ -1,7 +1,11 @@
+// To run it: AIIA_REPO=<a checkout of this branch> node <this file, copied to a .mjs file>
+// (PLAYWRIGHT_DIR, AIIA_ORACLE_ROOT, AIIA_ORACLE_PYTHON and AIIA_RUST_BINARY as `tools/ui-dev/README.md` says).
 // Does the Tab key move the focus to buttons, links and boxes? A page with a link, a button, a text box and a checkbox;
 // the probe presses Tab five times and prints the id of the element that has the focus after each press.
 // usage: node tabs.mjs [engine,...]
-import { loadPlaywright } from "/Users/xiadengma/Downloads/arch/aiia-workers/fix-r8/tools/ui-dev/lib.mjs";
+const REPO = process.env.AIIA_REPO;
+if (!REPO) throw new Error("set AIIA_REPO to a checkout of this branch");
+const { loadPlaywright } = await import(`${REPO}/tools/ui-dev/lib.mjs`);
 
 const pw = loadPlaywright();
 for (const name of (process.argv[2] || "chromium,webkit,firefox").split(",")) {

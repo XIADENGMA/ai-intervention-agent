@@ -1,0 +1,8 @@
+# original first line: #!/bin/zsh
+# The first change of g_page_a (mk-gpa-first.py) with the seven waits taken out (mk-gpa-short2.py), sections ime, focus and trap.
+cd /private/tmp/k02 || exit 2
+for spec in firefox:2 chromium:2 webkit:2; do
+  engine=${spec%%:*}; n=${spec##*:}
+  S5_FILE=g_page_a_short_first.mjs zsh run-instr5.sh $engine ime,focus,trap $n /private/tmp/k02/gpa-short2-out/first quiet
+done
+echo "all gpa-first runs done"

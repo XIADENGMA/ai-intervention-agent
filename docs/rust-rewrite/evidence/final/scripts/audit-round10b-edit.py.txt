@@ -1,0 +1,214 @@
+# original first line: #!/usr/bin/env python3
+"""Edit docs/rust-rewrite/audit.md for round 10b (the answer to the review of round 10, the network-change finding).
+
+usage: audit-round10b-edit.py <worktree> <first-row> [--extra-json FILE]
+
+<first-row> is the line number in decisions.tsv of the first row of round 10b (the review row). The rows are
+in the order of decide-r10b.py: review, finding, decision (preference), decision (scoping), decision (H-05),
+decision (smaller), then the rows of the final json.
+The numbers come from /private/tmp/k02/final-numbers.json. Every edit is checked: either its new text is already in
+the audit (and it does nothing), or its old text occurs exactly once. The whole set is applied twice in memory, and
+the second pass must change nothing.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+FIRST = int(sys.argv[2])
+EXTRA = {}
+if "--extra-json" in sys.argv:
+    EXTRA = json.loads(Path(sys.argv[sys.argv.index("--extra-json") + 1]).read_text())
+AUDIT = ROOT / "docs/rust-rewrite/audit.md"
+N = json.loads(Path("/private/tmp/k02/final-numbers.json").read_text())
+CH, MX, AL = N["checks"], N["matrix"], N["allow"]
+ALLOW_N = sum(sum(v) for v in AL.values())
+ROW = {"review": FIRST, "finding": FIRST + 1, "pref": FIRST + 2, "scope": FIRST + 3, "h05": FIRST + 4, "small": FIRST + 5}
+ROW.update({name: FIRST + 6 + at for at, name in enumerate(EXTRA.get("row_names", []))})
+d = lambda name: f"`decisions.tsv:{ROW[name]}`"  # noqa: E731
+NC = N["netchange"]
+EXP_F, EXP_B = N["exposure_final"], N["exposure_before"]
+
+
+def fmt(n: int) -> str:
+    return f"{n:,}"
+
+
+EDITS: list[tuple[str, str, str]] = []  # (name, old, new)
+
+
+def edit(name: str, old: str, new: str) -> None:
+    EDITS.append((name, old, new))
+
+
+# ---- the first paragraph of the round -------------------------------------------------------------------------------
+edit(
+    "result numbers",
+    "17 个脚本的终版日志在 Chromium 里共 2,612 项，WebKit 里 2,603 项，Firefox 里 2,602 项，全部通过；K 矩阵在三个引擎里是 109、108、108 项，全部通过。"
+    "脚本在这一轮里改过，所以每个脚本在每个引擎里都有改完之后的运行；`freshness.txt` 检查了日志的先后：51 份脚本日志和 3 份矩阵日志，没有一份比它读的文件旧（决定行 `decisions.tsv:192`、`197`）。",
+    f"17 个脚本的终版日志在 Chromium 里共 {fmt(CH['chromium'])} 项，WebKit 里 {fmt(CH['webkit'])} 项，Firefox 里 {fmt(CH['firefox'])} 项，全部通过；K 矩阵在三个引擎里是 {MX['chromium']}、{MX['webkit']}、{MX['firefox']} 项，全部通过。"
+    f"这一轮分两段。第一段把脚本在 Firefox 里跑通，并把页面的控制台噪声读成零；两位复核者（GLM 5.3 与 Muse Wonder 1.0）读过之后找出守卫与允许里的漏洞，第二段（第 10b 轮）补上这些漏洞，并把每个脚本在每个引擎里按最终文件重跑。"
+    f"脚本改过，所以每个脚本在每个引擎里都有改完之后的运行；`freshness.txt` 检查了日志的先后：{N['script_logs']} 份脚本日志和 {N['matrix_logs']} 份矩阵日志，没有一份比它读的文件旧"
+    f"（决定行 `decisions.tsv:192`、`197`，第 10b 轮见 {d('review')} 起的各行）。",
+)
+
+# ---- the guard test and the mutation proof --------------------------------------------------------------------------
+edit(
+    "guard",
+    "守卫测试 `tests/test_browser_scripts_firefox.py`（13 项）钉住这两种写法、脚本自建的控制台监听、没有理由的 `allowNoise`，以及 Firefox 不进默认引擎集合，每条规则有一个会触发它的样例；"
+    "9 个变异都让它变红，每次还原都与原文件逐字节相同（`evidence/final/firefox/mutation-proof.txt`）。",
+    f"守卫测试 `tests/test_browser_scripts_firefox.py`（第 10b 轮起 {N['guard_tests']} 项，起初 13 项）钉住这两种写法、脚本自建的控制台监听、没有理由或模式太宽的 `allowNoise`，以及 Firefox 不进默认引擎集合，每条规则有会触发它的样例；"
+    f"{N['mutants']} 个变异都让它变红，每次还原都与原文件逐字节相同（`evidence/final/firefox/mutation-proof.txt`；变异在整棵树的副本上做，还原失败碰不到真文件）。",
+)
+
+# ---- K-02 ----------------------------------------------------------------------------------------------------------
+edit(
+    "k02 count",
+    "这一轮每个脚本用 `allowNoise(模式, 理由)` 逐条点名自己制造的行，一共 46 处（`tools/browser/` 里 44 处，`lib.mjs` 里 2 处），每处带一句理由。",
+    f"这一轮每个脚本逐条点名自己制造的行，最后一共 {ALLOW_N} 处调用：{sum(AL['allowNoise'])} 处 `allowNoise`（所有 Rust 页面；`tools/browser/` 里 {AL['allowNoise'][0]} 处，`lib.mjs` 里 {AL['allowNoise'][1]} 处）、"
+    f"{sum(AL['allowNoiseIn'])} 处 `allowNoiseIn`（一个页面）和 {sum(AL['explainNoise'])} 处 `explainNoise`（按计数点名的行，`s10_theme` 里限流路由的 429），每处带一句不少于 20 个字符的理由。"
+    "起初是 46 处 `allowNoise`；复核之后按范围收窄，失败请求的行连路由一起匹配（`<文本> @ <路由>`），模式固定状态与路由，同一种失败出现在别的路由上仍然是发现。",
+)
+edit(
+    "k02 left out",
+    "Firefox 另有两行不属于任何页面（页面在手势之前建 `AudioContext` 的警告，和测试台强制布局的警告）；`lib.mjs` 把它们记为「略去」，并在 `K-02` 旁打印个数（决定行 `decisions.tsv:193`）。",
+    "Firefox 另有两行不属于任何页面（页面在手势之前建 `AudioContext` 的警告，和测试台强制布局的警告）；`lib.mjs` 把它们记为「略去」，并在 `K-02` 旁打印个数（决定行 `decisions.tsv:193`）。"
+    f"第 10b 轮给略去加了界限：`AudioContext` 的警告按「对等」算，一个 Rust 页面在一个页面上最多打印的条数，不超过这次运行里另一个页面打印过的最大条数（没有别的页面时是 1 条），超过的算一个警告；强制布局的警告一次运行最多 3 条。"
+    f"没有经过 `openPage` 的页面用 `trackPage` 登记（`s1b_server` 的离线页、`s9_settings` 的 `?lang=` 页；`s2_live` 的登录一节原来也这样开页面，现在改走 `openPage`），不会逃过 `K-02`（决定行 {d('scope')}）。",
+)
+
+# ---- the new paragraphs: review, network change ---------------------------------------------------------------------
+REVIEW_P = (
+    "第 10 轮写完之后，GLM 5.3 与 Muse Wonder 1.0 各复核了一遍（`evidence/reviews/round10-firefox-glm.md`、`round10-firefox-muse.md`），共 15 条：GLM 7 条（2 条 P2、5 条 P3），Muse 8 条（2 条 P1、3 条 P2、3 条 P3）。"
+    "两条 P1 是：`s10_theme` 的 429 允许是全局的、不看路由；守卫测试从不检查 `allowNoise` 的模式有多宽，一个能匹配任何行的模式也是绿的。"
+    "其余包括：守卫漏掉的写法（拆成两行的监听、经过别名的 `route.fetch`、点名另一个事件的 `ClipboardEvent` 影子、`allowNoise.call`），`s1_foundation` 里无 wasm 一节的允许盖住了整个脚本，"
+    "跨引擎对比的标记组没有逐组说明，`LEFT_OUT` 在任何检查看到之前就丢掉了行，README 里「每个脚本都以 K-02 行结尾」对 `s12_pages` 不成立，前缀式的模式太宽，`s1b_server` 里有一个页面没进 `K-02`，"
+    "`freshness.txt` 只有一行也没有复查，探针用绝对路径引入 `lib.mjs`，`theme2` 一行写成了「静态副本」。15 条全部接受，没有驳回；修法在第 10b 轮：允许按范围收窄（上面的 `K-02` 一段），"
+    f"守卫扩到 {N['guard_tests']} 项并拒绝过宽的模式，标记组逐组由 `xdiff.py` 检查（{N['flagged_lines']} 行，{N['flagged_groups']} 组，每一组有规则、没有一行无人解释，`cross-engine-diff.txt`），"
+    f"`freshness.txt` 对每份日志列出读取的文件与余量，探针各有一行说明怎样在任何检出里重跑（决定行 {d('review')}）。"
+)
+NET_P = (
+    "网络变化。第 10b 轮里有一次 Firefox 运行的事件流被切断：`s1_foundation` 在 23:29:59 到 23:31:40 的运行里 `A-04` 红了，`K-02` 读到一个错误：`The connection to <url>/api/events was interrupted while the page was loading.` "
+    "这台 Mac 每 31 分钟左右报一次网络变化（`configd` 记 `network changed`，`evidence/final/firefox/netchange-host-log.txt`），23:30:25 的那次落在这次运行里。"
+    "Firefox 在系统报告变化时给每条不是 HTTP/2 的活动连接打标记，`network.http.network-changed.timeout`（默认 5 秒，最大 600 秒）过后关掉标记之后没有流量的连接，状态是 `NS_ERROR_ABORT`，回环地址不例外；"
+    "`EventSource` 对这个状态不重连。页面的事件流在两次心跳之间最多安静 25 秒，所以常被关掉。Rust 页面自己恢复（`crates/aiia-ui-core/src/live.rs` 的 `stream_failed`：关掉源、轮询、退避后开新的流；"
+    "探针 `netchange-harness` 里状态点从 `connected` 到 `reconnecting` 再回到 `connected` 用了 1.1 秒）。所以问题在测试台（`K-02` 的计数和一条看控制台的检查），不在页面。"
+    f"证据：探针 `netchange` 的五个例子（默认超时下安静的流在通知后 {NC['quiet']} 秒被关；每 2 秒一条注释的流不关；超时设为 12 秒时 {NC['timeout12']} 秒后被关；设为 600 秒不关；没有通知不关）；"
+    "30 个 Rust 页面在 Firefox 默认超时下各开一条流 30 分钟，主机事件（00:33:03）之后 18 个页面写了这一行（`probes/streams-many-firefox-default.out.txt`）；"
+    f"`exposure-before-fix.txt`：修之前的 89 次脚本运行里 Firefox {EXP_B['firefox'][0]} 次，其中 {EXP_B['firefox'][1]} 次有事件落在里面，1 次被切断。"
+    "修法：`loadPlaywright()` 让每个测试用的 Firefox 以 `network.http.network-changed.timeout` 600 启动（`tools/ui-dev/lib.mjs` 的 `FIREFOX_PREFS`）。"
+    "没有采用的：`network.notify.changed=false`（链路服务还会发 up 和 down，走同一段代码）；给这一行写 `allowNoise`（页面坏了，同样的切断也会被放过，流仍然会断）；每个脚本自己设偏好（会漏，守卫测不到）；改页面（它已经能恢复）。"
+    "修后：20 个页面在三个引擎各开一条流 22 分钟，01:04:22 的主机事件落在里面，三个引擎都是 20 条流一直开着，没有一个页面写这一行；"
+    f"最终运行里 Firefox 的 {EXP_F['firefox'][0]} 次脚本运行有 {EXP_F['firefox'][1]} 次跨过主机事件（共 {EXP_F['firefox'][2]} 个），WebKit {EXP_F['webkit'][0]} 次里 {EXP_F['webkit'][1]} 次，Chromium {EXP_F['chromium'][0]} 次里 {EXP_F['chromium'][1]} 次，没有一份日志有这一行（`exposure-final.txt`）。"
+    "没有覆盖的：安静超过 600 秒的流仍会被关；Chromium 与 WebKit 没有读源码，它们没有被切断的证据是早先的运行和探针，不是源码；README 里 Mozilla 函数的名字来自我读过但没有留存的源码，我没有核对它们是不是 157.0 的源码，探针才是证据。"
+    f"这个偏好是测试台的设置，不说明用户的 Firefox 在网络变化时怎样（决定行 {d('finding')}、{d('pref')}）。"
+)
+ANCHOR_PARAGRAPH = "K 矩阵的负对照在 Firefox 里是 108 个格子全红"
+edit(
+    "new paragraphs",
+    ANCHOR_PARAGRAPH,
+    REVIEW_P + "\n\n" + NET_P + "\n\n" + EXTRA.get("extra_paragraph", "") + ("\n\n" if EXTRA.get("extra_paragraph") else "") + ANCHOR_PARAGRAPH,
+)
+
+# ---- the limits -----------------------------------------------------------------------------------------------------
+edit(
+    "limits",
+    "这一轮没有在 Windows 或真机上跑任何东西。\n\n### 10. 收尾",
+    "`s8_notify.mjs` 的 `H-05` 也是时序测试，上界从 2,000 毫秒放到 2,500 毫秒、下界仍是 1,400 毫秒：一次负载 10 的运行里 Rust 页面读到 2,057 毫秒，安静机器上是 1,547 到 1,669 毫秒，定时器不会早到，所以下界不动，错的常数（3 秒）仍然会红"
+    f"（决定行 {d('h05')}）；网络变化的偏好是测试台的设置，不说明真实 Firefox 的行为。这一轮没有在 Windows 或真机上跑任何东西。\n\n### 10. 收尾",
+)
+
+# ---- row 10 and the final paragraph --------------------------------------------------------------------------------
+edit(
+    "row 10",
+    "第 10 轮（Firefox，见判据 9）在那之后改了测试台：`2a0fa153` 改了 `tools/browser/` 的 20 个文件与 `tools/ui-dev/` 的 2 个文件，后面的提交加了守卫测试 `tests/test_browser_scripts_firefox.py`、证据与文档。",
+    "第 10 轮（Firefox，见判据 9）在那之后改了测试台：`2a0fa153` 改了 `tools/browser/` 的 20 个文件与 `tools/ui-dev/` 的 2 个文件，后面的提交加了守卫测试 `tests/test_browser_scripts_firefox.py`、证据与文档；"
+    "第 10b 轮（复核之后）又改了 `tools/browser/`、`tools/ui-dev/`（新增 `marionette.mjs`）和守卫测试。",
+)
+edit(
+    "final paragraph",
+    "决定行 `decisions.tsv` 192 到 197。",
+    f"决定行 `decisions.tsv` 192 到 197；第 10b 轮（对复核的回应与网络变化）见 {FIRST} 起的各行。",
+)
+
+# ---- tolerances ----------------------------------------------------------------------------------------------------
+edit("tolerance head", "下面五处让一次验证比字面上更容易通过，或者让输入写得更短。每一处都有决定行。", "下面七处让一次验证比字面上更容易通过，或者让输入写得更短。每一处都有决定行。")
+edit(
+    "tolerance allow",
+    "共 46 处，`tools/browser/` 里 44 处，`tools/ui-dev/lib.mjs` 里 2 处；守卫测试 `tests/test_browser_scripts_firefox.py` 要求每处有一个模式和不少于 20 个字符的理由，"
+    "没有理由或理由太短的调用会让它变红（`evidence/final/firefox/mutation-proof.txt`）。放过的只是被点名的行，没有被点名的行让 `K-02` 大于零（决定行 `decisions.tsv:193`）。",
+    f"共 {ALLOW_N} 处调用（{sum(AL['allowNoise'])} 处 `allowNoise`，`tools/browser/` 里 {AL['allowNoise'][0]} 处、`tools/ui-dev/lib.mjs` 里 {AL['allowNoise'][1]} 处；{sum(AL['allowNoiseIn'])} 处 `allowNoiseIn`；{sum(AL['explainNoise'])} 处 `explainNoise`）；"
+    "守卫测试 `tests/test_browser_scripts_firefox.py` 要求每处是一个普通调用，有一个模式和不少于 20 个字符的理由，模式的每个分支至少有 12 个字符（`allowNoiseIn` 是 8 个）的字面文字，失败请求的模式只点名一个路由，"
+    "没有理由、理由太短或模式太宽的调用会让它变红（`evidence/final/firefox/mutation-proof.txt`）。放过的只是被点名的行，没有被点名的行让 `K-02` 大于零（决定行 `decisions.tsv:193`、"
+    f"{d('scope')}）。",
+)
+TOL_ANCHOR = "\n\n## 已知不稳定的测试\n"
+TOL_NEW = (
+    "- **Firefox 的网络变化超时设为 600 秒。** `loadPlaywright()` 让每个测试用的 Firefox 带 `network.http.network-changed.timeout` 600。它去掉的是主机网络变化造成的、与页面无关的事件流切断；"
+    "页面在切断之后会自己恢复，所以这个偏好不放过页面的缺陷，但它也使测试不再覆盖「Firefox 在网络变化后关掉安静连接」这条路上页面的表现，那一段只在探针 `netchange-harness` 的 `before` 例子里测过"
+    f"（决定行 {d('pref')}）。\n"
+    "- **Firefox 的两行不属于页面的输出被略去。** `AudioContext` 警告按对等界限、强制布局警告按每次运行最多 3 条略去，`K-02` 打印略去的个数；一个 Rust 页面打得比界限多就算一个警告"
+    f"（决定行 {d('scope')}）。"
+)
+edit("tolerance bullets", TOL_ANCHOR, "\n" + TOL_NEW + TOL_ANCHOR)
+
+# ---- the table of unstable tests --------------------------------------------------------------------------------------
+FLAKY_ROW = (
+    "| Firefox 里事件流被主机的网络变化切断（`s1_foundation` 的 `A-04` 与 `K-02`） | 第 10b 轮：一次 Firefox 运行（23:29:59 到 23:31:40）里红；30 页探针里 18 页被切断 | "
+    "已修（测试台设置）：`loadPlaywright()` 给每个 Firefox 加 `network.http.network-changed.timeout` 600；修后三个引擎各 20 条流跨过一次真实的主机事件，20 条都没有断（`evidence/final/firefox/README.md` 一节「Network change」，"
+    f"决定行 {d('finding')}、{d('pref')}） |"
+)
+edit("flaky row", "\n\n重复运行的结果：\n", "\n" + FLAKY_ROW + "\n\n重复运行的结果：\n")
+for extra in EXTRA.get("flaky_rows", []):
+    edit("flaky extra: " + extra[:30], "\n\n重复运行的结果：\n", "\n" + extra + "\n\n重复运行的结果：\n")
+
+# ---- the exceptions ------------------------------------------------------------------------------------------------
+EXC = (
+    "- 第 10b 轮：`echo =======` 在 zsh 里又报了一次错（它让一个复合命令退出码为 1，一度像是探针失败，查看输出后不是），另有一次 `sleep 0`，都不影响结果。"
+    "我有一次凭印象说「已经 01:17」，`date` 说 00:52；预测主机事件前我改成先看 `date` 与文件时间，预测的 01:04:22 如期出现。"
+    "第一次提交时钩子 `check-shebang-scripts-are-executable` 失败：我用 Python 重写 12 个脚本时丢了可执行位（100755 变 100644），已恢复后重提。"
+    "我还删掉了 README 里两句我无法核实的话（「Mozilla 源码是 157 版的」「Chromium 会关闭空闲连接」），换成探针能支持的说法。"
+)
+EXC_FIRST = "- 第 10b 轮：`echo =======`"
+edit("exceptions", "__APPEND__", EXC)
+
+
+def once(text: str, name: str, old: str, new: str) -> str:
+    if name == "exceptions":
+        return text if EXC_FIRST in text else text.rstrip("\n") + "\n" + new + "\n"
+    if name.startswith("flaky"):
+        # Several rows go in front of the same anchor, so the text that follows a row changes when the next row goes in:
+        # the row itself tells whether it is in.
+        row = new[1:].split("\n\n重复运行的结果：\n")[0]
+        if row in text:
+            return text
+    elif new in text:
+        return text
+    if text.count(old) != 1:
+        sys.exit(f"{name}: the old text occurs {text.count(old)} times")
+    return text.replace(old, new, 1)
+
+
+def apply(text: str) -> str:
+    for name, old, new in EDITS:
+        text = once(text, name, old, new)
+    return text
+
+
+def main() -> None:
+    text = AUDIT.read_text(encoding="utf-8")
+    first = apply(text)
+    second = apply(first)
+    if second != first:
+        sys.exit("the second pass changed the text: the edit is not idempotent")
+    if first == text:
+        print("nothing changed")
+        return
+    AUDIT.write_text(first, encoding="utf-8")
+    print("edited", AUDIT)
+
+
+main()

@@ -1,0 +1,56 @@
+The final log of each script in each engine: the work folder (under /private/tmp), the time the log was created, its result line.
+
+chromium s1_foundation tmp/final11b-chromium      created 2026-12-06T06:19:19Z  67 of 67 checks pass. Report: /private/tmp/final11b-chromium/chromium/s1_foundation/report.json
+chromium s1b_server    tmp/final11b-chromium      created 2026-12-06T06:20:58Z  85 of 85 checks pass. Report: /private/tmp/final11b-chromium/chromium/s1b_server/report.json
+chromium s2_live       tmp/final11b-chromium      created 2026-12-06T06:21:30Z  45 of 45 checks pass.
+chromium s3_tabs       tmp/final11b-chromium      created 2026-12-06T06:26:39Z  32 of 32 checks pass.
+chromium s4_submit     tmp/final11b-chromium      created 2026-12-06T06:32:11Z  168 of 168 checks pass. Report: /private/tmp/final11b-chromium/chromium/s4_submit/report.json
+chromium s5_composer   tmp/final11b-chromium      created 2026-12-06T06:36:38Z  385 of 385 checks pass. Report: /private/tmp/final11b-chromium/chromium/s5_composer/report.json
+chromium s6_images     tmp/final11b-chromium      created 2026-12-06T06:40:35Z  183 of 183 checks pass. Report: /private/tmp/final11b-chromium/chromium/s6_images/report.json
+chromium s7_render     tmp/final11b-chromium      created 2026-12-06T06:42:41Z  98 of 98 checks pass. Report: /private/tmp/final11b-chromium/chromium/s7_render/report.json
+chromium s8_notify     tmp/final11b-chromium      created 2026-12-06T06:44:54Z  372 of 372 checks pass. Report: /private/tmp/final11b-chromium/chromium/s8_notify/report.json
+chromium s9_settings   tmp/final11b-chromium      created 2026-12-06T06:51:00Z  345 of 345 checks pass. Report: /private/tmp/final11b-chromium/chromium/s9_settings/report.json
+chromium s10_theme     tmp/final11b-chromium      created 2026-12-06T08:44:21Z  178 of 178 checks pass. Report: /private/tmp/final11b-chromium/chromium/s10_theme/report.json
+chromium s11_story     tmp/final11b-chromium      created 2026-12-06T07:04:41Z  77 of 77 checks pass. Report: /private/tmp/final11b-chromium/chromium/s11_story/report.json
+chromium s12_pages     tmp/final11b-chromium      created 2026-12-06T07:05:33Z  153 of 153 checks pass. Report: /private/tmp/final11b-chromium/chromium/s12_pages/report.json
+chromium s13_a11y      tmp/final11b-chromium      created 2026-12-06T07:06:15Z  24 of 24 checks pass.
+chromium g_page_a      tmp/final11b-chromium      created 2026-12-06T07:06:53Z  231 of 231 checks pass. Report: /private/tmp/final11b-chromium/chromium/g_page_a/report.json
+chromium g_page_b      tmp/final11b-chromium      created 2026-12-06T07:11:32Z  104 of 104 checks pass. Report: /private/tmp/final11b-chromium/chromium/g_page_b/report.json
+chromium g_page_c      tmp/final11b-chromium      created 2026-12-06T07:13:21Z  66 of 66 checks pass. Report: /private/tmp/final11b-chromium/chromium/g_page_c/report.json
+webkit s1_foundation   tmp/final11b-webkit        created 2026-12-06T05:23:02Z  67 of 67 checks pass. Report: /private/tmp/final11b-webkit/webkit/s1_foundation/report.json
+webkit s1b_server      tmp/final11b-webkit        created 2026-12-06T05:24:49Z  85 of 85 checks pass. Report: /private/tmp/final11b-webkit/webkit/s1b_server/report.json
+webkit s2_live         tmp/final11b-webkit        created 2026-12-06T05:25:25Z  45 of 45 checks pass.
+webkit s3_tabs         tmp/final11b-webkit        created 2026-12-06T05:30:39Z  32 of 32 checks pass.
+webkit s4_submit       tmp/final11b-webkit        created 2026-12-06T05:36:22Z  164 of 164 checks pass. Report: /private/tmp/final11b-webkit/webkit/s4_submit/report.json
+webkit s5_composer     tmp/final11b-webkit        created 2026-12-06T05:40:34Z  380 of 380 checks pass. Report: /private/tmp/final11b-webkit/webkit/s5_composer/report.json
+webkit s6_images       tmp/final11b-webkit        created 2026-12-06T05:44:34Z  184 of 184 checks pass. Report: /private/tmp/final11b-webkit/webkit/s6_images/report.json
+webkit s7_render       tmp/final11b-webkit        created 2026-12-06T05:46:38Z  98 of 98 checks pass. Report: /private/tmp/final11b-webkit/webkit/s7_render/report.json
+webkit s8_notify       tmp/final11b-webkit        created 2026-12-06T05:48:38Z  372 of 372 checks pass. Report: /private/tmp/final11b-webkit/webkit/s8_notify/report.json
+webkit s9_settings     tmp/final11b-webkit        created 2026-12-06T05:55:06Z  344 of 344 checks pass. Report: /private/tmp/final11b-webkit/webkit/s9_settings/report.json
+webkit s10_theme       tmp/final11b-webkit        created 2026-12-06T06:06:15Z  178 of 178 checks pass. Report: /private/tmp/final11b-webkit/webkit/s10_theme/report.json
+webkit s11_story       tmp/final11b-webkit        created 2026-12-06T06:08:39Z  77 of 77 checks pass. Report: /private/tmp/final11b-webkit/webkit/s11_story/report.json
+webkit s12_pages       tmp/final11b-webkit        created 2026-12-06T06:09:32Z  153 of 153 checks pass. Report: /private/tmp/final11b-webkit/webkit/s12_pages/report.json
+webkit s13_a11y        tmp/final11b-webkit        created 2026-12-06T06:10:11Z  24 of 24 checks pass.
+webkit g_page_a        tmp/final11b-webkit        created 2026-12-06T06:10:54Z  231 of 231 checks pass. Report: /private/tmp/final11b-webkit/webkit/g_page_a/report.json
+webkit g_page_b        tmp/final11b-webkit        created 2026-12-06T06:15:12Z  104 of 104 checks pass. Report: /private/tmp/final11b-webkit/webkit/g_page_b/report.json
+webkit g_page_c        tmp/final11b-webkit        created 2026-12-06T06:17:01Z  66 of 66 checks pass. Report: /private/tmp/final11b-webkit/webkit/g_page_c/report.json
+firefox s1_foundation  tmp/final11b-firefox       created 2026-12-06T04:27:52Z  67 of 67 checks pass. Report: /private/tmp/final11b-firefox/firefox/s1_foundation/report.json
+firefox s1b_server     tmp/final11b-firefox       created 2026-12-06T04:29:32Z  85 of 85 checks pass. Report: /private/tmp/final11b-firefox/firefox/s1b_server/report.json
+firefox s2_live        tmp/final11b-firefox       created 2026-12-06T04:30:10Z  45 of 45 checks pass.
+firefox s3_tabs        tmp/final11b-firefox       created 2026-12-06T04:35:21Z  32 of 32 checks pass.
+firefox s4_submit      tmp/final11b-firefox       created 2026-12-06T04:41:05Z  164 of 164 checks pass. Report: /private/tmp/final11b-firefox/firefox/s4_submit/report.json
+firefox s5_composer    tmp/final11b-firefox       created 2026-12-06T04:45:13Z  380 of 380 checks pass. Report: /private/tmp/final11b-firefox/firefox/s5_composer/report.json
+firefox s6_images      tmp/final11b-firefox       created 2026-12-06T04:49:00Z  183 of 183 checks pass. Report: /private/tmp/final11b-firefox/firefox/s6_images/report.json
+firefox s7_render      tmp/final11b-firefox       created 2026-12-06T04:51:02Z  98 of 98 checks pass. Report: /private/tmp/final11b-firefox/firefox/s7_render/report.json
+firefox s8_notify      tmp/final11b-firefox       created 2026-12-06T04:53:00Z  372 of 372 checks pass. Report: /private/tmp/final11b-firefox/firefox/s8_notify/report.json
+firefox s9_settings    tmp/final11b-firefox       created 2026-12-06T04:59:20Z  344 of 344 checks pass. Report: /private/tmp/final11b-firefox/firefox/s9_settings/report.json
+firefox s10_theme      tmp/final11b-firefox       created 2026-12-06T05:10:24Z  178 of 178 checks pass. Report: /private/tmp/final11b-firefox/firefox/s10_theme/report.json
+firefox s11_story      tmp/final11b-firefox       created 2026-12-06T05:12:42Z  77 of 77 checks pass. Report: /private/tmp/final11b-firefox/firefox/s11_story/report.json
+firefox s12_pages      tmp/final11b-firefox       created 2026-12-06T05:13:33Z  153 of 153 checks pass. Report: /private/tmp/final11b-firefox/firefox/s12_pages/report.json
+firefox s13_a11y       tmp/final11b-firefox       created 2026-12-06T05:14:05Z  24 of 24 checks pass.
+firefox g_page_a       tmp/final11b-firefox       created 2026-12-06T05:14:45Z  231 of 231 checks pass. Report: /private/tmp/final11b-firefox/firefox/g_page_a/report.json
+firefox g_page_b       tmp/final11b-firefox       created 2026-12-06T05:18:54Z  104 of 104 checks pass. Report: /private/tmp/final11b-firefox/firefox/g_page_b/report.json
+firefox g_page_c       tmp/final11b-firefox       created 2026-12-06T05:20:46Z  66 of 66 checks pass. Report: /private/tmp/final11b-firefox/firefox/g_page_c/report.json
+chromium k_matrix      tmp/final11b-matrix-cw     created 2026-12-06T07:15:36Z  109 of 109 checks pass. Report: /private/tmp/final11b-matrix-cw/chromium/k_matrix/report-2026-12-06T07-15-36-2
+webkit k_matrix        tmp/final11b-matrix-cw     created 2026-12-06T07:23:19Z  108 of 108 checks pass. Report: /private/tmp/final11b-matrix-cw/webkit/k_matrix/report-2026-12-06T07-23-19-182
+firefox k_matrix       tmp/final11b-matrix-ff     created 2026-12-06T08:46:37Z  108 of 108 checks pass. Report: /private/tmp/final11b-matrix-ff/firefox/k_matrix/report-2026-12-06T08-46-37-59

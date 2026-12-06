@@ -1,0 +1,24 @@
+--- s2_live.before-h07.mjs
++++ s2_live_instr.mjs
+@@ -671,6 +671,13 @@
+       return open ? rec.of(site, "/api/tasks", { from: open.t - 20, method: "GET" }).filter((item) => item.t <= open.t + 2000).length : null;
+     };
+     const reads = { fresh: readsOf("fresh"), old: readsOf("old") };
++    {
++      const openAt = rec.responses.find((item) => item.site === "fresh" && item.path === "/api/events" && item.status === 200 && item.t >= cutAt);
++      const openOld = rec.responses.find((item) => item.site === "old" && item.path === "/api/events" && item.status === 200 && item.t >= cutAt);
++      const tl = (site, open) => open ? rec.requests.filter((item) => item.site === site && item.path === "/api/tasks" && item.method === "GET" && item.t >= open.t - 20 && item.t <= open.t + 2000).map((item) => item.t - open.t) : null;
++      const st = (site, open) => open ? rec.responses.filter((item) => item.site === site && item.path === "/api/tasks" && item.t >= open.t - 20 && item.t <= open.t + 2000).map((item) => `${item.status}@${item.t - open.t}`) : null;
++      console.log("TIMELINE H-07 requests", JSON.stringify({ fresh: tl("fresh", openAt), old: tl("old", openOld), freshResp: st("fresh", openAt), oldResp: st("old", openOld), openGap: openAt && openOld ? openAt.t - openOld.t : null }));
++    }
+     const few = (count) => count !== null && count >= 1 && count <= 4;
+     check(engine, "H-07", "after the warning and the replay each page reads the list a few times, as the old page does", few(reads.fresh) && few(reads.old) && Math.abs(reads.fresh - reads.old) <= 1, JSON.stringify(reads));
+
+@@ -1007,6 +1014,7 @@
+     // The read starts when the stream opens, and its answer comes a little after the badge turns to
+     // connected (about 20 ms in a quiet run). So the check waits for the answer and does not look once.
+     const listed = await waitFor(async () => rec.responses.find((item) => item.site === "fresh" && item.path === "/api/tasks" && item.status === 200 && item.t >= restarted), { timeoutMs: 5000 });
++    console.log("TIMELINE H-04", JSON.stringify({ backAt: Date.now() - restarted, tasks: rec.responses.filter((item) => item.site === "fresh" && item.path === "/api/tasks" && item.t >= restarted - 5000).map((item) => `${item.status}@${item.t - restarted}`), events: rec.responses.filter((item) => item.site === "fresh" && item.path === "/api/events" && item.t >= restarted - 500).map((item) => `${item.status}@${item.t - restarted}`) }));
+     check(engine, "H-04", "a good list read follows the return of the server", Boolean(listed), listed ? `${listed.t - restarted} ms after the start` : "none");
+
+     const taskId = `back-${Date.now()}`;

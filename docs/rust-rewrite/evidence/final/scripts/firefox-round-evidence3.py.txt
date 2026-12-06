@@ -32,6 +32,12 @@ SUPERSEDED = (
     ("/private/tmp/reg-runs-chromium/chromium/s10_theme.log", "s10_theme-chromium-willReadFrequently.log"),
     ("/private/tmp/reg-runs-chromium/chromium/s11_story.log", "s11_story-chromium-429.log"),
     ("/private/tmp/reg-runs-firefox/summary.txt", "first-firefox-run-summary.txt"),
+    ("/private/tmp/dev11-firefox/firefox/s1_foundation.log", "s1_foundation-firefox-network-change.log"),
+    ("/private/tmp/final11-superseded/s2_live-firefox-H04-H07-first-run.log", "s2_live-firefox-H04-H07-first-run.log"),
+    ("/private/tmp/final11-superseded/s1_foundation-webkit-editor-title-first-run.log", "s1_foundation-webkit-editor-title-first-run.log"),
+    ("/private/tmp/final11-superseded/g_page_b-webkit-activation-limit-first-run.log", "g_page_b-webkit-activation-limit-first-run.log"),
+    ("/private/tmp/final11-superseded/s2_live-firefox-K02-sign-in-first-run.log", "s2_live-firefox-K02-sign-in-first-run.log"),
+    ("/private/tmp/final11-superseded/s5_composer-firefox-D30-focus-pass-b-first-run.log", "s5_composer-firefox-D30-focus-pass-b-first-run.log"),
 )
 target = OUT / "superseded"
 target.mkdir(exist_ok=True)

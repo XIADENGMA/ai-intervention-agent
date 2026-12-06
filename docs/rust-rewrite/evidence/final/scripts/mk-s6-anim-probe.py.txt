@@ -1,0 +1,71 @@
+# original first line: #!/usr/bin/env python3
+"""Make a copy of s6_images.mjs that reports what keeps the frames of a page going before the choice of the big picture.
+
+usage: mk-s6-anim-probe.py <s6_images.mjs> <out copy>
+
+The trace of mk-s6-raf-trace.py showed the old page getting its first frame after the choice at once in Chromium (0.4 ms after
+it asked) and 9 ms later in WebKit, while the Rust page got it 9 to 128 ms later in Chromium and 37 to 39 ms later in WebKit.
+One reading is that the old page has something that runs all the time (a CSS animation, a loop of `requestAnimationFrame`),
+so that the engine keeps producing frames for it, and that the Rust page is idle until it asks for its first frame.
+The copy tests that reading. Before it picks the file it wraps `requestAnimationFrame` of the page, waits 700 ms with the page
+as it is, and prints
+
+    ANIM-PROBE <old|new> {"rafCalls": N, "callers": {...}, "animations": [...], "hidden": .., "focus": ..}
+
+`animations` is `document.getAnimations()` with the class, the animation name or the transition property, the target, and the
+state. `callers` counts the calls of `requestAnimationFrame` by the first line of the stack that is not the wrapper.
+The wrapper only counts, and the checks stay as they are.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+target = Path(sys.argv[2])
+text = source.read_text(encoding="utf-8")
+
+old = """    await d.clear();
+    await d.reset();
+    const out = {};
+    await d.pick(["noise-6mb.jpg"]);
+"""
+new = """    await d.clear();
+    await d.reset();
+    const out = {};
+    await d.page.evaluate(() => {
+      const counts = {};
+      let total = 0;
+      window.__animProbe = { counts, get total() { return total; } };
+      const original = window.requestAnimationFrame;
+      window.requestAnimationFrame = function (callback) {
+        total += 1;
+        const lines = (new Error().stack || "").split("\\n").map((line) => line.trim()).filter((line) => line && !line.startsWith("Error") && !line.includes("requestAnimationFrame"));
+        const who = (lines[0] || "?").replace(/^at /, "").replace(/https?:\\/\\/[^/]+/, "").slice(0, 120);
+        counts[who] = (counts[who] || 0) + 1;
+        return original.call(window, callback);
+      };
+    });
+    await sleep(700);
+    const probe = await d.page.evaluate(() => {
+      const describe = (node) => (node && node.tagName ? node.tagName.toLowerCase() + (node.id ? "#" + node.id : "") + (node.className && typeof node.className === "string" ? "." + node.className.trim().split(/\\s+/).join(".") : "") : String(node));
+      return {
+        rafCalls: window.__animProbe.total,
+        callers: window.__animProbe.counts,
+        animations: document.getAnimations().map((a) => ({
+          type: a.constructor.name,
+          name: a.animationName || a.transitionProperty || "",
+          target: describe(a.effect && a.effect.target),
+          state: a.playState,
+        })),
+        hidden: document.hidden,
+        focus: document.hasFocus(),
+      };
+    });
+    console.log("ANIM-PROBE " + d.kind + " " + JSON.stringify(probe));
+    await d.pick(["noise-6mb.jpg"]);
+"""
+assert text.count(old) == 1, "the strip section is not the text that this generator expects"
+target.write_text(text.replace(old, new), encoding="utf-8")
+print("wrote", target)
