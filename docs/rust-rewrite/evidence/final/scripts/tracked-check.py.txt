@@ -1,19 +1,26 @@
 # original first line: #!/usr/bin/env python3
-"""Check that every file or folder that a text of the evidence names is in git, not only on the disk.
+"""Check that every path that a text of the records names is in git, not only on the disk, and exists at all.
 
 usage: tracked-check.py <worktree> [text ...]
 
 Without texts it reads docs/rust-rewrite/audit.md and docs/rust-rewrite/evidence/final/firefox/README.md.
 A backtick token that looks like a path counts. It is looked up under the root of the worktree, under
-docs/rust-rewrite, and under the folder of the text itself. A token that exists on the disk and has no tracked
-file (a folder: no tracked file below it) is reported. .gitignore skips `*.log` and `logs/`, so a log that an
-author made with `git add -A` stays on the disk of the author and is missing for every reader. The audit links
-check looks at the disk and cannot see that.
+docs/rust-rewrite, under docs/rust-rewrite/evidence, under docs/rust-rewrite/evidence/final, under the folder of the
+Firefox round and under the folder of the text itself.
 
-A second list is informational: a token that looks like a file and matches no tracked path (a path equal to it, or ending with
-`/<token>`), such as the URL of a served file or the name of a file of the old Python tree. It does not change the exit code.
+Two things fail the check (exit 1):
 
-Exit code 0 when every token that exists on the disk is tracked, 1 otherwise.
+1. A token that exists on the disk and has no tracked file (a folder: no tracked file below it). .gitignore skips
+   `*.log` and `logs/`, so a log that an author made with `git add -A` stays on the disk of the author and is missing
+   for every reader. The audit links check looks at the disk and cannot see that.
+2. A token that looks like a file and matches no tracked path (a path equal to it or ending with `/<token>`, also with
+   `.gz` or `.txt` added: the vectors are kept gzipped and the scripts are kept as `.txt`) and is not in NOT_FILES, the
+   list of names that are no files of this tree, each with its reason. A record that is missing from the disk and from
+   every commit is of this kind, and the first version of this check let it pass as "informational".
+
+In the default mode an entry of NOT_FILES that no text names any more fails too, so the list cannot only grow.
+
+Exit code 0 when nothing fails, 1 otherwise.
 """
 
 from __future__ import annotations
@@ -24,36 +31,93 @@ import sys
 from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
+default_mode = len(sys.argv) <= 2
 texts = [Path(p) for p in sys.argv[2:]] or [
     root / "docs/rust-rewrite/audit.md",
     root / "docs/rust-rewrite/evidence/final/firefox/README.md",
 ]
-tracked = set(subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True, text=True, check=True).stdout.splitlines())
-folders = {part for name in tracked for part in (str(Path(name).parents[i]) for i in range(len(Path(name).parents) - 1))}
+tracked = set(
+    subprocess.run(
+        ["git", "-C", str(root), "ls-files"], capture_output=True, text=True, check=True
+    ).stdout.splitlines()
+)
+folders = {
+    part
+    for name in tracked
+    for part in (str(Path(name).parents[i]) for i in range(len(Path(name).parents) - 1))
+}
 
 PATHLIKE = re.compile(r"^[\w@+.,/-]+$")
 # Folders that a text names and that no commit has, on purpose: what an install or a build makes.
 BUILT_FOLDERS = {"node_modules", "target", ".venv", "dist", "build"}
 EXTENSIONS = (".md", ".txt", ".log", ".json", ".mjs", ".js", ".py", ".rs", ".toml", ".tsv", ".sh", ".diff", ".html", ".css", ".yml", ".yaml")
+# Names that look like a file or a path and are none of this tree. Each has its reason.
+NOT_FILES = {
+    ".log": "a file extension, not a file",
+    ".min.css": "a file extension, not a file",
+    ".min.js": "a file extension, not a file",
+    ".mjs": "a file extension, not a file",
+    ".txt": "a file extension, not a file",
+    "@loader_path/../lib": "an rpath that a macOS binary carries",
+    "@playwright/": "an npm scope",
+    "docs/deployment": "the doc docs/deployment.md, named without its extension",
+    "remote_environment.py": "a file of the old Python tree (tag python-oracle-final), gone after the cutover",
+    "server_feedback.py": "a file of the old Python tree (tag python-oracle-final), gone after the cutover",
+    "web_ui.py": "a file of the old Python tree (tag python-oracle-final), gone after the cutover",
+    "web_ui_lease_keeper.py": "a file of the old Python tree (tag python-oracle-final), gone after the cutover",
+    "round1/05-build": "a block of the audit that holds the raw lines of round 1, not a file",
+    "settings-manager.js": "the URL of a script that the old page served",
+    "static/js/notification-manager.js": "the URL of a script that the old page served",
+    "static/js/wasm/app.js": "the URL of a script that the served page loads",
+    "taiki-e/install-action": "the name of a GitHub Action",
+    "tools/call": "a method of the MCP protocol",
+    "tools/list": "a method of the MCP protocol",
+    "xdiff.py": "the name that the tool had in /private/tmp when it ran; the README names the kept copy next to it",
+    "zz-control.log": "a file that a control run made and removed, to show that git add -A skips a log",
+}
 
 
 def candidates(token: str, text_dir: Path) -> list[Path]:
     token = token.rstrip("/")
-    return [root / token, root / "docs/rust-rewrite" / token, text_dir / token, root / "docs/rust-rewrite/evidence/final/firefox" / token]
+    return [
+        root / token,
+        root / "docs/rust-rewrite" / token,
+        root / "docs/rust-rewrite/evidence" / token,
+        root / "docs/rust-rewrite/evidence/final" / token,
+        root / "docs/rust-rewrite/evidence/final/firefox" / token,
+        text_dir / token,
+    ]
 
 
-missing: dict[str, str] = {}
-checked = 0
-for text in texts:
-    body = text.read_text(encoding="utf-8")
-    seen: set[str] = set()
+def tokens_of(body: str) -> list[str]:
+    "The backtick tokens of a text that look like a path or a file, once each."
+    found: list[str] = []
     for token in re.findall(r"`([^`\n]+)`", body):
         token = token.strip()
-        if token in seen or token.startswith(("/", "~", "..")) or not PATHLIKE.match(token):
+        if token in found or token.startswith(("/", "~", "..")) or not PATHLIKE.match(token):
             continue
         if "/" not in token and not token.endswith(EXTENSIONS):
             continue
-        seen.add(token)
+        found.append(token)
+    return found
+
+
+def tracked_somewhere(token: str) -> bool:
+    token = token.rstrip("/")
+    wanted = (token, token + ".gz", token + ".txt")
+    if any(name == w or name.endswith("/" + w) for name in tracked for w in wanted):
+        return True
+    prefix = token + "/"
+    return any(name.startswith(prefix) or ("/" + prefix) in name for name in tracked)
+
+
+missing: dict[str, str] = {}
+unmatched: dict[str, str] = {}
+named: set[str] = set()
+checked = 0
+for text in texts:
+    for token in tokens_of(text.read_text(encoding="utf-8")):
+        named.add(token)
         if token.rstrip("/") in BUILT_FOLDERS:
             continue
         for path in candidates(token, text.parent):
@@ -67,32 +131,20 @@ for text in texts:
             elif relative not in tracked:
                 missing[f"{token} ({relative})"] = text.name
             break
-
-
-def tracked_somewhere(token: str) -> bool:
-    token = token.rstrip("/")
-    if any(name == token or name.endswith("/" + token) for name in tracked):
-        return True
-    prefix = token + "/"
-    return any(name.startswith(prefix) or ("/" + prefix) in name for name in tracked)
-
-
-unmatched: dict[str, str] = {}
-for text in texts:
-    seen = set()
-    for token in re.findall(r"`([^`\n]+)`", text.read_text(encoding="utf-8")):
-        token = token.strip()
-        if token in seen or token.startswith(("/", "~", "..")) or not PATHLIKE.match(token):
-            continue
-        if "/" not in token and not token.endswith(EXTENSIONS):
-            continue
-        seen.add(token)
-        if not tracked_somewhere(token):
+        if not tracked_somewhere(token) and token not in NOT_FILES:
             unmatched[token] = text.name
+
+stale = sorted(token for token in NOT_FILES if token not in named) if default_mode else []
 
 for token, source in sorted(missing.items()):
     print(f"NOT TRACKED  {token}  (named in {source})")
 for token, source in sorted(unmatched.items()):
-    print(f"no tracked path matches (informational)  {token}  (named in {source})")
-print(f"checked {checked} named paths that exist on the disk; {len(missing)} are not tracked; {len(unmatched)} names match no tracked path")
-sys.exit(1 if missing else 0)
+    print(f"NAMED, NOT IN GIT, NOT A LISTED NON-FILE  {token}  (named in {source})")
+for token in stale:
+    print(f"STALE ENTRY OF NOT_FILES  {token}  (no text names it)")
+print(
+    f"checked {checked} named paths that exist on the disk; {len(missing)} are not tracked; "
+    f"{len(unmatched)} names match no tracked path and are not listed; {len(NOT_FILES)} names are listed as no files; "
+    f"{len(stale)} listed names are stale"
+)
+sys.exit(1 if missing or unmatched or stale else 0)

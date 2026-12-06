@@ -1,0 +1,12 @@
+path                         accept-encoding status coding        bytes | rss before     peak rss 3s after | footprint before  3s after  Malloc Large 3s after
+/                            identity           200 identity      97590 |      16064    16384        16384 |             4704      5008                   none
+/                            gzip               200 gzip          15563 |      16384    17472        17472 |             5008      6048                   none
+/                            deflate            200 deflate       15551 |      17472    17520        17520 |             6048      5728                   none
+/                            zstd               200 zstd          31015 |      17520    19984        19984 |             5728      8128                   none
+/static/css/main.css         br                 200 br            13801 |      19984    20016        20016 |             8128      8128                   none
+/static/locales/en.json      br                 200 br             6497 |      20016    20016        20016 |             8128      8128                   none
+/static/js/wasm/app.js       br                 200 br            16606 |      20016    20032        20032 |             8128      8128                   none
+/manifest.webmanifest        br                 200 identity       1943 |      20032    20048        20048 |             8128      8128                   none
+/api/config                  br                 200 identity        229 |      20048    20096        20096 |             8128      8128                   none
+/api/tasks                   br                 200 identity        125 |      20096    20112        20112 |             8128      8144                   none
+/                            br                 200 br            15944 |      20112    28864        28864 |             8144     15360                8272 KB

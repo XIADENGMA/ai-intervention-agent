@@ -1,0 +1,119 @@
+# original first line: #!/usr/bin/env python3
+"""Does the 8 MB block of the soak come from the brotli encoder that runs on the fly?
+
+Starts the server in a room of its own, then sends batches of requests with one `Accept-Encoding` value and one path per
+batch. Around each batch it reads the RSS (`ps`) and the footprint (`footprint -p`) of the server, and during the batch it
+samples the RSS about every 20 ms to catch the peak. One line per batch.
+
+usage: br-probe.py <binary> <out-dir>
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import threading
+import time
+from http.client import HTTPConnection
+from pathlib import Path
+
+binary, out = sys.argv[1], Path(sys.argv[2])
+room = out / "room"
+for sub in ("home", "tmp"):
+    (room / sub).mkdir(parents=True, exist_ok=True)
+
+with socket.socket() as sock:
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+
+env = {**os.environ, "HOME": str(room / "home"), "TMPDIR": str(room / "tmp"), "XDG_CONFIG_HOME": str(room / "home" / ".config")}
+log = (out / "server-log.txt").open("w")
+server = subprocess.Popen(
+    [binary, "web", "--host", "127.0.0.1", "--port", str(port), "--prompt", "", "--predefined-options", ""],
+    cwd=room, env=env, stdout=log, stderr=subprocess.STDOUT,
+)
+pid = server.pid
+
+
+def rss_kb() -> int:
+    done = subprocess.run(["ps", "-o", "rss=", "-p", str(pid)], capture_output=True, text=True)
+    return int(done.stdout.strip())
+
+
+def footprint_kb() -> tuple[int, str]:
+    text = subprocess.run(["footprint", "-p", str(pid)], capture_output=True, text=True).stdout
+    found = re.search(r"Footprint:\s+([0-9.]+)\s+(KB|MB|GB)", text)
+    large = re.search(r"^\s*([0-9.]+) (KB|MB|B)\s+[0-9.]+ (?:KB|MB|B)\s+[0-9.]+ (?:KB|MB|B)\s+\d+\s+Malloc Large", text, re.M)
+    scale = {"KB": 1, "MB": 1024, "GB": 1024 * 1024}
+    total = round(float(found.group(1)) * scale[found.group(2)]) if found else -1
+    big = f"{large.group(1)} {large.group(2)}" if large else "none"
+    return total, big
+
+
+def get(path: str, encoding: str) -> tuple[int, int, str]:
+    conn = HTTPConnection("127.0.0.1", port, timeout=10)
+    try:
+        conn.request("GET", path, headers={"Accept-Encoding": encoding})
+        reply = conn.getresponse()
+        data = reply.read()
+        return reply.status, len(data), reply.getheader("content-encoding") or "identity"
+    finally:
+        conn.close()
+
+
+for _ in range(100):
+    try:
+        get("/", "identity")
+        break
+    except OSError:
+        time.sleep(0.1)
+time.sleep(2.0)
+
+rows = []
+header = f"{'path':28} {'accept-encoding':15} {'status':>6} {'coding':9} {'bytes':>9} | {'rss before':>10} {'peak':>8} {'rss 3s after':>12} | {'footprint before':>16} {'3s after':>9} {'Malloc Large 3s after':>22}"
+print(header)
+rows.append(header)
+
+BATCH = 40
+CASES = [
+    ("/", "identity"), ("/", "gzip"), ("/", "br"),
+    ("/static/css/main.css", "br"), ("/static/locales/en.json", "br"), ("/static/js/wasm/app.js", "br"),
+    ("/manifest.webmanifest", "br"), ("/api/config", "br"), ("/api/tasks", "br"), ("/", "br"), ("/", "gzip"),
+]
+for path, encoding in CASES:
+    before_rss = rss_kb()
+    before_foot, _ = footprint_kb()
+    peak = [before_rss]
+    stop = threading.Event()
+
+    def watch() -> None:
+        while not stop.is_set():
+            try:
+                peak[0] = max(peak[0], rss_kb())
+            except (ValueError, OSError):
+                pass
+            time.sleep(0.02)
+
+    watcher = threading.Thread(target=watch, daemon=True)
+    watcher.start()
+    last = (0, 0, "")
+    for _ in range(BATCH):
+        last = get(path, encoding)
+        time.sleep(0.05)
+    stop.set()
+    watcher.join()
+    time.sleep(3.0)
+    after_rss = rss_kb()
+    after_foot, large = footprint_kb()
+    line = f"{path:28} {encoding:15} {last[0]:>6} {last[2]:9} {last[1]:>9} | {before_rss:>10} {peak[0]:>8} {after_rss:>12} | {before_foot:>16} {after_foot:>9} {large:>22}"
+    print(line)
+    rows.append(line)
+
+server.terminate()
+server.wait(timeout=20)
+log.close()
+(out / "br-probe-table.txt").write_text("\n".join(rows) + "\n", encoding="utf-8")

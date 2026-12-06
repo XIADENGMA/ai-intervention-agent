@@ -1,0 +1,6 @@
+Filtering the log data using "process == "configd" AND (composedMessage CONTAINS "network changed" OR composedMessage CONTAINS "link status active" OR composedMessage CONTAINS "link ACTIVE")"
+Timestamp               Ty Process[PID:TID]
+2026-12-06 18:38:32.630 Df configd[559:666ecc5] [com.apple.SystemConfiguration:KernelEventMonitor] Process interface link status active: en0
+2026-12-06 18:38:32.719 Df configd[559:666ecc5] [com.apple.IPConfiguration:Server] en0 link ACTIVE
+2026-12-06 18:38:32.764 Df configd[559:666ecc6] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) DNS* Proxy SMB
+2026-12-06 18:38:32.933 Df configd[559:666ef0d] [com.apple.SystemConfiguration:IPMonitor] network changed: v4(en0:192.168.10.10) v6(en0+:2409:8a28:e65:de01:1c6f:a67f:c1a1:572) DNS* Proxy SMB

@@ -1,0 +1,85 @@
+# original first line: #!/usr/bin/env python3
+"""Collect the numbers of round 12 from the evidence files into /private/tmp/k02/r12-facts.json (scratch, read by the
+scripts that write the decision rows, the README section and the audit).
+
+usage: r12-facts.py <worktree>
+
+Every number is read from a file. The script stops when two sources disagree.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+
+work = Path(sys.argv[1])
+k02 = Path("/private/tmp/k02")
+folder = work / "docs/rust-rewrite/evidence/final/firefox"
+
+proof = (k02 / "mutation-proof-13.txt").read_text().splitlines()
+first = (k02 / "mutation-proof-13-first-run.txt").read_text().splitlines()
+
+
+def lines_of(kind: str, rows: list[str]) -> list[str]:
+    return [row for row in rows if row.startswith(kind)]
+
+
+facts: dict = {}
+facts["mutants"] = len(lines_of("red:", proof))
+assert not lines_of("STAYS GREEN", proof) and not [r for r in proof if "WRONG" in r or "NOT EXACT" in r], "the final proof has a bad line"
+assert all(r.endswith("restore exact: True") for r in lines_of("red:", proof)), "a restore was not exact"
+assert proof[0].startswith("baseline: exit 0, ") and proof[-1].startswith("after all restores: exit 0, "), (proof[0], proof[-1])
+baseline = re.search(r"(\d+) passed", proof[0])
+final = re.search(r"(\d+) passed", proof[-1])
+assert baseline and final and baseline.group(1) == final.group(1), (proof[0], proof[-1])
+facts["guard_tests"] = int(baseline.group(1))
+facts["first_run_total"] = len(lines_of("red:", first)) + len(lines_of("STAYS GREEN", first))
+facts["first_run_red"] = len(lines_of("red:", first))
+facts["first_run_green"] = [re.sub(r" \(tests/.*$", "", r.removeprefix("STAYS GREEN: ")) for r in lines_of("STAYS GREEN", first)]
+assert facts["first_run_total"] == 359 and len(facts["first_run_green"]) == 7, facts
+
+spec = importlib.util.spec_from_file_location("guard_now", work / "tests/test_browser_scripts_firefox.py")
+guard = importlib.util.module_from_spec(spec)
+sys.modules["guard_now"] = guard
+spec.loader.exec_module(guard)
+facts["samples"] = len(guard.STRIPPER_SAMPLES)
+facts["acorn_cannot_parse"] = len(guard.ACORN_CANNOT_PARSE)
+facts["not_javascript"] = len(guard.NOT_JAVASCRIPT)
+facts["stripper_limits"] = len(guard.STRIPPER_LIMITS)
+facts["escapes"] = sum(guard.ESCAPES.values())
+facts["escape_files"] = len(guard.ESCAPES)
+
+fuzz = (folder / "fuzz.txt").read_text()
+total = re.search(
+    r"total: programs ([\d,]+), taken by acorn and V8 ([\d,]+), only acorn (\d+), only V8 ([\d,]+), different (\d+)", fuzz
+)
+assert total, "fuzz.txt has no total line"
+facts["fuzz"] = {k: int(v.replace(",", "")) for k, v in zip(("programs", "both", "only_acorn", "only_v8", "different"), total.groups(), strict=True)}
+assert facts["fuzz"]["different"] == 0
+old = re.search(r"programs: (\d+), valid for acorn and V8: (\d+), only acorn takes: (\d+), only V8 takes: (\d+), different: (\d+) \(seed 11\)", fuzz)
+assert old
+facts["fuzz_old"] = {k: int(v) for k, v in zip(("programs", "both", "only_acorn", "only_v8", "different"), old.groups(), strict=True)}
+wrong = re.search(r"3\. The (\d+) samples of the final test that the version of 41c8b05c reads wrongly: (\d+)", fuzz)
+assert wrong and int(wrong.group(1)) == facts["samples"], (wrong, facts["samples"])
+facts["old_wrong"] = int(wrong.group(2))
+facts["fuzz_seeds"] = len(re.findall(r"^   seed \d+: ", fuzz, re.M))
+
+corpus = (folder / "lexer-corpus.txt").read_text()
+repo = re.search(r"files compared: (\d+), not parsed by acorn: (\d+), different: (\d+)", corpus)
+node_modules = re.findall(r"files compared: (\d+), not parsed by acorn: (\d+), different: (\d+)", corpus)
+assert len(node_modules) == 2 and all(m[2] == "0" for m in node_modules), node_modules
+facts["corpus_repo"] = int(node_modules[0][0])
+facts["corpus_nm"] = int(node_modules[1][0])
+facts["corpus_nm_unparsed"] = int(node_modules[1][1])
+facts["corpus_files"] = facts["corpus_repo"] + facts["corpus_nm"]
+
+soak_path = k02 / "soak-facts.json"
+if soak_path.exists():
+    facts["soak"] = json.loads(soak_path.read_text())
+
+(k02 / "r12-facts.json").write_text(json.dumps(facts, indent=1, ensure_ascii=False) + "\n")
+print(json.dumps({k: v for k, v in facts.items() if k != "soak"}, indent=1, ensure_ascii=False))
+print("soak facts:", "yes" if "soak" in facts else "not yet")

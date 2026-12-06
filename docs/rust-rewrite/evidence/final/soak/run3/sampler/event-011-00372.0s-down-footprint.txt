@@ -1,0 +1,38 @@
+rss before 34736 KB, rss now 26640 KB
+======================================================================
+ai-intervention-agent [46864]: 64-bit    Footprint: 8384 KB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+3744 KB        0 B      5856 KB         10    Malloc Small
+1888 KB        0 B          0 B         38    Stack
+ 672 KB        0 B        16 KB          9    Malloc Metadata
+ 592 KB        0 B          0 B        398    __DATA_CONST
+ 363 KB        0 B          0 B        401    __DATA_DIRTY
+ 352 KB        0 B          0 B          1    page table
+ 176 KB        0 B          0 B          1    Malloc Tiny
+ 176 KB        0 B          0 B          1    Malloc Large
+ 144 KB        0 B          0 B        369    __DATA
+  48 KB        0 B          0 B          2    Malloc Nano
+  48 KB        0 B          0 B         43    Untagged
+  48 KB        0 B          0 B          4    __TPRO_CONST
+  48 KB        0 B          0 B       1271    unused dyld shared cache area
+  36 KB        0 B          0 B          1    __OBJC_RW
+  16 KB        0 B          0 B          1    Deferred Reclaim
+  16 KB        0 B          0 B          1    OS Alloc Once
+  16 KB        0 B          0 B          1    Activity Tracing
+ 2088 B        0 B          0 B        176    __AUTH
+    0 B    7632 KB          0 B        472    __TEXT
+    0 B      32 KB          0 B          2    __LINKEDIT
+    0 B        0 B          0 B          1    __CTF
+    0 B        0 B          0 B        400    __AUTH_CONST
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    __OBJC_RO
+    0 B        0 B          0 B          1    mapped file
+    ---        ---          ---        ---    ---
+8384 KB    7664 KB      5872 KB       3608    TOTAL
+
+Auxiliary data:
+    phys_footprint: 8384 KB
+    phys_footprint_peak: 21 MB

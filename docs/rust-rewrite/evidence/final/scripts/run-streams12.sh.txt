@@ -1,0 +1,39 @@
+# original first line: #!/bin/zsh
+# usage: run-streams12.sh <checkout> <out-dir> <minutes>
+# Runs the `streams-many` probe of <checkout> in Firefox (with the preference of the harness), Chromium and WebKit,
+# 20 Rust pages each, at the same time, for <minutes> minutes, and records the host events of the Mac while they run.
+# The probe prints seconds since its start, so each output file starts and ends with a line from `date`, and the
+# recorder (`log stream` on `configd`, the predicate of `netchange-host-log.txt`) writes the clock time of each event.
+# With the clock times of a run and of an event, whether the event fell inside the run is a comparison, not a memory.
+# The probe is copied from the evidence folder of <checkout>, so that the file that ran is the file that the evidence keeps.
+export PATH=$HOME/.local/share/fnm/node-versions/v24.22.1/installation/bin:/private/tmp/aiia-cargo-tools/bin:$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/bin:$PATH
+export DYLD_FALLBACK_LIBRARY_PATH=$HOME/.rustup/toolchains/1.100.1-aarch64-apple-darwin/lib:$HOME/lib:/usr/local/lib:/usr/lib
+export PLAYWRIGHT_DIR=/private/tmp/aiia-pw AIIA_ORACLE_ROOT=/private/tmp/aiia-oracle
+export AIIA_ORACLE_PYTHON=/Users/xiadengma/Downloads/arch/ai-intervention-agent-rust/.venv/bin/python
+export AIIA_RUST_BINARY=/private/tmp/aiia-target-lead-1100/release/ai-intervention-agent
+export PLAYWRIGHT_BROWSERS_PATH=/private/tmp/aiia-pw-browsers
+export AIIA_REPO=$1
+OUT=$2
+MINUTES=$3
+SRC=$1/docs/rust-rewrite/evidence/final/firefox/probes
+mkdir -p "$OUT" /private/tmp/ff-probe /private/tmp/ff-probe2
+cp "$SRC/streams-many.mjs.txt" /private/tmp/ff-probe2/streams-many.mjs
+cd /private/tmp/ff-probe2 || exit 2
+
+/usr/bin/log stream --style compact --predicate 'process == "configd" AND (eventMessage CONTAINS "network changed" OR eventMessage CONTAINS "link status active" OR eventMessage CONTAINS "link ACTIVE")' > "$OUT/host-events.txt" 2>&1 &
+RECORDER=$!
+echo "recorder $RECORDER started $(date '+%F %T')"
+
+pids=()
+for engine in firefox chromium webkit; do
+  {
+    echo "start $(date '+%F %T')"
+    node streams-many.mjs $engine 20 $MINUTES
+    echo "exit $?"
+    echo "end $(date '+%F %T')"
+  } > "$OUT/streams-many-$engine.out.txt" 2>&1 &
+  pids+=($!)
+done
+for pid in $pids; do wait $pid; done
+kill $RECORDER
+echo "streams runs done $(date '+%F %T')"

@@ -1,0 +1,164 @@
+# original first line: #!/usr/bin/env python3
+"""Write the briefs and run.sh files of review round 12 (GLM and Muse). Prints the job directories.
+
+usage: make-brief-r12.py <commit>
+
+Round 12 reviews the answer to round 11: the commits after 5c323cc7 (7c51ab19 adds 467 logs, <commit> rewrites the
+guard test, adds the tracked test and the records). The worktrees are made before this script runs
+(git worktree add --detach <path> <commit>, and a symlink node_modules for acorn). The numbers come from
+/private/tmp/k02/r11-numbers.json.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+COMMIT = sys.argv[1]
+N = json.loads(Path("/private/tmp/k02/r11-numbers.json").read_text())
+
+COMMON = f"""# Review brief (common part, round 12: the answer to the review of round 11)
+
+You are an independent reviewer. You come from a different model vendor than the model that wrote this code. Your job is to find real defects before the owner signs off. You do not fix anything. You report.
+
+## What is under review
+
+AI Intervention Agent was a Python program. On the branch `rust-rewrite` it was rewritten as pure Rust: one binary `ai-intervention-agent` and a WebAssembly page written in Rust. The browser test bench (`tools/browser/*.mjs`, `tools/ui-dev/lib.mjs`) opens the old Python page and the new Rust page in Chromium, WebKit and Firefox and compares them. K-02 is the count of console errors, console warnings and page errors of the Rust page that no check named. It must be zero.
+
+Round 11 (two reviewers: you and another vendor) read the Firefox round at commit `5c323cc7` and found 11 problems and 4 guesses (`docs/rust-rewrite/evidence/reviews/round11-firefox-glm.md` and `round11-firefox-muse.md`). Two commits answer them. This is what you review:
+
+```
+git log --oneline 5c323cc7..HEAD
+git diff 5c323cc7..HEAD --stat
+git diff 5c323cc7..HEAD -- tests                 # the guard test and the new test
+```
+
+What the two commits did:
+
+1. `7c51ab19` added {N["logs_forced"]} log files that the Firefox evidence cites. They were on the owner's disk and in no commit, because `.gitignore` skips `*.log` and a folder named `logs`, and `git add -A` does not add an ignored file.
+2. The second commit rewrote the guard test `tests/test_browser_scripts_firefox.py` ({N["guard_tests"]} tests). The old rule took a line for a comment when it began with `/*`, `//` or `*`, and code after that stayed green. The new test has a comment stripper (`strip_comments`) that blanks the comments of a script, and the rules read what is left. The stripper knows strings, template literals (and `${{ }}` inside them), regular expressions, and the rule for `/` (regular expression after an operator, a keyword or the `)` of `if`, `while`, `for`, `with`; division after a name, a number, `)` or `]`). The test compares the stripper with acorn (a real parser) on the {N["acorn_scripts"]} scripts of `tools/` and on each sample of the test. `evidence/final/firefox/lexer-corpus.txt` has the same comparison on {N["corpus_files"]:,} other files ({N["corpus_repo"]} tracked JavaScript files and {N["corpus_nm"]:,} files of `node_modules`), with no difference.
+3. New rules refuse `launchPersistentContext`, `launchServer`, `connectOverCDP` and a `connect(` that is not on `net` (a Firefox that these start has no network preference; see the README of the evidence).
+4. `tests/test_rust_rewrite_evidence_is_tracked.py` fails when `.gitignore` hides a file under `docs/rust-rewrite/`.
+5. A mutation proof of the new guard: {N["mutants"]} mutants, each must make the guard red with a named test among the failures (`evidence/final/firefox/mutation-proof.txt`, script `evidence/final/scripts/mutate12.py.txt`).
+6. `evidence/final/firefox/tracked-check.txt`: every path that `audit.md` and the Firefox README name and that exists on the disk is tracked (script `tracked-check.py.txt`).
+7. Records: decision rows 206 to 209 of `docs/rust-rewrite/decisions.tsv`, the audit (`docs/rust-rewrite/audit.md`: search for `第 11 轮`), and the section "Round 11: the second review" of `evidence/final/firefox/README.md`.
+
+Facts the owner states (check them, do not take them as given):
+- The records hold 1568 tracked files (`git ls-files docs/rust-rewrite | wc -l`), and git ignores none of the files under that folder (`git ls-files --others --ignored --exclude-standard -- docs/rust-rewrite` prints nothing).
+- The whole Python test run on this commit: 6402 passed, 3 skipped, 1340 subtests, no warning (the owner ran it; do not rerun it, it takes too long).
+- No file under `tools/` changed since `5402a2f0`: `git diff --name-only 5402a2f0 HEAD -- tools` prints nothing. The browser logs of the final queue are therefore still current.
+- No Rust source, lock file or packaging file changed since `35fcc9bb`.
+- The stripper has one known gap against acorn (acorn 8.17 reads a regular expression after `x?.typeof`, where V8 divides; the stripper follows V8). A second difference is by design: acorn reads `<!--` as a comment in a classic script (HTML-like comment), but every script of the bench is an ES module, where `<!--` is a syntax error.
+
+Out of scope on purpose (the owner decided; do not report these as defects):
+- GitHub Actions cannot run here. Windows and a real phone were not tested. Firefox is not a CI leg on purpose.
+- Chromium's changing frame rate on this Mac is known and recorded.
+- Three streams-many runs and a soak run of the server are running now and are not in this commit. Their records come in the next commit.
+- The earlier rounds (1 to 10b) and their text, except where round 11 or the two commits changed them.
+- Reviewers DeepSeek and Gemini are not asked in this round (they timed out in rounds 6 and 7).
+
+## Where you work
+
+- Your own git worktree is named in "Your assignment". It is a detached checkout of the last commit, with a symlink `node_modules` (read only, for acorn). You may edit files inside it to run experiments (for example, to break a rule on purpose and see whether a test fails, or to write a script that a rule should refuse). Never commit, never push, never switch branches. Never write inside the folder that `node_modules` points to.
+- Temporary files go in `/private/tmp`, in your own output folder. Do not delete files outside your worktree and your own folder.
+- Python for the guard tests: `/private/tmp/aiia-tools-venv/bin/python`. Run the tests with `cd <your worktree> && /private/tmp/aiia-tools-venv/bin/python -m pytest -q -p no:cacheprovider --noconftest tests/test_browser_scripts_firefox.py tests/test_rust_rewrite_evidence_is_tracked.py`. Never run `uv sync`, `uv lock` or `pip install`.
+- To compare the stripper with acorn on JavaScript that you write: `/private/tmp/aiia-tools-venv/bin/python /private/tmp/k02/lexer-compare.py <your worktree> <file.js> [<file.js> ...]`. It prints `same`, `DIFFERENT` (with the first line that differs), or that acorn cannot parse the file. Acorn is the reference. Where acorn and V8 disagree, V8 is the reference (test with `node --check` or `node file.js`). A file that is not valid JavaScript is not a finding.
+- **Do not run `cargo`, `rustc`, a browser, `npx playwright`, or `node` with Playwright, and no Docker command.** The machine is busy with other work. `node --check <file>` and `node` with acorn are fine.
+- Network: you may read. Never write to any service.
+- Every command you run must end within 2 minutes. Kill what runs longer.
+
+## How to review
+
+Find what is wrong by running code or by reading the exact lines, not by guessing. A claim without a command or a quoted line is a guess, and guesses go in the separate section.
+
+Check, in this order of the numbering (your assignment says which items come first):
+
+1. The stripper (`strip_comments` in `tests/test_browser_scripts_firefox.py`). Find JavaScript that the stripper blanks differently from acorn (use `lexer-compare.py`), or that makes it blank code, or leaves a comment as code. Think of: a regular expression or a division after `}}`, `)`, a keyword, `++`, `--`, `of`, `in`, `yield`, `await`, `async`, `=>`; template literals that nest; strings with line continuations; `/` inside regular expression classes and flags; unicode names; a `//` inside a template or a regular expression; hashbang; line terminators. Write each form in a file and run the comparison.
+2. The rules that read the stripped code. For each rule of the guard test: can you write a form of the forbidden code that stays green? Does a rule check something that no script does (an empty rule)? Try your bypasses on a copy of a script inside your worktree and run the guard (restore the file afterwards). The round-11 findings F1 and F3 of Muse (a bypass by form, and the other launch calls) are the model: is there a fourth?
+3. The mutation proof. Read `mutation-proof.txt` and `mutate12.py.txt`. Does each mutant change the rule that its name says? Could a mutant be red for a reason that is not the rule (for example a syntax error)? Is there a rule or a branch of the stripper that no mutant covers? Does the script restore the tree exactly?
+4. The tracked test and the tracked check. Can a file of the records be left out of the commit in a way that `test_no_file_of_the_rust_rewrite_records_is_hidden_by_gitignore` and `tracked-check.txt` do not see? (Hint: they look at ignored files and at named paths.) Read `git status --ignored`, `git ls-files`, `.gitignore`, `.gitattributes`. Is a file that the records name still missing from the commit?
+5. The records. Check every number and claim of the new audit paragraphs, of the section "Round 11: the second review" of `evidence/final/firefox/README.md`, and of the decision rows 206 to 209 against the raw files (`round11-firefox-*.md`, `lexer-corpus.txt`, `mutation-proof.txt`, `tracked-check.txt`, `tracked-test-control.txt`, `git log`). Does each of the 11 findings have the change that the README table says? Does a row claim more than the evidence shows? Does `git diff 5c323cc7..HEAD -- tools` say what the README says (no change)?
+6. The 467 logs: are the files that the README and the audit name present at the paths that the text gives? Does the count 467 match `git diff --name-only --diff-filter=A 5c323cc7 7c51ab19 | wc -l`?
+7. Prose. The owner asked for short declarative sentences, no em dashes, sentence-case headings, no claim without evidence, and no promise that the facts do not support. Report prose in the new text (and in comments of the new test code) that breaks these rules or claims more than the evidence shows.
+
+Report every issue you find, with a confidence and a severity, even small ones. Do not invent issues to look busy.
+
+## What to write
+
+Write the answer as your final message (it is saved as `out.md`). Use this shape and no other:
+
+```
+## Verdict
+One paragraph. Would you sign off on this round? What blocks it?
+
+## Findings
+| ID | Severity | Confidence | Where | What is wrong | How I know | Suggested fix |
+```
+Severity: P0 a broken or unsafe release, data loss or a security hole; P1 a test that passes while the product is wrong, or a false claim of the records; P2 wrong behavior in a corner; P3 style or doc. Confidence: a percent, honest. "How I know" holds the command or the quoted line.
+
+```
+## Verified fine
+What you checked and found correct, with the command.
+
+## Guesses
+Things that look wrong that you could not prove.
+
+## Not reviewed
+What you did not get to.
+```
+
+Keep prose short and plain. Short declarative sentences. No praise, no filler. If you found nothing in an area, say so in "Verified fine" with the evidence.
+
+## Time budget (strict)
+
+You have 25 minutes in total. Earlier reviewers of this project lost their whole report when a timer ended, so keep a findings file.
+
+- Run `date` first and write the time to `<your folder>/start.txt`.
+- Keep the file `<your folder>/findings.md`. As soon as a command or a quoted line has confirmed a finding, append one row to it in the table shape of the report. If your run is cut off, this file is the report.
+- At minute 18, stop investigating. Write your final message by minute 22. A short report that arrives is worth more than a long one that does not.
+- Run only commands that end within 2 minutes. Do not wait for anything.
+"""
+
+ASSIGN = {
+    "glm": (
+        "glm-5p3",
+        "Primary: items 1 and 2 (the stripper, and the rules that read the stripped code). Secondary: item 3. Then items 4, 5, 6 and 7 if time is left.",
+    ),
+    "muse": (
+        "muse-wonder-1.0",
+        "Primary: items 4, 5 and 6 (the tracked test and check, the records against the raw files, the 467 logs). Secondary: item 2. Then items 1, 3 and 7 if time is left.",
+    ),
+}
+
+
+def main() -> None:
+    for name, (model, assignment) in ASSIGN.items():
+        job = Path(subprocess.check_output(["mktemp", "-d", "/tmp/mr-job.XXXXXX"], text=True).strip())
+        worktree = f"/Users/xiadengma/Downloads/arch/aiia-workers/review12-{name}"
+        folder = f"/private/tmp/review-out/review12-{name}"
+        Path(folder).mkdir(parents=True, exist_ok=True)
+        head = (
+            f"Your job name: review12-{name}\n"
+            f"Your worktree (work only here): {worktree}\n"
+            f"Your commit: {COMMIT} (detached)\n"
+            f"Your temp and output folder (<your folder> below): {folder}\n\n"
+        )
+        tail = (
+            "\n## Your assignment\n\n"
+            f"{assignment}\n"
+            "Another reviewer (from another vendor) covers the same items with a different order. Do not wait for them and do not skip an item because someone else may cover it. Write what you find.\n"
+        )
+        (job / "brief.md").write_text(head + COMMON + tail, encoding="utf-8")
+        run = (
+            "#!/bin/bash\n"
+            f"/Users/xiadengma/.cursor/tools/model-relay/model-relay --model {model} --cwd {worktree} --isolated --no-subagents --timeout-min 30 --prompt-file {job}/brief.md > {job}/out.md 2> {job}/log.txt\n"
+            f"echo $? > {job}/exit.txt\n"
+        )
+        (job / "run.sh").write_text(run, encoding="utf-8")
+        print(name, job)
+
+
+if __name__ == "__main__":
+    main()
