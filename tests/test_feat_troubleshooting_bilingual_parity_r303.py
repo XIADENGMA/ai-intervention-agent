@@ -67,6 +67,7 @@ SECTION_KEYWORDS = [
     (23, "加载配置文件失败", "加载配置文件失败"),
     (24, "shows a sign-in page", "显示登录页"),
     (25, "has no colors", "没有颜色"),
+    (26, "the wasm32 target is not installed", "the wasm32 target is not installed"),
 ]
 
 

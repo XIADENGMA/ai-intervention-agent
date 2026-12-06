@@ -54,14 +54,16 @@ AI Intervention Agent 是一个带 Web UI 的 MCP 服务。AI 智能体需要你
 构建需要 Rust 1.90 及以上（[rustup](https://rustup.rs)）。`rust-toolchain.toml` 固定了测过的版本 1.100.1，并带上 `wasm32-unknown-unknown` 目标。页面是 WebAssembly 构建产物，所以 `cargo xtask build-ui` 还需要 `wasm32-unknown-unknown` 目标、`wasm-bindgen-cli` 0.2.130（`Cargo.lock` 锁定的版本），以及 [Binaryen](https://github.com/WebAssembly/binaryen) 的 `wasm-opt`：
 
 ```bash
-rustup toolchain install   # 读 rust-toolchain.toml：Rust 1.100.1 和 wasm32 目标
-cargo install wasm-bindgen-cli --version 0.2.130 --locked
 brew install binaryen   # 或你系统里的 Binaryen 包
 git clone https://github.com/xiadengma/ai-intervention-agent.git
 cd ai-intervention-agent
+rustup toolchain install   # 读这个目录里的 rust-toolchain.toml：Rust 1.100.1 和 wasm32 目标
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
 cargo xtask build-ui
 cargo install --locked --path crates/ai-intervention-agent
 ```
+
+请在克隆出来的目录里运行 `rustup toolchain install`。在别的目录里，它装的是默认工具链，不是固定的那个版本。构建还必须用 rustup 的 `cargo` 和 `rustc`：在克隆目录里，`rustc --print sysroot` 要打印 `~/.rustup/toolchains/` 下的目录。`PATH` 里排在前面的 Homebrew 或其他来源的 `rust` 包不读 `rust-toolchain.toml`，也没有 `wasm32` 目标，此时 `cargo xtask build-ui` 会停在 “the wasm32 target is not installed”，运行 `rustup target add` 也没用。修法见[故障排查 §26](docs/troubleshooting.zh-CN.md#26-cargo-xtask-build-ui-停在-the-wasm32-target-is-not-installed)。
 
 在 Windows 上用 MSVC 工具链构建时，TLS 背后的密码库（`aws-lc-sys`）需要 `PATH` 里有 [NASM](https://www.nasm.us/)。没装 NASM 时，在 `cargo install` 之前设置 `AWS_LC_SYS_PREBUILT_NASM=1`（PowerShell：`$env:AWS_LC_SYS_PREBUILT_NASM = "1"`；cmd：`set AWS_LC_SYS_PREBUILT_NASM=1`），这个 crate 就改用它自带的汇编对象。发布工作流给 Windows 的 wheel 设了这个变量。
 

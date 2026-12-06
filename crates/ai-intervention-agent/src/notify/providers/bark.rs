@@ -257,6 +257,16 @@ impl SendFailure {
 
     fn from_reqwest(error: &reqwest::Error) -> Self {
         let mut message = error.to_string();
+        // reqwest writes the address after the kind of the failure: `error sending request for
+        // url (…)`. The address of a Bark server often holds a secret: the device key as a path
+        // segment, a token in the query, a password in the user info. httpx never names the
+        // address in the text of a failure, so the log of the Python release holds no secret.
+        // This one must hold none either, and `sanitize_error_text` cannot find a key of 22
+        // letters in a path. The same text goes to the log file, the standard error of the Web
+        // UI and the recent-logs route.
+        if let Some(url) = error.url() {
+            message = message.replace(&format!(" for url ({url})"), "");
+        }
         let mut source = error.source();
         while let Some(cause) = source {
             message.push_str(": ");

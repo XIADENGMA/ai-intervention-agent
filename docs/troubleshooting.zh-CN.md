@@ -12,7 +12,7 @@
 
 **按领域：** Web UI → §1、3、5、7、8、19、21、22、24 · VS Code 扩展 → §2、11、14、15、22 ·
 通知 → §4、8 · MCP 客户端 → §16、20 · 配置 → §6、17、18、19、23、24（详见
-[`configuration.zh-CN.md`](configuration.zh-CN.md)）· 安装 / CI → §9、10 ·
+[`configuration.zh-CN.md`](configuration.zh-CN.md)）· 安装 / CI → §9、10、26 ·
 发布 → §12 · 性能 → §15（[`performance.zh-CN.md`](performance.zh-CN.md)）·
 监控字段 → §13（[`observability/README.md`](observability/README.md)）。
 
@@ -397,6 +397,26 @@ ls -lt /Library/Logs/DiagnosticReports/JetsamEvent-*.ips | head
 - 语言不在名单里。页面和面板给围栏标成 `js`、`css`、`html`、`bash`（`sh`、`zsh`）、`c`、`cpp`、`csharp`（`cs`）、`diff`（`patch`）、`docker`（`dockerfile`）、`go`（`golang`）、`ini`、`java`、`json`（`jsonc`）、`jsx`、`kotlin`（`kt`）、`lua`、`makefile`（`make`）、`markdown`（`md`）、`nginx`、`php`、`powershell`（`pwsh`、`ps1`）、`python`（`py`）、`ruby`（`rb`）、`rust`（`rs`）、`scss`、`shell-session`（`console`）、`sql`、`swift`、`toml`、`tsx`、`typescript`（`ts`）或 `yaml`（`yml`）的代码块上色。第一次有代码块需要某种语言时，它们才加载这种语言的文件。其他语言（例如 `haskell`）的代码块保持纯文本。
 
 **修复**：把长代码块拆成不足 12,000 个字符的几段，或直接读纯文本。名单里的语言没有颜色时，打开浏览器控制台，找 `/static/js/prism-components/` 的失败请求。在面板里，运行 `Developer: Open Webview Developer Tools`，找 `prism-components/` 的失败请求。
+
+## 26. `cargo xtask build-ui` 停在 “the wasm32 target is not installed”
+
+**症状**：页面的构建立刻停下，报 `Error: the wasm32 target is not installed. Run `rustup target add wasm32-unknown-unknown``。`rustup target list --installed` 里有 `wasm32-unknown-unknown`，运行 `rustup target add wasm32-unknown-unknown` 也没有任何变化。
+
+**原因**：构建运行的 `rustc` 不是 rustup 固定的那个工具链的。`PATH` 里有别的 Rust 排在前面，例如 Homebrew 的 `rust` 包。那个 Rust 不读 `rust-toolchain.toml`，也没有 `wasm32` 目标。`~/.cargo/bin` 里的 rustup 代理指向一个已经不存在的文件（例如缺失的 `rustup-init`）时也一样：shell 会跳过运行不了的代理，改用 `PATH` 里的下一个 `rustc`。
+
+**修复**：在克隆目录里运行 `rustc --print sysroot`。打印 `~/.rustup/toolchains/1.100.1-…` 下的目录才对；打印别的目录（例如 `/opt/homebrew/Cellar/rust/1.100.1`）就是原因。把固定的工具链放到这个 shell 的 `PATH` 最前面，再构建一次：
+
+```bash
+export PATH="$(dirname "$(rustup which rustc)"):$PATH"
+export DYLD_FALLBACK_LIBRARY_PATH="$(rustc --print sysroot)/lib"   # 只在 macOS 上需要，见下
+rustc --print sysroot   # 现在是 ~/.rustup/toolchains/ 下的目录
+cargo xtask build-ui
+cargo install --locked --path crates/ai-intervention-agent
+```
+
+第二个 `export` 只在 macOS 上需要。rustup 的代理会给它启动的程序设置 `DYLD_FALLBACK_LIBRARY_PATH`，而把工具链的目录放到 `PATH` 最前面，就绕过了代理。没有这个变量时，工具链里的 `rust-objcopy` 加载不到 `libLLVM.dylib`（[rust-lang/rust#164063](https://github.com/rust-lang/rust/issues/164063)）。构建仍然成功，但会打印两次 `warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)`（说明里写着 `Library not loaded: @rpath/libLLVM.dylib`），而且二进制保留着调试信息：23.5 MB，不是 20.4 MB。程序照常工作。以前在这个克隆里构建过的话，先运行 `cargo clean --release -p ai-intervention-agent`，因为变量的新值不会让 cargo 重新构建。
+
+要长期有效，就修好代理（`ls -l ~/.cargo/bin/rustc` 必须指向一个存在的文件），或者把另一个 `rust` 包从 `PATH` 的最前面拿掉。代理坏掉时，`rustup run 1.100.1 cargo xtask build-ui` 没有用：构建按名字启动 `rustc`，而 `rustup run` 放到 `PATH` 最前面的是 `~/.cargo/bin`，不是工具链的目录。
 
 ## 还是没解决？
 

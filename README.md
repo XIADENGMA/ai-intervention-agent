@@ -54,14 +54,16 @@ There are no binaries to download yet. The `ai-intervention-agent` package on Py
 The build needs Rust 1.90 or newer ([rustup](https://rustup.rs)). `rust-toolchain.toml` pins the tested version, 1.100.1, with the `wasm32-unknown-unknown` target. The page is a WebAssembly build, so `cargo xtask build-ui` also needs the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` 0.2.130 (the version locked in `Cargo.lock`), and `wasm-opt` from [Binaryen](https://github.com/WebAssembly/binaryen):
 
 ```bash
-rustup toolchain install   # reads rust-toolchain.toml: Rust 1.100.1 and the wasm32 target
-cargo install wasm-bindgen-cli --version 0.2.130 --locked
 brew install binaryen   # or the Binaryen package of your system
 git clone https://github.com/xiadengma/ai-intervention-agent.git
 cd ai-intervention-agent
+rustup toolchain install   # reads rust-toolchain.toml in this folder: Rust 1.100.1 and the wasm32 target
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
 cargo xtask build-ui
 cargo install --locked --path crates/ai-intervention-agent
 ```
+
+Run `rustup toolchain install` inside the clone. In any other folder it installs the default toolchain, not the pinned one. The build must also use the `cargo` and `rustc` of rustup. In the clone, `rustc --print sysroot` has to print a folder under `~/.rustup/toolchains/`. A `rust` package from Homebrew or another source that comes first on `PATH` ignores `rust-toolchain.toml` and has no `wasm32` target. `cargo xtask build-ui` then stops with "the wasm32 target is not installed", and `rustup target add` does not help. [Troubleshooting §26](https://github.com/xiadengma/ai-intervention-agent/blob/main/docs/troubleshooting.md#26-cargo-xtask-build-ui-stops-with-the-wasm32-target-is-not-installed) has the fix.
 
 On Windows with the MSVC toolchain, the cryptography library behind TLS (`aws-lc-sys`) needs [NASM](https://www.nasm.us/) on `PATH`. When NASM is not installed, set `AWS_LC_SYS_PREBUILT_NASM=1` before `cargo install` (PowerShell: `$env:AWS_LC_SYS_PREBUILT_NASM = "1"`; cmd: `set AWS_LC_SYS_PREBUILT_NASM=1`). The crate then uses the assembly objects that it ships. The release workflow sets this variable for the Windows wheel.
 
