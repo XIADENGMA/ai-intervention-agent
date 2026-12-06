@@ -827,8 +827,36 @@ async function dropSection(E, browser, running, getPair) {
 
 async function modalSection(E, browser, running, getPair) {
   const pages = await getPair();
-  const state = (d) =>
+  // A tile is not a control, so the page body has the focus when a tile opens the view, and the close gives the focus
+  // back to nothing. It stays on the hidden close button until the engine updates the rendering, which comes a few
+  // ms after the close on a quiet machine and several hundred ms after it on a busy one
+  // (`tools/browser/README.md`). A read first waits until the page has run its timers and has made two frames (it
+  // gives up after 1.5 s for a page that makes no frames). It then waits again, 25 ms apart and for 3 s at most,
+  // while the view is closed and holds the focus. A page that never moves the focus shows that state to the read.
+  const afterFrames = (d) =>
+    d.page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const giveUp = setTimeout(resolve, 1500);
+          setTimeout(() => {
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => {
+                clearTimeout(giveUp);
+                setTimeout(resolve, 0);
+              }),
+            );
+          }, 0);
+        }),
+    );
+  const closedViewHoldsFocus = (d) =>
     d.page.evaluate(() => {
+      const modal = document.getElementById("image-modal");
+      return (getComputedStyle(modal).display === "none" || modal.hidden) && modal.contains(document.activeElement);
+    });
+  const state = async (d) => {
+    await afterFrames(d);
+    for (let again = 0; again < 120 && (await closedViewHoldsFocus(d)); again += 1) await sleep(25);
+    return d.page.evaluate(() => {
       const modal = document.getElementById("image-modal");
       const image = document.getElementById("modal-image");
       return {
@@ -841,6 +869,7 @@ async function modalSection(E, browser, running, getPair) {
         focus: window.__element(document.activeElement),
       };
     });
+  };
   const seen = await onBoth(pages, async (d) => {
     await d.clear();
     await d.reset();

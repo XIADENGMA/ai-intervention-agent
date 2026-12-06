@@ -815,9 +815,42 @@ async function codeSection(E, browser) {
         for (const kind of KINDS) seen[kind] = await work(kind, pages[kind]);
         return seen;
       };
+      // Two things of the dialog happen after the call that causes them, and a fixed wait does not cover them
+      // on a busy machine. A dialog that opens focuses its text area from a timer of 0 ms. A page that has just
+      // closed the dialog keeps the focus in it until the next frame of the engine: the rules of HTML move the
+      // focus out of a hidden element when the engine updates the rendering, not when the class changes, and a
+      // layout read does not bring that forward. The old page and the Rust page leave the move to the engine,
+      // because their close code gives the focus back to the element that had it, and for the page body that
+      // call does nothing. The timer and the frame are a few ms away on a quiet machine and several hundred ms
+      // on a busy one. So a read first waits until each page has run the timers that it had set and has made
+      // two frames after them (the wait gives up after 1.5 s for a page that makes no frames). Then it repeats,
+      // 25 ms apart and for 3 s at most, while a page shows a closed dialog with the focus inside it. A page
+      // that never moves the focus shows that state for the 3 s, and the compare then reports the difference.
+      const quiesce = (page) =>
+        page.evaluate(
+          () =>
+            new Promise((resolve) => {
+              const giveUp = setTimeout(resolve, 1500);
+              setTimeout(() => {
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() => {
+                    clearTimeout(giveUp);
+                    setTimeout(resolve, 0);
+                  }),
+                );
+              }, 0);
+            }),
+        );
+      const focusLeftClosedDialog = (seen) => KINDS.every((kind) => seen[kind].show || !seen[kind].inside);
       const snapshots = async (wait = 150) => {
         await settle(wait);
-        return both((kind, page) => codeSnapshot(page));
+        await both((kind, page) => quiesce(page));
+        let seen = await both((kind, page) => codeSnapshot(page));
+        for (let again = 0; again < 120 && !focusLeftClosedDialog(seen); again += 1) {
+          await settle(25);
+          seen = await both((kind, page) => codeSnapshot(page));
+        }
+        return seen;
       };
       const compare = (row, name, seen, extra = true, note = "") => {
         const equal = same(seen.old, seen.new);
