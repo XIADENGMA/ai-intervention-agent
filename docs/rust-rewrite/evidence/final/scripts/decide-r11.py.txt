@@ -1,0 +1,108 @@
+# original first line: #!/usr/bin/env python3
+"""Append the decision rows of round 11 (the answer to the review of round 10b).
+
+usage: decide-r11.py <worktree> <part> [--numbers FILE]
+
+<part> is `f2` (the rows of the guard, the logs and the limits) or `f3` (the rows of the streams runs and the soak). Run once in
+the scratch worktree for each part. A part refuses to run twice (it looks for its first row). The rows go in through
+tools/decide.sh. The numbers come from the json file (default /private/tmp/k02/r11-numbers.json), which the evidence step writes.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1])
+PART = sys.argv[2]
+NUMBERS = Path(sys.argv[sys.argv.index("--numbers") + 1]) if "--numbers" in sys.argv else Path("/private/tmp/k02/r11-numbers.json")
+N = json.loads(NUMBERS.read_text())
+LOG = ROOT / "docs" / "rust-rewrite" / "decisions.tsv"
+
+FIRST_F2 = "Round 11 review of the Firefox round (GLM 5.3 and Muse Wonder 1.0): 11 findings, all accepted"
+FIRST_F3 = "The three streams-many runs of round 11 carry the clock times of their windows, and the host events inside them"
+
+ROWS_F2 = [
+    (
+        "review",
+        FIRST_F2,
+        "Both reviewers read commit 5c323cc7 and checked the records as claims. Both confirmed the check totals, the zero of K-02, the probes and that no Rust file changed, and GLM counted the 25 host events. "
+        "GLM found 6 (3 x P2, 3 x P3) and Muse found 5 (2 x P1, 2 x P2, 1 x P3), and the two reported 4 guesses. "
+        "The two P1 findings: the guard treated a line as a comment when it began with `/*`, `//` or `*`, so code after a block comment or after a `//` inside a string on the same line stayed green (`newPage( )`, a bracket or destructured `newPage`, an aliased `new CE2()` too); "
+        "and many logs that the README cites were on my disk and in no commit. "
+        "The P2 findings: a README sentence that said 0 of 18 Firefox runs had 0 network changes inside (it reads as the opposite of the file), "
+        "citations of two files that did not exist, a claim that the logs of pass B are in the tree, a summary sentence that said a later row replaces an earlier one where the files keep both, "
+        "and Firefox starts that the preference does not reach (`launchPersistentContext`, `launchServer`, `connect`). "
+        "The P3 findings: the Notification-prompt allowance covers any Rust page in three scripts, and `FAULT_LINES` of `s9_settings` ends its patterns at a colon. GLM F4 and Muse F5 repeat two of the P2 findings (the launch forms, the sentence about pass B). "
+        "The guesses: the README says the three 20-page runs each had the event of 01:04:22 inside, and the outputs carry no clock time; the H-05 bound; which pages K-02 reads as Rust pages and how wide some global allowances are.",
+        "docs/rust-rewrite/evidence/reviews/round11-firefox-glm.md and round11-firefox-muse.md; commits 7c51ab19 (the logs) and the commit of this row (guard, new test, records)",
+        "All 11 were fixed or recorded as limits. None was rejected. Of the 4 guesses, 3 were checked and answered. The fourth (the clock times of the three streams-many runs) cannot be answered from the old outputs, so those runs were started again with a clock. Reviewed by GLM 5.3 (Z.ai) and Muse Wonder 1.0 (Meta), vendors other than the writer's (Anthropic). "
+        "DeepSeek and Gemini were not asked in this round either, as in rounds 8 to 10: they timed out in rounds 6 and 7, and I did not ask them again under the owner's delegation.",
+    ),
+    (
+        "finding",
+        f"{N['logs_forced']} logs of the Firefox evidence were on disk and in no commit: .gitignore skips *.log and logs/, and git add -A does not add an ignored file",
+        "Muse F4 and GLM F2 and F3 found that the README cites logs of the steadier checks, of the superseded runs and of pass B that the tree did not have: pass-b/ had no log at all, steadier/ had 28 files, superseded/ had 3 logs. "
+        "The cause is mine. `.gitignore:169` is `*.log` and `:170` is `logs/`, and I committed the evidence with `git add -A`, which leaves ignored files out. "
+        "Each check that I ran (the freshness check, the audit link check, the totals) looked at the disk, where the logs were, so all of them passed. "
+        "The reviewers read a checkout, where the logs were not.",
+        "commit 7c51ab19 (the files, added with git add -f); evidence/final/scripts/tracked-check.py.txt and its output (every file that the audit and the Firefox README name and that exists on the disk is tracked); "
+        "tests/test_rust_rewrite_evidence_is_tracked.py (no file under docs/rust-rewrite is hidden by .gitignore) and its control (tracked-test-control.txt)",
+        f"Fixed. {N['logs_forced']} files are in the tree now. The new test fails when an ignored file is under docs/rust-rewrite/ (control: a file zz-control.log made it fail, and moving the file away made it pass). "
+        "The same mistake can happen again in a later round and the test is what will say so.",
+    ),
+    (
+        "decision",
+        "The guard test reads code and not lines: a comment stripper that knows strings, template literals and regular expressions replaces the rule 'a line that starts with //, /* or *'",
+        "Muse F1 showed what the line rule missed: a comment that ends on a line and code that follows it, a `//` inside a string followed by code, `newPage( )` with a space, `newPage` by bracket or by destructuring, and an aliased `new CE2()`. "
+        "The new `strip_comments` blanks each comment character and keeps every position and newline, so a rule reads the same text and the line numbers stay. "
+        "It knows a `//` or `/*` inside a string, inside a template literal (also inside its `${ }`) and inside a regular expression, which a slash starts after an operator, a keyword, a `)` that ends the head of an `if`, `while`, `for` or `with`, and not after a name, a number or another `)`. "
+        "The rules became rules about a name where they could: any string `console` that is not the event of `waitForEvent`, any mention of `ClipboardEvent` that is not a constructor with a shadow, any mention of `newPage` (a table lists each by file), any specifier that starts with `playwright` or `@playwright/`. "
+        "A new rule forbids `launchPersistentContext`, `launchServer`, `connectOverCDP` and a `connect(` of anything but `net` (Muse F3, GLM F4): the loader wraps `launch()` only.",
+        "tests/test_browser_scripts_firefox.py; evidence/final/firefox/mutation-proof.txt; evidence/final/scripts/mutate12.py.txt; evidence/final/firefox/lexer-corpus.txt and evidence/final/scripts/lexer-corpus.py.txt",
+        f"{N['guard_tests']} tests (29 before), {N['mutants']} mutants, each red with the test that is named for it and each restore exact. "
+        f"A test compares the stripper with the comments that acorn finds in the {N['acorn_scripts']} scripts of tools/ (0 differences). "
+        f"The same comparison on {N['corpus_files']} other files (the repository and node_modules) found 0 differences ({N['corpus_repo']} files of the repository and the evidence, {N['corpus_nm']} of node_modules). "
+        "The rules are static: a form that a script builds at run time or binds out of an object (`const { fetch } = route`) is outside them, and the README says so.",
+    ),
+    (
+        "decision",
+        "Three limits of K-02 are recorded and not changed: which pages count, how wide a global allowance is, how exact a prefix is",
+        "GLM F5 and F6 and the guesses of Muse describe the same kind of limit. A page counts as a Rust page when it has `rust: true` or has printed a line that starts with `[aiia]`, so a page that a script opens with `waitStarted: false` and no `rust: true` counts only through that line. "
+        "A global `allowNoise` covers every Rust page of its script: the 502 pattern of `s2_live` for any `/api/` route, the Notification-prompt line in `g_page_a`, `g_page_b` and `s6_images`. "
+        "`FAULT_LINES` of `s9_settings` ends its patterns at a colon. I checked the facts: the last K-02 line of each log ends with the number of Rust pages that it counted, and that number is the same in the three engines for 15 of the 16 scripts that print it. "
+        "The 16th is `s4_submit`, 21 in Chromium and 20 in the other two, and the cause is its IME section, which opens one page and runs in Chromium only (`s4_submit.mjs:625`). "
+        "I did not change a script: any change to tools/ makes all 51 final logs stale and asks for a full rerun in three engines, and each of the three limits is bound to a page or a section and is named in the log of the run.",
+        "docs/rust-rewrite/evidence/final/firefox/README.md (section K-02, 'What K-02 does not see'; section Limits); tools/ui-dev/lib.mjs (the exit handler); the last K-02 line of logs/<engine>/<script>.log",
+        "Decided by me under the owner's delegation. What a later change can take on: anchor the patterns of FAULT_LINES, allow the Notification-prompt line per page where the old page printed it, pin the number of Rust pages for each script. "
+        "H-05 stays at 1,400 to 2,500 ms (decision row 202): a timer that changed from 1.5 s to 2.0 s passes, and the README says so.",
+    ),
+]
+
+ROWS_F3: list[tuple[str, str, str, str, str]] = []
+if PART == "f3":
+    ROWS_F3 = [tuple(row) for row in N["f3_rows"]]
+
+PARTS = {"f2": (FIRST_F2, ROWS_F2), "f3": (FIRST_F3, ROWS_F3)}
+
+
+def main() -> None:
+    first, rows = PARTS[PART]
+    text = LOG.read_text(encoding="utf-8")
+    if first in text:
+        sys.exit(f"decide-r11: the rows of part {PART} are in the file already")
+    if not rows:
+        sys.exit(f"decide-r11: part {PART} has no rows")
+    for phase, decision, why, evidence, result in rows:
+        for field in (phase, decision, why, evidence, result):
+            if "\t" in field or "\n" in field:
+                sys.exit(f"a field has a tab or a newline: {field[:60]!r}")
+        subprocess.run([str(ROOT / "tools" / "decide.sh"), phase, decision, why, evidence, result], check=True, cwd=ROOT)
+    lines = LOG.read_text(encoding="utf-8").splitlines()
+    at = next(i for i, line in enumerate(lines, 1) if first in line)
+    print(f"appended {len(rows)} rows: lines {at} to {at + len(rows) - 1} of decisions.tsv")
+
+
+main()

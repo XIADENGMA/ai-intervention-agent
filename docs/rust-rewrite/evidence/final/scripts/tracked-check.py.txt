@@ -1,0 +1,98 @@
+# original first line: #!/usr/bin/env python3
+"""Check that every file or folder that a text of the evidence names is in git, not only on the disk.
+
+usage: tracked-check.py <worktree> [text ...]
+
+Without texts it reads docs/rust-rewrite/audit.md and docs/rust-rewrite/evidence/final/firefox/README.md.
+A backtick token that looks like a path counts. It is looked up under the root of the worktree, under
+docs/rust-rewrite, and under the folder of the text itself. A token that exists on the disk and has no tracked
+file (a folder: no tracked file below it) is reported. .gitignore skips `*.log` and `logs/`, so a log that an
+author made with `git add -A` stays on the disk of the author and is missing for every reader. The audit links
+check looks at the disk and cannot see that.
+
+A second list is informational: a token that looks like a file and matches no tracked path (a path equal to it, or ending with
+`/<token>`), such as the URL of a served file or the name of a file of the old Python tree. It does not change the exit code.
+
+Exit code 0 when every token that exists on the disk is tracked, 1 otherwise.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1]).resolve()
+texts = [Path(p) for p in sys.argv[2:]] or [
+    root / "docs/rust-rewrite/audit.md",
+    root / "docs/rust-rewrite/evidence/final/firefox/README.md",
+]
+tracked = set(subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True, text=True, check=True).stdout.splitlines())
+folders = {part for name in tracked for part in (str(Path(name).parents[i]) for i in range(len(Path(name).parents) - 1))}
+
+PATHLIKE = re.compile(r"^[\w@+.,/-]+$")
+# Folders that a text names and that no commit has, on purpose: what an install or a build makes.
+BUILT_FOLDERS = {"node_modules", "target", ".venv", "dist", "build"}
+EXTENSIONS = (".md", ".txt", ".log", ".json", ".mjs", ".js", ".py", ".rs", ".toml", ".tsv", ".sh", ".diff", ".html", ".css", ".yml", ".yaml")
+
+
+def candidates(token: str, text_dir: Path) -> list[Path]:
+    token = token.rstrip("/")
+    return [root / token, root / "docs/rust-rewrite" / token, text_dir / token, root / "docs/rust-rewrite/evidence/final/firefox" / token]
+
+
+missing: dict[str, str] = {}
+checked = 0
+for text in texts:
+    body = text.read_text(encoding="utf-8")
+    seen: set[str] = set()
+    for token in re.findall(r"`([^`\n]+)`", body):
+        token = token.strip()
+        if token in seen or token.startswith(("/", "~", "..")) or not PATHLIKE.match(token):
+            continue
+        if "/" not in token and not token.endswith(EXTENSIONS):
+            continue
+        seen.add(token)
+        if token.rstrip("/") in BUILT_FOLDERS:
+            continue
+        for path in candidates(token, text.parent):
+            if not path.exists():
+                continue
+            relative = str(path.relative_to(root))
+            checked += 1
+            if path.is_dir():
+                if relative not in folders:
+                    missing[f"{token} (folder {relative})"] = text.name
+            elif relative not in tracked:
+                missing[f"{token} ({relative})"] = text.name
+            break
+
+
+def tracked_somewhere(token: str) -> bool:
+    token = token.rstrip("/")
+    if any(name == token or name.endswith("/" + token) for name in tracked):
+        return True
+    prefix = token + "/"
+    return any(name.startswith(prefix) or ("/" + prefix) in name for name in tracked)
+
+
+unmatched: dict[str, str] = {}
+for text in texts:
+    seen = set()
+    for token in re.findall(r"`([^`\n]+)`", text.read_text(encoding="utf-8")):
+        token = token.strip()
+        if token in seen or token.startswith(("/", "~", "..")) or not PATHLIKE.match(token):
+            continue
+        if "/" not in token and not token.endswith(EXTENSIONS):
+            continue
+        seen.add(token)
+        if not tracked_somewhere(token):
+            unmatched[token] = text.name
+
+for token, source in sorted(missing.items()):
+    print(f"NOT TRACKED  {token}  (named in {source})")
+for token, source in sorted(unmatched.items()):
+    print(f"no tracked path matches (informational)  {token}  (named in {source})")
+print(f"checked {checked} named paths that exist on the disk; {len(missing)} are not tracked; {len(unmatched)} names match no tracked path")
+sys.exit(1 if missing else 0)

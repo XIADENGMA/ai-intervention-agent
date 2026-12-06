@@ -1,0 +1,19 @@
+# original first line: #!/bin/zsh
+# usage: keep-r11.sh <worktree>
+# Keeps the scratch tooling of round 11 as .txt files in docs/rust-rewrite/evidence/final/scripts (keep-scripts.py does the copy).
+W=$1
+cd /private/tmp/k02 || exit 2
+args=()
+for n in mutate12.py patch-mutate12-r11b.py mk-lexer-evidence.py lexer-corpus.py tracked-check.py decide-r11.py audit-round11-edit.py \
+  readme-round11-edit.py keep-r11.sh; do
+  [ -f "$n" ] || { echo "missing: $n"; exit 3; }
+  args+=("/private/tmp/k02/$n=$n.txt")
+done
+for extra in "$@"; do :; done
+if [ -f /private/tmp/k02/keep-r11-extra.txt ]; then
+  while IFS== read -r src name; do
+    [ -f "$src" ] || { echo "missing: $src"; exit 4; }
+    args+=("$src=$name")
+  done < /private/tmp/k02/keep-r11-extra.txt
+fi
+python3 -B /private/tmp/keep-scripts.py "$W" "${args[@]}"

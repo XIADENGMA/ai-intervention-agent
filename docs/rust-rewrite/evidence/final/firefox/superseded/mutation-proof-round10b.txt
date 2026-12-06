@@ -1,0 +1,95 @@
+baseline: exit 0, 29 passed in 0.11s
+red: a console listener of its own (tools/browser/s3_tabs.mjs); failed tests: test_no_script_registers_a_console_listener_of_its_own; restore exact: True
+red: a console listener split over lines (tools/browser/s3_tabs.mjs); failed tests: test_no_script_registers_a_console_listener_of_its_own; restore exact: True
+red: a console listener with once (tools/browser/s3_tabs.mjs); failed tests: test_no_script_registers_a_console_listener_of_its_own; restore exact: True
+red: a console listener with addListener (tools/browser/s3_tabs.mjs); failed tests: test_no_script_registers_a_console_listener_of_its_own; restore exact: True
+red: a console listener by bracket (tools/browser/s3_tabs.mjs); failed tests: test_no_script_registers_a_console_listener_of_its_own; restore exact: True
+red: a console listener with backquotes (tools/browser/s3_tabs.mjs); failed tests: test_no_script_registers_a_console_listener_of_its_own; restore exact: True
+red: a second console listener in lib.mjs (tools/ui-dev/lib.mjs); failed tests: test_lib_has_one_console_listener_and_it_is_the_one_that_cuts_the_place; restore exact: True
+red: a route.fetch() (tools/browser/s7_render.mjs); failed tests: test_no_script_reaches_a_fetch_as_a_member_and_the_helper_asks_for_gzip; restore exact: True
+red: a route.fetch() through an alias (tools/browser/s7_render.mjs); failed tests: test_no_script_reaches_a_fetch_as_a_member_and_the_helper_asks_for_gzip; restore exact: True
+red: a route.fetch call split over lines (tools/browser/s7_render.mjs); failed tests: test_no_script_reaches_a_fetch_as_a_member_and_the_helper_asks_for_gzip; restore exact: True
+red: a route.fetch taken as a value and called with call() (tools/browser/s7_render.mjs); failed tests: test_no_script_reaches_a_fetch_as_a_member_and_the_helper_asks_for_gzip; restore exact: True
+red: a route["fetch"]() (tools/browser/s7_render.mjs); failed tests: test_no_script_reaches_a_fetch_as_a_member_and_the_helper_asks_for_gzip; restore exact: True
+red: the gzip header of fetchReadable removed (tools/ui-dev/lib.mjs); failed tests: test_no_script_reaches_a_fetch_as_a_member_and_the_helper_asks_for_gzip; restore exact: True
+red: the shadow of clipboardData removed (tools/browser/s6_images.mjs); failed tests: test_every_synthetic_paste_gives_the_event_the_data_that_the_test_made; restore exact: True
+red: the shadow of clipboardData put on another variable (tools/browser/s6_images.mjs); failed tests: test_every_synthetic_paste_gives_the_event_the_data_that_the_test_made; restore exact: True
+red: a ClipboardEvent whose only shadow is a comment (tools/browser/s6_images.mjs); failed tests: test_every_synthetic_paste_gives_the_event_the_data_that_the_test_made; restore exact: True
+red: a ClipboardEvent whose shadow is six lines away (tools/browser/s6_images.mjs); failed tests: test_every_synthetic_paste_gives_the_event_the_data_that_the_test_made; restore exact: True
+red: a ClipboardEvent made through window (tools/browser/s3_tabs.mjs); failed tests: test_every_synthetic_paste_gives_the_event_the_data_that_the_test_made; restore exact: True
+red: an allowNoise call without a reason (tools/browser/s4_submit.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowNoise call with a short reason (tools/browser/s5_composer.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowNoise call with a pattern that matches everything (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowNoise call with a pattern of three characters (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowNoise call through call() (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowNoise call through an alias (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowNoise call whose pattern is a variable that cannot be read (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowNoiseIn call with a loose pattern (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an explainNoise call with a short reason (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowance for a failed request without a route (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowance for a failed request with a route of two characters (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowance for a failed request that does not end at the route (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowance for a failed request that does not start the line (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowance for a status line without the start and the route (tools/browser/s10_theme.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowance for a network error without the route (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowance made with FAILED_LOAD (tools/browser/g_page_b.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: an allowance for a failed request with two routes (tools/browser/s7_render.mjs); failed tests: test_every_allowance_has_a_plain_call_a_reason_and_a_pattern_that_is_not_loose; restore exact: True
+red: FAILED_LOAD widened (tools/ui-dev/lib.mjs); failed tests: test_the_failed_load_pattern_names_the_line_of_the_engine; restore exact: True
+red: the route dropped from the text that K-02 matches (tools/ui-dev/lib.mjs); failed tests: test_k02_matches_a_failed_request_with_its_route; restore exact: True
+red: the route of a failed request no longer recorded (tools/ui-dev/lib.mjs); failed tests: test_k02_matches_a_failed_request_with_its_route; restore exact: True
+red: an allowance matched against the bare text (tools/ui-dev/lib.mjs); failed tests: test_k02_matches_a_failed_request_with_its_route; restore exact: True
+red: the log line of a refused entry without the route (tools/ui-dev/lib.mjs); failed tests: test_k02_matches_a_failed_request_with_its_route; restore exact: True
+red: the log line of an allowed entry without the route (tools/ui-dev/lib.mjs); failed tests: test_k02_matches_a_failed_request_with_its_route; restore exact: True
+red: the entry carrying the route in its text (tools/ui-dev/lib.mjs); failed tests: test_k02_matches_a_failed_request_with_its_route; restore exact: True
+red: the fault lines of s9 allowed for the whole script (tools/browser/s9_settings.mjs); failed tests: test_s9_allows_the_lines_of_the_fault_flows_on_the_page_of_a_fault_flow_only; restore exact: True
+red: one fault line of s9 allowed for the whole script (tools/browser/s9_settings.mjs); failed tests: test_s9_allows_the_lines_of_the_fault_flows_on_the_page_of_a_fault_flow_only; restore exact: True
+red: the fault lines of s9 allowed on every new page (tools/browser/s9_settings.mjs); failed tests: test_s9_allows_the_lines_of_the_fault_flows_on_the_page_of_a_fault_flow_only; restore exact: True
+red: s10 explaining a 429 line of any route (tools/browser/s10_theme.mjs); failed tests: test_s10_explains_a_429_line_only_for_the_route_that_the_oracle_limits; restore exact: True
+red: s10 limited route changed (tools/browser/s10_theme.mjs); failed tests: test_s10_explains_a_429_line_only_for_the_route_that_the_oracle_limits; restore exact: True
+red: a page that a script opens directly and nobody lists (tools/browser/s3_tabs.mjs); failed tests: test_every_page_that_a_script_opens_directly_is_listed; restore exact: True
+red: a third page that s2_live opens directly (the table says two observers) (tools/browser/s2_live.mjs); failed tests: test_every_page_that_a_script_opens_directly_is_listed; restore exact: True
+red: the tracking of the offline page of s1b removed (tools/browser/s1b_server.mjs); failed tests: test_a_page_of_the_rust_server_that_a_script_opens_directly_is_tracked; restore exact: True
+red: Firefox added to the default set of run-all.sh (tools/browser/run-all.sh); failed tests: test_firefox_is_on_request_and_not_in_the_default_set; restore exact: True
+red: Firefox added to the default engines of one script (tools/browser/s7_render.mjs); failed tests: test_firefox_is_on_request_and_not_in_the_default_set; restore exact: True
+red: the test file named no more in the Firefox section of the README (tools/browser/README.md); failed tests: test_the_readme_has_a_firefox_section_with_the_commands_and_the_table; restore exact: True
+red: a helper removed from the README of the dev tools (tools/ui-dev/README.md); failed tests: test_the_helpers_that_the_ui_dev_readme_lists_exist_in_lib; restore exact: True
+red: trackPage removed from the README of the dev tools (tools/ui-dev/README.md); failed tests: test_the_helpers_that_the_ui_dev_readme_lists_exist_in_lib; restore exact: True
+red: noiseText removed from the README of the dev tools (tools/ui-dev/README.md); failed tests: test_the_helpers_that_the_ui_dev_readme_lists_exist_in_lib; restore exact: True
+red: the AudioContext line loses its parity bound (tools/ui-dev/lib.mjs); failed tests: test_k02_bounds_each_line_that_it_leaves_out; restore exact: True
+red: the layout line loses its count (tools/ui-dev/lib.mjs); failed tests: test_k02_bounds_each_line_that_it_leaves_out; restore exact: True
+red: the layout line given a parity bound (tools/ui-dev/lib.mjs); failed tests: test_k02_bounds_each_line_that_it_leaves_out; restore exact: True
+red: the parity bound without the floor of one page line (tools/ui-dev/lib.mjs); failed tests: test_k02_bounds_each_line_that_it_leaves_out; restore exact: True
+red: a breach of the parity bound no longer counted (tools/ui-dev/lib.mjs); failed tests: test_k02_bounds_each_line_that_it_leaves_out; restore exact: True
+red: a breach of the parity bound no longer listed (tools/ui-dev/lib.mjs); failed tests: test_k02_bounds_each_line_that_it_leaves_out; restore exact: True
+red: the left-out lines looked at after the lines are printed (tools/ui-dev/lib.mjs); failed tests: test_k02_bounds_each_line_that_it_leaves_out; restore exact: True
+red: the layout line counted without its bound (tools/ui-dev/lib.mjs); failed tests: test_k02_bounds_each_line_that_it_leaves_out; restore exact: True
+red: the preference of the network change removed (tools/ui-dev/lib.mjs); failed tests: test_every_firefox_of_the_tests_gets_the_network_change_preference; restore exact: True
+red: the preference lowered to 300 s (tools/ui-dev/lib.mjs); failed tests: test_every_firefox_of_the_tests_gets_the_network_change_preference; restore exact: True
+red: the preference back at the default of 5 s (tools/ui-dev/lib.mjs); failed tests: test_every_firefox_of_the_tests_gets_the_network_change_preference; restore exact: True
+red: a second preference in FIREFOX_PREFS (tools/ui-dev/lib.mjs); failed tests: test_every_firefox_of_the_tests_gets_the_network_change_preference; restore exact: True
+red: FIREFOX_PREFS no longer frozen (tools/ui-dev/lib.mjs); failed tests: test_every_firefox_of_the_tests_gets_the_network_change_preference; restore exact: True
+red: the launcher passes the call through without the preferences (tools/ui-dev/lib.mjs); failed tests: test_every_firefox_of_the_tests_gets_the_network_change_preference; restore exact: True
+red: the preferences of the call can no longer win (tools/ui-dev/lib.mjs); failed tests: test_every_firefox_of_the_tests_gets_the_network_change_preference; restore exact: True
+red: the launcher wrapped on every call of loadPlaywright (tools/ui-dev/lib.mjs); failed tests: test_every_firefox_of_the_tests_gets_the_network_change_preference; restore exact: True
+red: the flag of the wrapper never set (tools/ui-dev/lib.mjs); failed tests: test_every_firefox_of_the_tests_gets_the_network_change_preference; restore exact: True
+red: loadPlaywright hands out the package without the wrapper (tools/ui-dev/lib.mjs); failed tests: test_every_firefox_of_the_tests_gets_the_network_change_preference, test_no_script_gets_playwright_without_the_loader; restore exact: True
+red: a script that requires playwright (tools/browser/s3_tabs.mjs); failed tests: test_no_script_gets_playwright_without_the_loader; restore exact: True
+red: a script that imports playwright-core (tools/browser/s3_tabs.mjs); failed tests: test_no_script_gets_playwright_without_the_loader; restore exact: True
+red: a script that imports @playwright/test (tools/browser/s4_submit.mjs); failed tests: test_no_script_gets_playwright_without_the_loader; restore exact: True
+red: a script that imports playwright dynamically (tools/browser/s7_render.mjs); failed tests: test_no_script_gets_playwright_without_the_loader; restore exact: True
+red: a script that imports playwright dynamically over lines (tools/browser/s7_render.mjs); failed tests: test_no_script_gets_playwright_without_the_loader; restore exact: True
+red: a script with a createRequire of its own (tools/browser/s5_composer.mjs); failed tests: test_no_script_gets_playwright_without_the_loader; restore exact: True
+red: the marionette module that requires playwright (tools/ui-dev/marionette.mjs); failed tests: test_no_script_gets_playwright_without_the_loader; restore exact: True
+red: a launch with a preference of its own (tools/browser/s5_composer.mjs); failed tests: test_no_script_sets_a_firefox_preference_of_its_own; restore exact: True
+red: a firefoxUserPrefs object in a script (tools/browser/s9_settings.mjs); failed tests: test_no_script_sets_a_firefox_preference_of_its_own; restore exact: True
+red: the name of the preference in a script (tools/browser/s1_foundation.mjs); failed tests: test_no_script_sets_a_firefox_preference_of_its_own; restore exact: True
+red: the name of the preference in a matrix file (tools/browser/k_matrix/harness.mjs); failed tests: test_no_script_sets_a_firefox_preference_of_its_own; restore exact: True
+red: loadPlaywright no longer listed in the README of the dev tools (tools/ui-dev/README.md); failed tests: test_the_helpers_that_the_ui_dev_readme_lists_exist_in_lib; restore exact: True
+red: the loader rule no longer reads playwright-core (tests/test_browser_scripts_firefox.py); failed tests: test_the_loader_rule_finds_each_form_and_lets_a_comment_pass; restore exact: True
+red: the loader rule no longer reads a dynamic import (tests/test_browser_scripts_firefox.py); failed tests: test_the_loader_rule_finds_each_form_and_lets_a_comment_pass; restore exact: True
+red: the loader rule no longer reads createRequire (tests/test_browser_scripts_firefox.py); failed tests: test_no_script_gets_playwright_without_the_loader, test_the_loader_rule_finds_each_form_and_lets_a_comment_pass; restore exact: True
+red: the preference rule no longer reads firefoxUserPrefs (tests/test_browser_scripts_firefox.py); failed tests: test_the_preference_rule_finds_each_form_and_lets_a_comment_pass; restore exact: True
+red: the preference rule no longer reads the preference name (tests/test_browser_scripts_firefox.py); failed tests: test_the_preference_rule_finds_each_form_and_lets_a_comment_pass; restore exact: True
+red: the code matcher no longer skips a comment line (tests/test_browser_scripts_firefox.py); failed tests: test_the_loader_rule_finds_each_form_and_lets_a_comment_pass, test_the_preference_rule_finds_each_form_and_lets_a_comment_pass; restore exact: True
+red: the code matcher no longer skips a trailing comment (tests/test_browser_scripts_firefox.py); failed tests: test_the_loader_rule_finds_each_form_and_lets_a_comment_pass, test_the_preference_rule_finds_each_form_and_lets_a_comment_pass; restore exact: True
+after all restores: exit 0, 29 passed in 0.11s

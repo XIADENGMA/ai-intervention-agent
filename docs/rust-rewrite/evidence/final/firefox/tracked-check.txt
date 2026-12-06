@@ -1,0 +1,39 @@
+Made on 2026-12-06 18:43:02 (CST) by evidence/final/scripts/tracked-check.py.txt, in the tree of the commit that holds this file (the files are staged).
+The script reads docs/rust-rewrite/audit.md and docs/rust-rewrite/evidence/final/firefox/README.md. For each token in backquotes that looks like a path and names a file or folder that exists on the disk, it asks git whether the path is tracked.
+A line `NOT TRACKED` means that a text names a file that no commit has, and the exit code is 1. A line `no tracked path matches (informational)` is a token that is no path of this repository: an extension, an API name, a file of the old Python tree, a file that the product writes at run time.
+Folders that a build or an install makes (node_modules, target, .venv, dist, build) are skipped on purpose.
+
+no tracked path matches (informational)  .log  (named in audit.md)
+no tracked path matches (informational)  .min.css  (named in audit.md)
+no tracked path matches (informational)  .min.js  (named in audit.md)
+no tracked path matches (informational)  .mjs  (named in audit.md)
+no tracked path matches (informational)  .txt  (named in audit.md)
+no tracked path matches (informational)  @loader_path/../lib  (named in audit.md)
+no tracked path matches (informational)  @playwright/  (named in audit.md)
+no tracked path matches (informational)  audit-round7-edit.py  (named in audit.md)
+no tracked path matches (informational)  build/  (named in audit.md)
+no tracked path matches (informational)  config_manager.json  (named in audit.md)
+no tracked path matches (informational)  config_misc.json  (named in audit.md)
+no tracked path matches (informational)  config_paths.json  (named in audit.md)
+no tracked path matches (informational)  config_toml.json  (named in audit.md)
+no tracked path matches (informational)  config_toml_edits.json  (named in audit.md)
+no tracked path matches (informational)  dist/  (named in audit.md)
+no tracked path matches (informational)  docs/deployment  (named in audit.md)
+no tracked path matches (informational)  node_modules/  (named in audit.md)
+no tracked path matches (informational)  remote_environment.py  (named in audit.md)
+no tracked path matches (informational)  round1/05-build  (named in audit.md)
+no tracked path matches (informational)  server_feedback.py  (named in audit.md)
+no tracked path matches (informational)  settings-manager.js  (named in README.md)
+no tracked path matches (informational)  static/js/notification-manager.js  (named in README.md)
+no tracked path matches (informational)  static/js/wasm/app.js  (named in README.md)
+no tracked path matches (informational)  taiki-e/install-action  (named in audit.md)
+no tracked path matches (informational)  tasks_restore.json  (named in audit.md)
+no tracked path matches (informational)  tools/call  (named in audit.md)
+no tracked path matches (informational)  tools/list  (named in audit.md)
+no tracked path matches (informational)  tracked-check.py  (named in audit.md)
+no tracked path matches (informational)  web_ui.py  (named in audit.md)
+no tracked path matches (informational)  web_ui_lease_keeper.py  (named in audit.md)
+no tracked path matches (informational)  xdiff.py  (named in README.md)
+no tracked path matches (informational)  zz-control.log  (named in audit.md)
+checked 298 named paths that exist on the disk; 0 are not tracked; 32 names match no tracked path
+exit 0

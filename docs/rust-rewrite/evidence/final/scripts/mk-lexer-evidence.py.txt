@@ -1,0 +1,53 @@
+# original first line: #!/usr/bin/env python3
+"""Write evidence/final/firefox/lexer-corpus.txt: the comparison of strip_comments with acorn on files outside the bench.
+
+usage: mk-lexer-evidence.py <worktree with the guard test> <worktree with node_modules and the tracked JS files>
+"""
+from __future__ import annotations
+
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+work = Path(sys.argv[1])
+rust = Path(sys.argv[2])
+python = "/private/tmp/aiia-tools-venv/bin/python"
+tracked = subprocess.run(
+    ["git", "ls-files", "*.js", "*.mjs", "*.cjs"], cwd=rust, capture_output=True, text=True, check=True
+).stdout.split()
+tracked_list = Path("/private/tmp/k02/all-js.txt")
+tracked_list.write_text("".join(f"{rust / name}\n" for name in sorted(tracked)))
+modules = sorted((rust / "node_modules").rglob("*.js")) + sorted((rust / "node_modules").rglob("*.mjs"))
+modules_list = Path("/private/tmp/k02/corpus-nm.txt")
+modules_list.write_text("".join(f"{path}\n" for path in modules))
+acorn_version = subprocess.run(
+    ["node", "-e", f"console.log(require('{rust}/node_modules/acorn/package.json').version)"], capture_output=True, text=True, check=True
+).stdout.strip()
+node_version = subprocess.run(["node", "--version"], capture_output=True, text=True, check=True).stdout.strip()
+scripts = len(list((work / "tools").rglob("*.mjs")))
+
+
+def compare(list_file: Path) -> str:
+    done = subprocess.run(
+        [python, "-B", "/private/tmp/k02/lexer-corpus.py", str(work), str(rust), str(list_file)], capture_output=True, text=True, check=False
+    )
+    return (done.stdout + done.stderr).strip()
+
+
+first = compare(tracked_list)
+second = compare(modules_list)
+text = f"""Comparison of strip_comments (tests/test_browser_scripts_firefox.py) with the comments that acorn finds, on files that are not scripts of the bench.
+Made on {time.strftime('%F %T')} (CST) with acorn {acorn_version} and node {node_version}, by evidence/final/scripts/lexer-corpus.py.txt (the list of files came from evidence/final/scripts/mk-lexer-evidence.py.txt).
+For each file the script asks acorn to parse it (as a module, then as a script), blanks the characters of each comment and of a #! line, and compares the result with strip_comments of the file, character by character. A file that acorn cannot parse is counted and skipped.
+Line endings are folded to LF on both sides. The test test_the_comment_stripper_agrees_with_a_real_parser_on_the_scripts does the same for the {scripts} scripts of tools/.
+
+$ git ls-files '*.js' '*.mjs' '*.cjs'   ({len(tracked)} tracked JavaScript files of the repository: the Python static files, the minified libraries and the vendored Prism components included)
+{first}
+
+$ every *.js and *.mjs file of node_modules   ({len(modules)} files, installed from package-lock.json)
+{second}
+"""
+out = work / "docs" / "rust-rewrite" / "evidence" / "final" / "firefox" / "lexer-corpus.txt"
+out.write_text(text)
+print(text)
